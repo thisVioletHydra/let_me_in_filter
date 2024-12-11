@@ -1,1 +1,1 @@
-export { config as default } from '@blitz/stylelint';
+export { config as default } from './libs/stylelint';

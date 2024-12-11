@@ -1,27 +1,117 @@
 {
+  "display": "TypeScript compiler",
   "compilerOptions": {
-    // Enable latest features
-    "lib": ["ESNext", "DOM"],
+    "incremental": true,
+    "composite": true,
     "target": "ESNext",
+    "jsx": "preserve",
+    "lib": [
+      "DOM",
+      "DOM.Iterable",
+      "ESNext",
+      "ESNext.AsyncIterable"
+    ],
+    "useDefineForClassFields": true,
+    "baseUrl": ".",
+    "rootDir": ".",
     "module": "ESNext",
-    "moduleDetection": "force",
-    "jsx": "react-jsx",
+    "moduleResolution": "Node",
+    "paths": {
+      "~~components/*": [
+        "src/components/*"
+      ],
+      "~~dev/*": [
+        "src/dev/*"
+      ],
+      "~~fonts/*": [
+        "src/fonts/*"
+      ],
+      "~~generateStyles/*": [
+        "src/generateStyles/*"
+      ],
+      "~~hooks/*": [
+        "src/hooks/*"
+      ],
+      "~~icons/*": [
+        "src/icons/*"
+      ],
+      "~~inline/*": [
+        "src/inline/*"
+      ],
+      "~~libs/*": [
+        "src/libs/*"
+      ],
+      "~~modules/*": [
+        "src/modules/*"
+      ],
+      "~~polyfills/*": [
+        "src/polyfills/*"
+      ],
+      "~~shared/*": [
+        "src/shared/*"
+      ],
+      "~~styles/*": [
+        "src/styles/*"
+      ],
+      "~~view/*": [
+        "src/view/*"
+      ],
+      "~~/*": [
+        "src/*"
+      ]
+    },
+    "resolveJsonModule": true,
+    "types": [
+      "@types/node",
+      "@types/ssh2",
+      "@types/requirejs",
+      "vite/client"
+    ],
     "allowJs": true,
-
-    // Bundler mode
-    "moduleResolution": "bundler",
-    "allowImportingTsExtensions": true,
-    "verbatimModuleSyntax": true,
-    "noEmit": true,
-
-    // Best practices
+    "checkJs": true,
     "strict": true,
-    "skipLibCheck": true,
-    "noFallthroughCasesInSwitch": true,
-
-    // Some stricter flags (disabled by default)
+    "strictNullChecks": true,
+    "noImplicitAny": true,
     "noUnusedLocals": false,
     "noUnusedParameters": false,
-    "noPropertyAccessFromIndexSignature": false
-  }
+    "declaration": true,
+    "noEmit": true,
+    "sourceMap": true,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "pretty": true,
+    "skipDefaultLibCheck": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "./types/**/*.ts",
+    "**/*.ts",
+    "**/*.js",
+    "**/*.d.ts",
+    "**.d.ts",
+    "**/*.json",
+    "**/*.md",
+    "**/*.vue",
+    "./playground",
+    ".stylelint*",
+    ".eslintrc*",
+    "eslint.config.js",
+    ".np-config.mjs"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "public",
+    "source",
+    "_backupZip",
+    "backup",
+    "**/*.html",
+    "mock/*.json",
+    "**/*debug*",
+    "**/*ignoreme*",
+    "**/*polyfills*",
+    "index.html"
+  ]
 }

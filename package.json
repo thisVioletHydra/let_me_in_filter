@@ -3,9 +3,36 @@
   "module": "index.ts",
   "type": "module",
   "devDependencies": {
-    "@types/bun": "latest"
+    "@antfu/eslint-config": "^3.11.2",
+    "@types/bun": "latest",
+    "@typescript-eslint/parser": "^8.18.0",
+    "eslint": "^9.16.0",
+    "eslint-plugin-format": "^0.1.3",
+    "eslint-plugin-perfectionist": "^4.2.0",
+    "eslint-plugin-promise": "^7.2.1",
+    "eslint-plugin-unicorn": "^56.0.1",
+    "postcss": "^8.4.49",
+    "postcss-css-variables": "^0.19.0",
+    "postcss-import": "^16.1.0",
+    "postcss-lightningcss": "^1.0.1",
+    "postcss-nested": "^7.0.2",
+    "postcss-reporter": "^7.1.0",
+    "postcss-sort-media-queries": "^5.2.0",
+    "stylelint": "^16.11.0",
+    "stylelint-config-html": "^1.1.0",
+    "stylelint-config-recommended-vue": "^1.5.0",
+    "stylelint-config-standard": "^36.0.1",
+    "vue-eslint-parser": "^9.4.3"
   },
   "peerDependencies": {
     "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "homepage": "https://github.com/thisVioletHydra/let_me_in_filter",
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:thisVioletHydra/let_me_in_filter.git"
   }
 }
