@@ -1,4 +1,4 @@
-type CurrencyID =
+type CurrencyName =
   | 'Transmutation Shard'
   | 'Regal Shard'
   | 'Artificer\'s Shard'
@@ -21,7 +21,7 @@ type CurrencyID =
   | 'Glassblower\'s Bauble'
   | 'Gemcutter\'s Prism';
 
-type CurrencyName =
+export type CurrencyID =
   | 'transmutation-shard'
   | 'regal-shard'
   | 'artificers-shard'

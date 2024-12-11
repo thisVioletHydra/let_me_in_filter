@@ -1,4 +1,3 @@
-import { api } from 'api/api';
 import crypto from 'crypto';
 
 // const secretEnv = process.env.SECRET_INGREDIENT
