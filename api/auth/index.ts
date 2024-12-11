@@ -20,19 +20,29 @@ const secretString = secret.toString('hex');
 const codeVerifier = base64urlEncode(secretString);
 const codeChallenge = base64urlEncode(crypto.createHash('sha256').update(codeVerifier).digest('hex'));
 
-const result = await fetch(`https://www.pathofexile.com/oauth/authorize?client_id=${CLIENT_ID}
-    &response_type=code
-    &scope=account:profile
-    &state=10ceb8104963e91e47a95f4138448ecf
-    &redirect_uri=https://example.com
-    &code_challenge=${codeChallenge}
-    &code_challenge_method=S256
-  `, {
-  method: 'GET',
- 
-});
+const apiUrl =  `https://www.pathofexile.com`
+const clientId= `&client_id=${CLIENT_ID}`
+const responseType = `&response_type=code`
+const scope= `&scope=account:profile`
+const state= `&state=10ceb8104963e91e47a95f4138448ecf`
+const redirectUri= `&redirect_uri=https://example.com`
+const codeChallengeQuery= `&code_challenge=${codeChallenge}`
+const codeChallengeMethod= `&code_challenge_method=S256`
 
-console.log(result);
+
+const result = await fetch(apiUrl + '/oauth/authorize' + '?' + clientId + responseType + scope + state + redirectUri + codeChallengeQuery + codeChallengeMethod)
+
+if (result.ok) {
+  console.log('result.ok', result);
+}
+
+switch(result.status) {
+  case 400: {
+    console.error('result.status', result);
+  }
+}
+
+// console.log(result);
 
 // const oauth = await fetch('https://www.pathofexile.com/oauth/token', {
 //   method: 'POST',
