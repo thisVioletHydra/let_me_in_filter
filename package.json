@@ -2,9 +2,14 @@
   "name": "let_me_in_filter",
   "module": "index.ts",
   "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "push": "git status -s && bumpp",
+    "killnode": "taskkill /f /im node.exe /im RuntimeBroker.exe"
+  },
   "devDependencies": {
     "@antfu/eslint-config": "^3.11.2",
-    "@types/bun": "latest",
+    "@types/bun": "^1.1.14",
     "@typescript-eslint/parser": "^8.18.0",
     "eslint": "^9.16.0",
     "eslint-plugin-format": "^0.1.3",
@@ -25,7 +30,7 @@
     "vue-eslint-parser": "^9.4.3"
   },
   "peerDependencies": {
-    "typescript": "^5.0.0"
+    "typescript": "^5.7.2"
   },
   "engines": {
     "node": ">=20.0.0"
@@ -34,5 +39,10 @@
   "repository": {
     "type": "git",
     "url": "git@github.com:thisVioletHydra/let_me_in_filter.git"
+  },
+  "dependencies": {
+    "bumpp": "^9.9.0",
+    "chokidar": "^4.0.1",
+    "dotenv": "^16.4.7"
   }
 }
