@@ -1,1 +1,1 @@
-export { config as default } from './libs/stylelint';
+export { config as default } from './libs/stylelint/dist/index.esm.js';

@@ -2,7 +2,7 @@ import type { UserConfig } from 'vite';
 
 import process, { env } from 'node:process';
 import { defineConfig } from 'vite';
-import { classicPostcss } from './libs/vite-postcss';
+import { classicPostcss } from './libs/vite-postcss/dist/index.esm.js';
 import { listPlugins } from './vite.plugins';
 
 import { preloaderEnvironment } from './viteConfig/IDPThemeArchiver/build/preloaderEnvironment';
