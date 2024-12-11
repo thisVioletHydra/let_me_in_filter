@@ -1,7 +1,7 @@
 /* eslint-disable node/prefer-global/process */
 import type { Options } from 'unplugin-auto-import/types';
 import type { PluginOption } from 'vite';
-import type { PluginConfig } from 'viteConfig/IDPThemeArchiver/types';
+// import type { PluginConfig } from 'viteConfig/IDPThemeArchiver/types';
 
 import path from 'node:path';
 import { cwd } from 'node:process';
@@ -9,19 +9,19 @@ import { fileURLToPath } from 'node:url';
 import AutoImport from 'unplugin-auto-import/vite';
 import { normalizePath } from 'vite';
 import { ViteAliases } from 'vite-aliases';
-import { chunkSplitPlugin } from 'vite-plugin-chunk-split';
-import Inspect from 'vite-plugin-inspect';
-import mkcert from 'vite-plugin-mkcert';
+// import { chunkSplitPlugin } from 'vite-plugin-chunk-split';
+// import Inspect from 'vite-plugin-inspect';
+// import mkcert from 'vite-plugin-mkcert';
 
-import { getCurrentTime } from './viteConfig/currentTime';
-import { customHtmlPluginBuild, customHtmlPluginServe } from './viteConfig/customHtmlBuilder';
-import { HotBuild } from './viteConfig/hotBuild';
-import { randomHash } from './viteConfig/randomHash';
-import { writeToDisk } from './viteConfig/writeToDiskServer';
+// import { getCurrentTime } from './viteConfig/currentTime';
+// import { customHtmlPluginBuild, customHtmlPluginServe } from './viteConfig/customHtmlBuilder';
+// import { HotBuild } from './viteConfig/hotBuild';
+// import { randomHash } from './viteConfig/randomHash';
+// import { writeToDisk } from './viteConfig/writeToDiskServer';
 
 const developmentMode = String(process.env.IDP_THEME_DEVMODE).toLocaleUpperCase();
 const developmentOS = String(process.env.OS).toLocaleUpperCase();
-const developmentModeFlag = developmentMode === 'ON';
+// const developmentModeFlag = developmentMode === 'ON';
 const developmentOSFlag = developmentOS === 'WINDOWS_NT';
 
 export function listPlugins(mode?: string) {
@@ -35,7 +35,7 @@ export function listPlugins(mode?: string) {
    *
    */
   // const prefix = 'blitz-idp-for-ui';
-  console.log(`\n\n[${getCurrentTime()}]🔥START BUILD 👍\n\n`);
+  // console.log(`\n\n[${getCurrentTime()}]🔥START BUILD 👍\n\n`);
   console.log('❗process.env.OS', process.env.OS);
 
   const personalOS
@@ -98,8 +98,8 @@ export function listPlugins(mode?: string) {
     /**
      * 🔴 DON'T MOVE ORDER!!!
      */
-    isDevelopmentMode ? mkcert() : undefined,
-    isDevelopmentMode ? Inspect() : undefined,
+    // isDevelopmentMode ? mkcert() : undefined,
+    // isDevelopmentMode ? Inspect() : undefined,
 
     ViteAliases({
       adjustDuplicates: false,
@@ -130,18 +130,18 @@ export function listPlugins(mode?: string) {
       vueTemplate: false,
     } as Options),
 
-    chunkSplitPlugin({
-      useEntryName: true,
-      customSplitting: {
-        components: [/src\/components/],
-        polyfills: [/src\/polyfills/],
-        inline: [/src\/inline/],
-      },
-      strategy: 'default',
-    }),
+    // chunkSplitPlugin({
+    //   useEntryName: true,
+    //   customSplitting: {
+    //     components: [/src\/components/],
+    //     polyfills: [/src\/polyfills/],
+    //     inline: [/src\/inline/],
+    //   },
+    //   strategy: 'default',
+    // }),
 
-    HotBuild(),
-    writeToDisk(),
+    // HotBuild(),
+    // writeToDisk(),
 
   ] as PluginOption[];
 }

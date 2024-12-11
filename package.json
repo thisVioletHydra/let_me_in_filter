@@ -1,16 +1,38 @@
 {
   "name": "let_me_in_filter",
-  "module": "index.ts",
   "type": "module",
   "version": "1.0.3",
+  "homepage": "https://github.com/thisVioletHydra/let_me_in_filter",
+  "repository": {
+    "type": "git",
+    "url": "git@github.com:thisVioletHydra/let_me_in_filter.git"
+  },
+  "module": "index.ts",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "build": "vite build",
     "push": "git status -s && bumpp",
     "killnode": "taskkill /f /im node.exe /im RuntimeBroker.exe"
   },
+  "peerDependencies": {
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "axios": "^1.7.9",
+    "bumpp": "^9.9.0",
+    "chokidar": "^4.0.1",
+    "dotenv": "^16.4.7",
+    "unplugin-auto-import": "^0.18.6",
+    "vite": "^6.0.3",
+    "vite-aliases": "^0.11.7",
+    "vue": "^3.5.13"
+  },
   "devDependencies": {
     "@antfu/eslint-config": "^3.11.2",
     "@types/bun": "^1.1.14",
+    "@types/node": "^22.10.2",
     "@typescript-eslint/parser": "^8.18.0",
     "eslint": "^9.16.0",
     "eslint-plugin-format": "^0.1.3",
@@ -29,22 +51,5 @@
     "stylelint-config-recommended-vue": "^1.5.0",
     "stylelint-config-standard": "^36.0.1",
     "vue-eslint-parser": "^9.4.3"
-  },
-  "peerDependencies": {
-    "typescript": "^5.7.2"
-  },
-  "engines": {
-    "node": ">=20.0.0"
-  },
-  "homepage": "https://github.com/thisVioletHydra/let_me_in_filter",
-  "repository": {
-    "type": "git",
-    "url": "git@github.com:thisVioletHydra/let_me_in_filter.git"
-  },
-  "dependencies": {
-    "crypto": "^1.0.1",
-    "bumpp": "^9.9.0",
-    "chokidar": "^4.0.1",
-    "dotenv": "^16.4.7"
   }
 }

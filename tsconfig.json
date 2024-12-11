@@ -17,45 +17,6 @@
     "module": "ESNext",
     "moduleResolution": "Node",
     "paths": {
-      "~~components/*": [
-        "src/components/*"
-      ],
-      "~~dev/*": [
-        "src/dev/*"
-      ],
-      "~~fonts/*": [
-        "src/fonts/*"
-      ],
-      "~~generateStyles/*": [
-        "src/generateStyles/*"
-      ],
-      "~~hooks/*": [
-        "src/hooks/*"
-      ],
-      "~~icons/*": [
-        "src/icons/*"
-      ],
-      "~~inline/*": [
-        "src/inline/*"
-      ],
-      "~~libs/*": [
-        "src/libs/*"
-      ],
-      "~~modules/*": [
-        "src/modules/*"
-      ],
-      "~~polyfills/*": [
-        "src/polyfills/*"
-      ],
-      "~~shared/*": [
-        "src/shared/*"
-      ],
-      "~~styles/*": [
-        "src/styles/*"
-      ],
-      "~~view/*": [
-        "src/view/*"
-      ],
       "~~/*": [
         "src/*"
       ]
@@ -63,8 +24,6 @@
     "resolveJsonModule": true,
     "types": [
       "@types/node",
-      "@types/ssh2",
-      "@types/requirejs",
       "vite/client"
     ],
     "allowJs": true,
@@ -112,6 +71,7 @@
     "**/*debug*",
     "**/*ignoreme*",
     "**/*polyfills*",
-    "index.html"
+    "index.html",
+    "libs"
   ]
 }
