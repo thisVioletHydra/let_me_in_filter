@@ -1,4 +1,4 @@
-type Response = {
+export type CurrencyResponse = {
   id: string
   complexity: null
   result: {
@@ -35,12 +35,14 @@ export interface Offer {
   item: Item
 }
 
+// Our exchange subject. exalted
 export interface Exchange {
   currency: string
   amount: number
   whisper: string
 }
 
+// Exchangeable subject. In our case it must be a subject for which we are exchanging
 export interface Item {
   currency: string
   amount: number
