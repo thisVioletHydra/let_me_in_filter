@@ -1,9 +1,13 @@
 import type { CurrencyID } from '@types/currency';
 
-import type { CurrencyResponse } from './types';
+import type { CurrencyResponse, Offer } from '@types/currency-json';
 import { mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
+import Bun from 'bun';
+
 import { sleep } from '../../utils/sleep';
+
+const downloadDir = './download/currency-history';
 
 const currencyIDs: CurrencyID[] = [
   'transmutation-shard',
@@ -15,7 +19,7 @@ const currencyIDs: CurrencyID[] = [
   'chaos',
   'vaal',
   'regal',
-  'exalted',
+  // 'exalted',
   'divine',
   'annul',
   'artificers',
@@ -54,44 +58,61 @@ async function getData<T>(a: string): Promise<T> {
 
   switch (response.status) {
     default: {
-      throw new Error('Error in get currency');
+      throw new Error(`Error in get currency: ${a} ${response.status} ${response.statusText}`);
     }
   }
 }
 
-async function getCurrency() {
-  for (const a of ['wisdom', 'aug'] as CurrencyID[]) {
-    const getCurrency = await getData<CurrencyResponse>(a);
+function getInterestedOffers(currentResponse: CurrencyResponse, wantCurrency: CurrencyID): Offer[] {
+  const offerArray = [];
+  const { result } = currentResponse;
 
-    console.log('get', getCurrency);
-    console.log('*'.repeat(100));
-    await sleep(5000);
+  for (const id in result) {
+    const offers = result[id].listing.offers;
+    const interestedOffer = offers.filter((offer) => offer.exchange.currency === 'exalted' && offer.item.currency === wantCurrency);
+    offerArray.push(...interestedOffer);
   }
+
+  return offerArray;
 }
 
-async function createFolder() {
-  const downloadDir = './download/currency-history';
+async function getCurrency() {
+  for (const wantCurrency of currencyIDs) {
+    const getCurrency = await getData<CurrencyResponse>(wantCurrency);
+
+    const offers = getInterestedOffers(getCurrency, wantCurrency);
+
+    await createFolderAndWriteData({
+      [wantCurrency]: offers,
+    });
+    await sleep(15000);
+  }
+
+  return Promise.reject(console.log('all done!'));
+}
+
+async function createFolderAndWriteData(currencyInformation: Record<string, Offer[]>) {
   const files = await readdir(downloadDir);
 
   const data = new Date();
-  const folderName = data.toLocaleDateString('en-US').replaceAll('/', '.');
+  const day = data.getDate();
+  const month = data.getMonth() + 1;
+  const year = data.getFullYear();
+  const folderName = `${day}.${month}.${year}`;
 
   const isFolderExist = files.includes(folderName);
 
   if (!isFolderExist) {
     await mkdir(`${downloadDir}/${folderName}`, { recursive: true });
   }
+
+  for (const currency in currencyInformation) {
+    await Bun.write(`${downloadDir}/${folderName}/${currency}.json`, JSON.stringify(currencyInformation[currency]));
+  }
 }
-
-// createFolder().then().catch(console.error);
-// getCurrency().then().catch(console.error);
-
-main().then().catch(console.error);
 
 async function main() {
-  // request
-  const currencyInformation = await getCurrency();
-  // analyze. get offers
-  // create folder
-  // write data
+  await getCurrency();
 }
+
+main().then().catch(console.error);

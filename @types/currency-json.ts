@@ -1,4 +1,4 @@
-type CurrencyResponse = {
+export type CurrencyResponse = {
   id: string
   complexity: null
   result: {
