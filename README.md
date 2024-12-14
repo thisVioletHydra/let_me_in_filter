@@ -1,17 +1,30 @@
-# let_me_in_filter
+# Project Name
 
-To install dependencies:
+## 📂 Directory Structure
 
-```bash
-bun install
-```
+### 📁 @types
+- **Description**: Папка, где хранятся типы TypeScript.
 
-To run:
+### 📁 api
+- **Description**: Серверная часть проекта, где пишется бекенд.
 
-```bash
-bun run index.ts
-```
+### 📁 dev
+- **Description**: Папка для дебага кода.
 
-This project was created using `bun init` in bun v1.1.38. [Bun](https://bun.sh) is a fast all-in-one JavaScript runtime.
+### 📁 download
+- **Description**: Папка, куда складываются собранные данные из интернета.
 
-# First header
+### 📁 itemFilter
+- **Description**: Папка, где пишется код по генерации кода из собранных сервером данных.
+
+### 📁 libs
+- **Description**: Сторонние библиотеки, которые используются в проекте мимо `node_modules`.
+
+### 📁 utils
+- **Description**: Вспомогательные глобальные функции, доступные только для чтения.
+
+### 📁 web
+- **Description**: Папка с полезными функциями для скрепинга web страниц по poe2.
+
+### 📁 src
+- **Description**: Фронтенд на Vue.js.
