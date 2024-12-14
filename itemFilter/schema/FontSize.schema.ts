@@ -1,11 +1,18 @@
-import { z } from 'zod';
+import type { TierList } from '../../@types/itemfilter';
+import { picklist } from 'valibot';
+
+// Массив возможных значений размера шрифта
+const list: TierList[] = ['S', 'A', 'B', 'C', 'D', 'E'];
 
 // Схема валидации для размера шрифта
-const FontSizeSchema = z.number().min(20).max(40);
+const FontSizeSchema = picklist(list);
 
-const FontSizeTier = z.enum(['S', 'A', 'B', 'C', 'D', 'E']);
 // Тип для размера шрифта
-  type FontSize = z.infer<typeof FontSizeTier>;
+type FontSizeValibot = typeof list[number];
 
-export { FontSizeSchema, FontSizeTier };
-export type { FontSize };
+export {
+  FontSizeSchema,
+};
+export type {
+  FontSizeValibot,
+};

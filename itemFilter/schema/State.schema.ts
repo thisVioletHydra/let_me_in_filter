@@ -1,22 +1,18 @@
 import type { State } from '../../@types/itemfilter';
-import { z } from 'zod';
-
-const list: readonly [State, ...State[]] = [
-  'Show',
-  'Hide',
-  'Minimal',
-  'Continue',
-];
+import { picklist } from 'valibot';
 
 // Массив возможных значений состояния
-const StateZod = z.enum(list);
+const list: State[] = ['Show', 'Hide', 'Minimal', 'Continue'];
 
-type StateZodValues = z.infer<typeof StateZod>;
+// Схема валидации для состояния
+const StateSchema = picklist(list);
+
+// Тип для состояния
+type StateValibot = typeof list[number];
 
 export {
-  StateZod,
+  StateSchema,
 };
 export type {
-  State,
-  StateZodValues,
+  StateValibot,
 };

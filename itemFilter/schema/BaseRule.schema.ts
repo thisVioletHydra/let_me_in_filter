@@ -1,34 +1,32 @@
-import { z } from 'zod';
+import type { InferInput } from 'valibot';
+import { array, object, optional } from 'valibot';
 import { validateObject } from '../catch';
-import { FontSizeTier } from './FontSize.schema';
-import { MinimapIcon } from './Minimap.schema';
-import { StateZod } from './State.schema';
+import { FontSizeSchema } from './FontSize.schema';
+import { MinimapSchema } from './Minimap.schema';
+import { RaritySchema } from './Rarity.schema';
+import { StateSchema } from './State.schema';
 
-export const ObjectSchema = z.object({
-  state: StateZod,
-  fontSize: FontSizeTier.optional(),
-  minimap: MinimapIcon.optional(),
+// Схема валидации для объекта
+export const ObjectSchema = object({
+  state: StateSchema,
+  fontSize: optional(FontSizeSchema),
+  minimap: optional(MinimapSchema),
+  rarity: optional(RaritySchema),
 });
 
 // Тип для объекта
-export type ValidObject = z.infer<typeof ObjectSchema>;
+export type ValidObject = InferInput<typeof ObjectSchema>;
 
 // Пример использования
 const exampleObject: ValidObject = {
   state: 'Show',
-  fontSize: 'S',
-  // Rarity Normal Magic
-  // Class == "Tinctures"
-  // AreaLevel >= 68
-  // SetFontSize 36
-  // SetBorderColor 1 2 2 255
-  // SetBackgroundColor 191 88 115 173
-  // SetTextColor 255 255 255 255
+  fontSize: 'A',
+  rarity: ['Magic', 'Rare'],
   minimap: {
     size: 'Normal',
     color: 'Yellow',
     icon: 'Raindrop',
-  }, // MinimapIcon 2 Yellow Raindrop
+  },
 };
 
 validateObject(exampleObject); // Valid

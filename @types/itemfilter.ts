@@ -37,6 +37,7 @@ type BaseColor =
   | 'Purple';
 
 type BaseIcon =
+  | 'None'
   | 'Circle'
   | 'Diamond'
   | 'Hexagon'
@@ -50,9 +51,18 @@ type BaseIcon =
   | 'Pentagon'
   | 'UpsideDownHouse';
 
-  type MapSize =
-    | 'Small'
-    | 'Normal'
-    | 'Large';
+type MapSize =
+  | 'None'
+  | 'Small'
+  | 'Normal'
+  | 'Large';
 
-export type { BaseColor, BaseIcon, Class, MapSize, Rarity, State };
+type TierList =
+  | 'S'
+  | 'A'
+  | 'B'
+  | 'C'
+  | 'D'
+  | 'E';
+
+export type { BaseColor, BaseIcon, Class, MapSize, Rarity, State, TierList };

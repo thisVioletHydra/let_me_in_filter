@@ -1,13 +1,15 @@
 import type { BaseColor, BaseIcon, MapSize } from '../../@types/itemfilter';
-import { z } from 'zod';
+import { object, picklist } from 'valibot';
 
-const Size: readonly [MapSize, ...MapSize[]] = [
+// Массивы возможных значений
+const Size: MapSize[] = [
   'Small',
   'Normal',
   'Large',
+  'None',
 ];
 
-const Color: readonly [BaseColor, ...BaseColor[]] = [
+const Color: BaseColor[] = [
   'Red',
   'Green',
   'Blue',
@@ -21,7 +23,7 @@ const Color: readonly [BaseColor, ...BaseColor[]] = [
   'Purple',
 ];
 
-const Icon: readonly [BaseIcon, ...BaseIcon[]] = [
+const Icon: BaseIcon[] = [
   'Circle',
   'Diamond',
   'Hexagon',
@@ -34,23 +36,27 @@ const Icon: readonly [BaseIcon, ...BaseIcon[]] = [
   'Kite',
   'Pentagon',
   'UpsideDownHouse',
+  'None',
 ];
 
-const MapSizeZod = z.enum(Size);
-const MapColorZod = z.enum(Color);
-const MapShapeZod = z.enum(Icon);
+// Схемы валидации для перечислений
+const MapSizeSchema = picklist(Size);
+const MapColorSchema = picklist(Color);
+const MapShapeSchema = picklist(Icon);
 
-const MinimapIcon = z.object({
-  size: MapSizeZod,
-  color: MapColorZod,
-  icon: MapShapeZod,
+// Схема валидации для объекта Minimap
+const MinimapSchema = object({
+  size: MapSizeSchema,
+  color: MapColorSchema,
+  icon: MapShapeSchema,
 });
 
-  type Minimap = z.infer<typeof MinimapIcon>;
+// Тип для объекта Minimap
+type MinimapValibot = typeof MinimapSchema;
 
-export type{
-  Minimap,
-};
 export {
-  MinimapIcon,
+  MinimapSchema,
+};
+export type {
+  MinimapValibot,
 };

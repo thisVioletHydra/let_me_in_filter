@@ -19,6 +19,9 @@
     "paths": {
       "~~/*": [
         "src/*"
+      ],
+      "~~components/*": [
+        "src/components/*"
       ]
     },
     "resolveJsonModule": true,
@@ -27,51 +30,29 @@
       "vite/client"
     ],
     "allowJs": true,
-    "checkJs": true,
     "strict": true,
     "strictNullChecks": true,
     "noImplicitAny": true,
-    "noUnusedLocals": false,
-    "noUnusedParameters": false,
     "declaration": true,
-    "noEmit": true,
     "sourceMap": true,
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
-    "isolatedModules": true,
-    "pretty": true,
-    "skipDefaultLibCheck": true,
     "skipLibCheck": true
   },
   "include": [
-    "./types/**/*.ts",
+    "src/**/*",
+    "types/**/*",
     "**/*.ts",
     "**/*.js",
     "**/*.d.ts",
-    "**.d.ts",
     "**/*.json",
-    "**/*.md",
-    "**/*.vue",
-    "./playground",
-    ".stylelint*",
-    ".eslintrc*",
-    "eslint.config.js",
-    ".np-config.mjs"
+    "**/*.vue"
   ],
   "exclude": [
     "node_modules",
     "dist",
     "public",
-    "source",
-    "_backupZip",
-    "backup",
-    "**/*.html",
-    "mock/*.json",
-    "**/*debug*",
-    "**/*ignoreme*",
-    "**/*polyfills*",
-    "index.html",
     "libs"
   ]
 }
