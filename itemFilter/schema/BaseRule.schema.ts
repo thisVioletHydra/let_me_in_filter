@@ -3,6 +3,7 @@ import { array, object, optional } from 'valibot';
 import { validateObject } from '../catch';
 import { FontSizeSchema } from './FontSize.schema';
 import { MinimapSchema } from './Minimap.schema';
+import { PlayerEffectSchema } from './PlayEffect.schema';
 import { RaritySchema } from './Rarity.schema';
 import { StateSchema } from './State.schema';
 
@@ -12,6 +13,7 @@ export const ObjectSchema = object({
   fontSize: optional(FontSizeSchema),
   minimap: optional(MinimapSchema),
   rarity: optional(RaritySchema),
+  playerEffect: optional(PlayerEffectSchema),
 });
 
 // Тип для объекта
@@ -21,6 +23,7 @@ export type ValidObject = InferInput<typeof ObjectSchema>;
 const exampleObject: ValidObject = {
   state: 'Show',
   fontSize: 'A',
+  playerEffect: 'Red',
   rarity: ['Magic', 'Rare'],
   minimap: {
     size: 'Normal',
