@@ -15,7 +15,8 @@
     "build": "vite build",
     "push": "git status -s && bumpp",
     "killnode": "taskkill /f /im node.exe /im RuntimeBroker.exe",
-    "screening": "bun run ./api/currency/index.ts"
+    "screening": "bun run ./api/currency/index.ts",
+    "filter": "bun run ./api/currency/filter.ts"
   },
   "peerDependencies": {
     "typescript": "^5.7.2"
