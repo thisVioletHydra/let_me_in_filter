@@ -1,5 +1,5 @@
 Show  
-Rarity Rare
+Rarity "Rare"
 Class "Jewel"
 SetFontSize 39
 SetTextColor 227 255 143 255
@@ -8,7 +8,7 @@ SetBorderColor 241 255 147 255
 MinimapIcon 1 Yellow Diamond
 
 Show  
-Rarity Magic
+Rarity "Magic"
 Class "Jewel"
 SetFontSize 39
 SetTextColor 143 204 255 255
@@ -37,7 +37,7 @@ MinimapIcon 1 Orange Cross
 PlayAlertSound 16 100
 
 Show
-Class Tablet
+Class "Tablet"
 SetFontSize 40
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
@@ -47,7 +47,7 @@ PlayEffect Brown
 MinimapIcon 1 Brown Square
 
 Show
-Rarity Unique
+Rarity "Unique"
 SetFontSize 40
 SetTextColor 255 255 255 206
 SetBorderColor 255 77 77 255
@@ -57,7 +57,7 @@ MinimapIcon 1 Red Star
 PlayAlertSound 1 100
 
 Show
-Class Currency
+Class "Currency"
 StackSize >= 1
 SetTextColor 0 0 0 255
 SetBackgroundColor 197 28 33 226
@@ -182,11 +182,11 @@ SetBackgroundColor 249 181 25 255
 SetBorderColor 0 0 0 255
 
 Show
-Rarity Normal Magic Rare
+Rarity "Normal" "Magic" "Rare"
 Class == "Belt" "Ring" "Amulet" "Charm"
 SetBorderColor 209 209 209 255 
   
 Show
-Rarity Normal Magic Rare
+Rarity "Normal" "Magic" "Rare"
 Quality >= 1
 SetBorderColor 209 209 209 255
