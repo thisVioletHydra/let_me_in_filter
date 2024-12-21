@@ -1,3 +1,13 @@
+type BaseType =
+  | 'Chaos Orb'
+  | 'Orb of Alchemy'
+  | 'Orb of Alteration'
+  | 'Orb of Augmentation'
+  | 'Exalted Orb'
+  | 'Orb of Transmutation'
+  | 'Arcanist\'s Etcher'
+  | 'Regal Shard';
+
 type State =
   | 'Show'
   | 'Hide'
@@ -65,4 +75,4 @@ type TierList =
   | 'D'
   | 'E';
 
-export type { BaseColor, BaseIcon, Class, MapSize, Rarity, State, TierList };
+export type { BaseColor, BaseIcon, BaseType, Class, MapSize, Rarity, State, TierList };

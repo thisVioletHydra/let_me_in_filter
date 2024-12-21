@@ -1,5 +1,5 @@
 import type { BaseColor, BaseIcon, MapSize } from '../../@types/itemfilter';
-import { object, picklist } from 'valibot';
+import { array, object, optional, picklist, tuple, union } from 'valibot';
 
 // Массивы возможных значений
 const Size: MapSize[] = [
@@ -39,17 +39,17 @@ const Icon: BaseIcon[] = [
   'None',
 ];
 
-// Схемы валидации для перечислений
-const MapSizeSchema = picklist(Size);
-const MapColorSchema = picklist(Color);
-const MapShapeSchema = picklist(Icon);
-
 // Схема валидации для объекта Minimap
-const MinimapSchema = object({
-  size: MapSizeSchema,
-  color: MapColorSchema,
-  icon: MapShapeSchema,
-});
+const IconSchema = picklist(Icon);
+const ColorSchema = picklist(Color);
+const SizeSchema = picklist(Size);
+
+const OptionalSizeSchema = optional(SizeSchema);
+
+const MinimapSchema = union([
+  tuple([IconSchema, ColorSchema]),
+  tuple([IconSchema, ColorSchema, SizeSchema]),
+]);
 
 // Тип для объекта Minimap
 type MinimapValibot = typeof MinimapSchema;
