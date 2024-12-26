@@ -1,0 +1,1223 @@
+{
+  "result": [
+    {
+      "id": "c5d04d552315ebd92de66c7bf106cffed68c10093f8a58453dff7f6308ed7d44",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2024-12-26T17:02:06Z",
+        "stash": {
+          "name": "Trade 2",
+          "x": 1,
+          "y": 1
+        },
+        "whisper": "@MrDrister Hi, I would like to buy your Against the Darkness Time-Lost Diamond listed for 2 divine in Standard (stash tab \"Trade 2\"; position: left 2, top 2)",
+        "account": {
+          "name": "The_PaPo_#4135",
+          "online": {
+            "league": "Standard"
+          },
+          "lastCharacterName": "MrDrister",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~price",
+          "amount": 2,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhbmN0dW1KZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/95cd807e91/SanctumJewel.png",
+        "league": "Standard",
+        "id": "c5d04d552315ebd92de66c7bf106cffed68c10093f8a58453dff7f6308ed7d44",
+        "name": "Against the Darkness",
+        "typeLine": "Time-Lost Diamond",
+        "baseType": "Time-Lost Diamond",
+        "rarity": "Unique",
+        "ilvl": 82,
+        "identified": true,
+        "note": "~price 2 divine",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          },
+          {
+            "name": "Radius",
+            "values": [
+              [
+                "Large",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 24
+          }
+        ],
+        "explicitMods": [
+          "[SmallPassive|Small Passive] Skills in Radius also grant 6% reduced [Ignite|Ignite] Duration on you",
+          "Notable Passive Skills in Radius also grant [Gain] 2% of Damage as Extra [Fire] Damage"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "After the fires, in the depths of the Winter of the World, all life in the Vastiri banded together. Whether serpent, hyena, human, or golem, hated enemies clasped hand to claw, built refuge, and fought side by side against the Abyssals. Thus, the Third Pact was born."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_3015669065",
+                    "min": "2",
+                    "max": "4"
+                  }
+                ]
+              },
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_986397080",
+                    "min": "4",
+                    "max": "6"
+                  }
+                ]
+              }
+            ],
+            "implicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": null
+              }
+            ]
+          },
+          "hashes": {}
+        }
+      }
+    },
+    {
+      "id": "c2d70f77af6ca9bf4f778cf6a2d64c2718e576eb597ada45902afac76eabbb0b",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2024-12-26T03:24:22Z",
+        "stash": {
+          "name": "4",
+          "x": 7,
+          "y": 4
+        },
+        "whisper": "@WideOak Hi, I would like to buy your Against the Darkness Time-Lost Diamond listed for 2 divine in Standard (stash tab \"4\"; position: left 8, top 5)",
+        "account": {
+          "name": "Lastsoldakk#0365",
+          "online": {
+            "league": "Standard"
+          },
+          "lastCharacterName": "WideOak",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~price",
+          "amount": 2,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhbmN0dW1KZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/95cd807e91/SanctumJewel.png",
+        "league": "Standard",
+        "id": "c2d70f77af6ca9bf4f778cf6a2d64c2718e576eb597ada45902afac76eabbb0b",
+        "name": "Against the Darkness",
+        "typeLine": "Time-Lost Diamond",
+        "baseType": "Time-Lost Diamond",
+        "rarity": "Unique",
+        "ilvl": 82,
+        "identified": true,
+        "note": "~price 2 divine",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          },
+          {
+            "name": "Radius",
+            "values": [
+              [
+                "Large",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 24
+          }
+        ],
+        "explicitMods": [
+          "[SmallPassive|Small Passive] Skills in Radius also grant 6% reduced [Ignite|Ignite] Duration on you",
+          "Notable Passive Skills in Radius also grant +1% to [MaximumResistances|Maximum Lightning Resistance]"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "After the fires, in the depths of the Winter of the World, all life in the Vastiri banded together. Whether serpent, hyena, human, or golem, hated enemies clasped hand to claw, built refuge, and fought side by side against the Abyssals. Thus, the Third Pact was born."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_1011760251",
+                    "min": "1",
+                    "max": "1"
+                  }
+                ]
+              },
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_986397080",
+                    "min": "4",
+                    "max": "6"
+                  }
+                ]
+              }
+            ],
+            "implicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": null
+              }
+            ]
+          },
+          "hashes": {}
+        }
+      }
+    },
+    {
+      "id": "cdb3c296b1b2b874abc7275132c1ad024680833f1a805d100d1ba94b1445c554",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2024-12-26T18:35:05Z",
+        "stash": {
+          "name": "黄装2",
+          "x": 8,
+          "y": 2
+        },
+        "whisper": "@也许丶 你好，我想購買 力抗黑暗 時迭鑽石 標價 2 divine 在 Standard (倉庫頁 \"黄装2\"; 位置: 左 9, 上 3)",
+        "account": {
+          "name": "q337565480#8434",
+          "online": {
+            "league": "Standard"
+          },
+          "lastCharacterName": "也许丶",
+          "language": "zh_TW",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 2,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhbmN0dW1KZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/95cd807e91/SanctumJewel.png",
+        "league": "Standard",
+        "id": "cdb3c296b1b2b874abc7275132c1ad024680833f1a805d100d1ba94b1445c554",
+        "name": "Against the Darkness",
+        "typeLine": "Time-Lost Diamond",
+        "baseType": "Time-Lost Diamond",
+        "rarity": "Unique",
+        "ilvl": 82,
+        "identified": true,
+        "note": "~b/o 2 divine",
+        "corrupted": true,
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          },
+          {
+            "name": "Radius",
+            "values": [
+              [
+                "Large",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 24
+          }
+        ],
+        "explicitMods": [
+          "[SmallPassive|Small Passive] Skills in Radius also grant +2% to [Resistances|Cold Resistance]",
+          "[SmallPassive|Small Passive] Skills in Radius also grant 5% reduced [Freeze|Freeze] Duration on you"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "After the fires, in the depths of the Winter of the World, all life in the Vastiri banded together. Whether serpent, hyena, human, or golem, hated enemies clasped hand to claw, built refuge, and fought side by side against the Abyssals. Thus, the Third Pact was born."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_4220027924",
+                    "min": "2",
+                    "max": "4"
+                  }
+                ]
+              },
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_2160282525",
+                    "min": "4",
+                    "max": "6"
+                  }
+                ]
+              }
+            ],
+            "implicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": null
+              }
+            ]
+          },
+          "hashes": {}
+        }
+      }
+    },
+    {
+      "id": "d1ee34e3702006b4cce0b5097594f0954921106a1d06702eee24e1f02b9f7ef5",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2024-12-26T14:21:21Z",
+        "stash": {
+          "name": "ww",
+          "x": 10,
+          "y": 0
+        },
+        "whisper": "@Samogonn Здравствуйте, хочу купить у вас Противление тьме Утерянный алмаз за 2 divine в лиге Standard (секция \"ww\"; позиция: 11 столбец, 1 ряд)",
+        "account": {
+          "name": "Samogon163#0261",
+          "online": {
+            "league": "Standard"
+          },
+          "lastCharacterName": "Samogonn",
+          "language": "ru_RU",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~price",
+          "amount": 2,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhbmN0dW1KZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/95cd807e91/SanctumJewel.png",
+        "league": "Standard",
+        "id": "d1ee34e3702006b4cce0b5097594f0954921106a1d06702eee24e1f02b9f7ef5",
+        "name": "Against the Darkness",
+        "typeLine": "Time-Lost Diamond",
+        "baseType": "Time-Lost Diamond",
+        "rarity": "Unique",
+        "ilvl": 82,
+        "identified": true,
+        "note": "~price 2 divine",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          },
+          {
+            "name": "Radius",
+            "values": [
+              [
+                "Large",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 24
+          }
+        ],
+        "explicitMods": [
+          "[SmallPassive|Small Passive] Skills in Radius also grant 4% reduced [Freeze|Freeze] Duration on you",
+          "Notable Passive Skills in Radius also grant +1% to [MaximumResistances|Maximum Chaos Resistance]"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "After the fires, in the depths of the Winter of the World, all life in the Vastiri banded together. Whether serpent, hyena, human, or golem, hated enemies clasped hand to claw, built refuge, and fought side by side against the Abyssals. Thus, the Third Pact was born."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_2160282525",
+                    "min": "4",
+                    "max": "6"
+                  }
+                ]
+              },
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_1301765461",
+                    "min": "1",
+                    "max": "1"
+                  }
+                ]
+              }
+            ],
+            "implicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": null
+              }
+            ]
+          },
+          "hashes": {}
+        }
+      }
+    },
+    {
+      "id": "735230ae9b865a1d921b719509c5fdd53ba1cad74213492167f04f08b4c3c418",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2024-12-26T19:46:31Z",
+        "stash": {
+          "name": "~b/o 1 divine",
+          "x": 18,
+          "y": 20
+        },
+        "whisper": "@FinalBuild Hi, I would like to buy your Against the Darkness Time-Lost Diamond listed for 2 divine in Standard (stash tab \"~b/o 1 divine\"; position: left 19, top 21)",
+        "account": {
+          "name": "PRCMentira#7169",
+          "online": {
+            "league": "Standard"
+          },
+          "lastCharacterName": "FinalBuild",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~price",
+          "amount": 2,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhbmN0dW1KZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/95cd807e91/SanctumJewel.png",
+        "league": "Standard",
+        "id": "735230ae9b865a1d921b719509c5fdd53ba1cad74213492167f04f08b4c3c418",
+        "name": "Against the Darkness",
+        "typeLine": "Time-Lost Diamond",
+        "baseType": "Time-Lost Diamond",
+        "rarity": "Unique",
+        "ilvl": 82,
+        "identified": true,
+        "note": "~price 2 divine",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          },
+          {
+            "name": "Radius",
+            "values": [
+              [
+                "Large",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 24
+          }
+        ],
+        "explicitMods": [
+          "[SmallPassive|Small Passive] Skills in Radius also grant 5% reduced [Freeze|Freeze] Duration on you",
+          "Notable Passive Skills in Radius also grant 4% increased [Dexterity]"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "After the fires, in the depths of the Winter of the World, all life in the Vastiri banded together. Whether serpent, hyena, human, or golem, hated enemies clasped hand to claw, built refuge, and fought side by side against the Abyssals. Thus, the Third Pact was born."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_4139681126",
+                    "min": "2",
+                    "max": "4"
+                  }
+                ]
+              },
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_2160282525",
+                    "min": "4",
+                    "max": "6"
+                  }
+                ]
+              }
+            ],
+            "implicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": null
+              }
+            ]
+          },
+          "hashes": {}
+        }
+      }
+    },
+    {
+      "id": "213c07d559b641d1b25bed5c0d31f4e00818f741cd281554f1c4380f8e422631",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2024-12-26T13:28:54Z",
+        "stash": {
+          "name": "~price 50 exalted",
+          "x": 8,
+          "y": 10
+        },
+        "whisper": "@Smurt Hi, I would like to buy your Against the Darkness Time-Lost Diamond listed for 2 divine in Standard (stash tab \"~price 50 exalted\"; position: left 9, top 11)",
+        "account": {
+          "name": "Smart97#6073",
+          "online": {
+            "league": "Standard"
+          },
+          "lastCharacterName": "Smurt",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~price",
+          "amount": 2,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhbmN0dW1KZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/95cd807e91/SanctumJewel.png",
+        "league": "Standard",
+        "id": "213c07d559b641d1b25bed5c0d31f4e00818f741cd281554f1c4380f8e422631",
+        "name": "Against the Darkness",
+        "typeLine": "Time-Lost Diamond",
+        "baseType": "Time-Lost Diamond",
+        "rarity": "Unique",
+        "ilvl": 82,
+        "identified": true,
+        "note": "~price 2 divine",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          },
+          {
+            "name": "Radius",
+            "values": [
+              [
+                "Large",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 24
+          }
+        ],
+        "explicitMods": [
+          "[SmallPassive|Small Passive] Skills in Radius also grant +2% to [Resistances|Cold Resistance]",
+          "Notable Passive Skills in Radius also grant +1% to [MaximumResistances|Maximum Cold Resistance]"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "After the fires, in the depths of the Winter of the World, all life in the Vastiri banded together. Whether serpent, hyena, human, or golem, hated enemies clasped hand to claw, built refuge, and fought side by side against the Abyssals. Thus, the Third Pact was born."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_4220027924",
+                    "min": "2",
+                    "max": "4"
+                  }
+                ]
+              },
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_3676141501",
+                    "min": "1",
+                    "max": "1"
+                  }
+                ]
+              }
+            ],
+            "implicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": null
+              }
+            ]
+          },
+          "hashes": {}
+        }
+      }
+    },
+    {
+      "id": "e4438dfe19776b6e2116b0b23fb21bbe7fe5d89e251941a429f9211dfa27cbed",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2024-12-26T18:35:05Z",
+        "stash": {
+          "name": "黄装2",
+          "x": 11,
+          "y": 1
+        },
+        "whisper": "@也许丶 你好，我想購買 力抗黑暗 時迭鑽石 標價 2 divine 在 Standard (倉庫頁 \"黄装2\"; 位置: 左 12, 上 2)",
+        "account": {
+          "name": "q337565480#8434",
+          "online": {
+            "league": "Standard"
+          },
+          "lastCharacterName": "也许丶",
+          "language": "zh_TW",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 2,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhbmN0dW1KZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/95cd807e91/SanctumJewel.png",
+        "league": "Standard",
+        "id": "e4438dfe19776b6e2116b0b23fb21bbe7fe5d89e251941a429f9211dfa27cbed",
+        "name": "Against the Darkness",
+        "typeLine": "Time-Lost Diamond",
+        "baseType": "Time-Lost Diamond",
+        "rarity": "Unique",
+        "ilvl": 82,
+        "identified": true,
+        "note": "~b/o 2 divine",
+        "corrupted": true,
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          },
+          {
+            "name": "Radius",
+            "values": [
+              [
+                "Large",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 24
+          }
+        ],
+        "enchantMods": [
+          "+9 to [Intelligence|Intelligence]"
+        ],
+        "explicitMods": [
+          "[SmallPassive|Small Passive] Skills in Radius also grant +3% to [Resistances|Lightning Resistance]",
+          "Notable Passive Skills in Radius also grant +1% to [MaximumResistances|Maximum Lightning Resistance]"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "After the fires, in the depths of the Winter of the World, all life in the Vastiri banded together. Whether serpent, hyena, human, or golem, hated enemies clasped hand to claw, built refuge, and fought side by side against the Abyssals. Thus, the Third Pact was born."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_1671376347",
+                    "min": "2",
+                    "max": "4"
+                  }
+                ]
+              },
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_1011760251",
+                    "min": "1",
+                    "max": "1"
+                  }
+                ]
+              }
+            ],
+            "implicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": null
+              }
+            ],
+            "enchant": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "enchant.stat_328541901",
+                    "min": "5",
+                    "max": "10"
+                  }
+                ]
+              }
+            ]
+          },
+          "hashes": {
+            "enchant": [
+              [
+                "enchant.stat_328541901",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "f10810da5c6b8a407fc42305f9353136114c01f189e5dce237d8b3f6be8f4204",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2024-12-26T19:48:18Z",
+        "stash": {
+          "name": "BIG",
+          "x": 2,
+          "y": 7
+        },
+        "whisper": "@cmen Hi, I would like to buy your Against the Darkness Time-Lost Diamond listed for 2 divine in Standard (stash tab \"BIG\"; position: left 3, top 8)",
+        "account": {
+          "name": "Leiksa#6198",
+          "online": {
+            "league": "Standard"
+          },
+          "lastCharacterName": "cmen",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~price",
+          "amount": 2,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhbmN0dW1KZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/95cd807e91/SanctumJewel.png",
+        "league": "Standard",
+        "id": "f10810da5c6b8a407fc42305f9353136114c01f189e5dce237d8b3f6be8f4204",
+        "name": "Against the Darkness",
+        "typeLine": "Time-Lost Diamond",
+        "baseType": "Time-Lost Diamond",
+        "rarity": "Unique",
+        "ilvl": 82,
+        "identified": true,
+        "note": "~price 2 divine",
+        "corrupted": true,
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          },
+          {
+            "name": "Radius",
+            "values": [
+              [
+                "Large",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 24
+          }
+        ],
+        "explicitMods": [
+          "[SmallPassive|Small Passive] Skills in Radius also grant +2% to [Resistances|Lightning Resistance]",
+          "Notable Passive Skills in Radius also grant +1% to [MaximumResistances|Maximum Cold Resistance]"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "After the fires, in the depths of the Winter of the World, all life in the Vastiri banded together. Whether serpent, hyena, human, or golem, hated enemies clasped hand to claw, built refuge, and fought side by side against the Abyssals. Thus, the Third Pact was born."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_1671376347",
+                    "min": "2",
+                    "max": "4"
+                  }
+                ]
+              },
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_3676141501",
+                    "min": "1",
+                    "max": "1"
+                  }
+                ]
+              }
+            ],
+            "implicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": null
+              }
+            ]
+          },
+          "hashes": {}
+        }
+      }
+    },
+    {
+      "id": "4137a8ac97f8180504f7a7fc56cdef0061032d7a8f76c52c65d76f7a8ae4b040",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2024-12-26T18:21:34Z",
+        "stash": {
+          "name": "Аук",
+          "x": 4,
+          "y": 21
+        },
+        "whisper": "@Watcherrrr Hi, I would like to buy your Against the Darkness Time-Lost Diamond listed for 2 divine in Standard (stash tab \"Аук\"; position: left 5, top 22)",
+        "account": {
+          "name": "Agrail91#3230",
+          "online": {
+            "league": "Standard"
+          },
+          "lastCharacterName": "Watcherrrr",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~price",
+          "amount": 2,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhbmN0dW1KZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/95cd807e91/SanctumJewel.png",
+        "league": "Standard",
+        "id": "4137a8ac97f8180504f7a7fc56cdef0061032d7a8f76c52c65d76f7a8ae4b040",
+        "name": "Against the Darkness",
+        "typeLine": "Time-Lost Diamond",
+        "baseType": "Time-Lost Diamond",
+        "rarity": "Unique",
+        "ilvl": 82,
+        "identified": true,
+        "note": "~price 2 divine",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          },
+          {
+            "name": "Radius",
+            "values": [
+              [
+                "Large",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 24
+          }
+        ],
+        "explicitMods": [
+          "[SmallPassive|Small Passive] Skills in Radius also grant +3% to [Resistances|Fire Resistance]",
+          "[SmallPassive|Small Passive] Skills in Radius also grant 5% reduced [Freeze|Freeze] Duration on you"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "After the fires, in the depths of the Winter of the World, all life in the Vastiri banded together. Whether serpent, hyena, human, or golem, hated enemies clasped hand to claw, built refuge, and fought side by side against the Abyssals. Thus, the Third Pact was born."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_3372524247",
+                    "min": "2",
+                    "max": "4"
+                  }
+                ]
+              },
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_2160282525",
+                    "min": "4",
+                    "max": "6"
+                  }
+                ]
+              }
+            ],
+            "implicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": null
+              }
+            ]
+          },
+          "hashes": {}
+        }
+      }
+    },
+    {
+      "id": "3c358b3798c487cc1e3eea958a203263c76d95d8d5f4b45d94a73cf7460ec2ce",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2024-12-26T17:42:39Z",
+        "stash": {
+          "name": "$$$",
+          "x": 11,
+          "y": 4
+        },
+        "whisper": "@Podosinovik Hi, I would like to buy your Against the Darkness Time-Lost Diamond listed for 2 divine in Standard (stash tab \"$$$\"; position: left 12, top 5)",
+        "account": {
+          "name": "Gynerf#3399",
+          "online": {
+            "league": "Standard"
+          },
+          "lastCharacterName": "Podosinovik",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 2,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhbmN0dW1KZXdlbCIsInciOjEsImgiOjEsInNjYWxlIjoxLCJyZWFsbSI6InBvZTIifV0/95cd807e91/SanctumJewel.png",
+        "league": "Standard",
+        "id": "3c358b3798c487cc1e3eea958a203263c76d95d8d5f4b45d94a73cf7460ec2ce",
+        "name": "Against the Darkness",
+        "typeLine": "Time-Lost Diamond",
+        "baseType": "Time-Lost Diamond",
+        "rarity": "Unique",
+        "ilvl": 82,
+        "identified": true,
+        "note": "~b/o 2 divine",
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          },
+          {
+            "name": "Radius",
+            "values": [
+              [
+                "Large",
+                0
+              ]
+            ],
+            "displayMode": 0,
+            "type": 24
+          }
+        ],
+        "explicitMods": [
+          "[SmallPassive|Small Passive] Skills in Radius also grant +4% to [Resistances|Cold Resistance]",
+          "[SmallPassive|Small Passive] Skills in Radius also grant 6% reduced [Shock|Shock] duration on you"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "After the fires, in the depths of the Winter of the World, all life in the Vastiri banded together. Whether serpent, hyena, human, or golem, hated enemies clasped hand to claw, built refuge, and fought side by side against the Abyssals. Thus, the Third Pact was born."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_99927264",
+                    "min": "4",
+                    "max": "6"
+                  }
+                ]
+              },
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_4220027924",
+                    "min": "2",
+                    "max": "4"
+                  }
+                ]
+              }
+            ],
+            "implicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": null
+              }
+            ]
+          },
+          "hashes": {}
+        }
+      }
+    }
+  ]
+}

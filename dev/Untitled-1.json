@@ -1,0 +1,85 @@
+{
+
+  "query": {
+
+    "status": { "option": "online" },
+    "stats": [{
+      "type": "and",
+      "filters": [{
+        "id": "explicit.stat_3299347043",
+        "disabled": false,
+        "value": { "min": 100 }
+
+      }, {
+        "id": "explicit.stat_2250533757",
+        "disabled": false,
+        "value": { "min": 30 }
+
+      }],
+      "disabled": false
+
+    }, {
+      "type": "weight2",
+      "filters": [
+        {
+          "id": "explicit.stat_3372524247",
+          "disabled": false
+        },
+        {
+          "id": "explicit.stat_1671376347",
+          "disabled": false
+        },
+        {
+          "id": "explicit.stat_4220027924",
+          "disabled": false
+        },
+        {
+          "id": "explicit.stat_2923486259",
+          "disabled": false
+        },
+        {
+          "id": "explicit.stat_2901986750",
+          "disabled": false
+        }
+      ],
+      "disabled": false,
+      "value": { "min": 60 }
+
+    }],
+    "filters": {
+      "type_filters": {
+        "filters": {
+          "category": { "option": "armour.boots" }
+
+        },
+        "disabled": false
+
+      },
+      "trade_filters": {
+        "filters": {
+          "price": {
+            "min": null,
+            "max": 30,
+            "option": "exalted"
+          }
+
+        },
+        "disabled": false
+
+      },
+      "equipment_filters": {
+        "filters": {
+          "ar": {
+            "min": 200,
+            "max": null
+          }
+
+        },
+        "disabled": false
+
+      }
+
+    }
+  },
+  "sort": { "price": "asc" }
+}
