@@ -32,7 +32,11 @@ type CurrencyOrb =
 type CurrencyMirror =
   | 'Mirror of Kalandra';
 
+type CurrencyGold =
+  | 'Gold';
+
 type BaseType =
+  | CurrencyGold
   | CurrencyJeweller
   | CurrencyQuality
   | CurrencyShard

@@ -23,6 +23,12 @@ function mapQuality(enter?: string): string | undefined {
 
   return `Quality ${enter}`;
 }
+function mapStackSize(enter?: string): string | undefined {
+  if (typeof enter !== 'string')
+    return undefined;
+
+  return `StackSize ${enter}`;
+}
 
 // Function to map border to the corresponding line
 function mapText(enter?: string): string | undefined {
@@ -71,19 +77,27 @@ function generateContent(obj: ValidObject): string {
   const lines = [
     mapState(obj.state),
     mapClass(obj.class),
-    mapType(obj.type),
     mapRarity(obj.rarity),
-    mapQuality(obj.quality),
+    mapType(obj.type),
     mapText(obj.text),
     mapBoarder(obj.border),
     mapBackground(obj.background),
-    mapFontSize(obj.fontSize),
     mapPlayerEffect(obj.playerEffect),
-    mapPlayerSound(obj.playerSound),
     mapMinimap(obj.minimap),
+    mapPlayerSound(obj.playerSound),
+    mapFontSize(obj.fontSize),
+    mapQuality(obj.quality),
+    mapStackSize(obj.stackSize),
   ].filter(Boolean);
 
   return lines.join('\n');
+}
+
+function convertToFilter(list: ValidObject[]) {
+  if (!Array.isArray(list))
+    throw new Error('List is not an array');
+
+  return list.map((f) => `${generateContent(f)}\n\n`).join('');
 }
 
 export async function itemFilter() {
@@ -93,9 +107,10 @@ export async function itemFilter() {
   const partOriginal = await fs.readFile(path.join(process.cwd(), 'itemFilter', 'originFilter.filter'), { encoding: 'utf-8' });
 
   // Чтение содержимого второго файла
-  const partCurrency = (await reader()).map((f) => `${generateContent(f)}\n\n`).join('');
+  const partCurrency = convertToFilter(await reader());
 
-  const partGoldGrow = await goldGrow();
+  const partGoldGrow = convertToFilter(await goldGrow());
+  console.log(`[LOG] partGoldGrow`, `<${typeof partGoldGrow}>`, partGoldGrow);
 
   // Объединение содержимого двух файлов
   const combinedContent = [

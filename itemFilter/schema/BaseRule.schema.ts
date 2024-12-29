@@ -19,6 +19,7 @@ export const ObjectSchema = object({
   rarity: optional(RaritySchema),
   playerEffect: optional(PlayerEffectSchema),
   quality: optional(string()),
+  stackSize: optional(string()),
   border: optional(string()),
   text: optional(string()),
   background: optional(string()),

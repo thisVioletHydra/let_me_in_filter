@@ -8,8 +8,11 @@ const list: BaseType[] = [
   'Regal Shard',
 ];
 
-// Схема валидации для редкости
-const BaseTypeSchema = pipe(
+// Схема валидации для отдельных значений
+const SingleBaseTypeSchema = picklist(list);
+
+// Схема валидации для массивов значений
+const ArrayBaseTypeSchema = pipe(
   array(picklist(list)),
   checkItems(
     (item, index, array) => array.indexOf(item) === index,
@@ -17,8 +20,11 @@ const BaseTypeSchema = pipe(
   ),
 );
 
+// Объединенная схема валидации
+const BaseTypeSchema = union([SingleBaseTypeSchema, ArrayBaseTypeSchema]);
+
 // Тип для редкости
-type BaseTypeValibot = typeof list[number] | (typeof list[number])[];
+type BaseTypeValibot = BaseType | (BaseType)[];
 
 // Utility type to enforce unique values in an array
 type UniqueArray<T> = T extends any ? (T extends infer U ? (U extends T ? never : U) : never)[] : never;
@@ -26,7 +32,7 @@ type UniqueArray<T> = T extends any ? (T extends infer U ? (U extends T ? never 
 // Apply the unique array type to BaseType
 type UniqueBaseTypeArray = UniqueArray<BaseTypeValibot>;
 
-function mapType(enter?: string[]): string | undefined {
+function mapType(enter?: BaseType | BaseType[]): string | undefined {
   if (!Array.isArray(enter))
     return undefined;
 
