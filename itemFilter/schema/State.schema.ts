@@ -9,8 +9,12 @@ const StateSchema = picklist(list);
 
 // Тип для состояния
 type StateValibot = typeof list[number];
-
+// Function to map state to the corresponding line
+function mapState(state: string): string {
+  return `${state}`;
+}
 export {
+  mapState,
   StateSchema,
 };
 export type {

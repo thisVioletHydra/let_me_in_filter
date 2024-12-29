@@ -2,54 +2,20 @@ import type { TierList } from '../@types/itemfilter';
 import type { ValidObject } from './schema/BaseRule.schema';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import process from 'node:process';
+import { goldGrow } from './logic/goldGrow';
+import { reader } from './rules/reader';
+import {
+  mapClass,
+  mapFontSize,
+  mapMinimap,
+  mapPlayerEffect,
+  mapPlayerSound,
+  mapRarity,
+  mapState,
+  mapType,
+} from './schema';
 
-// Function to map state to the corresponding line
-function mapState(state: string): string {
-  return `${state}`;
-}
-
-// Function to map fontSize to the corresponding line
-function mapFontSize(fontSize?: TierList): string | undefined {
-  if (typeof fontSize !== 'string')
-    return undefined;
-
-  const tier = {
-    S: 39,
-    A: 36,
-    B: 33,
-    C: 30,
-    D: 27,
-    E: 24,
-  } as const;
-
-  const key = fontSize.toUpperCase() as keyof typeof tier;
-
-  return `SetFontSize ${String(tier[key])}`;
-}
-
-// Function to map playerEffect to the corresponding line
-function mapPlayerEffect(playerEffect?: string): string | undefined {
-  if (typeof playerEffect !== 'string')
-    return undefined;
-
-  return `PlayEffect ${playerEffect}`;
-}
-
-// Function to map rarity to the corresponding line
-function mapRarity(rarity?: string[]): string | undefined {
-  if (!Array.isArray(rarity))
-    return undefined;
-
-  return `Rarity "${[...new Set(rarity)].join('" "')}"`;
-}
-
-// Function to map minimap to the corresponding line
-function mapMinimap(enter?: string[]): string | undefined {
-  if (!Array.isArray(enter))
-    return undefined;
-
-  return `MinimapIcon ${enter.length} ${enter.join(' ')}`;
-}
 // Function to map minimap to the corresponding line
 function mapQuality(enter?: string): string | undefined {
   if (typeof enter !== 'string')
@@ -69,8 +35,9 @@ function mapText(enter?: string): string | undefined {
   }
   const [, r, g, b, a] = rgbaMatch.map(Number);
 
-  return `SetTextColor ${r} ${g} ${b} ${a}`;
+  return `SetTextColor ${r} ${g} ${b} ${a === 1 ? 255 : a}`;
 }
+
 // Function to map border to the corresponding line
 function mapBackground(enter?: string): string | undefined {
   if (typeof enter !== 'string')
@@ -82,8 +49,9 @@ function mapBackground(enter?: string): string | undefined {
   }
   const [, r, g, b, a] = rgbaMatch.map(Number);
 
-  return `SetBackgroundColor ${r} ${g} ${b} ${a}`;
+  return `SetBackgroundColor ${r} ${g} ${b} ${a === 1 ? 244 : a}`;
 }
+
 // Function to map border to the corresponding line
 function mapBoarder(enter?: string): string | undefined {
   if (typeof enter !== 'string')
@@ -95,21 +63,7 @@ function mapBoarder(enter?: string): string | undefined {
   }
   const [, r, g, b, a] = rgbaMatch.map(Number);
 
-  return `SetBorderColor ${r} ${g} ${b} ${a}`;
-}
-
-function mapClass(enter?: string[]): string | undefined {
-  if (!Array.isArray(enter))
-    return undefined;
-
-  return `Class "${enter.join('" "')}"`;
-}
-
-function mapType(enter?: string[]): string | undefined {
-  if (!Array.isArray(enter))
-    return undefined;
-
-  return `BaseType "${enter.join('" "')}"`;
+  return `SetBorderColor ${r} ${g} ${b} ${a === 1 ? 255 : a}`;
 }
 
 // Function to generate content for a ValidObject
@@ -121,45 +75,36 @@ function generateContent(obj: ValidObject): string {
     mapRarity(obj.rarity),
     mapQuality(obj.quality),
     mapText(obj.text),
-    mapBackground(obj.border),
-    mapBoarder(obj.background),
-    mapPlayerEffect(obj.playerEffect),
-    mapMinimap(obj.minimap),
+    mapBoarder(obj.border),
+    mapBackground(obj.background),
     mapFontSize(obj.fontSize),
+    mapPlayerEffect(obj.playerEffect),
+    mapPlayerSound(obj.playerSound),
+    mapMinimap(obj.minimap),
   ].filter(Boolean);
 
   return lines.join('\n');
 }
 
 export async function itemFilter() {
-  const list: ValidObject[] = [
-    {
-      state: 'Show',
-      class: ['Stackable Currency'],
-      type: ['Regal Shard'],
-      fontSize: 'E',
-      text: 'rgba(0, 0, 0, 255)',
-      background: 'rgba(249, 181, 25, 255)',
-      border: 'rgba(0, 0, 0, 255)',
-    },
-    {
-      state: 'Show',
-      rarity: ['Magic', 'Rare', 'Rare'],
-      class: ['Belt', 'Ring', 'Amulet', 'Charm'],
-      border: 'rgba(209, 209, 209, 244)',
-    },
-    {
-      state: 'Show',
-      rarity: ['Normal', 'Magic', 'Rare'],
-      quality: '>= 1',
-      border: 'rgba(209, 209, 209, 244)',
-    },
-  ];
+  console.log('itemFilter', 'ready!');
 
-  console.log('itemFilter');
-  await fs.writeFile(
-    path.join(__dirname, 'dist', 'example.filter'),
-    list.map(generateContent).join('\n\n'),
-  );
+  // Чтение содержимого первого файла
+  const partOriginal = await fs.readFile(path.join(process.cwd(), 'itemFilter', 'originFilter.filter'), { encoding: 'utf-8' });
+
+  // Чтение содержимого второго файла
+  const partCurrency = (await reader()).map((f) => `${generateContent(f)}\n\n`).join('');
+
+  const partGoldGrow = await goldGrow();
+
+  // Объединение содержимого двух файлов
+  const combinedContent = [
+    partCurrency,
+    partGoldGrow,
+    partOriginal,
+  ].join('\n');
+
+  // Запись объединенного содержимого в новый файл
+  await fs.writeFile(path.join('c:/Users/Mirajana/OneDrive/Documenten/My Games/Path of Exile 2/', 'let_me_in.filter'), combinedContent, { encoding: 'utf-8' });
 }
 itemFilter().catch(console.error);

@@ -21,9 +21,15 @@ type UniqueArray<T> = T extends any ? (T extends infer U ? (U extends T ? never 
 
 // Apply the unique array type to Class
 type UniqueClassArray = UniqueArray<ClassValibot>;
+function mapClass(enter?: string[]): string | undefined {
+  if (!Array.isArray(enter))
+    return undefined;
 
+  return `Class "${enter.join('" "')}"`;
+}
 export {
   ClassSchema,
+  mapClass,
 };
 export type {
   ClassValibot,

@@ -6,6 +6,7 @@ import { ClassSchema } from './Class.schema';
 import { FontSizeSchema } from './FontSize.schema';
 import { MinimapSchema } from './Minimap.schema';
 import { PlayerEffectSchema } from './PlayEffect.schema';
+import { PlayerSoundSchema } from './PlayerSound.schema';
 import { RaritySchema } from './Rarity.schema';
 import { StateSchema } from './State.schema';
 import { BaseTypeSchema } from './Type.schema';
@@ -23,6 +24,7 @@ export const ObjectSchema = object({
   background: optional(string()),
   class: optional(ClassSchema),
   type: optional(BaseTypeSchema),
+  playerSound: optional(PlayerSoundSchema),
 });
 
 // Тип для объекта

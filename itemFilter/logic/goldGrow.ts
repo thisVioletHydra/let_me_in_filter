@@ -1,0 +1,5 @@
+function goldGrow() {
+
+}
+
+export { goldGrow };

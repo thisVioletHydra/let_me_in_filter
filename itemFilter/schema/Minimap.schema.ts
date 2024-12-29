@@ -6,7 +6,6 @@ const Size: MapSize[] = [
   'Small',
   'Normal',
   'Large',
-  'None',
 ];
 
 const Color: BaseColor[] = [
@@ -53,8 +52,23 @@ const MinimapSchema = union([
 
 // Тип для объекта Minimap
 type MinimapValibot = typeof MinimapSchema;
+// Function to map minimap to the corresponding line
+function mapMinimap(enter?: [BaseIcon, BaseColor] | [BaseIcon, BaseColor, MapSize]): string | undefined {
+  if (!Array.isArray(enter))
+    return undefined;
 
+  const size = {
+    Large: 0,
+    Normal: 1,
+    Small: 2,
+  } satisfies Record<MapSize, number>;
+
+  const iconSize = size[enter[2] || 'Small'];
+
+  return `MinimapIcon ${iconSize} ${enter[1]} ${enter[0]}`;
+}
 export {
+  mapMinimap,
   MinimapSchema,
 };
 export type {

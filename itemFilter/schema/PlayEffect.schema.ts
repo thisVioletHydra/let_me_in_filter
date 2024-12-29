@@ -21,8 +21,15 @@ const PlayerEffectSchema = picklist(list);
 
 // Тип для объекта PlayEffect
 type PlayerEffectValibot = typeof list[number];
+// Function to map playerEffect to the corresponding line
+function mapPlayerEffect(playerEffect?: string): string | undefined {
+  if (typeof playerEffect !== 'string')
+    return undefined;
 
+  return `PlayEffect ${playerEffect}`;
+}
 export {
+  mapPlayerEffect,
   PlayerEffectSchema,
 };
 export type {

@@ -21,8 +21,15 @@ type UniqueArray<T> = T extends any ? (T extends infer U ? (U extends T ? never 
 
 // Apply the unique array type to Rarity
 type UniqueRarityArray = UniqueArray<RarityValibot>;
+// Function to map rarity to the corresponding line
+function mapRarity(rarity?: string[]): string | undefined {
+  if (!Array.isArray(rarity))
+    return undefined;
 
+  return `Rarity "${[...new Set(rarity)].join('" "')}"`;
+}
 export {
+  mapRarity,
   RaritySchema,
 };
 export type {
