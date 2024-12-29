@@ -103,12 +103,8 @@ function convertToFilter(list: ValidObject[]) {
 export async function itemFilter() {
   console.log('itemFilter', 'ready!');
 
-  // Чтение содержимого первого файла
   const partOriginal = await fs.readFile(path.join(process.cwd(), 'itemFilter', 'originFilter.filter'), { encoding: 'utf-8' });
-
-  // Чтение содержимого второго файла
   const partCurrency = convertToFilter(await reader());
-
   const partGoldGrow = convertToFilter(await goldGrow());
   console.log(`[LOG] partGoldGrow`, `<${typeof partGoldGrow}>`, partGoldGrow);
 

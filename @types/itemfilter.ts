@@ -35,7 +35,15 @@ type CurrencyMirror =
 type CurrencyGold =
   | 'Gold';
 
+type LeagueBreach =
+  | 'Breachstone'
+  | 'Breach Splinter';
+
+type League =
+  | LeagueBreach;
+
 type BaseType =
+  | League
   | CurrencyGold
   | CurrencyJeweller
   | CurrencyQuality

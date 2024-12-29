@@ -105,7 +105,7 @@ function combinedItems(items: Record<TierList, ValidObject>[]) {
   }, {});
 }
 
-async function reader() {
+async function reader(): Promise<ValidObject[]> {
   const dirPath = path.join(__dirname, '..', 'rules');
   const list = await readChilds(dirPath);
 

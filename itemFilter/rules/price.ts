@@ -42,6 +42,10 @@ const price: PriceMap = new Map([
 
   // CurrencyMirror
   ['Mirror of Kalandra', `1/${DIV * 283}`],
+
+  // LeagueBreach
+  ['Breach Splinter', '4/1'],
+  ['Breachstone', '1/73'],
 ]);
 
 const greedCoefficient: GreedCoefficientMap = new Map<BaseType, number>([
@@ -49,6 +53,7 @@ const greedCoefficient: GreedCoefficientMap = new Map<BaseType, number>([
   ['Vaal Orb', 1],
   ['Orb of Alchemy', 1],
   ['Exalted Orb', 1],
+  ['Breach Splinter', 1],
   // ['Orb of Transmutation', -1],
   // Добавьте другие предметы и их коэффициенты жадности по мере необходимости
 ]);
