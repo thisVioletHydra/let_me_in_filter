@@ -27,7 +27,8 @@ async function generateObjectsFromFile({
       const rarityMatch = description.match(/Rarity: (.+)/);
       const baseTypeMatch = description.match(/Rarity: .+\r?\n([^\r\n]+)/);
 
-      const classArray = classMatch ? [classMatch[1]] : [];
+      const [classArray] = classMatch ? [classMatch[1]] : [];
+      console.log(`[LOG] classArray`, `<${typeof classArray}>`, classArray);
       const rarityArray = rarityMatch ? [rarityMatch[1]] : [];
       const baseType = baseTypeMatch ? [baseTypeMatch[1]] : [];
 
@@ -111,9 +112,11 @@ async function reader(): Promise<ValidObject[]> {
 
   const priceCurrency = getPrice();
 
-  const result = (await Promise.all(
-    list.map(async (f) => generateObjectsFromFile({ filePath: f, priceCurrency })),
-  )).flat() as Record<TierList, ValidObject>[];
+  const result = (
+    await Promise.all(
+      list.map(async (f) => generateObjectsFromFile({ filePath: f, priceCurrency })),
+    )
+  ).flat() as Record<TierList, ValidObject>[];
 
   const combineResult = combinedItems(result);
   const tierOrder: TierList[] = tierList;

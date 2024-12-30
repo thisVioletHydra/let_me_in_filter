@@ -5,27 +5,22 @@ import { array, checkItems, picklist, pipe, union } from 'valibot';
 const list: Class[] = ['Belt', 'Ring', 'Amulet', 'Charm', 'Stackable Currency'];
 
 // Схема валидации для редкости
-const ClassSchema = pipe(
-  array(picklist(list)),
-  checkItems(
-    (item, index, array) => array.indexOf(item) === index,
-    'Duplicate items are not allowed.',
-  ),
-);
+const ClassSchema = picklist(list);
 
 // Тип для редкости
-type ClassValibot = typeof list[number] | (typeof list[number])[];
+type ClassValibot = typeof list[number];
 
 // Utility type to enforce unique values in an array
 type UniqueArray<T> = T extends any ? (T extends infer U ? (U extends T ? never : U) : never)[] : never;
 
 // Apply the unique array type to Class
 type UniqueClassArray = UniqueArray<ClassValibot>;
-function mapClass(enter?: string[]): string | undefined {
-  if (!Array.isArray(enter))
-    return undefined;
+function mapClass(enter?: string): string | undefined {
+  console.log(`[LOG] enter`, `<${typeof enter}>`, enter);
+  if (typeof enter !== 'string')
+    throw new TypeError(`mapClass must be string, u get: ${typeof enter}`);
 
-  return `Class "${enter.join('" "')}"`;
+  return `Class "${enter}"`;
 }
 export {
   ClassSchema,

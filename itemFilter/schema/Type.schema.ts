@@ -24,7 +24,7 @@ const ArrayBaseTypeSchema = pipe(
 const BaseTypeSchema = union([SingleBaseTypeSchema, ArrayBaseTypeSchema]);
 
 // Тип для редкости
-type BaseTypeValibot = BaseType | (BaseType)[];
+type BaseTypeValibot = BaseType[];
 
 // Utility type to enforce unique values in an array
 type UniqueArray<T> = T extends any ? (T extends infer U ? (U extends T ? never : U) : never)[] : never;

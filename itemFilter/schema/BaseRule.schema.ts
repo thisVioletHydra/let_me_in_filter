@@ -23,6 +23,7 @@ export const ObjectSchema = object({
   border: optional(string()),
   text: optional(string()),
   background: optional(string()),
+  lvl: optional(string()),
   class: optional(ClassSchema),
   type: optional(BaseTypeSchema),
   playerSound: optional(PlayerSoundSchema),

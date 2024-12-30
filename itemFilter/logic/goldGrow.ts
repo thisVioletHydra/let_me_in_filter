@@ -16,7 +16,7 @@ async function goldGrow(): Promise<ValidObject[]> {
   return new Promise((resolve) => {
     return resolve(tierList.map((f): ValidObject => ({
       state: 'Show',
-      class: ['Stackable Currency'],
+      class: 'Stackable Currency',
       fontSize: f,
       type: ['Gold'],
       stackSize: `>= ${goldTier[f]}`,
