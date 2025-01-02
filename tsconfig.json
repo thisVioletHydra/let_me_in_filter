@@ -1,4 +1,5 @@
 {
+  "extends": "@vue/tsconfig/tsconfig.json",
   "display": "TypeScript compiler",
   "compilerOptions": {
     "incremental": true,
@@ -15,13 +16,16 @@
     "baseUrl": ".",
     "rootDir": ".",
     "module": "ESNext",
-    "moduleResolution": "Node",
+    "moduleResolution": "bundler",
     "paths": {
       "~~/*": [
         "src/*"
       ],
       "~~components/*": [
         "src/components/*"
+      ],
+      "~~assets/*": [
+        "src/assets/*"
       ]
     },
     "resolveJsonModule": true,
