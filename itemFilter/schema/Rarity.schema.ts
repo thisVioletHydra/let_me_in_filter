@@ -5,13 +5,14 @@ import { array, checkItems, picklist, pipe, union } from 'valibot';
 const list: Rarity[] = ['Normal', 'Magic', 'Unique', 'Rare'];
 
 // Схема валидации для редкости
-const RaritySchema = pipe(
-  array(picklist(list)),
-  checkItems(
-    (item, index, array) => array.indexOf(item) === index,
-    'Duplicate items are not allowed.',
-  ),
-);
+const RaritySchema
+  = pipe(
+    union([array(picklist(list))]),
+    checkItems(
+      (item, index, array) => array.indexOf(item) === index,
+      'Duplicate items are not allowed.',
+    ),
+  );
 
 // Тип для редкости
 type RarityValibot = typeof list[number] | (typeof list[number])[];

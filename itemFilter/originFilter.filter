@@ -13,6 +13,27 @@
 # Unidentified
 
 
+Show
+Class "Map Fragments"
+BaseType "Fate"
+SetTextColor 255 85 85 255
+SetBorderColor 255 85 85 255
+SetBackgroundColor 40 0 30 244
+PlayAlertSound 3 100
+PlayEffect Red
+MinimapIcon 2 Red Hexagon
+SetFontSize 36
+
+Show
+Class "Pinnacle Keys"
+SetTextColor 255 85 85 255
+SetBorderColor 255 85 85 255
+SetBackgroundColor 40 0 30 244
+PlayAlertSound 3 100
+PlayEffect Red
+MinimapIcon 2 Red Hexagon
+SetFontSize 36
+
 
 Show
 Class "Stackable Currency"
@@ -78,16 +99,7 @@ SetBorderColor 223 78 250 255
 SetBackgroundColor 20 20 0 244
 SetFontSize 39
 
-Show
-Class "Map Fragments"
-BaseType "Fate"
-SetTextColor 255 85 85 255
-SetBorderColor 255 85 85 255
-SetBackgroundColor 40 0 30 244
-PlayAlertSound 3 100
-PlayEffect Red
-MinimapIcon 2 Red Hexagon
-SetFontSize 36
+
 
 
 Show
@@ -504,6 +516,14 @@ SetBackgroundColor 255 255 255 244
 PlayAlertSound 6 100
 PlayEffect Red
 MinimapIcon 2 Red Kite
+
+ 
+
+
+
+Hide
+ItemLevel < "19"
+BaseType "Uncut Spirit Gem" "Uncut Skill Gem"
 
 Show
 BaseType "Uncut Spirit Gem"

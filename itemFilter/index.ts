@@ -1,10 +1,12 @@
-import type { TierList } from '../@types/itemfilter';
 import type { ValidObject } from './schema/BaseRule.schema';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { generateManifest } from './logic/generateManifest';
 import { goldGrow } from './logic/goldGrow';
-import { reader } from './rules/reader';
+import { omen } from './logic/omen';
+import { reader } from './logic/reader';
+import { socketable } from './logic/socketable';
 import {
   mapClass,
   mapFontSize,
@@ -22,6 +24,12 @@ function mapQuality(enter?: string): string | undefined {
     return undefined;
 
   return `Quality ${enter}`;
+}
+function mapStackSize(enter?: string): string | undefined {
+  if (typeof enter !== 'string')
+    return undefined;
+
+  return `StackSize ${enter}`;
 }
 
 // Function to map border to the corresponding line
@@ -66,40 +74,127 @@ function mapBoarder(enter?: string): string | undefined {
   return `SetBorderColor ${r} ${g} ${b} ${a === 1 ? 255 : a}`;
 }
 
+function mapItemLevel(enter?: string): string | undefined {
+  if (typeof enter !== 'string')
+    return undefined;
+
+  return `ItemLevel ${enter}`;
+}
+
 // Function to generate content for a ValidObject
 function generateContent(obj: ValidObject): string {
   const lines = [
     mapState(obj.state),
     mapClass(obj.class),
-    mapType(obj.type),
     mapRarity(obj.rarity),
-    mapQuality(obj.quality),
+    mapType(obj.type),
     mapText(obj.text),
     mapBoarder(obj.border),
     mapBackground(obj.background),
-    mapFontSize(obj.fontSize),
     mapPlayerEffect(obj.playerEffect),
-    mapPlayerSound(obj.playerSound),
     mapMinimap(obj.minimap),
+    mapPlayerSound(obj.playerSound),
+    mapFontSize(obj.fontSize),
+    mapQuality(obj.quality),
+    mapStackSize(obj.stackSize),
+    mapItemLevel(obj.lvl),
   ].filter(Boolean);
 
   return lines.join('\n');
 }
 
+function convertToFilter(list: ValidObject[]) {
+  if (!Array.isArray(list))
+    throw new Error('List is not an array');
+
+  return list.map((f) => `${generateContent(f)}\n\n`).join('');
+}
+
 export async function itemFilter() {
   console.log('itemFilter', 'ready!');
 
-  // Чтение содержимого первого файла
+  await generateManifest();
+
   const partOriginal = await fs.readFile(path.join(process.cwd(), 'itemFilter', 'originFilter.filter'), { encoding: 'utf-8' });
+  const partCurrency = convertToFilter(await reader());
+  const partOmen = convertToFilter(await omen());
+  const partSocketable = convertToFilter(await socketable());
 
-  // Чтение содержимого второго файла
-  const partCurrency = (await reader()).map((f) => `${generateContent(f)}\n\n`).join('');
+  const partGoldGrow = convertToFilter(await goldGrow());
 
-  const partGoldGrow = await goldGrow();
+  // Item Class: Bows
+  // Rarity: Rare
+  // Advanced Zealot Bow
+  // --------
+  // Physical Damage: 46-69
+  // Critical Hit Chance: 5.00%
+  // Attacks per Second: 1.20
+  // --------
+  // Requirements:
+  // Dexterity: 142 (unmet)
+  // --------
+  // Sockets: S
+  // --------
+  // Item Level: 80
+  // --------
+  // Unidentified
+
+  const custome = convertToFilter([
+    {
+      state: 'Show',
+      class: 'Belt',
+      rarity: ['Normal'],
+      type: ['Heavy Belt'],
+      lvl: '>= 55',
+      fontSize: 'D',
+      border: 'rgba(249, 53, 97, 1)',
+      background: 'rgba(0, 0, 0, 1)',
+    },
+    {
+      state: 'Show',
+      class: 'Amulet',
+      rarity: ['Normal'],
+      type: ['Stellar Amulet'],
+      lvl: '>= 24',
+      fontSize: 'D',
+      border: 'rgba(249, 53, 97, 1)',
+      background: 'rgba(0, 0, 0, 1)',
+    },
+  ]);
+  const replacerBaseCurrency = convertToFilter([
+    {
+      state: 'Show',
+      class: 'Stackable Currency',
+      type: ['Breach Splinter'],
+      text: 'rgba(255, 255, 255, 1)',
+      border: 'rgba(222, 100, 255, 155)',
+      background: 'rgba(100, 15, 120, 1)',
+      playerSound: 2,
+      playerEffect: 'Purple',
+      minimap: ['Circle', 'Purple', 'Small'],
+      fontSize: 'B',
+    },
+    {
+      state: 'Show',
+      class: 'Stackable Currency',
+      type: ['Simulacrum Splinter'],
+      text: 'rgba(205, 209, 227, 1)',
+      border: 'rgba(152, 157, 167, 1)',
+      background: 'rgba(21, 32, 50, 1)',
+      playerSound: 2,
+      playerEffect: 'Grey',
+      minimap: ['Circle', 'Grey', 'Small'],
+      fontSize: 'B',
+    },
+  ]);
 
   // Объединение содержимого двух файлов
   const combinedContent = [
+    custome,
+    replacerBaseCurrency,
     partCurrency,
+    partSocketable,
+    partOmen,
     partGoldGrow,
     partOriginal,
   ].join('\n');

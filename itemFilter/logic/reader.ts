@@ -27,7 +27,8 @@ async function generateObjectsFromFile({
       const rarityMatch = description.match(/Rarity: (.+)/);
       const baseTypeMatch = description.match(/Rarity: .+\r?\n([^\r\n]+)/);
 
-      const classArray = classMatch ? [classMatch[1]] : [];
+      const [classArray] = classMatch ? [classMatch[1]] : [];
+
       const rarityArray = rarityMatch ? [rarityMatch[1]] : [];
       const baseType = baseTypeMatch ? [baseTypeMatch[1]] : [];
 
@@ -53,13 +54,15 @@ async function generateObjectsFromFile({
 
       const exchange = getExchange(tierList);
 
-      return {
-        [tierList]: {
-          class: classArray,
-          type: baseType,
-          ...exchange,
-        },
-      };
+      return classArray === 'Stackable Currency'
+        ? {
+            [tierList]: {
+              class: classArray,
+              type: baseType,
+              ...exchange,
+            },
+          }
+        : undefined;
     });
 
     return generatedObjects;
@@ -92,6 +95,9 @@ async function readChilds(dirPath: string): Promise<string[]> {
 
 function combinedItems(items: Record<TierList, ValidObject>[]) {
   return items.reduce<Record<TierList, ValidObject>>((acc, f) => {
+    if (f === undefined)
+      return acc;
+
     const tier = Object.keys(f)[0] as TierList;
 
     acc[tier] = {
@@ -105,15 +111,17 @@ function combinedItems(items: Record<TierList, ValidObject>[]) {
   }, {});
 }
 
-async function reader() {
+async function reader(): Promise<ValidObject[]> {
   const dirPath = path.join(__dirname, '..', 'rules');
   const list = await readChilds(dirPath);
 
   const priceCurrency = getPrice();
 
-  const result = (await Promise.all(
-    list.map(async (f) => generateObjectsFromFile({ filePath: f, priceCurrency })),
-  )).flat() as Record<TierList, ValidObject>[];
+  const result = (
+    await Promise.all(
+      list.map(async (f) => generateObjectsFromFile({ filePath: f, priceCurrency })),
+    )
+  ).flat() as Record<TierList, ValidObject>[];
 
   const combineResult = combinedItems(result);
   const tierOrder: TierList[] = tierList;

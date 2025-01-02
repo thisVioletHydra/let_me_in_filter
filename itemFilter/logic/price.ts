@@ -1,4 +1,5 @@
 import type { BaseType, TierList } from '../../@types/itemfilter';
+
 import { tierList } from './tierList';
 
 const EX = 1;
@@ -8,7 +9,56 @@ type PriceMap = Map<BaseType, `${number}/${number}`>;
 type GreedCoefficientMap = Map<BaseType, number>;
 type MarketQuantityMap = Map<BaseType, number>;
 
-const price: PriceMap = new Map([
+const price: PriceMap = new Map<BaseType, `${number}/${number}`>([
+  // Distilled
+  ['Distilled Ire', '103/48'],
+  ['Distilled Guilt', '5/7'],
+  ['Distilled Despair', '1/19'],
+  ['Distilled Envy', '2/5'],
+  ['Distilled Greed', '1/2'],
+  ['Distilled Paranoia', '5/29'],
+  ['Distilled Disgust', '3/20'],
+  ['Distilled Fear', '1/58'],
+  ['Distilled Suffering', '1/167'],
+  ['Distilled Isolation', '1/514'],
+
+  // Omen
+  ['Omen of Sinistral Alchemy', '5/34'],
+  ['Omen of Dextral Alchemy', '1/1'],
+  ['Omen of Sinistral Coronation', '3/4'],
+  ['Omen of Dextral Coronation', '9/2'],
+  ['Omen of Refreshment', '3/1'],
+  ['Omen of Resurgence', '1/10'],
+  ['Omen of Corruption', '1/80'],
+  ['Omen of Amelioration', '2/143'],
+  ['Omen of Sinistral Exaltation', '1/5'],
+  ['Omen of Dextral Exaltation', '2/3'],
+  ['Omen of Greater Annulment', '1/4'],
+  ['Omen of Whittling', `1/${DIV * 6}`],
+  ['Omen of Sinistral Erasure', `1/${DIV * 10}`],
+  ['Omen of Dextral Erasure', `1/${DIV * 11}`],
+  ['Omen of Sinistral Annulment', `1/${DIV * 9}`],
+  ['Omen of Dextral Annulment', `1/${DIV * 11}`],
+  ['Omen of Greater Exaltation', '5/4'],
+
+  // Catalyst
+  ['Flesh Catalyst', '35/1'],
+  ['Neural Catalyst', '43/10'],
+  ['Carapace Catalyst', '500/17'],
+  ['Adaptive Catalyst', '5/2'],
+  ['Xoph\'s Catalyst', '52/3'],
+  ['Tul\'s Catalyst', '49/11'],
+  ['Esh\'s Catalyst', '6/1'],
+  ['Uul-Netol\'s Catalyst', '24/1'],
+  ['Reaver Catalyst', '26/5'],
+  ['Sibilant Catalyst', '18/1'],
+  ['Chayula\'s Catalyst', '63/10'],
+  ['Skittering Catalyst', '24/1'],
+
+  // Delirium
+  ['Simulacrum', '1/230'],
+  ['Simulacrum Splinter', '25/19'],
+
   // CurrencyShard
   ['Artificer\'s Shard', '6/1'],
   ['Transmutation Shard', '17/1'],
@@ -42,13 +92,48 @@ const price: PriceMap = new Map([
 
   // CurrencyMirror
   ['Mirror of Kalandra', `1/${DIV * 283}`],
+
+  // LeagueBreach
+  ['Breach Splinter', '4/1'],
+  ['Breachstone', '1/73'],
+
+  // Rune
+  ['Desert Rune', '20/1'],
+  ['Glacial Rune', '19/1'],
+  ['Storm Rune', '25/2'],
+  ['Iron Rune', '80/23'],
+  ['Iron Rune', '80/23'],
+  ['Body Rune', '22/1'],
+  ['Mind Rune', '33/1'],
+  ['Vision Rune', '40/1'],
+  ['Inspiration Rune', '13/1'],
+  ['Stone Rune', '29/1'],
+  ['Rebirth Rune', '13/1'],
+
+  // Soul Core of Tacati
+  ['Soul Core of Topotante', '4/23'],
+  ['Soul Core of Tacati', '4/22'],
+  ['Soul Core of Opiloti', '4/23'],
+  ['Soul Core of Jiquani', '4/23'],
+  ['Soul Core of Zalatl', '1/13'],
+  ['Soul Core of Citaqualotl', '1/5'],
+  ['Soul Core of Puhuarte', '4/21'],
+  ['Soul Core of Tzamoto', '1/6'],
+  ['Soul Core of Xopec', '1/6'],
+  ['Soul Core of Quipolatl', '1/6'],
+  ['Soul Core of Ticaba', '4/23'],
+  ['Soul Core of Atmohua', '39/25'],
+  ['Soul Core of Cholotl', '12/7'],
+  ['Soul Core of Zantipi', '3/1'],
+  ['Soul Core of Azcapa', '1/300'],
 ]);
 
-const greedCoefficient: GreedCoefficientMap = new Map<BaseType, number>([
+const greedCoefficient: GreedCoefficientMap = new Map([
   ['Lesser Jeweller\'s Orb', 1],
   ['Vaal Orb', 1],
   ['Orb of Alchemy', 1],
   ['Exalted Orb', 1],
+  ['Breach Splinter', 1],
   // ['Orb of Transmutation', -1],
   // Добавьте другие предметы и их коэффициенты жадности по мере необходимости
 ]);
