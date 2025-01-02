@@ -13,7 +13,7 @@ const SingleBaseTypeSchema = picklist(list);
 
 // Схема валидации для массивов значений
 const ArrayBaseTypeSchema = pipe(
-  array(picklist(list)),
+  union([array(picklist(list))]),
   checkItems(
     (item, index, array) => array.indexOf(item) === index,
     'Duplicate items are not allowed.',

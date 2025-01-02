@@ -1,10 +1,12 @@
-import type { TierList } from '../@types/itemfilter';
 import type { ValidObject } from './schema/BaseRule.schema';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { generateManifest } from './logic/generateManifest';
 import { goldGrow } from './logic/goldGrow';
-import { reader } from './rules/reader';
+import { omen } from './logic/omen';
+import { reader } from './logic/reader';
+import { socketable } from './logic/socketable';
 import {
   mapClass,
   mapFontSize,
@@ -111,26 +113,88 @@ function convertToFilter(list: ValidObject[]) {
 export async function itemFilter() {
   console.log('itemFilter', 'ready!');
 
+  await generateManifest();
+
   const partOriginal = await fs.readFile(path.join(process.cwd(), 'itemFilter', 'originFilter.filter'), { encoding: 'utf-8' });
   const partCurrency = convertToFilter(await reader());
-  const partGoldGrow = convertToFilter(await goldGrow());
-  console.log(`[LOG] partGoldGrow`, `<${typeof partGoldGrow}>`, partGoldGrow);
+  const partOmen = convertToFilter(await omen());
+  const partSocketable = convertToFilter(await socketable());
 
-  const custome = convertToFilter([{
-    state: 'Show',
-    class: 'Belt',
-    rarity: ['Normal'],
-    type: ['Heavy Belt'],
-    lvl: '>= 55',
-    fontSize: 'D',
-    border: 'rgba(249, 53, 97, 1)',
-    background: 'rgba(0, 0, 0, 1)',
-  }]);
+  const partGoldGrow = convertToFilter(await goldGrow());
+
+  // Item Class: Bows
+  // Rarity: Rare
+  // Advanced Zealot Bow
+  // --------
+  // Physical Damage: 46-69
+  // Critical Hit Chance: 5.00%
+  // Attacks per Second: 1.20
+  // --------
+  // Requirements:
+  // Dexterity: 142 (unmet)
+  // --------
+  // Sockets: S
+  // --------
+  // Item Level: 80
+  // --------
+  // Unidentified
+
+  const custome = convertToFilter([
+    {
+      state: 'Show',
+      class: 'Belt',
+      rarity: ['Normal'],
+      type: ['Heavy Belt'],
+      lvl: '>= 55',
+      fontSize: 'D',
+      border: 'rgba(249, 53, 97, 1)',
+      background: 'rgba(0, 0, 0, 1)',
+    },
+    {
+      state: 'Show',
+      class: 'Amulet',
+      rarity: ['Normal'],
+      type: ['Stellar Amulet'],
+      lvl: '>= 24',
+      fontSize: 'D',
+      border: 'rgba(249, 53, 97, 1)',
+      background: 'rgba(0, 0, 0, 1)',
+    },
+  ]);
+  const replacerBaseCurrency = convertToFilter([
+    {
+      state: 'Show',
+      class: 'Stackable Currency',
+      type: ['Breach Splinter'],
+      text: 'rgba(255, 255, 255, 1)',
+      border: 'rgba(222, 100, 255, 155)',
+      background: 'rgba(100, 15, 120, 1)',
+      playerSound: 2,
+      playerEffect: 'Purple',
+      minimap: ['Circle', 'Purple', 'Small'],
+      fontSize: 'B',
+    },
+    {
+      state: 'Show',
+      class: 'Stackable Currency',
+      type: ['Simulacrum Splinter'],
+      text: 'rgba(205, 209, 227, 1)',
+      border: 'rgba(152, 157, 167, 1)',
+      background: 'rgba(21, 32, 50, 1)',
+      playerSound: 2,
+      playerEffect: 'Grey',
+      minimap: ['Circle', 'Grey', 'Small'],
+      fontSize: 'B',
+    },
+  ]);
 
   // Объединение содержимого двух файлов
   const combinedContent = [
     custome,
+    replacerBaseCurrency,
     partCurrency,
+    partSocketable,
+    partOmen,
     partGoldGrow,
     partOriginal,
   ].join('\n');

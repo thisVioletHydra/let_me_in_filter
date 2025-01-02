@@ -1,6 +1,6 @@
 import type { TierList } from '../../@types/itemfilter';
 import { picklist } from 'valibot';
-import { tierList } from '../rules/tierList';
+import { tierList } from '../logic/tierList';
 
 // Массив возможных значений размера шрифта
 const list: TierList[] = tierList;

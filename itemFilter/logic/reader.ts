@@ -28,7 +28,7 @@ async function generateObjectsFromFile({
       const baseTypeMatch = description.match(/Rarity: .+\r?\n([^\r\n]+)/);
 
       const [classArray] = classMatch ? [classMatch[1]] : [];
-      console.log(`[LOG] classArray`, `<${typeof classArray}>`, classArray);
+
       const rarityArray = rarityMatch ? [rarityMatch[1]] : [];
       const baseType = baseTypeMatch ? [baseTypeMatch[1]] : [];
 
@@ -54,13 +54,15 @@ async function generateObjectsFromFile({
 
       const exchange = getExchange(tierList);
 
-      return {
-        [tierList]: {
-          class: classArray,
-          type: baseType,
-          ...exchange,
-        },
-      };
+      return classArray === 'Stackable Currency'
+        ? {
+            [tierList]: {
+              class: classArray,
+              type: baseType,
+              ...exchange,
+            },
+          }
+        : undefined;
     });
 
     return generatedObjects;
@@ -93,6 +95,9 @@ async function readChilds(dirPath: string): Promise<string[]> {
 
 function combinedItems(items: Record<TierList, ValidObject>[]) {
   return items.reduce<Record<TierList, ValidObject>>((acc, f) => {
+    if (f === undefined)
+      return acc;
+
     const tier = Object.keys(f)[0] as TierList;
 
     acc[tier] = {

@@ -1,3 +1,5 @@
+import type { ManifestBaseType } from './manifest.baseType';
+
 type CurrencyJeweller =
   | 'Lesser Jeweller\'s Orb'
   | 'Greater Jeweller\'s Orb'
@@ -42,8 +44,18 @@ type LeagueBreach =
 type League =
   | LeagueBreach;
 
+type CustomeItems =
+  | 'Stellar Amulet'
+  | 'Heavy Belt';
+
+type CurrencyRune =
+  | 'Stone Rune';
+
 type BaseType =
+  | ManifestBaseType
+  | CustomeItems
   | League
+  | CurrencyRune
   | CurrencyGold
   | CurrencyJeweller
   | CurrencyQuality
@@ -59,6 +71,7 @@ type State =
 
 type Class =
   | 'Skill Gem'
+  | 'Bows'
   | 'Support gem'
   | 'Relics'
   | 'Stackable Currency'
@@ -68,6 +81,7 @@ type Class =
   | 'Ring'
   | 'Amulet'
   | 'Charm'
+  | 'Map Fragments'
   | 'Currency';
 
 type Rarity =
@@ -118,8 +132,5 @@ type TierList =
   | 'D'
   | 'E'
   | 'F';
-
-// type PlayerSound =
-// | 0;
 
 export type { BaseColor, BaseIcon, BaseType, Class, MapSize, Rarity, State, TierList };

@@ -1,5 +1,5 @@
 import type { ValidObject } from '../schema/BaseRule.schema';
-import { tierList } from '../rules/tierList';
+import { tierList } from './tierList';
 
 async function goldGrow(): Promise<ValidObject[]> {
   const goldTier = {
