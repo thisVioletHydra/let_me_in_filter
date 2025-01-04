@@ -300,30 +300,15 @@ PlayEffect White
 PlayAlertSound 5 100
 SetFontSize 33
 
-# Show
-# Class "Waystone"
-# Rarity "Rare"
-# WaystoneTier >= 0
-# SetTextColor 255 1 1 255
-
-
+ 
 
 Show  
-Rarity "Rare"
-Class "Jewel"
-SetTextColor 227 255 143 255
+Rarity "Normal" "Magic" "Rare"
+Class "Jewels"
+# SetTextColor 227 255 143 255
 SetBorderColor 241 255 147 255
 SetBackgroundColor 0 20 40 244
 MinimapIcon 1 Yellow Diamond
-SetFontSize 45
-
-Show  
-Rarity "Magic"
-Class "Jewel"
-SetTextColor 143 204 255 255
-SetBorderColor 147 251 255 255
-SetBackgroundColor 0 20 40 244
-MinimapIcon 1 Blue Diamond
 SetFontSize 45
 
 Show 
@@ -535,6 +520,15 @@ MinimapIcon 2 Purple Kite
 
 
 Show
+BaseType "Uncut Support Gem"
+SetTextColor 255 255 255 255
+SetBorderColor 255 255 255 144
+SetBackgroundColor 6 0 40 244
+PlayEffect White
+MinimapIcon 2 White Kite
+SetFontSize 26
+
+Show
 BaseType "Uncut Support Gem" "Uncut Skill Gem"
 SetTextColor 255 255 255 255
 SetBorderColor 0 180 150 255
@@ -658,10 +652,11 @@ Hide
 Rarity "Normal" "Magic"
 Class "Ring" "Amulet" "Belt" "Charm" "Boots" "Gloves"  "Helmet" "Body Armour" "Shield" "Quiver" "Bow" "Crossbow" "Focus" "Quarterstaff" "Flask" "Staff" "Mace" "Two Hand Mace" "Wand" "Sceptre"
 ItemLevel <= 83
+SetFontSize 24
 
 Hide
 BaseType "Scroll of Wisdom"
-ItemLevel <= 83
+AreaLevel >= 65
 
 
 

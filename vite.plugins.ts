@@ -1,12 +1,19 @@
 import type { Options } from 'unplugin-auto-import/types';
 import type { PluginOption } from 'vite';
 import { cwd } from 'node:process';
+import tailwindcss from '@tailwindcss/vite';
+import vue from '@vitejs/plugin-vue';
 import AutoImport from 'unplugin-auto-import/vite';
+import Components from 'unplugin-vue-components/vite';
 import { normalizePath } from 'vite';
 import { ViteAliases } from 'vite-aliases';
 
 export function listPlugins(mode?: string) {
   return [
+
+    Components({
+      dts: true, // enabled by default if `typescript` is installed
+    }),
     ViteAliases({
       adjustDuplicates: false,
       createGlobalAlias: true,
@@ -32,8 +39,10 @@ export function listPlugins(mode?: string) {
         globalsPropValue: true,
       },
 
-      include: [/\.[jt]sx?$/, /\.md$/],
-      vueTemplate: false,
+      include: [/\.[jt]sx?$/, /\.md$/, /\.vue$/, /\.vue\?vue/],
+      vueTemplate: true,
     } as Options),
+    vue(),
+    tailwindcss(),
   ] as PluginOption[];
 }

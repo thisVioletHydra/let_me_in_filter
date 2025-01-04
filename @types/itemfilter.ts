@@ -69,8 +69,17 @@ type State =
   | 'Minimal'
   | 'Continue';
 
+  type ArmourType =
+    | 'Helmets'
+    | 'Body Armours'
+    | 'Boots'
+    | 'Gloves';
+
 type Class =
+  | 'Any'
+  | ArmourType
   | 'Skill Gem'
+  | 'Breachstones'
   | 'Bows'
   | 'Support gem'
   | 'Relics'
@@ -133,4 +142,4 @@ type TierList =
   | 'E'
   | 'F';
 
-export type { BaseColor, BaseIcon, BaseType, Class, MapSize, Rarity, State, TierList };
+export type { ArmourType, BaseColor, BaseIcon, BaseType, Class, MapSize, Rarity, State, TierList };

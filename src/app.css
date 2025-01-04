@@ -1,0 +1,8 @@
+/* stylelint-disable property-no-unknown */
+/* stylelint-disable at-rule-no-unknown */
+@import url('tailwindcss');
+@plugin "daisyui" {
+  themes:
+    light --default,
+    dark --prefersdark;
+}
