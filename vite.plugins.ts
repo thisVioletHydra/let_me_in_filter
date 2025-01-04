@@ -10,7 +10,7 @@ import { ViteAliases } from 'vite-aliases';
 
 export function listPlugins(mode?: string) {
   return [
-    tailwindcss(),
+
     Components({
       dts: true, // enabled by default if `typescript` is installed
     }),
@@ -43,5 +43,6 @@ export function listPlugins(mode?: string) {
       vueTemplate: true,
     } as Options),
     vue(),
+    tailwindcss(),
   ] as PluginOption[];
 }

@@ -2,6 +2,7 @@ import type { ValidObject } from './schema/BaseRule.schema';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { armour } from './logic/armour';
 import { generateManifest } from './logic/generateManifest';
 import { goldGrow } from './logic/goldGrow';
 import { omen } from './logic/omen';
@@ -81,6 +82,17 @@ function mapItemLevel(enter?: string): string | undefined {
   return `ItemLevel ${enter}`;
 }
 
+function mapIdentified(enter?: boolean): string | undefined {
+  if (typeof enter !== 'boolean')
+    return undefined;
+
+  const bool_ = enter === true
+    ? 'True'
+    : 'False';
+
+  return `Identified ${bool_}`;
+}
+
 // Function to generate content for a ValidObject
 function generateContent(obj: ValidObject): string {
   const lines = [
@@ -98,6 +110,7 @@ function generateContent(obj: ValidObject): string {
     mapQuality(obj.quality),
     mapStackSize(obj.stackSize),
     mapItemLevel(obj.lvl),
+    mapIdentified(obj.identified),
   ].filter(Boolean);
 
   return lines.join('\n');
@@ -121,24 +134,7 @@ export async function itemFilter() {
   const partSocketable = convertToFilter(await socketable());
 
   const partGoldGrow = convertToFilter(await goldGrow());
-
-  // Item Class: Bows
-  // Rarity: Rare
-  // Advanced Zealot Bow
-  // --------
-  // Physical Damage: 46-69
-  // Critical Hit Chance: 5.00%
-  // Attacks per Second: 1.20
-  // --------
-  // Requirements:
-  // Dexterity: 142 (unmet)
-  // --------
-  // Sockets: S
-  // --------
-  // Item Level: 80
-  // --------
-  // Unidentified
-
+  const partArmour = convertToFilter(await armour());
   const custome = convertToFilter([
     {
       state: 'Show',
@@ -195,6 +191,7 @@ export async function itemFilter() {
     partCurrency,
     partSocketable,
     partOmen,
+    partArmour,
     partGoldGrow,
     partOriginal,
   ].join('\n');

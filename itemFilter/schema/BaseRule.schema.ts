@@ -1,6 +1,6 @@
 import type { InferInput } from 'valibot';
 import type { UniqueRarityArray } from './Rarity.schema';
-import { array, object, optional, picklist, string } from 'valibot';
+import { array, boolean, object, optional, picklist, string } from 'valibot';
 import { validateObject } from '../catch';
 import { ClassSchema } from './Class.schema';
 import { FontSizeSchema } from './FontSize.schema';
@@ -25,6 +25,7 @@ export const ObjectSchema = object({
   background: optional(string()),
   lvl: optional(string()),
   class: optional(ClassSchema),
+  identified: optional(boolean()),
   type: optional(BaseTypeSchema),
   playerSound: optional(PlayerSoundSchema),
 });

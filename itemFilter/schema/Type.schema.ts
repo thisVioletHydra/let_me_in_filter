@@ -2,17 +2,14 @@ import type { BaseType } from '../../@types/itemfilter';
 import { array, checkItems, picklist, pipe, union } from 'valibot';
 
 // Массив возможных значений редкости
-const list: BaseType[] = [
+const list: (BaseType | string)[] = [
   'Arcanist\'s Etcher',
   'Chaos Orb',
   'Regal Shard',
 ];
 
-// Схема валидации для отдельных значений
-const SingleBaseTypeSchema = picklist(list);
-
 // Схема валидации для массивов значений
-const ArrayBaseTypeSchema = pipe(
+const BaseTypeSchema = pipe(
   union([array(picklist(list))]),
   checkItems(
     (item, index, array) => array.indexOf(item) === index,
@@ -20,11 +17,8 @@ const ArrayBaseTypeSchema = pipe(
   ),
 );
 
-// Объединенная схема валидации
-const BaseTypeSchema = union([SingleBaseTypeSchema, ArrayBaseTypeSchema]);
-
 // Тип для редкости
-type BaseTypeValibot = BaseType[];
+type BaseTypeValibot = (BaseType | string)[];
 
 // Utility type to enforce unique values in an array
 type UniqueArray<T> = T extends any ? (T extends infer U ? (U extends T ? never : U) : never)[] : never;
@@ -32,7 +26,7 @@ type UniqueArray<T> = T extends any ? (T extends infer U ? (U extends T ? never 
 // Apply the unique array type to BaseType
 type UniqueBaseTypeArray = UniqueArray<BaseTypeValibot>;
 
-function mapType(enter?: BaseType | BaseType[]): string | undefined {
+function mapType(enter?: (BaseType | string)[]): string | undefined {
   if (!Array.isArray(enter))
     return undefined;
 

@@ -2,7 +2,7 @@ import type { Class } from '../../@types/itemfilter';
 import { array, checkItems, picklist, pipe, union } from 'valibot';
 
 // Массив возможных значений редкости
-const list: Class[] = ['Belt', 'Ring', 'Amulet', 'Charm', 'Stackable Currency', 'Map Fragments', 'Bows'];
+const list: Class[] = ['Belt', 'Ring', 'Amulet', 'Charm', 'Stackable Currency', 'Map Fragments', 'Bows', 'Any'];
 
 // Схема валидации для редкости
 const ClassSchema = picklist(list);
@@ -18,6 +18,10 @@ type UniqueClassArray = UniqueArray<ClassValibot>;
 function mapClass(enter?: string): string | undefined {
   if (typeof enter !== 'string')
     throw new TypeError(`mapClass must be string, u get: ${typeof enter}`);
+
+  if (enter.toLocaleLowerCase() === 'any') {
+    return '';
+  }
 
   return `Class "${enter}"`;
 }
