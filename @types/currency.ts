@@ -1,4 +1,6 @@
-type CurrencyName =
+import type { PathLike } from 'node:fs';
+
+export type CurrencyName =
   | 'Transmutation Shard'
   | 'Regal Shard'
   | 'Artificer\'s Shard'
@@ -44,10 +46,47 @@ export type CurrencyID =
   | 'bauble'
   | 'gcp';
 
-export type Currency = {
-  id: CurrencyID
-  name: CurrencyName
-  source: {
-    picture: URL
-  }
+const currencyMap: Record<CurrencyID, CurrencyName> = {
+  'transmutation-shard': 'Transmutation Shard',
+  'regal-shard': 'Regal Shard',
+  'artificers-shard': 'Artificer\'s Shard',
+  'wisdom': 'Scroll of Wisdom',
+  'transmute': 'Orb of Transmutation',
+  'aug': 'Orb of Augmentation',
+  'chance': 'Orb of Chance',
+  'alch': 'Orb of Alchemy',
+  'chaos': 'Chaos Orb',
+  'vaal': 'Vaal Orb',
+  'regal': 'Regal Orb',
+  'exalted': 'Exalted Orb',
+  'divine': 'Divine Orb',
+  'annul': 'Orb of Annulment',
+  'artificers': 'Artificer\'s Orb',
+  'mirror': 'Mirror of Kalandra',
+  'scrap': 'Armourer\'s Scrap',
+  'whetstone': 'Blacksmith\'s Whetstone',
+  'etcher': 'Arcanist\'s Etcher',
+  'bauble': 'Glassblower\'s Bauble',
+  'gcp': 'Gemcutter\'s Prism',
 };
+
+export type Currency = {
+  [K in CurrencyID]: {
+    id: K
+    name: (typeof currencyMap)[K]
+    source: {
+      picture: PathLike
+    }
+  };
+}[CurrencyID];
+
+// Пример использования
+// const currency: Currency = {
+//   id: 'aug',
+//   name: 'Orb of Augmentation',
+//   source: {
+//     picture: '/path/to/aug.png',
+//   },
+// };
+
+// console.log(currency);
