@@ -59,7 +59,7 @@ export async function armour(): Promise<ValidObject[]> {
         lvl: '>= 82',
         fontSize: 'C',
         rarity: ['Normal', 'Magic', 'Rare'],
-        border: 'rgba(92, 67, 168, 1)',
+        border: 'rgba(92, 67, 188, 1)',
         background: 'rgba(23, 20, 31, 1)',
         playerSound: 16,
         playerEffect: 'Blue',

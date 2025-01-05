@@ -1,4 +1,4 @@
-import type { TierList } from '../../@types/itemfilter';
+import type { BaseType, TierList } from '../../@types/itemfilter';
 import type { ValidObject } from '../schema/BaseRule.schema';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -99,16 +99,14 @@ function combinedItems(items: Record<TierList, ValidObject>[]) {
       return acc;
 
     const tier = Object.keys(f)[0] as TierList;
+    const type = typeof acc[tier] !== 'undefined'
+      ? [...acc[tier].type!, ...f[tier].type!] as BaseType[]
+      : f[tier].type;
 
-    acc[tier] = {
-      ...Object.values(f)[0],
-      type: typeof acc[tier] !== 'undefined'
-        ? [...acc[tier].type!, ...f[tier].type!]
-        : f[tier].type,
-    };
+    acc[tier] = { ...Object.values(f)[0], type };
 
     return acc;
-  }, {});
+  }, {} as Record<TierList, ValidObject>);
 }
 
 async function reader(): Promise<ValidObject[]> {

@@ -128,7 +128,10 @@ export async function itemFilter() {
 
   await generateManifest();
 
-  const partOriginal = await fs.readFile(path.join(process.cwd(), 'itemFilter', 'originFilter.filter'), { encoding: 'utf-8' });
+  const partOriginal = await fs.readFile(
+    path.join(process.cwd(), 'itemFilter', 'originFilter.filter'),
+    { encoding: 'utf-8' },
+  );
   const partCurrency = convertToFilter(await reader());
   const partOmen = convertToFilter(await omen());
   const partSocketable = convertToFilter(await socketable());
@@ -168,6 +171,18 @@ export async function itemFilter() {
       playerSound: 2,
       playerEffect: 'Purple',
       minimap: ['Circle', 'Purple', 'Small'],
+      fontSize: 'B',
+    },
+    {
+      state: 'Show',
+      class: 'Stackable Currency',
+      type: ['Vaal Orb'],
+      text: 'rgba(205, 209, 227, 1)',
+      border: 'rgba(152, 157, 167, 1)',
+      background: 'rgba(21, 32, 50, 1)',
+      playerSound: 2,
+      playerEffect: 'Grey',
+      minimap: ['Circle', 'Grey', 'Small'],
       fontSize: 'B',
     },
     {
