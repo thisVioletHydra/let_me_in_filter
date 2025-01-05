@@ -177,12 +177,12 @@ export async function itemFilter() {
       state: 'Show',
       class: 'Stackable Currency',
       type: ['Vaal Orb'],
-      text: 'rgba(205, 209, 227, 1)',
-      border: 'rgba(152, 157, 167, 1)',
-      background: 'rgba(21, 32, 50, 1)',
+      text: 'rgba(0, 0, 0, 1)',
+      border: 'rgba(0, 0, 0, 1)',
+      background: 'rgba(197, 28, 33, 1)',
       playerSound: 2,
-      playerEffect: 'Grey',
-      minimap: ['Circle', 'Grey', 'Small'],
+      playerEffect: 'Red',
+      minimap: ['Circle', 'Red', 'Small'],
       fontSize: 'B',
     },
     {
@@ -199,10 +199,63 @@ export async function itemFilter() {
     },
   ]);
 
+  const partBooks = convertToFilter([
+    {
+      state: 'Show',
+      class: 'Expedition Logbooks',
+      type: ['Expedition Logbook'],
+      text: 'rgba(255, 255, 255, 1)',
+      border: 'rgba(37, 214, 127, 1)',
+      background: 'rgba(0, 56, 24, 1)',
+      fontSize: 'D',
+      playerSound: 2,
+      playerEffect: 'Green',
+      minimap: ['Pentagon', 'Green', 'Small'],
+    },
+    {
+      state: 'Show',
+      class: 'Trial Coins',
+      type: ['Djinn Barya'],
+      text: 'rgba(255, 255, 255, 1)',
+      border: 'rgba(37, 214, 127, 1)',
+      background: 'rgba(0, 56, 24, 1)',
+      fontSize: 'D',
+      playerSound: 2,
+      playerEffect: 'Green',
+      minimap: ['Pentagon', 'Green', 'Small'],
+    },
+    {
+      state: 'Show',
+      class: 'Inscribed Ultimatum',
+      type: ['Inscribed Ultimatum'],
+      text: 'rgba(255, 255, 255, 1)',
+      border: 'rgba(37, 214, 127, 1)',
+      background: 'rgba(0, 56, 24, 1)',
+      fontSize: 'D',
+      playerSound: 2,
+      playerEffect: 'Green',
+      minimap: ['Pentagon', 'Green', 'Small'],
+    },
+  ]);
+
+  // Item Class: Body Armours
+  // Rarity: Normal
+  // Superior Advanced Steel Plate
+  // --------
+  // [Quality]: +6% (augmented)
+  // [Armour]: 339 (augmented)
+  // --------
+  // Requirements:
+  // Level: 55
+  // [Strength|Str]: 113 (unmet)
+  // --------
+  // Item Level: 62
+
   // Объединение содержимого двух файлов
   const combinedContent = [
     custome,
     replacerBaseCurrency,
+    partBooks,
     partCurrency,
     partSocketable,
     partOmen,
