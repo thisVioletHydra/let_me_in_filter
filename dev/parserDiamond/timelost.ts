@@ -26,7 +26,7 @@ const option = {
   },
   referrer: 'https://www.pathofexile.com/trade2/search/poe2/Standard',
   referrerPolicy: 'strict-origin-when-cross-origin',
-  body: '{"query":{"status":{"option":"online"},"name":"Against the Darkness","type":"Time-Lost Diamond","stats":[{"type":"and","filters":[],"disabled":false}]},"sort":{"price":"asc"}}',
+  body: '{"query":{"status":{"option":"online"},"name":"Prism of Belief","type":"Diamond","stats":[{"type":"and","filters":[],"disabled":false}]},"sort":{"price":"asc"}}',
   method: 'POST',
   mode: 'cors',
   credentials: 'include',
@@ -39,10 +39,13 @@ type ChunkResult = {
   total: number
 };
 
-const timelostFile = path.join(process.cwd(), 'dev', 'timelost.json');
-const chunkResult = path.join(process.cwd(), 'dev', 'chunkResult.json');
-const chunkGroupsResult = (name: string) => path.join(process.cwd(), 'dev', 'chunk', `${name}.json`);
-const chunkJsonResult = (name: string, id: string) => path.join(process.cwd(), 'dev', 'jsonDir', `${id}`, `${name}.json`);
+export const PARSER_PATH = path.join(process.cwd(), 'dev', 'parserDiamond');
+console.log(`[LOG] PARSER_PATH`, `<${typeof PARSER_PATH}>`, PARSER_PATH);
+
+const timelostFile = path.join(PARSER_PATH, 'timelost.json');
+const chunkResult = path.join(PARSER_PATH, 'chunkResult.json');
+const chunkGroupsResult = (name: string) => path.join(PARSER_PATH, 'chunk', `${name}.json`);
+const chunkJsonResult = (name: string, id: string) => path.join(PARSER_PATH, 'jsonDir', `${id}`, `${name}.json`);
 
 const isFileExist = async (path: string) => fs.stat(path).then((f) => true).catch((f) => false);
 
@@ -81,10 +84,10 @@ export async function timelostChunkFetch() {
   SHARED_NAME = chunkGroups[0][0].slice(0, 10);
   console.log(`[LOG] chunkGroups`, `<${typeof chunkGroups}>`, SHARED_NAME);
 
-  if (await isFileExist(path.join(process.cwd(), 'dev', 'chunk'))) {
+  if (await isFileExist(path.join(PARSER_PATH, 'chunk'))) {
     await fs.writeFile(chunkGroupsResult(SHARED_NAME), JSON.stringify(chunkGroups, null, 2));
   } else {
-    await fs.mkdir(path.join(process.cwd(), 'dev', 'chunk'), { recursive: true });
+    await fs.mkdir(path.join(PARSER_PATH, 'chunk'), { recursive: true });
     await fs.writeFile(chunkGroupsResult(SHARED_NAME), JSON.stringify(chunkGroups, null, 2));
   }
 
@@ -93,7 +96,7 @@ export async function timelostChunkFetch() {
     await fetchChunks(chunkGroups[i]);
 
     if (i < chunkGroups.length - 1) {
-      await countdown(14);
+      await countdown(31);
     }
   }
 }
@@ -103,16 +106,16 @@ async function fetchChunks(chunks: string[]) {
   const chunkString = chunks.join(',');
   const chunkName = chunks.join(',').slice(0, 10);
   console.log(`[LOG] chunkString`, `<${typeof chunkString}>`, chunkString);
-  const response = await fetch(`https://www.pathofexile.com/api/trade2/fetch/${chunkString}?query=L60jOWlTn&realm=poe2`, option);
+  const response = await fetch(`https://www.pathofexile.com/api/trade2/fetch/${chunkString}?query=2obLMR5ck&realm=poe2`, option);
 
   if (response.ok) {
     const data = await response.json() as Response;
     console.log(data);
 
-    if (await isFileExist(path.join(process.cwd(), 'dev', 'jsonDir', SHARED_NAME))) {
+    if (await isFileExist(path.join(PARSER_PATH, 'jsonDir', SHARED_NAME))) {
       await fs.writeFile(chunkJsonResult(chunkName, SHARED_NAME), JSON.stringify(data, null, 2));
     } else {
-      await fs.mkdir(path.join(process.cwd(), 'dev', 'jsonDir', SHARED_NAME), { recursive: true });
+      await fs.mkdir(path.join(PARSER_PATH, 'jsonDir', SHARED_NAME), { recursive: true });
       await fs.writeFile(chunkJsonResult(chunkName, SHARED_NAME), JSON.stringify(data, null, 2));
     }
   }
@@ -122,17 +125,23 @@ export async function timelost() {
   console.log('timelost');
 
   const response = await fetch('https://www.pathofexile.com/api/trade2/search/poe2/Standard', option);
-  console.log(`[LOG] response`, `<${typeof response}>`, response);
 
-  if (response.ok) {
+  if (response.ok === false) {
+    console.warn('response.ok', response);
+    console.error(`Error in timelost: ${response.status} ${response.statusText}`);
+    process.exit(1);
+  }
+
+  if (response.ok === true) {
     console.log('response.ok', response);
 
     const data = await response.json() as Response;
 
+    console.log(`[LOG] timelostFile`, `<${typeof timelostFile}>`, timelostFile);
     if (await isFileExist(timelostFile)) {
-      await fs.writeFile(timelostFile, JSON.stringify(data, null, 2));
+      await fs.writeFile(timelostFile, JSON.stringify(data, null, 2), { encoding: 'utf-8' });
     } else {
-      await fs.writeFile(timelostFile, JSON.stringify(data, null, 2));
+      await fs.writeFile(timelostFile, JSON.stringify(data, null, 2), { encoding: 'utf-8' });
     }
   }
 }

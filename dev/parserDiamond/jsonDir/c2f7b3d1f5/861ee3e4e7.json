@@ -1,0 +1,1020 @@
+{
+  "result": [
+    {
+      "id": "861ee3e4e73a02fab74f2fa557a8891be1cda7eee7367b7171472d6f6a811f3d",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2025-01-03T14:39:01Z",
+        "stash": {
+          "name": "瓦壞的",
+          "x": 3,
+          "y": 15
+        },
+        "whisper": "@ha_kaka 你好，我想購買 信仰棱鏡 鑽石 標價 1 divine 在 Standard (倉庫頁 \"瓦壞的\"; 位置: 左 4, 上 16)",
+        "account": {
+          "name": "kchun12#5294",
+          "online": {
+            "league": "Standard"
+          },
+          "lastCharacterName": "ha_kaka",
+          "language": "zh_TW",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~price",
+          "amount": 1,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhY3JlZEZsYW1lSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/04600d71f9/SacredFlameJewel.png",
+        "league": "Standard",
+        "id": "861ee3e4e73a02fab74f2fa557a8891be1cda7eee7367b7171472d6f6a811f3d",
+        "name": "Prism of Belief",
+        "typeLine": "Diamond",
+        "baseType": "Diamond",
+        "rarity": "Unique",
+        "ilvl": 84,
+        "identified": true,
+        "note": "~price 1 divine",
+        "corrupted": true,
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          }
+        ],
+        "explicitMods": [
+          "+1 to Level of all Hexblast Skills"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "Entropy can be reversed."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "1",
+                    "max": "3"
+                  },
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "",
+                    "max": ""
+                  }
+                ]
+              }
+            ]
+          },
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_448592698",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "dcc6ff5e999c986ca86b1d08a7859abda47f84fd1d76f66c894b1b4c06afed43",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2025-01-06T00:19:20Z",
+        "stash": {
+          "name": "~price 1 divine",
+          "x": 8,
+          "y": 5
+        },
+        "whisper": "@DeadlyGod Hi, I would like to buy your Prism of Belief Diamond listed for 1 divine in Standard (stash tab \"~price 1 divine\"; position: left 9, top 6)",
+        "account": {
+          "name": "INFERNOTRONRU#3700",
+          "online": {
+            "league": "Standard"
+          },
+          "lastCharacterName": "DeadlyGod",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~price",
+          "amount": 1,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhY3JlZEZsYW1lSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/04600d71f9/SacredFlameJewel.png",
+        "league": "Standard",
+        "id": "dcc6ff5e999c986ca86b1d08a7859abda47f84fd1d76f66c894b1b4c06afed43",
+        "name": "Prism of Belief",
+        "typeLine": "Diamond",
+        "baseType": "Diamond",
+        "rarity": "Unique",
+        "ilvl": 84,
+        "identified": true,
+        "corrupted": true,
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          }
+        ],
+        "explicitMods": [
+          "+1 to Level of all Shield Wall Skills"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "Entropy can be reversed."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "1",
+                    "max": "3"
+                  },
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "",
+                    "max": ""
+                  }
+                ]
+              }
+            ]
+          },
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_448592698",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "9614c51f765d1a76e54a9e3b5ff717c85bda2091e17f6aed7a0f73eb935fcb13",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2024-12-29T08:48:09Z",
+        "stash": {
+          "name": "~b/o 1 divine",
+          "x": 1,
+          "y": 12
+        },
+        "whisper": "@EA_Garan_FastAF Hi, I would like to buy your Prism of Belief Diamond listed for 1 divine in Standard (stash tab \"~b/o 1 divine\"; position: left 2, top 13)",
+        "account": {
+          "name": "kfcgaran#3973",
+          "online": {
+            "league": "Standard"
+          },
+          "lastCharacterName": "EA_Garan_FastAF",
+          "language": "en_US",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhY3JlZEZsYW1lSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/04600d71f9/SacredFlameJewel.png",
+        "league": "Standard",
+        "id": "9614c51f765d1a76e54a9e3b5ff717c85bda2091e17f6aed7a0f73eb935fcb13",
+        "name": "Prism of Belief",
+        "typeLine": "Diamond",
+        "baseType": "Diamond",
+        "rarity": "Unique",
+        "ilvl": 84,
+        "identified": true,
+        "corrupted": true,
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          }
+        ],
+        "explicitMods": [
+          "+2 to Level of all Detonate Dead Skills"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "Entropy can be reversed."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "1",
+                    "max": "3"
+                  },
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "",
+                    "max": ""
+                  }
+                ]
+              }
+            ]
+          },
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_448592698",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "1306ef02f4e13b5a210994f0114d1a4715135ee74148e38b4f194fbd441f9809",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2025-01-05T23:32:47Z",
+        "stash": {
+          "name": "~price 1 divine",
+          "x": 7,
+          "y": 5
+        },
+        "whisper": "@규띵_ 안녕하세요, 1 divine(으)로 올려놓은 Standard 리그의 믿음의 분광기 다이아몬드(을)를 구매하고 싶습니다 (보관함 탭 \"~price 1 divine\", 위치: 왼쪽 8, 상단 6)",
+        "account": {
+          "name": "hsk0325#5218",
+          "online": {
+            "league": "Standard"
+          },
+          "lastCharacterName": "규띵_",
+          "language": "ko_KR",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~price",
+          "amount": 1,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhY3JlZEZsYW1lSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/04600d71f9/SacredFlameJewel.png",
+        "league": "Standard",
+        "id": "1306ef02f4e13b5a210994f0114d1a4715135ee74148e38b4f194fbd441f9809",
+        "name": "Prism of Belief",
+        "typeLine": "Diamond",
+        "baseType": "Diamond",
+        "rarity": "Unique",
+        "ilvl": 84,
+        "identified": true,
+        "corrupted": true,
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          }
+        ],
+        "explicitMods": [
+          "+2 to Level of all Cast on Critical Skills"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "Entropy can be reversed."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "1",
+                    "max": "3"
+                  },
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "",
+                    "max": ""
+                  }
+                ]
+              }
+            ]
+          },
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_448592698",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "a4a352341e2a36ae841f147328cc88ef25391f67e4ee11043f60035ec027c9c2",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2024-12-31T06:34:08Z",
+        "stash": {
+          "name": "珠宝",
+          "x": 7,
+          "y": 11
+        },
+        "whisper": "@抖音很老水 你好，我想購買 信仰棱鏡 鑽石 標價 1 divine 在 Standard (倉庫頁 \"珠宝\"; 位置: 左 8, 上 12)",
+        "account": {
+          "name": "很老水#7016",
+          "online": {
+            "league": "Standard"
+          },
+          "lastCharacterName": "抖音很老水",
+          "language": "zh_TW",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhY3JlZEZsYW1lSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/04600d71f9/SacredFlameJewel.png",
+        "league": "Standard",
+        "id": "a4a352341e2a36ae841f147328cc88ef25391f67e4ee11043f60035ec027c9c2",
+        "name": "Prism of Belief",
+        "typeLine": "Diamond",
+        "baseType": "Diamond",
+        "rarity": "Unique",
+        "ilvl": 84,
+        "identified": true,
+        "note": "~b/o 1 divine",
+        "corrupted": true,
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          }
+        ],
+        "explicitMods": [
+          "+1 to Level of all Arctic Armour Skills"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "Entropy can be reversed."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "1",
+                    "max": "3"
+                  },
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "",
+                    "max": ""
+                  }
+                ]
+              }
+            ]
+          },
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_448592698",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "148d5af5648aaf81cf3ea14d9c02c89fa2a2ebd2aaa7ea2aee34a36ca16d5489",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2025-01-03T20:52:54Z",
+        "stash": {
+          "name": "市集",
+          "x": 7,
+          "y": 5
+        },
+        "whisper": "@yikuyikuyamede 你好，我想購買 信仰棱鏡 鑽石 標價 1 divine 在 Standard (倉庫頁 \"市集\"; 位置: 左 8, 上 6)",
+        "account": {
+          "name": "yikuyiku#2604",
+          "online": {
+            "league": "Standard"
+          },
+          "lastCharacterName": "yikuyikuyamede",
+          "language": "zh_TW",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhY3JlZEZsYW1lSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/04600d71f9/SacredFlameJewel.png",
+        "league": "Standard",
+        "id": "148d5af5648aaf81cf3ea14d9c02c89fa2a2ebd2aaa7ea2aee34a36ca16d5489",
+        "name": "Prism of Belief",
+        "typeLine": "Diamond",
+        "baseType": "Diamond",
+        "rarity": "Unique",
+        "ilvl": 84,
+        "identified": true,
+        "note": "~b/o 1 divine",
+        "corrupted": true,
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          }
+        ],
+        "explicitMods": [
+          "+2 to Level of all Poisonburst Arrow Skills"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "Entropy can be reversed."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "1",
+                    "max": "3"
+                  },
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "",
+                    "max": ""
+                  }
+                ]
+              }
+            ]
+          },
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_448592698",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "f2ee2a4d2c176130e672a5fda21d08c34ecb0967319aa44767552eeec6a0304e",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2024-12-27T21:48:25Z",
+        "stash": {
+          "name": "交易3",
+          "x": 16,
+          "y": 23
+        },
+        "whisper": "@VezNickz 你好，我想購買 信仰棱鏡 鑽石 標價 1 divine 在 Standard (倉庫頁 \"交易3\"; 位置: 左 17, 上 24)",
+        "account": {
+          "name": "Nickles520#3441",
+          "online": {
+            "league": "Standard",
+            "status": "afk"
+          },
+          "lastCharacterName": "VezNickz",
+          "language": "zh_TW",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~price",
+          "amount": 1,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhY3JlZEZsYW1lSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/04600d71f9/SacredFlameJewel.png",
+        "league": "Standard",
+        "id": "f2ee2a4d2c176130e672a5fda21d08c34ecb0967319aa44767552eeec6a0304e",
+        "name": "Prism of Belief",
+        "typeLine": "Diamond",
+        "baseType": "Diamond",
+        "rarity": "Unique",
+        "ilvl": 84,
+        "identified": true,
+        "note": "~price 1 divine",
+        "corrupted": true,
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          }
+        ],
+        "explicitMods": [
+          "+2 to Level of all Volcanic Fissure Skills"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "Entropy can be reversed."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "1",
+                    "max": "3"
+                  },
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "",
+                    "max": ""
+                  }
+                ]
+              }
+            ]
+          },
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_448592698",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "d99d01ecdfbdb89973a93bd42a307086e17d7223644a17ade0f034a4f3cf6d3d",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2025-01-03T09:17:52Z",
+        "stash": {
+          "name": "~price 1 divine",
+          "x": 2,
+          "y": 14
+        },
+        "whisper": "@개망나니 안녕하세요, 1 divine(으)로 올려놓은 Standard 리그의 믿음의 분광기 다이아몬드(을)를 구매하고 싶습니다 (보관함 탭 \"~price 1 divine\", 위치: 왼쪽 3, 상단 15)",
+        "account": {
+          "name": "눼눼_#2018",
+          "online": {
+            "league": "Standard"
+          },
+          "lastCharacterName": "개망나니",
+          "language": "ko_KR",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~price",
+          "amount": 1,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhY3JlZEZsYW1lSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/04600d71f9/SacredFlameJewel.png",
+        "league": "Standard",
+        "id": "d99d01ecdfbdb89973a93bd42a307086e17d7223644a17ade0f034a4f3cf6d3d",
+        "name": "Prism of Belief",
+        "typeLine": "Diamond",
+        "baseType": "Diamond",
+        "rarity": "Unique",
+        "ilvl": 84,
+        "identified": true,
+        "corrupted": true,
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          }
+        ],
+        "explicitMods": [
+          "+2 to Level of all Rain of Arrows Skills"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "Entropy can be reversed."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "1",
+                    "max": "3"
+                  },
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "",
+                    "max": ""
+                  }
+                ]
+              }
+            ]
+          },
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_448592698",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "0ad60138cadff500a429429304d01cedd95c476a58c26c864526dc57d3880f8b",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2025-01-04T01:15:21Z",
+        "stash": {
+          "name": "~b/o 1 divine",
+          "x": 4,
+          "y": 16
+        },
+        "whisper": "@龙卷之游侠 你好，我想購買 信仰棱鏡 鑽石 標價 1 divine 在 Standard (倉庫頁 \"~b/o 1 divine\"; 位置: 左 5, 上 17)",
+        "account": {
+          "name": "yujiaxi123#3997",
+          "online": {
+            "league": "Standard"
+          },
+          "lastCharacterName": "龙卷之游侠",
+          "language": "zh_TW",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~b/o",
+          "amount": 1,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhY3JlZEZsYW1lSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/04600d71f9/SacredFlameJewel.png",
+        "league": "Standard",
+        "id": "0ad60138cadff500a429429304d01cedd95c476a58c26c864526dc57d3880f8b",
+        "name": "Prism of Belief",
+        "typeLine": "Diamond",
+        "baseType": "Diamond",
+        "rarity": "Unique",
+        "ilvl": 84,
+        "identified": true,
+        "corrupted": true,
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          }
+        ],
+        "explicitMods": [
+          "+2 to Level of all Hypothermia Skills"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "Entropy can be reversed."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "1",
+                    "max": "3"
+                  },
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "",
+                    "max": ""
+                  }
+                ]
+              }
+            ]
+          },
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_448592698",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "953b42c99eda751e05e7179c1a7e96e0dbc2b9dcb62f9ad49dd0824fcd46168c",
+      "listing": {
+        "method": "psapi",
+        "indexed": "2024-12-29T06:26:44Z",
+        "stash": {
+          "name": "sell",
+          "x": 23,
+          "y": 15
+        },
+        "whisper": "@Lvfeng 你好，我想購買 信仰棱鏡 鑽石 標價 1 divine 在 Standard (倉庫頁 \"sell\"; 位置: 左 24, 上 16)",
+        "account": {
+          "name": "Henry_1983#5032",
+          "online": {
+            "league": "Standard"
+          },
+          "lastCharacterName": "Lvfeng",
+          "language": "zh_TW",
+          "realm": "poe2"
+        },
+        "price": {
+          "type": "~price",
+          "amount": 1,
+          "currency": "divine"
+        }
+      },
+      "item": {
+        "realm": "poe2",
+        "verified": true,
+        "w": 1,
+        "h": 1,
+        "icon": "https://web.poecdn.com/gen/image/WzI1LDE0LHsiZiI6IjJESXRlbXMvSmV3ZWxzL1NhY3JlZEZsYW1lSmV3ZWwiLCJ3IjoxLCJoIjoxLCJzY2FsZSI6MSwicmVhbG0iOiJwb2UyIn1d/04600d71f9/SacredFlameJewel.png",
+        "league": "Standard",
+        "id": "953b42c99eda751e05e7179c1a7e96e0dbc2b9dcb62f9ad49dd0824fcd46168c",
+        "name": "Prism of Belief",
+        "typeLine": "Diamond",
+        "baseType": "Diamond",
+        "rarity": "Unique",
+        "ilvl": 84,
+        "identified": true,
+        "note": "~price 1 divine",
+        "corrupted": true,
+        "properties": [
+          {
+            "name": "[Jewel]",
+            "values": [],
+            "displayMode": 0
+          },
+          {
+            "name": "Limited to",
+            "values": [
+              [
+                "1",
+                0
+              ]
+            ],
+            "displayMode": 0
+          }
+        ],
+        "explicitMods": [
+          "+3 to Level of all Hailstorm Rounds Skills"
+        ],
+        "descrText": "Place into an allocated Jewel Socket on the Passive Skill Tree. Right click to remove from the Socket.",
+        "flavourText": [
+          "Entropy can be reversed."
+        ],
+        "frameType": 3,
+        "extended": {
+          "mods": {
+            "explicit": [
+              {
+                "name": "",
+                "tier": "",
+                "level": 1,
+                "magnitudes": [
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "1",
+                    "max": "3"
+                  },
+                  {
+                    "hash": "explicit.stat_448592698",
+                    "min": "",
+                    "max": ""
+                  }
+                ]
+              }
+            ]
+          },
+          "hashes": {
+            "explicit": [
+              [
+                "explicit.stat_448592698",
+                [
+                  0
+                ]
+              ]
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

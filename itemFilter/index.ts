@@ -138,7 +138,39 @@ export async function itemFilter() {
 
   const partGoldGrow = convertToFilter(await goldGrow());
   const partArmour = convertToFilter(await armour());
+  // Item Class: Sceptres
+  // Rarity: Rare
+  // Brood Spell
+  // Stoic Sceptre
+  // --------
+  // Quality: +20% (augmented)
+  // Spirit: 156 (augmented)
+  // --------
+  // Requirements:
+  // Level: 72
+  // Str: 50
+  // Int: 128
+  // --------
+  // Item Level: 75
+  // --------
+  // 30% increased Spirit
+  // +35 to maximum Mana
+  // Allies in your Presence deal 43% increased Damage
+  // Allies in your Presence deal 7 to 14 additional Attack Fire Damage
+  // +3 to Level of all Minion Skills
+  // +28 to Strength
+  // Minions have 31% increased maximum Life
+
   const custome = convertToFilter([
+    {
+      state: 'Show',
+      class: 'Sceptres',
+      type: ['Sceptre'],
+      lvl: '>= 81',
+      fontSize: 'D',
+      border: 'rgba(249, 53, 97, 1)',
+      background: 'rgba(0, 0, 0, 1)',
+    },
     {
       state: 'Show',
       class: 'Belt',
@@ -238,6 +270,20 @@ export async function itemFilter() {
     },
   ]);
 
+  const partQuest = convertToFilter([
+    {
+      state: 'Show',
+      class: 'Any',
+      type: ['Bronze Key', 'Silver Key', 'Gold Key'],
+      text: 'rgba(75, 230, 55, 1)',
+      border: 'rgba(75, 230, 55, 1)',
+      background: 'rgba(0, 0, 0, 1)',
+      fontSize: 'D',
+      playerSound: 2,
+      playerEffect: 'Green',
+      minimap: ['Pentagon', 'Green', 'Small'],
+    },
+  ]);
   // Item Class: Body Armours
   // Rarity: Normal
   // Superior Advanced Steel Plate
@@ -261,6 +307,7 @@ export async function itemFilter() {
     partOmen,
     partArmour,
     partGoldGrow,
+    partQuest,
     partOriginal,
   ].join('\n');
 
