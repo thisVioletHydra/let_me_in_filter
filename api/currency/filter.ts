@@ -27,7 +27,8 @@ function getFilteredOffers(offers: Offer[]): Offer[] {
   return offers.filter((offer) => {
     const exaltedCost = offer.item.amount / offer.exchange.amount;
 
-    return exaltedCost <= middleExaltedCost + exaltedCoefficient && exaltedCost >= middleExaltedCost - exaltedCoefficient;
+    // return exaltedCost <= middleExaltedCost + exaltedCoefficient && exaltedCost >= middleExaltedCost - exaltedCoefficient;
+    return exaltedCost >= middleExaltedCost - exaltedCoefficient;
   });
 }
 
