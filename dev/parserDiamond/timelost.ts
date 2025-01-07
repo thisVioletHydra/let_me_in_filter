@@ -26,7 +26,7 @@ const option = {
   },
   referrer: 'https://www.pathofexile.com/trade2/search/poe2/Standard',
   referrerPolicy: 'strict-origin-when-cross-origin',
-  body: '{"query":{"status":{"option":"online"},"name":"Prism of Belief","type":"Diamond","stats":[{"type":"and","filters":[],"disabled":false}]},"sort":{"price":"asc"}}',
+  body: '{"query":{"status":{"option":"online"},"name":"Prism of Belief","type":"Diamond","stats":[{"type":"and","filters":[]},{"filters":[{"id":"explicit.stat_448592698","value":{},"disabled":false}],"type":"weight2"}]},"sort":{"price":"asc"}}',
   method: 'POST',
   mode: 'cors',
   credentials: 'include',
