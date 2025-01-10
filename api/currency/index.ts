@@ -68,7 +68,7 @@ async function getData<T>(a: string): Promise<T> {
 function getInterestedOffers(currentResponse: CurrencyResponse, wantCurrency: CurrencyID): Offer[] {
   const offerArray = [];
   const { result } = currentResponse;
-˜
+
   for (const id in result) {
     const offers = result[id].listing.offers;
     const interestedOffer = offers.filter((offer) => offer.exchange.currency === 'exalted' && offer.item.currency === wantCurrency);
