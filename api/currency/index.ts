@@ -68,7 +68,7 @@ async function getData<T>(a: string): Promise<T> {
 function getInterestedOffers(currentResponse: CurrencyResponse, wantCurrency: CurrencyID): Offer[] {
   const offerArray = [];
   const { result } = currentResponse;
-
+˜
   for (const id in result) {
     const offers = result[id].listing.offers;
     const interestedOffer = offers.filter((offer) => offer.exchange.currency === 'exalted' && offer.item.currency === wantCurrency);
@@ -81,7 +81,7 @@ function getInterestedOffers(currentResponse: CurrencyResponse, wantCurrency: Cu
 async function getCurrency() {
   // 18
   const bar1 = new SingleBar({
-    format: `CLI Progress |${colors.cyan('{bar}')}| {percentage}% || {value}/{total} Chunks || Speed: {speed}`,
+    format: `Gathering Currency |${colors.cyan('{bar}')}| {percentage}% || {value}/{total} Chunks || Speed: {speed}`,
     barCompleteChar: '\u2588',
     barIncompleteChar: '\u2591',
     hideCursor: true,
@@ -97,8 +97,8 @@ async function getCurrency() {
     });
     const indexOfCurrency = currencyIDs.indexOf(wantCurrency);
     bar1.update(100 / currencyIDs.length * (indexOfCurrency + 1));
-    // currencyIDs.indexOf(wantCurrency) !== currencyIDs.length - 1 && await sleep(15000);
-    await sleep(15000);
+    currencyIDs.indexOf(wantCurrency) !== currencyIDs.length - 1 && await sleep(15000);
+    // await sleep(15000);
   }
   bar1.stop();
 
