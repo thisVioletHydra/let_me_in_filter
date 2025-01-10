@@ -16,7 +16,8 @@
     "push": "git status -s && bumpp",
     "killnode": "taskkill /f /im node.exe /im RuntimeBroker.exe",
     "screening": "bun run ./api/currency/index.ts",
-    "filter": "bun run ./api/currency/filter.ts"
+    "filter": "bun run ./api/currency/filter.ts",
+    "result": "bun run ./api/currency/result.ts"
   },
   "peerDependencies": {
     "typescript": "^5.7.2"
