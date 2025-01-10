@@ -2,7 +2,7 @@ import type { Offer } from '@types/currency-json';
 import { mkdir, readdir } from 'node:fs/promises';
 import { normalize } from 'node:path';
 import process from 'node:process';
-import { CurrencyID } from '@types/currency';
+import { SingleBar } from 'cli-progress';
 
 const downloadDir = './download/currency-history';
 const filterDir = './download/currency-history-filtered';
@@ -41,7 +41,7 @@ async function writeFilteredOffers(filteredOffers: Offer[], currencyHistoryFolde
     await mkdir(`${filterDir}/${currencyHistoryFolder}`);
   }
 
-  await Bun.write(`${filterDir}/${currencyHistoryFolder}/${currencyHistoryFolderFile}.json`, JSON.stringify(filteredOffers));
+  await Bun.write(`${filterDir}/${currencyHistoryFolder}/${currencyHistoryFolderFile}`, JSON.stringify(filteredOffers));
 }
 
 async function getFilteredCurrencyData() {
