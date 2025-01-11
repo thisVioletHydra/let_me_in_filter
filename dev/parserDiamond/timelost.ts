@@ -23,13 +23,12 @@ const option = {
     'sec-fetch-mode': 'cors',
     'sec-fetch-site': 'same-origin',
     'x-requested-with': 'XMLHttpRequest',
+    'cookie': '_ga=GA1.1.793742749.1704314076; SL_G_WPT_TO=ru; SL_GWPT_Show_Hide_tmp=0; SL_wptGlobTipTmp=0; _ga_R6TM1WQ9DW=GS1.1.1712328227.2.1.1712328474.0.0.0; cf_clearance=IalwZVRx0_YR8dbYUZEOP79_jj_S_uRfPCx5.sNyU_E-1736230337-1.2.1.1-PfMVtX2AuCBCZQBVOjRQzXHV138GNPJKyCg5Kg3Df.tP3W2Hy3p1PlvR5peAXT18UlGF0zlTMGa6SkB.LFJnMfRD0ZgB1QszjG_eaasv0rEusHS_qcgSOap95MgO7RcVRUQpwp.ipp5oJ7R7mVUos5noy_LmfAhAycAAIPEM1w1tHVrLcsWfW5ItIXwkXjWgwhl1sD9x47o3lQJinGA4bGuqaoewjrFIbGD66UGYJfhNZQzS_9TDDBfB89KIZS7jXaNxiuLGOmycimlkmnVJfVoZaqdNbK8kypbyk.6fkkXY8pwhMQfg0Sw5Vp3GMTQF6S.8ffVSCCflFzZPQreYwXEYktYhKxG_RSaSXWFX0tHGS232IC6lvAXa_9BHN7DllcBJn.K5GS5czsyfh1IFVTHwetEl3Gd0H5wZXs5Jg9IeROnt18nho6ZBXxL.ZU.c5Rm4FL4j5dZIm1BtsoXSUQ; POESESSID=15e479bf21fe01957a176c66fd9ad6d0',
+    'Referer': 'https://www.pathofexile.com/trade2/search/poe2/Standard',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
   },
-  referrer: 'https://www.pathofexile.com/trade2/search/poe2/Standard',
-  referrerPolicy: 'strict-origin-when-cross-origin',
-  body: '{"query":{"status":{"option":"online"},"name":"Prism of Belief","type":"Diamond","stats":[{"type":"and","filters":[]},{"filters":[{"id":"explicit.stat_448592698","value":{},"disabled":false}],"type":"weight2"}]},"sort":{"price":"asc"}}',
+  body: '{"query":{"status":{"option":"online"},"name":"Prism of Belief","type":"Diamond","stats":[{"type":"and","filters":[],"disabled":false},{"type":"weight2","filters":[{"id":"explicit.stat_448592698","disabled":false}],"disabled":false}]},"sort":{"price":"asc"}}',
   method: 'POST',
-  mode: 'cors',
-  credentials: 'include',
 } as ResponseInit;
 
 type ChunkResult = {
@@ -37,6 +36,7 @@ type ChunkResult = {
   complexity: number
   result: string[]
   total: number
+  inexact: boolean
 };
 
 export const PARSER_PATH = path.join(process.cwd(), 'dev', 'parserDiamond');
@@ -106,7 +106,7 @@ async function fetchChunks(chunks: string[]) {
   const chunkString = chunks.join(',');
   const chunkName = chunks.join(',').slice(0, 10);
   console.log(`[LOG] chunkString`, `<${typeof chunkString}>`, chunkString);
-  const response = await fetch(`https://www.pathofexile.com/api/trade2/fetch/${chunkString}?query=2obLMR5ck&realm=poe2`, option);
+  const response = await fetch(`https://www.pathofexile.com/api/trade2/fetch/${chunkString}?query=9b6Bo2yuK&realm=poe2`, option);
 
   if (response.ok) {
     const data = await response.json() as Response;
@@ -156,7 +156,12 @@ async function main() {
 }
 
 async function run() {
-  for (const f of Array.from({ length: 50 }, (_, dex) => dex)) {
+  await timelost();
+  const savedFile = await fs.readFile(timelostFile, { encoding: 'utf-8' });
+
+  for (const f of Array.from({ length: (
+    JSON.parse(savedFile) as ChunkResult
+  ).result.length }, (_, dex) => dex)) {
     console.log(`🔴 code running... [${f}] lap`);
     await main();
   }

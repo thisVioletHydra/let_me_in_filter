@@ -161,12 +161,45 @@ export async function itemFilter() {
   // +28 to Strength
   // Minions have 31% increased maximum Life
 
+  // Item Class: Stackable Currency
+  // Rarity: Currency
+  // Flesh Catalyst
+  // --------
+  // Stack Size: 2/10
+  // --------
+  // Adds quality that enhances Life modifiers on a ring or amulet
+  // Replaces other quality types
+  // --------
+  // Right click this item then left click a ring or amulet to apply it. The maximum quality is 20%.
+  // Shift click to unstack.
+
   const custome = convertToFilter([
     {
       state: 'Show',
-      class: 'Sceptres',
-      type: ['Sceptre'],
-      lvl: '>= 81',
+      class: 'Stackable Currency',
+      type: ['Catalyst'],
+      stackSize: '>= 2',
+      fontSize: 'C',
+      text: 'rgba(255, 255, 255, 1)',
+      border: 'rgba(222, 100, 255, 155)',
+      background: 'rgba(100, 15, 120, 1)',
+    },
+    {
+      state: 'Show',
+      class: 'Ring',
+      rarity: ['Normal'],
+      type: ['Gold Ring'],
+      lvl: '>= 40',
+      fontSize: 'D',
+      border: 'rgba(249, 53, 97, 1)',
+      background: 'rgba(0, 0, 0, 1)',
+    },
+    {
+      state: 'Show',
+      class: 'Ring',
+      rarity: ['Normal'],
+      type: ['Sapphire Ring'],
+      lvl: '>= 12',
       fontSize: 'D',
       border: 'rgba(249, 53, 97, 1)',
       background: 'rgba(0, 0, 0, 1)',
@@ -176,7 +209,7 @@ export async function itemFilter() {
       class: 'Belt',
       rarity: ['Normal'],
       type: ['Heavy Belt'],
-      lvl: '>= 55',
+      lvl: '>= 50',
       fontSize: 'D',
       border: 'rgba(249, 53, 97, 1)',
       background: 'rgba(0, 0, 0, 1)',
@@ -186,7 +219,7 @@ export async function itemFilter() {
       class: 'Amulet',
       rarity: ['Normal'],
       type: ['Stellar Amulet'],
-      lvl: '>= 24',
+      lvl: '>= 25',
       fontSize: 'D',
       border: 'rgba(249, 53, 97, 1)',
       background: 'rgba(0, 0, 0, 1)',
@@ -278,7 +311,7 @@ export async function itemFilter() {
       text: 'rgba(75, 230, 55, 1)',
       border: 'rgba(75, 230, 55, 1)',
       background: 'rgba(0, 0, 0, 1)',
-      fontSize: 'D',
+      fontSize: 'B',
       playerSound: 2,
       playerEffect: 'Green',
       minimap: ['Pentagon', 'Green', 'Small'],
@@ -306,12 +339,16 @@ export async function itemFilter() {
     partSocketable,
     partOmen,
     partArmour,
-    partGoldGrow,
     partQuest,
+    partGoldGrow,
     partOriginal,
   ].join('\n');
 
   // Запись объединенного содержимого в новый файл
-  await fs.writeFile(path.join('c:/Users/Mirajana/OneDrive/Documenten/My Games/Path of Exile 2/', 'let_me_in.filter'), combinedContent, { encoding: 'utf-8' });
+  await fs.writeFile(
+    path.join('c:/Users/Mirajana/OneDrive/Documenten/My Games/Path of Exile 2/', 'let_me_in.filter'),
+    combinedContent,
+    { encoding: 'utf-8' },
+  );
 }
 itemFilter().catch(console.error);

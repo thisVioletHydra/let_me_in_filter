@@ -45,7 +45,7 @@ const price: PriceMap = new Map<BaseType, `${number}/${number}`>([
   ['Flesh Catalyst', '35/1'],
   ['Neural Catalyst', '2/1'],
   ['Carapace Catalyst', '500/17'],
-  ['Adaptive Catalyst', '5/2'],
+  ['Adaptive Catalyst', '2/1'],
   ['Xoph\'s Catalyst', '52/3'],
   ['Tul\'s Catalyst', '49/11'],
   ['Esh\'s Catalyst', '6/1'],

@@ -58,7 +58,7 @@ export async function armour(): Promise<ValidObject[]> {
         type: Object.values(types) as BaseType[],
         lvl: '>= 82',
         fontSize: 'C',
-        rarity: ['Normal', 'Magic', 'Rare'],
+        rarity: ['Rare'],
         border: 'rgba(140, 77, 235, 1)',
         background: 'rgba(45, 35, 49, 1)',
         playerSound: 16,

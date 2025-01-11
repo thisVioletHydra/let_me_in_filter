@@ -1,7 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
-import { PARSER_PATH } from './timelost';
 
 type Item = {
   id: string
@@ -92,6 +91,7 @@ type ExtractedData = {
   explicitMods: string[]
 }[];
 
+const PARSER_PATH = path.join(process.cwd(), 'dev', 'parserDiamond');
 const jsonDir = path.join(PARSER_PATH, 'jsonDir');
 const outputFile = path.join(PARSER_PATH, 'extractedData.json');
 
