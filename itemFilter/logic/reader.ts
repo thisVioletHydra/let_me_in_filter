@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { itemFilter } from '..';
 import { listExchange } from '../TierList';
+import { combinedItems } from '../utils/combinedItems';
 import { getPrice } from './price';
 import { tierList } from './tierList';
 
@@ -93,22 +94,6 @@ async function readChilds(dirPath: string): Promise<string[]> {
   return txtFiles;
 }
 
-function combinedItems(items: Record<TierList, ValidObject>[]) {
-  return items.reduce<Record<TierList, ValidObject>>((acc, f) => {
-    if (f === undefined)
-      return acc;
-
-    const tier = Object.keys(f)[0] as TierList;
-    const type = typeof acc[tier] !== 'undefined'
-      ? [...acc[tier].type!, ...f[tier].type!] as BaseType[]
-      : f[tier].type;
-
-    acc[tier] = { ...Object.values(f)[0], type };
-
-    return acc;
-  }, {} as Record<TierList, ValidObject>);
-}
-
 async function reader(): Promise<ValidObject[]> {
   const dirPath = path.join(__dirname, '..', 'rules');
   const list = await readChilds(dirPath);
@@ -129,6 +114,8 @@ async function reader(): Promise<ValidObject[]> {
       .map((f) => [f, combineResult[f]])
       .filter(([, value]) => value !== undefined),
   ) as Record<TierList, ValidObject>;
+
+  console.log(`[LOG] sortedCombineResult`, `<${typeof sortedCombineResult}>`, sortedCombineResult);
 
   return Object.values(sortedCombineResult);
 }

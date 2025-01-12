@@ -1,179 +1,4 @@
 {
-  "itemFilter/rules/Currency/Jeweller.txt": [
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Lesser Jeweller's Orb"
-    },
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Greater Jeweller's Orb"
-    },
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Perfect Jeweller's Orb"
-    }
-  ],
-  "itemFilter/rules/Currency/Orb.txt": [
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Orb of Transmutation"
-    },
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Orb of Augmentation"
-    },
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Orb of Alchemy"
-    },
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Regal Orb"
-    },
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Chaos Orb"
-    },
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Vaal Orb"
-    },
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Exalted Orb"
-    },
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Divine Orb"
-    },
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Orb of Chance"
-    },
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Orb of Annulment"
-    },
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Mirror of Kalandra"
-    }
-  ],
-  "itemFilter/rules/Currency/Quality.txt": [
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Arcanist's Etcher"
-    },
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Armourer's Scrap"
-    },
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Blacksmith's Whetstone"
-    },
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Gemcutter's Prism"
-    },
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Glassblower's Bauble"
-    }
-  ],
-  "itemFilter/rules/Currency/Rune.txt": [
-    {
-      "class": "Socketable",
-      "rarity": "Currency",
-      "baseType": "Stone Rune"
-    },
-    {
-      "class": "Socketable",
-      "rarity": "Currency",
-      "baseType": "Glacial Rune"
-    },
-    {
-      "class": "Socketable",
-      "rarity": "Currency",
-      "baseType": "Desert Rune"
-    },
-    {
-      "class": "Socketable",
-      "rarity": "Currency",
-      "baseType": "Rebirth Rune"
-    },
-    {
-      "class": "Socketable",
-      "rarity": "Currency",
-      "baseType": "Vision Rune"
-    },
-    {
-      "class": "Socketable",
-      "rarity": "Currency",
-      "baseType": "Inspiration Rune"
-    },
-    {
-      "class": "Socketable",
-      "rarity": "Currency",
-      "baseType": "Mind Rune"
-    },
-    {
-      "class": "Socketable",
-      "rarity": "Currency",
-      "baseType": "Storm Rune"
-    },
-    {
-      "class": "Socketable",
-      "rarity": "Currency",
-      "baseType": "Body Rune"
-    },
-    {
-      "class": "Socketable",
-      "rarity": "Currency",
-      "baseType": "Iron Rune"
-    }
-  ],
-  "itemFilter/rules/Currency/Shard.txt": [
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Artificer's Shard"
-    },
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Transmutation Shard"
-    },
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Regal Shard"
-    },
-    {
-      "class": "Stackable Currency",
-      "rarity": "Currency",
-      "baseType": "Chance Shard"
-    }
-  ],
   "itemFilter/rules/League/Breach.txt": [
     {
       "class": "Stackable Currency",
@@ -474,6 +299,181 @@
       "class": "Socketable",
       "rarity": "Currency",
       "baseType": "Soul Core of Tzamoto"
+    }
+  ],
+  "itemFilter/rules/Currency/Jeweller.txt": [
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Lesser Jeweller's Orb"
+    },
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Greater Jeweller's Orb"
+    },
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Perfect Jeweller's Orb"
+    }
+  ],
+  "itemFilter/rules/Currency/Orb.txt": [
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Orb of Transmutation"
+    },
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Orb of Augmentation"
+    },
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Orb of Alchemy"
+    },
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Regal Orb"
+    },
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Chaos Orb"
+    },
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Vaal Orb"
+    },
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Exalted Orb"
+    },
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Divine Orb"
+    },
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Orb of Chance"
+    },
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Orb of Annulment"
+    },
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Mirror of Kalandra"
+    }
+  ],
+  "itemFilter/rules/Currency/Quality.txt": [
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Arcanist's Etcher"
+    },
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Armourer's Scrap"
+    },
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Blacksmith's Whetstone"
+    },
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Gemcutter's Prism"
+    },
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Glassblower's Bauble"
+    }
+  ],
+  "itemFilter/rules/Currency/Rune.txt": [
+    {
+      "class": "Socketable",
+      "rarity": "Currency",
+      "baseType": "Stone Rune"
+    },
+    {
+      "class": "Socketable",
+      "rarity": "Currency",
+      "baseType": "Glacial Rune"
+    },
+    {
+      "class": "Socketable",
+      "rarity": "Currency",
+      "baseType": "Desert Rune"
+    },
+    {
+      "class": "Socketable",
+      "rarity": "Currency",
+      "baseType": "Rebirth Rune"
+    },
+    {
+      "class": "Socketable",
+      "rarity": "Currency",
+      "baseType": "Vision Rune"
+    },
+    {
+      "class": "Socketable",
+      "rarity": "Currency",
+      "baseType": "Inspiration Rune"
+    },
+    {
+      "class": "Socketable",
+      "rarity": "Currency",
+      "baseType": "Mind Rune"
+    },
+    {
+      "class": "Socketable",
+      "rarity": "Currency",
+      "baseType": "Storm Rune"
+    },
+    {
+      "class": "Socketable",
+      "rarity": "Currency",
+      "baseType": "Body Rune"
+    },
+    {
+      "class": "Socketable",
+      "rarity": "Currency",
+      "baseType": "Iron Rune"
+    }
+  ],
+  "itemFilter/rules/Currency/Shard.txt": [
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Artificer's Shard"
+    },
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Transmutation Shard"
+    },
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Regal Shard"
+    },
+    {
+      "class": "Stackable Currency",
+      "rarity": "Currency",
+      "baseType": "Chance Shard"
     }
   ]
 }

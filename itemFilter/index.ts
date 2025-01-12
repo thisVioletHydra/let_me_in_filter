@@ -186,6 +186,16 @@ export async function itemFilter() {
     },
     {
       state: 'Show',
+      class: 'Wands',
+      rarity: ['Normal'],
+      type: ['Attuned Wand', 'Siphoning Wand'],
+      lvl: '>= 81',
+      fontSize: 'D',
+      border: 'rgba(249, 53, 97, 1)',
+      background: 'rgba(0, 0, 0, 1)',
+    },
+    {
+      state: 'Show',
       class: 'Ring',
       rarity: ['Normal'],
       type: ['Gold Ring'],

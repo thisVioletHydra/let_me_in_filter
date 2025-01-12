@@ -81,6 +81,7 @@ type Class =
   | 'Skill Gem'
   | 'Breachstones'
   | 'Bows'
+  | 'Wands'
   | 'Support gem'
   | 'Relics'
   | 'Stackable Currency'

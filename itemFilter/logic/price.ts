@@ -74,7 +74,7 @@ const price: PriceMap = new Map<BaseType, `${number}/${number}`>([
 
   // CurrencyJeweller
   ['Lesser Jeweller\'s Orb', '22/1'],
-  ['Greater Jeweller\'s Orb', '1/38'],
+  ['Greater Jeweller\'s Orb', '1/24'],
   ['Perfect Jeweller\'s Orb', `8/${DIV * 25}`],
 
   // CurrencyOrb
@@ -82,7 +82,7 @@ const price: PriceMap = new Map<BaseType, `${number}/${number}`>([
   ['Orb of Transmutation', '75/1'],
   ['Regal Orb', '2/1'],
   ['Exalted Orb', '1/1'],
-  ['Chaos Orb', '12/25'],
+  ['Chaos Orb', '1/5'],
   ['Vaal Orb', '2/1'],
   ['Orb of Alchemy', '99/50'],
   ['Divine Orb', `1/${DIV}`],
@@ -150,9 +150,9 @@ function calculateTier(ratio: number): TierList {
   /* eslint-disable-next-line ts/switch-exhaustiveness-check */
   switch (true) {
     case ratio >= 100: return 'SS';
-    case ratio >= 10: return 'S';
-    case ratio >= 5: return 'A';
-    case ratio >= 2: return 'B';
+    case ratio >= 25: return 'S';
+    case ratio >= 15: return 'A';
+    case ratio >= 5: return 'B';
     case ratio >= 1: return 'C';
     case ratio >= 0.5: return 'D';
     case ratio >= 0.1: return 'E';

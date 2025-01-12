@@ -2,7 +2,7 @@ import type { Class } from '../../@types/itemfilter';
 import { array, checkItems, picklist, pipe, union } from 'valibot';
 
 // Массив возможных значений редкости
-const list: Class[] = ['Belt', 'Ring', 'Amulet', 'Charm', 'Stackable Currency', 'Map Fragments', 'Bows', 'Any'];
+const list: Class[] = ['Wands', 'Belt', 'Ring', 'Amulet', 'Charm', 'Stackable Currency', 'Map Fragments', 'Bows', 'Any'];
 
 // Схема валидации для редкости
 const ClassSchema = picklist(list);
