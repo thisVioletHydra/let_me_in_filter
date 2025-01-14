@@ -27,3 +27,5 @@ bun screening
 ```
 bun filter
 ```
+
+chmod +x script.sh
