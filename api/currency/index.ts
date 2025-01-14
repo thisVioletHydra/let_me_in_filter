@@ -3,7 +3,9 @@ import type { CurrencyID } from '@types/currency';
 import type { CurrencyResponse, Offer } from '@types/currency-json';
 import { mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
+import colors from 'ansi-colors';
 import Bun from 'bun';
+import { SingleBar } from 'cli-progress';
 
 import { sleep } from '../../utils/sleep';
 
@@ -77,6 +79,14 @@ function getInterestedOffers(currentResponse: CurrencyResponse, wantCurrency: Cu
 }
 
 async function getCurrency() {
+  // 18
+  const bar1 = new SingleBar({
+    format: `Gathering Currency |${colors.cyan('{bar}')}| {percentage}% || {value}/{total} Chunks || Speed: {speed}`,
+    barCompleteChar: '\u2588',
+    barIncompleteChar: '\u2591',
+    hideCursor: true,
+  });
+  bar1.start(100, 0);
   for (const wantCurrency of currencyIDs) {
     const getCurrency = await getData<CurrencyResponse>(wantCurrency);
 
@@ -85,8 +95,12 @@ async function getCurrency() {
     await createFolderAndWriteData({
       [wantCurrency]: offers,
     });
-    await sleep(15000);
+    const indexOfCurrency = currencyIDs.indexOf(wantCurrency);
+    bar1.update(100 / currencyIDs.length * (indexOfCurrency + 1));
+    currencyIDs.indexOf(wantCurrency) !== currencyIDs.length - 1 && await sleep(15000);
+    // await sleep(15000);
   }
+  bar1.stop();
 
   return Promise.reject(console.log('all done!'));
 }
@@ -97,8 +111,9 @@ async function createFolderAndWriteData(currencyInformation: Record<string, Offe
   const data = new Date();
   const day = data.getDate();
   const month = data.getMonth() + 1;
+  const zeroOnMonth = month < 10 ? `0${month}` : month;
   const year = data.getFullYear();
-  const folderName = `${day}.${month}.${year}`;
+  const folderName = `${day}.${zeroOnMonth}.${year}`;
 
   const isFolderExist = files.includes(folderName);
 
