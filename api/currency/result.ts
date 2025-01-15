@@ -1,4 +1,4 @@
-import type { Offer } from '@types/currency-json';
+import type { Offer } from '../../@types/currency-json';
 import { mkdir, readdir } from 'node:fs/promises';
 import { normalize } from 'node:path';
 import process from 'node:process';
@@ -17,6 +17,7 @@ function calculateEffectiveOffers(offers: Offer[]): [string | undefined, number]
   const calculatedEffective = offers.map((offer) => {
     // console.log('offer', offer.item.currency);
     const effective = offer.item.stock / (offer.exchange.amount + offer.item.amount);
+    // const courseEffective = offer.exchange.amount / offer.item.amount;
 
     return Math.floor(effective * 1000) / 1000;
   });
@@ -35,7 +36,7 @@ async function generateResultJSON() {
   for (const currencyHistoryFolderFile of currencyHistoryFolderFiles) {
     const data = await Bun.file(normalize(`${filterDir}/${currentDateFolder}/${currencyHistoryFolderFile}`)).text();
     const offers = JSON.parse(data) as Offer[];
-
+    // console.log('offers', offers);
     const filteredOffers = calculateEffectiveOffers(offers);
 
     filteredOffers[0] !== undefined && filteredOffersList.push(filteredOffers);
@@ -45,5 +46,4 @@ async function generateResultJSON() {
 
   const orderedObj = sortedFilteredOffersList.reduce((acc, [key, value]) => ({ ...acc, [key]: value }), {});
   await Bun.write('./result.json', JSON.stringify(orderedObj));
-  // }
 }
