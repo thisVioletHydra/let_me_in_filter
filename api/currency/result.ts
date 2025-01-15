@@ -73,7 +73,7 @@ function calculateCurrencyQuotes(offers: Offer[]): [string, number] {
         stockCoefficient: Math.floor((offer.stock / filteredOffersStockCount) * 100),
       };
     });
-    const middleRecalculateStock = recalculateStock.reduce((acc, offer) => acc + offer.stockCoefficient, 0) / recalculateStock.length;
+    const middleRecalculateStock = recalculateStock.reduce((acc, offer) => acc + offer.priceCoefficient, 0) / recalculateStock.length;
     console.log('middleRecalculateStock', middleRecalculateStock);
   }
   // const offersEffective = findBestOffer(offers, allOffersStockCount);
@@ -95,7 +95,7 @@ async function generateResultJSON() {
     // const filteredOffers = calculateEffectiveOffers(offers);
     // filteredOffers[0] !== undefined && filteredOffersList.push(filteredOffers);
 
-    const resultCurrencyQuotes = calculateCurrencyQuotes(offers);
+    const resultCurrencyQuotes = offers.length && calculateCurrencyQuotes(offers);
   }
 
   // const sortedFilteredOffersList = filteredOffersList.sort((a, b) => b[1] - a[1]);
