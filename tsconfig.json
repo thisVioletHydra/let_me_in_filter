@@ -16,7 +16,7 @@
     "baseUrl": ".",
     "rootDir": ".",
     "module": "ESNext",
-    "moduleResolution": "bundler",
+
     "paths": {
       "~~/*": [
         "src/*"
@@ -57,8 +57,14 @@
   "exclude": [
     "node_modules",
     "dist",
+    "**/dist/**/*",
     "public",
     "libs",
-    "libs/**"
+    "libs/**",
+    "itemFilter/dist",
+    "download/**/*",
+    "dev/parserDiamond/**/*.json",
+    "dev/parserDiamond/chunk/",
+    "dev/parserDiamond/jsonDir/"
   ]
 }

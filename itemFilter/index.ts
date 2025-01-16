@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { armour } from './logic/armour';
+import { books } from './logic/books';
 import { generateManifest } from './logic/generateManifest';
 import { goldGrow } from './logic/goldGrow';
 import { omen } from './logic/omen';
@@ -138,13 +139,88 @@ export async function itemFilter() {
 
   const partGoldGrow = convertToFilter(await goldGrow());
   const partArmour = convertToFilter(await armour());
+  // Item Class: Sceptres
+  // Rarity: Rare
+  // Brood Spell
+  // Stoic Sceptre
+  // --------
+  // Quality: +20% (augmented)
+  // Spirit: 156 (augmented)
+  // --------
+  // Requirements:
+  // Level: 72
+  // Str: 50
+  // Int: 128
+  // --------
+  // Item Level: 75
+  // --------
+  // 30% increased Spirit
+  // +35 to maximum Mana
+  // Allies in your Presence deal 43% increased Damage
+  // Allies in your Presence deal 7 to 14 additional Attack Fire Damage
+  // +3 to Level of all Minion Skills
+  // +28 to Strength
+  // Minions have 31% increased maximum Life
+
+  // Item Class: Stackable Currency
+  // Rarity: Currency
+  // Flesh Catalyst
+  // --------
+  // Stack Size: 2/10
+  // --------
+  // Adds quality that enhances Life modifiers on a ring or amulet
+  // Replaces other quality types
+  // --------
+  // Right click this item then left click a ring or amulet to apply it. The maximum quality is 20%.
+  // Shift click to unstack.
+
   const custome = convertToFilter([
+    {
+      state: 'Show',
+      class: 'Stackable Currency',
+      type: ['Catalyst'],
+      stackSize: '>= 2',
+      fontSize: 'C',
+      text: 'rgba(255, 255, 255, 1)',
+      border: 'rgba(222, 100, 255, 155)',
+      background: 'rgba(100, 15, 120, 1)',
+    },
+    {
+      state: 'Show',
+      class: 'Wands',
+      rarity: ['Normal'],
+      type: ['Attuned Wand', 'Siphoning Wand'],
+      lvl: '>= 81',
+      fontSize: 'D',
+      border: 'rgba(249, 53, 97, 1)',
+      background: 'rgba(0, 0, 0, 1)',
+    },
+    {
+      state: 'Show',
+      class: 'Ring',
+      rarity: ['Normal'],
+      type: ['Gold Ring'],
+      lvl: '>= 40',
+      fontSize: 'D',
+      border: 'rgba(249, 53, 97, 1)',
+      background: 'rgba(0, 0, 0, 1)',
+    },
+    {
+      state: 'Show',
+      class: 'Ring',
+      rarity: ['Normal'],
+      type: ['Sapphire Ring'],
+      lvl: '>= 12',
+      fontSize: 'D',
+      border: 'rgba(249, 53, 97, 1)',
+      background: 'rgba(0, 0, 0, 1)',
+    },
     {
       state: 'Show',
       class: 'Belt',
       rarity: ['Normal'],
       type: ['Heavy Belt'],
-      lvl: '>= 55',
+      lvl: '>= 50',
       fontSize: 'D',
       border: 'rgba(249, 53, 97, 1)',
       background: 'rgba(0, 0, 0, 1)',
@@ -154,12 +230,49 @@ export async function itemFilter() {
       class: 'Amulet',
       rarity: ['Normal'],
       type: ['Stellar Amulet'],
-      lvl: '>= 24',
+      lvl: '>= 25',
       fontSize: 'D',
       border: 'rgba(249, 53, 97, 1)',
       background: 'rgba(0, 0, 0, 1)',
     },
+    {
+      state: 'Show',
+      class: 'Tablet',
+      type: ['Ritual Precursor Tablet'],
+      fontSize: 'D',
+      border: 'rgba(192, 148, 127, 1)',
+      text: 'rgba(245, 129, 100, 1)',
+      background: 'rgba(86, 100, 96, 1)',
+      playerSound: 5,
+      playerEffect: 'Orange',
+      minimap: ['UpsideDownHouse', 'Orange', 'Small'],
+    },
+    {
+      state: 'Show',
+      class: 'Tablet',
+      type: ['Breach Precursor Tablet', 'Delirium Precursor Tablet', 'Expedition Precursor Tablet'],
+      fontSize: 'D',
+      border: 'rgba(192, 148, 127, 1)',
+      text: 'rgba(245, 229, 222, 1)',
+      background: 'rgba(86, 100, 96, 1)',
+      playerSound: 5,
+      playerEffect: 'Yellow',
+      minimap: ['UpsideDownHouse', 'Yellow', 'Small'],
+    },
+    {
+      state: 'Show',
+      class: 'Tablet',
+      type: ['Precursor Tablet'],
+      fontSize: 'E',
+      border: 'rgba(0, 0, 0, 0)',
+      text: 'rgba(245, 229, 222, 1)',
+      background: 'rgba(86, 100, 96, 1)',
+      playerSound: 5,
+      playerEffect: 'White',
+      minimap: ['UpsideDownHouse', 'White', 'Small'],
+    },
   ]);
+
   const replacerBaseCurrency = convertToFilter([
     {
       state: 'Show',
@@ -171,18 +284,18 @@ export async function itemFilter() {
       playerSound: 2,
       playerEffect: 'Purple',
       minimap: ['Circle', 'Purple', 'Small'],
-      fontSize: 'B',
+      fontSize: 'C',
     },
     {
       state: 'Show',
       class: 'Stackable Currency',
       type: ['Vaal Orb'],
-      text: 'rgba(205, 209, 227, 1)',
-      border: 'rgba(152, 157, 167, 1)',
-      background: 'rgba(21, 32, 50, 1)',
+      text: 'rgba(0, 0, 0, 1)',
+      border: 'rgba(0, 0, 0, 1)',
+      background: 'rgba(197, 28, 33, 1)',
       playerSound: 2,
-      playerEffect: 'Grey',
-      minimap: ['Circle', 'Grey', 'Small'],
+      playerEffect: 'Red',
+      minimap: ['Circle', 'Red', 'Small'],
       fontSize: 'B',
     },
     {
@@ -199,19 +312,57 @@ export async function itemFilter() {
     },
   ]);
 
+  const partBooks = convertToFilter(books());
+
+  const partQuest = convertToFilter([
+    {
+      state: 'Show',
+      class: 'Any',
+      type: ['Bronze Key', 'Silver Key', 'Gold Key'],
+      text: 'rgba(75, 230, 55, 1)',
+      border: 'rgba(75, 230, 55, 1)',
+      background: 'rgba(0, 0, 0, 1)',
+      fontSize: 'B',
+      playerSound: 2,
+      playerEffect: 'Green',
+      minimap: ['Pentagon', 'Green', 'Small'],
+    },
+  ]);
+  // Item Class: Body Armours
+  // Rarity: Normal
+  // Superior Advanced Steel Plate
+  // --------
+  // [Quality]: +6% (augmented)
+  // [Armour]: 339 (augmented)
+  // --------
+  // Requirements:
+  // Level: 55
+  // [Strength|Str]: 113 (unmet)
+  // --------
+  // Item Level: 62
+
   // Объединение содержимого двух файлов
   const combinedContent = [
     custome,
     replacerBaseCurrency,
+    partBooks,
     partCurrency,
     partSocketable,
     partOmen,
     partArmour,
+    partQuest,
     partGoldGrow,
     partOriginal,
   ].join('\n');
 
   // Запись объединенного содержимого в новый файл
-  await fs.writeFile(path.join('c:/Users/Mirajana/OneDrive/Documenten/My Games/Path of Exile 2/', 'let_me_in.filter'), combinedContent, { encoding: 'utf-8' });
+  await fs.writeFile(
+    path.join(
+      'c:/Users/Mirajana/OneDrive/Documenten/My Games/Path of Exile 2/',
+      'let_me_in.filter',
+    ),
+    combinedContent,
+    { encoding: 'utf-8' },
+  );
 }
 itemFilter().catch(console.error);

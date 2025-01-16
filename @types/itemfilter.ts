@@ -69,18 +69,25 @@ type State =
   | 'Minimal'
   | 'Continue';
 
-  type ArmourType =
-    | 'Helmets'
-    | 'Body Armours'
-    | 'Boots'
-    | 'Gloves';
+type ArmourType =
+  | 'Helmets'
+  | 'Body Armours'
+  | 'Boots'
+  | 'Gloves';
+
+type Books =
+  | 'Expedition Logbooks'
+  | 'Trial Coins'
+  | 'Inscribed Ultimatum';
 
 type Class =
   | 'Any'
+  | Books
   | ArmourType
   | 'Skill Gem'
   | 'Breachstones'
   | 'Bows'
+  | 'Wands'
   | 'Support gem'
   | 'Relics'
   | 'Stackable Currency'
@@ -142,4 +149,4 @@ type TierList =
   | 'E'
   | 'F';
 
-export type { ArmourType, BaseColor, BaseIcon, BaseType, Class, MapSize, Rarity, State, TierList };
+export type { ArmourType, BaseColor, BaseIcon, BaseType, Books, Class, MapSize, Rarity, State, TierList };

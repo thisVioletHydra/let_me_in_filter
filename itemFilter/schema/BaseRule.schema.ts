@@ -1,7 +1,5 @@
 import type { InferInput } from 'valibot';
-import type { UniqueRarityArray } from './Rarity.schema';
-import { array, boolean, object, optional, picklist, string } from 'valibot';
-import { validateObject } from '../catch';
+import { boolean, object, optional, string } from 'valibot';
 import { ClassSchema } from './Class.schema';
 import { FontSizeSchema } from './FontSize.schema';
 import { MinimapSchema } from './Minimap.schema';

@@ -1,9 +1,15 @@
+import type { CurrencyID } from '../../@types/currency';
 import type { BaseType, TierList } from '../../@types/itemfilter';
-
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import process from 'node:process';
+import { isFileExist } from '../utils/combinedItems';
 import { tierList } from './tierList';
+import { translateMe } from './translateMe';
 
 const EX = 1;
-const DIV = 98;
+const BALANCER = 0.01;
+const DIV = 122.945 + BALANCER;
 
 type PriceMap = Map<BaseType, `${number}/${number}`>;
 type GreedCoefficientMap = Map<BaseType, number>;
@@ -43,9 +49,9 @@ const price: PriceMap = new Map<BaseType, `${number}/${number}`>([
 
   // Catalyst
   ['Flesh Catalyst', '35/1'],
-  ['Neural Catalyst', '43/10'],
+  ['Neural Catalyst', '2/1'],
   ['Carapace Catalyst', '500/17'],
-  ['Adaptive Catalyst', '5/2'],
+  ['Adaptive Catalyst', '2/1'],
   ['Xoph\'s Catalyst', '52/3'],
   ['Tul\'s Catalyst', '49/11'],
   ['Esh\'s Catalyst', '6/1'],
@@ -74,7 +80,7 @@ const price: PriceMap = new Map<BaseType, `${number}/${number}`>([
 
   // CurrencyJeweller
   ['Lesser Jeweller\'s Orb', '22/1'],
-  ['Greater Jeweller\'s Orb', '1/38'],
+  ['Greater Jeweller\'s Orb', '1/24'],
   ['Perfect Jeweller\'s Orb', `8/${DIV * 25}`],
 
   // CurrencyOrb
@@ -82,7 +88,7 @@ const price: PriceMap = new Map<BaseType, `${number}/${number}`>([
   ['Orb of Transmutation', '75/1'],
   ['Regal Orb', '2/1'],
   ['Exalted Orb', '1/1'],
-  ['Chaos Orb', '12/25'],
+  ['Chaos Orb', '1/5'],
   ['Vaal Orb', '2/1'],
   ['Orb of Alchemy', '99/50'],
   ['Divine Orb', `1/${DIV}`],
@@ -149,10 +155,10 @@ const tierOrder: TierList[] = tierList;
 function calculateTier(ratio: number): TierList {
   /* eslint-disable-next-line ts/switch-exhaustiveness-check */
   switch (true) {
-    case ratio >= 100: return 'SS';
-    case ratio >= 10: return 'S';
-    case ratio >= 5: return 'A';
-    case ratio >= 2: return 'B';
+    case ratio >= DIV : return 'SS';
+    case ratio >= 25: return 'S';
+    case ratio >= 15: return 'A';
+    case ratio >= 5: return 'B';
     case ratio >= 1: return 'C';
     case ratio >= 0.5: return 'D';
     case ratio >= 0.1: return 'E';
@@ -175,14 +181,48 @@ function parsePrice(priceStr: string): number {
 
 const tierMap: Map<BaseType, TierList> = new Map();
 
-function getPrice(): Map<BaseType, TierList> {
+async function marketSync() {
+  const jsonpath = path.join(process.cwd(), 'generate', 'exchange-currency.json');
+  const stat = await isFileExist(jsonpath);
+  if (!stat)
+    throw new Error('json file not exist');
+
+  const getjson = await fs.readFile(jsonpath, { encoding: 'utf-8' });
+  const list = JSON.parse(getjson) as { currency: CurrencyID, quotes: string }[];
+
+  return list
+    .map((f) => {
+      const currency = translateMe(f.currency);
+      if (currency === undefined)
+        return false;
+
+      return {
+        currency,
+        quotes: f.quotes,
+      };
+    })
+    .filter(Boolean) as { currency: string, quotes: string }[];
+}
+
+async function getPrice(): Promise<Map<BaseType, TierList>> {
+  const listMarket = await marketSync();
+
   price.forEach((value, f) => {
-    const ratio = EX / parsePrice(value);
-    const greed = greedCoefficient.get(f) ?? 0; // Если коэффициент жадности не указан, используем 0
-    const quantity = marketQuantity.get(f) ?? 100; // Если количество не указано, используем 100
-    let tier = calculateTier(ratio);
-    tier = adjustTier(tier, greed);
-    tierMap.set(f, tier);
+    const hasCurrency = listMarket.find((g) => g.currency === f);
+
+    if (hasCurrency !== undefined) {
+      const greed = greedCoefficient.get(f) ?? 0;
+      let tier = calculateTier(Number(hasCurrency.quotes));
+      tier = adjustTier(tier, greed);
+      tierMap.set(f, tier);
+    } else {
+      const ratio = EX / parsePrice(value);
+      const greed = greedCoefficient.get(f) ?? 0;
+
+      let tier = calculateTier(ratio);
+      tier = adjustTier(tier, greed);
+      tierMap.set(f, tier);
+    }
   });
 
   return tierMap;

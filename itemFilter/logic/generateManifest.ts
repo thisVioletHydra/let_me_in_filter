@@ -1,14 +1,13 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
-
-const isExist = async (path: string) => fs.stat(path).then((f) => true).catch((f) => false);
+import { isFileExist } from '../utils/combinedItems';
 
 async function check(
   { target, callback }:
   { target: string, callback: () => Promise<void> },
 ): Promise<void> {
-  if (await isExist(target) === false) {
+  if (await isFileExist(target) === false) {
     return new Promise((resolve) => resolve(callback()));
   }
 }

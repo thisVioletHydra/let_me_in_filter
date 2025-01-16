@@ -91,10 +91,11 @@ type ExtractedData = {
   explicitMods: string[]
 }[];
 
-const jsonDir = path.join(process.cwd(), 'dev', 'jsonDir');
-const outputFile = path.join(process.cwd(), 'dev', 'extractedData.json');
+const PARSER_PATH = path.join(process.cwd(), 'dev', 'parserDiamond');
+const jsonDir = path.join(PARSER_PATH, 'jsonDir');
+const outputFile = path.join(PARSER_PATH, 'extractedData.json');
 
-const SEARCH_MOD = 'intelligence';
+const SEARCH_MOD = 'Skeletal Brute Skills';
 
 async function readDirectoryRecursively(dir: string): Promise<string[]> {
   const files = await fs.readdir(dir, { withFileTypes: true });
