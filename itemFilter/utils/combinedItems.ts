@@ -1,5 +1,6 @@
 import type { BaseType, TierList } from '../../@types/itemfilter';
 import type { ValidObject } from '../schema/BaseRule.schema';
+import fs from 'node:fs/promises';
 import { tierList } from '../logic/tierList';
 import { listExchange } from '../TierList';
 
@@ -37,4 +38,6 @@ function getExchange(rarity: keyof typeof listExchange): typeof listExchange[key
 
   return exchange;
 }
-export { combinedItems, getExchange, sortingTiers };
+const isFileExist = async (path: string) => fs.stat(path).then((f) => true).catch((f) => false);
+
+export { combinedItems, getExchange, isFileExist, sortingTiers };

@@ -15,7 +15,7 @@ type ManifestResult = {
 };
 
 export async function omen(): Promise<ValidObject[]> {
-  const price = getPrice();
+  const price = await getPrice();
   const listItems = await fs.readFile(
     path.join(process.cwd(), 'itemFilter', 'manifest.json'),
     { encoding: 'utf-8' },

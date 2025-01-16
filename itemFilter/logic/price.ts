@@ -1,9 +1,14 @@
 import type { BaseType, TierList } from '../../@types/itemfilter';
-
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import process from 'node:process';
+import { isFileExist } from '../utils/combinedItems';
 import { tierList } from './tierList';
+import { translateMe } from './translateMe';
 
 const EX = 1;
-const DIV = 98;
+const BALANCER = 0.01;
+const DIV = 122.945 + BALANCER;
 
 type PriceMap = Map<BaseType, `${number}/${number}`>;
 type GreedCoefficientMap = Map<BaseType, number>;
@@ -149,7 +154,7 @@ const tierOrder: TierList[] = tierList;
 function calculateTier(ratio: number): TierList {
   /* eslint-disable-next-line ts/switch-exhaustiveness-check */
   switch (true) {
-    case ratio >= 100: return 'SS';
+    case ratio >= DIV : return 'SS';
     case ratio >= 25: return 'S';
     case ratio >= 15: return 'A';
     case ratio >= 5: return 'B';
@@ -175,14 +180,48 @@ function parsePrice(priceStr: string): number {
 
 const tierMap: Map<BaseType, TierList> = new Map();
 
-function getPrice(): Map<BaseType, TierList> {
+async function marketSync() {
+  const jsonpath = path.join(process.cwd(), 'generate', 'exchange-currency.json');
+  const stat = await isFileExist(jsonpath);
+  if (!stat)
+    throw new Error('json file not exist');
+
+  const getjson = await fs.readFile(jsonpath, { encoding: 'utf-8' });
+  const list = JSON.parse(getjson) as { currency: string, quotes: string }[];
+
+  return list
+    .map((f) => {
+      const currency = translateMe(f.currency);
+      if (currency === undefined)
+        return false;
+
+      return {
+        currency,
+        quotes: f.quotes,
+      };
+    })
+    .filter(Boolean) as { currency: string, quotes: string }[];
+}
+
+async function getPrice(): Promise<Map<BaseType, TierList>> {
+  const listMarket = await marketSync();
+
   price.forEach((value, f) => {
-    const ratio = EX / parsePrice(value);
-    const greed = greedCoefficient.get(f) ?? 0; // Если коэффициент жадности не указан, используем 0
-    const quantity = marketQuantity.get(f) ?? 100; // Если количество не указано, используем 100
-    let tier = calculateTier(ratio);
-    tier = adjustTier(tier, greed);
-    tierMap.set(f, tier);
+    const hasCurrency = listMarket.find((g) => g.currency === f);
+
+    if (hasCurrency !== undefined) {
+      const greed = greedCoefficient.get(f) ?? 0;
+      let tier = calculateTier(Number(hasCurrency.quotes));
+      tier = adjustTier(tier, greed);
+      tierMap.set(f, tier);
+    } else {
+      const ratio = EX / parsePrice(value);
+      const greed = greedCoefficient.get(f) ?? 0;
+
+      let tier = calculateTier(ratio);
+      tier = adjustTier(tier, greed);
+      tierMap.set(f, tier);
+    }
   });
 
   return tierMap;

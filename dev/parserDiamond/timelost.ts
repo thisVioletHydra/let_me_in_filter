@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { isFileExist } from '../../itemFilter/utils/combinedItems';
 
 const option = {
   headers: {
@@ -46,8 +47,6 @@ const timelostFile = path.join(PARSER_PATH, 'timelost.json');
 const chunkResult = path.join(PARSER_PATH, 'chunkResult.json');
 const chunkGroupsResult = (name: string) => path.join(PARSER_PATH, 'chunk', `${name}.json`);
 const chunkJsonResult = (name: string, id: string) => path.join(PARSER_PATH, 'jsonDir', `${id}`, `${name}.json`);
-
-const isFileExist = async (path: string) => fs.stat(path).then((f) => true).catch((f) => false);
 
 let SHARED_NAME = 'undefined';
 
