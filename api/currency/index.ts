@@ -1,6 +1,6 @@
-import type { CurrencyID } from '@types/currency';
+import type { CurrencyID } from '../../@types/currency';
 
-import type { CurrencyResponse, Offer } from '@types/currency-json';
+import type { CurrencyResponse, Offer } from '../../@types/currency-json';
 import { mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import colors from 'ansi-colors';
@@ -12,16 +12,14 @@ import { sleep } from '../../utils/sleep';
 const downloadDir = './download/currency-history';
 
 const currencyIDs: CurrencyID[] = [
-  'transmutation-shard',
-  'regal-shard',
-  'artificers-shard',
-  'wisdom',
   'transmute',
   'aug',
+  'chance',
+  'alch',
   'chaos',
   'vaal',
   'regal',
-  // 'exalted',
+  'exalted',
   'divine',
   'annul',
   'artificers',
