@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 import { armour } from './logic/armour';
+import { books } from './logic/books';
 import { generateManifest } from './logic/generateManifest';
 import { goldGrow } from './logic/goldGrow';
 import { omen } from './logic/omen';
@@ -234,7 +235,44 @@ export async function itemFilter() {
       border: 'rgba(249, 53, 97, 1)',
       background: 'rgba(0, 0, 0, 1)',
     },
+    {
+      state: 'Show',
+      class: 'Tablet',
+      type: ['Ritual Precursor Tablet'],
+      fontSize: 'D',
+      border: 'rgba(192, 148, 127, 1)',
+      text: 'rgba(245, 129, 100, 1)',
+      background: 'rgba(86, 100, 96, 1)',
+      playerSound: 5,
+      playerEffect: 'Orange',
+      minimap: ['UpsideDownHouse', 'Orange', 'Small'],
+    },
+    {
+      state: 'Show',
+      class: 'Tablet',
+      type: ['Breach Precursor Tablet', 'Delirium Precursor Tablet', 'Expedition Precursor Tablet'],
+      fontSize: 'D',
+      border: 'rgba(192, 148, 127, 1)',
+      text: 'rgba(245, 229, 222, 1)',
+      background: 'rgba(86, 100, 96, 1)',
+      playerSound: 5,
+      playerEffect: 'Yellow',
+      minimap: ['UpsideDownHouse', 'Yellow', 'Small'],
+    },
+    {
+      state: 'Show',
+      class: 'Tablet',
+      type: ['Precursor Tablet'],
+      fontSize: 'E',
+      border: 'rgba(0, 0, 0, 0)',
+      text: 'rgba(245, 229, 222, 1)',
+      background: 'rgba(86, 100, 96, 1)',
+      playerSound: 5,
+      playerEffect: 'White',
+      minimap: ['UpsideDownHouse', 'White', 'Small'],
+    },
   ]);
+
   const replacerBaseCurrency = convertToFilter([
     {
       state: 'Show',
@@ -246,7 +284,7 @@ export async function itemFilter() {
       playerSound: 2,
       playerEffect: 'Purple',
       minimap: ['Circle', 'Purple', 'Small'],
-      fontSize: 'B',
+      fontSize: 'C',
     },
     {
       state: 'Show',
@@ -274,44 +312,7 @@ export async function itemFilter() {
     },
   ]);
 
-  const partBooks = convertToFilter([
-    {
-      state: 'Show',
-      class: 'Expedition Logbooks',
-      type: ['Expedition Logbook'],
-      text: 'rgba(255, 255, 255, 1)',
-      border: 'rgba(37, 214, 127, 1)',
-      background: 'rgba(0, 56, 24, 1)',
-      fontSize: 'D',
-      playerSound: 2,
-      playerEffect: 'Green',
-      minimap: ['Pentagon', 'Green', 'Small'],
-    },
-    {
-      state: 'Show',
-      class: 'Trial Coins',
-      type: ['Djinn Barya'],
-      text: 'rgba(255, 255, 255, 1)',
-      border: 'rgba(37, 214, 127, 1)',
-      background: 'rgba(0, 56, 24, 1)',
-      fontSize: 'D',
-      playerSound: 2,
-      playerEffect: 'Green',
-      minimap: ['Pentagon', 'Green', 'Small'],
-    },
-    {
-      state: 'Show',
-      class: 'Inscribed Ultimatum',
-      type: ['Inscribed Ultimatum'],
-      text: 'rgba(255, 255, 255, 1)',
-      border: 'rgba(37, 214, 127, 1)',
-      background: 'rgba(0, 56, 24, 1)',
-      fontSize: 'D',
-      playerSound: 2,
-      playerEffect: 'Green',
-      minimap: ['Pentagon', 'Green', 'Small'],
-    },
-  ]);
+  const partBooks = convertToFilter(books());
 
   const partQuest = convertToFilter([
     {
@@ -356,7 +357,10 @@ export async function itemFilter() {
 
   // Запись объединенного содержимого в новый файл
   await fs.writeFile(
-    path.join('c:/Users/Mirajana/OneDrive/Documenten/My Games/Path of Exile 2/', 'let_me_in.filter'),
+    path.join(
+      'c:/Users/Mirajana/OneDrive/Documenten/My Games/Path of Exile 2/',
+      'let_me_in.filter',
+    ),
     combinedContent,
     { encoding: 'utf-8' },
   );

@@ -20,10 +20,10 @@ function mapFontSize(fontSize?: TierList): string | undefined {
     S: 42,
     A: 39,
     B: 36,
-    C: 32,
-    D: 28,
-    E: 24,
-    F: 20,
+    C: 33,
+    D: 30,
+    E: 27,
+    F: 24,
   } as const;
 
   const key = fontSize.toUpperCase() as keyof typeof tier;
