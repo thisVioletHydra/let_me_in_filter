@@ -8,7 +8,7 @@ bun filter || { echo "bun filter failed."; exit 1; }
 
 wait
 # Set timeout for the next command
-bun result || { echo "bun result failed."; exit 1; }
+bun generate-exchange || { echo "bun result failed."; exit 1; }
 wait
 # Commit changes
 git add .

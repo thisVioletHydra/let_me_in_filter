@@ -4,6 +4,7 @@ import { normalize } from 'node:path';
 import process from 'node:process';
 
 const filterDir = './download/currency-history-filtered';
+const generateDir = './generate';
 
 main().then().catch(console.error);
 
@@ -12,12 +13,9 @@ async function main() {
 }
 
 function calculateEffectiveOffers(offers: Offer[]): [string | undefined, number] {
-  // console.log('offers', offers[0]);
   const currencyName = offers[0]?.item.currency;
   const calculatedEffective = offers.map((offer) => {
-    // console.log('offer', offer.item.currency);
     const effective = offer.item.stock / (offer.exchange.amount + offer.item.amount);
-    // const courseEffective = offer.exchange.amount / offer.item.amount;
 
     return Math.floor(effective * 1000) / 1000;
   });
@@ -37,17 +35,15 @@ function findBestOffer(offers: Offer[], allOffersStockCount: number) {
       const percentForOffer = (100 / allOffersStockCount) - (100 / allOffersStockCount) * 0.333;
       console.log('percentForOffer', percentForOffer);
     }
-  // if (Math)
   });
 }
 
-function calculateCurrencyQuotes(offers: Offer[]): [string, number] {
+function calculateCurrencyQuotes(offers: Offer[]): string {
   const allOffersStockCount = offers.reduce((acc, offer) => acc + offer.item.stock, 0);
 
   const offersEffective = offers.map((offer) => {
     const priceCoefficient = offer.exchange.amount / offer.item.amount;
     const stockCoefficient = Math.floor((offer.item.stock / allOffersStockCount) * 100);
-    // console.log('stockCoefficient', stockCoefficient);
 
     return {
       priceCoefficient,
@@ -58,14 +54,11 @@ function calculateCurrencyQuotes(offers: Offer[]): [string, number] {
 
   const findBest = offersEffective.find((offer) => offer.stockCoefficient >= 51);
 
-  // console.log('offersEffective', offersEffective);
   if (findBest) {
-    console.log('!!!\', stockCoefficient', findBest);
+    return findBest.priceCoefficient.toFixed(3);
   } else {
     const percentForOffer = (100 / allOffersStockCount) - (100 / allOffersStockCount) * 0.333;
-    // console.log('percentForOffer', percentForOffer);
     const filteredOffers = offersEffective.filter((offer) => offer.stockCoefficient >= percentForOffer);
-    // console.log('filteredOffers', filteredOffers);
     const filteredOffersStockCount = filteredOffers.reduce((acc, offer) => acc + offer.stock, 0);
     const recalculateStock = filteredOffers.map((offer) => {
       return {
@@ -74,9 +67,9 @@ function calculateCurrencyQuotes(offers: Offer[]): [string, number] {
       };
     });
     const middleRecalculateStock = recalculateStock.reduce((acc, offer) => acc + offer.priceCoefficient, 0) / recalculateStock.length;
-    console.log('middleRecalculateStock', middleRecalculateStock);
+
+    return middleRecalculateStock.toFixed(3);
   }
-  // const offersEffective = findBestOffer(offers, allOffersStockCount);
 }
 
 async function generateResultJSON() {
@@ -85,21 +78,17 @@ async function generateResultJSON() {
   const currentDateFolder = currentDate.toLocaleDateString('en-GB', options).replace(/\//g, '.');
 
   const currencyHistoryFolderFiles: string[] = await readdir(normalize(`${filterDir}/${currentDateFolder}`));
-  // const filteredOffersList = [];
-  // const offers = [];
+  const generateOffers: { currency: string, quotes: string }[] = [];
   for (const currencyHistoryFolderFile of currencyHistoryFolderFiles) {
     const data = await Bun.file(normalize(`${filterDir}/${currentDateFolder}/${currencyHistoryFolderFile}`)).text();
     const offers = JSON.parse(data) as Offer[];
-    console.log('offers', offers[0]?.item.currency);
-
-    // const filteredOffers = calculateEffectiveOffers(offers);
-    // filteredOffers[0] !== undefined && filteredOffersList.push(filteredOffers);
 
     const resultCurrencyQuotes = offers.length && calculateCurrencyQuotes(offers);
+    generateOffers.push({
+      currency: offers[0]?.item.currency,
+      quotes: resultCurrencyQuotes === 0 ? '' : resultCurrencyQuotes,
+    });
   }
-
-  // const sortedFilteredOffersList = filteredOffersList.sort((a, b) => b[1] - a[1]);
-
-  // const orderedObj = sortedFilteredOffersList.reduce((acc, [key, value]) => ({ ...acc, [key]: value }), {});
-  // await Bun.write('./result.json', JSON.stringify(orderedObj));
+  const generateFileName = 'exchange-currency';
+  await Bun.write(`./${generateDir}/${generateFileName}.json`, JSON.stringify(generateOffers));
 }
