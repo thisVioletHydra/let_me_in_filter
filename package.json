@@ -14,18 +14,24 @@
   "scripts": {
     "build": "vite build",
     "push": "git status -s && bumpp",
-    "killnode": "taskkill /f /im node.exe /im RuntimeBroker.exe"
+    "killnode": "taskkill /f /im node.exe /im RuntimeBroker.exe",
+    "screening": "bun run ./api/currency/index.ts",
+    "filter": "bun run ./api/currency/filter.ts",
+    "result": "bun run ./api/currency/result.ts"
   },
   "peerDependencies": {
     "typescript": "^5.7.2"
   },
   "dependencies": {
     "@tailwindcss/vite": "^0.0.0-development.1",
+    "@types/cli-progress": "^3.11.6",
     "@vitejs/plugin-vue": "^5.2.1",
     "@vue/tsconfig": "^0.7.0",
+    "ansi-colors": "^4.1.3",
     "axios": "^1.7.9",
     "bumpp": "^9.9.2",
     "chokidar": "^4.0.3",
+    "cli-progress": "^3.12.0",
     "dotenv": "^16.4.7",
     "tailwindcss": "^3.4.17",
     "unplugin-auto-import": "^0.19.0",
