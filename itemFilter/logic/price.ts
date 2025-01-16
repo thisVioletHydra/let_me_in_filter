@@ -1,3 +1,4 @@
+import type { CurrencyID } from '../../@types/currency';
 import type { BaseType, TierList } from '../../@types/itemfilter';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -187,7 +188,7 @@ async function marketSync() {
     throw new Error('json file not exist');
 
   const getjson = await fs.readFile(jsonpath, { encoding: 'utf-8' });
-  const list = JSON.parse(getjson) as { currency: string, quotes: string }[];
+  const list = JSON.parse(getjson) as { currency: CurrencyID, quotes: string }[];
 
   return list
     .map((f) => {

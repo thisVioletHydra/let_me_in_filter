@@ -1,6 +1,7 @@
+import type { CurrencyID } from '../../@types/currency';
 import type { BaseType } from '../../@types/itemfilter';
 
-const library: Map<string, BaseType> = new Map(
+const library: Map<CurrencyID, BaseType> = new Map(
   [
     ['chaos', 'Chaos Orb'],
     ['transmute', 'Orb of Transmutation'],
@@ -21,7 +22,7 @@ const library: Map<string, BaseType> = new Map(
   ],
 );
 
-export function translateMe(KEY: string): BaseType | undefined {
+export function translateMe(KEY: CurrencyID): BaseType | undefined {
   if (library.has(KEY)) {
     return library.get(KEY) as BaseType;
   }
