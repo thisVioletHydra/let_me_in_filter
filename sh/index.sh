@@ -13,6 +13,6 @@ wait
 bun generate-exchange || { echo "bun result failed."; exit 1; }
 wait
 # Commit changes
-# git add .
-# git commit -m "automatic script run $(date)"
-# git push
+git add .
+git commit -m "automatic script run $(date)"
+git push
