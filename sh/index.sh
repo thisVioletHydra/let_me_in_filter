@@ -1,4 +1,6 @@
 #!/bin/bash
+# cd ~/Documents/github/pathOfexile/let_me_in_filter/
+cd /var/nodeScripts/exeleScreen/let_me_in_filter/
 
 bun screening || { echo "bun screening failed."; exit 1; }
 
@@ -11,6 +13,6 @@ wait
 bun generate-exchange || { echo "bun result failed."; exit 1; }
 wait
 # Commit changes
-git add .
-git commit -m "automatic script run $(date)"
-git push
+# git add .
+# git commit -m "automatic script run $(date)"
+# git push
