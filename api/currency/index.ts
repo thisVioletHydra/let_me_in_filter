@@ -1,5 +1,4 @@
 import type { CurrencyID } from '../../@types/currency';
-
 import type { CurrencyResponse, Offer } from '../../@types/currency-json';
 import { mkdir, readdir } from 'node:fs/promises';
 import path from 'node:path';
@@ -78,12 +77,14 @@ function getInterestedOffers(currentResponse: CurrencyResponse, wantCurrency: Cu
 
 async function getCurrency() {
   // 18
+
   const bar1 = new SingleBar({
     format: `Gathering Currency |${colors.cyan('{bar}')}| {percentage}% || {value}/{total} Chunks || Speed: {speed}`,
     barCompleteChar: '\u2588',
     barIncompleteChar: '\u2591',
     hideCursor: true,
   });
+
   bar1.start(100, 0);
   for (const wantCurrency of currencyIDs) {
     const getCurrency = await getData<CurrencyResponse>(wantCurrency);
@@ -128,4 +129,4 @@ async function main() {
   await getCurrency();
 }
 
-main().then().catch(console.error);
+main().catch(console.error);

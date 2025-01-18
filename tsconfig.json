@@ -31,6 +31,8 @@
     "resolveJsonModule": true,
     "types": [
       "@types/node",
+      "@types/bun",
+      "@types/cli-progress",
       "vite/client"
     ],
     "allowJs": true,
