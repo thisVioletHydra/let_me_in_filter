@@ -2,6 +2,7 @@ import type { Offer } from '../../@types/currency-json';
 import { mkdir, readdir } from 'node:fs/promises';
 import { normalize } from 'node:path';
 import process from 'node:process';
+import { getCurrentDate } from './utils';
 
 const filterDir = './download/currency-history-filtered';
 const generateDir = './generate';
@@ -73,9 +74,10 @@ function calculateCurrencyQuotes(offers: Offer[]): string {
 }
 
 async function generateResultJSON() {
-  const currentDate = new Date();
-  const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
-  const currentDateFolder = currentDate.toLocaleDateString('en-GB', options).replace(/\//g, '.');
+  // const currentDate = new Date();
+  // const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
+  // const currentDateFolder = currentDate.toLocaleDateString('en-GB', options).replace(/\//g, '.');
+  const currentDateFolder = getCurrentDate();
 
   const currencyHistoryFolderFiles: string[] = await readdir(normalize(`${filterDir}/${currentDateFolder}`));
   const generateOffers: { currency: string, quotes: string }[] = [];

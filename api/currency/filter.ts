@@ -3,6 +3,7 @@ import { mkdir, readdir } from 'node:fs/promises';
 import { normalize } from 'node:path';
 import process from 'node:process';
 import { SingleBar } from 'cli-progress';
+import { getCurrentDate } from './utils';
 
 const downloadDir = './download/currency-history';
 const filterDir = './download/currency-history-filtered';
@@ -16,19 +17,25 @@ async function main() {
 }
 
 function getExaltedCostArray(offers: Offer[]): number[] {
-  return offers.map((offer) => offer.item.amount / offer.exchange.amount);
+  return offers.map((offer) => offer.exchange.amount / offer.item.amount);
 }
 
 function getFilteredOffers(offers: Offer[]): Offer[] {
-  const exaltedCostArray = getExaltedCostArray(offers);
-  const middleExaltedCost = exaltedCostArray.reduce((a, b) => a + b, 0) / exaltedCostArray.length;
-  const exaltedCoefficient = middleExaltedCost * 0.333;
+  const sortedExaltedCostArray = getExaltedCostArray(offers).sort((a, b) => a - b);
+  let median;
+  const mid = Math.floor(sortedExaltedCostArray.length / 2);
+  if (sortedExaltedCostArray.length % 2 === 0) {
+    median = (sortedExaltedCostArray[mid - 1] + sortedExaltedCostArray[mid]) / 2;
+  } else {
+    median = sortedExaltedCostArray[mid];
+  }
+
+  const exaltedCoefficient = median * 0.333;
 
   return offers.filter((offer) => {
-    const exaltedCost = offer.item.amount / offer.exchange.amount;
+    const exaltedCost = offer.exchange.amount / offer.item.amount;
 
-    // return exaltedCost <= middleExaltedCost + exaltedCoefficient && exaltedCost >= middleExaltedCost - exaltedCoefficient;
-    return exaltedCost >= middleExaltedCost - exaltedCoefficient;
+    return exaltedCost <= median + exaltedCoefficient && exaltedCost >= median - exaltedCoefficient;
   });
 }
 
@@ -46,16 +53,19 @@ async function writeFilteredOffers(filteredOffers: Offer[], currencyHistoryFolde
 
 async function getFilteredCurrencyData() {
   const currencyHistoryFolders: string[] = await readdir(normalize(downloadDir));
+  const currentDateFolder = getCurrentDate();
 
   for (const currencyHistoryFolder of currencyHistoryFolders) {
+    if (currencyHistoryFolder !== currentDateFolder)
+      continue;
     const currencyHistoryFolderFiles: string[] = await readdir(normalize(`${downloadDir}/${currencyHistoryFolder}`));
-
     for (const currencyHistoryFolderFile of currencyHistoryFolderFiles) {
       const data = await Bun.file(normalize(`${downloadDir}/${currencyHistoryFolder}/${currencyHistoryFolderFile}`)).text();
       const offers = JSON.parse(data) as Offer[];
 
       const filteredOffers = getFilteredOffers(offers);
-      await writeFilteredOffers(filteredOffers, currencyHistoryFolderFile, currencyHistoryFolder);
+      if (filteredOffers[0]?.item.currency === 'divine')
+        await writeFilteredOffers(filteredOffers, currencyHistoryFolderFile, currencyHistoryFolder);
     }
   }
 }

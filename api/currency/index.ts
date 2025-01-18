@@ -19,7 +19,7 @@ const currencyIDs: CurrencyID[] = [
   'chaos',
   'vaal',
   'regal',
-  'exalted',
+  // 'exalted',
   'divine',
   'annul',
   'artificers',
