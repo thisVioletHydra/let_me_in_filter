@@ -45,3 +45,5 @@ bun filter
 bun generate-exchange
 ```
 chmod +x script.sh
+
+alexcvzz.vscode-sqlite

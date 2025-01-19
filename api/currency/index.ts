@@ -2,12 +2,14 @@ import type { CurrencyID } from '../../@types/currency';
 
 import type { CurrencyResponse, Offer } from '../../@types/currency-json';
 import { mkdir, readdir } from 'node:fs/promises';
-import path from 'node:path';
+import path, { normalize } from 'node:path';
 import colors from 'ansi-colors';
 import Bun from 'bun';
 import { SingleBar } from 'cli-progress';
+import { db } from '../../db/connect';
 
 import { sleep } from '../../utils/sleep';
+import { getCurrentDate } from './utils';
 
 const downloadDir = './download/currency-history';
 
@@ -32,6 +34,10 @@ const currencyIDs: CurrencyID[] = [
 ];
 
 async function getData<T>(a: string): Promise<T> {
+  // const mockData = await Bun.file(normalize(`test1.json`)).json();
+  // console.log('mockData', mockData);
+
+  // return Promise.resolve(mockData as unknown as T);
   const response = await fetch('https://www.pathofexile.com/api/trade2/exchange/poe2/Standard', {
     // credentials: 'include',
     headers: {
@@ -64,6 +70,7 @@ async function getData<T>(a: string): Promise<T> {
 }
 
 function getInterestedOffers(currentResponse: CurrencyResponse, wantCurrency: CurrencyID): Offer[] {
+  // console.log('currentResponse', currentResponse, 'wantCurrency', wantCurrency);
   const offerArray = [];
   const { result } = currentResponse;
 
@@ -74,6 +81,37 @@ function getInterestedOffers(currentResponse: CurrencyResponse, wantCurrency: Cu
   }
 
   return offerArray;
+}
+// INSERT INTO exchange_data (date, currency, amount, whisper) VALUES ('2025-01-19', 'exalted', 1, '{0} Exalted Orb');
+
+async function writeToDb(offers: Offer[]) {
+  const date = getCurrentDate();
+  offers.forEach((offer, i) => {
+    setTimeout(() => {
+      // console.log('offer', offer);
+      const values = [date, offer.exchange.currency, offer.exchange.amount, offer.exchange.whisper];
+      // console.log('values', values);
+      const query = db.query(`
+        INSERT INTO currency_offers (date, exchange_currency, exchange_amount, exchange_whisper, item_currency, item_amount, item_stock, item_id, item_whisper)
+        VALUES ($date, $exchangeCurrency, $exchangeAmount, $exchangeWhisper, $itemCurrency, $itemAmount, $itemStock, $itemId, $itemWhisper)`);
+      try {
+        // db.run(`INSERT INTO exchange_data (date, currency, amount, whisper) VALUES ('? ? ? ?');`, date, offer.exchange.currency, offer.exchange.amount, offer.exchange.whisper);
+        query.run({
+          $date: date,
+          $exchangeCurrency: offer.exchange.currency,
+          $exchangeAmount: offer.exchange.amount,
+          $exchangeWhisper: offer.exchange.whisper,
+          $itemCurrency: offer.item.currency,
+          $itemAmount: offer.item.amount,
+          $itemStock: offer.item.stock,
+          $itemId: offer.item.id,
+          $itemWhisper: offer.item.whisper,
+        });
+      } catch (error) {
+        console.log(`Error on insert into db on ${JSON.stringify(offer)}`, error);
+      }
+    }, 10 * i);
+  });
 }
 
 async function getCurrency() {
@@ -86,13 +124,16 @@ async function getCurrency() {
   });
   bar1.start(100, 0);
   for (const wantCurrency of currencyIDs) {
-    const getCurrency = await getData<CurrencyResponse>(wantCurrency);
+    const currencyApi = await getData<CurrencyResponse>(wantCurrency);
+    // await Bun.write('test1.json', JSON.stringify(currencyApi));
+    const offers = getInterestedOffers(currencyApi, wantCurrency);
+    // console.log('offers', offers.length);
+    await writeToDb(offers);
 
-    const offers = getInterestedOffers(getCurrency, wantCurrency);
+    // await createFolderAndWriteData({
+    //   [wantCurrency]: offers,
+    // });
 
-    await createFolderAndWriteData({
-      [wantCurrency]: offers,
-    });
     const indexOfCurrency = currencyIDs.indexOf(wantCurrency);
     bar1.update(100 / currencyIDs.length * (indexOfCurrency + 1));
     currencyIDs.indexOf(wantCurrency) !== currencyIDs.length - 1 && await sleep(15000);
@@ -126,6 +167,8 @@ async function createFolderAndWriteData(currencyInformation: Record<string, Offe
 
 async function main() {
   await getCurrency();
+
+  db.close();
 }
 
 main().then().catch(console.error);
