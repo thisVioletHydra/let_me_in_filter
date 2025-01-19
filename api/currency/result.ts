@@ -13,32 +13,6 @@ async function main() {
   await generateResultJSON();
 }
 
-function calculateEffectiveOffers(offers: Offer[]): [string | undefined, number] {
-  const currencyName = offers[0]?.item.currency;
-  const calculatedEffective = offers.map((offer) => {
-    const effective = offer.item.stock / (offer.exchange.amount + offer.item.amount);
-
-    return Math.floor(effective * 1000) / 1000;
-  });
-  const maxEffective = Math.max(...calculatedEffective);
-
-  return [currencyName, maxEffective];
-}
-
-function findBestOffer(offers: Offer[], allOffersStockCount: number) {
-  const offersEffective = offers.map((offer) => {
-    const priceCoefficient = offer.exchange.amount / offer.item.amount;
-    const stockCoefficient = Math.floor((offer.item.stock / allOffersStockCount) * 100);
-    console.log('stockCoefficient', stockCoefficient);
-    if (stockCoefficient >= 51) {
-      console.log('!!!\', stockCoefficient', stockCoefficient);
-    } else {
-      const percentForOffer = (100 / allOffersStockCount) - (100 / allOffersStockCount) * 0.333;
-      console.log('percentForOffer', percentForOffer);
-    }
-  });
-}
-
 function calculateCurrencyQuotes(offers: Offer[]): string {
   const allOffersStockCount = offers.reduce((acc, offer) => acc + offer.item.stock, 0);
 
@@ -74,9 +48,6 @@ function calculateCurrencyQuotes(offers: Offer[]): string {
 }
 
 async function generateResultJSON() {
-  // const currentDate = new Date();
-  // const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
-  // const currentDateFolder = currentDate.toLocaleDateString('en-GB', options).replace(/\//g, '.');
   const currentDateFolder = getCurrentDate();
 
   const currencyHistoryFolderFiles: string[] = await readdir(normalize(`${filterDir}/${currentDateFolder}`));
@@ -84,10 +55,10 @@ async function generateResultJSON() {
   for (const currencyHistoryFolderFile of currencyHistoryFolderFiles) {
     const data = await Bun.file(normalize(`${filterDir}/${currentDateFolder}/${currencyHistoryFolderFile}`)).text();
     const offers = JSON.parse(data) as Offer[];
-
+    const currencyName = currencyHistoryFolderFile.replace('.json', '');
     const resultCurrencyQuotes = offers.length && calculateCurrencyQuotes(offers);
     generateOffers.push({
-      currency: offers[0]?.item.currency,
+      currency: currencyName,
       quotes: resultCurrencyQuotes === 0 ? '' : resultCurrencyQuotes,
     });
   }
