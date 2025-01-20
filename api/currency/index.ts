@@ -9,29 +9,9 @@ import { SingleBar } from 'cli-progress';
 import { db } from '../../db/connect';
 
 import { sleep } from '../../utils/sleep';
-import { getCurrentDate } from './utils';
+import { currencyIDs, getCurrentDate } from './utils';
 
 const downloadDir = './download/currency-history';
-
-const currencyIDs: CurrencyID[] = [
-  'transmute',
-  'aug',
-  'chance',
-  'alch',
-  'chaos',
-  'vaal',
-  'regal',
-  // 'exalted',
-  'divine',
-  'annul',
-  'artificers',
-  'mirror',
-  'scrap',
-  'whetstone',
-  'etcher',
-  'bauble',
-  'gcp',
-];
 
 async function getData<T>(a: string): Promise<T> {
   // const mockData = await Bun.file(normalize(`test1.json`)).json();
@@ -70,7 +50,6 @@ async function getData<T>(a: string): Promise<T> {
 }
 
 function getInterestedOffers(currentResponse: CurrencyResponse, wantCurrency: CurrencyID): Offer[] {
-  // console.log('currentResponse', currentResponse, 'wantCurrency', wantCurrency);
   const offerArray = [];
   const { result } = currentResponse;
 
@@ -88,9 +67,6 @@ async function writeToDb(offers: Offer[]) {
   const date = getCurrentDate();
   offers.forEach((offer, i) => {
     setTimeout(() => {
-      // console.log('offer', offer);
-      const values = [date, offer.exchange.currency, offer.exchange.amount, offer.exchange.whisper];
-      // console.log('values', values);
       const query = db.query(`
         INSERT INTO currency_offers (date, exchange_currency, exchange_amount, exchange_whisper, item_currency, item_amount, item_stock, item_id, item_whisper)
         VALUES ($date, $exchangeCurrency, $exchangeAmount, $exchangeWhisper, $itemCurrency, $itemAmount, $itemStock, $itemId, $itemWhisper)`);
@@ -108,7 +84,7 @@ async function writeToDb(offers: Offer[]) {
           $itemWhisper: offer.item.whisper,
         });
       } catch (error) {
-        console.log(`Error on insert into db on ${JSON.stringify(offer)}`, error);
+        console.log(`Error on insert into currency_offers on ${JSON.stringify(offer)}`, error);
       }
     }, 10 * i);
   });

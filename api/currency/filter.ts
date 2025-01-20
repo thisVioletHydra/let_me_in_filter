@@ -1,26 +1,26 @@
-import type { Offer } from '@types/currency-json';
+import type { DbOffer, Offer } from '@types/currency-json';
 import { mkdir, readdir } from 'node:fs/promises';
 import { normalize } from 'node:path';
 import process from 'node:process';
 import { SingleBar } from 'cli-progress';
-import { getCurrentDate } from './utils';
+import { db } from 'db/connect';
+import { sleep } from 'utils/sleep';
+import { currencyIDs, getCurrentDate } from './utils';
 
 const downloadDir = './download/currency-history';
 const filterDir = './download/currency-history-filtered';
 
 main().then().catch(console.error);
 
-// normalizePath(process.cwd(), 'path', 'file.json');
-
 async function main() {
-  await getFilteredCurrencyData();
+  await filterCurrencyAndWriteToDb();
 }
 
-function getExaltedCostArray(offers: Offer[]): number[] {
-  return offers.map((offer) => offer.exchange.amount / offer.item.amount);
+function getExaltedCostArray(offers: DbOffer[]): number[] {
+  return offers.map((offer) => offer.exchange_amount / offer.item_amount);
 }
 
-function getFilteredOffers(offers: Offer[]): Offer[] {
+function getFilteredOffers(offers: DbOffer[]): DbOffer[] {
   const sortedExaltedCostArray = getExaltedCostArray(offers).sort((a, b) => a - b);
   let median;
   const mid = Math.floor(sortedExaltedCostArray.length / 2);
@@ -33,7 +33,7 @@ function getFilteredOffers(offers: Offer[]): Offer[] {
   const exaltedCoefficient = median * 0.333;
 
   return offers.filter((offer) => {
-    const exaltedCost = offer.exchange.amount / offer.item.amount;
+    const exaltedCost = offer.exchange_amount / offer.item_amount;
 
     return exaltedCost <= median + exaltedCoefficient && exaltedCost >= median - exaltedCoefficient;
   });
@@ -50,22 +50,41 @@ async function writeFilteredOffers(filteredOffers: Offer[], currencyHistoryFolde
 
   await Bun.write(`${filterDir}/${currencyHistoryFolder}/${currencyHistoryFolderFile}`, JSON.stringify(filteredOffers));
 }
-
-async function getFilteredCurrencyData() {
-  const currencyHistoryFolders: string[] = await readdir(normalize(downloadDir));
-  const currentDateFolder = getCurrentDate();
-
-  for (const currencyHistoryFolder of currencyHistoryFolders) {
-    if (currencyHistoryFolder !== currentDateFolder)
-      continue;
-    const currencyHistoryFolderFiles: string[] = await readdir(normalize(`${downloadDir}/${currencyHistoryFolder}`));
-    for (const currencyHistoryFolderFile of currencyHistoryFolderFiles) {
-      const data = await Bun.file(normalize(`${downloadDir}/${currencyHistoryFolder}/${currencyHistoryFolderFile}`)).text();
-      const offers = JSON.parse(data) as Offer[];
-
-      const filteredOffers = getFilteredOffers(offers);
-      if (filteredOffers[0]?.item.currency === 'divine')
-        await writeFilteredOffers(filteredOffers, currencyHistoryFolderFile, currencyHistoryFolder);
+async function writeToDb(filteredOffers: DbOffer[], currentDate: string) {
+  for (const offer of filteredOffers) {
+    const query = db.query(`
+      INSERT INTO filtered_currency_offers (date, exchange_currency, exchange_amount, exchange_whisper, item_currency, item_amount, item_stock, item_id, item_whisper)
+      VALUES ($date, $exchangeCurrency, $exchangeAmount, $exchangeWhisper, $itemCurrency, $itemAmount, $itemStock, $itemId, $itemWhisper)`);
+    try {
+      query.run({
+        $date: currentDate,
+        $exchangeCurrency: offer.exchange_currency,
+        $exchangeAmount: offer.exchange_amount,
+        $exchangeWhisper: offer.exchange_amount,
+        $itemCurrency: offer.item_currency,
+        $itemAmount: offer.item_amount,
+        $itemStock: offer.item_stock,
+        $itemId: offer.item_id,
+        $itemWhisper: offer.item_whisper,
+      });
+    } catch (error) {
+      console.log(`Error on insert into filtered_currency_offers on ${JSON.stringify(offer)}`, error);
     }
+    await sleep(10);
+  }
+}
+async function filterCurrencyAndWriteToDb() {
+  const currentDate = getCurrentDate();
+  const query = db.query(`SELECT * FROM currency_offers WHERE date = $currentDate`);
+  // const offers = query.all();
+  const offersByCurrentDate = query.all({
+    $currentDate: currentDate,
+  }) as DbOffer[];
+
+  for (const offerByCurrency of currencyIDs) {
+    console.log('offerByCurrency', offerByCurrency);
+    const offers = offersByCurrentDate.filter((offer) => offer.item_currency === offerByCurrency);
+    const filteredOffers = getFilteredOffers(offers);
+    // await writeToDb(filteredOffers, currentDate);
   }
 }
