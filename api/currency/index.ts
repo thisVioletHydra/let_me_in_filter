@@ -1,21 +1,13 @@
 import type { CurrencyID } from '../../@types/currency';
-
 import type { CurrencyResponse, Offer } from '../../@types/currency-json';
-import { mkdir, readdir } from 'node:fs/promises';
-import path, { normalize } from 'node:path';
+
 import Bun from 'bun';
 import { db } from '../../db/connect';
 
 import { sleep } from '../../utils/sleep';
 import { currencyIDs, getCurrentDate, singleBar } from './utils';
 
-const downloadDir = './download/currency-history';
-
 async function getData<T>(a: string): Promise<T> {
-  // const mockData = await Bun.file(normalize(`test1.json`)).json();
-  // console.log('mockData', mockData);
-
-  // return Promise.resolve(mockData as unknown as T);
   const response = await fetch('https://www.pathofexile.com/api/trade2/exchange/poe2/Standard', {
     // credentials: 'include',
     headers: {
@@ -59,7 +51,6 @@ function getInterestedOffers(currentResponse: CurrencyResponse, wantCurrency: Cu
 
   return offerArray;
 }
-// INSERT INTO exchange_data (date, currency, amount, whisper) VALUES ('2025-01-19', 'exalted', 1, '{0} Exalted Orb');
 
 async function writeToDb(offers: Offer[]) {
   const date = getCurrentDate();
@@ -89,49 +80,20 @@ async function writeToDb(offers: Offer[]) {
 }
 
 async function getCurrency() {
-  // 18
   const progressBar = singleBar();
   progressBar.start(100, 0);
   for (const wantCurrency of currencyIDs) {
     const currencyApi = await getData<CurrencyResponse>(wantCurrency);
-    // await Bun.write('test1.json', JSON.stringify(currencyApi));
     const offers = getInterestedOffers(currencyApi, wantCurrency);
-    // console.log('offers', offers.length);
     await writeToDb(offers);
-
-    // await createFolderAndWriteData({
-    //   [wantCurrency]: offers,
-    // });
 
     const indexOfCurrency = currencyIDs.indexOf(wantCurrency);
     progressBar.update(100 / currencyIDs.length * (indexOfCurrency + 1));
     currencyIDs.indexOf(wantCurrency) !== currencyIDs.length - 1 && await sleep(15000);
-    // await sleep(15000);
   }
   progressBar.stop();
 
   return Promise.reject(console.log('all done!'));
-}
-
-async function createFolderAndWriteData(currencyInformation: Record<string, Offer[]>) {
-  const files = await readdir(downloadDir);
-
-  const data = new Date();
-  const day = data.getDate();
-  const month = data.getMonth() + 1;
-  const zeroOnMonth = month < 10 ? `0${month}` : month;
-  const year = data.getFullYear();
-  const folderName = `${day}.${zeroOnMonth}.${year}`;
-
-  const isFolderExist = files.includes(folderName);
-
-  if (!isFolderExist) {
-    await mkdir(`${downloadDir}/${folderName}`, { recursive: true });
-  }
-
-  for (const currency in currencyInformation) {
-    await Bun.write(`${downloadDir}/${folderName}/${currency}.json`, JSON.stringify(currencyInformation[currency]));
-  }
 }
 
 async function main() {

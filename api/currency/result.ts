@@ -1,11 +1,6 @@
-import type { Offer } from '../../@types/currency-json';
-import { mkdir, readdir } from 'node:fs/promises';
-import { normalize } from 'node:path';
-import process from 'node:process';
-import { getCurrentDate } from './utils';
-
-const filterDir = './download/currency-history-filtered';
-const generateDir = './generate';
+import type { DbOffer, Offer } from '../../@types/currency-json';
+import { db } from 'db/connect';
+import { currencyIDs, getCurrentDate, singleBar } from './utils';
 
 main().then().catch(console.error);
 
@@ -13,17 +8,17 @@ async function main() {
   await generateResultJSON();
 }
 
-function calculateCurrencyQuotes(offers: Offer[]): string {
-  const allOffersStockCount = offers.reduce((acc, offer) => acc + offer.item.stock, 0);
+function calculateCurrencyQuotes(offers: DbOffer[]): string {
+  const allOffersStockCount = offers.reduce((acc, offer) => acc + offer.item_stock, 0);
 
   const offersEffective = offers.map((offer) => {
-    const priceCoefficient = offer.exchange.amount / offer.item.amount;
-    const stockCoefficient = Math.floor((offer.item.stock / allOffersStockCount) * 100);
+    const priceCoefficient = offer.exchange_amount / offer.item_amount;
+    const stockCoefficient = Math.floor((offer.item_stock / allOffersStockCount) * 100);
 
     return {
       priceCoefficient,
       stockCoefficient,
-      stock: offer.item.stock,
+      stock: offer.item_stock,
     };
   });
 
@@ -47,21 +42,34 @@ function calculateCurrencyQuotes(offers: Offer[]): string {
   }
 }
 
-async function generateResultJSON() {
-  const currentDateFolder = getCurrentDate();
+async function writeToDb(date: string, currency: string, quotes: string) {
+  const query = db.query(`
+    INSERT INTO exchange_currency (date, currency, quotes)
+    VALUES ($date, $currency, $quotes)`);
+  try {
+    query.run({
+      $date: date,
+      $currency: currency,
+      $quotes: quotes,
 
-  const currencyHistoryFolderFiles: string[] = await readdir(normalize(`${filterDir}/${currentDateFolder}`));
-  const generateOffers: { currency: string, quotes: string }[] = [];
-  for (const currencyHistoryFolderFile of currencyHistoryFolderFiles) {
-    const data = await Bun.file(normalize(`${filterDir}/${currentDateFolder}/${currencyHistoryFolderFile}`)).text();
-    const offers = JSON.parse(data) as Offer[];
-    const currencyName = currencyHistoryFolderFile.replace('.json', '');
-    const resultCurrencyQuotes = offers.length && calculateCurrencyQuotes(offers);
-    generateOffers.push({
-      currency: currencyName,
-      quotes: resultCurrencyQuotes === 0 ? '' : resultCurrencyQuotes,
     });
+  } catch (error) {
+    console.log(`Error on insert into exchange_currency on ${JSON.stringify({ date, currency, quotes })}`, error);
   }
-  const generateFileName = 'exchange-currency';
-  await Bun.write(`./${generateDir}/${generateFileName}.json`, JSON.stringify(generateOffers));
+}
+async function generateResultJSON() {
+  const currentDate = getCurrentDate();
+
+  const query = db.query(`SELECT * FROM filtered_currency_offers WHERE date = $currentDate`);
+  const filteredOffersByCurrentDate = query.all({
+    $currentDate: currentDate,
+  }) as DbOffer[];
+
+  for (const offerByCurrency of currencyIDs) {
+    const offers = filteredOffersByCurrentDate.filter((offer) => offer.item_currency === offerByCurrency);
+    const resultCurrencyQuotes = offers.length && calculateCurrencyQuotes(offers);
+    const quotes = resultCurrencyQuotes === 0 ? '' : resultCurrencyQuotes;
+    await writeToDb(currentDate, offerByCurrency, quotes);
+  }
+  console.log('Exchange currency calculated');
 }
