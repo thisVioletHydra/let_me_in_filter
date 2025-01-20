@@ -5,7 +5,7 @@ import process from 'node:process';
 import { SingleBar } from 'cli-progress';
 import { db } from 'db/connect';
 import { sleep } from 'utils/sleep';
-import { currencyIDs, getCurrentDate } from './utils';
+import { currencyIDs, getCurrentDate, singleBar } from './utils';
 
 const downloadDir = './download/currency-history';
 const filterDir = './download/currency-history-filtered';
@@ -81,10 +81,17 @@ async function filterCurrencyAndWriteToDb() {
     $currentDate: currentDate,
   }) as DbOffer[];
 
+  const progressBar = singleBar();
+  progressBar.start(100, 0);
+
   for (const offerByCurrency of currencyIDs) {
     console.log('offerByCurrency', offerByCurrency);
     const offers = offersByCurrentDate.filter((offer) => offer.item_currency === offerByCurrency);
     const filteredOffers = getFilteredOffers(offers);
-    // await writeToDb(filteredOffers, currentDate);
+    await writeToDb(filteredOffers, currentDate);
+    const indexOfCurrency = currencyIDs.indexOf(offerByCurrency);
+    progressBar.update(100 / currencyIDs.length * (indexOfCurrency + 1));
   }
+
+  progressBar.stop();
 }

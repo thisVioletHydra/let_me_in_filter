@@ -3,13 +3,11 @@ import type { CurrencyID } from '../../@types/currency';
 import type { CurrencyResponse, Offer } from '../../@types/currency-json';
 import { mkdir, readdir } from 'node:fs/promises';
 import path, { normalize } from 'node:path';
-import colors from 'ansi-colors';
 import Bun from 'bun';
-import { SingleBar } from 'cli-progress';
 import { db } from '../../db/connect';
 
 import { sleep } from '../../utils/sleep';
-import { currencyIDs, getCurrentDate } from './utils';
+import { currencyIDs, getCurrentDate, singleBar } from './utils';
 
 const downloadDir = './download/currency-history';
 
@@ -92,13 +90,8 @@ async function writeToDb(offers: Offer[]) {
 
 async function getCurrency() {
   // 18
-  const bar1 = new SingleBar({
-    format: `Gathering Currency |${colors.cyan('{bar}')}| {percentage}% || {value}/{total} Chunks || Speed: {speed}`,
-    barCompleteChar: '\u2588',
-    barIncompleteChar: '\u2591',
-    hideCursor: true,
-  });
-  bar1.start(100, 0);
+  const progressBar = singleBar();
+  progressBar.start(100, 0);
   for (const wantCurrency of currencyIDs) {
     const currencyApi = await getData<CurrencyResponse>(wantCurrency);
     // await Bun.write('test1.json', JSON.stringify(currencyApi));
@@ -111,11 +104,11 @@ async function getCurrency() {
     // });
 
     const indexOfCurrency = currencyIDs.indexOf(wantCurrency);
-    bar1.update(100 / currencyIDs.length * (indexOfCurrency + 1));
+    progressBar.update(100 / currencyIDs.length * (indexOfCurrency + 1));
     currencyIDs.indexOf(wantCurrency) !== currencyIDs.length - 1 && await sleep(15000);
     // await sleep(15000);
   }
-  bar1.stop();
+  progressBar.stop();
 
   return Promise.reject(console.log('all done!'));
 }
