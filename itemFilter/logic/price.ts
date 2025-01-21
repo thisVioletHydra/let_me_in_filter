@@ -138,7 +138,7 @@ const greedCoefficient: GreedCoefficientMap = new Map([
   ['Lesser Jeweller\'s Orb', 1],
   ['Vaal Orb', 1],
   ['Orb of Alchemy', 1],
-  ['Exalted Orb', 1],
+  ['Exalted Orb', 3],
   ['Breach Splinter', 1],
   // ['Orb of Transmutation', -1],
   // Добавьте другие предметы и их коэффициенты жадности по мере необходимости

@@ -1,4 +1,4 @@
-import type { DbOffer, Offer } from '@types/currency-json';
+import type { DbOffer, Offer } from '../../@types/currency-json';
 import { mkdir, readdir } from 'node:fs/promises';
 import { normalize } from 'node:path';
 import process from 'node:process';

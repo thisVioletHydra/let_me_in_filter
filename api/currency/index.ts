@@ -102,4 +102,4 @@ async function main() {
   db.close();
 }
 
-main().then().catch(console.error);
+main().catch(console.error);
