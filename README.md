@@ -46,4 +46,4 @@ bun generate-exchange
 ```
 chmod +x script.sh
 
-alexcvzz.vscode-sqlite
+alexcvzz.vscode-sqlite - cmd + shift + p -> open db
