@@ -75,7 +75,7 @@ async function writeToDb(offers: Offer[]) {
       } catch (error) {
         console.log(`Error on insert into currency_offers on ${JSON.stringify(offer)}`, error);
       }
-    }, 10 * i);
+    }, 100 * i);
   });
 }
 
@@ -92,14 +92,15 @@ async function getCurrency() {
     currencyIDs.indexOf(wantCurrency) !== currencyIDs.length - 1 && await sleep(15000);
   }
   progressBar.stop();
-
-  return Promise.reject(console.log('all done!'));
+  console.log('all done');
+  // await sleep (1000);
+  // return Promise.reject(console.log('all done!'));
 }
 
-async function main() {
+export async function main() {
   await getCurrency();
 
-  db.close();
+  // db.close();
 }
 
-main().catch(console.error);
+// main().catch(console.error);

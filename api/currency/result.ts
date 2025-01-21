@@ -1,10 +1,11 @@
 import type { DbOffer, Offer } from '../../@types/currency-json';
 import { db } from 'db/connect';
+import { sleep } from 'utils/sleep';
 import { currencyIDs, getCurrentDate, singleBar } from './utils';
 
-main().then().catch(console.error);
+// main().then().catch(console.error);
 
-async function main() {
+export async function main() {
   await generateResultJSON();
 }
 
@@ -56,6 +57,7 @@ async function writeToDb(date: string, currency: string, quotes: string) {
   } catch (error) {
     console.log(`Error on insert into exchange_currency on ${JSON.stringify({ date, currency, quotes })}`, error);
   }
+  await sleep(100);
 }
 async function generateResultJSON() {
   const currentDate = getCurrentDate();

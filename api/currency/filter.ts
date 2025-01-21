@@ -10,9 +10,9 @@ import { currencyIDs, getCurrentDate, singleBar } from './utils';
 const downloadDir = './download/currency-history';
 const filterDir = './download/currency-history-filtered';
 
-main().then().catch(console.error);
+// main().then().catch(console.error);
 
-async function main() {
+export async function main() {
   await filterCurrencyAndWriteToDb();
 }
 
@@ -70,7 +70,7 @@ async function writeToDb(filteredOffers: DbOffer[], currentDate: string) {
     } catch (error) {
       console.log(`Error on insert into filtered_currency_offers on ${JSON.stringify(offer)}`, error);
     }
-    await sleep(10);
+    await sleep(100);
   }
 }
 async function filterCurrencyAndWriteToDb() {
