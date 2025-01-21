@@ -1,34 +1,11 @@
 import type { CurrencyID } from '../../@types/currency';
 import type { CurrencyResponse, Offer } from '../../@types/currency-json';
-import { mkdir, readdir } from 'node:fs/promises';
-import path from 'node:path';
-import colors from 'ansi-colors';
+
 import Bun from 'bun';
-import { SingleBar } from 'cli-progress';
+import { db } from '../../db/connect';
 
 import { sleep } from '../../utils/sleep';
-
-const downloadDir = './download/currency-history';
-
-const currencyIDs: CurrencyID[] = [
-  'transmute',
-  'aug',
-  'chance',
-  'alch',
-  'chaos',
-  'vaal',
-  'regal',
-  'exalted',
-  'divine',
-  'annul',
-  'artificers',
-  'mirror',
-  'scrap',
-  'whetstone',
-  'etcher',
-  'bauble',
-  'gcp',
-];
+import { currencyIDs, getCurrentDate, singleBar } from './utils';
 
 async function getData<T>(a: string): Promise<T> {
   const response = await fetch('https://www.pathofexile.com/api/trade2/exchange/poe2/Standard', {
@@ -75,58 +52,55 @@ function getInterestedOffers(currentResponse: CurrencyResponse, wantCurrency: Cu
   return offerArray;
 }
 
-async function getCurrency() {
-  // 18
-
-  const bar1 = new SingleBar({
-    format: `Gathering Currency |${colors.cyan('{bar}')}| {percentage}% || {value}/{total} Chunks || Speed: {speed}`,
-    barCompleteChar: '\u2588',
-    barIncompleteChar: '\u2591',
-    hideCursor: true,
+async function writeToDb(offers: Offer[]) {
+  const date = getCurrentDate();
+  offers.forEach((offer, i) => {
+    setTimeout(() => {
+      const query = db.query(`
+        INSERT INTO currency_offers (date, exchange_currency, exchange_amount, exchange_whisper, item_currency, item_amount, item_stock, item_id, item_whisper)
+        VALUES ($date, $exchangeCurrency, $exchangeAmount, $exchangeWhisper, $itemCurrency, $itemAmount, $itemStock, $itemId, $itemWhisper)`);
+      try {
+        // db.run(`INSERT INTO exchange_data (date, currency, amount, whisper) VALUES ('? ? ? ?');`, date, offer.exchange.currency, offer.exchange.amount, offer.exchange.whisper);
+        query.run({
+          $date: date,
+          $exchangeCurrency: offer.exchange.currency,
+          $exchangeAmount: offer.exchange.amount,
+          $exchangeWhisper: offer.exchange.whisper,
+          $itemCurrency: offer.item.currency,
+          $itemAmount: offer.item.amount,
+          $itemStock: offer.item.stock,
+          $itemId: offer.item.id,
+          $itemWhisper: offer.item.whisper,
+        });
+      } catch (error) {
+        console.log(`Error on insert into currency_offers on ${JSON.stringify(offer)}`, error);
+      }
+    }, 100 * i);
   });
+}
 
-  bar1.start(100, 0);
+async function getCurrency() {
+  const progressBar = singleBar();
+  progressBar.start(100, 0);
   for (const wantCurrency of currencyIDs) {
-    const getCurrency = await getData<CurrencyResponse>(wantCurrency);
+    const currencyApi = await getData<CurrencyResponse>(wantCurrency);
+    const offers = getInterestedOffers(currencyApi, wantCurrency);
+    await writeToDb(offers);
 
-    const offers = getInterestedOffers(getCurrency, wantCurrency);
-
-    await createFolderAndWriteData({
-      [wantCurrency]: offers,
-    });
     const indexOfCurrency = currencyIDs.indexOf(wantCurrency);
-    bar1.update(100 / currencyIDs.length * (indexOfCurrency + 1));
+    progressBar.update(100 / currencyIDs.length * (indexOfCurrency + 1));
     currencyIDs.indexOf(wantCurrency) !== currencyIDs.length - 1 && await sleep(15000);
-    // await sleep(15000);
   }
-  bar1.stop();
-
-  return Promise.reject(console.log('all done!'));
+  progressBar.stop();
+  console.log('all done');
+  // await sleep (1000);
+  // return Promise.reject(console.log('all done!'));
 }
 
-async function createFolderAndWriteData(currencyInformation: Record<string, Offer[]>) {
-  const files = await readdir(downloadDir);
-
-  const data = new Date();
-  const day = data.getDate();
-  const month = data.getMonth() + 1;
-  const zeroOnMonth = month < 10 ? `0${month}` : month;
-  const year = data.getFullYear();
-  const folderName = `${day}.${zeroOnMonth}.${year}`;
-
-  const isFolderExist = files.includes(folderName);
-
-  if (!isFolderExist) {
-    await mkdir(`${downloadDir}/${folderName}`, { recursive: true });
-  }
-
-  for (const currency in currencyInformation) {
-    await Bun.write(`${downloadDir}/${folderName}/${currency}.json`, JSON.stringify(currencyInformation[currency]));
-  }
-}
-
-async function main() {
+export async function main() {
   await getCurrency();
+
+  // db.close();
 }
 
-main().catch(console.error);
+// main().catch(console.error);

@@ -35,6 +35,19 @@ export interface Offer {
   item: Item
 }
 
+export interface DbOffer {
+  _id: number
+  date: string
+  exchange_currency: string
+  exchange_amount: number
+  exchange_whisper: string
+  item_currency: string
+  item_amount: number
+  item_stock: number
+  item_id: string
+  item_whisper: string
+}
+
 // Our exchange subject. exalted
 export interface Exchange {
   currency: string

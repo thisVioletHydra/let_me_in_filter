@@ -1,54 +1,25 @@
-import type { Offer } from '../../@types/currency-json';
-import { mkdir, readdir } from 'node:fs/promises';
-import { normalize } from 'node:path';
-import process from 'node:process';
+import type { DbOffer, Offer } from '../../@types/currency-json';
+import { db } from 'db/connect';
+import { sleep } from 'utils/sleep';
+import { currencyIDs, getCurrentDate, singleBar } from './utils';
 
-const filterDir = './download/currency-history-filtered';
-const generateDir = './generate';
+// main().then().catch(console.error);
 
-main().then().catch(console.error);
-
-async function main() {
+export async function main() {
   await generateResultJSON();
 }
 
-function calculateEffectiveOffers(offers: Offer[]): [string | undefined, number] {
-  const currencyName = offers[0]?.item.currency;
-  const calculatedEffective = offers.map((offer) => {
-    const effective = offer.item.stock / (offer.exchange.amount + offer.item.amount);
-
-    return Math.floor(effective * 1000) / 1000;
-  });
-  const maxEffective = Math.max(...calculatedEffective);
-
-  return [currencyName, maxEffective];
-}
-
-function findBestOffer(offers: Offer[], allOffersStockCount: number) {
-  const offersEffective = offers.map((offer) => {
-    const priceCoefficient = offer.exchange.amount / offer.item.amount;
-    const stockCoefficient = Math.floor((offer.item.stock / allOffersStockCount) * 100);
-    console.log('stockCoefficient', stockCoefficient);
-    if (stockCoefficient >= 51) {
-      console.log('!!!\', stockCoefficient', stockCoefficient);
-    } else {
-      const percentForOffer = (100 / allOffersStockCount) - (100 / allOffersStockCount) * 0.333;
-      console.log('percentForOffer', percentForOffer);
-    }
-  });
-}
-
-function calculateCurrencyQuotes(offers: Offer[]): string {
-  const allOffersStockCount = offers.reduce((acc, offer) => acc + offer.item.stock, 0);
+function calculateCurrencyQuotes(offers: DbOffer[]): string {
+  const allOffersStockCount = offers.reduce((acc, offer) => acc + offer.item_stock, 0);
 
   const offersEffective = offers.map((offer) => {
-    const priceCoefficient = offer.exchange.amount / offer.item.amount;
-    const stockCoefficient = Math.floor((offer.item.stock / allOffersStockCount) * 100);
+    const priceCoefficient = offer.exchange_amount / offer.item_amount;
+    const stockCoefficient = Math.floor((offer.item_stock / allOffersStockCount) * 100);
 
     return {
       priceCoefficient,
       stockCoefficient,
-      stock: offer.item.stock,
+      stock: offer.item_stock,
     };
   });
 
@@ -72,23 +43,35 @@ function calculateCurrencyQuotes(offers: Offer[]): string {
   }
 }
 
-async function generateResultJSON() {
-  const currentDate = new Date();
-  const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
-  const currentDateFolder = currentDate.toLocaleDateString('en-GB', options).replace(/\//g, '.');
+async function writeToDb(date: string, currency: string, quotes: string) {
+  const query = db.query(`
+    INSERT INTO exchange_currency (date, currency, quotes)
+    VALUES ($date, $currency, $quotes)`);
+  try {
+    query.run({
+      $date: date,
+      $currency: currency,
+      $quotes: quotes,
 
-  const currencyHistoryFolderFiles: string[] = await readdir(normalize(`${filterDir}/${currentDateFolder}`));
-  const generateOffers: { currency: string, quotes: string }[] = [];
-  for (const currencyHistoryFolderFile of currencyHistoryFolderFiles) {
-    const data = await Bun.file(normalize(`${filterDir}/${currentDateFolder}/${currencyHistoryFolderFile}`)).text();
-    const offers = JSON.parse(data) as Offer[];
-
-    const resultCurrencyQuotes = offers.length && calculateCurrencyQuotes(offers);
-    generateOffers.push({
-      currency: offers[0]?.item.currency,
-      quotes: resultCurrencyQuotes === 0 ? '' : resultCurrencyQuotes,
     });
+  } catch (error) {
+    console.log(`Error on insert into exchange_currency on ${JSON.stringify({ date, currency, quotes })}`, error);
   }
-  const generateFileName = 'exchange-currency';
-  await Bun.write(`./${generateDir}/${generateFileName}.json`, JSON.stringify(generateOffers));
+  await sleep(100);
+}
+async function generateResultJSON() {
+  const currentDate = getCurrentDate();
+
+  const query = db.query(`SELECT * FROM filtered_currency_offers WHERE date = $currentDate`);
+  const filteredOffersByCurrentDate = query.all({
+    $currentDate: currentDate,
+  }) as DbOffer[];
+
+  for (const offerByCurrency of currencyIDs) {
+    const offers = filteredOffersByCurrentDate.filter((offer) => offer.item_currency === offerByCurrency);
+    const resultCurrencyQuotes = offers.length && calculateCurrencyQuotes(offers);
+    const quotes = resultCurrencyQuotes === 0 ? '' : resultCurrencyQuotes;
+    await writeToDb(currentDate, offerByCurrency, quotes);
+  }
+  console.log('Exchange currency calculated');
 }

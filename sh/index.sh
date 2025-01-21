@@ -1,4 +1,6 @@
 #!/bin/bash
+# cd ~/Documents/github/pathOfexile/let_me_in_filter/
+cd /var/nodeScripts/exeleScreen/let_me_in_filter/
 
 bun screening || { echo "bun screening failed."; exit 1; }
 
