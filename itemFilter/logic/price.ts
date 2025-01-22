@@ -1,17 +1,13 @@
 import type { CurrencyID } from '~~@types/currency';
 import type { BaseType, TierList } from '~~@types/itemfilter';
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import process from 'node:process';
 import { getCurrentDate } from '~~api/currency/utils';
 import { db } from '~~db/connect';
-import { isFileExist } from '../utils/combinedItems';
 import { tierList } from './tierList';
 import { translateMe } from './translateMe';
 
 const EX = 1;
 const BALANCER = 0.01;
-const DIV = 122.945 + BALANCER;
+let DIV = 122.945 + BALANCER;
 
 type PriceMap = Map<BaseType, `${number}/${number}`>;
 type GreedCoefficientMap = Map<BaseType, number>;
@@ -137,11 +133,14 @@ const price: PriceMap = new Map<BaseType, `${number}/${number}`>([
 ]);
 
 const greedCoefficient: GreedCoefficientMap = new Map([
-  ['Lesser Jeweller\'s Orb', 1],
-  ['Vaal Orb', 1],
-  ['Orb of Alchemy', 1],
-  ['Exalted Orb', 3],
-  ['Breach Splinter', 1],
+  // ['Lesser Jeweller\'s Orb', 1],
+  // ['Vaal Orb', 1],
+  ['Orb of Alchemy', 2],
+  ['Exalted Orb', 2],
+  ['Chaos Orb', 1],
+  // ['Orb of Transmutation', -1],
+  // ['Orb of Augmentation', -1],
+  // ['Breach Splinter', 1],
   // ['Orb of Transmutation', -1],
   // Добавьте другие предметы и их коэффициенты жадности по мере необходимости
 ]);
@@ -158,12 +157,12 @@ function calculateTier(ratio: number): TierList {
   /* eslint-disable-next-line ts/switch-exhaustiveness-check */
   switch (true) {
     case ratio >= DIV : return 'SS';
-    case ratio >= 25: return 'S';
-    case ratio >= 15: return 'A';
-    case ratio >= 5: return 'B';
-    case ratio >= 1: return 'C';
-    case ratio >= 0.5: return 'D';
-    case ratio >= 0.1: return 'E';
+    case ratio >= DIV * 0.2: return 'S';
+    case ratio >= DIV * 0.15: return 'A';
+    case ratio >= DIV * 0.1: return 'B';
+    case ratio >= DIV * 0.05: return 'C';
+    case ratio >= DIV * 0.04: return 'D';
+    case ratio >= 0.033: return 'E';
     default: return 'F';
   }
 }
@@ -184,20 +183,17 @@ function parsePrice(priceStr: string): number {
 const tierMap: Map<BaseType, TierList> = new Map();
 
 async function marketSync() {
+  type qsliteBD = {
+    date: string
+    currency: CurrencyID
+    quotes: string
+  };
+
   const currentDate = getCurrentDate();
-  const query = db.query(`SELECT * FROM exchange_currency WHERE date = $currentDate`);
-  const data = query.all({
-    $currentDate: currentDate,
-  }) as { date: string, currency: string, quotes: string }[];
-  console.log(`[LOG] data`, `<${typeof data}>`, data);
+  const dbquery = db.query(`SELECT * FROM exchange_currency WHERE date = $currentDate`);
 
-  const jsonpath = path.join(process.cwd(), 'generate', 'exchange-currency.json');
-  const stat = await isFileExist(jsonpath);
-  if (!stat)
-    throw new Error('json file not exist');
-
-  const getjson = await fs.readFile(jsonpath, { encoding: 'utf-8' });
-  const list = JSON.parse(getjson) as { currency: CurrencyID, quotes: string }[];
+  const list = dbquery.all({ $currentDate: currentDate }) as qsliteBD[];
+  DIV = Number(list.find((f) => f.currency === 'divine')?.quotes) + BALANCER;
 
   return list
     .map((f) => {
