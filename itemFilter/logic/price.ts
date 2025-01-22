@@ -1,8 +1,10 @@
-import type { CurrencyID } from '../../@types/currency';
-import type { BaseType, TierList } from '../../@types/itemfilter';
+import type { CurrencyID } from '~~@types/currency';
+import type { BaseType, TierList } from '~~@types/itemfilter';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { getCurrentDate } from '~~api/currency/utils';
+import { db } from '~~db/connect';
 import { isFileExist } from '../utils/combinedItems';
 import { tierList } from './tierList';
 import { translateMe } from './translateMe';
@@ -182,6 +184,13 @@ function parsePrice(priceStr: string): number {
 const tierMap: Map<BaseType, TierList> = new Map();
 
 async function marketSync() {
+  const currentDate = getCurrentDate();
+  const query = db.query(`SELECT * FROM exchange_currency WHERE date = $currentDate`);
+  const data = query.all({
+    $currentDate: currentDate,
+  }) as { date: string, currency: string, quotes: string }[];
+  console.log(`[LOG] data`, `<${typeof data}>`, data);
+
   const jsonpath = path.join(process.cwd(), 'generate', 'exchange-currency.json');
   const stat = await isFileExist(jsonpath);
   if (!stat)

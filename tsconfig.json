@@ -16,16 +16,48 @@
     "baseUrl": ".",
     "rootDir": ".",
     "module": "ESNext",
-
     "paths": {
-      "~~/*": [
+      "~~@types/*": [
+        "@types/*"
+      ],
+      "~~api/*": [
+        "api/*"
+      ],
+      "~~db/*": [
+        "db/*"
+      ],
+      "~~dev/*": [
+        "dev/*"
+      ],
+      "~~download/*": [
+        "download/*"
+      ],
+      "~~itemFilter/*": [
+        "itemFilter/*"
+      ],
+      "~~libs/*": [
+        "libs/*"
+      ],
+      "~~logs/*": [
+        "logs/*"
+      ],
+      "~~node_modules/*": [
+        "node_modules/*"
+      ],
+      "~~sh/*": [
+        "sh/*"
+      ],
+      "~~src/*": [
         "src/*"
       ],
-      "~~components/*": [
-        "src/components/*"
+      "~~utils/*": [
+        "utils/*"
       ],
-      "~~assets/*": [
-        "src/assets/*"
+      "~~web/*": [
+        "web/*"
+      ],
+      "~~let_me_in_filter/*": [
+        "let_me_in_filter/*"
       ]
     },
     "resolveJsonModule": true,

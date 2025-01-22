@@ -1,6 +1,6 @@
 import type { Options } from 'unplugin-auto-import/types';
 import type { PluginOption } from 'vite';
-import { cwd } from 'node:process';
+import process from 'node:process';
 import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 import AutoImport from 'unplugin-auto-import/vite';
@@ -20,18 +20,18 @@ export function listPlugins(mode?: string) {
       createLog: true,
       deep: true,
       depth: 1,
-      dir: 'src',
-      dts: false,
+      dir: normalizePath(process.cwd()),
+      dts: true,
       logPath: './logs/',
       prefix: '~~',
-      root: normalizePath(cwd()),
+      root: normalizePath(process.cwd()),
       useAbsolute: false,
       useConfig: true,
 
       useIndexes: false,
     }),
     AutoImport({
-      dirs: ['./src/hooks'],
+      dirs: ['./src/hooks', normalizePath(process.cwd())],
       dts: './@types/auto-imports.d.ts',
       eslintrc: {
         enabled: true,

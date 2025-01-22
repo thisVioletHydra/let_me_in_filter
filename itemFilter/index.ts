@@ -2,6 +2,7 @@ import type { ValidObject } from './schema/BaseRule.schema';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+
 import { armour } from './logic/armour';
 import { books } from './logic/books';
 import { generateManifest } from './logic/generateManifest';
@@ -123,7 +124,6 @@ function convertToFilter(list: ValidObject[]) {
 
   return list.map((f) => `${generateContent(f)}\n\n`).join('');
 }
-
 export async function itemFilter() {
   console.log('itemFilter', 'ready!');
 
@@ -139,40 +139,6 @@ export async function itemFilter() {
 
   const partGoldGrow = convertToFilter(await goldGrow());
   const partArmour = convertToFilter(await armour());
-  // Item Class: Sceptres
-  // Rarity: Rare
-  // Brood Spell
-  // Stoic Sceptre
-  // --------
-  // Quality: +20% (augmented)
-  // Spirit: 156 (augmented)
-  // --------
-  // Requirements:
-  // Level: 72
-  // Str: 50
-  // Int: 128
-  // --------
-  // Item Level: 75
-  // --------
-  // 30% increased Spirit
-  // +35 to maximum Mana
-  // Allies in your Presence deal 43% increased Damage
-  // Allies in your Presence deal 7 to 14 additional Attack Fire Damage
-  // +3 to Level of all Minion Skills
-  // +28 to Strength
-  // Minions have 31% increased maximum Life
-
-  // Item Class: Stackable Currency
-  // Rarity: Currency
-  // Flesh Catalyst
-  // --------
-  // Stack Size: 2/10
-  // --------
-  // Adds quality that enhances Life modifiers on a ring or amulet
-  // Replaces other quality types
-  // --------
-  // Right click this item then left click a ring or amulet to apply it. The maximum quality is 20%.
-  // Shift click to unstack.
 
   const custome = convertToFilter([
     {
