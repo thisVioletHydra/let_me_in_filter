@@ -1,4 +1,5 @@
 import type { PathLike } from 'node:fs';
+import type { ExchangeCurrencyID } from './currencyID';
 
 export type CurrencyName =
   | 'Transmutation Shard'
@@ -23,30 +24,9 @@ export type CurrencyName =
   | 'Glassblower\'s Bauble'
   | 'Gemcutter\'s Prism';
 
-export type CurrencyID =
-  | 'transmutation-shard'
-  | 'regal-shard'
-  | 'artificers-shard'
-  | 'wisdom'
-  | 'transmute'
-  | 'aug'
-  | 'chance'
-  | 'alch'
-  | 'chaos'
-  | 'vaal'
-  | 'regal'
-  | 'exalted'
-  | 'divine'
-  | 'annul'
-  | 'artificers'
-  | 'mirror'
-  | 'scrap'
-  | 'whetstone'
-  | 'etcher'
-  | 'bauble'
-  | 'gcp';
+export type CurrencyID = ExchangeCurrencyID;
 
-const currencyMap: Record<CurrencyID, CurrencyName> = {
+const currencyMap: Partial<Record<CurrencyID, CurrencyName>> = {
   'transmutation-shard': 'Transmutation Shard',
   'regal-shard': 'Regal Shard',
   'artificers-shard': 'Artificer\'s Shard',

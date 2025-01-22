@@ -159,10 +159,10 @@ function calculateTier(ratio: number): TierList {
     case ratio >= DIV : return 'SS';
     case ratio >= DIV * 0.2: return 'S';
     case ratio >= DIV * 0.15: return 'A';
-    case ratio >= DIV * 0.1: return 'B';
-    case ratio >= DIV * 0.05: return 'C';
-    case ratio >= DIV * 0.04: return 'D';
-    case ratio >= 0.033: return 'E';
+    case ratio >= DIV * 0.10: return 'B';
+    case ratio >= DIV * 0.0500: return 'C';
+    case ratio >= DIV * 0.0090: return 'D';
+    case ratio >= DIV * 0.0050: return 'E';
     default: return 'F';
   }
 }

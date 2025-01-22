@@ -10,6 +10,24 @@ export function getCurrentDate() {
   return formattedData;
 }
 
+const soulcores = [
+  'soul-core-of-tacati',
+  'soul-core-of-opiloti',
+  'soul-core-of-jiquani',
+  'soul-core-of-zalatl',
+  'soul-core-of-citaqualotl',
+  'soul-core-of-puhuarte',
+  'soul-core-of-tzamoto',
+  'soul-core-of-xopec',
+  'soul-core-of-azcapa',
+  'soul-core-of-topotante',
+  'soul-core-of-quipolatl',
+  'soul-core-of-ticaba',
+  'soul-core-of-atmohua',
+  'soul-core-of-cholotl',
+  'soul-core-of-zantipi',
+] as const;
+
 export const currencyIDs: CurrencyID[] = [
   'transmute',
   'aug',
@@ -18,7 +36,6 @@ export const currencyIDs: CurrencyID[] = [
   'chaos',
   'vaal',
   'regal',
-  // 'exalted',
   'divine',
   'annul',
   'artificers',
@@ -28,6 +45,7 @@ export const currencyIDs: CurrencyID[] = [
   'etcher',
   'bauble',
   'gcp',
+  ...soulcores,
 ];
 
 export function singleBar() {
