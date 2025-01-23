@@ -17,6 +17,7 @@ if (offerTableExist?.count === 0) {
     item_amount INTEGER,
     item_stock INTEGER,
     item_id TEXT,
+    group_id TEXT
   )
     `);
 }
@@ -33,6 +34,7 @@ if (filteredOfferTableExist?.count === 0) {
     item_amount INTEGER,
     item_stock INTEGER,
     item_id TEXT,
+    group_id TEXT
   )
     `);
 }
@@ -44,7 +46,8 @@ if (exchangeCurrencyTableExist?.count === 0) {
     _id INTEGER PRIMARY KEY,
     date TEXT,
     currency TEXT,
-    quotes INTEGER
+    quotes INTEGER,
+    group_id TEXT
   )
     `);
 }

@@ -117,7 +117,7 @@ export const tableNames: { title: string, offerTable: string, exchangeTable: str
 export const goods = [
   {
     title: 'Currency',
-    id: 'currency',
+    group_id: 'currency',
     items: [
       'transmute',
       'aug',
@@ -139,7 +139,7 @@ export const goods = [
   },
   {
     title: 'Fragments',
-    id: 'fragments',
+    group_id: 'fragments',
     items: [
       'breach-splinter',
       'breachstone',
@@ -156,7 +156,7 @@ export const goods = [
   },
   {
     title: 'Runes',
-    id: 'runes',
+    group_id: 'runes',
     items: [
       'desert-rune',
       'glacial-rune',
@@ -172,7 +172,7 @@ export const goods = [
   },
   {
     title: 'Essences',
-    id: 'essences',
+    group_id: 'essences',
     items: [
       'essence-of-the-body',
       'essence-of-the-mind',
@@ -202,7 +202,7 @@ export const goods = [
   },
   {
     title: 'Soul Cores',
-    id: 'soul_cores',
+    group_id: 'soul_cores',
     items: [
       'soul-core-of-tacati',
       'soul-core-of-opiloti',
@@ -223,7 +223,7 @@ export const goods = [
   },
   {
     title: 'Breach Catalysts',
-    id: 'breach_catalysts',
+    group_id: 'breach_catalysts',
     items: [
       'flesh-catalyst',
       'neural-catalyst',
@@ -241,7 +241,7 @@ export const goods = [
   },
   {
     title: 'Expedition Coinage & Artifacts',
-    id: 'expedition',
+    group_id: 'expedition',
     items: [
       'exotic-coinage',
       'broken-circle-artifact',
@@ -252,7 +252,7 @@ export const goods = [
   },
   {
     title: 'Ritual Omens',
-    id: 'ritual_omens',
+    group_id: 'ritual_omens',
     items: [
       'omen-of-refreshment',
       'omen-of-resurgence',
@@ -275,7 +275,7 @@ export const goods = [
   },
   {
     title: 'Delirium Distillations',
-    id: 'delirium_distillations',
+    group_id: 'delirium_distillations',
     items: [
       'distilled-ire',
       'distilled-guilt',
@@ -291,7 +291,7 @@ export const goods = [
   },
   {
     title: 'Waystones & Tablets',
-    id: 'waystones',
+    group_id: 'waystones',
     items: [
       'waystone-1',
       'waystone-2',
