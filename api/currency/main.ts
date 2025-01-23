@@ -23,14 +23,14 @@ async function start() {
     console.log(colors.yellow('\n 🐳 🐳 Currency offers got 🐳 🐳'));
 
     console.log(colors.blue('\n 🦅 🦅 Filtering currency offers 🦅 🦅'));
-    // await filterOffersAndRecordDb(good, date);
+    await filterOffersAndRecordDb(good, date);
     console.log(colors.blue('\n 🐳 🐳 Currency offers filtered 🐳 🐳'));
 
     console.log(colors.magenta('\n 🏎 🏎 Calculating currency rates 🏎 🏎'));
     await calculateExchangeAndRecordDb(good, date);
     console.log(colors.magenta('\n 🐳 🐳 Currency rates calculated 🐳 🐳'));
 
-    const indexOfCurrency = goods.indexOf(good);
+    const indexOfCurrency = goods.findIndex((f) => f.title === good.title);
     progressBar.update(100 / goods.length * (indexOfCurrency + 1));
 
     if (indexOfCurrency + 1 !== goods.length) {
