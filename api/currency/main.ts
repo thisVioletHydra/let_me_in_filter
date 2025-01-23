@@ -1,8 +1,8 @@
 import colors from 'ansi-colors';
-import { main as filterOffers } from '~~api/currency/filter';
+import { main as filterOffersAndRecordDb } from '~~api/currency/filter';
 import { main as getOffersAndRecordDb } from '~~api/currency/index';
-import { main as saveExchange } from '~~api/currency/result';
-import { goods, singleBar, tableNames } from '~~api/currency/utils';
+import { main as calculateExchangeAndRecordDb } from '~~api/currency/result';
+import { getCurrentDate, goods, singleBar, tableNames } from '~~api/currency/utils';
 import { db } from '~~db/connect';
 import { sleep } from '~~utils/sleep';
 /**
@@ -10,22 +10,24 @@ import { sleep } from '~~utils/sleep';
  * Is screening data, filtered them and calculating currency rates
  */
 async function start() {
-  const progressBar = singleBar('Goods screening', 'blue');
+  const date = getCurrentDate();
+
+  const progressBar = singleBar(`Goods screening ${date}`, 'blue');
   progressBar.start(100, 0);
 
   for (const good of goods) {
     console.log(colors.green(`\n 🚀 🚀 Starting script 🚀 🚀`));
 
     console.log(colors.yellow(`\n ☘️ ☘️ Getting offers for: ${good.title} ☘️ ☘️`));
-    await getOffersAndRecordDb(good);
+    await getOffersAndRecordDb(good, date);
     console.log(colors.yellow('\n 🐳 🐳 Currency offers got 🐳 🐳'));
 
     console.log(colors.blue('\n 🦅 🦅 Filtering currency offers 🦅 🦅'));
-    // await filterOffers();
+    // await filterOffersAndRecordDb();
     console.log(colors.blue('\n 🐳 🐳 Currency offers filtered 🐳 🐳'));
 
     console.log(colors.magenta('\n 🏎 🏎 Calculating currency rates 🏎 🏎'));
-    // await saveExchange();
+    // await calculateExchangeAndRecordDb();
     console.log(colors.magenta('\n 🐳 🐳 Currency rates calculated 🐳 🐳'));
 
     const indexOfCurrency = goods.indexOf(good);

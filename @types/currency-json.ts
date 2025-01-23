@@ -8,6 +8,7 @@ export type CurrencyResponse = {
       listing: Listing
     }
   }
+  total: number
 };
 
 export interface Listing {
