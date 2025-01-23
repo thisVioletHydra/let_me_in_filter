@@ -47,13 +47,13 @@ async function main() {
 
 async function scripts() {
   try {
-    db.prepare(`
-      ALTER TABLE currency_offers
-      ADD COLUMN group_id TEXT`).run();
+    // db.prepare(`
+    //   ALTER TABLE exchange_currency
+    //   ADD COLUMN group_id TEXT`).run();
 
     db.prepare(`
-      UPDATE currency_offers
-      SET group_id = 'currency`).run();
+      UPDATE exchange_currency
+      SET group_id = 'currency'`).run();
   } catch (error) {
     console.error('Error', error);
   } finally {
