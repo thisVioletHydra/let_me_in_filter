@@ -20,15 +20,15 @@ async function start() {
 
     console.log(colors.yellow(`\n ☘️ ☘️ Getting offers for: ${good.title} ☘️ ☘️`));
     await getOffersAndRecordDb(good, date);
-    console.log(colors.yellow('\n 🐳 🐳 Currency offers got 🐳 🐳'));
+    console.log(colors.yellow(`\n 🐳 🐳 ${good.title} offers got 🐳 🐳`));
 
-    console.log(colors.blue('\n 🦅 🦅 Filtering currency offers 🦅 🦅'));
+    console.log(colors.blue(`\n 🦅 🦅 Filtering ${good.title} offers 🦅 🦅`));
     await filterOffersAndRecordDb(good, date);
-    console.log(colors.blue('\n 🐳 🐳 Currency offers filtered 🐳 🐳'));
+    console.log(colors.blue(`\n 🐳 🐳 ${good.title} offers filtered 🐳 🐳`));
 
-    console.log(colors.magenta('\n 🏎 🏎 Calculating currency rates 🏎 🏎'));
+    console.log(colors.magenta(`\n 🏎 🏎 Calculating ${good.title} rates 🏎 🏎`));
     await calculateExchangeAndRecordDb(good, date);
-    console.log(colors.magenta('\n 🐳 🐳 Currency rates calculated 🐳 🐳'));
+    console.log(colors.magenta(`\n 🐳 🐳 ${good.title} rates calculated 🐳 🐳`));
 
     const indexOfCurrency = goods.findIndex((f) => f.title === good.title);
     progressBar.update(100 / goods.length * (indexOfCurrency + 1));

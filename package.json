@@ -18,7 +18,7 @@
     "screening": "bun run ./api/currency/index.ts",
     "filter": "bun run ./api/currency/filter.ts",
     "generate-exchange": "bun run ./api/currency/result.ts",
-    "currency": "bun run ./api/currency/main.ts"
+    "ex": "bun run ./api/currency/main.ts"
   },
   "peerDependencies": {
     "typescript": "^5.7.3"

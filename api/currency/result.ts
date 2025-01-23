@@ -45,16 +45,16 @@ function calculateCurrencyQuotes(offers: DbOffer[]): string {
   }
 }
 
-async function writeToDb(date: string, currency: string, quotes: string) {
+async function writeToDb(date: string, currency: string, quotes: string, groupId: string) {
   const query = db.query(`
-    INSERT INTO exchange_currency (date, currency, quotes)
-    VALUES ($date, $currency, $quotes)`);
+    INSERT INTO exchange_currency (date, currency, quotes, group_id)
+    VALUES ($date, $currency, $quotes, $groupId)`);
   try {
     query.run({
       $date: date,
       $currency: currency,
       $quotes: quotes,
-
+      $groupId: groupId,
     });
   } catch (error) {
     console.log(`Error on insert into exchange_currency on ${JSON.stringify({ date, currency, quotes })}`, error);
@@ -70,12 +70,12 @@ async function calculateExchange(good: Goods, date: string) {
 
   const itemGoods = good.items;
 
-  for (const offerByCurrency of itemGoods) {
-    const offers = filteredOffersByCurrentDate.filter((offer) => offer.item_currency === offerByCurrency);
+  for (const item of itemGoods) {
+    const offers = filteredOffersByCurrentDate.filter((offer) => offer.item_currency === item);
     const resultCurrencyQuotes = offers.length && calculateCurrencyQuotes(offers);
     const quotes = resultCurrencyQuotes === 0 ? '' : resultCurrencyQuotes;
 
-    await writeToDb(date, offerByCurrency, quotes);
+    await writeToDb(date, item, quotes, good.group_id);
   }
   console.log('Exchange currency calculated');
 }

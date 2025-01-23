@@ -56,20 +56,18 @@ function getInterestedOffers(currentResponse: CurrencyResponse, wantCurrency: Cu
 
 async function writeToDb(offer: Offer, groupId: string, date: string) {
   const query = db.query(`
-      INSERT INTO currency_offers (date, exchange_currency, exchange_amount, exchange_whisper, item_currency, item_amount, item_stock, item_id, item_whisper, group_id)
-      VALUES ($date, $exchangeCurrency, $exchangeAmount, $exchangeWhisper, $itemCurrency, $itemAmount, $itemStock, $itemId, $itemWhisper, $groupId)`);
+      INSERT INTO currency_offers (date, exchange_currency, exchange_amount, item_currency, item_amount, item_stock, item_id, group_id)
+      VALUES ($date, $exchangeCurrency, $exchangeAmount, $itemCurrency, $itemAmount, $itemStock, $itemId, $groupId)`);
   try {
     // db.run(`INSERT INTO exchange_data (date, currency, amount, whisper) VALUES ('? ? ? ?');`, date, offer.exchange.currency, offer.exchange.amount, offer.exchange.whisper);
     query.run({
       $date: date,
       $exchangeCurrency: offer.exchange.currency,
       $exchangeAmount: offer.exchange.amount,
-      $exchangeWhisper: offer.exchange.whisper,
       $itemCurrency: offer.item.currency,
       $itemAmount: offer.item.amount,
       $itemStock: offer.item.stock,
       $itemId: offer.item.id,
-      $itemWhisper: offer.item.whisper,
       $groupId: groupId,
     });
   } catch (error) {

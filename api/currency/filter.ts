@@ -40,19 +40,17 @@ function getFilteredOffers(offers: DbOffer[]): DbOffer[] {
 async function writeToDb(filteredOffers: DbOffer[], currentDate: string, groupId: string) {
   for (const offer of filteredOffers) {
     const query = db.query(`
-      INSERT INTO filtered_currency_offers (date, exchange_currency, exchange_amount, exchange_whisper, item_currency, item_amount, item_stock, item_id, item_whisper, group_id)
-      VALUES ($date, $exchangeCurrency, $exchangeAmount, $exchangeWhisper, $itemCurrency, $itemAmount, $itemStock, $itemId, $itemWhisper, $groupId)`);
+      INSERT INTO filtered_currency_offers (date, exchange_currency, exchange_amount, item_currency, item_amount, item_stock, item_id, group_id)
+      VALUES ($date, $exchangeCurrency, $exchangeAmount, $itemCurrency, $itemAmount, $itemStock, $itemId, $groupId)`);
     try {
       query.run({
         $date: currentDate,
         $exchangeCurrency: offer.exchange_currency,
         $exchangeAmount: offer.exchange_amount,
-        $exchangeWhisper: offer.exchange_amount,
         $itemCurrency: offer.item_currency,
         $itemAmount: offer.item_amount,
         $itemStock: offer.item_stock,
         $itemId: offer.item_id,
-        $itemWhisper: offer.item_whisper,
         $groupId: groupId,
       });
     } catch (error) {
