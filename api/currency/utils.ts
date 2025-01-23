@@ -114,6 +114,7 @@ export const tableNames: { title: string, offerTable: string, exchangeTable: str
   },
 ];
 
+export type Goods = typeof goods[number];
 export const goods = [
   {
     title: 'Currency',

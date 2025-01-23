@@ -48,21 +48,23 @@ async function main() {
 async function scripts() {
   try {
     // db.prepare(`
-    //   ALTER TABLE exchange_currency
-    //   ADD COLUMN group_id TEXT`).run();
-    db.prepare(`
-      ALTER TABLE filtered_currency_offers
-      DROP COLUMN exchange_whisper
-      `).run();
+    //   ALTER TABLE filtered_currency_offers
+    //   DROP COLUMN exchange_whisper
+    //   `).run();
 
-    db.prepare(`
-      ALTER TABLE filtered_currency_offers
-      DROP COLUMN item_whisper
-      `).run();
+    // db.prepare(`
+    //   ALTER TABLE filtered_currency_offers
+    //   DROP COLUMN item_whisper
+    //   `).run();
 
     // db.prepare(`
     //   UPDATE exchange_currency
     //   SET group_id = 'currency'`).run();
+
+    const query = db.query(`
+      SELECT * FROM currency_offers WHERE date = '22.01.2025' AND group_id = 'currency'`);
+    const data = query.all();
+    console.log('data', data);
   } catch (error) {
     console.error('Error', error);
   } finally {

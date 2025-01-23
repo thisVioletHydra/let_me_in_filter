@@ -1,16 +1,17 @@
+import type { Goods, goods } from '~~api/currency/utils';
 import type { DbOffer, Offer } from '../../@types/currency-json';
 import { mkdir, readdir } from 'node:fs/promises';
 import { normalize } from 'node:path';
 import process from 'node:process';
 import { SingleBar } from 'cli-progress';
-import { currencyIDs, getCurrentDate, singleBar } from '~~api/currency/utils';
+import { getCurrentDate, singleBar } from '~~api/currency/utils';
 import { db } from '~~db/connect';
 import { sleep } from '~~utils/sleep';
 
 // main().then().catch(console.error);
 
-export async function main() {
-  await filterCurrencyAndWriteToDb();
+export async function main(good: Goods, date: string) {
+  await filterAndWriteToDb(good, date);
 }
 
 function getExaltedCostArray(offers: DbOffer[]): number[] {
@@ -36,11 +37,11 @@ function getFilteredOffers(offers: DbOffer[]): DbOffer[] {
   });
 }
 
-async function writeToDb(filteredOffers: DbOffer[], currentDate: string) {
+async function writeToDb(filteredOffers: DbOffer[], currentDate: string, groupId: string) {
   for (const offer of filteredOffers) {
     const query = db.query(`
-      INSERT INTO filtered_currency_offers (date, exchange_currency, exchange_amount, exchange_whisper, item_currency, item_amount, item_stock, item_id, item_whisper)
-      VALUES ($date, $exchangeCurrency, $exchangeAmount, $exchangeWhisper, $itemCurrency, $itemAmount, $itemStock, $itemId, $itemWhisper)`);
+      INSERT INTO filtered_currency_offers (date, exchange_currency, exchange_amount, exchange_whisper, item_currency, item_amount, item_stock, item_id, item_whisper, group_id)
+      VALUES ($date, $exchangeCurrency, $exchangeAmount, $exchangeWhisper, $itemCurrency, $itemAmount, $itemStock, $itemId, $itemWhisper, $groupId)`);
     try {
       query.run({
         $date: currentDate,
@@ -52,6 +53,7 @@ async function writeToDb(filteredOffers: DbOffer[], currentDate: string) {
         $itemStock: offer.item_stock,
         $itemId: offer.item_id,
         $itemWhisper: offer.item_whisper,
+        $groupId: groupId,
       });
     } catch (error) {
       console.log(`Error on insert into filtered_currency_offers on ${JSON.stringify(offer)}`, error);
@@ -59,23 +61,24 @@ async function writeToDb(filteredOffers: DbOffer[], currentDate: string) {
     await sleep(100);
   }
 }
-async function filterCurrencyAndWriteToDb() {
-  const currentDate = getCurrentDate();
-  const query = db.query(`SELECT * FROM currency_offers WHERE date = $currentDate`);
-  // const offers = query.all();
+async function filterAndWriteToDb(good: Goods, date: string) {
+  const query = db.query(`SELECT * FROM currency_offers WHERE date = $currentDate AND group_id = $groupId`);
+  const goodItems = good.items;
   const offersByCurrentDate = query.all({
-    $currentDate: currentDate,
+    $currentDate: date,
+    $groupId: good.group_id,
   }) as DbOffer[];
 
-  const progressBar = singleBar();
+  const progressBar = singleBar(`Filtering`, 'cyan');
   progressBar.start(100, 0);
 
-  for (const offerByCurrency of currencyIDs) {
+  for (const offerByCurrency of goodItems) {
     const offers = offersByCurrentDate.filter((offer) => offer.item_currency === offerByCurrency);
     const filteredOffers = getFilteredOffers(offers);
-    await writeToDb(filteredOffers, currentDate);
-    const indexOfCurrency = currencyIDs.indexOf(offerByCurrency);
-    progressBar.update(100 / currencyIDs.length * (indexOfCurrency + 1));
+    await writeToDb(filteredOffers, date, good.group_id);
+
+    const indexOfCurrency = goodItems.indexOf(offerByCurrency);
+    progressBar.update(100 / goodItems.length * (indexOfCurrency + 1));
   }
 
   progressBar.stop();

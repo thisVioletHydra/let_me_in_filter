@@ -1,14 +1,14 @@
 import type { CurrencyID } from '~~@types/currency';
 import type { CurrencyResponse, Offer } from '~~@types/currency-json';
 
-import type { goods } from '~~api/currency/utils';
+import type { Goods, goods } from '~~api/currency/utils';
 import Bun from 'bun';
-import { currencyIDs, getCurrentDate, singleBar } from '~~api/currency/utils';
+import { getCurrentDate, singleBar } from '~~api/currency/utils';
 
 import { db } from '~~db/connect';
 import { sleep } from '~~utils/sleep';
 
-// 🚀 💩 ☘️ 🏎 🚨 🐳
+// 🚀 💩 ☘️ 🏎 🚨 🐳 🪚
 async function getData<T>(a: string): Promise<T> {
   const response = await fetch('https://www.pathofexile.com/api/trade2/exchange/poe2/Standard', {
     // credentials: 'include',
@@ -77,29 +77,30 @@ async function writeToDb(offer: Offer, groupId: string, date: string) {
   }
 }
 
-async function getCurrency(good: typeof goods[number], date: string) {
+async function getCurrency(good: Goods, date: string) {
   const progressBar = singleBar(`🏎 🏎 Screening currency::${good.title} 🏎 🏎`, 'cyan');
   progressBar.start(100, 0);
-  for (const wantCurrency of good.items) {
+  const goodItems = good.items;
+
+  for (const wantCurrency of goodItems) {
     const offersApi = await getData<CurrencyResponse>(wantCurrency);
     const offers = getInterestedOffers(offersApi, wantCurrency);
     for (const offer of offers) {
-      console.log('@@@@', offer);
-
       await writeToDb(offer, good.group_id, date);
       await sleep(10);
     }
-    // console.log('currencyApi', currencyApi);
 
-    const indexOfCurrency = currencyIDs.indexOf(wantCurrency);
-    progressBar.update(100 / currencyIDs.length * (indexOfCurrency + 1));
-    currencyIDs.indexOf(wantCurrency) !== currencyIDs.length - 1 && await sleep(20_000);
+    const indexOfCurrency = goodItems.indexOf(wantCurrency);
+
+    progressBar.update(100 / goodItems.length * (indexOfCurrency + 1));
+    // currencyIDs.indexOf(wantCurrency) !== currencyIDs.length - 1 && await sleep(20_000);
+    await sleep(20_000);
   }
   progressBar.stop();
   console.log('👏 👏 Screening completed 👏 👏');
 }
 
-export async function main(good: typeof goods[number], date: string) {
+export async function main(good: Goods, date: string) {
   await getCurrency(good, date);
 }
 
