@@ -10,14 +10,13 @@ import { sleep } from '~~utils/sleep';
  * Is screening data, filtered them and calculating currency rates
  */
 async function start() {
+  console.log(colors.green(`\n 🚀 🚀 Starting script 🚀 🚀`));
   const date = getCurrentDate();
 
   const progressBar = singleBar(`Goods screening ${date}`, 'blue');
   progressBar.start(100, 0);
 
   for (const good of goods) {
-    console.log(colors.green(`\n 🚀 🚀 Starting script 🚀 🚀`));
-
     console.log(colors.yellow(`\n ☘️ ☘️ Getting offers for: ${good.title} ☘️ ☘️`));
     await getOffersAndRecordDb(good, date);
     console.log(colors.yellow(`\n 🐳 🐳 ${good.title} offers got 🐳 🐳`));
