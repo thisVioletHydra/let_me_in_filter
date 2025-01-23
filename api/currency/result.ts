@@ -1,12 +1,14 @@
-import type { DbOffer, Offer } from '../../@types/currency-json';
-import { db } from 'db/connect';
-import { sleep } from 'utils/sleep';
-import { currencyIDs, getCurrentDate, singleBar } from './utils';
+import type { DbOffer, Offer } from '~~@types/currency-json';
+import type { Goods } from '~~api/currency/utils';
+import { getCurrentDate, singleBar } from '~~api/currency/utils';
+
+import { db } from '~~db/connect';
+import { sleep } from '~~utils/sleep';
 
 // main().then().catch(console.error);
 
-export async function main() {
-  await generateResultJSON();
+export async function main(good: Goods, date: string) {
+  await calculateExchange(good, date);
 }
 
 function calculateCurrencyQuotes(offers: DbOffer[]): string {
@@ -43,35 +45,37 @@ function calculateCurrencyQuotes(offers: DbOffer[]): string {
   }
 }
 
-async function writeToDb(date: string, currency: string, quotes: string) {
+async function writeToDb(date: string, currency: string, quotes: string, groupId: string) {
   const query = db.query(`
-    INSERT INTO exchange_currency (date, currency, quotes)
-    VALUES ($date, $currency, $quotes)`);
+    INSERT INTO exchange_currency (date, currency, quotes, group_id)
+    VALUES ($date, $currency, $quotes, $groupId)`);
   try {
     query.run({
       $date: date,
       $currency: currency,
       $quotes: quotes,
-
+      $groupId: groupId,
     });
   } catch (error) {
     console.log(`Error on insert into exchange_currency on ${JSON.stringify({ date, currency, quotes })}`, error);
   }
   await sleep(100);
 }
-async function generateResultJSON() {
-  const currentDate = getCurrentDate();
-
-  const query = db.query(`SELECT * FROM filtered_currency_offers WHERE date = $currentDate`);
+async function calculateExchange(good: Goods, date: string) {
+  const query = db.query(`SELECT * FROM filtered_currency_offers WHERE date = $currentDate AND group_id = $groupId`);
   const filteredOffersByCurrentDate = query.all({
-    $currentDate: currentDate,
+    $currentDate: date,
+    $groupId: good.group_id,
   }) as DbOffer[];
 
-  for (const offerByCurrency of currencyIDs) {
-    const offers = filteredOffersByCurrentDate.filter((offer) => offer.item_currency === offerByCurrency);
+  const itemGoods = good.items;
+
+  for (const item of itemGoods) {
+    const offers = filteredOffersByCurrentDate.filter((offer) => offer.item_currency === item);
     const resultCurrencyQuotes = offers.length && calculateCurrencyQuotes(offers);
     const quotes = resultCurrencyQuotes === 0 ? '' : resultCurrencyQuotes;
-    await writeToDb(currentDate, offerByCurrency, quotes);
+
+    await writeToDb(date, item, quotes, good.group_id);
   }
   console.log('Exchange currency calculated');
 }

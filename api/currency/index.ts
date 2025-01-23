@@ -1,12 +1,14 @@
-import type { CurrencyID } from '../../@types/currency';
-import type { CurrencyResponse, Offer } from '../../@types/currency-json';
+import type { CurrencyID } from '~~@types/currency';
+import type { CurrencyResponse, Offer } from '~~@types/currency-json';
 
+import type { Goods, goods } from '~~api/currency/utils';
 import Bun from 'bun';
-import { db } from '../../db/connect';
+import { getCurrentDate, singleBar } from '~~api/currency/utils';
 
-import { sleep } from '../../utils/sleep';
-import { currencyIDs, getCurrentDate, singleBar } from './utils';
+import { db } from '~~db/connect';
+import { sleep } from '~~utils/sleep';
 
+// 🚀 💩 ☘️ 🏎 🚨 🐳 🪚
 async function getData<T>(a: string): Promise<T> {
   const response = await fetch('https://www.pathofexile.com/api/trade2/exchange/poe2/Standard', {
     // credentials: 'include',
@@ -23,7 +25,7 @@ async function getData<T>(a: string): Promise<T> {
       'Cache-Control': 'no-cache',
     },
     referrer: 'https://www.pathofexile.com/trade2/exchange/poe2/Standard',
-    body: `{\"query\":{\"status\":{\"option\":\"online\"},\"have\":[\"exalted\"],\"want\":[\"${a}\"]},\"sort\":{\"have\":\"asc\"},\"engine\":\"new\"}`,
+    body: `{\"query\":{\"status\":{\"option\":\"online\"},\"have\":[\"exalted\"],\"want\":[\"${a}\"]},\"sort\":{\"have\":\"exalted\"},\"engine\":\"new\"}`,
     method: 'POST',
     mode: 'cors',
   });
@@ -52,55 +54,52 @@ function getInterestedOffers(currentResponse: CurrencyResponse, wantCurrency: Cu
   return offerArray;
 }
 
-async function writeToDb(offers: Offer[]) {
-  const date = getCurrentDate();
-  offers.forEach((offer, i) => {
-    setTimeout(() => {
-      const query = db.query(`
-        INSERT INTO currency_offers (date, exchange_currency, exchange_amount, exchange_whisper, item_currency, item_amount, item_stock, item_id, item_whisper)
-        VALUES ($date, $exchangeCurrency, $exchangeAmount, $exchangeWhisper, $itemCurrency, $itemAmount, $itemStock, $itemId, $itemWhisper)`);
-      try {
-        // db.run(`INSERT INTO exchange_data (date, currency, amount, whisper) VALUES ('? ? ? ?');`, date, offer.exchange.currency, offer.exchange.amount, offer.exchange.whisper);
-        query.run({
-          $date: date,
-          $exchangeCurrency: offer.exchange.currency,
-          $exchangeAmount: offer.exchange.amount,
-          $exchangeWhisper: offer.exchange.whisper,
-          $itemCurrency: offer.item.currency,
-          $itemAmount: offer.item.amount,
-          $itemStock: offer.item.stock,
-          $itemId: offer.item.id,
-          $itemWhisper: offer.item.whisper,
-        });
-      } catch (error) {
-        console.log(`Error on insert into currency_offers on ${JSON.stringify(offer)}`, error);
-      }
-    }, 100 * i);
-  });
+async function writeToDb(offer: Offer, groupId: string, date: string) {
+  const query = db.query(`
+      INSERT INTO currency_offers (date, exchange_currency, exchange_amount, item_currency, item_amount, item_stock, item_id, group_id)
+      VALUES ($date, $exchangeCurrency, $exchangeAmount, $itemCurrency, $itemAmount, $itemStock, $itemId, $groupId)`);
+  try {
+    // db.run(`INSERT INTO exchange_data (date, currency, amount, whisper) VALUES ('? ? ? ?');`, date, offer.exchange.currency, offer.exchange.amount, offer.exchange.whisper);
+    query.run({
+      $date: date,
+      $exchangeCurrency: offer.exchange.currency,
+      $exchangeAmount: offer.exchange.amount,
+      $itemCurrency: offer.item.currency,
+      $itemAmount: offer.item.amount,
+      $itemStock: offer.item.stock,
+      $itemId: offer.item.id,
+      $groupId: groupId,
+    });
+  } catch (error) {
+    console.log(`Error on insert into currency_offers on ${JSON.stringify(offer)}`, error);
+  }
 }
 
-async function getCurrency() {
-  const progressBar = singleBar();
+async function getCurrency(good: Goods, date: string) {
+  const progressBar = singleBar(`🏎 🏎 Screening currency::${good.title} 🏎 🏎`, 'cyan');
   progressBar.start(100, 0);
-  for (const wantCurrency of currencyIDs) {
-    const currencyApi = await getData<CurrencyResponse>(wantCurrency);
-    const offers = getInterestedOffers(currencyApi, wantCurrency);
-    await writeToDb(offers);
+  const goodItems = good.items;
 
-    const indexOfCurrency = currencyIDs.indexOf(wantCurrency);
-    progressBar.update(100 / currencyIDs.length * (indexOfCurrency + 1));
-    currencyIDs.indexOf(wantCurrency) !== currencyIDs.length - 1 && await sleep(15000);
+  for (const wantCurrency of goodItems) {
+    const offersApi = await getData<CurrencyResponse>(wantCurrency);
+    const offers = getInterestedOffers(offersApi, wantCurrency);
+    for (const offer of offers) {
+      await writeToDb(offer, good.group_id, date);
+      await sleep(10);
+    }
+
+    const indexOfCurrency = goodItems.indexOf(wantCurrency);
+
+    progressBar.update(100 / goodItems.length * (indexOfCurrency + 1));
+    // currencyIDs.indexOf(wantCurrency) !== currencyIDs.length - 1 && await sleep(20_000);
+    await sleep(20_000);
   }
   progressBar.stop();
-  console.log('all done');
-  // await sleep (1000);
-  // return Promise.reject(console.log('all done!'));
+  console.log('👏 👏 Screening completed 👏 👏');
 }
 
-export async function main() {
-  await getCurrency();
-
-  // db.close();
+export async function main(good: Goods, date: string) {
+  await getCurrency(good, date);
 }
 
 // main().catch(console.error);

@@ -8,6 +8,7 @@ export type CurrencyResponse = {
       listing: Listing
     }
   }
+  total: number
 };
 
 export interface Listing {
@@ -40,12 +41,11 @@ export interface DbOffer {
   date: string
   exchange_currency: string
   exchange_amount: number
-  exchange_whisper: string
   item_currency: string
   item_amount: number
   item_stock: number
   item_id: string
-  item_whisper: string
+  group_id: string
 }
 
 // Our exchange subject. exalted
