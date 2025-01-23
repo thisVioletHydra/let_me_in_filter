@@ -43,4 +43,22 @@ async function main() {
   }
 }
 
-main().then().catch(console.error);
+// main().then().catch(console.error);
+
+async function scripts() {
+  try {
+    db.prepare(`
+      ALTER TABLE currency_offers
+      ADD COLUMN group_id TEXT`).run();
+
+    db.prepare(`
+      UPDATE currency_offers
+      SET group_id = 'currency`).run();
+  } catch (error) {
+    console.error('Error', error);
+  } finally {
+    db.close();
+  }
+}
+
+scripts().then().catch(console.error);
