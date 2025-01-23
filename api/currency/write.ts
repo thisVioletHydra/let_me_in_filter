@@ -1,5 +1,6 @@
 import type { DbOffer, Offer } from '~~@types/currency-json';
 import { readdir } from 'node:fs/promises';
+import { getCurrentDate, goods } from '~~api/currency/utils';
 import { db } from '~~db/connect';
 import { sleep } from '~~utils/sleep';
 
@@ -46,30 +47,31 @@ async function main() {
 // main().then().catch(console.error);
 
 async function scripts() {
-  try {
-    // db.prepare(`
-    //   ALTER TABLE filtered_currency_offers
-    //   DROP COLUMN exchange_whisper
-    //   `).run();
+  const currentDate = getCurrentDate();
 
-    // db.prepare(`
-    //   ALTER TABLE filtered_currency_offers
-    //   DROP COLUMN item_whisper
-    //   `).run();
-
-    // db.prepare(`
-    //   UPDATE exchange_currency
-    //   SET group_id = 'currency'`).run();
-
+  for (const good of goods) {
     const query = db.query(`
-      SELECT * FROM currency_offers WHERE date = '22.01.2025' AND group_id = 'currency'`);
-    const data = query.all();
-    console.log('data', data);
-  } catch (error) {
-    console.error('Error', error);
-  } finally {
-    db.close();
+      SELECT * FROM currency_offers WHERE date = $currentDate AND group_id = $good
+      `);
+
+    const offers = query.all({
+      $currentDate: currentDate,
+      $good: good.group_id,
+    }) as DbOffer[];
+
+    console.log('offers', offers);
+    await sleep(4000);
   }
+  // try {
+  //   const query = db.query(`
+  //     SELECT * FROM currency_offers WHERE date = '22.01.2025' AND group_id = 'currency'`);
+  //   const data = query.all() as DbOffer[];
+  //   console.log('data', data);
+  // } catch (error) {
+  //   console.error('Error', error);
+  // } finally {
+  //   db.close();
+  // }
 }
 
 scripts().then().catch(console.error);

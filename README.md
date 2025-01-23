@@ -47,3 +47,74 @@ bun generate-exchange
 chmod +x script.sh
 
 alexcvzz.vscode-sqlite - cmd + shift + p -> open db
+
+### db using example
+
+```js
+import { goods } from '~~api/currency/utils'
+import type { Goods } from '~~api/currency/utils'
+
+const goodsExample = [
+  // ...
+  {
+    title: 'Expedition Coinage & Artifacts',
+    group_id: 'expedition', // этот используется ключ в бд
+    items: [
+      'exotic-coinage',
+      'broken-circle-artifact',
+      'black-scythe-artifact',
+      'order-artifact',
+      'sun-artifact',
+    ],
+  },
+  // ...
+]
+```
+
+```ts
+import type { DbOffer, Offer } from '~~@types/currency-json';
+import { db } from '~~db/connect';
+
+async function scripts() {
+  try {
+    const query = db.query(`
+      SELECT * FROM exchange_offers WHERE date = '22.01.2025' AND group_id = 'currency'`);
+    const data = query.all() as DbOffer[];
+    console.log('data', data);
+  } catch (error) {
+    console.error('Error', error);
+  } finally {
+    db.close();
+  }
+}
+```
+
+example
+
+```ts
+import type { DbOffer, Offer } from '~~@types/currency-json';
+import { readdir } from 'node:fs/promises';
+import { getCurrentDate, goods } from '~~api/currency/utils';
+import { db } from '~~db/connect';
+import { sleep } from '~~utils/sleep';
+
+async function scripts() {
+  const currentDate = getCurrentDate();
+
+  for (const good of goods) {
+    const query = db.query(`
+      SELECT * FROM currency_offers WHERE date = $currentDate AND group_id = $good
+      `);
+
+    const offers = query.all({
+      $currentDate: currentDate,
+      $good: good.group_id,
+    }) as DbOffer[];
+
+    console.log('offers', offers);
+    await sleep(4000);
+  }
+}
+
+scripts().then().catch(console.error);
+```

@@ -1,7 +1,7 @@
 import { Database } from 'bun:sqlite';
 
-// const db = new Database('db/exile.sqlite', { create: true });
-const db = new Database('db/test.sqlite', { create: true });
+const db = new Database('db/exile.sqlite', { create: true });
+// const db = new Database('db/test.sqlite', { create: true });
 
 // db.run('DROP TABLE IF EXISTS currency_offers');
 // db.run('CREATE TABLE IF !EXISTS currency_offers')
