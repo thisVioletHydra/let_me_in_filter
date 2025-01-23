@@ -1,7 +1,7 @@
-import type { DbOffer, Offer } from '@types/currency-json';
+import type { DbOffer, Offer } from '~~@types/currency-json';
 import { readdir } from 'node:fs/promises';
-import { db } from '../../db/connect';
-import { sleep } from '../../utils/sleep';
+import { db } from '~~db/connect';
+import { sleep } from '~~utils/sleep';
 
 async function writeToDb(date: string, offer: Offer) {
   const query = db.query(`

@@ -1,7 +1,7 @@
-import type { DbOffer, Offer } from '../../@types/currency-json';
-import { db } from 'db/connect';
-import { sleep } from 'utils/sleep';
-import { currencyIDs, getCurrentDate, singleBar } from './utils';
+import type { DbOffer, Offer } from '~~@types/currency-json';
+import { currencyIDs, getCurrentDate, singleBar } from '~~api/currency/utils';
+import { db } from '~~db/connect';
+import { sleep } from '~~utils/sleep';
 
 // main().then().catch(console.error);
 

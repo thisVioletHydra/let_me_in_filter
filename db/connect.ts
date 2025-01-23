@@ -4,6 +4,7 @@ const db = new Database('db/exile.sqlite', { create: true });
 
 // db.run('DROP TABLE IF EXISTS currency_offers');
 
+// Currency
 const offerTableExist = db.prepare<{ count: number }, string>('SELECT count(*) as count FROM sqlite_master WHERE type=\'table\' AND name=\'currency_offers\'').get();
 
 if (offerTableExist?.count === 0) {
@@ -12,12 +13,10 @@ if (offerTableExist?.count === 0) {
     date TEXT,
     exchange_currency TEXT,
     exchange_amount INTEGER,
-    exchange_whisper TEXT,
     item_currency TEXT,
     item_amount INTEGER,
     item_stock INTEGER,
     item_id TEXT,
-    item_whisper TEXT
   )
     `);
 }
@@ -30,12 +29,10 @@ if (filteredOfferTableExist?.count === 0) {
     date TEXT,
     exchange_currency TEXT,
     exchange_amount INTEGER,
-    exchange_whisper TEXT,
     item_currency TEXT,
     item_amount INTEGER,
     item_stock INTEGER,
     item_id TEXT,
-    item_whisper TEXT
   )
     `);
 }

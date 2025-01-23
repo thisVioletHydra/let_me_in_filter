@@ -3,12 +3,9 @@ import { mkdir, readdir } from 'node:fs/promises';
 import { normalize } from 'node:path';
 import process from 'node:process';
 import { SingleBar } from 'cli-progress';
-import { db } from 'db/connect';
-import { sleep } from 'utils/sleep';
-import { currencyIDs, getCurrentDate, singleBar } from './utils';
-
-const downloadDir = './download/currency-history';
-const filterDir = './download/currency-history-filtered';
+import { currencyIDs, getCurrentDate, singleBar } from '~~api/currency/utils';
+import { db } from '~~db/connect';
+import { sleep } from '~~utils/sleep';
 
 // main().then().catch(console.error);
 
@@ -39,17 +36,6 @@ function getFilteredOffers(offers: DbOffer[]): DbOffer[] {
   });
 }
 
-async function writeFilteredOffers(filteredOffers: Offer[], currencyHistoryFolderFile: string, currencyHistoryFolder: string) {
-  const files = await readdir(filterDir);
-
-  const isFolderExist = files.includes(currencyHistoryFolder);
-
-  if (!isFolderExist) {
-    await mkdir(`${filterDir}/${currencyHistoryFolder}`);
-  }
-
-  await Bun.write(`${filterDir}/${currencyHistoryFolder}/${currencyHistoryFolderFile}`, JSON.stringify(filteredOffers));
-}
 async function writeToDb(filteredOffers: DbOffer[], currentDate: string) {
   for (const offer of filteredOffers) {
     const query = db.query(`
@@ -85,7 +71,6 @@ async function filterCurrencyAndWriteToDb() {
   progressBar.start(100, 0);
 
   for (const offerByCurrency of currencyIDs) {
-    console.log('offerByCurrency', offerByCurrency);
     const offers = offersByCurrentDate.filter((offer) => offer.item_currency === offerByCurrency);
     const filteredOffers = getFilteredOffers(offers);
     await writeToDb(filteredOffers, currentDate);
