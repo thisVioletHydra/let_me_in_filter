@@ -1,4 +1,4 @@
-import type { State } from '../../@types/itemfilter';
+import type { State } from '~~@types/itemfilter';
 import { picklist } from 'valibot';
 
 // Массив возможных значений состояния

@@ -1,4 +1,4 @@
-import type { BaseType, Class, Rarity, TierList } from '../../@types/itemfilter';
+import type { BaseType, Class, Rarity, TierList } from '~~@types/itemfilter';
 import type { ValidObject } from '../schema/BaseRule.schema';
 import fs from 'node:fs/promises';
 import path from 'node:path';

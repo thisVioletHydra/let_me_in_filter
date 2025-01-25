@@ -135,6 +135,7 @@ const price: PriceMap = new Map<BaseType, `${number}/${number}`>([
 const greedCoefficient: GreedCoefficientMap = new Map([
   // ['Lesser Jeweller\'s Orb', 1],
   // ['Vaal Orb', 1],
+  ['Mirror of Kalandra', 999],
   ['Orb of Alchemy', 2],
   ['Exalted Orb', 2],
   ['Chaos Orb', 1],
@@ -240,6 +241,7 @@ async function getPrice(): Promise<Map<BaseType, TierList>> {
 
     if (hasCurrency !== undefined) {
       const greed = greedCoefficient.get(f) ?? 0;
+
       let tier = calculateTier(Number(hasCurrency.quotes));
       tier = adjustTier(tier, greed);
       tierMap.set(f, tier);

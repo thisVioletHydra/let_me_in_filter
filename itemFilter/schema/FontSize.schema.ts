@@ -1,4 +1,4 @@
-import type { TierList } from '../../@types/itemfilter';
+import type { TierList } from '~~@types/itemfilter';
 import { picklist } from 'valibot';
 import { tierList } from '../logic/tierList';
 

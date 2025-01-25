@@ -1,4 +1,4 @@
-import type { Class } from '../../@types/itemfilter';
+import type { Class } from '~~@types/itemfilter';
 import { array, checkItems, picklist, pipe, union } from 'valibot';
 
 // Массив возможных значений редкости

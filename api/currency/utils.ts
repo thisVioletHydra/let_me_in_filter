@@ -1,4 +1,4 @@
-import type { CurrencyID } from '../../@types/currency';
+import type { CurrencyID } from '~~@types/currency';
 import colors from 'ansi-colors';
 import { SingleBar } from 'cli-progress';
 

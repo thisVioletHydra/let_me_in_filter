@@ -1,4 +1,4 @@
-import type { BaseColor, BaseIcon, MapSize } from '../../@types/itemfilter';
+import type { BaseColor, BaseIcon, MapSize } from '~~@types/itemfilter';
 import { array, object, optional, picklist, tuple, union } from 'valibot';
 
 // Массивы возможных значений

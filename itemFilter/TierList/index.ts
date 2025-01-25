@@ -1,4 +1,4 @@
-import type { TierList } from '../../@types/itemfilter';
+import type { TierList } from '~~@types/itemfilter';
 import type { ValidObject } from '../schema/BaseRule.schema';
 
 const listExchange = {

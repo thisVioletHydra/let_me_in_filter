@@ -1,8 +1,7 @@
-import type { BaseType, TierList } from '../../@types/itemfilter';
+import type { TierList } from '~~@types/itemfilter';
 import type { ValidObject } from '../schema/BaseRule.schema';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { itemFilter } from '..';
 import { listExchange } from '../TierList';
 import { combinedItems } from '../utils/combinedItems';
 import { getPrice } from './price';
