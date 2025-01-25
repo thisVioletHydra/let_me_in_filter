@@ -1,6 +1,6 @@
 import type { CurrencyID } from '~~@types/currency';
 import type { BaseType, TierList } from '~~@types/itemfilter';
-import { getCurrentDate } from '~~api/currency/utils';
+import { type CloclDateString, getCurrentDate } from '~~api/currency/utils';
 import { db } from '~~db/connect';
 import { tierList } from './tierList';
 import { translateMe } from './translateMe';
@@ -182,6 +182,21 @@ function parsePrice(priceStr: string): number {
 
 const tierMap: Map<BaseType, TierList> = new Map();
 
+function fallbackDay(clock: CloclDateString) {
+  // Преобразуем строку в объект Date
+  const date = new Date(clock.split('.').reverse().join('-'));
+
+  // Откатываем дату на один день назад
+  date.setDate(date.getDate() - 1);
+
+  // Преобразуем объект Date обратно в строку в формате "dd.mm.yyyy"
+  const formattedDate = `${String(date.getDate()).padStart(2, '0')}.${String(date.getMonth() + 1).padStart(2, '0')}.${date.getFullYear()}`;
+
+  console.log('Новая дата:', formattedDate);
+
+  return formattedDate;
+}
+
 async function marketSync() {
   type qsliteBD = {
     date: string
@@ -192,8 +207,16 @@ async function marketSync() {
   const currentDate = getCurrentDate();
   const dbquery = db.query(`SELECT * FROM exchange_currency WHERE date = $currentDate`);
 
-  const list = dbquery.all({ $currentDate: currentDate }) as qsliteBD[];
+  let list = dbquery.all({ $currentDate: currentDate }) as qsliteBD[];
+  if (list.length === 0) {
+    list = dbquery.all({ $currentDate: fallbackDay(currentDate) }) as qsliteBD[];
+  }
+
   DIV = Number(list.find((f) => f.currency === 'divine')?.quotes) + BALANCER;
+  if (typeof DIV !== 'number' || Number.isNaN(DIV)) {
+    throw new TypeError('DIV is not a number');
+  }
+  console.log(`[LOG] DIV`, `<${typeof DIV}>`, DIV);
 
   return list
     .map((f) => {
