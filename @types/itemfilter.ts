@@ -48,6 +48,7 @@ type LeagueBreach =
   | 'Breach Splinter';
 
 type League =
+  | LeagueExpedition
   | LeagueBreach;
 
 type CustomeItems =

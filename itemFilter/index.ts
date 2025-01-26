@@ -6,8 +6,10 @@ import process from 'node:process';
 import { armour } from './logic/armour';
 import { books } from './logic/books';
 import { generateManifest } from './logic/generateManifest';
+import { generateManifestPrice } from './logic/generateManifestPrice';
 import { goldGrow } from './logic/goldGrow';
 import { omen } from './logic/omen';
+import { marketSync } from './logic/price';
 import { reader } from './logic/reader';
 import { socketable } from './logic/socketable';
 import {
@@ -126,8 +128,10 @@ function convertToFilter(list: ValidObject[]) {
 }
 export async function itemFilter() {
   console.log('itemFilter', 'ready!');
-
+  const market = await marketSync();
   await generateManifest();
+
+  await generateManifestPrice(market);
 
   const partOriginal = await fs.readFile(
     path.join(process.cwd(), 'itemFilter', 'originFilter.filter'),
