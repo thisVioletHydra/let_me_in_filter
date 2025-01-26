@@ -22,14 +22,16 @@ const price: PriceMap = new Map<BaseType, `${number}/${number}`>([
   ['Lesser Jeweller\'s Orb', '44/1'],
   ['Greater Jeweller\'s Orb', '1/20'],
   ['Perfect Jeweller\'s Orb', '1/425'],
-  // ['Artificer\'s Shard', '3/1'],
-  // ['Simulacrum Splinter', '2/1'],
-  // ['Soul Core of Tacati', '1/11'],
-  // ['Flesh Catalyst', '10/1'],
-  // ['Orb of Transmutation', '123/1'],
-  // ['Distilled Despair', '1/8'],
-  // ['Omen of Refreshment', '5/1'],
-  ['__________', '123123123/1'],
+  ['Exalted Orb', '1/1'],
+  ['Omen of Sinistral Erasure', `1/${DIV * 18}`],
+  ['Artificer\'s Shard', '8/1'],
+  ['Transmutation Shard', '123/1'],
+  ['Regal Shard', '123/1'],
+  ['Chance Shard', '3/2'],
+  ['Omen of Dextral Annulment', `1/${DIV * 14}`],
+  ['Omen of Dextral Erasure', `1/${DIV * 11}`],
+  ['Omen of Sinistral Annulment', `1/${DIV * 12}`],
+  // ['__________', '123123123/1'],
 ]);
 
 const greedCoefficient: GreedCoefficientMap = new Map([
@@ -78,7 +80,7 @@ function adjustTier(tier: TierList, greed: number): TierList {
 function parsePrice(priceStr: string): number {
   const [numerator, denominator] = priceStr.split('/').map(Number);
 
-  return numerator / denominator;
+  return denominator / numerator;
 }
 
 const tierMap: Map<BaseType, TierList> = new Map();
@@ -169,19 +171,27 @@ async function getPrice(): Promise<Map<BaseType, TierList>> {
        * нашел значение в fallback
        */
 
+      // console.log(`[LOG] currentName`, `<${typeof currentName}>`, currentName);
       const currentPrice = price.get(currentName);
+      const readPrice = parsePrice(String(currentPrice));
       const greed = greedCoefficient.get(currentName) ?? 0;
 
-      let tier = calculateTier(Number(currentPrice));
+      let tier = calculateTier(Number(readPrice));
+      // console.log(`[LOG] tier`, `<${typeof tier}>`, tier);
       tier = adjustTier(tier, greed);
       tierMap.set(currentName, tier);
     } else {
       /**
-       * не нашел на маркете, читаем fallback
+       * берем значение с маркета
        */
-
+      // console.log('🔴🔴f', f);
       const greed = greedCoefficient.get(currentName) ?? 0;
-      const ratio = EX / parsePrice(String(f.quotes));
+
+      if (typeof f.quotes === 'string') {
+        throw new TypeError(`🔴 -> ${currentName}: f.quotes is not a number `);
+      }
+
+      const ratio = f.quotes;
 
       let tier = calculateTier(ratio);
       tier = adjustTier(tier, greed);

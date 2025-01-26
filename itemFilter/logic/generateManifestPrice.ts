@@ -30,13 +30,22 @@ export async function generateManifestPrice(market: {
     const mergeManifest = listManifet.map((f) => {
       const find = data.find((item) => item.currency === f.baseType);
 
-      find?.quotes === undefined && MISSING_CURRENCY.push(f.baseType);
+      if (find?.quotes === undefined) {
+        MISSING_CURRENCY.push(f.baseType);
+
+        return {
+          class: f.class,
+          rarity: f.rarity,
+          baseType: f.baseType,
+          quotes: '__empty__',
+        };
+      }
 
       return {
         class: f.class,
         rarity: f.rarity,
         baseType: f.baseType,
-        quotes: find?.quotes ?? undefined,
+        quotes: find.quotes,
       };
     });
 

@@ -94,7 +94,7 @@ async function reader(): Promise<ValidObject[]> {
   const list = await readChilds(dirPath);
 
   const priceCurrency = await getPrice();
-  console.log(`[LOG] priceCurrency`, `<${typeof priceCurrency}>`, priceCurrency);
+  // console.log(`[LOG] priceCurrency`, `<${typeof priceCurrency}>`, priceCurrency);
 
   const result = (
     await Promise.all(

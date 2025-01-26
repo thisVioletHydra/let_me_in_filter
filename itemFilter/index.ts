@@ -130,7 +130,6 @@ export async function itemFilter() {
   console.log('itemFilter', 'ready!');
   const market = await marketSync();
   await generateManifest();
-
   await generateManifestPrice(market);
 
   const partOriginal = await fs.readFile(
