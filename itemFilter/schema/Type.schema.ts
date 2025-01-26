@@ -1,4 +1,4 @@
-import type { BaseType } from '../../@types/itemfilter';
+import type { BaseType } from '~~@types/itemfilter';
 import { array, checkItems, picklist, pipe, union } from 'valibot';
 
 // Массив возможных значений редкости

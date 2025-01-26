@@ -25,7 +25,7 @@ async function getData<T>(a: string): Promise<T> {
       'Cache-Control': 'no-cache',
     },
     referrer: 'https://www.pathofexile.com/trade2/exchange/poe2/Standard',
-    body: `{\"query\":{\"status\":{\"option\":\"online\"},\"have\":[\"exalted\"],\"want\":[\"${a}\"]},\"sort\":{\"have\":\"exalted\"},\"engine\":\"new\"}`,
+    body: `{\"query\":{\"status\":{\"option\":\"online\"},\"have\":[\"exalted\"],\"want\":[\"${a}\"]},\"sort\":{\"have\":\"asc\"},\"engine\":\"new\"}`,
     method: 'POST',
     mode: 'cors',
   });

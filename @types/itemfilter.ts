@@ -31,17 +31,24 @@ type CurrencyOrb =
   | 'Orb of Annulment'
   | 'Artificer\'s Orb';
 
+type CurrencyOther =
+  | 'Scroll of Wisdom';
+
 type CurrencyMirror =
   | 'Mirror of Kalandra';
 
 type CurrencyGold =
   | 'Gold';
 
+type LeagueExpedition =
+| 'Exotic Coinage';
+
 type LeagueBreach =
   | 'Breachstone'
   | 'Breach Splinter';
 
 type League =
+  | LeagueExpedition
   | LeagueBreach;
 
 type CustomeItems =
@@ -61,7 +68,8 @@ type BaseType =
   | CurrencyQuality
   | CurrencyShard
   | CurrencyOrb
-  | CurrencyMirror;
+  | CurrencyMirror
+  | CurrencyOther;
 
 type State =
   | 'Show'

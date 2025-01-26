@@ -1,11 +1,26 @@
-import type { CurrencyID } from '../../@types/currency';
+import type { CurrencyID } from '~~@types/currency';
 import colors from 'ansi-colors';
 import { SingleBar } from 'cli-progress';
 
+type Day = `${0 | 1 | 2 | 3}${number}`; // 01-31
+type Month = `${0 | 1}${number}`; // 01-12
+type Year = `${number}${number}${number}${number}`; // 0000-9999
+
+export type CloclDateString = `${Day}.${Month}.${Year}`;
+
 export function getCurrentDate() {
   const currentDate = new Date();
-  const options = { year: 'numeric', month: '2-digit', day: '2-digit' };
-  const formattedData = currentDate.toLocaleDateString('en-GB', options).replace(/\//g, '.');
+  const options = {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  } satisfies Intl.DateTimeFormatOptions;
+
+  const formattedData: CloclDateString = currentDate
+    .toLocaleDateString('en-GB', options)
+    .replace(/\//g, '.') as CloclDateString;
+
+  console.log(`[LOG] formattedData`, `<${typeof formattedData}>`, formattedData);
 
   return formattedData;
 }

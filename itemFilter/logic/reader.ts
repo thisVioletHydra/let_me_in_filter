@@ -1,12 +1,29 @@
-import type { BaseType, TierList } from '../../@types/itemfilter';
+import type { TierList } from '~~@types/itemfilter';
 import type { ValidObject } from '../schema/BaseRule.schema';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { itemFilter } from '..';
 import { listExchange } from '../TierList';
 import { combinedItems } from '../utils/combinedItems';
 import { getPrice } from './price';
 import { tierList } from './tierList';
+
+function getTierList(rarity: string, priceCurrency: Map<string, TierList> = new Map()) {
+  const tierList = priceCurrency.get(rarity);
+  if (!tierList) {
+    throw new Error(`Tier list not found for rarity: 🔴 --> ${rarity}`);
+  }
+
+  return tierList;
+}
+
+function getExchange(rarity: keyof typeof listExchange) {
+  const exchange = listExchange[rarity];
+  if (typeof exchange === 'undefined') {
+    throw new TypeError(`Exchange not found for rarity: ${rarity}`);
+  }
+
+  return exchange;
+}
 
 // Function to parse the file content and generate the objects
 async function generateObjectsFromFile({
@@ -25,34 +42,12 @@ async function generateObjectsFromFile({
     // Process each item description
     const generatedObjects = itemDescriptions.map((description) => {
       const classMatch = description.match(/Item Class: (.+)/);
-      const rarityMatch = description.match(/Rarity: (.+)/);
       const baseTypeMatch = description.match(/Rarity: .+\r?\n([^\r\n]+)/);
 
       const [classArray] = classMatch ? [classMatch[1]] : [];
-
-      const rarityArray = rarityMatch ? [rarityMatch[1]] : [];
       const baseType = baseTypeMatch ? [baseTypeMatch[1]] : [];
 
-      const getTierList = (rarity: string) => {
-        const tierList = priceCurrency.get(rarity);
-        if (!tierList) {
-          throw new Error(`Tier list not found for rarity: ${rarity}`);
-        }
-
-        return tierList;
-      };
-
-      const getExchange = (rarity: keyof typeof listExchange) => {
-        const exchange = listExchange[rarity];
-        if (typeof exchange === 'undefined') {
-          throw new TypeError(`Exchange not found for rarity: ${rarity}`);
-        }
-
-        return exchange;
-      };
-
-      const tierList = getTierList(baseType[0]);
-
+      const tierList = getTierList(baseType[0], priceCurrency);
       const exchange = getExchange(tierList);
 
       return classArray === 'Stackable Currency'
@@ -68,7 +63,7 @@ async function generateObjectsFromFile({
 
     return generatedObjects;
   } catch (error) {
-    console.error('Error reading file:', error);
+    console.error(error);
     throw error;
   }
 }
@@ -99,6 +94,7 @@ async function reader(): Promise<ValidObject[]> {
   const list = await readChilds(dirPath);
 
   const priceCurrency = await getPrice();
+  // console.log(`[LOG] priceCurrency`, `<${typeof priceCurrency}>`, priceCurrency);
 
   const result = (
     await Promise.all(

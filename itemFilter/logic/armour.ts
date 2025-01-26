@@ -1,4 +1,4 @@
-import type { ArmourType } from '../../@types/itemfilter';
+import type { ArmourType } from '~~@types/itemfilter';
 import type { ValidObject } from '../schema/BaseRule.schema';
 
 const DEX = 'Evasion';

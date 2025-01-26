@@ -1,4 +1,4 @@
-import type { BaseType, TierList } from '../../@types/itemfilter';
+import type { BaseType, TierList } from '~~@types/itemfilter';
 import type { ValidObject } from '../schema/BaseRule.schema';
 import fs from 'node:fs/promises';
 import { tierList } from '../logic/tierList';

@@ -1,4 +1,4 @@
-import type { BaseColor } from '../../@types/itemfilter';
+import type { BaseColor } from '~~@types/itemfilter';
 import { maxValue, minValue, number, picklist, pipe, union } from 'valibot';
 
 // Массив возможных значений цвета

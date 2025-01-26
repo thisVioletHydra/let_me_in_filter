@@ -49,29 +49,45 @@ async function main() {
 async function scripts() {
   const currentDate = getCurrentDate();
 
-  for (const good of goods) {
-    const query = db.query(`
-      SELECT * FROM currency_offers WHERE date = $currentDate AND group_id = $good
+  // for (const good of goods) {
+  const query = db.query(`
+      SELECT * FROM currency_offers WHERE date = $currentDate AND item_currency = 'divine'
       `);
 
-    const offers = query.all({
-      $currentDate: currentDate,
-      $good: good.group_id,
-    }) as DbOffer[];
+  const offers = query.all({
+    $currentDate: '24.01.2025',
+    // $good: good.group_id,
+  }) as DbOffer[];
 
-    console.log('offers', offers);
-    await sleep(4000);
-  }
-  // try {
-  //   const query = db.query(`
-  //     SELECT * FROM currency_offers WHERE date = '22.01.2025' AND group_id = 'currency'`);
-  //   const data = query.all() as DbOffer[];
-  //   console.log('data', data);
-  // } catch (error) {
-  //   console.error('Error', error);
-  // } finally {
-  //   db.close();
+  console.log('offers', offers);
+  // await sleep(4000);
   // }
+  /*
+  try {
+    const query = db.query(`
+    SELECT * FROM currency_offers WHERE date = '22.01.2025' AND group_id = 'currency'`);
+    const data = query.all() as DbOffer[];
+    console.log('data', data);
+  } catch (error) {
+    console.error('Error', error);
+  } finally {
+    db.close();
+  }
+   */
 }
+
+// async function scripts() {
+//   try {
+//     db.query(`
+//       DELETE FROM currency_offers
+//       WHERE date = '24.01.2025'
+//       `).run();
+//     // console.log('data', data);
+//   } catch (error) {
+//     console.error('Error', error);
+//   } finally {
+//     db.close();
+//   }
+// }
 
 scripts().then().catch(console.error);
