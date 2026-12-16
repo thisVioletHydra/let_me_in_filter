@@ -90,6 +90,8 @@
   ],
   "exclude": [
     "node_modules",
+    "generated",
+    "logs",
     "dist",
     "**/dist/**/*",
     "public",

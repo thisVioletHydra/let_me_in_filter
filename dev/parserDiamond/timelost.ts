@@ -1,7 +1,10 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
-import { isFileExist } from '../../itemFilter/utils/combinedItems';
+
+async function isFileExist(filename: string): Promise<boolean> {
+  return fs.stat(filename).then(() => true, () => false);
+}
 
 const option = {
   headers: {
@@ -44,7 +47,6 @@ export const PARSER_PATH = path.join(process.cwd(), 'dev', 'parserDiamond');
 console.log(`[LOG] PARSER_PATH`, `<${typeof PARSER_PATH}>`, PARSER_PATH);
 
 const timelostFile = path.join(PARSER_PATH, 'timelost.json');
-const chunkResult = path.join(PARSER_PATH, 'chunkResult.json');
 const chunkGroupsResult = (name: string) => path.join(PARSER_PATH, 'chunk', `${name}.json`);
 const chunkJsonResult = (name: string, id: string) => path.join(PARSER_PATH, 'jsonDir', `${id}`, `${name}.json`);
 
