@@ -41,8 +41,9 @@ type PublishedFilter = { source: string, market: Market };
 export async function readPublishedFilter(): Promise<PublishedFilter> {
   const base = import.meta.env.BASE_URL;
   const [filterResponse, marketResponse] = await Promise.all([
-    fetch(`${base}let_me_in.filter`),
-    fetch(`${base}market.json`),
+    // Pages caches files for minutes; revalidate so a fresh deploy shows up on the next load.
+    fetch(`${base}let_me_in.filter`, { cache: 'no-cache' }),
+    fetch(`${base}market.json`, { cache: 'no-cache' }),
   ]);
   if (filterResponse.ok === false || marketResponse.ok === false)
     throw new Error('Не удалось загрузить опубликованный фильтр и цены.');

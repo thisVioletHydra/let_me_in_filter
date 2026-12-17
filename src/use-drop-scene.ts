@@ -200,9 +200,6 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
   }
 
   onMounted(() => {
-    if (pages)
-      return;
-
     void readIconCatalogue().then((catalogue) => {
       if (catalogue !== undefined)
         iconCatalogue.value = catalogue;
