@@ -22,7 +22,7 @@
       <button class="button subtle" @click="fileInput?.click()">
         Импорт
       </button>
-      <button class="button" aria-haspopup="dialog" @click="openValidation">
+      <button class="button" aria-haspopup="dialog" @click="validationDialog?.open()">
         Проверить синтаксис
       </button>
       <button class="button" @click="exportFilter">
@@ -504,40 +504,19 @@
         <p>По котировкам, распределённым по порогам генератора. Суммы указаны в выбранной валюте.</p>
       </div>
     </dialog>
-    <dialog ref="validationDialog" class="card syntax-report" aria-labelledby="syntax-title">
-      <div class="card-top">
-        <div>
-          <h2 id="syntax-title">
-            Проверка синтаксиса PoE 2
-          </h2>
-        </div>
-        <button class="text-button" @click="validationDialog?.close()">
-          Закрыть
-        </button>
-      </div>
-      <div class="syntax-body">
-        <p :class="{ 'syntax-failure': syntaxErrors }">
-          {{ syntaxErrors ? `Ошибок: ${syntaxErrors}. Сохранение и экспорт заблокированы.` : 'Ошибок синтаксиса не найдено.' }}
-          {{ syntaxWarnings ? `Предупреждений: ${syntaxWarnings}.` : '' }}
-        </p>
-        <ol v-if="syntaxIssues.length" class="syntax-list">
-          <li v-for="(issue, index) in syntaxIssues" :key="`${issue.line}:${index}`">
-            <button :class="`syntax-${issue.severity}`" @click="showIssue(issue.rule)">
-              {{ issue.severity === 'error' ? 'Ошибка' : 'Предупреждение' }} · строка {{ issue.line }}
-            </button>
-            <span>{{ issue.message }}</span>
-            <code v-if="issue.input">{{ issue.input }}</code>
-          </li>
-        </ol>
-      </div>
-    </dialog>
+    <SyntaxReport
+      ref="validationDialog"
+      :syntax-issues="syntaxIssues"
+      :syntax-errors="syntaxErrors"
+      @select="showIssue"
+    />
     <div v-show="toasts.length" ref="toastLayer" class="toast-layer" popover="manual" aria-label="Уведомления">
       <article v-for="toast in toasts" :key="toast.id" class="toast" :class="`toast-${toast.kind}`">
         <div>
           <p :role="toast.kind === 'error' ? 'alert' : 'status'">
             {{ toast.text }}
           </p>
-          <button v-if="toast.report" type="button" class="text-button" @click="openValidation">
+          <button v-if="toast.report" type="button" class="text-button" @click="validationDialog?.open()">
             Открыть отчёт
           </button>
         </div>
@@ -578,14 +557,17 @@
   import { previewDrop, previewSound } from '#studio/drop-preview';
   import initialBuildHash from 'virtual:studio-build';
   import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
-  import fallback from '../itemFilter/originFilter.filter?raw';
+  import fallback from './filter/originFilter.filter?raw';
   import chaosIcon from './assets/money/Chaos.webp';
   import divineIcon from './assets/money/Divine.webp';
   import exaltedIcon from './assets/money/Exalted.webp';
   import mirrorIcon from './assets/money/Mirror.webp';
   import MinimapMarker from './MinimapMarker.vue';
   import MinimapPreview from './MinimapPreview.vue';
+  import SyntaxReport from './SyntaxReport.vue';
 
+  import { useGameAlert } from './studio-audio.ts';
+  import { readIconCatalogue, readLocalFilter, readPublishedFilter, writeLocalFilter } from './studio-files.ts';
   import { itemUse } from './studio-item-info.ts';
   import { colorFields, gameColors, gameIcons, groundSprite, hex, minimapSizes, namedColor, paint, rgb } from './studio-look.ts';
 
@@ -622,7 +604,7 @@
   const loading = ref(true);
   const saving = ref(false);
   const buildHash = ref(initialBuildHash);
-  const validationDialog = ref<HTMLDialogElement>();
+  const validationDialog = ref<InstanceType<typeof SyntaxReport>>();
   const toastLayer = ref<HTMLElement>();
   const toasts = ref<{ id: number, kind: 'success' | 'error' | 'warning', text: string, report: boolean }[]>([]);
   const toastTimers = new Map<number, number>();
@@ -653,8 +635,7 @@
     sockets: 0,
     identified: false,
   });
-  const alertPlaying = ref(false);
-  let alertAudio: HTMLAudioElement | undefined;
+  const { playing: alertPlaying, play: playAlert, stop: stopGameAlert } = useGameAlert();
   const fileInput = ref<HTMLInputElement>();
   const confirmDialog = ref<HTMLDialogElement>();
   const confirmText = ref('');
@@ -929,12 +910,6 @@
     return divines === undefined || rate === undefined ? undefined : divines / rate;
   }
 
-  function openValidation(): void {
-    const dialog = validationDialog.value;
-    if (dialog && !dialog.open)
-      dialog.showModal();
-  }
-
   watch(() => toasts.value.length, (count) => {
     const layer = toastLayer.value;
     if (!layer || typeof layer.showPopover !== 'function')
@@ -967,33 +942,14 @@
     testName.value = '';
   }
 
-  function stopGameAlert(): void {
-    alertAudio?.pause();
-    alertAudio = undefined;
-    alertPlaying.value = false;
-  }
-
   async function playGameAlert(): Promise<void> {
     const { id, volume } = sceneSound.value;
-    if (!canPlayAlert.value || id === undefined)
+    if (canPlayAlert.value === false || id === undefined)
       return;
 
-    stopGameAlert();
-    const file = String(id).padStart(2, '0');
-    const audio = new Audio(`${import.meta.env.BASE_URL}game-alerts/${file}.wav`);
-    audio.volume = Math.min(volume, 300) / 300;
-    audio.addEventListener('ended', () => {
-      if (alertAudio === audio)
-        stopGameAlert();
-    }, { once: true });
-    alertAudio = audio;
-    alertPlaying.value = true;
     try {
-      await audio.play();
+      await playAlert({ id, volume });
     } catch {
-      if (alertAudio !== audio)
-        return;
-      stopGameAlert();
       notify('error', `Не удалось проиграть игровой звук №${id}. Проверь локальную копию файла.`);
     }
   }
@@ -1083,43 +1039,12 @@
       selectRule(first);
   }
 
-  function responseRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
-  }
-
   function spriteFor(name: string): string | undefined {
     const filename = iconCatalogue.value.get(name);
 
     return filename === undefined
       ? groundSprite(name)
       : `${import.meta.env.BASE_URL}item-icons/${filename}`;
-  }
-
-  async function loadIcons(): Promise<void> {
-    const response = await fetch(`${import.meta.env.BASE_URL}item-icons/index.json`, { cache: 'no-store' });
-    if (!response.ok || !response.headers.get('content-type')?.includes('application/json'))
-      return;
-    const catalogue: unknown = await response.json();
-    if (!responseRecord(catalogue))
-      return;
-
-    const validated = new Map<string, string>();
-    for (const [name, filename] of Object.entries(catalogue)) {
-      if (typeof filename === 'string' && /^[a-f0-9]{20}\.(?:webp|png|jpe?g|avif)$/u.test(filename))
-        validated.set(name, filename);
-    }
-    iconCatalogue.value = validated;
-  }
-
-  async function readResponse(response: Response): Promise<Record<string, unknown>> {
-    const data: unknown = await response.json();
-    if (!responseRecord(data))
-      throw new Error('Ответ локального редактора не распознан.');
-    if (!response.ok) {
-      throw new Error('error' in data && typeof data.error === 'string' ? data.error : 'Операция не выполнена.');
-    }
-
-    return data;
   }
 
   function confirmAction(text: string): Promise<boolean> {
@@ -1145,17 +1070,12 @@
     if (!automatic)
       loading.value = true;
     try {
-      const response = await fetch('/api/local-filter', { cache: 'no-store' });
-      if (!response.headers.get('content-type')?.includes('application/json')) {
+      const data = await readLocalFilter();
+      if (data === undefined) {
         if (!automatic)
           connected.value = false;
 
         return;
-      }
-      const data = await readResponse(response);
-      if (typeof data.source !== 'string' || typeof data.file !== 'string'
-        || (data.revision !== null && typeof data.revision !== 'string')) {
-        throw new Error('Файл редактора не распознан.');
       }
       if (automatic && (loading.value || saving.value || dirty.value || revision.value !== previousRevision))
         return;
@@ -1194,18 +1114,8 @@
   }
 
   async function loadPublishedFilter(): Promise<void> {
-    const base = import.meta.env.BASE_URL;
     try {
-      const [filterResponse, marketResponse] = await Promise.all([
-        fetch(`${base}let_me_in.filter`),
-        fetch(`${base}market.json`),
-      ]);
-      if (!filterResponse.ok || !marketResponse.ok)
-        throw new Error('Не удалось загрузить опубликованный фильтр и цены.');
-      const [text, snapshot] = await Promise.all([
-        filterResponse.text(),
-        marketResponse.json().then(readMarket),
-      ]);
+      const { source: text, market: snapshot } = await readPublishedFilter();
       if (dirty.value === false) {
         setDocument(text);
         savedSource.value = source.value;
@@ -1252,14 +1162,7 @@
 
     saving.value = true;
     try {
-      const result = await readResponse(await fetch('/api/local-filter', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ source: text, revision: revision.value }),
-      }));
-      if (typeof result.revision !== 'string')
-        throw new Error('Проверь запись файла на диске.');
-      revision.value = result.revision;
+      revision.value = await writeLocalFilter({ source: text, revision: revision.value });
       savedSource.value = text;
       notify('success', 'Записано в папку игры. Обнови фильтр в PoE 2.');
     } catch (failure) {
@@ -1451,7 +1354,10 @@
     window.addEventListener('focus', refreshLocalFilter);
     refreshInterval = window.setInterval(refreshLocalFilter, 10_000);
     void load('initial');
-    void loadIcons().catch((failure: unknown) => {
+    void readIconCatalogue().then((catalogue) => {
+      if (catalogue !== undefined)
+        iconCatalogue.value = catalogue;
+    }).catch((failure: unknown) => {
       console.warn('Не удалось прочитать локальные иконки:', failure);
     });
   });

@@ -74,7 +74,7 @@ export function marker(shape: string): string {
   return entry?.[1] ?? gameIcons.Diamond;
 }
 
-const currencySprites = import.meta.glob<string>('../download/currency/*.webp', {
+const currencySprites = import.meta.glob<string>('./assets/currency/*.webp', {
   eager: true,
   import: 'default',
   query: '?url',
@@ -106,5 +106,5 @@ const currencySpriteNames = new Map([
 export function groundSprite(name: string): string | undefined {
   const file = currencySpriteNames.get(name);
 
-  return file === undefined ? undefined : currencySprites[`../download/currency/${file}.webp`];
+  return file === undefined ? undefined : currencySprites[`./assets/currency/${file}.webp`];
 }

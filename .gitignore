@@ -15,7 +15,6 @@
 
 # --------- Exception --------- 
 !__resource/.gitkeeper
-.eslintcache
 cheat.md
 
 ## --------- Expansion --------- 
@@ -25,7 +24,6 @@ cheat.md
 *.code-workspace
 *.DS_Store
 *.editorconfig
-*.eslintcache
 *.grunt
 *.idea
 *.log
@@ -88,8 +86,6 @@ tmp/
 trash/
 typings/
 upload/ 
-dev/parserDiamond/chunk/
-dev/parserDiamond/jsonDir/
 ## --------- Folder Extend ---------
 **/*/tmp
 
@@ -97,8 +93,6 @@ dev/parserDiamond/jsonDir/
 .cache
 .cacheDir
 .DS_Store
-.eslintcache
-.eslintrc-auto-import.json
 .grunt
 .idea
 .local
@@ -114,10 +108,8 @@ dev/parserDiamond/jsonDir/
 .vuepress/dist
 .yarn-integrity
 /logs
-auto-imports.d.ts
 bower_components
 build/Release
-components.d.ts
 coverage
 dev-dist
 dist
@@ -139,11 +131,8 @@ yarn-error.log*
 !.env.*
 
 .vite-archive-plugin
-!*libs/**/*
 
-**/.vscode/*
-!**/.vscode/
-!**/.vscode/extensions.json
+/.vscode/
 /generated/
 /public/item-icons/
 /public/game-alerts/

@@ -9,7 +9,7 @@ import { parseArgs, promisify } from 'node:util';
 
 import { fetchMarket } from '#market/snapshot';
 
-const directory = new URL('../public/item-icons/', import.meta.url);
+const directory = new URL('../../public/item-icons/', import.meta.url);
 const userAgent = 'let_me_in_filter (https://github.com/thisVioletHydra/let_me_in_filter)';
 const origins = new Set(['https://assets.poe.ninja', 'https://web.poecdn.com']);
 const encodeWebp = promisify(execFile);

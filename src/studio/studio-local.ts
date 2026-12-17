@@ -11,7 +11,7 @@ import { readMarket } from '#market/snapshot';
 
 const limit = 1_000_000;
 const generatedFile = path.resolve('generated/let_me_in.filter');
-const baseline = path.resolve('itemFilter/originFilter.filter');
+const baseline = path.resolve('src/filter/originFilter.filter');
 const snapshotFile = path.resolve('generated/market.json');
 
 function digest(content: string): string {

@@ -47,11 +47,6 @@
     "logs",
     "dist",
     "**/dist/**/*",
-    "public",
-    "itemFilter/dist",
-    "download/**/*",
-    "dev/parserDiamond/**/*.json",
-    "dev/parserDiamond/chunk/",
-    "dev/parserDiamond/jsonDir/"
+    "public"
   ]
 }
