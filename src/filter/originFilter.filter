@@ -126,10 +126,10 @@ MinimapIcon 0 Red Hexagon
 Show # Verisium without a market quote
 BaseType == "Verisium"
 SetFontSize 36
-SetTextColor 164 250 144 255
-SetBorderColor 86 180 85 255
-SetBackgroundColor 8 68 48 244
-MinimapIcon 2 Green Kite
+MinimapIcon 2 Blue Kite
+SetTextColor 139 203 255 255
+SetBorderColor 65 125 179 255
+SetBackgroundColor 8 27 54 244
 
 Show # Conquerors of Wraeclast Forgemarks
 BaseType == "Sanguine Iron" "Sovereign Iron" "Incurable Hide" "Undying Hide" "Auric Gold" "Eternal Gold" "Raw Bloodstone" "Bloodvial of Eldra" "Bloodvial of Komaki" "Bloodvial of Rithva" "Bloodvial of Sevira"
@@ -142,22 +142,22 @@ SetBackgroundColor 77 17 26 244
 
 Show
 BaseType == "Cowardly Fate" "Deadly Fate" "Victorious Fate"
-SetTextColor 255 85 85 255
-SetBorderColor 255 85 85 255
-SetBackgroundColor 40 0 30 244
 PlayAlertSound 3 100
-PlayEffect Red
-MinimapIcon 2 Red Hexagon
+PlayEffect Grey
+MinimapIcon 2 Grey Hexagon
 SetFontSize 36
+SetTextColor 228 218 197 255
+SetBorderColor 163 155 136 255
+SetBackgroundColor 24 28 31 244
 
 Show
 Class == "Pinnacle Keys"
-SetTextColor 255 85 85 255
-SetBorderColor 255 85 85 255
-SetBackgroundColor 40 0 30 244
+SetTextColor 255 215 142 255
+SetBorderColor 255 215 142 255
+SetBackgroundColor 57 35 15 244
 PlayAlertSound 3 100
-PlayEffect Red
-MinimapIcon 2 Red Hexagon
+PlayEffect Orange
+MinimapIcon 2 Orange Hexagon
 SetFontSize 36
 
 Show
@@ -266,13 +266,13 @@ SetFontSize 36
 
 Show
 Class == "Expedition Logbook"
-SetTextColor 0 0 0 255
-SetBorderColor 150 225 111 255
-SetBackgroundColor 200 250 200 244
-PlayEffect Green
-MinimapIcon 2 Green UpsideDownHouse
+PlayEffect Blue
+MinimapIcon 2 Blue UpsideDownHouse
 PlayAlertSound 10 100
 SetFontSize 36
+SetTextColor 186 218 255 255
+SetBorderColor 110 166 235 255
+SetBackgroundColor 13 27 56 244
 
 Show
 BaseType == "Chaos Orb"
@@ -514,15 +514,21 @@ SetFontSize 36
 Show
 BaseType == "Iron Rune"
 PlayAlertSound 2 100
-PlayEffect Orange
-MinimapIcon 1 Orange Triangle
+PlayEffect Blue
+MinimapIcon 1 Blue Triangle
 SetFontSize 36
+SetTextColor 186 218 255 255
+SetBorderColor 110 166 235 255
+SetBackgroundColor 13 27 56 244
 
 Show
 BaseType == "Desert Rune" "Glacial Rune" "Storm Rune" "Body Rune" "Mind Rune" "Rebirth Rune" "Inspiration Rune" "Stone Rune"
 SetFontSize 36
 PlayEffect Blue
 MinimapIcon 1 Blue Triangle
+SetTextColor 186 218 255 255
+SetBorderColor 110 166 235 255
+SetBackgroundColor 13 27 56 244
 
 Show # Uncut skill gem styling
 BaseType "Uncut Skill Gem"

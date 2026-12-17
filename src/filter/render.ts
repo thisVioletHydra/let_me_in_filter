@@ -5,7 +5,7 @@ import { listExchange } from '#filter/TierList/index';
 import { styleForgemarks } from './forgemarks.ts';
 import { currencyLabels, currencyPool } from '#market/currency';
 import { marketPools, pooledTier, tiers } from '#market/tiers';
-import { poolActions, skillGemActions, uncutGemColors } from './pool-style.ts';
+import { poolActions, skillGemActions, styleFamily, uncutGemColors } from './pool-style.ts';
 
 const iconSize = { Large: 0, Normal: 1, Small: 2 } as const;
 
@@ -103,7 +103,7 @@ export function renderFilter(market: Market, fallback: string): { filter: string
     // Preserve market cutoffs shared with Studio, excluding unsupported names only from the filter.
     const quotes = poolQuotes.filter(({ name }) => acceptsExactBase(name, pool));
     items += quotes.length;
-    const groups = new Map<string, { names: string[], tier: typeof tiers[number][0], skill: boolean, uncut: boolean, level?: number, hideAt?: number }>();
+    const groups = new Map<string, { names: string[], family: string, tier: typeof tiers[number][0], skill: boolean, uncut: boolean, level?: number, hideAt?: number }>();
     const verisium = pool === 'Verisium' ? quotes.find(({ name }) => name === 'Verisium') : undefined;
     if (verisium) {
       const stacks = new Set<number>();
@@ -127,8 +127,9 @@ export function renderFilter(market: Market, fallback: string): { filter: string
       const hideAt = keepGem ? undefined : hideFrom(tier, divines);
       const skill = name === 'Uncut Skill Gem';
       const uncut = /^Uncut (?:Skill|Spirit|Support) Gem$/u.test(name);
-      const key = JSON.stringify([tier, gemLevel, hideAt, skill, uncut]);
-      const group = groups.get(key) ?? { names: [], tier, skill, uncut, level: gemLevel, hideAt };
+      const family = styleFamily(pool, name);
+      const key = JSON.stringify([family, tier, gemLevel, hideAt, skill, uncut]);
+      const group = groups.get(key) ?? { names: [], family, tier, skill, uncut, level: gemLevel, hideAt };
       group.names.push(name);
       groups.set(key, group);
     }
@@ -136,12 +137,11 @@ export function renderFilter(market: Market, fallback: string): { filter: string
     const suffix = pool === 'Currency' ? '' : ` | ${pool}`;
 
     for (const [tier] of tiers) {
-      const actions = Object.hasOwn(currencyLabels, pool) ? currencyActions(tier) : poolActions(pool, tier);
-
       for (const group of groups.values()) {
         if (group.tier !== tier)
           continue;
 
+        const actions = Object.hasOwn(currencyLabels, pool) ? currencyActions(tier) : poolActions(group.family, tier);
         const names = group.names.sort();
 
         for (let start = 0; start < names.length; start += 20) {
