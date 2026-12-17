@@ -1,55 +1,169 @@
+# Static fallback for Path of Exile 2 1.0
 
-# Item Class: Boots
-# Rarity: Rare
-# Advanced Feathered Sandals
-# --------
-# Energy Shield: 58
-# --------
-# Requirements:
-# Intelligence: 101
-# --------
-# Item Level: 80
-# --------
-# Unidentified
-
-
-Show
-Class "Map Fragments"
-BaseType "Fate"
-SetTextColor 255 85 85 255
-SetBorderColor 255 85 85 255
-SetBackgroundColor 40 0 30 244
-PlayAlertSound 3 100
-PlayEffect Red
-MinimapIcon 2 Red Hexagon
-SetFontSize 36
-
-Show
-Class "Pinnacle Keys"
-SetTextColor 255 85 85 255
-SetBorderColor 255 85 85 255
-SetBackgroundColor 40 0 30 244
-PlayAlertSound 3 100
-PlayEffect Red
-MinimapIcon 2 Red Hexagon
-SetFontSize 36
-
-
-Show
-Class "Stackable Currency"
-BaseType "Exalted Orb"
-SetTextColor 255 255 255 255
-SetBorderColor 255 255 255 255
-SetBackgroundColor 240 90 35 244
-PlayEffect Red
-MinimapIcon 0 Red Star
-PlayAlertSound 1 100
-SetFontSize 42
-
-Show
-Class "Omen"
-BaseType "Omen of Whittling" 
+Show # Non-unique jewels
+Rarity Normal Magic Rare
+Class == "Jewels"
 SetFontSize 45
+SetTextColor 255 250 149 225
+SetBorderColor 199 220 116 210
+SetBackgroundColor 17 37 92 220
+MinimapIcon 1 Yellow Diamond
+PlayAlertSound 12 100
+PlayEffect Yellow
+
+Show # Equipment tier 5
+Rarity == Rare
+Identified False
+UnidentifiedItemTier >= 5
+SetFontSize 36
+SetTextColor 255 238 161 255
+SetBorderColor 248 215 113 255
+SetBackgroundColor 47 37 14 244
+MinimapIcon 1 Yellow Diamond
+PlayEffect Yellow Temp
+
+Show # Equipment tier 4
+Rarity == Rare
+Identified False
+UnidentifiedItemTier >= 4
+SetFontSize 36
+SetTextColor 251 224 130 255
+SetBorderColor 208 177 83 255
+SetBackgroundColor 38 30 12 244
+MinimapIcon 2 Yellow Diamond
+
+Show # Equipment tier 3
+Rarity == Rare
+Identified False
+UnidentifiedItemTier >= 3
+SetFontSize 36
+SetTextColor 240 209 113 255
+SetBorderColor 166 138 65 255
+SetBackgroundColor 31 25 11 244
+
+Show # Equipment tier 2
+Rarity == Rare
+Identified False
+UnidentifiedItemTier >= 2
+SetFontSize 36
+SetTextColor 225 196 103 255
+SetBorderColor 126 104 51 255
+SetBackgroundColor 24 20 10 244
+
+Show
+Rarity == Normal
+BaseType == "Attuned Wand" "Siphoning Wand"
+ItemLevel >= 81
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
+
+Show
+Rarity == Normal
+BaseType == "Gold Ring"
+ItemLevel >= 40
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
+
+Show
+Rarity == Normal
+BaseType == "Sapphire Ring"
+ItemLevel >= 12
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
+
+Show
+Rarity == Normal
+BaseType == "Heavy Belt"
+ItemLevel >= 50
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
+
+Show
+Rarity == Normal
+BaseType == "Stellar Amulet"
+ItemLevel >= 25
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
+
+Show
+Class == "Belts"
+BaseType == "Utility Belt"
+SetBorderColor 49 153 97 244
+SetFontSize 36
+
+Show
+Class == "Daggers" "Traps" "One Hand Swords" "Two Hand Swords" "Tower Shields" "Crest Shields" "Targes"
+Rarity Rare
+ItemLevel >= 82
+SetFontSize 36
+SetBorderColor 140 77 235 255
+SetBackgroundColor 45 35 49 244
+PlayEffect Blue Temp
+MinimapIcon 1 Blue Diamond
+
+Show
+Class == "Coin"
+SetFontSize 36
+SetTextColor 255 231 140 255
+SetBorderColor 255 231 140 255
+PlayAlertSound 6 100
+PlayEffect Yellow
+MinimapIcon 0 Yellow Star
+
+Show
+BaseType == "Sevira's First Signet" "Sevira's Second Signet" "Sevira's Third Signet"
+SetFontSize 36
+SetBorderColor 255 85 85 255
+PlayAlertSound 3 100
+PlayEffect Red
+MinimapIcon 0 Red Hexagon
+
+Show # Verisium without a market quote
+BaseType == "Verisium"
+SetFontSize 36
+SetTextColor 164 250 144 255
+SetBorderColor 86 180 85 255
+SetBackgroundColor 8 68 48 244
+MinimapIcon 2 Green Kite
+
+Show # Conquerors of Wraeclast Forgemarks
+BaseType == "Crimson Copper" "Crimson Iron" "Sanguine Iron" "Sovereign Iron" "Crimson Leather" "Scarlet Hide" "Incurable Hide" "Undying Hide" "Crimson Silver" "Vermilion Gold" "Auric Gold" "Eternal Gold" "Raw Bloodstone" "Bloodvial of Eldra" "Bloodvial of Komaki" "Bloodvial of Rithva" "Bloodvial of Sevira" "Mark of Silas"
+SetFontSize 36
+PlayEffect Red Temp
+MinimapIcon 1 Red Diamond
+SetTextColor 255 206 128 255
+SetBorderColor 187 124 63 255
+SetBackgroundColor 77 17 26 244
+
+Show
+BaseType == "Cowardly Fate" "Deadly Fate" "Victorious Fate"
+SetTextColor 255 85 85 255
+SetBorderColor 255 85 85 255
+SetBackgroundColor 40 0 30 244
+PlayAlertSound 3 100
+PlayEffect Red
+MinimapIcon 2 Red Hexagon
+SetFontSize 36
+
+Show
+Class == "Pinnacle Keys"
+SetTextColor 255 85 85 255
+SetBorderColor 255 85 85 255
+SetBackgroundColor 40 0 30 244
+PlayAlertSound 3 100
+PlayEffect Red
+MinimapIcon 2 Red Hexagon
+SetFontSize 36
+
+Show
+Class == "Omen"
+BaseType == "Omen of Whittling"
+SetFontSize 36
 SetTextColor 255 0 0 255
 SetBorderColor 255 0 0 255
 SetBackgroundColor 255 255 255 244
@@ -58,19 +172,18 @@ PlayEffect Pink
 MinimapIcon 0 Pink Star
 
 Show
-Class "Omen"
-BaseType "Omen of Corruption"
+Class == "Omen"
+BaseType == "Omen of Corruption"
 SetTextColor 255 0 0 255
 SetBorderColor 255 0 0 255
 SetBackgroundColor 255 255 255 244
 PlayEffect Red
 MinimapIcon 0 Red Star
 PlayAlertSound 6 100
-SetFontSize 45
+SetFontSize 36
 
 Show
-Class "Omen"
-BaseType "Omen"
+Class == "Omen"
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
 SetBackgroundColor 249 150 25 244
@@ -80,8 +193,7 @@ PlayAlertSound 2 100
 SetFontSize 36
 
 Show
-Class "Socketable"
-BaseType "Soul Core of"
+Class == "Augment"
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
 SetBackgroundColor 249 150 25 244
@@ -90,22 +202,18 @@ PlayEffect White
 MinimapIcon 2 White Circle
 SetFontSize 36
 
-
 Show
-Class "Rings"
-BaseType "Breach Ring"
+Class == "Rings"
+BaseType == "Breach Ring"
 SetTextColor 244 181 255 255
 SetBorderColor 223 78 250 255
 SetBackgroundColor 20 20 0 244
-SetFontSize 39
-
-
-
+SetFontSize 36
 
 Show
-Class "Stackable Currency"
-BaseType "Divine Orb" "Mirror Shard" "Mirror of Kalandra"
-SetFontSize 45
+Class == "Stackable Currency"
+BaseType == "Divine Orb" "Mirror of Kalandra"
+SetFontSize 36
 SetTextColor 255 0 0 255
 SetBorderColor 255 0 0 255
 SetBackgroundColor 255 255 255 244
@@ -113,13 +221,9 @@ PlayAlertSound 6 100
 PlayEffect Pink
 MinimapIcon 0 Pink Star
 
- 
-
- 
-
 Show
-Class "Stackable Currency"
-BaseType "Simulacrum Splinter"
+Class == "Stackable Currency"
+BaseType == "Simulacrum Splinter"
 SetTextColor 205 209 227 255
 SetBorderColor 152 157 167 255
 SetBackgroundColor 21 32 50 244
@@ -129,8 +233,8 @@ MinimapIcon 2 Grey Circle
 SetFontSize 36
 
 Show
-Class "Stackable Currency"
-BaseType "Breach Splinter"
+Class == "Stackable Currency"
+BaseType == "Breach Splinter"
 SetTextColor 255 255 255 255
 SetBorderColor 222 100 255 155
 SetBackgroundColor 100 15 120 244
@@ -139,9 +243,8 @@ PlayEffect Purple
 MinimapIcon 2 Purple Circle
 SetFontSize 36
 
-
 Show
-BaseType "Bronze Key" "Silver Key" "Gold Key"
+BaseType == "Bronze Key" "Silver Key" "Gold Key"
 SetTextColor 75 230 55 255
 SetBorderColor 75 230 55 255
 SetBackgroundColor 0 0 0 244
@@ -151,7 +254,7 @@ MinimapIcon 2 Green Pentagon
 SetFontSize 36
 
 Show
-Class "Stackable Currency"
+Class == "Stackable Currency"
 BaseType "Catalyst"
 SetTextColor 255 255 255 255
 SetBorderColor 222 100 255 155
@@ -162,8 +265,7 @@ MinimapIcon 2 Purple Circle
 SetFontSize 36
 
 Show
-Class "Expedition Logbooks"
-BaseType "Expedition Logbook"
+Class == "Expedition Logbook"
 SetTextColor 0 0 0 255
 SetBorderColor 150 225 111 255
 SetBackgroundColor 200 250 200 244
@@ -173,58 +275,27 @@ PlayAlertSound 10 100
 SetFontSize 36
 
 Show
-Class "Stackable Currency"
-BaseType "Exotic Coinage"
-SetTextColor 0 0 0 255
-SetBorderColor 150 225 111 255
-SetBackgroundColor 200 250 200 244
-PlayEffect Green
-MinimapIcon 2 Green Circle
-PlayAlertSound 2 100
-SetFontSize 36
-
-Show
-Class "Stackable Currency"
-BaseType "Artifact"
-SetTextColor 0 0 0 255
-SetBorderColor 111 180 90 255
-SetBackgroundColor 150 180 145 244
-PlayEffect White
-MinimapIcon 2 White Circle
-SetFontSize 30
-
-Show
-BaseType "Chaos Orb"
+BaseType == "Chaos Orb"
 MinimapIcon 2 Orange Circle
 PlayAlertSound 1 100
 PlayEffect Orange
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
 SetBackgroundColor 240 90 35 244
-SetFontSize 39
+SetFontSize 36
 
 Show
-BaseType "Gemcutter's Prism" "Artificer's Orb"
+BaseType == "Gemcutter's Prism" "Artificer's Orb"
 MinimapIcon 2 Orange Circle
 PlayAlertSound 2 100
 PlayEffect Orange
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
 SetBackgroundColor 240 90 35 244
-SetFontSize 39
+SetFontSize 36
 
 Show
-BaseType "Distilled"
-MinimapIcon 2 White Circle
-PlayAlertSound 2 100
-PlayEffect White
-SetTextColor 255 255 255 255
-SetBorderColor 140 190 250 255
-SetBackgroundColor 60 60 111 244
-SetFontSize 39
-
-Show
-Class "Waystone"
+Class == "Waystones"
 WaystoneTier >= 16
 SetTextColor 0 0 0 255
 SetBorderColor 255 190 0 255
@@ -232,10 +303,10 @@ SetBackgroundColor 253 255 188 244
 MinimapIcon 2 Red Square
 PlayEffect Red
 PlayAlertSound 5 100
-SetFontSize 39
+SetFontSize 36
 
 Show
-Class "Waystone"
+Class == "Waystones"
 WaystoneTier == 15
 SetTextColor 0 0 0 255
 SetBorderColor 222 222 222 222
@@ -243,10 +314,10 @@ SetBackgroundColor 200 200 200 244
 MinimapIcon 2 Red Square
 PlayEffect Red
 PlayAlertSound 5 100
-SetFontSize 39
+SetFontSize 36
 
 Show
-Class "Waystone"
+Class == "Waystones"
 WaystoneTier == 14
 SetTextColor 0 0 0 255
 SetBorderColor 222 222 222 222
@@ -254,67 +325,50 @@ SetBackgroundColor 200 200 200 244
 MinimapIcon 2 Red Square
 PlayEffect Red
 PlayAlertSound 5 100
-SetFontSize 39
-
-
-
+SetFontSize 36
 
 Hide
-Class "Waystone"
+Class == "Waystones"
 WaystoneTier <= 12
 AreaLevel >= 78
-
+SetFontSize 36
 
 Show
-Class "Waystone"
+Class == "Waystones"
 WaystoneTier >= 11
-# SetTextColor 255 255 255 255
-SetBorderColor 123 128 255 255
+SetTextColor 231 239 255 255
+SetBorderColor 145 177 231 255
 SetBackgroundColor 28 32 40 244
 MinimapIcon 2 Red Square
 PlayEffect Red
 PlayAlertSound 5 100
-SetFontSize 33
+SetFontSize 36
 
 Show
-Class "Waystone"
+Class == "Waystones"
 WaystoneTier >= 5
-# SetTextColor 255 255 255 255
-SetBorderColor 123 128 255 255
+SetTextColor 231 239 255 255
+SetBorderColor 145 177 231 255
 SetBackgroundColor 28 32 40 244
 MinimapIcon 2 Yellow Square
 PlayEffect Yellow
 PlayAlertSound 5 100
-SetFontSize 33
-
- 
-
+SetFontSize 36
 
 Show
-Class "Waystone"
+Class == "Waystones"
 WaystoneTier >= 0
-# SetTextColor 255 255 255 255
-SetBorderColor 123 128 255 255
+SetTextColor 231 239 255 255
+SetBorderColor 145 177 231 255
 SetBackgroundColor 28 32 40 244
 MinimapIcon 2 White Square
 PlayEffect White
 PlayAlertSound 5 100
-SetFontSize 33
+SetFontSize 36
 
- 
-
-Show  
-Rarity "Normal" "Magic" "Rare"
-Class "Jewels"
-# SetTextColor 227 255 143 255
-SetBorderColor 241 255 147 255
-SetBackgroundColor 0 20 40 244
-MinimapIcon 1 Yellow Diamond
-SetFontSize 45
-
-Show 
+Show
 BaseType "Greater Essence of"
-SetFontSize 39
+SetFontSize 36
 SetTextColor 0 5 161 255
 SetBorderColor 255 255 255 255
 SetBackgroundColor 160 202 255 244
@@ -324,7 +378,7 @@ PlayAlertSound 3 100
 
 Show
 BaseType "Essence of"
-SetFontSize 39
+SetFontSize 36
 SetTextColor 0 5 161 255
 SetBorderColor 255 255 255 255
 SetBackgroundColor 132 186 255 244
@@ -342,11 +396,10 @@ PlayAlertSound 5 100
 PlayEffect White
 MinimapIcon 2 White UpsideDownHouse
 
-
 Show
-Rarity "Unique"
-Class "Jewel"
-SetFontSize 39
+Rarity Unique
+Class == "Jewels"
+SetFontSize 36
 SetTextColor 255 255 255 255
 SetBorderColor 255 77 77 255
 SetBackgroundColor 216 104 51 244
@@ -355,9 +408,9 @@ MinimapIcon 1 Orange Star
 PlayAlertSound 2 100
 
 Show
-Rarity "Unique"
-Class "Amulet" "Ring"
-SetFontSize 39
+Rarity Unique
+Class == "Amulets" "Rings"
+SetFontSize 36
 SetTextColor 255 204 158 255
 SetBorderColor 200 96 50 255
 SetBackgroundColor 122 60 21 244
@@ -366,9 +419,9 @@ MinimapIcon 1 Orange Star
 PlayAlertSound 2 100
 
 Show
-Rarity "Unique"
-Class "Belt"
-SetFontSize 39
+Rarity Unique
+Class == "Belts"
+SetFontSize 36
 SetTextColor 0 0 0 255
 SetBorderColor 255 74 74 255
 SetBackgroundColor 197 96 45 244
@@ -377,7 +430,7 @@ MinimapIcon 1 Orange Star
 PlayAlertSound 2 100
 
 Show
-Rarity "Unique"
+Rarity Unique
 SetFontSize 36
 SetTextColor 175 96 37 255
 SetBorderColor 175 96 37 255
@@ -387,20 +440,19 @@ MinimapIcon 1 Brown Star
 PlayAlertSound 3 100
 
 Show
-Class "Currency"
+Class == "Stackable Currency"
 StackSize >= 1
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
 SetBackgroundColor 197 28 33 244
-SetFontSize 40
-BaseType "Tainted Chromatic Orb" "Tainted Jeweller's Orb" "Tainted Armourer's Scrap" "Tainted Blacksmith's Whetstone" "Vaal Orb"  "Tainted Mythic Orb"
+SetFontSize 36
+BaseType == "Vaal Orb"
 PlayAlertSound 2 100
 MinimapIcon 2 Red Circle
 PlayEffect White
 
 Show
-Class "Inscribed Ultimatum"
-StackSize >= 1
+BaseType == "Inscribed Ultimatum"
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
 SetBackgroundColor 197 28 33 244
@@ -409,12 +461,10 @@ PlayAlertSound 11 100
 MinimapIcon 2 Red Pentagon
 PlayEffect Red
 
-
-
 Show
-Class "Stackable Currency"
-BaseType  "Albino Rhoa Feather" "Awakener's Orb" "Blessing of Chayula" "Blessing of Uul-Netol" "Blessing of Xoph" "Crusader's Exalted Orb" "Eternal Orb" "Fracturing Orb" "Hunter's Exalted Orb" "Mirror of Kalandra" "Mirror Shard" "Orb of Conflict" "Orb of Dominance" "Sacred Crystallised Lifeforce" "Tailoring Orb" "Tainted Divine Teardrop" "Tempering Orb" "Fracturing Shard" "Blessing of Esh" "Blessing of Tul" "Redeemer's Exalted Orb" "Tainted Orb of Fusing" "Warlord's Exalted Orb" "Orb of Annulment" "Perfect Jeweller's Orb"
-SetFontSize 45
+Class == "Stackable Currency"
+BaseType == "Albino Rhoa Feather" "Mirror of Kalandra" "Orb of Annulment" "Perfect Jeweller's Orb"
+SetFontSize 36
 SetTextColor 255 0 0 255
 SetBorderColor 255 0 0 255
 SetBackgroundColor 255 255 255 244
@@ -422,21 +472,10 @@ PlayAlertSound 6 100
 PlayEffect Red
 MinimapIcon 0 Red Star
 
-Show  
-Class "Stackable Currency"
-BaseType "Crescent Splinter" "Tainted Exalted Orb" "Tainted Mythic Orb" "Harbinger's Orb" "Prime Regrading Lens" "Exceptional Eldritch Ichor" "Exceptional Eldritch Ember" "Eldritch Chaos Orb" "Eldritch Orb of Annulment" "Otherworldly Scouting Report" "Sacred Orb" "Tainted Chaos Orb"
-SetFontSize 42
-SetTextColor 255 255 255 255
-SetBorderColor 255 255 255 255
-SetBackgroundColor 240 90 35 244
-PlayAlertSound 1 100
-PlayEffect Red
-MinimapIcon 0 Red Circle
-
-Show  
-Class "Stackable Currency"
-BaseType "Lesser Jeweller's Orb" "Greater Jeweller's Orb" "Orb of Chance"
-SetFontSize 40
+Show
+Class == "Stackable Currency"
+BaseType == "Lesser Jeweller's Orb" "Greater Jeweller's Orb" "Orb of Chance"
+SetFontSize 36
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
 SetBackgroundColor 240 90 35 244
@@ -444,17 +483,16 @@ PlayAlertSound 2 100
 PlayEffect Orange
 MinimapIcon 1 Orange Circle
 
-
 Show
-Class "Stackable Currency"
-BaseType "Blacksmith's Whetstone" "Armourer's Scrap" "Glassblower's Bauble"
+Class == "Stackable Currency"
+BaseType == "Blacksmith's Whetstone" "Armourer's Scrap" "Glassblower's Bauble"
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
 SetBackgroundColor 210 178 135 244
-SetFontSize 34
+SetFontSize 36
 
 Show
-BaseType "Djinn Barya"
+BaseType == "Djinn Barya"
 SetTextColor 248 255 162 255
 SetBorderColor 250 255 111 255
 SetBackgroundColor 77 94 51 244
@@ -464,7 +502,7 @@ MinimapIcon 1 White Pentagon
 SetFontSize 36
 
 Show
-Class "Relics"
+BaseType == "Amphora Relic" "Coffer Relic" "Incense Relic" "Seal Relic" "Tapestry Relic" "Urn Relic" "Vase Relic"
 SetTextColor 248 255 162 255
 SetBorderColor 250 255 111 255
 SetBackgroundColor 77 94 51 244
@@ -474,81 +512,96 @@ PlayAlertSound 11 100
 SetFontSize 36
 
 Show
-BaseType "Iron Rune"
-SetTextColor 216 226 254 255
-SetBorderColor 220 178 73 255
-SetBackgroundColor 56 61 94 244
+BaseType == "Iron Rune"
 PlayAlertSound 2 100
 PlayEffect Orange
 MinimapIcon 1 Orange Triangle
-SetFontSize 39
+SetFontSize 36
 
 Show
-BaseType "Desert Rune" "Glacial Rune" "Storm Rune" "Body Rune" "Mind Rune" "Rebirth Rune" "Inspiration Rune" "Stone Rune" "Vision Rune" 
-SetTextColor 216 226 254 255
-SetBorderColor 120 78 73 255
-SetBackgroundColor 56 61 94 244
-SetFontSize 39
+BaseType == "Desert Rune" "Glacial Rune" "Storm Rune" "Body Rune" "Mind Rune" "Rebirth Rune" "Inspiration Rune" "Stone Rune"
+SetFontSize 36
 PlayEffect Blue
 MinimapIcon 1 Blue Triangle
 
+Show # Uncut skill gem styling
+BaseType "Uncut Skill Gem"
+GemLevel >= 20
+SetFontSize 36
+MinimapIcon 0 Red Star
+PlayEffect Red Temp
+PlayAlertSound 6 160
+SetTextColor 78 222 235 255
+SetBorderColor 91 204 225 255
+SetBackgroundColor 6 13 22 248
+
+Show # Uncut skill gem styling
+BaseType "Uncut Skill Gem"
+GemLevel == 19
+SetFontSize 36
+MinimapIcon 1 Cyan Triangle
+PlayAlertSound 3 100
+PlayEffect Cyan Temp
+SetTextColor 78 222 235 255
+SetBorderColor 91 204 225 255
+SetBackgroundColor 6 13 22 248
+
+Show # Uncut skill gem styling
+BaseType "Uncut Skill Gem"
+GemLevel >= 14
+SetFontSize 36
+MinimapIcon 2 Cyan Triangle
+SetTextColor 78 222 235 255
+SetBorderColor 91 204 225 255
+SetBackgroundColor 6 13 22 248
+
+Show # Uncut skill gem styling
+BaseType "Uncut Skill Gem"
+SetFontSize 36
+SetTextColor 78 222 235 255
+SetBorderColor 91 204 225 255
+SetBackgroundColor 6 13 22 248
 
 Show
-ItemLevel >= "20"
-BaseType "Uncut Support Gem" "Uncut Skill Gem" "Uncut Spirit Gem" "Support Gem" "Skill Gem" "Spirit Gem"
-SetTextColor 0 0 125 255
-SetBorderColor 0 0 125 255
-SetBackgroundColor 255 255 255 244
+GemLevel >= 20
+BaseType "Uncut Spirit Gem"
 PlayAlertSound 6 100
 PlayEffect Red
 MinimapIcon 2 Red Kite
-
- 
-
-
-
-Hide
-ItemLevel < "19"
-BaseType "Uncut Spirit Gem" "Uncut Skill Gem"
+SetFontSize 36
+SetTextColor 78 222 235 255
+SetBorderColor 91 204 225 255
+SetBackgroundColor 6 13 22 248
 
 Show
 BaseType "Uncut Spirit Gem"
-SetTextColor 255 255 255 255
-SetBorderColor 80 0 80 255
-SetBackgroundColor 6 0 40 244
 PlayEffect Purple
 MinimapIcon 2 Purple Kite
-
+SetFontSize 36
+SetTextColor 78 222 235 255
+SetBorderColor 91 204 225 255
+SetBackgroundColor 6 13 22 248
 
 Show
 BaseType "Uncut Support Gem"
-SetTextColor 255 255 255 255
-SetBorderColor 255 255 255 144
-SetBackgroundColor 6 0 40 244
 PlayEffect White
 MinimapIcon 2 White Kite
-SetFontSize 26
+SetFontSize 36
+SetTextColor 78 222 235 255
+SetBorderColor 91 204 225 255
+SetBackgroundColor 6 13 22 248
 
 Show
-BaseType "Uncut Support Gem" "Uncut Skill Gem"
-SetTextColor 255 255 255 255
-SetBorderColor 0 180 150 255
-SetBackgroundColor 6 0 40 244
-PlayEffect Cyan
-MinimapIcon 2 Cyan Kite
-SetFontSize 26
-
-Show
-Class "Support Gem" "Skill Gem"
+Class == "Support Gems" "Skill Gems"
 SetTextColor 20 240 240 255
 SetBorderColor 0 255 217 0
 SetBackgroundColor 6 0 60 244
 MinimapIcon 2 Cyan Kite
-SetFontSize 26
+SetFontSize 36
 
 Show
-Class "Stackable Currency"
-BaseType  "Orb of Alchemy" "Orb of Alteration" "Arcanist's Etcher" "Regal Orb" "Chance Shard"
+Class == "Stackable Currency"
+BaseType == "Orb of Alchemy" "Arcanist's Etcher" "Regal Orb" "Chance Shard"
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
 SetBackgroundColor 249 181 25 244
@@ -558,26 +611,23 @@ MinimapIcon 2 Yellow Circle
 SetFontSize 36
 
 Show
-Class "Stackable Currency"
-BaseType "Regal Shard" 
+Class == "Stackable Currency"
+BaseType == "Regal Shard"
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
 SetBackgroundColor 249 181 25 244
-SetFontSize 26
+SetFontSize 36
 
 Show
-Class "Stackable Currency"
-BaseType "Orb of Transmutation" "Orb of Augmentation"
+Class == "Stackable Currency"
+BaseType == "Orb of Transmutation" "Orb of Augmentation"
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
 SetBackgroundColor 210 178 135 244
-SetFontSize 26
+SetFontSize 36
 
-
-  
 Show
-Class "Stackable Currency"
-BaseType "Gold"
+BaseType == "Gold"
 StackSize >= 2500
 SetFontSize 40
 SetTextColor 250 200 0 255
@@ -585,8 +635,7 @@ SetBorderColor 250 0 0 255
 SetBackgroundColor 0 0 0 144
 
 Show
-Class "Stackable Currency"
-BaseType "Gold"
+BaseType == "Gold"
 StackSize >= 1000
 SetFontSize 36
 SetTextColor 250 200 0 255
@@ -594,8 +643,7 @@ SetBorderColor 250 200 0 255
 SetBackgroundColor 0 0 0 144
 
 Show
-Class "Stackable Currency"
-BaseType "Gold"
+BaseType == "Gold"
 StackSize >= 500
 SetFontSize 32
 SetTextColor 250 200 0 255
@@ -603,86 +651,78 @@ SetBorderColor 255 255 255 255
 SetBackgroundColor 0 0 0 144
 
 Show
-Class "Stackable Currency"
-BaseType "Gold"
+BaseType == "Gold"
 StackSize >= 1
 SetFontSize 26
 SetTextColor 250 200 0 255
 SetBorderColor 0 0 0 0
 SetBackgroundColor 0 0 0 0
 
-
-
 Show
-Class "Boots" "Gloves"  "Helmet" "Body Armour"
-Rarity "Rare" "Magic" "Normal"
+Class == "Boots" "Gloves" "Helmets" "Body Armours"
+Rarity Rare Magic Normal
 Quality >= 1
 SetBorderColor 255 198 116 244
-SetFontSize 24
+SetFontSize 36
 
 Show
-Rarity "Rare" "Magic" "Normal"
-Sockets S S S
+Rarity Rare Magic Normal
+Sockets >= 3
 SetBorderColor 49 153 97 244
-SetFontSize 24
+SetFontSize 36
 
 Show
-Class "Belts"
-BaseType "Utility Belt"
-SetBorderColor 49 153 97 244
-SetFontSize 24
-
-
-Show
-Rarity "Rare" "Magic" "Normal"
+Rarity Rare Magic Normal
 Quality >= 1
 SetBorderColor 49 153 97 244
-SetFontSize 24
+SetFontSize 36
 
 Show
-Class "Flask" 
-Rarity "Magic" "Normal"
+Class == "Life Flasks" "Mana Flasks"
+Rarity Magic Normal
 Quality >= 1
 SetBorderColor 49 153 97 244
-SetFontSize 24
-
-
-
+SetFontSize 36
 
 Hide
-Rarity "Normal" "Magic"
-Class "Ring" "Amulet" "Belt" "Charm" "Boots" "Gloves"  "Helmet" "Body Armour" "Shield" "Quiver" "Bow" "Crossbow" "Focus" "Quarterstaff" "Flask" "Staff" "Mace" "Two Hand Mace" "Wand" "Sceptre"
+Rarity Normal Magic
+Class == "Rings" "Amulets" "Belts" "Charms" "Boots" "Gloves" "Helmets" "Body Armours" "Tower Shields" "Crest Shields" "Targes" "Bucklers" "Quivers" "Bows" "Crossbows" "Foci" "Quarterstaves" "Life Flasks" "Mana Flasks" "Staves" "One Hand Maces" "Two Hand Maces" "Wands" "Sceptres" "One Hand Swords" "Two Hand Swords" "Daggers" "Traps" "Spears" "Talismans"
 ItemLevel <= 83
-SetFontSize 24
+AreaLevel >= 65
+SetFontSize 36
 
 Hide
-BaseType "Scroll of Wisdom"
+BaseType == "Scroll of Wisdom"
 AreaLevel >= 65
-
-
-
-
-
-
+SetFontSize 36
 
 Show
-Rarity "Normal" "Magic" "Rare"
-Class "Belt" "Ring" "Amulet" "Charm"
-SetBorderColor 209 209 209 255 
+Class == "Stackable Currency"
+SetFontSize 36
+SetBorderColor 105 101 91 255
 
 Show
-Rarity "Normal" "Magic" "Rare"
+Rarity Normal Magic Rare
+Class == "Belts" "Rings" "Amulets" "Charms"
+SetBorderColor 209 209 209 255
+SetFontSize 36
+
+Show
+Rarity Normal Magic Rare
 Quality >= 1
 SetBorderColor 49 153 97 244
-
+SetFontSize 36
 
 Show
-Sockets S S S
+Sockets >= 3
 SetBorderColor 49 153 97 244
-SetFontSize 30
+SetFontSize 36
 
 Show
-Rarity "Normal" "Magic"
+Rarity Normal Magic
 Identified False
-SetBackgroundColor 1 1 1 233  
-SetFontSize 23
+SetBackgroundColor 1 1 1 233
+SetFontSize 36
+
+Show # Default label size
+SetFontSize 36

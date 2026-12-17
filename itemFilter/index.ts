@@ -1,337 +1,69 @@
-import type { ValidObject } from './schema/BaseRule.schema';
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
+import { parseArgs } from 'node:util';
 
-import { armour } from './logic/armour';
-import { books } from './logic/books';
-import { generateManifest } from './logic/generateManifest';
-import { generateManifestPrice } from './logic/generateManifestPrice';
-import { goldGrow } from './logic/goldGrow';
-import { omen } from './logic/omen';
-import { marketSync } from './logic/price';
-import { reader } from './logic/reader';
-import { socketable } from './logic/socketable';
-import {
-  mapClass,
-  mapFontSize,
-  mapMinimap,
-  mapPlayerEffect,
-  mapPlayerSound,
-  mapRarity,
-  mapState,
-  mapType,
-} from './schema';
+import { fetchMarket, readMarket } from './market.ts';
+import { renderFilter } from './render.ts';
+import { validateFilter } from './validate.ts';
 
-// Function to map minimap to the corresponding line
-function mapQuality(enter?: string): string | undefined {
-  if (typeof enter !== 'string')
-    return undefined;
-
-  return `Quality ${enter}`;
-}
-function mapStackSize(enter?: string): string | undefined {
-  if (typeof enter !== 'string')
-    return undefined;
-
-  return `StackSize ${enter}`;
-}
-
-// Function to map border to the corresponding line
-function mapText(enter?: string): string | undefined {
-  if (typeof enter !== 'string')
-    return undefined;
-
-  const rgbaMatch = enter.match(/rgba\((\d+), (\d+), (\d+), (\d+)\)/);
-  if (!rgbaMatch) {
-    throw new Error(`Invalid border format: ${enter}`);
+async function writeAtomic(file: string, content: string): Promise<void> {
+  await fs.mkdir(path.dirname(file), { recursive: true });
+  const temporary = `${file}.${randomUUID()}.tmp`;
+  try {
+    await fs.writeFile(temporary, content, { flag: 'wx' });
+    await fs.rename(temporary, file);
+  } finally {
+    await fs.rm(temporary, { force: true });
   }
-  const [, r, g, b, a] = rgbaMatch.map(Number);
-
-  return `SetTextColor ${r} ${g} ${b} ${a === 1 ? 255 : a}`;
 }
 
-// Function to map border to the corresponding line
-function mapBackground(enter?: string): string | undefined {
-  if (typeof enter !== 'string')
-    return undefined;
+async function main(): Promise<void> {
+  const { values } = parseArgs({
+    options: {
+      'league': { type: 'string' },
+      'market': { type: 'string' },
+      'save-market': { type: 'string' },
+      'output': { type: 'string', default: 'generated/let_me_in.filter' },
+      'help': { type: 'boolean', short: 'h' },
+    },
+  });
+  if (values.help) {
+    console.log('pnpm filter [--league NAME | --market SNAPSHOT.json] [--save-market SNAPSHOT.json] [--output FILE.filter]');
 
-  const rgbaMatch = enter.match(/rgba\((\d+), (\d+), (\d+), (\d+)\)/);
-  if (!rgbaMatch) {
-    throw new Error(`Invalid border format: ${enter}`);
+    return;
   }
-  const [, r, g, b, a] = rgbaMatch.map(Number);
+  if (values.market !== undefined && values.league !== undefined)
+    throw new Error('Choose --market or --league');
 
-  return `SetBackgroundColor ${r} ${g} ${b} ${a === 1 ? 244 : a}`;
-}
-
-// Function to map border to the corresponding line
-function mapBoarder(enter?: string): string | undefined {
-  if (typeof enter !== 'string')
-    return undefined;
-
-  const rgbaMatch = enter.match(/rgba\((\d+), (\d+), (\d+), (\d+)\)/);
-  if (!rgbaMatch) {
-    throw new Error(`Invalid border format: ${enter}`);
+  const output = path.resolve(values.output);
+  const snapshotOption = values['save-market'];
+  const snapshot = snapshotOption === undefined ? undefined : path.resolve(snapshotOption);
+  const source = values.market === undefined ? undefined : path.resolve(values.market);
+  if (output === source || output === snapshot || (source !== undefined && source === snapshot)) {
+    throw new Error('Filter and market snapshot paths must be different');
   }
-  const [, r, g, b, a] = rgbaMatch.map(Number);
 
-  return `SetBorderColor ${r} ${g} ${b} ${a === 1 ? 255 : a}`;
-}
-
-function mapItemLevel(enter?: string): string | undefined {
-  if (typeof enter !== 'string')
-    return undefined;
-
-  return `ItemLevel ${enter}`;
-}
-
-function mapIdentified(enter?: boolean): string | undefined {
-  if (typeof enter !== 'boolean')
-    return undefined;
-
-  const bool_ = enter === true
-    ? 'True'
-    : 'False';
-
-  return `Identified ${bool_}`;
-}
-
-// Function to generate content for a ValidObject
-function generateContent(obj: ValidObject): string {
-  const lines = [
-    mapState(obj.state),
-    mapClass(obj.class),
-    mapRarity(obj.rarity),
-    mapType(obj.type),
-    mapText(obj.text),
-    mapBoarder(obj.border),
-    mapBackground(obj.background),
-    mapPlayerEffect(obj.playerEffect),
-    mapMinimap(obj.minimap),
-    mapPlayerSound(obj.playerSound),
-    mapFontSize(obj.fontSize),
-    mapQuality(obj.quality),
-    mapStackSize(obj.stackSize),
-    mapItemLevel(obj.lvl),
-    mapIdentified(obj.identified),
-  ].filter(Boolean);
-
-  return lines.join('\n');
-}
-
-function convertToFilter(list: ValidObject[]) {
-  if (!Array.isArray(list))
-    throw new Error('List is not an array');
-
-  return list.map((f) => `${generateContent(f)}\n\n`).join('');
-}
-export async function itemFilter() {
-  console.log('itemFilter', 'ready!');
-  const market = await marketSync();
-  await generateManifest();
-  await generateManifestPrice(market);
-
-  const partOriginal = await fs.readFile(
-    path.join(process.cwd(), 'itemFilter', 'originFilter.filter'),
-    { encoding: 'utf-8' },
-  );
-  const partCurrency = convertToFilter(await reader());
-  const partOmen = convertToFilter(await omen());
-  const partSocketable = convertToFilter(await socketable());
-
-  const partGoldGrow = convertToFilter(await goldGrow());
-  const partArmour = convertToFilter(await armour());
-
-  const custome = convertToFilter([
-    {
-      state: 'Show',
-      class: 'Stackable Currency',
-      type: ['Catalyst'],
-      stackSize: '>= 2',
-      fontSize: 'C',
-      text: 'rgba(255, 255, 255, 1)',
-      border: 'rgba(222, 100, 255, 155)',
-      background: 'rgba(100, 15, 120, 1)',
-    },
-    {
-      state: 'Show',
-      class: 'Wands',
-      rarity: ['Normal'],
-      type: ['Attuned Wand', 'Siphoning Wand'],
-      lvl: '>= 81',
-      fontSize: 'D',
-      border: 'rgba(249, 53, 97, 1)',
-      background: 'rgba(0, 0, 0, 1)',
-    },
-    {
-      state: 'Show',
-      class: 'Ring',
-      rarity: ['Normal'],
-      type: ['Gold Ring'],
-      lvl: '>= 40',
-      fontSize: 'D',
-      border: 'rgba(249, 53, 97, 1)',
-      background: 'rgba(0, 0, 0, 1)',
-    },
-    {
-      state: 'Show',
-      class: 'Ring',
-      rarity: ['Normal'],
-      type: ['Sapphire Ring'],
-      lvl: '>= 12',
-      fontSize: 'D',
-      border: 'rgba(249, 53, 97, 1)',
-      background: 'rgba(0, 0, 0, 1)',
-    },
-    {
-      state: 'Show',
-      class: 'Belt',
-      rarity: ['Normal'],
-      type: ['Heavy Belt'],
-      lvl: '>= 50',
-      fontSize: 'D',
-      border: 'rgba(249, 53, 97, 1)',
-      background: 'rgba(0, 0, 0, 1)',
-    },
-    {
-      state: 'Show',
-      class: 'Amulet',
-      rarity: ['Normal'],
-      type: ['Stellar Amulet'],
-      lvl: '>= 25',
-      fontSize: 'D',
-      border: 'rgba(249, 53, 97, 1)',
-      background: 'rgba(0, 0, 0, 1)',
-    },
-    {
-      state: 'Show',
-      class: 'Tablet',
-      type: ['Ritual Precursor Tablet'],
-      fontSize: 'D',
-      border: 'rgba(192, 148, 127, 1)',
-      text: 'rgba(245, 129, 100, 1)',
-      background: 'rgba(61, 72, 69, 1)',
-      playerSound: 5,
-      playerEffect: 'Orange',
-      minimap: ['UpsideDownHouse', 'Orange', 'Small'],
-    },
-    {
-      state: 'Show',
-      class: 'Tablet',
-      type: ['Overseer Precursor Tablet', 'Breach Precursor Tablet', 'Delirium Precursor Tablet', 'Expedition Precursor Tablet'],
-      fontSize: 'D',
-      border: 'rgba(192, 148, 127, 1)',
-      text: 'rgba(245, 229, 233, 1)',
-      background: 'rgba(61, 72, 69, 1)',
-      playerSound: 5,
-      playerEffect: 'Yellow',
-      minimap: ['UpsideDownHouse', 'Yellow', 'Small'],
-    },
-    {
-      state: 'Show',
-      class: 'Tablet',
-      type: ['Precursor Tablet'],
-      fontSize: 'E',
-      border: 'rgba(0, 0, 0, 0)',
-      text: 'rgba(245, 229, 233, 1)',
-      background: 'rgba(61, 72, 69, 1)',
-      playerSound: 5,
-      playerEffect: 'White',
-      minimap: ['UpsideDownHouse', 'White', 'Small'],
-    },
+  const start = performance.now();
+  const [market, fallback] = await Promise.all([
+    source !== undefined ? fs.readFile(source, 'utf8').then((data) => readMarket(JSON.parse(data))) : fetchMarket(values.league),
+    fs.readFile(new URL('./originFilter.filter', import.meta.url), 'utf8'),
   ]);
-
-  const replacerBaseCurrency = convertToFilter([
-    {
-      state: 'Show',
-      class: 'Stackable Currency',
-      type: ['Breach Splinter'],
-      text: 'rgba(255, 255, 255, 1)',
-      border: 'rgba(222, 100, 255, 155)',
-      background: 'rgba(100, 15, 120, 1)',
-      playerSound: 2,
-      playerEffect: 'Purple',
-      minimap: ['Circle', 'Purple', 'Small'],
-      fontSize: 'C',
-    },
-    {
-      state: 'Show',
-      class: 'Stackable Currency',
-      type: ['Vaal Orb'],
-      text: 'rgba(0, 0, 0, 1)',
-      border: 'rgba(0, 0, 0, 1)',
-      background: 'rgba(197, 28, 33, 1)',
-      playerSound: 2,
-      playerEffect: 'Red',
-      minimap: ['Circle', 'Red', 'Small'],
-      fontSize: 'B',
-    },
-    {
-      state: 'Show',
-      class: 'Stackable Currency',
-      type: ['Simulacrum Splinter'],
-      text: 'rgba(205, 209, 227, 1)',
-      border: 'rgba(152, 157, 167, 1)',
-      background: 'rgba(21, 32, 50, 1)',
-      playerSound: 2,
-      playerEffect: 'Grey',
-      minimap: ['Circle', 'Grey', 'Small'],
-      fontSize: 'B',
-    },
-  ]);
-
-  const partBooks = convertToFilter(books());
-
-  const partQuest = convertToFilter([
-    {
-      state: 'Show',
-      class: 'Any',
-      type: ['Bronze Key', 'Silver Key', 'Gold Key'],
-      text: 'rgba(75, 230, 55, 1)',
-      border: 'rgba(75, 230, 55, 1)',
-      background: 'rgba(0, 0, 0, 1)',
-      fontSize: 'B',
-      playerSound: 2,
-      playerEffect: 'Green',
-      minimap: ['Pentagon', 'Green', 'Small'],
-    },
-  ]);
-  // Item Class: Body Armours
-  // Rarity: Normal
-  // Superior Advanced Steel Plate
-  // --------
-  // [Quality]: +6% (augmented)
-  // [Armour]: 339 (augmented)
-  // --------
-  // Requirements:
-  // Level: 55
-  // [Strength|Str]: 113 (unmet)
-  // --------
-  // Item Level: 62
-
-  // Объединение содержимого двух файлов
-  const combinedContent = [
-    custome,
-    replacerBaseCurrency,
-    partBooks,
-    partCurrency,
-    partSocketable,
-    partOmen,
-    partArmour,
-    partQuest,
-    partGoldGrow,
-    partOriginal,
-  ].join('\n');
-
-  // Запись объединенного содержимого в новый файл
-  await fs.writeFile(
-    path.join(
-      'c:/Users/Mirajana/OneDrive/Documenten/My Games/Path of Exile 2/',
-      'let_me_in.filter',
-    ),
-    combinedContent,
-    { encoding: 'utf-8' },
-  );
+  const renderStart = performance.now();
+  const { filter, items } = renderFilter(market, fallback);
+  const problem = validateFilter(filter);
+  if (problem !== undefined)
+    throw new Error(problem);
+  const renderMs = performance.now() - renderStart;
+  if (snapshot !== undefined)
+    await writeAtomic(snapshot, `${JSON.stringify(market, null, 2)}\n`);
+  await writeAtomic(output, filter);
+  console.log(`${market.league} | ${items} market entries | snapshot ${market.fetchedAt}`);
+  console.log(`${output} | render ${renderMs.toFixed(1)} ms | total ${(performance.now() - start).toFixed(0)} ms`);
 }
-itemFilter().catch(console.error);
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+});

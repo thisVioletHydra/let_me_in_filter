@@ -2,43 +2,41 @@
   "name": "let_me_in_filter",
   "type": "module",
   "version": "1.0.3",
+  "packageManager": "pnpm@12.29.0",
   "homepage": "https://github.com/thisVioletHydra/let_me_in_filter",
   "repository": {
     "type": "git",
     "url": "git@github.com:thisVioletHydra/let_me_in_filter.git"
   },
-  "module": "index.ts",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=26"
   },
   "scripts": {
     "build": "vite build",
+    "studio": "vite --port 5173",
+    "studio:icons": "node itemFilter/studio-icons.ts",
     "push": "git status -s && bumpp",
     "killnode": "taskkill /f /im node.exe /im RuntimeBroker.exe",
     "screening": "bun run ./api/currency/index.ts",
-    "filter": "bun run ./api/currency/filter.ts",
+    "filter": "node itemFilter/index.ts",
+    "filter:check": "node itemFilter/check.ts",
     "generate-exchange": "bun run ./api/currency/result.ts",
-    "ex": "bun run ./api/currency/main.ts"
+    "ex": "bun run ./api/currency/main.ts",
+    "filter:legacy": "bun run ./api/currency/filter.ts",
+    "test:filter": "node --test itemFilter/*.test.ts"
   },
   "peerDependencies": {
     "typescript": "^5.7.3"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^0.0.0-development.1",
     "@vitejs/plugin-vue": "^5.2.1",
     "@vue/tsconfig": "^0.7.0",
     "ansi-colors": "^4.1.3",
-    "axios": "^1.7.9",
     "bumpp": "^9.10.1",
     "chokidar": "^4.0.3",
     "cli-progress": "^3.12.0",
     "dotenv": "^16.4.7",
-    "tailwindcss": "^3.4.17",
-    "unplugin-auto-import": "^19.0.0",
-    "unplugin-vue-components": "^28.0.0",
-    "valibot": "^1.0.0-beta.12",
     "vite": "^6.0.7",
-    "vite-aliases": "^0.11.8",
     "vue": "^3.5.13"
   },
   "devDependencies": {
@@ -47,23 +45,21 @@
     "@types/cli-progress": "^3.11.6",
     "@types/node": "^22.10.7",
     "@typescript-eslint/parser": "^8.20.0",
-    "daisyui": "^4.12.23",
+    "@typescript-eslint/utils": "8.76.0",
     "eslint": "^9.18.0",
     "eslint-plugin-format": "^1.0.1",
     "eslint-plugin-perfectionist": "^4.6.0",
     "eslint-plugin-promise": "^7.2.1",
     "eslint-plugin-unicorn": "^56.0.1",
     "postcss": "^8.5.1",
-    "postcss-css-variables": "^0.19.0",
-    "postcss-import": "^16.1.0",
-    "postcss-lightningcss": "^1.0.1",
-    "postcss-nested": "^7.0.2",
-    "postcss-reporter": "^7.1.0",
-    "postcss-sort-media-queries": "^5.2.0",
     "stylelint": "^16.13.2",
     "stylelint-config-html": "^1.1.0",
     "stylelint-config-recommended-vue": "^1.5.0",
     "stylelint-config-standard": "^37.0.0",
     "vue-eslint-parser": "^9.4.3"
+  },
+  "imports": {
+    "#filter/*": "./itemFilter/*.ts",
+    "#studio/*": "./src/*.ts"
   }
 }
