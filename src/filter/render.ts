@@ -96,7 +96,7 @@ export function renderFilter(market: Market, fallback: string): { filter: string
 
   for (const [pool, { quotes: poolQuotes, cutoffs }] of pools) {
     // Preserve market cutoffs shared with Studio, excluding unsupported names only from the filter.
-    const quotes = poolQuotes.filter(({ name }) => acceptsExactBase(name));
+    const quotes = poolQuotes.filter(({ name }) => acceptsExactBase(name, pool));
     items += quotes.length;
     const groups = new Map<string, { names: string[], tier: typeof tiers[number][0], skill: boolean, uncut: boolean, level?: number, hideAt?: number }>();
     const verisium = pool === 'Verisium' ? quotes.find(({ name }) => name === 'Verisium') : undefined;
