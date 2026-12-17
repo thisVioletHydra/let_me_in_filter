@@ -12,6 +12,9 @@
       </svg>
       <input v-model="query" type="search" placeholder="Предмет, условие или #номер" aria-label="Поиск по предмету, условию или номеру правила" @input="rulePage = 0; categoryPanel = undefined" @keydown.enter.prevent="pagedRules[0] && pickRule(pagedRules[0])">
     </label>
+    <p v-if="lookup.tier && /^\d+$/u.test(lookup.tier)" class="empty">
+      Запрошен T{{ lookup.tier }}. Рыночные тиры обозначены буквами. Показаны все совпадения по названию.
+    </p>
     <div class="library-browser" :class="{ 'is-browsing': categoryPanel && !query }">
       <nav class="library-filters" aria-label="Категории правил">
         <div class="library-nav-tabs" role="group" aria-label="Раздел библиотеки">
@@ -123,6 +126,7 @@ const {
   status,
   totals,
   ruleStatus,
+  lookup,
   activeGroup,
   categoryPanel,
   currentRulePage,

@@ -1,6 +1,13 @@
 <template>
   <section class="editor workspace-pane" tabindex="0" aria-label="Карточка предмета">
     <div v-if="selected" class="preview card">
+      <div v-if="testDrop && extracted" class="parsed" role="status">
+        <strong>{{ extracted }}</strong>
+        <span>{{ sample.itemClass }} · {{ sample.rarity }} · {{ sample.itemLevel ? 'iLvl ' + sample.itemLevel : 'iLvl неизвестен' }} · ×{{ sample.stack }}</span>
+        <span v-if="sample.unidentifiedItemTier">Тир предмета {{ sample.unidentifiedItemTier }}</span>
+        <span v-if="!simulation?.rule.id">Совпадений нет. Показан стандартный вид.</span>
+        <span>Зона для проверки задаётся вручную. Недостающие параметры приблизительны.</span>
+      </div>
       <div class="item-overview">
         <div class="item-overview-main">
           <p class="item-category">
@@ -14,7 +21,7 @@
           <p v-if="description" class="item-description" :title="description">
             {{ description }}
           </p>
-          <a v-else-if="wikiUrl" :href="wikiUrl" target="_blank" rel="noopener noreferrer" class="item-wiki">О предмете в PoE 2 Wiki ↗</a>
+          <a v-if="!description && wikiUrl" :href="wikiUrl" target="_blank" rel="noopener noreferrer" class="item-wiki">О предмете в PoE 2 Wiki ↗</a>
         </div>
         <div class="item-price" :title="price ? `Снимок poe.ninja · ${marketTime}` : undefined">
           <span>{{ testDrop && sample.stack > 1 ? 'Цена стопки' : 'Цена за штуку' }}</span>
@@ -23,6 +30,11 @@
           </strong>
           <strong v-else>Нет котировки</strong>
           <small v-if="price && economyUnit !== 'Divine'">{{ formatPrice(price.divines) }} Divine</small>
+        </div>
+        <div class="facts">
+          <strong>{{ tier ? 'Рынок · ' + tier : 'Без рыночного тира' }}</strong>
+          <span>Уровень зоны · {{ zone }}</span>
+          <span v-if="price">poe.ninja · {{ marketTime }}</span>
         </div>
         <p class="item-rule">
           <i :style="{ background: sceneRule ? paint(rgb(sceneRule, 'SetBorderColor')) : undefined }" aria-hidden="true"></i>
@@ -48,14 +60,15 @@
         </div>
       </div>
       <div v-if="testDrop" class="drop-test">
-        <label class="drop-name">Предмет<input v-model="testName" type="text" :placeholder="itemName"></label>
+        <label class="drop-name">Предмет<input v-model="testName" @input="extracted = ''" type="text" :placeholder="itemName"></label>
+        <label>Уровень зоны для проверки<input v-model.number="sample.areaLevel" type="number" min="1"></label>
         <details>
           <summary>Параметры предмета</summary>
           <div class="field-grid drop-fields">
             <label>Класс<input v-model="sample.itemClass" type="text" :placeholder="classes[0] || 'Например, Waystones'"></label>
             <label>Редкость<select v-model="sample.rarity"><option>Normal</option><option>Magic</option><option>Rare</option><option>Unique</option></select></label>
             <label>Уровень предмета<input v-model.number="sample.itemLevel" type="number" min="1"></label>
-            <label>Уровень зоны<input v-model.number="sample.areaLevel" type="number" min="1"></label>
+
             <label>Стопка<input v-model.number="sample.stack" type="number" min="1"></label>
             <label>Уровень камня<input v-model.number="sample.gemLevel" type="number" min="0" :placeholder="String(inferredGemLevel)"></label>
             <label>Тир карты<input v-model.number="sample.waystoneTier" type="number" min="0" max="16" :placeholder="String(inferredWaystoneTier)"></label>
@@ -78,7 +91,7 @@
         <div v-else class="ground-item ground-marker" aria-hidden="true"></div>
         <div class="drop" :class="{ muted: !sceneVisible }">
           <span v-if="!sceneVisible" class="drop-off">{{ sceneRule?.enabled ? 'СКРЫТО' : 'ПРАВИЛО ВЫКЛЮЧЕНО' }}</span>
-          <div v-if="sceneVisible || !testDrop" class="item-label" :style="previewStyle">
+          <div v-if="sceneVisible || !testDrop" class="item-label" :style="[previewStyle, customFont ? { fontFamily: 'LocalPreview' } : {}]">
             {{ sceneName }}
           </div>
         </div>
@@ -118,6 +131,19 @@
           </dd>
         </div>
       </dl>
+      <div v-if="sceneRule" class="palette">
+        <div v-for="field in colorFields" :key="field.key">
+          <span><i :style="{ background: paint(rgb(sceneRule, field.key)) }"></i>{{ field.title }}</span>
+          <code>{{ rgb(sceneRule, field.key).join(' ') }}</code>
+        </div>
+      </div>
+      <details class="render-options">
+        <summary>Шрифт {{ sceneRule && command(sceneRule, 'SetFontSize') || 32 }} · цвета RGBA · настройки вида</summary>
+        <p>Превью использует Fontin SmallCaps или замену Alegreya SC. Свой шрифт действует только в этой вкладке и не меняет фильтр.</p>
+        <input type="file" accept=".ttf,.otf,.woff,.woff2" aria-label="Шрифт для превью" @change="loadFont">
+        <span role="status">{{ fontStatus }}</span>
+        <button v-if="customFont" class="text-button" @click="customFont = false; fontStatus = ''">Сбросить</button>
+      </details>
     </div>
 
     <div v-if="selected" class="card matched">
@@ -181,8 +207,9 @@ import type { useRuleLibrary } from '../use-rule-library.ts';
 import type { useDropScene } from '../use-drop-scene.ts';
 import type { useStudioPrices } from '../use-studio-prices.ts';
 
-import { command } from '#filter/studio';
-import { namedColor, paint, rgb } from '../studio-look.ts';
+import { computed, ref } from 'vue';
+import { command, conditions, marketGroup } from '#filter/studio';
+import { colorFields, namedColor, paint, rgb } from '../studio-look.ts';
 import { formatPrice, moneyIcons } from '../use-studio-prices.ts';
 
 import MinimapMarker from '../MinimapMarker.vue';
@@ -221,6 +248,7 @@ const {
 } = props.library;
 
 const {
+  extracted,
   stage,
   testDrop,
   testName,
@@ -256,7 +284,47 @@ const {
 
 const { marketTime } = props.prices;
 
+const tier = computed(() => sceneRule.value && marketGroup(sceneRule.value)?.tier);
+const zone = computed(() => {
+  if (testDrop.value && !simulation.value?.rule.id)
+    return 'нет совпадения';
+
+  const ids = testDrop.value ? simulation.value?.overrides ?? [] : [selected.value?.id];
+  const limits = props.scene.draft.value.rules.filter((rule) => ids.includes(rule.id))
+    .flatMap(conditions)
+    .filter((line) => /^\s*AreaLevel\b/u.test(line))
+    .map((line) => line.trim().slice(9).trim());
+
+  return limits.join(' · ') || 'без ограничения в правиле';
+});
+const fontStatus = ref('');
+const customFont = ref(false);
+async function loadFont(event: Event) {
+  const field = event.target as HTMLInputElement;
+  const file = field.files?.[0];
+  if (file === undefined)
+    return;
+
+  try {
+    const face = await new FontFace('LocalPreview', await file.arrayBuffer()).load();
+
+    for (const font of document.fonts) {
+      if (font.family === 'LocalPreview')
+        document.fonts.delete(font);
+    }
+
+    document.fonts.add(face);
+    customFont.value = true;
+    fontStatus.value = file.name;
+  } catch {
+    fontStatus.value = 'Не удалось прочитать шрифт';
+  }
+
+  field.value = '';
+}
+
 function chooseExample(name: string): void {
+  testDrop.value = false;
   testName.value = '';
   example.value = name;
 }

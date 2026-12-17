@@ -1,12 +1,15 @@
 import type { Ref } from 'vue';
 import type { FilterDocument, Rule } from '#filter/studio';
 
+import { parseLookup } from './extractor.ts';
 import { computed, ref } from 'vue';
 import { command, conditions, groupOf, marketGroup, parseFilter, tags, writeFilter } from '#filter/studio';
 import { poolLabels } from '#market/tiers';
 
 export function useRuleLibrary(draft: Ref<FilterDocument>) {
+  const navigation = ref(0);
   const query = ref('');
+  const lookup = computed(() => parseLookup(query.value));
   const activeGroup = ref('Все правила');
   const selectedId = ref(1);
   const mobilePane = ref<'library' | 'editor' | 'properties'>('editor');
@@ -107,7 +110,7 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
   }
 
   const matchingRules = computed(() => {
-    const search = query.value.trim().toLocaleLowerCase();
+    const search = lookup.value.name;
     const group = activeGroup.value;
 
     const ruleNumberMatch = /^#(\d+)$/u.exec(search);
@@ -117,7 +120,11 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
       return rule ? [rule] : [];
     }
 
-    return draft.value.rules.filter((rule) => {
+    const matches = draft.value.rules.filter((rule) => {
+      const tier = lookup.value.tier;
+      if (tier && !/^\d+$/u.test(tier) && marketGroup(rule)?.tier !== tier)
+        return false;
+
       if (search)
         return [rule.header, ...rule.lines].join(' ').toLocaleLowerCase().includes(search);
 
@@ -129,6 +136,14 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
 
       return groupOf(rule) === group;
     });
+
+    if (search) {
+      const exact = matches.filter((rule) => tags(rule, 'BaseType').some((name) => name.toLowerCase() === search));
+      if (exact.length)
+        return exact;
+    }
+
+    return matches;
   });
   const totals = computed(() => {
     const counts = { all: matchingRules.value.length, show: 0, hide: 0, off: 0 };
@@ -163,6 +178,7 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
     : '');
 
   function selectRule(rule: Rule, name = ''): void {
+    navigation.value++;
     selectedId.value = rule.id;
     const index = visibleRules.value.findIndex((entry) => entry.id === rule.id);
     if (index >= 0)
@@ -175,9 +191,10 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
 
   function ruleName(rule: Rule): string {
     const names = tags(rule, 'BaseType');
-    const term = query.value.trim().toLocaleLowerCase();
+    const term = lookup.value.name;
 
-    return (term ? names.find((name) => name.toLocaleLowerCase().includes(term)) : undefined)
+    return names.find((name) => name.toLowerCase() === term)
+      ?? (term ? names.find((name) => name.toLocaleLowerCase().includes(term)) : undefined)
       ?? names[0] ?? tags(rule, 'Class')[0] ?? conditions(rule)[0] ?? 'Без условий';
   }
 
@@ -241,6 +258,8 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
     status,
     totals,
     ruleStatus,
+    navigation,
+    lookup,
     activeGroup,
     bases,
     categoryPanel,

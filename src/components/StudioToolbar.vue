@@ -3,6 +3,7 @@
     <div class="identity">
       <span class="logomark" aria-hidden="true"><i></i><i></i><i></i></span><strong>Loot Studio</strong>
     </div>
+    <slot />
     <div class="session">
       <i></i>{{ connected ? 'Локальный режим' : 'Режим файла' }}
     </div>

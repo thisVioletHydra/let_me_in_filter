@@ -1,6 +1,7 @@
 <template>
-  <StudioToolbar :files="files" :prices="prices" @validate="validationDialog?.open()" />
-
+  <StudioToolbar :files="files" :prices="prices" @validate="validationDialog?.open()">
+    <ItemExtractor :library="library" :scene="scene" :rules="draft.rules" />
+  </StudioToolbar>
   <main class="workspace" :data-pane="mobilePane">
     <nav class="workspace-nav segmented full" aria-label="Области редактора">
       <button
@@ -62,6 +63,7 @@ import { useStudioDocument } from './use-studio-document.ts';
 import { useStudioPrices } from './use-studio-prices.ts';
 
 import ConfirmDialog from './components/ConfirmDialog.vue';
+import ItemExtractor from './components/ItemExtractor.vue';
 import ItemEditorPanel from './components/ItemEditorPanel.vue';
 import MarketPricesDialog from './components/MarketPricesDialog.vue';
 import MinimapDialog from './components/MinimapDialog.vue';

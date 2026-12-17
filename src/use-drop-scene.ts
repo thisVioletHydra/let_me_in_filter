@@ -33,6 +33,17 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
   const stage = ref<'dark' | 'light'>('dark');
   const testDrop = ref(false);
   const testName = ref('');
+  const extracted = ref('');
+  watch(library.navigation, () => {
+    if (extracted.value)
+      testDrop.value = false;
+  }, { flush: 'sync' });
+  watch(testDrop, (active) => {
+    if (!active) {
+      extracted.value = '';
+      testName.value = '';
+    }
+  }, { flush: 'sync' });
   const beamReplay = ref(0);
   const sample = reactive<Omit<Drop, 'base' | 'gemLevel' | 'waystoneTier' | 'unidentifiedItemTier'> & { gemLevel: number | string, waystoneTier: number | string, unidentifiedItemTier: number | string }>({
     itemClass: '',
@@ -94,7 +105,7 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
       return undefined;
 
     const configured = /^==\s+(\d+)$/u.exec(command(rule, 'GemLevel'))?.[1];
-    const level = testDrop.value && sample.gemLevel !== '' ? Number(sample.gemLevel) : configured === undefined ? undefined : Number(configured);
+    const level = testDrop.value && sample.gemLevel !== '' ? Number(sample.gemLevel) || undefined : configured === undefined ? undefined : Number(configured);
 
     return findItemQuote({ quotes: snapshot.quotes, name: sceneName.value, gemLevel: level });
   });
@@ -114,7 +125,7 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
   });
   const itemCategory = computed(() => {
     if (itemQuote.value?.category === 'Currency')
-      return 'Stackable Currency';
+      return 'Валюта';
 
     if (itemQuote.value?.category === 'UncutGems')
       return 'Неогранённый камень';
@@ -148,7 +159,7 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
       ? `Цвет задаёт рыночный тир ${market.tier} в пуле «${poolLabels[market.pool] ?? market.pool}»`
       : `Палитра из правила «${ruleCategory(rule)}»`;
 
-    return `${reason} · правило №${order} · ${size}`;
+    return `${reason} · №${order} · шрифт ${size}`;
   });
 
   const previewStyle = computed(() => {
@@ -160,7 +171,7 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
       color: paint(rgb(rule, 'SetTextColor')),
       borderColor: paint(rgb(rule, 'SetBorderColor')),
       backgroundColor: paint(rgb(rule, 'SetBackgroundColor')),
-      fontSize: `${(Number(command(rule, 'SetFontSize')) || 32) * 0.65}px`,
+      fontSize: `${(Number(command(rule, 'SetFontSize')) || 32) * 0.6}px`,
     };
   });
 
@@ -198,6 +209,8 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
   onBeforeUnmount(stopGameAlert);
 
   return {
+    draft,
+    extracted,
     stage,
     testDrop,
     testName,
