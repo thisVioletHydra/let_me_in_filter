@@ -12,8 +12,9 @@ import { poolLabels } from '#market/tiers';
 import { previewDrop, previewSound } from '#studio/drop-preview';
 import { useGameAlert } from './studio-audio.ts';
 import { readIconCatalogue } from './studio-files.ts';
-import { itemUse } from './studio-item-info.ts';
+import { itemInfo } from './studio-item-info.ts';
 import { groundSprite, minimapSizes, namedColor, paint, rgb } from './studio-look.ts';
+import { conditionalItem } from './price-tiers.ts';
 
 type DropSceneOptions = {
   draft: Ref<FilterDocument>,
@@ -26,7 +27,7 @@ type DropSceneOptions = {
 };
 
 export function useDropScene({ draft, library, market, source, convertPrice, notify, pages }: DropSceneOptions) {
-  const { bases, classes, itemName, ruleCategory, selected } = library;
+  const { classes, itemName, ruleCategory, selected } = library;
 
   const iconCatalogue = ref(new Map<string, string>());
 
@@ -61,7 +62,9 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
   const { playing: alertPlaying, play: playAlert, stop: stopGameAlert } = useGameAlert();
 
   const sceneName = computed(() => testDrop.value ? testName.value || itemName.value : itemName.value);
-  const itemSprite = computed(() => spriteFor(sceneName.value));
+  // A rule without BaseType or Class still drops a real item: the ground label shows a game base, not the editor placeholder.
+  const sceneLabel = computed(() => sceneName.value === conditionalItem ? 'Gold Ring' : sceneName.value);
+  const itemSprite = computed(() => spriteFor(sceneLabel.value));
   const inferredWaystoneTier = computed(() => Number(/Waystone \(Tier (\d+)\)/u.exec(sceneName.value)?.[1] ?? 0));
   const inferredGemLevel = computed(() => selected.value ? Number(/^==\s+(\d+)$/u.exec(command(selected.value, 'GemLevel'))?.[1] ?? 0) : 0);
   const dropInput = computed(() => ({
@@ -147,10 +150,7 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
 
     return rule ? tags(rule, 'Class')[0] || (itemMechanic.value ? 'Награда механики' : groupOf(rule)) : 'Проверка дропа';
   });
-  const description = computed(() => itemUse(sceneName.value));
-  const wikiUrl = computed(() => itemQuote.value || bases.value.includes(sceneName.value)
-    ? `https://www.poe2wiki.net/wiki/${encodeURIComponent(sceneName.value.replaceAll(' ', '_'))}`
-    : undefined);
+  const description = computed(() => itemInfo(sceneName.value));
   const appearanceReason = computed(() => {
     const rule = sceneRule.value;
     if (rule === undefined || rule.id === 0 || Number.isNaN(rule.id))
@@ -223,6 +223,7 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
     beamReplay,
     sample,
     alertPlaying,
+    sceneLabel,
     sceneName,
     itemSprite,
     inferredWaystoneTier,
@@ -241,10 +242,10 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
     spriteFor,
     canPlayAlert,
     price,
+    itemQuote,
     itemMechanic,
     itemCategory,
     description,
-    wikiUrl,
     appearanceReason,
     previewStyle,
     playGameAlert,

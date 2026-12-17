@@ -15,18 +15,16 @@
               · {{ itemMechanic }}
             </template>
           </p>
+          <ItemStrip :names="bases.length ? bases : classes" :current="itemName" :sprite-for="spriteFor" @choose="chooseExample" />
           <h1 :title="sceneName">
             {{ sceneName }}
           </h1>
-          <p v-if="description" class="item-description" :title="description">
-            {{ description }}
-          </p>
-          <a v-if="!description && wikiUrl" :href="wikiUrl" target="_blank" rel="noopener noreferrer" class="item-wiki">О предмете в PoE 2 Wiki ↗</a>
+          <ItemLore v-if="description" :info="description" :edge="sceneRule ? paint(rgb(sceneRule, 'SetBorderColor')) : undefined" />
         </div>
         <div class="item-price" :title="price ? `Снимок poe.ninja · ${marketTime}` : undefined">
           <span>{{ testDrop && sample.stack > 1 ? 'Цена стопки' : 'Цена за штуку' }}</span>
           <strong v-if="price" class="money">
-            {{ formatPrice(price.amount) }} <img :src="moneyIcons[economyUnit]" alt="" width="16" height="16"> {{ economyUnit }}
+            <span>{{ pricePieces.whole }}<small class="money-fraction">{{ pricePieces.fraction }}</small></span> <img :src="moneyIcons[economyUnit]" alt="" width="18" height="18"> <span class="money-unit">{{ economyUnit }}</span>
           </strong>
           <strong v-else>Нет котировки</strong>
           <small v-if="price && economyUnit !== 'Divine'">{{ formatPrice(price.divines) }} Divine</small>
@@ -37,7 +35,6 @@
           <span v-if="sceneVisible">Уровень зоны · {{ zone }}</span>
           <span v-if="price">poe.ninja · {{ marketTime }}</span>
         </div>
-        <VisibilityReason :scene="scene" :selected="selected" />
         <p v-if="sceneVisible || (testDrop && simulation?.rule.id)" class="item-rule">
           <i v-if="sceneVisible" :style="{ background: sceneRule ? paint(rgb(sceneRule, 'SetBorderColor')) : undefined }" aria-hidden="true"></i>
           <span v-if="sceneVisible" :title="appearanceReason">{{ appearanceReason }}</span>
@@ -47,18 +44,20 @@
         </p>
       </div>
       <div class="card-top scene-bar">
-        <div><h2>Сцена дропа</h2></div>
+        <ItemInsights :name="sceneLabel" :quote="itemQuote" :market="market" :unit="economyUnit" :convert-price="props.prices.convertPrice" />
         <div class="scene-tools">
           <button class="button" :aria-pressed="testDrop" @click="testDrop = !testDrop">
             {{ testDrop ? 'К виду правила' : 'Проверить дроп' }}
           </button>
-          <div class="segmented">
-            <button :class="{ active: stage === 'dark' }" @click="stage = 'dark'">
-              Тёмный
-            </button><button :class="{ active: stage === 'light' }" @click="stage = 'light'">
-              Светлый
-            </button>
-          </div>
+          <label class="button icon-only" :title="customFont ? `Шрифт превью: ${fontStatus}` : 'Свой шрифт для превью (фильтр не меняется)'">
+            <Type :size="15" /><input type="file" accept=".ttf,.otf,.woff,.woff2" aria-label="Шрифт для превью" hidden @change="loadFont">
+          </label>
+          <button v-if="customFont" class="button icon-only" type="button" title="Вернуть шрифт Fontin" aria-label="Вернуть шрифт Fontin" @click="customFont = false; fontStatus = ''">
+            <X :size="15" />
+          </button>
+          <button class="button icon-only" type="button" :title="stage === 'dark' ? 'Светлый фон сцены' : 'Тёмный фон сцены'" :aria-label="stage === 'dark' ? 'Светлый фон сцены' : 'Тёмный фон сцены'" @click="stage = stage === 'dark' ? 'light' : 'dark'">
+            <Sun v-if="stage === 'dark'" :size="15" /><Moon v-else :size="15" />
+          </button>
         </div>
       </div>
       <div v-if="testDrop" class="drop-test">
@@ -94,7 +93,7 @@
         <div class="drop" :class="{ muted: !sceneVisible }">
           <span v-if="!sceneVisible" class="drop-off">{{ sceneRule?.enabled ? (testDrop ? 'СКРЫТО В ЭТОЙ ЗОНЕ' : 'ПРАВИЛО СКРЫТИЯ') : 'ПРАВИЛО ВЫКЛЮЧЕНО' }}</span>
           <div v-if="sceneVisible || !testDrop" class="item-label" :style="[previewStyle, customFont ? { fontFamily: 'LocalPreview' } : {}]">
-            {{ sceneName }}
+            {{ sceneLabel }}
           </div>
         </div>
         <button
@@ -111,87 +110,31 @@
             <path d="M10 5 6 9H3v6h3l4 4zM14 9a4 4 0 0 1 0 6M17 6a8 8 0 0 1 0 12" />
           </svg>
         </button>
+        <button v-if="sceneVisible && sceneBeamOn && sceneBeam[1] === 'Temp'" type="button" class="drop-audio drop-beam" title="Повторить луч" aria-label="Повторить луч" @click="beamReplay += 1">
+          <Zap :size="18" />
+        </button>
         <button class="minimap" type="button" aria-label="Открыть предпросмотр миникарты" @click="minimapDialog?.showModal()">
           <MinimapPreview :icon="mapIcon" />
         </button>
       </div>
-      <dl class="drop-effects">
-        <div>
-          <dt>Звук</dt><dd>{{ sceneVisible ? sceneSound.label : 'Скрыт' }}</dd>
-        </div>
-        <div>
-          <dt>Луч</dt><dd>{{ sceneVisible && sceneBeamOn ? `${sceneBeam[0]} · ${sceneBeam[1] === 'Temp' ? 'кратко' : 'постоянно'}` : 'Нет' }}</dd>
-          <button v-if="sceneVisible && sceneBeamOn && sceneBeam[1] === 'Temp'" type="button" class="text-button" @click="beamReplay += 1">
-            Повторить луч
-          </button>
-        </div>
-        <div>
-          <dt>Миникарта</dt><dd v-if="sceneVisible && sceneIconOn">
-            <MinimapMarker :shape="sceneIcon[2]" :color="namedColor(sceneIcon[1])" :size="12" /> {{ sceneIcon[2] }} · {{ mapSize.label }} ({{ mapSize.id }})
-          </dd><dd v-else>
-            Нет
-          </dd>
-        </div>
-      </dl>
-      <div v-if="sceneRule" class="palette">
-        <div v-for="field in colorFields" :key="field.key">
-          <span><i :style="{ background: paint(rgb(sceneRule, field.key)) }"></i>{{ field.title }}</span>
-          <code>{{ rgb(sceneRule, field.key).join(' ') }}</code>
-        </div>
-      </div>
-      <details class="render-options">
-        <summary>Шрифт {{ sceneRule && command(sceneRule, 'SetFontSize') || 32 }} · цвета RGBA · настройки вида</summary>
-        <p>Превью использует Fontin SmallCaps или замену Ysabeau SC. Свой шрифт действует только в этой вкладке и не меняет фильтр.</p>
-        <input type="file" accept=".ttf,.otf,.woff,.woff2" aria-label="Шрифт для превью" @change="loadFont">
-        <span role="status">{{ fontStatus }}</span>
-        <button v-if="customFont" class="text-button" @click="customFont = false; fontStatus = ''">Сбросить</button>
-      </details>
+      <VisibilityReason :scene="scene" :selected="selected" />
     </div>
 
     <div v-if="selected" class="card matched">
       <div class="card-top">
-        <div><h2>Предметы правила</h2><span v-if="bases.length > 1" class="tag">{{ bases.length }}</span></div>
-        <div class="segmented">
-          <button :class="{ active: tab === 'items' }" @click="tab = 'items'">
-            Список
-          </button><button :class="{ active: tab === 'code' }" @click="tab = 'code'">
-            Код
+        <div><h2>Код правила</h2></div>
+        <div class="matched-actions">
+          <button v-if="bases.length > 1 && bases.includes(itemName) && command(selected, 'BaseType').startsWith('==')" class="text-button" @click="emit('splitItem')">
+            Вынести {{ itemName }} в отдельное правило
+          </button>
+          <button class="button" :aria-pressed="tab === 'code'" @click="tab = tab === 'code' ? 'items' : 'code'">
+            {{ tab === 'code' ? 'Скрыть' : 'Показать' }}
           </button>
         </div>
       </div>
       <pre v-if="tab === 'code'">{{ selectedCode }}</pre>
-      <div v-else class="matched-body">
-        <div v-if="bases.length" class="item-options item-gallery">
-          <button v-for="base in pagedItems" :key="base" type="button" :class="{ active: itemName === base }" :aria-pressed="itemName === base" :title="base" @click="chooseExample(base)">
-            <img v-if="spriteFor(base)" :src="spriteFor(base)" alt="" draggable="false" loading="lazy" decoding="async" width="34" height="34">
-            <span v-else class="item-glyph" aria-hidden="true">◇</span>
-            <span class="item-caption">{{ base }}</span>
-          </button>
-        </div>
-        <div v-else-if="classes.length" class="item-options">
-          <button v-for="name in classes" :key="name" :class="{ active: itemName === name }" @click="chooseExample(name)">
-            {{ name }}
-          </button>
-        </div>
-        <p v-else>
-          Это правило отбирает предметы по условиям справа.
-        </p>
-        <div v-if="bases.length > 1" class="item-gallery-tools">
-          <button v-if="command(selected, 'BaseType').startsWith('==')" class="text-button" @click="emit('splitItem')">
-            Вынести в отдельное правило
-          </button>
-          <nav v-if="itemPageCount > 1" class="rule-pagination" aria-label="Страницы предметов">
-            <button type="button" aria-label="Предыдущие предметы" :disabled="itemPage === 0" @click="itemPage -= 1">
-              ‹
-            </button>
-            <span>{{ itemPage + 1 }} / {{ itemPageCount }}</span>
-            <button type="button" aria-label="Следующие предметы" :disabled="itemPage + 1 >= itemPageCount" @click="itemPage += 1">
-              ›
-            </button>
-          </nav>
-        </div>
-      </div>
     </div>
+    <PriceNeighbours v-if="selected" :quote="itemQuote" :market="market" :rules="rules" :unit="economyUnit" :convert-price="props.prices.convertPrice" :sprite-for="spriteFor" @choose="props.library.pickItem" />
     <div v-else class="notice">
       Добавь правило для предпросмотра.
     </div>
@@ -204,18 +147,23 @@
 </template>
 
 <script setup lang="ts">
+import type { Rule } from '#filter/studio';
 import type { useStudioDocument } from '../use-studio-document.ts';
 import type { useRuleLibrary } from '../use-rule-library.ts';
 import type { useDropScene } from '../use-drop-scene.ts';
 import type { useStudioPrices } from '../use-studio-prices.ts';
 
+import { Moon, Sun, Type, X, Zap } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { command, conditions, marketGroup } from '#filter/studio';
-import { colorFields, namedColor, paint, rgb } from '../studio-look.ts';
-import { formatPrice, moneyIcons } from '../use-studio-prices.ts';
+import { namedColor, paint, rgb } from '../studio-look.ts';
+import { formatPrice, moneyIcons, priceParts } from '../use-studio-prices.ts';
 
+import ItemInsights from './ItemInsights.vue';
+import ItemLore from './ItemLore.vue';
+import ItemStrip from './ItemStrip.vue';
+import PriceNeighbours from './PriceNeighbours.vue';
 import VisibilityReason from './VisibilityReason.vue';
-import MinimapMarker from '../MinimapMarker.vue';
 import MinimapPreview from '../MinimapPreview.vue';
 
 const props = defineProps<{
@@ -223,6 +171,7 @@ const props = defineProps<{
   library: ReturnType<typeof useRuleLibrary>,
   scene: ReturnType<typeof useDropScene>,
   prices: ReturnType<typeof useStudioPrices>,
+  rules: Rule[],
 }>();
 
 const emit = defineEmits<{ splitItem: [], openMatchedRule: [] }>();
@@ -234,6 +183,7 @@ const {
   dirty,
   gameFile,
   economyUnit,
+  market,
   hasFilterImports,
   load,
 } = props.files;
@@ -243,9 +193,6 @@ const {
   classes,
   example,
   itemName,
-  itemPage,
-  itemPageCount,
-  pagedItems,
   selected,
   selectedCode,
 } = props.library;
@@ -258,6 +205,7 @@ const {
   beamReplay,
   sample,
   alertPlaying,
+  sceneLabel,
   sceneName,
   itemSprite,
   inferredWaystoneTier,
@@ -266,20 +214,17 @@ const {
   sceneRule,
   sceneVisible,
   sceneBeam,
-  sceneIcon,
   sceneBeamOn,
-  sceneIconOn,
   minimapDialog,
-  mapSize,
   mapIcon,
   sceneSound,
   spriteFor,
   canPlayAlert,
   price,
+  itemQuote,
   itemMechanic,
   itemCategory,
   description,
-  wikiUrl,
   appearanceReason,
   previewStyle,
   playGameAlert,
@@ -287,6 +232,7 @@ const {
 
 const { marketTime } = props.prices;
 
+const pricePieces = computed(() => priceParts(price.value?.amount));
 const tier = computed(() => sceneRule.value && marketGroup(sceneRule.value)?.tier);
 const zone = computed(() => {
   if (testDrop.value && !simulation.value?.rule.id)

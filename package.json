@@ -20,7 +20,8 @@
     "prices:update": "sh sh/update-pages-prices.sh",
     "test:filter": "tsx --test src/filter/*.test.ts",
     "check:types": "vue-tsc --noEmit",
-    "lint": "oxlint ."
+    "lint": "oxlint .",
+    "studio:descriptions": "tsx src/studio/studio-descriptions.ts"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.2.8",

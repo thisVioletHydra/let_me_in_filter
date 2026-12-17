@@ -7,11 +7,33 @@ import divineIcon from './assets/money/Divine.webp';
 import exaltedIcon from './assets/money/Exalted.webp';
 import mirrorIcon from './assets/money/Mirror.webp';
 
-const priceFormat = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 4 });
+// Never print three digits after the comma: in Russian «6,524» reads as six thousand.
+const priceFormats = [
+  { from: 100, format: new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }) },
+  { from: 10, format: new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 }) },
+  { from: 1, format: new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }) },
+  { from: 0, format: new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 2 }) },
+];
 export const moneyIcons = { Chaos: chaosIcon, Divine: divineIcon, Exalted: exaltedIcon, Mirror: mirrorIcon };
 
+function priceFormatFor(amount: number): Intl.NumberFormat {
+  return (priceFormats.find(({ from }) => Math.abs(amount) >= from) ?? priceFormats[3]).format;
+}
+
 export function formatPrice(amount: number | undefined): string {
-  return amount === undefined ? '—' : priceFormat.format(amount);
+  return amount === undefined ? '—' : priceFormatFor(amount).format(amount);
+}
+
+// Splits a price at the decimal comma so the fraction can be set smaller than the whole part.
+export function priceParts(amount: number | undefined): { whole: string, fraction: string } {
+  if (amount === undefined)
+    return { whole: '—', fraction: '' };
+
+  const parts = priceFormatFor(amount).formatToParts(amount);
+  const comma = parts.findIndex(({ type }) => type === 'decimal');
+  const text = (pieces: Intl.NumberFormatPart[]) => pieces.map(({ value }) => value).join('');
+
+  return comma === -1 ? { whole: text(parts), fraction: '' } : { whole: text(parts.slice(0, comma)), fraction: text(parts.slice(comma)) };
 }
 
 export function useStudioPrices(files: ReturnType<typeof useStudioDocument>) {

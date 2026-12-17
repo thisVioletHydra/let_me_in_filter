@@ -1,19 +1,16 @@
-const itemUses = new Map([
-  ['Orb of Annulment', 'Удаляет один случайный модификатор с магического или редкого предмета.'],
-  ['Divine Orb', 'Перебрасывает числовые значения существующих модификаторов.'],
-  ['Exalted Orb', 'Добавляет случайный модификатор к редкому предмету.'],
-  ['Chaos Orb', 'Удаляет случайный модификатор с редкого предмета и добавляет новый.'],
-  ['Orb of Transmutation', 'Превращает обычный предмет в магический с одним модификатором.'],
-  ['Orb of Augmentation', 'Добавляет случайный модификатор к магическому предмету.'],
-  ['Orb of Alchemy', 'Превращает обычный предмет в редкий с четырьмя модификаторами.'],
-  ['Regal Orb', 'Превращает магический предмет в редкий и добавляет модификатор.'],
-  ['Mirror of Kalandra', 'Создаёт зеркальную копию подходящего предмета.'],
-  ['Scroll of Wisdom', 'Опознаёт предмет и раскрывает его модификаторы.'],
-  ['Uncut Skill Gem', 'Позволяет вырезать или улучшить камень умения до уровня заготовки.'],
-  ['Uncut Spirit Gem', 'Позволяет вырезать или улучшить камень постоянного умения, использующего дух.'],
-  ['Uncut Support Gem', 'Позволяет вырезать камень поддержки доступного уровня.'],
-]);
+import type { ItemDescription } from '#studio/studio-descriptions';
 
-export function itemUse(name: string): string | undefined {
-  return itemUses.get(name);
+import { shallowRef } from 'vue';
+
+// Official Russian texts from poe2db (pnpm studio:descriptions), loaded as their own chunk after start-up.
+const byName = shallowRef<Record<string, ItemDescription | undefined>>({});
+
+// Without the texts Studio still works; the item card just shows no description.
+import('./item-descriptions.ru.json').then((texts) => {
+  byName.value = texts.default;
+}).catch(() => undefined);
+
+// Leveled names such as "Thaumaturgic Flux (Level 20)" share their base page.
+export function itemInfo(name: string): ItemDescription | undefined {
+  return byName.value[name] ?? byName.value[name.replace(/ \(Level \d+\)$/u, '')];
 }
