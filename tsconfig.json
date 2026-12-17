@@ -16,49 +16,9 @@
     "baseUrl": ".",
     "rootDir": ".",
     "module": "ESNext",
-    "paths": {
-      "~~@types/*": [
-        "@types/*"
-      ],
-      "~~dev/*": [
-        "dev/*"
-      ],
-      "~~download/*": [
-        "download/*"
-      ],
-      "~~itemFilter/*": [
-        "itemFilter/*"
-      ],
-      "~~libs/*": [
-        "libs/*"
-      ],
-      "~~logs/*": [
-        "logs/*"
-      ],
-      "~~node_modules/*": [
-        "node_modules/*"
-      ],
-      "~~sh/*": [
-        "sh/*"
-      ],
-      "~~src/*": [
-        "src/*"
-      ],
-      "~~utils/*": [
-        "utils/*"
-      ],
-      "~~web/*": [
-        "web/*"
-      ],
-      "~~let_me_in_filter/*": [
-        "let_me_in_filter/*"
-      ]
-    },
     "resolveJsonModule": true,
     "types": [
       "@types/node",
-      "@types/bun",
-      "@types/cli-progress",
       "vite/client"
     ],
     "allowJs": true,

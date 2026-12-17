@@ -26,9 +26,21 @@ pnpm test:filter
 | `studio/` | Локальный HTTP API, ресурсы студии и симулятор дропа. |
 | `market/` | Контракт и загрузка котировок, валютные курсы и расчёт рыночных тиров. |
 | `itemFilter/` | CLI, генерация, разбор и проверка синтаксиса фильтра. |
-| `legacy/currency/` | Старый пайплайн Bun с историей котировок в `db/exile.sqlite`. |
+| `db/` | Архив SQLite со снимками прежнего валютного пайплайна. |
 
 `pnpm filter --save-market generated/market.json` сохраняет общий снимок. Студия читает его через локальный API, а генератор использует тот же снимок при запуске с `--market generated/market.json`. Оба используют котировки в Divine и общие границы тиров из `market/`. Для этого пути SQLite не требуется.
+
+`pnpm lint:oxlint` проверяет JS и TS, в том числе скрипты Vue. `pnpm lint:vue` проверяет компоненты Vue вместе с их шаблонами.
+
+## GitHub Pages
+
+Обнови цены и фильтр одной командой и добавь оба файла из `pages-data/` в один коммит.
+
+```sh
+pnpm filter --save-market pages-data/market.json --output pages-data/let_me_in.filter
+```
+
+При пуше в `main` GitHub Actions проверит соответствие файлов и опубликует `dist/`. На сайте доступны редактор, проверка и экспорт. Для записи в папку игры запусти `pnpm studio`.
 
 [Изменения фильтров GGG в 1.0](https://pathofexile2.com/news/1420) · [API poe.ninja](https://poe.ninja/docs/api)
 
@@ -51,129 +63,3 @@ pnpm studio
 Иконки валюты и наград синхронизируются из каталога poe.ninja командой `pnpm studio:icons`. Для конвертации PNG и JPEG при синхронизации нужен `cwebp` (`brew install webp`). Иконки хранятся в WebP в локальном кэше `public/item-icons/` и используются в списке предметов и на сцене. После синхронизации обнови страницу редактора.
 
 Если папка игры расположена иначе, запусти редактор с `LOOT_STUDIO_FILE`, указав полный путь к файлу фильтра. Запуск редактора и сохранение работают через loopback. Сеть нужна только для обновления котировок через `pnpm filter`. Чтобы отредактировать новый снимок, импортируй `generated/let_me_in.filter` в редактор.
-
-<details>
-<summary>История проекта и старый пайплайн котировок</summary>
-
-## Описание структуры проекта
-
-## 📂 Структура папок
-
-| Папка       | Описание                                                                                        |
-|-------------|-------------------------------------------------------------------------------------------------|
-| **@types**  | Содержит типы TypeScript для типизации данных и интерфейсов.                                    |
-| **legacy/currency** | Старые скрипты Bun и подключение к SQLite. |
-| **dev**     | Папка для отладки и тестирования кода.                                                          |
-| **download**| Хранилище для собранных данных, загруженных из интернета.                                       |
-| **itemFilter** | Генератор фильтра и правила PoE 2.                             |
-| **libs**    | Сторонние библиотеки и модули, используемые в проекте, но не включенные в `node_modules`.       |
-| **utils**   | Вспомогательные глобальные функции и утилиты, доступные только для чтения.                      |
-| **web**     | Функции для скрепинга веб-страниц, специфичные для poe2.                                        |
-| **src**     | Фронтенд часть проекта, написанная на Vue.js.                                                   |
-
-## Последовательность работы скриптов:
-1. Скрининг котировок. Данные сохраняются в `download/currency-history`
-
-```
-pnpm screening
-```
-
-2. Фильтрация котировок. Данные сохраняются в `download/currency-history-filtered`
-
-```
-pnpm filter:legacy
-```
-
-Высчитывается средняя цена предложений и удаляются предложения которые выше 33% от средней цены.
-
-3. Генерация `generate/exchange-currency.json`.
-
-Используются данные отфильтрованные в предыдущем шаге.
-
-Рассчитываются коэффициенты курса и стока. Расчитывается сила стока каждого предложения, какую часть стока в офере занимает по отношению к сумме всех стоков.
-
-Если в офере сила стока 51% и выше, то используется коэффициент курса этого предложения.
-
-Иначе, высчитывается средний уровень стока - 30%. У кого сила стока меньше фильтруются.
-
-И с новыми данными проделывается расчёт среднего коэффицента курса. Средний коэффициент курса и используетя как результат.
-
-```
-pnpm generate-exchange
-```
-chmod +x script.sh
-
-alexcvzz.vscode-sqlite - cmd + shift + p -> open db
-
-### db using example
-
-```js
-import { goods } from './legacy/currency/utils.ts'
-import type { Goods } from './legacy/currency/utils.ts'
-
-const goodsExample = [
-  // ...
-  {
-    title: 'Expedition Coinage & Artifacts',
-    group_id: 'expedition', // этот используется ключ в бд
-    items: [
-      'exotic-coinage',
-      'broken-circle-artifact',
-      'black-scythe-artifact',
-      'order-artifact',
-      'sun-artifact',
-    ],
-  },
-  // ...
-]
-```
-
-```ts
-import type { DbOffer, Offer } from '~~@types/currency-json';
-import { db } from './legacy/currency/connect.ts';
-
-async function scripts() {
-  try {
-    const query = db.query(`
-      SELECT * FROM exchange_offers WHERE date = '22.01.2025' AND group_id = 'currency'`);
-    const data = query.all() as DbOffer[];
-    console.log('data', data);
-  } catch (error) {
-    console.error('Error', error);
-  } finally {
-    db.close();
-  }
-}
-```
-
-example
-
-```ts
-import type { DbOffer, Offer } from '~~@types/currency-json';
-import { readdir } from 'node:fs/promises';
-import { getCurrentDate, goods } from './legacy/currency/utils.ts';
-import { db } from './legacy/currency/connect.ts';
-import { sleep } from '~~utils/sleep';
-
-async function scripts() {
-  const currentDate = getCurrentDate();
-
-  for (const good of goods) {
-    const query = db.query(`
-      SELECT * FROM currency_offers WHERE date = $currentDate AND group_id = $good
-      `);
-
-    const offers = query.all({
-      $currentDate: currentDate,
-      $good: good.group_id,
-    }) as DbOffer[];
-
-    console.log('offers', offers);
-    await sleep(4000);
-  }
-}
-
-scripts().then().catch(console.error);
-```
-
-</details>

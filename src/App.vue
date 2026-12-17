@@ -589,6 +589,7 @@
   import { itemUse } from './studio-item-info.ts';
   import { colorFields, gameColors, gameIcons, groundSprite, hex, minimapSizes, namedColor, paint, rgb } from './studio-look.ts';
 
+  const pages = import.meta.env.MODE === 'pages';
   const priceFormat = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 4 });
   const moneyIcons = { Chaos: chaosIcon, Divine: divineIcon, Exalted: exaltedIcon, Mirror: mirrorIcon };
 
@@ -811,7 +812,7 @@
   const canPlayAlert = computed(() => {
     const { id, volume } = sceneSound.value;
 
-    return id !== undefined && Number.isInteger(id) && id >= 1 && id <= 16 && volume > 0;
+    return !pages && id !== undefined && Number.isInteger(id) && id >= 1 && id <= 16 && volume > 0;
   });
   watch([sceneName, () => sceneSound.value.id, () => sceneSound.value.volume, sceneVisible], stopGameAlert);
   watch([sceneName, sceneBeam], () => {
@@ -1158,7 +1159,7 @@
       }
       if (automatic && (loading.value || saving.value || dirty.value || revision.value !== previousRevision))
         return;
-      const nextMarket = data.market == null ? undefined : readMarket(data.market);
+      const nextMarket = data.market === null || data.market === undefined ? undefined : readMarket(data.market);
       if (!automatic) {
         setDocument(data.source);
       } else if (data.revision !== previousRevision) {
@@ -1189,6 +1190,33 @@
     } finally {
       if (!automatic)
         loading.value = false;
+    }
+  }
+
+  async function loadPublishedFilter(): Promise<void> {
+    const base = import.meta.env.BASE_URL;
+    try {
+      const [filterResponse, marketResponse] = await Promise.all([
+        fetch(`${base}let_me_in.filter`),
+        fetch(`${base}market.json`),
+      ]);
+      if (!filterResponse.ok || !marketResponse.ok)
+        throw new Error('Не удалось загрузить опубликованный фильтр и цены.');
+      const [text, snapshot] = await Promise.all([
+        filterResponse.text(),
+        marketResponse.json().then(readMarket),
+      ]);
+      if (!dirty.value) {
+        setDocument(text);
+        savedSource.value = source.value;
+      }
+      market.value = snapshot;
+      if (economy.value)
+        economyUnit.value = economy.value.preferred;
+    } catch {
+      notify('error', 'Не удалось загрузить опубликованный фильтр и цены.');
+    } finally {
+      loading.value = false;
     }
   }
 
@@ -1416,6 +1444,10 @@
   let refreshInterval: number | undefined;
   onMounted(() => {
     window.addEventListener('beforeunload', warnBeforeLeaving);
+    if (pages) {
+      void loadPublishedFilter();
+      return;
+    }
     window.addEventListener('focus', refreshLocalFilter);
     refreshInterval = window.setInterval(refreshLocalFilter, 10_000);
     void load('initial');

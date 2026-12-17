@@ -5,19 +5,11 @@ import { createHash, randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import process from 'node:process';
 
 import { validateFilter } from '#filter/validate';
 import { readMarket } from '#market/snapshot';
 
 const limit = 1_000_000;
-const gameFile = path.resolve(process.env.LOOT_STUDIO_FILE ?? path.join(
-  os.homedir(),
-  'Documents',
-  'My Games',
-  'Path of Exile 2',
-  'let_me_in.filter',
-));
 const generatedFile = path.resolve('generated/let_me_in.filter');
 const baseline = path.resolve('itemFilter/originFilter.filter');
 const snapshotFile = path.resolve('generated/market.json');
@@ -55,7 +47,14 @@ async function body(request: IncomingMessage): Promise<unknown> {
   return JSON.parse(data) as unknown;
 }
 
-export function studioLocal(): Plugin {
+export function studioLocal(file: string | undefined): Plugin {
+  const gameFile = path.resolve(file ?? path.join(
+    os.homedir(),
+    'Documents',
+    'My Games',
+    'Path of Exile 2',
+    'let_me_in.filter',
+  ));
   let saving = false;
 
   async function handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
