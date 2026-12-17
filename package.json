@@ -18,6 +18,7 @@
     "push": "git status -s && bumpp",
     "filter": "node itemFilter/index.ts",
     "filter:check": "node itemFilter/check.ts",
+    "prices:update": "sh sh/update-pages-prices.sh",
     "test:filter": "node --test itemFilter/*.test.ts",
     "lint": "pnpm lint:oxlint && pnpm lint:vue",
     "lint:oxlint": "oxlint .",

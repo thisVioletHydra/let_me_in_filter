@@ -34,13 +34,15 @@ pnpm test:filter
 
 ## GitHub Pages
 
-Обнови цены и фильтр одной командой и добавь оба файла из `pages-data/` в один коммит.
+Запусти из актуальной локальной ветки `main`.
 
 ```sh
-pnpm filter --save-market pages-data/market.json --output pages-data/let_me_in.filter
+pnpm prices:update
 ```
 
-При пуше в `main` GitHub Actions проверит соответствие файлов и опубликует `dist/`. На сайте доступны редактор, проверка и экспорт. Для записи в папку игры запусти `pnpm studio`.
+Команда скачает котировки, соберёт фильтр, закоммитит только два файла из `pages-data/` и запушит `main`. GitHub Actions проверит соответствие файлов и опубликует `dist/`. Если пуш прервётся после коммита, повтори его через `git push origin main`.
+
+На сайте доступны редактор, проверка и экспорт. Для записи в папку игры запусти `pnpm studio`.
 
 [Изменения фильтров GGG в 1.0](https://pathofexile2.com/news/1420) · [API poe.ninja](https://poe.ninja/docs/api)
 
