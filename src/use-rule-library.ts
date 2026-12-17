@@ -97,9 +97,25 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
 
     return 'Все правила';
   });
-  const visibleRules = computed(() => {
+  const status = ref<'all' | 'show' | 'hide' | 'off'>('all');
+
+  function ruleStatus(rule: Rule) {
+    if (rule.enabled === false)
+      return 'off' as const;
+
+    return /^\s*Hide\b/u.test(rule.header) ? 'hide' as const : 'show' as const;
+  }
+
+  const matchingRules = computed(() => {
     const search = query.value.trim().toLocaleLowerCase();
     const group = activeGroup.value;
+
+    const ruleNumberMatch = /^#(\d+)$/u.exec(search);
+    if (ruleNumberMatch) {
+      const rule = draft.value.rules[Number(ruleNumberMatch[1]) - 1];
+
+      return rule ? [rule] : [];
+    }
 
     return draft.value.rules.filter((rule) => {
       if (search)
@@ -114,6 +130,17 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
       return groupOf(rule) === group;
     });
   });
+  const totals = computed(() => {
+    const counts = { all: matchingRules.value.length, show: 0, hide: 0, off: 0 };
+
+    for (const rule of matchingRules.value)
+      counts[ruleStatus(rule)]++;
+
+    return counts;
+  });
+  const visibleRules = computed(() => status.value === 'all'
+    ? matchingRules.value
+    : matchingRules.value.filter((rule) => ruleStatus(rule) === status.value));
   const rulePageCount = computed(() => Math.max(1, Math.ceil(visibleRules.value.length / rulesPerPage)));
   const currentRulePage = computed(() => Math.min(rulePage.value, rulePageCount.value - 1));
   const pagedRules = computed(() => visibleRules.value.slice(
@@ -161,9 +188,6 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
   }
 
   function ruleSummary(rule: Rule): string {
-    if (rule.enabled === false)
-      return 'Выключено';
-
     const stack = /^>=\s*(\d+)$/u.exec(command(rule, 'StackSize'))?.[1];
     const market = marketGroup(rule);
     const category = market && libraryCategory.value === `pool:${market.pool}` && !query.value
@@ -193,6 +217,7 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
 
   function selectGroup(name: string): void {
     activeGroup.value = name;
+    status.value = 'all';
     query.value = '';
     rulePage.value = 0;
     const rule = visibleRules.value[0];
@@ -204,6 +229,7 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
     const next = parseFilter(text);
     draft.value = next;
     activeGroup.value = 'Все правила';
+    status.value = 'all';
     query.value = '';
     rulePage.value = 0;
     const first = next.rules.find((rule) => tags(rule, 'BaseType').includes('Divine Orb')) ?? next.rules[0];
@@ -212,6 +238,9 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
   }
 
   return {
+    status,
+    totals,
+    ruleStatus,
     activeGroup,
     bases,
     categoryPanel,

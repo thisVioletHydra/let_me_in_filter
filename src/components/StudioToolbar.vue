@@ -25,10 +25,10 @@
       <button class="button" aria-haspopup="dialog" @click="emit('validate')">
         Проверить синтаксис
       </button>
-      <button class="button" @click="exportFilter">
-        Экспорт
+      <button class="button" :class="{ primary: !connected }" @click="exportFilter">
+        {{ connected ? 'Экспорт' : 'Скачать .filter' }}
       </button>
-      <button class="button primary" :disabled="!connected || saving || loading" @click="save">
+      <button v-if="connected" class="button primary" :disabled="saving || loading" @click="save">
         {{ saving ? 'Записываю…' : 'Сохранить в игру' }}
       </button>
     </div>

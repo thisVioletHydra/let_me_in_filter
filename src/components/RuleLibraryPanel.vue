@@ -6,7 +6,12 @@
         ＋
       </button>
     </div>
-    <label class="search"><span aria-hidden="true">⌕</span><input v-model="query" type="search" placeholder="Найти предмет" aria-label="Поиск по предмету" @input="rulePage = 0; categoryPanel = undefined"></label>
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
+      </svg>
+      <input v-model="query" type="search" placeholder="Предмет, условие или #номер" aria-label="Поиск по предмету, условию или номеру правила" @input="rulePage = 0; categoryPanel = undefined" @keydown.enter.prevent="pagedRules[0] && pickRule(pagedRules[0])">
+    </label>
     <div class="library-browser" :class="{ 'is-browsing': categoryPanel && !query }">
       <nav class="library-filters" aria-label="Категории правил">
         <div class="library-nav-tabs" role="group" aria-label="Раздел библиотеки">
@@ -66,14 +71,23 @@
             </button>
           </div>
         </div>
+        <div class="status-tabs" role="group" aria-label="Действие правила">
+          <button v-for="(label, key) in labels" :key="key" type="button" :aria-pressed="status === key" @click="status = key; rulePage = 0">
+            {{ label }} <b>{{ totals[key] }}</b>
+          </button>
+        </div>
         <div class="rules-list">
           <button v-for="rule in pagedRules" :key="rule.id" class="rule-row" :class="{ chosen: rule.id === selectedId }" :aria-pressed="rule.id === selectedId" :title="ruleName(rule)" @click="pickRule(rule)">
             <i :style="{ background: paint(rgb(rule, 'SetBorderColor')) }"></i>
             <span><strong>{{ ruleName(rule) }}</strong><small>{{ ruleSummary(rule) }}</small></span>
-            <b>{{ rules.indexOf(rule) + 1 }}</b>
+            <span class="rule-meta">
+              <b>#{{ rules.indexOf(rule) + 1 }}</b>
+              <span :class="ruleStatus(rule)">{{ labels[ruleStatus(rule)] }}</span>
+            </span>
           </button>
           <p v-if="!visibleRules.length" class="empty">
             Ничего не найдено.
+            <button class="text-button" type="button" @click="chooseCategory('all')">Показать все правила</button>
           </p>
         </div>
         <nav v-if="rulePageCount > 1" class="rule-pagination" aria-label="Страницы правил">
@@ -106,6 +120,9 @@ const props = defineProps<{
 const emit = defineEmits<{ prices: [], addRule: [] }>();
 
 const {
+  status,
+  totals,
+  ruleStatus,
   activeGroup,
   categoryPanel,
   currentRulePage,
@@ -129,4 +146,36 @@ const {
   ruleSummary,
   selectGroup,
 } = props.library;
+const labels = { all: 'Все', show: 'Показ', hide: 'Скрытие', off: 'Выкл.' };
 </script>
+
+<style scoped>
+.search:focus-within { border-color: var(--accent); }
+.status-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  margin-bottom: 8px;
+  padding: 3px;
+  background: var(--well);
+  border-radius: 10px;
+}
+.status-tabs button {
+  display: grid;
+  gap: 1px;
+  padding: 5px 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  cursor: pointer;
+}
+.status-tabs b { font-size: 13px; font-variant-numeric: tabular-nums; }
+.status-tabs button:hover { background: var(--panel-raised); }
+.status-tabs button[aria-pressed=true] { background: var(--accent-wash); color: var(--accent); }
+.rule-meta { display: grid; justify-items: end; gap: 3px; font-size: 10px; }
+.rule-meta span { padding: 1px 5px; border-radius: 4px; background: var(--well); color: var(--muted); }
+.rule-meta .show { color: var(--success); background: #19332f; }
+.rule-meta .hide { color: var(--danger); background: #402530; }
+</style>
