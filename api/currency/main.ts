@@ -2,7 +2,7 @@ import colors from 'ansi-colors';
 import { main as filterOffersAndRecordDb } from '~~api/currency/filter';
 import { main as getOffersAndRecordDb } from '~~api/currency/index';
 import { main as calculateExchangeAndRecordDb } from '~~api/currency/result';
-import { getCurrentDate, goods, singleBar, tableNames } from '~~api/currency/utils';
+import { getCurrentDate, goods, singleBar } from '~~api/currency/utils';
 import { db } from '~~db/connect';
 import { sleep } from '~~utils/sleep';
 /**

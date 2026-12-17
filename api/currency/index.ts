@@ -1,9 +1,8 @@
 import type { CurrencyID } from '~~@types/currency';
 import type { CurrencyResponse, Offer } from '~~@types/currency-json';
 
-import type { Goods, goods } from '~~api/currency/utils';
-import Bun from 'bun';
-import { getCurrentDate, singleBar } from '~~api/currency/utils';
+import type { Goods } from '~~api/currency/utils';
+import { singleBar } from '~~api/currency/utils';
 
 import { db } from '~~db/connect';
 import { sleep } from '~~utils/sleep';

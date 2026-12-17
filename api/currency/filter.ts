@@ -1,10 +1,6 @@
-import type { Goods, goods } from '~~api/currency/utils';
-import type { DbOffer, Offer } from '~~@types/currency-json';
-import { mkdir, readdir } from 'node:fs/promises';
-import { normalize } from 'node:path';
-import process from 'node:process';
-import { SingleBar } from 'cli-progress';
-import { getCurrentDate, singleBar } from '~~api/currency/utils';
+import type { Goods } from '~~api/currency/utils';
+import type { DbOffer } from '~~@types/currency-json';
+import { singleBar } from '~~api/currency/utils';
 import { db } from '~~db/connect';
 import { sleep } from '~~utils/sleep';
 
