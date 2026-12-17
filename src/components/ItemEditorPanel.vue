@@ -3,7 +3,7 @@
     <div v-if="selected" class="preview card">
       <div v-if="testDrop && extracted" class="parsed" role="status">
         <strong>{{ extracted }}</strong>
-        <span>{{ sample.itemClass }} · {{ sample.rarity }} · {{ sample.itemLevel ? 'iLvl ' + sample.itemLevel : 'iLvl неизвестен' }} · ×{{ sample.stack }}</span>
+        <span>{{ sample.itemClass === 'Stackable Currency' ? 'Валюта' : [sample.itemClass, sample.rarity].filter(Boolean).join(' · ') }} · {{ sample.itemLevel ? 'iLvl ' + sample.itemLevel : 'iLvl неизвестен' }} · ×{{ sample.stack }}</span>
         <span v-if="sample.unidentifiedItemTier">Тир предмета {{ sample.unidentifiedItemTier }}</span>
         <span v-if="!simulation?.rule.id">Совпадений нет. Показан стандартный вид.</span>
         <span>Зона для проверки задаётся вручную. Недостающие параметры приблизительны.</span>
@@ -30,6 +30,7 @@
           </strong>
           <strong v-else>Нет котировки</strong>
           <small v-if="price && economyUnit !== 'Divine'">{{ formatPrice(price.divines) }} Divine</small>
+          <small v-if="price && testDrop && sample.stack > 1">{{ formatPrice(props.prices.convertPrice(price.divines / sample.stack)) }} {{ economyUnit }} за штуку</small>
         </div>
         <div class="facts">
           <strong>{{ tier ? 'Рынок · ' + tier : 'Без рыночного тира' }}</strong>
