@@ -1,13 +1,21 @@
 import type { tiers } from '#market/tiers';
 
 const listExchange = {
-  SS: {
+  SSS: {
     text: 'rgba(255, 0, 255, 1)', // Fuchsia
     border: 'rgba(255, 0, 255, 1)', // Fuchsia
     background: 'rgba(255, 255, 255, 1)',
     playerSound: 6,
     playerEffect: 'Pink',
     minimap: ['Star', 'Pink', 'Large'],
+  },
+  SS: {
+    text: 'rgba(0, 92, 255, 1)', // Royal Blue
+    border: 'rgba(0, 92, 255, 1)', // Royal Blue
+    background: 'rgba(255, 255, 255, 1)',
+    playerSound: 6,
+    playerEffect: 'Blue',
+    minimap: ['Star', 'Blue', 'Large'],
   },
   S: {
     text: 'rgba(255, 44, 0, 1)', // Orange Red

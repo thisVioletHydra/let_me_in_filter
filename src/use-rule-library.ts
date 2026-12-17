@@ -1,11 +1,13 @@
 import type { Ref } from 'vue';
 import type { FilterDocument, Rule } from '#filter/studio';
+import type { TierItem } from './price-tiers.ts';
 
 import { parseLookup } from './extractor.ts';
 import { computed, ref } from 'vue';
 import { command, conditions, groupOf, marketGroup, parseFilter, rulePool, tags, writeFilter } from '#filter/studio';
-import { currencyLabels } from '#market/currency';
 import { poolLabels } from '#market/tiers';
+import { librarySections } from './library-sections.ts';
+import { conditionalItem, statusTotals, usePriceTiers } from './price-tiers.ts';
 
 export function useRuleLibrary(draft: Ref<FilterDocument>) {
   const navigation = ref(0);
@@ -44,20 +46,7 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
 
     return counts;
   });
-  const marketSections = computed(() => {
-    const clusters = [
-      { label: 'Валюта', pools: Object.keys(currencyLabels) },
-      { label: 'Материалы', pools: ['Forgemarks', 'Verisium', 'Essences', 'Runes', 'SoulCores'] },
-      { label: 'Камни', pools: ['SkillGems', 'SpiritGems', 'SupportGems', 'LineageSupportGems', 'UncutGems'] },
-      { label: 'Механики и награды', pools: ['Fragments', 'Abyss', 'Ritual', 'Expedition', 'Delirium', 'Breach', 'Idols'] },
-    ];
-    const known = new Set(clusters.flatMap(({ pools }) => pools));
-
-    return [
-      ...clusters.map(({ label, pools }) => ({ label, pools: pools.filter((pool) => marketPoolOptions.value.includes(pool)) })),
-      { label: 'Прочее', pools: marketPoolOptions.value.filter((pool) => !known.has(pool)) },
-    ].filter(({ pools }) => pools.length > 0);
-  });
+  const marketSections = computed(() => librarySections(marketPoolOptions.value));
   const marketPool = computed({
     get: () => marketPoolOptions.value.includes(selectedPool.value) ? selectedPool.value : marketPoolOptions.value[0] ?? 'Currency',
     set: (pool: string) => {
@@ -76,7 +65,7 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
     if (group === 'Все правила')
       return 'all';
 
-    if (group.startsWith('pool:'))
+    if (group.startsWith('pool:') || group.startsWith('tier:'))
       return group;
 
     if (group.startsWith('Рынок ·'))
@@ -90,6 +79,9 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
 
     if (libraryCategory.value.startsWith('static:'))
       return activeGroup.value;
+
+    if (libraryCategory.value.startsWith('tier:'))
+      return `Тир ${libraryCategory.value.slice(5)} · все механики`;
 
     if (libraryCategory.value.startsWith('pool:')) {
       const pool = poolLabels[marketPool.value] ?? marketPool.value;
@@ -134,6 +126,9 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
       if (group.startsWith('pool:'))
         return rulePool(rule) === group.slice(5);
 
+      if (group.startsWith('tier:'))
+        return marketGroup(rule)?.tier === group.slice(5);
+
       return groupOf(rule) === group;
     });
 
@@ -145,25 +140,16 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
 
     return matches;
   });
-  const totals = computed(() => {
-    const counts = { all: matchingRules.value.length, show: 0, hide: 0, off: 0 };
-
-    for (const rule of matchingRules.value)
-      counts[ruleStatus(rule)]++;
-
-    return counts;
-  });
+  // A price tier lists items, so its tabs count items too.
+  const totals = computed(() => statusTotals(matchingRules.value, ruleStatus, libraryCategory.value.startsWith('tier:') && !query.value.trim()));
   const visibleRules = computed(() => status.value === 'all'
     ? matchingRules.value
     : matchingRules.value.filter((rule) => ruleStatus(rule) === status.value));
+  const { galleryOpen, tierItemCounts, tierItems } = usePriceTiers({ draft, libraryCategory, visibleRules, query });
   const selected = computed(() => draft.value.rules.find((rule) => rule.id === selectedId.value));
   const bases = computed(() => selected.value ? tags(selected.value, 'BaseType') : []);
-  const itemsPerPage = 8;
-  const itemPage = ref(0);
-  const itemPageCount = computed(() => Math.max(1, Math.ceil(bases.value.length / itemsPerPage)));
-  const pagedItems = computed(() => bases.value.slice(itemPage.value * itemsPerPage, (itemPage.value + 1) * itemsPerPage));
   const classes = computed(() => selected.value ? tags(selected.value, 'Class') : []);
-  const itemName = computed(() => example.value || bases.value[0] || classes.value[0] || 'Предмет по условиям');
+  const itemName = computed(() => example.value || bases.value[0] || classes.value[0] || conditionalItem);
 
   const selectedIndex = computed(() => draft.value.rules.findIndex((rule) => rule.id === selectedId.value));
 
@@ -179,7 +165,6 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
     selectedId.value = rule.id;
     const names = tags(rule, 'BaseType');
     example.value = name || (names.includes('Divine Orb') ? 'Divine Orb' : '');
-    itemPage.value = Math.max(0, Math.floor(names.indexOf(example.value) / itemsPerPage));
   }
 
   function ruleName(rule: Rule): string {
@@ -215,6 +200,14 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
   }
 
   function chooseCategory(category: string): void {
+    if (category.startsWith('tier:')) {
+      categoryPanel.value = undefined;
+      selectGroup(category);
+      galleryOpen.value = true;
+
+      return;
+    }
+
     if (category.startsWith('pool:')) {
       marketPool.value = category.slice(5);
       categoryPanel.value = undefined;
@@ -229,6 +222,13 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
 
   function pickRule(rule: Rule): void {
     selectRule(rule, query.value.trim() ? ruleName(rule) : '');
+    galleryOpen.value = false;
+    mobilePane.value = 'editor';
+  }
+
+  function pickItem({ rule, name }: TierItem): void {
+    selectRule(rule, name === conditionalItem ? '' : name);
+    galleryOpen.value = false;
     mobilePane.value = 'editor';
   }
 
@@ -264,8 +264,6 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
     classes,
     example,
     itemName,
-    itemPage,
-    itemPageCount,
     libraryCategory,
     libraryResultsTitle,
     marketGroups,
@@ -273,8 +271,10 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
     marketPoolOptions,
     marketSections,
     mobilePane,
-    pagedItems,
     poolCounts,
+    galleryOpen,
+    tierItemCounts,
+    tierItems,
     query,
     selected,
     selectedCode,
@@ -283,6 +283,7 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
     staticGroups,
     visibleRules,
     chooseCategory,
+    pickItem,
     pickRule,
     ruleCategory,
     ruleName,

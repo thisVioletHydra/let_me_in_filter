@@ -2,14 +2,12 @@ import { command, parseFilter, setCommand, tags, writeFilter } from './studio.ts
 
 const fallbackHeader = 'Show # Conquerors of Wraeclast Forgemarks';
 const palettes = {
-  bright: { text: '255 239 179', border: '255 186 79', background: '100 19 16' },
   warm: { text: '249 218 151', border: '225 129 63', background: '75 20 18' },
   muted: { text: '228 197 150', border: '157 74 52', background: '44 20 19' },
 };
 
+// SSS, SS and S keep the shared top-tier look, so only cheaper Forgemarks take the league palette.
 const marketPalette = new Map([
-  ['SS', palettes.bright],
-  ['S', palettes.bright],
   ['A', palettes.warm],
   ['B', palettes.warm],
   ['C', palettes.warm],

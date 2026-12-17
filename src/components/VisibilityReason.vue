@@ -1,18 +1,9 @@
 <template>
-  <section v-if="hidden || selectedHide || boundary" class="why" :class="{ visible: !hidden }" aria-live="polite">
-    <h3>{{ verdict.unresolved.length ? 'Предварительно · ' : '' }}{{ hidden ? 'Скрыто' : 'Видно' }} в зоне {{ sample.areaLevel }}{{ actual ? ' · правило №' + (index + 1) : ' · по умолчанию' }}</h3>
-    <p v-if="actual">{{ explanation }}</p>
-    <p v-else>Ни одно проверенное правило не подошло.</p>
-    <p v-if="!testDrop && selected.id !== actual?.id">
-      На сцене показано выбранное правило №{{ selectedNumber }}. {{ !selected.enabled ? 'Оно выключено.' : 'Для этой зоны сработало другое правило.' }}
-    </p>
-    <div v-if="boundary" class="compare">
-      <span>Сравнить зоны</span>
-      <button v-for="step in boundary" :key="step.level" type="button" :aria-pressed="testDrop && sample.areaLevel === step.level" @click="check(step.level)">
-        {{ step.level }} · {{ step.hide ? 'скрыто' : 'видно' }}
-      </button>
-    </div>
-    <button v-else-if="!testDrop" class="text-button" @click="check(sample.areaLevel)">Показать результат в зоне {{ sample.areaLevel }}</button>
+  <section v-if="hidden || selectedHide" class="why" :class="{ visible: !hidden }" :title="explanation" aria-live="polite">
+    <strong>{{ headline }}</strong>
+    <span v-if="actual">правило №{{ index + 1 }}</span>
+    <span v-for="note in notes" :key="note">{{ note }}</span>
+    <span v-if="!testDrop && selected.id !== actual?.id" class="scene-note">на сцене №{{ selectedNumber }}{{ selected.enabled ? '' : ' · выкл.' }}</span>
   </section>
 </template>
 
@@ -24,29 +15,40 @@ import { computed } from 'vue';
 import { command, conditions, tags } from '#filter/studio';
 
 const props = defineProps<{ scene: ReturnType<typeof useDropScene>, selected: Rule }>();
-const { draft, sceneName, verdict, sample, testDrop, previewAt } = props.scene;
+const { draft, sceneName, verdict, sample, testDrop } = props.scene;
 const index = computed(() => draft.value.rules.findIndex((rule) => rule.id === verdict.value.rule.id));
 const actual = computed(() => draft.value.rules[index.value]);
 const selectedNumber = computed(() => draft.value.rules.indexOf(props.selected) + 1);
 const selectedHide = computed(() => props.selected.header.startsWith('Hide'));
 const hidden = computed(() => verdict.value.rule.header.startsWith('Hide'));
-const boundary = computed(() => {
-  const source = actual.value ?? props.selected;
-  const limit = /^(?:>=|<)\s*(\d+)$/u.exec(command(source, 'AreaLevel'));
-  if (limit === null)
-    return undefined;
+const areaLimit = computed(() => {
+  const limit = actual.value ? /^(>=|<)\s*(\d+)$/u.exec(command(actual.value, 'AreaLevel')) : null;
 
-  const level = Number(limit[1]);
-  if (level < 2 || level > 100)
-    return undefined;
+  return limit ? { from: limit[1] === '>=', level: Number(limit[2]) } : undefined;
+});
+const basicCurrency = computed(() => actual.value !== undefined && /# (?:Progression: )?Basic currency/u.test(actual.value.header));
+const headline = computed(() => {
+  const draftNote = verdict.value.unresolved.length ? 'Предварительно · ' : '';
+  const limit = areaLimit.value;
+  if (actual.value === undefined)
+    return `${draftNote}Ни одно правило не подошло`;
 
-  const steps = [level - 1, level].map((area) => {
-    const result = previewAt(area);
+  if (hidden.value)
+    return draftNote + (limit?.from ? `Скрыто с ${limit.level}-й зоны` : `Скрыто в зоне ${sample.areaLevel}`);
 
-    return { level: area, hide: result.rule.header.startsWith('Hide'), uncertain: result.unresolved.length > 0 };
+  return draftNote + (limit && !limit.from ? `Видно до ${limit.level - 1}-й зоны` : `Видно в зоне ${sample.areaLevel}`);
+});
+const notes = computed(() => {
+  const rule = actual.value;
+  if (rule === undefined)
+    return [];
+
+  const other = conditions(rule).map((line) => line.trim()).filter((line) => {
+    return !line.startsWith('BaseType ') && !line.startsWith('AreaLevel ') && !(basicCurrency.value && line.startsWith('Class '));
   });
+  const fixed = basicCurrency.value && tags(rule, 'BaseType').includes(sceneName.value) ? ['порог группы валют, цена не влияет'] : [];
 
-  return steps.some((step) => step.uncertain) || steps[0].hide === steps[1].hide ? undefined : steps;
+  return [...other, ...fixed];
 });
 const explanation = computed(() => {
   const rule = actual.value;
@@ -66,20 +68,14 @@ const explanation = computed(() => {
 
   return reason + details + price;
 });
-
-function check(level: number) {
-  sample.areaLevel = level;
-  testDrop.value = true;
-}
 </script>
 
 <style scoped>
-.why { grid-column: 1 / -1; margin-top: 5px; padding: 10px 12px; border-radius: 8px; border-left: 3px solid var(--danger); background: #35212c; color: var(--danger); overflow-wrap: anywhere; }
-.why.visible { background: #19332f; border-color: var(--success); color: var(--success); }
-.why h3 { font-size: 14px; }
-.why p { font-size: 13px; line-height: 1.45; margin-top: 4px; color: var(--text); }
-.compare { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 9px; font-size: 12px; }
-.compare span { color: var(--muted); margin-right: 4px; }
-.compare button { background: var(--well); padding: 6px 10px; border: 1px solid var(--line-hover); border-radius: 6px; color: var(--text); }
-.compare button:hover, .compare button[aria-pressed=true] { border-color: currentColor; color: inherit; }
+.why { --tone: var(--danger); grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; margin-top: 6px; padding: 5px 12px; border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent); border-radius: 999px; background: color-mix(in srgb, var(--tone) 9%, transparent); color: var(--muted); font-size: 12px; line-height: 1.4; }
+.why.visible { --tone: var(--success); }
+.why strong { display: inline-flex; align-items: center; gap: 7px; color: var(--tone); font-weight: 650; }
+.why strong::before { content: ''; inline-size: 7px; block-size: 7px; border-radius: 50%; background: currentColor; }
+.why > span::before { content: '·'; margin-inline: 8px; color: var(--quiet); }
+.why .scene-note { margin-inline-start: auto; color: var(--quiet); }
+.why .scene-note::before { content: none; }
 </style>

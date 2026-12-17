@@ -34,17 +34,20 @@ export function makeEconomy(market: Market) {
   const preferred: Unit = market.referenceCurrency === 'exalted' && rates.Exalted !== undefined
     ? 'Exalted'
     : rates.Chaos === undefined ? (rates.Exalted === undefined ? 'Divine' : 'Exalted') : 'Chaos';
-  const pools = new Map([...marketPools(quotes)].map(([pool, { quotes: entries, cutoffs }]) => {
-    const bands = tiers.map(([tier]) => {
+  const marketByPool = marketPools(quotes);
+  const pools = new Map([...marketByPool].map(([pool, { quotes: entries, cutoffs }]) => {
+    const bands = tiers.map(([tier], index) => {
       const prices = entries.filter((quote) => pooledTier(quote.divines, cutoffs) === tier)
         .map((quote) => quote.divines)
         .sort((first, second) => first - second);
+      const mean = prices.length ? prices.reduce((sum, price) => sum + price, 0) / prices.length : undefined;
 
-      return { tier, total: prices.length, low: prices[0], high: prices.at(-1), median: medianPrice(prices) };
+      return { tier, from: cutoffs[index], to: index === 0 ? undefined : cutoffs[index - 1], total: prices.length, low: prices[0], high: prices.at(-1), median: medianPrice(prices), mean };
     });
 
     return [pool, bands];
   }));
+  const scales = new Map([...marketByPool].map(([pool, { scale }]) => [pool, scale]));
 
-  return { mirror: byName.get('Mirror of Kalandra'), rates, preferred, pools };
+  return { mirror: byName.get('Mirror of Kalandra'), rates, preferred, pools, scales };
 }

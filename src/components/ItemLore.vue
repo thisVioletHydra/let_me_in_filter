@@ -1,0 +1,72 @@
+<template>
+  <figure class="item-lore" :style="edge ? { '--edge': edge } : undefined">
+    <figcaption>
+      <b>{{ info.ru }}</b>
+      <span v-if="meta" class="lore-meta" :title="meta">{{ meta }}</span>
+      <button v-if="foldable" type="button" class="text-button lore-more" @click="open = !open">{{ open ? 'свернуть' : 'подробнее' }}</button>
+    </figcaption>
+    <ul v-if="shown.length" :class="{ folded: !open }">
+      <li v-for="line in shown" :key="line">{{ line }}</li>
+    </ul>
+    <blockquote v-if="info.flavour && open">{{ info.flavour }}</blockquote>
+    <p v-if="info.hint" class="lore-hint" :class="{ folded: !open }" :title="open ? undefined : info.hint">{{ info.hint }}</p>
+  </figure>
+</template>
+
+<script setup lang="ts">
+import type { ItemDescription } from '#studio/studio-descriptions';
+
+import { computed, ref, watch } from 'vue';
+
+const props = defineProps<{ info: ItemDescription, edge?: string }>();
+
+// Folded, the card keeps one main line and a one-line hint so the scene keeps its place without scrolling.
+const open = ref(false);
+watch(() => props.info, () => {
+  open.value = false;
+});
+
+const meta = computed(() => [props.info.kind, props.info.requires?.replace(/^Требуется:\s*/u, 'требуется ')].filter(Boolean).join(' · '));
+const shown = computed(() => open.value ? props.info.stats : props.info.stats.filter((line) => !line.startsWith('Категория:')).slice(0, 1));
+const foldable = computed(() => props.info.stats.length > 1 || props.info.flavour !== undefined || (props.info.stats[0]?.length ?? 0) > 110 || (props.info.hint?.length ?? 0) > 90);
+</script>
+
+<style scoped>
+.item-lore {
+  --edge: #8f9bd6;
+  position: relative;
+  display: grid;
+  gap: 3px;
+  margin: 4px 0 0;
+  padding: 6px 14px 7px 16px;
+  border-inline-start: 3px solid var(--edge);
+  border-radius: 4px 10px 10px 4px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--edge) 16%, transparent), transparent 60%),
+    linear-gradient(90deg, #ffffff08, transparent);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.item-lore::before {
+  content: '“';
+  position: absolute;
+  inset: -6px 10px auto auto;
+  font: 700 54px/1 Georgia, 'Times New Roman', serif;
+  color: color-mix(in srgb, var(--edge) 35%, transparent);
+  pointer-events: none;
+}
+figcaption { display: flex; align-items: baseline; gap: 10px; min-inline-size: 0; padding-inline-end: 28px; }
+figcaption b { flex-shrink: 0; }
+.lore-meta { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+figcaption b { color: var(--text); font-size: 13.5px; font-weight: 700; }
+ul { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; color: #c9d3ea; }
+li { white-space: pre-line; }
+li::before { content: '◆'; margin-inline-end: 6px; font-size: 8px; vertical-align: 2px; color: var(--edge); }
+li:has(> button)::before { content: none; }
+blockquote { margin: 2px 0 0; font: italic 13px/1.45 Georgia, 'Times New Roman', serif; color: #b9a98a; white-space: pre-line; }
+.lore-hint { margin: 0; font-size: 11.5px; font-style: italic; white-space: pre-line; opacity: .85; }
+.folded li, .lore-hint.folded { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; white-space: normal; }
+.lore-hint.folded { -webkit-line-clamp: 1; }
+.lore-more { flex-shrink: 0; margin-inline-start: auto; padding: 0; font-size: 11.5px; }
+</style>

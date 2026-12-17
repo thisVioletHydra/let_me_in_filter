@@ -2,6 +2,7 @@
   <aside class="sidebar workspace-pane" tabindex="0" aria-label="Библиотека правил">
     <div class="section-head">
       <h2><Gem :size="23" /> Loot Studio</h2>
+      <LibraryQuickActions v-model:unit="unit" :has-economy="hasEconomy" :hidden-count="hiddenCount" :divine="divineRule !== undefined" @prices="emit('prices')" @hidden="chooseCategory('static:Скрытие')" @divine="divineRule && pickItem({ rule: divineRule, name: 'Divine Orb' })" />
       <button class="square" title="Добавить правило" aria-label="Добавить правило" @click="emit('addRule')"><Plus :size="19" /></button>
     </div>
     <div class="library-mode">
@@ -13,6 +14,18 @@
     </p>
     <div class="library-browser" :class="{ 'is-browsing': categoryPanel }">
       <nav class="library-filters" aria-label="Категории правил">
+        <section class="price-tiers library-category-sections category-open" aria-label="Дорогие тиры по всем механикам">
+          <h3>By price · Дорогие тиры</h3>
+          <div class="library-category-grid">
+            <button v-for="tier in priceTiers" :key="tier" type="button" :aria-pressed="libraryCategory === `tier:${tier}` && !query" @click="chooseCategory(`tier:${tier}`)">
+              <span class="category-name">
+                <i class="pool-dot" :style="{ background: tierColors[tier] }" aria-hidden="true"></i>
+                <span lang="en">Tier {{ tier }}</span>
+                <span lang="ru">все механики</span>
+              </span><small>{{ tierItemCounts.get(tier) ?? 0 }}</small>
+            </button>
+          </div>
+        </section>
         <button class="library-all" type="button" :aria-pressed="libraryCategory === 'all' && !query" @click="chooseCategory('all')">
           <span>All rules · Все правила</span><small>{{ rules.length }}</small>
         </button>
@@ -50,7 +63,10 @@
             </p><h2>{{ libraryResultsTitle }}</h2>
           </div>
           <div class="library-result-actions">
-            <span>{{ visibleRules.length }}</span>
+            <span>{{ tierItems?.length ?? visibleRules.length }}</span>
+            <button v-if="tierItems && !galleryOpen" class="text-button" type="button" @click="galleryOpen = true">
+              Весь пул
+            </button>
             <button v-if="hasEconomy && libraryCategory.startsWith('pool:')" class="text-button" type="button" @click="emit('prices')">
               Цены
             </button>
@@ -71,7 +87,20 @@
             {{ label }} <b>{{ totals[key] }}</b>
           </button>
         </div>
-        <div ref="list" class="rules-list">
+        <div v-if="tierItems" ref="list" class="rules-list">
+          <button v-for="item in tierItems" :key="`${item.rule.id}:${item.name}`" class="rule-row" :class="{ chosen: item.rule.id === selectedId && item.name === itemName }" :aria-pressed="item.rule.id === selectedId && item.name === itemName" :title="item.name" @click="pickItem(item)">
+            <Gem :size="17" :style="{ color: paint(rgb(item.rule, 'SetBorderColor')) }" />
+            <span><strong>{{ item.name }}</strong><small>{{ ruleSummary(item.rule) }}</small></span>
+            <span class="rule-meta">
+              <b>#{{ rules.indexOf(item.rule) + 1 }}</b>
+              <span :class="ruleStatus(item.rule)">{{ labels[ruleStatus(item.rule)] }}</span>
+            </span>
+          </button>
+          <p v-if="!tierItems.length" class="empty">
+            В этом тире сейчас нет предметов.
+          </p>
+        </div>
+        <div v-else ref="list" class="rules-list">
           <button v-for="rule in visibleRules" :key="rule.id" class="rule-row" :class="{ chosen: rule.id === selectedId }" :aria-pressed="rule.id === selectedId" :title="ruleName(rule)" @click="pickRule(rule)">
             <Gem :size="17" :style="{ color: paint(rgb(rule, 'SetBorderColor')) }" />
             <span><strong>{{ ruleName(rule) }}</strong><small>{{ ruleSummary(rule) }}</small></span>
@@ -92,13 +121,20 @@
 
 <script setup lang="ts">
 import type { Rule } from '#filter/studio';
+import type { Unit } from '#market/economy';
 import type { useRuleLibrary } from '../use-rule-library.ts';
 
 import { Gem, LayoutGrid, ListFilter, Plus } from 'lucide-vue-next';
-import { useTemplateRef, watch } from 'vue';
+import { computed, useTemplateRef, watch } from 'vue';
+import { marketGroup, tags } from '#filter/studio';
 import { paletteFor } from '#filter/pool-style';
 import { poolLabels } from '#market/tiers';
 import { paint, rgb } from '../studio-look.ts';
+import { priceTiers } from '../price-tiers.ts';
+
+import LibraryQuickActions from './LibraryQuickActions.vue';
+
+const tierColors = { SSS: 'rgb(255 0 255)', SS: 'rgb(0 92 255)', S: 'rgb(255 44 0)' };
 
 const english: Record<string, string> = {
   Валюта: 'Currency',
@@ -134,6 +170,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{ prices: [], addRule: [] }>();
+const unit = defineModel<Unit>('unit', { required: true });
 
 const {
   status,
@@ -148,16 +185,25 @@ const {
   marketPool,
   marketSections,
   poolCounts,
+  galleryOpen,
+  tierItemCounts,
+  tierItems,
+  itemName,
   query,
   selectedId,
   staticGroups,
   visibleRules,
   chooseCategory,
+  pickItem,
   pickRule,
   ruleName,
   ruleSummary,
   selectGroup,
 } = props.library;
+
+const hiddenCount = computed(() => staticGroups.value.find(({ name }) => name === 'Скрытие')?.count ?? 0);
+// The market rule for Divine Orb, the anchor of tier S, not a leveling rule that hides it later.
+const divineRule = computed(() => props.rules.find((rule) => marketGroup(rule) !== undefined && tags(rule, 'BaseType').includes('Divine Orb')));
 const labels = { all: 'Все', show: 'Показ', hide: 'Скрытие', off: 'Выкл.' };
 
 const list = useTemplateRef<HTMLDivElement>('list');

@@ -47,7 +47,7 @@ test('renders exact matches, deduplicates by base and gem level, and preserves s
   }, 'Hide\nBaseType == "Scroll of Wisdom"\nAreaLevel >= 65\n');
 
   assert.equal(items, 3);
-  assert.match(renderedFilter, /Show # Market tier SS\nBaseType "Uncut Skill Gem"\nGemLevel == 20/u);
+  assert.match(renderedFilter, /Show # Market tier S\nBaseType "Uncut Skill Gem"\nGemLevel == 20/u);
   assert.match(renderedFilter, /Show # Market tier E\nBaseType "Uncut Skill Gem"\nGemLevel == 19/u);
   assert.match(renderedFilter, /Show # Market tier B\nBaseType == "Orb of Annulment"/u);
   assert.equal(renderedFilter.match(/Scroll of Wisdom/gu)?.length, 1);
@@ -70,5 +70,5 @@ test('ranks each mechanic independently and promotes valuable Verisium stacks', 
 
   assert.match(renderedFilter, /Market tier A \| Ritual\nBaseType == "An Audience with the King"/u);
   assert.match(renderedFilter, /Market tier B \| Verisium\nBaseType == "Exceptional Verisium"/u);
-  assert.match(renderedFilter, /Market tier SS \| Verisium\nBaseType == "Verisium"\nStackSize >= 48/u);
+  assert.match(renderedFilter, /Market tier SS \| Verisium\nBaseType == "Verisium"\nStackSize >= 220/u);
 });

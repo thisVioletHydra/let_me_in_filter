@@ -1,0 +1,48 @@
+<template>
+  <div class="quick-actions" role="toolbar" aria-label="Быстрые действия">
+    <button
+      v-if="hasEconomy"
+      type="button"
+      class="quick-unit"
+      :title="`Цены в ${unit}. Нажми, чтобы показывать в ${nextUnit}`"
+      :aria-label="`Валюта цен: ${unit}. Переключить на ${nextUnit}`"
+      @click="unit = nextUnit"
+    >
+      <img :src="moneyIcons[unit]" alt="" width="20" height="20">
+    </button>
+    <button v-if="hasEconomy" type="button" title="Цены тиров и формула порогов" aria-label="Цены тиров" @click="emit('prices')">
+      <ChartColumn :size="17" />
+    </button>
+    <button v-if="divine" type="button" title="Divine Orb — опора тира S (1 div)" aria-label="Открыть правило Divine Orb" @click="emit('divine')">
+      <img :src="moneyIcons.Divine" alt="" width="18" height="18">
+      <b>S</b>
+    </button>
+    <button type="button" :title="`Скрытые правила: ${hiddenCount}`" :aria-label="`Скрытые правила: ${hiddenCount}`" @click="emit('hidden')">
+      <EyeOff :size="17" />
+      <b>{{ hiddenCount }}</b>
+    </button>
+  </div>
+</template>
+
+<script setup lang="ts">
+import type { Unit } from '#market/economy';
+
+import { ChartColumn, EyeOff } from 'lucide-vue-next';
+import { computed } from 'vue';
+import { units } from '#market/economy';
+import { moneyIcons } from '../use-studio-prices.ts';
+
+defineProps<{ hasEconomy: boolean, hiddenCount: number, divine: boolean }>();
+const emit = defineEmits<{ prices: [], hidden: [], divine: [] }>();
+const unit = defineModel<Unit>('unit', { required: true });
+const nextUnit = computed(() => units[(units.indexOf(unit.value) + 1) % units.length]);
+</script>
+
+<style scoped>
+.quick-actions { display: flex; align-items: center; gap: 4px; margin-inline: auto 8px; }
+.quick-actions button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-inline-size: 34px; block-size: 34px; padding: 0 7px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); font-size: 11px; cursor: pointer; }
+.quick-actions button:hover, .quick-actions button:focus-visible { background: #344157; color: white; }
+.quick-actions button:focus-visible { outline: 2px solid var(--accent, #6d8cff); outline-offset: -2px; }
+.quick-actions b { font-weight: 700; color: var(--text); }
+.quick-unit { border-color: color-mix(in srgb, #e8c37a 50%, var(--line)); }
+</style>

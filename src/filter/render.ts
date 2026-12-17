@@ -11,6 +11,9 @@ const iconSize = { Large: 0, Normal: 1, Small: 2 } as const;
 
 const campaignCurrency = ['Orb of Transmutation', 'Orb of Augmentation', 'Regal Shard'];
 const usefulCurrency = ['Exalted Orb', 'Glassblower\'s Bauble', 'Blacksmith\'s Whetstone', 'Armourer\'s Scrap'];
+// The old median scale topped out at 32 × 25 Verisium; a bigger stack threshold is a rule that never fires.
+const maxVerisiumStack = 800;
+
 const cutoffsByTier = new Map([
   ['F', { area: 71, below: 0.008 }],
   ['E', { area: 76, below: 0.012 }],
@@ -69,6 +72,9 @@ function rgba(color: string, opaque: number): string {
   return `${red} ${green} ${blue} ${alpha === '1' ? opaque : alpha}`;
 }
 
+// The S series looks the same in every mechanic: price, not the item's family, decides its colour.
+const topTiers = new Set<string>(['SSS', 'SS', 'S']);
+
 function currencyActions(tier: typeof tiers[number][0]): string[] {
   const style = listExchange[tier];
   const icon = 'minimap' in style ? style.minimap : undefined;
@@ -96,6 +102,8 @@ export function renderFilter(market: Market, fallback: string): { filter: string
       .filter(({ name }) => acceptsExactBase(name))
       .filter(({ divines }) => hideFrom(pooledTier(divines, currency.cutoffs), divines) === 71)
       .map(({ name }) => name));
+  // Basic currency rules show and then hide these names at every area level, so market rules after them would never fire.
+  const levelingNames = new Set([...campaignCurrency, ...usefulCurrency, ...lowCurrency]);
   const blocks: string[] = [];
   let items = 0;
 
@@ -110,18 +118,21 @@ export function renderFilter(market: Market, fallback: string): { filter: string
 
       for (const [[tier], minimum] of tiers.map((entry, index) => [entry, cutoffs[index]] as const)) {
         const stack = Math.ceil(minimum / verisium.divines);
-        if (stack <= 1 || stack > 2_147_483_647 || stacks.has(stack))
+        if (stack <= 1 || stack > maxVerisiumStack || stacks.has(stack))
           continue;
 
         stacks.add(stack);
         blocks.push(...displayRules(`Show # Market tier ${tier} | ${pool}`, [
           'BaseType == "Verisium"',
           `StackSize >= ${stack}`,
-        ], poolActions(pool, tier), hideFrom(tier, stack * verisium.divines)));
+        ], topTiers.has(tier) ? currencyActions(tier) : poolActions(pool, tier), hideFrom(tier, stack * verisium.divines)));
       }
     }
 
     for (const { name, gemLevel, divines } of quotes) {
+      if (Object.hasOwn(currencyLabels, pool) && levelingNames.has(name))
+        continue;
+
       const tier = pooledTier(divines, cutoffs);
       const keepGem = gemLevel !== undefined && (gemLevel >= 19 || (pool === 'SupportGems' && gemLevel >= 4));
       const hideAt = keepGem ? undefined : hideFrom(tier, divines);
@@ -141,7 +152,8 @@ export function renderFilter(market: Market, fallback: string): { filter: string
         if (group.tier !== tier)
           continue;
 
-        const actions = Object.hasOwn(currencyLabels, pool) ? currencyActions(tier) : poolActions(group.family, tier);
+        const top = topTiers.has(tier);
+        const actions = top || Object.hasOwn(currencyLabels, pool) ? currencyActions(tier) : poolActions(group.family, tier);
         const names = group.names.sort();
 
         for (let start = 0; start < names.length; start += 20) {
@@ -149,7 +161,7 @@ export function renderFilter(market: Market, fallback: string): { filter: string
           blocks.push(...displayRules(`Show # Market tier ${tier}${suffix}`, [
             `BaseType${group.uncut ? '' : ' =='} ${tokens.join(' ')}`,
             ...(group.level === undefined ? [] : [`GemLevel == ${group.level}`]),
-          ], group.skill ? skillGemActions(group.level ?? 0) : group.uncut ? [...actions.filter((line) => !/^Set(?:Text|Border|Background)Color /u.test(line)), ...uncutGemColors] : actions, group.hideAt));
+          ], top ? actions : group.skill ? skillGemActions(group.level ?? 0) : group.uncut ? [...actions.filter((line) => !/^Set(?:Text|Border|Background)Color /u.test(line)), ...uncutGemColors] : actions, group.hideAt));
         }
       }
     }
