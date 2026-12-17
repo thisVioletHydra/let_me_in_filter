@@ -198,11 +198,13 @@ export function checkFilter(source: string): Issue[] {
     }
 
     // A # inside a quoted item name or filename belongs to the value.
-    const tokens = input.match(/"[^"]*"|#[^\r\n]*|[^\s"#]+|"/gu) ?? [];
+    const tokens: string[] = input.match(/"[^"]*"|#[^\r\n]*|[^\s"#]+|"/gu) ?? [];
     const comment = tokens.findIndex((token) => token.startsWith('#'));
     if (comment !== -1)
       tokens.length = comment;
     const [name, ...args] = tokens;
+    if (name === undefined)
+      continue;
     if (name === 'Show' || name === 'Hide') {
       rule += 1;
       hasBlock = true;
@@ -235,7 +237,8 @@ export function checkFilter(source: string): Issue[] {
     const attached = condition && /^([<>!=]=?)([^=!<>].*)$/u.exec(args[0] ?? '');
     if (attached !== false && attached !== null)
       args.splice(0, 1, attached[1], attached[2]);
-    const operator = condition && operators.has(args[0]) ? args.shift() ?? '=' : '=';
+    const firstArg = args[0];
+    const operator = condition && firstArg !== undefined && operators.has(firstArg) ? args.shift() ?? '=' : '=';
     const values = args.map(tokenValue);
     if (name === 'MapTier') {
       issue('Для карт PoE 2 используй WaystoneTier, например WaystoneTier >= 15.');
@@ -251,7 +254,7 @@ export function checkFilter(source: string): Issue[] {
           issue('Условия не совпадают ни с одним тиром Waystone в PoE 2 1.0 (1–16).', 'warning');
       }
     } else if (boolean.has(name)) {
-      if (values.length !== 1 || !['True', 'False'].includes(args[0]))
+      if (values.length !== 1 || (args[0] !== 'True' && args[0] !== 'False'))
         issue(`${name} ожидает True или False.`);
     } else if (name === 'Rarity') {
       if (!values.length || values.some((value) => !rarities.has(value)))

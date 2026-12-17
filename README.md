@@ -30,7 +30,7 @@ pnpm test:filter
 
 `pnpm filter --save-market generated/market.json` сохраняет общий снимок. Студия читает его через локальный API, а генератор использует тот же снимок при запуске с `--market generated/market.json`. Оба используют котировки в Divine и общие границы тиров из `market/`. Для этого пути SQLite не требуется.
 
-`pnpm lint:oxlint` проверяет JS и TS, в том числе скрипты Vue. `pnpm lint:vue` проверяет компоненты Vue вместе с их шаблонами.
+`pnpm check:types` проверяет TypeScript и шаблоны Vue через `vue-tsc`. `pnpm lint` запускает Oxlint для JS и TS, а `pnpm lint:css` проверяет таблицы стилей через Stylelint.
 
 ## GitHub Pages
 

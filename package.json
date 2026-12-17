@@ -15,36 +15,29 @@
     "build": "vite build",
     "studio": "vite --port 5173",
     "studio:icons": "node studio/studio-icons.ts",
-    "push": "git status -s && bumpp",
     "filter": "node itemFilter/index.ts",
     "filter:check": "node itemFilter/check.ts",
     "prices:update": "sh sh/update-pages-prices.sh",
     "test:filter": "node --test itemFilter/*.test.ts",
-    "lint": "pnpm lint:oxlint && pnpm lint:vue",
+    "check:types": "vue-tsc --noEmit",
+    "lint": "pnpm lint:oxlint",
     "lint:oxlint": "oxlint .",
-    "lint:vue": "eslint \"src/**/*.vue\""
+    "lint:css": "stylelint \"src/**/*.css\""
   },
   "dependencies": {
-    "vue": "^3.5.13"
+    "vue": "^3.5.47"
   },
   "devDependencies": {
-    "@antfu/eslint-config": "^3.14.0",
     "@oxyhub/oxlint-plugin": "0.7.3",
-    "@types/node": "^22.10.7",
-    "@typescript-eslint/utils": "8.76.0",
-    "@vitejs/plugin-vue": "^5.2.1",
-    "@vue/tsconfig": "^0.7.0",
-    "bumpp": "^9.10.1",
-    "eslint": "^9.18.0",
-    "eslint-plugin-format": "^1.0.1",
+    "@types/node": "^26.6.12",
+    "@vitejs/plugin-vue": "6.1.1",
+    "@vue/tsconfig": "0.9.1",
     "oxlint": "1.98.0",
-    "postcss": "^8.5.1",
-    "stylelint": "^16.13.2",
-    "stylelint-config-html": "^1.1.0",
-    "stylelint-config-recommended-vue": "^1.5.0",
-    "stylelint-config-standard": "^37.0.0",
-    "typescript": "^5.7.3",
-    "vite": "^6.0.7"
+    "stylelint": "18.2.0",
+    "stylelint-config-standard": "41.1.0",
+    "typescript": "6.0.3",
+    "vite": "8.4.4",
+    "vue-tsc": "3.4.2"
   },
   "imports": {
     "#filter/*": "./itemFilter/*.ts",

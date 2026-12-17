@@ -27,7 +27,7 @@ export function makeEconomy(market: Market) {
     Exalted: byName.get('Exalted Orb'),
     Divine: 1,
   };
-  const preferred = market.referenceCurrency === 'exalted' && rates.Exalted !== undefined
+  const preferred: Unit = market.referenceCurrency === 'exalted' && rates.Exalted !== undefined
     ? 'Exalted'
     : rates.Chaos !== undefined ? 'Chaos' : rates.Exalted !== undefined ? 'Exalted' : 'Divine';
   const pools = new Map([...marketPools(quotes)].map(([pool, { quotes: entries, cutoffs }]) => {

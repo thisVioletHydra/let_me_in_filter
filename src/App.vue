@@ -1206,7 +1206,7 @@
         filterResponse.text(),
         marketResponse.json().then(readMarket),
       ]);
-      if (!dirty.value) {
+      if (dirty.value === false) {
         setDocument(text);
         savedSource.value = source.value;
       }
