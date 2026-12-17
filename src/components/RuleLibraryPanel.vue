@@ -97,7 +97,7 @@
           </button>
           <p v-if="!visibleRules.length" class="empty">
             Ничего не найдено.
-            <button class="text-button" type="button" @click="chooseCategory('all')">Показать все правила</button>
+            <button class="text-button" type="button" @click="chooseCategory('all'); status = 'all'">Показать все правила</button>
           </p>
         </div>
       </section>

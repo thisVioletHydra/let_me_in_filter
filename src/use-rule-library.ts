@@ -100,7 +100,7 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
 
     return 'Все правила';
   });
-  const status = ref<'all' | 'show' | 'hide' | 'off'>('all');
+  const status = ref<'all' | 'show' | 'hide' | 'off'>('show');
 
   function ruleStatus(rule: Rule) {
     if (rule.enabled === false)
@@ -172,6 +172,9 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
     : '');
 
   function selectRule(rule: Rule, name = ''): void {
+    if (status.value !== 'all' && status.value !== ruleStatus(rule))
+      status.value = ruleStatus(rule);
+
     navigation.value++;
     selectedId.value = rule.id;
     const names = tags(rule, 'BaseType');
@@ -231,7 +234,7 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
 
   function selectGroup(name: string): void {
     activeGroup.value = name;
-    status.value = 'all';
+    status.value = name === 'Скрытие' ? 'hide' : 'show';
     query.value = '';
     const rule = visibleRules.value[0];
     if (rule)
@@ -242,9 +245,9 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
     const next = parseFilter(text);
     draft.value = next;
     activeGroup.value = 'Все правила';
-    status.value = 'all';
+    status.value = 'show';
     query.value = '';
-    const first = next.rules.find((rule) => tags(rule, 'BaseType').includes('Divine Orb')) ?? next.rules[0];
+    const first = visibleRules.value.find((rule) => tags(rule, 'BaseType').includes('Divine Orb')) ?? visibleRules.value[0] ?? next.rules[0];
     if (first)
       selectRule(first);
   }
