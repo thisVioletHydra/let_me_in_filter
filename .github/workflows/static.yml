@@ -46,6 +46,13 @@ jobs:
           cmp pages-data/let_me_in.filter generated/pages.filter
       - name: Build Loot Studio
         run: pnpm build --mode pages
+      # Item icons are fetched from poe.ninja at deploy time instead of being committed; without them Studio falls back to plain tiles.
+      - name: Fetch item icons
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y --no-install-recommends webp
+          pnpm studio:icons
+          cp -R public/item-icons dist/item-icons
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
