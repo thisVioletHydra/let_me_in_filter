@@ -36,7 +36,7 @@
             <h3>{{ section.label }}</h3>
             <div class="library-category-grid">
               <button v-for="pool in section.pools" :key="pool" type="button" :aria-pressed="libraryCategory === `pool:${pool}` && !query" @click="chooseCategory(`pool:${pool}`)">
-                <span>{{ poolLabels[pool] ?? pool }}</span><small>{{ poolCounts.get(pool) ?? 0 }}</small>
+                <span><i v-if="paletteFor(pool)" class="pool-dot" :style="{ background: paint([...(paletteFor(pool)?.lights ?? []), 255]) }" aria-hidden="true"></i>{{ poolLabels[pool] ?? pool }}</span><small>{{ poolCounts.get(pool) ?? 0 }}</small>
               </button>
             </div>
           </section>
@@ -103,6 +103,7 @@ import type { Rule } from '#filter/studio';
 import type { useRuleLibrary } from '../use-rule-library.ts';
 
 import { useTemplateRef, watch } from 'vue';
+import { paletteFor } from '#filter/pool-style';
 import { poolLabels } from '#market/tiers';
 import { paint, rgb } from '../studio-look.ts';
 
@@ -151,6 +152,7 @@ watch([props.library.navigation, props.library.mobilePane], () => {
 </script>
 
 <style scoped>
+.pool-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; }
 .search:focus-within { border-color: var(--accent); }
 .status-tabs {
   display: grid;

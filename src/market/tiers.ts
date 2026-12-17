@@ -1,5 +1,7 @@
 import type { Quote } from './snapshot.ts';
 
+import { currencyLabels, currencyPool } from './currency.ts';
+
 export const tiers = [
   ['SS', 1],
   ['S', 0.2],
@@ -32,7 +34,7 @@ export function tierQuotes(quotes: Quote[]): Quote[] {
 export type MarketTier = typeof tiers[number][0];
 
 export const poolLabels: Record<string, string> = {
-  Currency: 'Currency',
+  ...currencyLabels,
   Fragments: 'Фрагменты',
   Abyss: 'Бездна',
   UncutGems: 'Неогранённые камни',
@@ -73,7 +75,7 @@ export function marketPools(quotes: Quote[]): Map<string, { quotes: Quote[], cut
   for (const quote of tierQuotes(quotes)) {
     const category = quote.category === 'UncutGems'
       ? gemPools.get(quote.name) ?? quote.category
-      : quote.category ?? 'Currency';
+      : quote.category === 'Currency' ? currencyPool(quote.name) : quote.category ?? 'Currency';
     const group = groups.get(category) ?? [];
     group.push(quote);
     groups.set(category, group);
@@ -83,7 +85,7 @@ export function marketPools(quotes: Quote[]): Map<string, { quotes: Quote[], cut
     const median = medianPrice(entries.map(({ divines }) => divines).sort((a, b) => a - b)) ?? 0;
     const verisium = pool === 'Verisium' ? entries.find(({ name }) => name === 'Verisium') : undefined;
     const benchmark = verisium ? Math.min(median, 25 * verisium.divines) : median;
-    const cutoffs = pool === 'Currency' || entries.length < 3
+    const cutoffs = Object.hasOwn(currencyLabels, pool) || entries.length < 3
       ? tiers.map(([, minimum]) => minimum)
       : multiples.map((factor) => factor * benchmark);
 

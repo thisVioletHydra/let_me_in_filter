@@ -1,147 +1,452 @@
 # let_me_in_filter | Path of Exile 2 1.0
 # League: Conquerors of Wraeclast | Market snapshot (UTC): 2026-12-16T17:29:27.601Z
 
-Show # Basic currency
+Show # Basic currency | Crafting
 Class == "Stackable Currency"
-BaseType == "Orb of Transmutation" "Orb of Augmentation" "Regal Shard"
+BaseType == "Orb of Transmutation" "Orb of Augmentation"
 AreaLevel < 66
 SetFontSize 36
-SetTextColor 34 23 14 255
-SetBorderColor 236 188 112 255
-SetBackgroundColor 217 171 105 244
+SetTextColor 215 202 255 255
+SetBorderColor 98 84 135 255
+SetBackgroundColor 37 26 64 244
 
-Hide # Progression: Basic currency
+Hide # Progression: Basic currency | Crafting
 Class == "Stackable Currency"
-BaseType == "Orb of Transmutation" "Orb of Augmentation" "Regal Shard"
+BaseType == "Orb of Transmutation" "Orb of Augmentation"
 AreaLevel >= 66
 
-Show # Basic currency
+Show # Basic currency | Shards
 Class == "Stackable Currency"
-BaseType == "Artificer's Shard" "Arcanist's Etcher" "Lesser Jeweller's Orb" "Regal Orb" "Vaal Arcanist's Infuser" "Vaal Siphoner" "Greater Orb of Augmentation" "Transmutation Shard"
+BaseType == "Regal Shard"
+AreaLevel < 66
+SetFontSize 36
+SetTextColor 219 220 230 255
+SetBorderColor 98 99 111 255
+SetBackgroundColor 34 35 46 244
+
+Hide # Progression: Basic currency | Shards
+Class == "Stackable Currency"
+BaseType == "Regal Shard"
+AreaLevel >= 66
+
+Show # Basic currency | Crafting
+Class == "Stackable Currency"
+BaseType == "Regal Orb" "Greater Orb of Augmentation"
 AreaLevel < 71
 SetFontSize 36
-SetTextColor 34 23 14 255
-SetBorderColor 236 188 112 255
-SetBackgroundColor 217 171 105 244
+SetTextColor 215 202 255 255
+SetBorderColor 98 84 135 255
+SetBackgroundColor 37 26 64 244
 
-Hide # Progression: Basic currency
+Hide # Progression: Basic currency | Crafting
 Class == "Stackable Currency"
-BaseType == "Artificer's Shard" "Arcanist's Etcher" "Lesser Jeweller's Orb" "Regal Orb" "Vaal Arcanist's Infuser" "Vaal Siphoner" "Greater Orb of Augmentation" "Transmutation Shard"
+BaseType == "Regal Orb" "Greater Orb of Augmentation"
 AreaLevel >= 71
 
-Show # Basic currency
+Show # Basic currency | Quality
 Class == "Stackable Currency"
-BaseType == "Exalted Orb" "Glassblower's Bauble" "Blacksmith's Whetstone" "Armourer's Scrap"
+BaseType == "Arcanist's Etcher"
+AreaLevel < 71
+SetFontSize 36
+SetTextColor 178 230 255 255
+SetBorderColor 64 109 135 255
+SetBackgroundColor 12 43 65 244
+
+Hide # Progression: Basic currency | Quality
+Class == "Stackable Currency"
+BaseType == "Arcanist's Etcher"
+AreaLevel >= 71
+
+Show # Basic currency | Sockets
+Class == "Stackable Currency"
+BaseType == "Lesser Jeweller's Orb"
+AreaLevel < 71
+SetFontSize 36
+SetTextColor 158 237 215 255
+SetBorderColor 52 115 102 255
+SetBackgroundColor 9 47 44 244
+
+Hide # Progression: Basic currency | Sockets
+Class == "Stackable Currency"
+BaseType == "Lesser Jeweller's Orb"
+AreaLevel >= 71
+
+Show # Basic currency | Shards
+Class == "Stackable Currency"
+BaseType == "Artificer's Shard" "Transmutation Shard"
+AreaLevel < 71
+SetFontSize 36
+SetTextColor 219 220 230 255
+SetBorderColor 98 99 111 255
+SetBackgroundColor 34 35 46 244
+
+Hide # Progression: Basic currency | Shards
+Class == "Stackable Currency"
+BaseType == "Artificer's Shard" "Transmutation Shard"
+AreaLevel >= 71
+
+Show # Basic currency | Vaal
+Class == "Stackable Currency"
+BaseType == "Vaal Arcanist's Infuser" "Vaal Siphoner"
+AreaLevel < 71
+SetFontSize 36
+SetTextColor 255 174 161 255
+SetBorderColor 138 63 63 255
+SetBackgroundColor 69 14 24 244
+
+Hide # Progression: Basic currency | Vaal
+Class == "Stackable Currency"
+BaseType == "Vaal Arcanist's Infuser" "Vaal Siphoner"
+AreaLevel >= 71
+
+Show # Basic currency | Currency
+Class == "Stackable Currency"
+BaseType == "Exalted Orb"
 AreaLevel < 76
 SetFontSize 36
-SetTextColor 34 23 14 255
-SetBorderColor 236 188 112 255
-SetBackgroundColor 217 171 105 244
+SetTextColor 255 233 174 255
+SetBorderColor 126 106 63 255
+SetBackgroundColor 51 36 13 244
 
-Hide # Progression: Basic currency
+Hide # Progression: Basic currency | Currency
 Class == "Stackable Currency"
-BaseType == "Exalted Orb" "Glassblower's Bauble" "Blacksmith's Whetstone" "Armourer's Scrap"
+BaseType == "Exalted Orb"
 AreaLevel >= 76
 
-Show # Market tier SS
-BaseType == "Divine Orb" "Fracturing Orb" "Hinekora's Lock" "Mirror of Kalandra" "Perfect Chaos Orb" "Perfect Exalted Orb"
+Show # Basic currency | Quality
+Class == "Stackable Currency"
+BaseType == "Glassblower's Bauble" "Blacksmith's Whetstone" "Armourer's Scrap"
+AreaLevel < 76
 SetFontSize 36
-SetTextColor 255 0 255 255
-SetBorderColor 255 0 255 255
-SetBackgroundColor 255 255 255 244
-PlayAlertSound 6 100
-PlayEffect Pink Temp
-MinimapIcon 0 Pink Star
+SetTextColor 178 230 255 255
+SetBorderColor 64 109 135 255
+SetBackgroundColor 12 43 65 244
 
-Show # Market tier S
-BaseType == "Architect's Orb" "Core Destabiliser" "Crystallised Corruption" "Orb of Annulment" "Orb of Extraction" "Perfect Jeweller's Orb" "Vaal Blacksmith's Infuser" "Vaal Catalysing Infuser" "Vaal Cultivation Orb"
+Hide # Progression: Basic currency | Quality
+Class == "Stackable Currency"
+BaseType == "Glassblower's Bauble" "Blacksmith's Whetstone" "Armourer's Scrap"
+AreaLevel >= 76
+
+Show # Market tier SS | Crafting
+BaseType == "Fracturing Orb" "Perfect Chaos Orb" "Perfect Exalted Orb"
 SetFontSize 36
-SetTextColor 255 44 0 255
-SetBorderColor 255 44 0 255
-SetBackgroundColor 255 255 255 244
+SetTextColor 246 243 255 255
+SetBorderColor 201 184 255 255
+SetBackgroundColor 86 73 121 244
+PlayAlertSound 6 100
+PlayEffect Purple Temp
+MinimapIcon 0 Purple Star
+
+Show # Market tier S | Crafting
+BaseType == "Architect's Orb" "Core Destabiliser" "Orb of Annulment"
+SetFontSize 36
+SetTextColor 241 237 255 255
+SetBorderColor 186 170 238 255
+SetBackgroundColor 79 67 113 244
+PlayAlertSound 6 100
+PlayEffect Purple Temp
+MinimapIcon 0 Purple Star
+
+Show # Market tier A | Crafting
+BaseType == "Perfect Orb of Augmentation"
+SetFontSize 36
+SetTextColor 237 231 255 255
+SetBorderColor 171 156 221 255
+SetBackgroundColor 72 60 105 244
+PlayAlertSound 1 100
+PlayEffect Purple Temp
+MinimapIcon 0 Purple Diamond
+
+Show # Market tier B | Crafting
+BaseType == "Orb of Chance" "Perfect Regal Orb"
+SetFontSize 36
+SetTextColor 232 225 255 255
+SetBorderColor 157 141 203 255
+SetBackgroundColor 65 53 97 244
+PlayAlertSound 2 100
+PlayEffect Purple Temp
+MinimapIcon 1 Purple Diamond
+
+Show # Market tier C | Crafting
+BaseType == "Greater Chaos Orb" "Greater Exalted Orb" "Perfect Orb of Transmutation"
+SetFontSize 36
+SetTextColor 228 219 255 255
+SetBorderColor 142 127 186 255
+SetBackgroundColor 58 46 89 244
+PlayAlertSound 2 100
+PlayEffect Purple Temp
+MinimapIcon 2 Purple Diamond
+
+Show # Market tier D | Crafting
+BaseType == "Greater Regal Orb"
+AreaLevel < 80
+SetFontSize 36
+SetTextColor 223 214 255 255
+SetBorderColor 127 113 169 255
+SetBackgroundColor 51 40 80 244
+PlayAlertSound 2 100
+PlayEffect Purple Temp
+MinimapIcon 2 Purple Diamond
+
+Hide # Progression: Market tier D | Crafting
+BaseType == "Greater Regal Orb"
+AreaLevel >= 80
+
+Show # Market tier E | Crafting
+BaseType == "Greater Orb of Transmutation" "Orb of Alchemy"
+AreaLevel < 76
+SetFontSize 36
+SetTextColor 219 208 255 255
+SetBorderColor 112 99 152 255
+SetBackgroundColor 44 33 72 244
+MinimapIcon 2 Purple Diamond
+
+Hide # Progression: Market tier E | Crafting
+BaseType == "Greater Orb of Transmutation" "Orb of Alchemy"
+AreaLevel >= 76
+
+Show # Market tier F | Crafting
+BaseType == "Greater Orb of Augmentation" "Orb of Augmentation" "Orb of Transmutation" "Regal Orb"
+AreaLevel < 71
+SetFontSize 36
+SetTextColor 215 202 255 255
+SetBorderColor 98 84 135 255
+SetBackgroundColor 37 26 64 244
+
+Hide # Progression: Market tier F | Crafting
+BaseType == "Greater Orb of Augmentation" "Orb of Augmentation" "Orb of Transmutation" "Regal Orb"
+AreaLevel >= 71
+
+Show # Market tier SS
+BaseType == "Divine Orb" "Hinekora's Lock" "Mirror of Kalandra"
+SetFontSize 36
+SetTextColor 255 250 237 255
+SetBorderColor 255 226 147 255
+SetBackgroundColor 112 93 53 244
+PlayAlertSound 6 100
+PlayEffect Yellow Temp
+MinimapIcon 0 Yellow Star
+
+Show # Market tier D
+BaseType == "Chaos Orb"
+SetFontSize 36
+SetTextColor 255 238 192 255
+SetBorderColor 163 141 87 255
+SetBackgroundColor 68 52 24 244
+PlayAlertSound 2 100
+PlayEffect Yellow Temp
+MinimapIcon 2 Yellow Circle
+
+Show # Market tier F
+BaseType == "Exalted Orb"
+AreaLevel < 71
+SetFontSize 36
+SetTextColor 255 233 174 255
+SetBorderColor 126 106 63 255
+SetBackgroundColor 51 36 13 244
+
+Hide # Progression: Market tier F
+BaseType == "Exalted Orb"
+AreaLevel >= 71
+
+Show # Market tier D | Quality
+BaseType == "Ancient Infuser"
+SetFontSize 36
+SetTextColor 195 236 255 255
+SetBorderColor 89 141 170 255
+SetBackgroundColor 24 58 81 244
+PlayAlertSound 2 100
+PlayEffect Cyan Temp
+MinimapIcon 2 Cyan Triangle
+
+Show # Market tier D | Quality
+BaseType == "Armourer's Scrap" "Gemcutter's Prism" "Glassblower's Bauble"
+AreaLevel < 80
+SetFontSize 36
+SetTextColor 195 236 255 255
+SetBorderColor 89 141 170 255
+SetBackgroundColor 24 58 81 244
+PlayAlertSound 2 100
+PlayEffect Cyan Temp
+MinimapIcon 2 Cyan Triangle
+
+Hide # Progression: Market tier D | Quality
+BaseType == "Armourer's Scrap" "Gemcutter's Prism" "Glassblower's Bauble"
+AreaLevel >= 80
+
+Show # Market tier E | Quality
+BaseType == "Blacksmith's Whetstone"
+AreaLevel < 76
+SetFontSize 36
+SetTextColor 186 233 255 255
+SetBorderColor 76 125 152 255
+SetBackgroundColor 18 51 73 244
+MinimapIcon 2 Cyan Triangle
+
+Hide # Progression: Market tier E | Quality
+BaseType == "Blacksmith's Whetstone"
+AreaLevel >= 76
+
+Show # Market tier F | Quality
+BaseType == "Arcanist's Etcher"
+AreaLevel < 71
+SetFontSize 36
+SetTextColor 178 230 255 255
+SetBorderColor 64 109 135 255
+SetBackgroundColor 12 43 65 244
+
+Hide # Progression: Market tier F | Quality
+BaseType == "Arcanist's Etcher"
+AreaLevel >= 71
+
+Show # Market tier S | Sockets
+BaseType == "Orb of Extraction" "Perfect Jeweller's Orb"
+SetFontSize 36
+SetTextColor 222 249 241 255
+SetBorderColor 115 214 187 255
+SetBackgroundColor 39 94 84 244
+PlayAlertSound 6 100
+PlayEffect Green Temp
+MinimapIcon 0 Green Star
+
+Show # Market tier D | Sockets
+BaseType == "Greater Jeweller's Orb"
+SetFontSize 36
+SetTextColor 180 241 223 255
+SetBorderColor 73 148 130 255
+SetBackgroundColor 19 63 57 244
+PlayAlertSound 2 100
+PlayEffect Green Temp
+MinimapIcon 2 Green Hexagon
+
+Show # Market tier E | Sockets
+BaseType == "Artificer's Orb"
+AreaLevel < 76
+SetFontSize 36
+SetTextColor 169 239 219 255
+SetBorderColor 63 132 116 255
+SetBackgroundColor 14 55 51 244
+MinimapIcon 2 Green Hexagon
+
+Hide # Progression: Market tier E | Sockets
+BaseType == "Artificer's Orb"
+AreaLevel >= 76
+
+Show # Market tier F | Sockets
+BaseType == "Lesser Jeweller's Orb"
+AreaLevel < 71
+SetFontSize 36
+SetTextColor 158 237 215 255
+SetBorderColor 52 115 102 255
+SetBackgroundColor 9 47 44 244
+
+Hide # Progression: Market tier F | Sockets
+BaseType == "Lesser Jeweller's Orb"
+AreaLevel >= 71
+
+Show # Market tier D | Shards
+BaseType == "Chance Shard"
+AreaLevel < 80
+SetFontSize 36
+SetTextColor 227 228 236 255
+SetBorderColor 129 130 143 255
+SetBackgroundColor 49 50 61 244
+PlayAlertSound 2 100
+PlayEffect Grey Temp
+MinimapIcon 2 Grey Square
+
+Hide # Progression: Market tier D | Shards
+BaseType == "Chance Shard"
+AreaLevel >= 80
+
+Show # Market tier F | Shards
+BaseType == "Artificer's Shard" "Regal Shard" "Transmutation Shard"
+AreaLevel < 71
+SetFontSize 36
+SetTextColor 219 220 230 255
+SetBorderColor 98 99 111 255
+SetBackgroundColor 34 35 46 244
+
+Hide # Progression: Market tier F | Shards
+BaseType == "Artificer's Shard" "Regal Shard" "Transmutation Shard"
+AreaLevel >= 71
+
+Show # Market tier S | Vaal
+BaseType == "Crystallised Corruption" "Vaal Blacksmith's Infuser" "Vaal Catalysing Infuser" "Vaal Cultivation Orb"
+SetFontSize 36
+SetTextColor 255 228 223 255
+SetBorderColor 238 135 120 255
+SetBackgroundColor 117 48 51 244
 PlayAlertSound 6 100
 PlayEffect Red Temp
 MinimapIcon 0 Red Star
 
-Show # Market tier A
-BaseType == "Kamasa's Orb of Sacrifice" "Perfect Orb of Augmentation"
+Show # Market tier A | Vaal
+BaseType == "Kamasa's Orb of Sacrifice"
 SetFontSize 36
-SetTextColor 255 255 255 255
-SetBorderColor 255 255 255 255
-SetBackgroundColor 240 80 35 244
+SetTextColor 255 219 213 255
+SetBorderColor 222 123 110 255
+SetBackgroundColor 109 43 47 244
 PlayAlertSound 1 100
 PlayEffect Red Temp
-MinimapIcon 0 Red Circle
+MinimapIcon 0 Red Kite
 
-Show # Market tier B
-BaseType == "Orb of Chance" "Perfect Regal Orb" "Vaal Armourer's Infuser"
+Show # Market tier B | Vaal
+BaseType == "Vaal Armourer's Infuser"
 SetFontSize 36
-SetTextColor 0 0 0 255
-SetBorderColor 0 0 0 255
-SetBackgroundColor 240 90 35 244
+SetTextColor 255 210 202 255
+SetBorderColor 205 111 101 255
+SetBackgroundColor 101 37 42 244
 PlayAlertSound 2 100
-PlayEffect Orange Temp
-MinimapIcon 1 Orange Circle
+PlayEffect Red Temp
+MinimapIcon 1 Red Kite
 
-Show # Market tier C
-BaseType == "Cryptic Key" "Greater Chaos Orb" "Greater Exalted Orb" "Perfect Orb of Transmutation"
+Show # Market tier D | Vaal
+BaseType == "Kopec's Orb of Sacrifice" "Yugul's Orb of Sacrifice"
 SetFontSize 36
-SetTextColor 0 0 0 255
-SetBorderColor 0 0 0 255
-SetBackgroundColor 240 150 25 244
+SetTextColor 255 192 181 255
+SetBorderColor 171 87 82 255
+SetBackgroundColor 85 25 33 244
 PlayAlertSound 2 100
-PlayEffect Yellow Temp
-MinimapIcon 2 Yellow Circle
+PlayEffect Red Temp
+MinimapIcon 2 Red Kite
 
-Show # Market tier D
-BaseType == "Ancient Infuser" "Chaos Orb" "Greater Jeweller's Orb" "Kopec's Orb of Sacrifice" "Yugul's Orb of Sacrifice"
-SetFontSize 36
-SetTextColor 0 0 0 255
-SetBorderColor 0 0 0 255
-SetBackgroundColor 240 180 25 244
-PlayAlertSound 2 100
-PlayEffect Yellow Temp
-MinimapIcon 2 Yellow Circle
-
-Show # Market tier D
-BaseType == "Armourer's Scrap" "Chance Shard" "Gemcutter's Prism" "Glassblower's Bauble" "Greater Regal Orb" "Vaal Orb" "Yaomac's Orb of Sacrifice"
+Show # Market tier D | Vaal
+BaseType == "Vaal Orb" "Yaomac's Orb of Sacrifice"
 AreaLevel < 80
 SetFontSize 36
-SetTextColor 0 0 0 255
-SetBorderColor 0 0 0 255
-SetBackgroundColor 240 180 25 244
+SetTextColor 255 192 181 255
+SetBorderColor 171 87 82 255
+SetBackgroundColor 85 25 33 244
 PlayAlertSound 2 100
-PlayEffect Yellow Temp
-MinimapIcon 2 Yellow Circle
+PlayEffect Red Temp
+MinimapIcon 2 Red Kite
 
-Hide # Progression: Market tier D
-BaseType == "Armourer's Scrap" "Chance Shard" "Gemcutter's Prism" "Glassblower's Bauble" "Greater Regal Orb" "Vaal Orb" "Yaomac's Orb of Sacrifice"
+Hide # Progression: Market tier D | Vaal
+BaseType == "Vaal Orb" "Yaomac's Orb of Sacrifice"
 AreaLevel >= 80
 
-Show # Market tier E
-BaseType == "Artificer's Orb" "Blacksmith's Whetstone" "Greater Orb of Transmutation" "Orb of Alchemy"
-AreaLevel < 76
-SetFontSize 36
-SetTextColor 0 0 0 255
-SetBorderColor 0 0 0 255
-SetBackgroundColor 220 180 135 244
-MinimapIcon 2 White Circle
-
-Hide # Progression: Market tier E
-BaseType == "Artificer's Orb" "Blacksmith's Whetstone" "Greater Orb of Transmutation" "Orb of Alchemy"
-AreaLevel >= 76
-
-Show # Market tier F
-BaseType == "Arcanist's Etcher" "Artificer's Shard" "Exalted Orb" "Greater Orb of Augmentation" "Lesser Jeweller's Orb" "Orb of Augmentation" "Orb of Transmutation" "Regal Orb" "Regal Shard" "Transmutation Shard" "Vaal Arcanist's Infuser" "Vaal Siphoner"
+Show # Market tier F | Vaal
+BaseType == "Vaal Arcanist's Infuser" "Vaal Siphoner"
 AreaLevel < 71
 SetFontSize 36
-SetTextColor 170 158 130 255
-SetBorderColor 105 101 91 255
-SetBackgroundColor 20 20 0 244
+SetTextColor 255 174 161 255
+SetBorderColor 138 63 63 255
+SetBackgroundColor 69 14 24 244
 
-Hide # Progression: Market tier F
-BaseType == "Arcanist's Etcher" "Artificer's Shard" "Exalted Orb" "Greater Orb of Augmentation" "Lesser Jeweller's Orb" "Orb of Augmentation" "Orb of Transmutation" "Regal Orb" "Regal Shard" "Transmutation Shard" "Vaal Arcanist's Infuser" "Vaal Siphoner"
+Hide # Progression: Market tier F | Vaal
+BaseType == "Vaal Arcanist's Infuser" "Vaal Siphoner"
 AreaLevel >= 71
+
+Show # Market tier C | Keys
+BaseType == "Cryptic Key"
+SetFontSize 36
+SetTextColor 255 218 177 255
+SetBorderColor 186 128 68 255
+SetBackgroundColor 87 51 24 244
+PlayAlertSound 2 100
+PlayEffect Orange Temp
+MinimapIcon 2 Orange Pentagon
 
 Show # Market tier SS | Fragments
 BaseType == "Azmeri Reliquary Key"
@@ -1134,51 +1439,51 @@ AreaLevel >= 71
 Show # Market tier SS | Ritual
 BaseType == "Omen of Abyssal Echoes" "Omen of Chance" "Omen of Dextral Annulment" "Omen of Dextral Erasure" "Omen of Light" "Omen of Sinistral Annulment" "Omen of Sinistral Erasure" "Omen of Whittling"
 SetFontSize 36
-SetTextColor 253 231 238 255
-SetBorderColor 245 115 154 255
-SetBackgroundColor 104 43 69 244
-MinimapIcon 0 Pink Star
-PlayEffect Pink Temp
+SetTextColor 255 238 235 255
+SetBorderColor 255 154 140 255
+SetBackgroundColor 123 61 61 244
+MinimapIcon 0 Red Star
+PlayEffect Red Temp
 PlayAlertSound 6 180
 
 Show # Market tier B | Ritual
 BaseType == "Omen of Dextral Crystallisation" "Omen of Sinistral Necromancy"
 SetFontSize 36
-SetTextColor 251 196 213 255
-SetBorderColor 190 87 121 255
-SetBackgroundColor 78 30 54 244
-MinimapIcon 2 Pink Circle
+SetTextColor 255 213 207 255
+SetBorderColor 204 118 109 255
+SetBackgroundColor 99 44 46 244
+MinimapIcon 2 Red Circle
 PlayAlertSound 2 55
 
 Show # Market tier C | Ritual
 BaseType == "Olroth's Saga" "Omen of Putrefaction" "Omen of Sanctification" "Omen of Sinistral Crystallisation" "Omen of the Blessed" "Uhtred's Saga"
 SetFontSize 36
-SetTextColor 250 185 204 255
-SetBorderColor 172 78 110 255
-SetBackgroundColor 69 25 49 244
-MinimapIcon 2 Pink Circle
+SetTextColor 255 204 197 255
+SetBorderColor 187 106 99 255
+SetBackgroundColor 91 38 42 244
+MinimapIcon 2 Red Circle
 
 Show # Market tier D | Ritual
 BaseType == "Omen of Amelioration" "Omen of Catalysing Exaltation" "Omen of Dextral Necromancy" "Vorana's Saga"
 SetFontSize 36
-SetTextColor 249 173 196 255
-SetBorderColor 154 69 100 255
-SetBackgroundColor 60 21 43 244
+SetTextColor 255 196 188 255
+SetBorderColor 170 94 89 255
+SetBackgroundColor 83 32 37 244
 
 Show # Market tier E | Ritual
 BaseType == "Medved's Saga" "Omen of Dextral Exaltation" "Omen of Greater Exaltation" "Omen of Sinistral Exaltation" "Omen of the Blackblooded"
 SetFontSize 36
-SetTextColor 248 162 188 255
-SetBorderColor 136 59 89 255
-SetBackgroundColor 52 16 38 244
+SetTextColor 255 188 178 255
+SetBorderColor 153 82 79 255
+SetBackgroundColor 75 27 32 244
 
 Show # Market tier F | Ritual
 BaseType == "Omen of Gambling" "Omen of Refreshment"
 AreaLevel < 71
 SetFontSize 36
-SetTextColor 248 150 179 255
-SetBorderColor 118 50 78 255
-SetBackgroundColor 43 12 33 244
+SetTextColor 255 179 169 255
+SetBorderColor 137 70 69 255
+SetBackgroundColor 67 21 27 244
 
 Hide # Progression: Market tier F | Ritual
 BaseType == "Omen of Gambling" "Omen of Refreshment"
@@ -1187,58 +1492,58 @@ AreaLevel >= 71
 Show # Market tier F | Ritual
 BaseType == "Omen of Bartering" "Omen of Resurgence" "Omen of the Ancients" "Omen of the Liege" "Omen of the Sovereign"
 SetFontSize 36
-SetTextColor 248 150 179 255
-SetBorderColor 118 50 78 255
-SetBackgroundColor 43 12 33 244
+SetTextColor 255 179 169 255
+SetBorderColor 137 70 69 255
+SetBackgroundColor 67 21 27 244
 
 Show # Market tier SS | Expedition
 BaseType == "Perfect Flux"
 SetFontSize 36
-SetTextColor 228 250 247 255
-SetBorderColor 95 227 205 255
-SetBackgroundColor 35 93 90 244
-MinimapIcon 0 Cyan Star
-PlayEffect Cyan Temp
+SetTextColor 247 244 255 255
+SetBorderColor 205 191 255 255
+SetBackgroundColor 87 79 118 244
+MinimapIcon 0 Purple Star
+PlayEffect Purple Temp
 PlayAlertSound 6 180
 
 Show # Market tier B | Expedition
 BaseType == "Expedition Logbook" "Void Flux"
 SetFontSize 36
-SetTextColor 188 243 234 255
-SetBorderColor 72 175 160 255
-SetBackgroundColor 24 68 68 244
-MinimapIcon 2 Cyan Square
+SetTextColor 234 228 255 255
+SetBorderColor 159 148 202 255
+SetBackgroundColor 65 58 93 244
+MinimapIcon 2 Purple Square
 PlayAlertSound 2 55
 
 Show # Market tier C | Expedition
 BaseType == "Blazing Flux" "Chilling Flux" "Crackling Flux" "Thaumaturgic Flux (Level 20)"
 SetFontSize 36
-SetTextColor 175 241 230 255
-SetBorderColor 64 158 146 255
-SetBackgroundColor 20 60 61 244
-MinimapIcon 2 Cyan Square
+SetTextColor 230 223 255 255
+SetBorderColor 144 133 184 255
+SetBackgroundColor 58 52 84 244
+MinimapIcon 2 Purple Square
 
 Show # Market tier E | Expedition
 BaseType == "Thaumaturgic Flux (Level 15)" "Thaumaturgic Flux (Level 18)"
 SetFontSize 36
-SetTextColor 148 236 222 255
-SetBorderColor 49 123 116 255
-SetBackgroundColor 13 43 47 244
+SetTextColor 222 212 255 255
+SetBorderColor 114 105 149 255
+SetBackgroundColor 43 38 67 244
 
 Show # Market tier F | Expedition
 BaseType == "Thaumaturgic Flux (Level 13)"
 SetFontSize 36
-SetTextColor 135 234 218 255
-SetBorderColor 41 106 101 255
-SetBackgroundColor 9 35 40 244
+SetTextColor 218 207 255 255
+SetBorderColor 99 90 132 255
+SetBackgroundColor 36 31 59 244
 
 Show # Market tier F | Expedition
 BaseType == "Thaumaturgic Flux (Level 16)" "Thaumaturgic Flux (Level 17)" "Thaumaturgic Flux (Level 19)"
 AreaLevel < 71
 SetFontSize 36
-SetTextColor 135 234 218 255
-SetBorderColor 41 106 101 255
-SetBackgroundColor 9 35 40 244
+SetTextColor 218 207 255 255
+SetBorderColor 99 90 132 255
+SetBackgroundColor 36 31 59 244
 
 Hide # Progression: Market tier F | Expedition
 BaseType == "Thaumaturgic Flux (Level 16)" "Thaumaturgic Flux (Level 17)" "Thaumaturgic Flux (Level 19)"
@@ -1247,78 +1552,78 @@ AreaLevel >= 71
 Show # Market tier SS | Delirium
 BaseType == "Concentrated Liquid Isolation" "Concentrated Liquid Suffering"
 SetFontSize 36
-SetTextColor 244 249 251 255
-SetBorderColor 193 222 234 255
-SetBackgroundColor 74 87 98 244
-MinimapIcon 0 White Star
-PlayEffect White Temp
+SetTextColor 238 248 253 255
+SetBorderColor 155 213 245 255
+SetBackgroundColor 59 91 113 244
+MinimapIcon 0 Blue Star
+PlayEffect Blue Temp
 PlayAlertSound 6 180
 
 Show # Market tier S | Delirium
 BaseType == "Concentrated Liquid Fear" "Potent Liquid Ferocity"
 SetFontSize 36
-SetTextColor 239 247 250 255
-SetBorderColor 178 205 217 255
-SetBackgroundColor 67 79 90 244
-MinimapIcon 1 White Moon
-PlayEffect White Temp
+SetTextColor 230 244 252 255
+SetBorderColor 143 197 228 255
+SetBackgroundColor 53 84 105 244
+MinimapIcon 1 Blue Moon
+PlayEffect Blue Temp
 PlayAlertSound 3 120
 
 Show # Market tier A | Delirium
 BaseType == "Liquid Despair" "Potent Liquid Melancholy"
 SetFontSize 36
-SetTextColor 234 244 248 255
-SetBorderColor 162 187 199 255
-SetBackgroundColor 59 70 82 244
-MinimapIcon 1 White Moon
-PlayEffect White Temp
+SetTextColor 221 241 252 255
+SetBorderColor 130 182 211 255
+SetBackgroundColor 47 76 97 244
+MinimapIcon 1 Blue Moon
+PlayEffect Blue Temp
 PlayAlertSound 2 85
 
 Show # Market tier B | Delirium
 BaseType == "Ancient Concentrated Liquid Isolation" "Ancient Concentrated Liquid Suffering" "Potent Liquid Contempt"
 SetFontSize 36
-SetTextColor 229 241 246 255
-SetBorderColor 147 170 182 255
-SetBackgroundColor 52 62 73 244
-MinimapIcon 2 White Moon
+SetTextColor 213 237 251 255
+SetBorderColor 118 166 194 255
+SetBackgroundColor 41 69 88 244
+MinimapIcon 2 Blue Moon
 PlayAlertSound 2 55
 
 Show # Market tier C | Delirium
 BaseType == "Ancient Concentrated Liquid Fear" "Ancient Potent Liquid Contempt" "Ancient Potent Liquid Ferocity" "Liquid Disgust"
 SetFontSize 36
-SetTextColor 224 238 244 255
-SetBorderColor 132 153 164 255
-SetBackgroundColor 45 54 65 244
-MinimapIcon 2 White Moon
+SetTextColor 205 234 250 255
+SetBorderColor 106 150 177 255
+SetBackgroundColor 36 61 80 244
+MinimapIcon 2 Blue Moon
 
 Show # Market tier D | Delirium
 BaseType == "Ancient Liquid Despair" "Ancient Potent Liquid Melancholy" "Liquid Paranoia"
 SetFontSize 36
-SetTextColor 219 236 243 255
-SetBorderColor 117 135 147 255
-SetBackgroundColor 38 46 57 244
+SetTextColor 197 230 249 255
+SetBorderColor 93 135 160 255
+SetBackgroundColor 30 54 72 244
 
 Show # Market tier E | Delirium
 BaseType == "Ancient Liquid Disgust" "Ancient Liquid Envy" "Ancient Liquid Paranoia" "Diluted Liquid Greed" "Liquid Envy"
 SetFontSize 36
-SetTextColor 214 233 241 255
-SetBorderColor 101 118 129 255
-SetBackgroundColor 30 37 48 244
+SetTextColor 188 227 248 255
+SetBorderColor 81 119 143 255
+SetBackgroundColor 24 46 64 244
 
 Show # Market tier F | Delirium
 BaseType == "Ancient Diluted Liquid Greed" "Ancient Diluted Liquid Guilt"
 SetFontSize 36
-SetTextColor 209 230 239 255
-SetBorderColor 86 100 112 255
-SetBackgroundColor 23 29 40 244
+SetTextColor 180 224 248 255
+SetBorderColor 69 103 126 255
+SetBackgroundColor 18 39 56 244
 
 Show # Market tier F | Delirium
 BaseType == "Ancient Diluted Liquid Ire" "Diluted Liquid Guilt" "Diluted Liquid Ire"
 AreaLevel < 71
 SetFontSize 36
-SetTextColor 209 230 239 255
-SetBorderColor 86 100 112 255
-SetBackgroundColor 23 29 40 244
+SetTextColor 180 224 248 255
+SetBorderColor 69 103 126 255
+SetBackgroundColor 18 39 56 244
 
 Hide # Progression: Market tier F | Delirium
 BaseType == "Ancient Diluted Liquid Ire" "Diluted Liquid Guilt" "Diluted Liquid Ire"
@@ -1327,54 +1632,54 @@ AreaLevel >= 71
 Show # Market tier S | Breach
 BaseType == "Breachstone"
 SetFontSize 36
-SetTextColor 250 221 252 255
-SetBorderColor 217 110 228 255
-SetBackgroundColor 97 43 104 244
-MinimapIcon 1 Purple Cross
-PlayEffect Purple Temp
+SetTextColor 255 230 242 255
+SetBorderColor 238 146 188 255
+SetBackgroundColor 113 55 90 244
+MinimapIcon 1 Pink Cross
+PlayEffect Pink Temp
 PlayAlertSound 3 120
 
 Show # Market tier A | Breach
 BaseType == "Reaver Catalyst"
 SetFontSize 36
-SetTextColor 248 209 252 255
-SetBorderColor 201 101 211 255
-SetBackgroundColor 89 39 96 244
-MinimapIcon 1 Purple Cross
-PlayEffect Purple Temp
+SetTextColor 255 222 237 255
+SetBorderColor 221 133 175 255
+SetBackgroundColor 105 50 83 244
+MinimapIcon 1 Pink Cross
+PlayEffect Pink Temp
 PlayAlertSound 2 85
 
 Show # Market tier B | Breach
 BaseType == "Refined Esh's Catalyst" "Refined Reaver Catalyst" "Refined Tul's Catalyst" "Sibilant Catalyst"
 SetFontSize 36
-SetTextColor 246 198 251 255
-SetBorderColor 184 91 194 255
-SetBackgroundColor 81 34 88 244
-MinimapIcon 2 Purple Cross
+SetTextColor 255 214 233 255
+SetBorderColor 203 121 161 255
+SetBackgroundColor 97 44 77 244
+MinimapIcon 2 Pink Cross
 PlayAlertSound 2 55
 
 Show # Market tier C | Breach
 BaseType == "Chayula's Catalyst" "Esh's Catalyst" "Refined Chayula's Catalyst" "Refined Necrotic Catalyst" "Refined Sibilant Catalyst" "Refined Xoph's Catalyst" "Tul's Catalyst" "Xoph's Catalyst"
 SetFontSize 36
-SetTextColor 244 187 250 255
-SetBorderColor 167 82 177 255
-SetBackgroundColor 73 30 79 244
-MinimapIcon 2 Purple Cross
+SetTextColor 255 206 228 255
+SetBorderColor 186 108 148 255
+SetBackgroundColor 89 38 70 244
+MinimapIcon 2 Pink Cross
 
 Show # Market tier D | Breach
 BaseType == "Necrotic Catalyst" "Refined Carapace Catalyst" "Skittering Catalyst" "Uul-Netol's Catalyst"
 SetFontSize 36
-SetTextColor 243 176 249 255
-SetBorderColor 151 73 160 255
-SetBackgroundColor 65 26 71 244
+SetTextColor 255 198 224 255
+SetBorderColor 169 96 134 255
+SetBackgroundColor 80 32 64 244
 
 Show # Market tier E | Breach
 BaseType == "Adaptive Catalyst" "Carapace Catalyst" "Refined Flesh Catalyst"
 AreaLevel < 76
 SetFontSize 36
-SetTextColor 241 164 248 255
-SetBorderColor 134 64 142 255
-SetBackgroundColor 57 21 63 244
+SetTextColor 255 190 220 255
+SetBorderColor 152 83 120 255
+SetBackgroundColor 72 26 57 244
 
 Hide # Progression: Market tier E | Breach
 BaseType == "Adaptive Catalyst" "Carapace Catalyst" "Refined Flesh Catalyst"
@@ -1383,17 +1688,17 @@ AreaLevel >= 76
 Show # Market tier E | Breach
 BaseType == "Flesh Catalyst" "Neural Catalyst" "Refined Neural Catalyst" "Refined Skittering Catalyst" "Refined Uul-Netol's Catalyst"
 SetFontSize 36
-SetTextColor 241 164 248 255
-SetBorderColor 134 64 142 255
-SetBackgroundColor 57 21 63 244
+SetTextColor 255 190 220 255
+SetBorderColor 152 83 120 255
+SetBackgroundColor 72 26 57 244
 
 Show # Market tier F | Breach
 BaseType == "Breach Splinter" "Refined Adaptive Catalyst"
 AreaLevel < 71
 SetFontSize 36
-SetTextColor 239 153 248 255
-SetBorderColor 117 55 125 255
-SetBackgroundColor 49 17 55 244
+SetTextColor 255 182 215 255
+SetBorderColor 135 71 107 255
+SetBackgroundColor 64 20 51 244
 
 Hide # Progression: Market tier F | Breach
 BaseType == "Breach Splinter" "Refined Adaptive Catalyst"

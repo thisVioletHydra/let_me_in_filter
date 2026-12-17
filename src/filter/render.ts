@@ -3,8 +3,9 @@ import type { Market } from '#market/snapshot';
 import { acceptsExactBase } from './base-compatibility.ts';
 import { listExchange } from '#filter/TierList/index';
 import { styleForgemarks } from './forgemarks.ts';
+import { currencyLabels, currencyPool } from '#market/currency';
 import { marketPools, pooledTier, tiers } from '#market/tiers';
-import { poolActions, skillGemActions, uncutGemColors } from './pool-style.ts';
+import { paletteFor, poolActions, skillGemActions, uncutGemColors } from './pool-style.ts';
 
 const iconSize = { Large: 0, Normal: 1, Small: 2 } as const;
 
@@ -42,40 +43,32 @@ function levelingCurrencyRules(names: string[]): string[] {
   const rules: string[] = [];
 
   for (const { bases, area } of pools) {
-    for (let start = 0; start < bases.length; start += 20) {
-      rules.push(...displayRules('Show # Basic currency', [
-        'Class == "Stackable Currency"',
-        `BaseType == ${bases.slice(start, start + 20).map((name) => `"${name}"`).join(' ')}`,
-      ], [
-        'SetFontSize 36',
-        'SetTextColor 34 23 14 255',
-        'SetBorderColor 236 188 112 255',
-        'SetBackgroundColor 217 171 105 244',
-      ], area));
+    const categories = Map.groupBy(bases, currencyPool);
+
+    for (const [pool, entries] of categories) {
+      for (let start = 0; start < entries.length; start += 20) {
+        rules.push(...displayRules(`Show # Basic currency | ${pool}`, [
+          'Class == "Stackable Currency"',
+          `BaseType == ${entries.slice(start, start + 20).map((name) => `"${name}"`).join(' ')}`,
+        ], poolActions(pool, 'F'), area));
+      }
     }
   }
 
   return rules;
 }
 
-function rgba(color: string, opaque: number): string {
-  const [red, green, blue, alpha] = color.slice(5, -1).split(', ');
-
-  return `${red} ${green} ${blue} ${alpha === '1' ? opaque : alpha}`;
-}
-
-function currencyActions(tier: typeof tiers[number][0]): string[] {
+function currencyActions(pool: string, tier: typeof tiers[number][0]): string[] {
   const style = listExchange[tier];
   const icon = 'minimap' in style ? style.minimap : undefined;
+  const palette = paletteFor(pool);
+  const colors = poolActions(pool, tier).filter((line) => line.startsWith('Set'));
 
   return [
-    'SetFontSize 36',
-    `SetTextColor ${rgba(style.text, 255)}`,
-    `SetBorderColor ${rgba(style.border, 255)}`,
-    `SetBackgroundColor ${rgba(style.background, 244)}`,
+    ...colors,
     ...('playerSound' in style ? [`PlayAlertSound ${style.playerSound} 100`] : []),
-    ...('playerEffect' in style ? [`PlayEffect ${style.playerEffect} Temp`] : []),
-    ...(icon ? [`MinimapIcon ${iconSize[icon[2]]} ${icon[1]} ${icon[0]}`] : []),
+    ...('playerEffect' in style ? [`PlayEffect ${palette?.beam ?? style.playerEffect} Temp`] : []),
+    ...(icon ? [`MinimapIcon ${iconSize[icon[2]]} ${palette?.beam ?? icon[1]} ${icon[0] === 'Star' ? 'Star' : palette?.shape ?? icon[0]}`] : []),
   ];
 }
 
@@ -86,11 +79,11 @@ export function renderFilter(market: Market, fallback: string): { filter: string
     '# let_me_in_filter | Path of Exile 2 1.0',
     `# League: ${market.league} | Market snapshot (UTC): ${market.fetchedAt}`,
   ].join('\n');
-  const currency = pools.get('Currency');
-  const lowCurrency = currency?.quotes
-    .filter(({ name }) => acceptsExactBase(name))
-    .filter(({ divines }) => hideFrom(pooledTier(divines, currency.cutoffs), divines) === 71)
-    .map(({ name }) => name) ?? [];
+  const lowCurrency = [...pools].filter(([pool]) => Object.hasOwn(currencyLabels, pool))
+    .flatMap(([, currency]) => currency.quotes
+      .filter(({ name }) => acceptsExactBase(name))
+      .filter(({ divines }) => hideFrom(pooledTier(divines, currency.cutoffs), divines) === 71)
+      .map(({ name }) => name));
   const blocks: string[] = [];
   let items = 0;
 
@@ -131,7 +124,7 @@ export function renderFilter(market: Market, fallback: string): { filter: string
     const suffix = pool === 'Currency' ? '' : ` | ${pool}`;
 
     for (const [tier] of tiers) {
-      const actions = pool === 'Currency' ? currencyActions(tier) : poolActions(pool, tier);
+      const actions = Object.hasOwn(currencyLabels, pool) ? currencyActions(pool, tier) : poolActions(pool, tier);
 
       for (const group of groups.values()) {
         if (group.tier !== tier)

@@ -59,3 +59,12 @@ await test('the item preview uses the cheapest quote for the exact gem level', (
   assert.equal(findItemQuote({ quotes, name, gemLevel: 20 }), quotes[2]);
   assert.equal(findItemQuote({ quotes, name, gemLevel: undefined }), undefined);
 });
+
+await test('currency families share fixed price thresholds across the filter and price dialog', () => {
+  const names = ['Divine Orb', 'Orb of Alchemy', 'Regal Orb', 'Fracturing Orb', 'Armourer\'s Scrap', 'Lesser Jeweller\'s Orb', 'Vaal Orb', 'Regal Shard', 'Cryptic Key'];
+  const pools = marketPools(names.map((name) => ({ name, category: 'Currency', divines: 1 })));
+  assert.deepEqual([...pools.keys()], ['Currency', 'Crafting', 'Quality', 'Sockets', 'Vaal', 'Shards', 'Keys']);
+
+  for (const pool of pools.values())
+    assert.equal(pooledTier(0.2, pool.cutoffs), 'S');
+});

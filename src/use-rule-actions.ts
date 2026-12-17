@@ -4,7 +4,7 @@ import type { useRuleLibrary } from './use-rule-library.ts';
 import type { Notify } from './use-studio-document.ts';
 
 import { computed, ref } from 'vue';
-import { command, conditions, groupOf, setCommand, setConditions } from '#filter/studio';
+import { command, conditions, groupOf, rulePool, setCommand, setConditions } from '#filter/studio';
 import { colorFields, rgb } from './studio-look.ts';
 
 type RuleActionsOptions = {
@@ -59,7 +59,7 @@ export function useRuleActions({ draft, library, notify, confirmAction }: RuleAc
     if (rule === undefined)
       return;
 
-    const targets = draft.value.rules.filter((entry) => entry.id !== rule.id && groupOf(entry) === groupOf(rule));
+    const targets = draft.value.rules.filter((entry) => entry.id !== rule.id && groupOf(entry) === groupOf(rule) && rulePool(entry) === rulePool(rule));
     if (targets.length === 0 || await confirmAction(`Применить оформление ещё к ${targets.length} правилам группы «${groupOf(rule)}»?`) === false)
       return;
 

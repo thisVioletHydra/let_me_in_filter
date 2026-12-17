@@ -79,6 +79,13 @@ export function marketGroup(rule: Rule): { tier: string, pool: string } | undefi
   return match ? { tier: match[1], pool: match[2] ?? 'Currency' } : undefined;
 }
 
+export function rulePool(rule: Rule): string | undefined {
+  const basic = /^(?:Show|Hide) # (?:Progression: )?Basic currency \| ([A-Za-z]+)$/u.exec(rule.header);
+  const hidden = /^Hide # Progression: Market tier \w+(?: \| ([A-Za-z]+))?$/u.exec(rule.header);
+
+  return basic?.[1] ?? (hidden ? hidden[1] ?? 'Currency' : marketGroup(rule)?.pool);
+}
+
 export function groupOf(rule: Rule): string {
   const market = marketGroup(rule);
   if (market)

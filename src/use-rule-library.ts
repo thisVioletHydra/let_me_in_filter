@@ -3,7 +3,8 @@ import type { FilterDocument, Rule } from '#filter/studio';
 
 import { parseLookup } from './extractor.ts';
 import { computed, ref } from 'vue';
-import { command, conditions, groupOf, marketGroup, parseFilter, tags, writeFilter } from '#filter/studio';
+import { command, conditions, groupOf, marketGroup, parseFilter, rulePool, tags, writeFilter } from '#filter/studio';
+import { currencyLabels } from '#market/currency';
 import { poolLabels } from '#market/tiers';
 
 export function useRuleLibrary(draft: Ref<FilterDocument>) {
@@ -28,24 +29,25 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
   const categoryPanel = ref<'pools' | 'static'>();
   const selectedPool = ref('Currency');
   const marketPoolOptions = computed(() => [...new Set(draft.value.rules.flatMap((rule) => {
-    const group = marketGroup(rule);
+    const group = rulePool(rule);
 
-    return group ? [group.pool] : [];
+    return group ? [group] : [];
   }))]);
   const poolCounts = computed(() => {
     const counts = new Map<string, number>();
 
     for (const rule of draft.value.rules) {
-      const market = marketGroup(rule);
-      if (market)
-        counts.set(market.pool, (counts.get(market.pool) ?? 0) + 1);
+      const pool = rulePool(rule);
+      if (pool)
+        counts.set(pool, (counts.get(pool) ?? 0) + 1);
     }
 
     return counts;
   });
   const marketSections = computed(() => {
     const clusters = [
-      { label: 'Валюта и материалы', pools: ['Currency', 'Forgemarks', 'Verisium', 'Essences', 'Runes', 'SoulCores'] },
+      { label: 'Валюта', pools: Object.keys(currencyLabels) },
+      { label: 'Материалы', pools: ['Forgemarks', 'Verisium', 'Essences', 'Runes', 'SoulCores'] },
       { label: 'Камни', pools: ['SkillGems', 'SpiritGems', 'SupportGems', 'LineageSupportGems', 'UncutGems'] },
       { label: 'Механики и награды', pools: ['Fragments', 'Abyss', 'Ritual', 'Expedition', 'Delirium', 'Breach', 'Idols'] },
     ];
@@ -130,7 +132,7 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
         return true;
 
       if (group.startsWith('pool:'))
-        return marketGroup(rule)?.pool === group.slice(5);
+        return rulePool(rule) === group.slice(5);
 
       return groupOf(rule) === group;
     });
@@ -188,6 +190,10 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
 
   function ruleCategory(rule: Rule): string {
     const market = marketGroup(rule);
+
+    const pool = rulePool(rule);
+    if (!market && pool)
+      return poolLabels[pool] ?? pool;
 
     return market ? `${poolLabels[market.pool] ?? market.pool} · ${market.tier}` : groupOf(rule);
   }

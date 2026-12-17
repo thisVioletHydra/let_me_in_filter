@@ -6,7 +6,7 @@ import type { useRuleLibrary } from './use-rule-library.ts';
 import type { Notify } from './use-studio-document.ts';
 
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
-import { command, groupOf, marketGroup, tags } from '#filter/studio';
+import { command, groupOf, marketGroup, rulePool, tags } from '#filter/studio';
 import { findItemQuote } from '#market/economy';
 import { poolLabels } from '#market/tiers';
 import { previewDrop, previewSound } from '#studio/drop-preview';
@@ -123,9 +123,9 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
   });
   const itemMechanic = computed(() => {
     const rule = sceneRule.value;
-    const pool = (rule ? marketGroup(rule)?.pool : undefined) ?? itemQuote.value?.category;
+    const pool = (rule ? rulePool(rule) : undefined) ?? itemQuote.value?.category;
 
-    return pool && pool !== 'Currency' ? poolLabels[pool] ?? pool : '';
+    return pool ? poolLabels[pool] ?? pool : '';
   });
   const itemCategory = computed(() => {
     if (itemQuote.value?.category === 'Currency')
