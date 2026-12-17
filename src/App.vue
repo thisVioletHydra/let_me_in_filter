@@ -34,7 +34,7 @@
       @split-item="actions.splitItem"
       @open-matched-rule="openMatchedRule"
     />
-    <RuleInspector v-model:inspector="inspector" :actions="actions" :library="library" :rule-count="draft.rules.length" />
+    <RuleInspector :scene="scene" v-model:inspector="inspector" :actions="actions" :library="library" :rule-count="draft.rules.length" />
   </main>
 
   <Teleport to="body">

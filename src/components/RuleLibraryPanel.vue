@@ -10,7 +10,7 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
       </svg>
-      <input v-model="query" type="search" placeholder="Предмет, условие или #номер" aria-label="Поиск по предмету, условию или номеру правила" @input="rulePage = 0; categoryPanel = undefined" @keydown.enter.prevent="pagedRules[0] && pickRule(pagedRules[0])">
+      <input v-model="query" type="search" placeholder="Предмет, условие или #номер" aria-label="Поиск по предмету, условию или номеру правила" @input="categoryPanel = undefined" @keydown.enter.prevent="visibleRules[0] && pickRule(visibleRules[0])">
     </label>
     <p v-if="lookup.tier && /^\d+$/u.test(lookup.tier)" class="empty">
       Запрошен T{{ lookup.tier }}. Рыночные тиры обозначены буквами. Показаны все совпадения по названию.
@@ -75,12 +75,12 @@
           </div>
         </div>
         <div class="status-tabs" role="group" aria-label="Действие правила">
-          <button v-for="(label, key) in labels" :key="key" type="button" :aria-pressed="status === key" @click="status = key; rulePage = 0">
+          <button v-for="(label, key) in labels" :key="key" type="button" :aria-pressed="status === key" @click="status = key">
             {{ label }} <b>{{ totals[key] }}</b>
           </button>
         </div>
-        <div class="rules-list">
-          <button v-for="rule in pagedRules" :key="rule.id" class="rule-row" :class="{ chosen: rule.id === selectedId }" :aria-pressed="rule.id === selectedId" :title="ruleName(rule)" @click="pickRule(rule)">
+        <div ref="list" class="rules-list">
+          <button v-for="rule in visibleRules" :key="rule.id" class="rule-row" :class="{ chosen: rule.id === selectedId }" :aria-pressed="rule.id === selectedId" :title="ruleName(rule)" @click="pickRule(rule)">
             <i :style="{ background: paint(rgb(rule, 'SetBorderColor')) }"></i>
             <span><strong>{{ ruleName(rule) }}</strong><small>{{ ruleSummary(rule) }}</small></span>
             <span class="rule-meta">
@@ -93,15 +93,6 @@
             <button class="text-button" type="button" @click="chooseCategory('all')">Показать все правила</button>
           </p>
         </div>
-        <nav v-if="rulePageCount > 1" class="rule-pagination" aria-label="Страницы правил">
-          <button type="button" :disabled="currentRulePage === 0" aria-label="Предыдущая страница" @click="rulePage = currentRulePage - 1">
-            ‹
-          </button>
-          <span aria-live="polite">{{ currentRulePage + 1 }} / {{ rulePageCount }}</span>
-          <button type="button" :disabled="currentRulePage + 1 >= rulePageCount" aria-label="Следующая страница" @click="rulePage = currentRulePage + 1">
-            ›
-          </button>
-        </nav>
       </section>
     </div>
   </aside>
@@ -111,6 +102,7 @@
 import type { Rule } from '#filter/studio';
 import type { useRuleLibrary } from '../use-rule-library.ts';
 
+import { useTemplateRef, watch } from 'vue';
 import { poolLabels } from '#market/tiers';
 import { paint, rgb } from '../studio-look.ts';
 
@@ -129,18 +121,14 @@ const {
   lookup,
   activeGroup,
   categoryPanel,
-  currentRulePage,
   libraryCategory,
   libraryResultsTitle,
   marketGroups,
   marketPool,
   marketPoolOptions,
   marketSections,
-  pagedRules,
   poolCounts,
   query,
-  rulePage,
-  rulePageCount,
   selectedId,
   staticGroups,
   visibleRules,
@@ -151,6 +139,15 @@ const {
   selectGroup,
 } = props.library;
 const labels = { all: 'Все', show: 'Показ', hide: 'Скрытие', off: 'Выкл.' };
+
+const list = useTemplateRef<HTMLDivElement>('list');
+watch([query, status, activeGroup], () => {
+  if (list.value)
+    list.value.scrollTop = 0;
+}, { flush: 'post' });
+watch([props.library.navigation, props.library.mobilePane], () => {
+  list.value?.querySelector('.chosen')?.scrollIntoView({ block: 'nearest' });
+}, { flush: 'post' });
 </script>
 
 <style scoped>

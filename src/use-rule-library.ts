@@ -13,8 +13,6 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
   const activeGroup = ref('Все правила');
   const selectedId = ref(1);
   const mobilePane = ref<'library' | 'editor' | 'properties'>('editor');
-  const rulesPerPage = 6;
-  const rulePage = ref(0);
   const example = ref('');
 
   const groups = computed(() => {
@@ -156,12 +154,6 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
   const visibleRules = computed(() => status.value === 'all'
     ? matchingRules.value
     : matchingRules.value.filter((rule) => ruleStatus(rule) === status.value));
-  const rulePageCount = computed(() => Math.max(1, Math.ceil(visibleRules.value.length / rulesPerPage)));
-  const currentRulePage = computed(() => Math.min(rulePage.value, rulePageCount.value - 1));
-  const pagedRules = computed(() => visibleRules.value.slice(
-    currentRulePage.value * rulesPerPage,
-    (currentRulePage.value + 1) * rulesPerPage,
-  ));
   const selected = computed(() => draft.value.rules.find((rule) => rule.id === selectedId.value));
   const bases = computed(() => selected.value ? tags(selected.value, 'BaseType') : []);
   const itemsPerPage = 8;
@@ -180,10 +172,6 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
   function selectRule(rule: Rule, name = ''): void {
     navigation.value++;
     selectedId.value = rule.id;
-    const index = visibleRules.value.findIndex((entry) => entry.id === rule.id);
-    if (index >= 0)
-      rulePage.value = Math.floor(index / rulesPerPage);
-
     const names = tags(rule, 'BaseType');
     example.value = name || (names.includes('Divine Orb') ? 'Divine Orb' : '');
     itemPage.value = Math.max(0, Math.floor(names.indexOf(example.value) / itemsPerPage));
@@ -236,7 +224,6 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
     activeGroup.value = name;
     status.value = 'all';
     query.value = '';
-    rulePage.value = 0;
     const rule = visibleRules.value[0];
     if (rule)
       selectRule(rule);
@@ -248,7 +235,6 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
     activeGroup.value = 'Все правила';
     status.value = 'all';
     query.value = '';
-    rulePage.value = 0;
     const first = next.rules.find((rule) => tags(rule, 'BaseType').includes('Divine Orb')) ?? next.rules[0];
     if (first)
       selectRule(first);
@@ -264,7 +250,6 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
     bases,
     categoryPanel,
     classes,
-    currentRulePage,
     example,
     itemName,
     itemPage,
@@ -277,11 +262,8 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
     marketSections,
     mobilePane,
     pagedItems,
-    pagedRules,
     poolCounts,
     query,
-    rulePage,
-    rulePageCount,
     selected,
     selectedCode,
     selectedId,

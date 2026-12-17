@@ -64,16 +64,15 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
   const itemSprite = computed(() => spriteFor(sceneName.value));
   const inferredWaystoneTier = computed(() => Number(/Waystone \(Tier (\d+)\)/u.exec(sceneName.value)?.[1] ?? 0));
   const inferredGemLevel = computed(() => selected.value ? Number(/^==\s+(\d+)$/u.exec(command(selected.value, 'GemLevel'))?.[1] ?? 0) : 0);
-  const simulation = computed(() => testDrop.value
-    ? previewDrop(draft.value.rules, {
-      ...sample,
-      base: sceneName.value,
-      itemClass: sample.itemClass || (inferredWaystoneTier.value > 0 ? 'Waystones' : classes.value[0] ?? ''),
-      gemLevel: sample.gemLevel === '' ? inferredGemLevel.value : Number(sample.gemLevel),
-      unidentifiedItemTier: sample.unidentifiedItemTier === '' ? 0 : Number(sample.unidentifiedItemTier),
-      waystoneTier: sample.waystoneTier === '' ? inferredWaystoneTier.value : Number(sample.waystoneTier),
-    })
-    : undefined);
+  const verdict = computed(() => previewDrop(draft.value.rules, {
+    ...sample,
+    base: sceneName.value,
+    itemClass: (testDrop.value && sample.itemClass) || (inferredWaystoneTier.value > 0 ? 'Waystones' : classes.value[0] ?? (market.value?.quotes.some((quote) => quote.name === sceneName.value && quote.category === 'Currency') ? 'Stackable Currency' : '')),
+    gemLevel: sample.gemLevel === '' ? inferredGemLevel.value : Number(sample.gemLevel),
+    unidentifiedItemTier: sample.unidentifiedItemTier === '' ? 0 : Number(sample.unidentifiedItemTier),
+    waystoneTier: sample.waystoneTier === '' ? inferredWaystoneTier.value : Number(sample.waystoneTier),
+  }));
+  const simulation = computed(() => testDrop.value ? verdict.value : undefined);
   const sceneRule = computed(() => simulation.value?.rule ?? selected.value);
   const sceneVisible = computed(() => sceneRule.value?.enabled === true && /^Show\b/u.test(sceneRule.value.header));
   const sceneBeam = computed(() => sceneRule.value ? command(sceneRule.value, 'PlayEffect').split(/\s+/u) : []);
@@ -210,6 +209,7 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
 
   return {
     draft,
+    verdict,
     extracted,
     stage,
     testDrop,

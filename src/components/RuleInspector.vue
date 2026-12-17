@@ -125,17 +125,22 @@
       <textarea class="condition-source" :value="conditions(selected).join('\n')" rows="5" spellcheck="false" aria-label="Условия правила в синтаксисе PoE 2" @change="editConditions(input($event))"></textarea>
       <p>Одно условие на строку. Игра проверяет правила сверху вниз.</p>
     </section>
+    <DropVerdict @preview="library.mobilePane.value = 'editor'" :scene="scene" :selected="selected" />
   </aside>
 </template>
 
 <script setup lang="ts">
+import type { useDropScene } from '../use-drop-scene.ts';
 import type { useRuleActions } from '../use-rule-actions.ts';
 import type { useRuleLibrary } from '../use-rule-library.ts';
 
 import { command, conditions } from '#filter/studio';
 import { colorFields, gameColors, gameIcons, hex, minimapSizes, paint, rgb } from '../studio-look.ts';
 
+import DropVerdict from './DropVerdict.vue';
+
 const props = defineProps<{
+  scene: ReturnType<typeof useDropScene>,
   actions: ReturnType<typeof useRuleActions>,
   library: ReturnType<typeof useRuleLibrary>,
   ruleCount: number,
@@ -143,7 +148,8 @@ const props = defineProps<{
 
 const inspector = defineModel<'look' | 'effects' | 'conditions'>('inspector', { required: true });
 
-const { selected, selectedIndex } = props.library;
+const { library } = props;
+const { selected, selectedIndex } = library;
 
 const {
   conditionKey,
