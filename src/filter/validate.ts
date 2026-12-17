@@ -1,3 +1,4 @@
+import { acceptsExactBase } from './base-compatibility.ts';
 import { actionError, integer } from './validate-actions.ts';
 
 import baseTypes from './poe2-base-types.json' with { type: 'json' };
@@ -232,6 +233,8 @@ export function checkFilter(source: string): Issue[] {
         if (name === 'Class' && operator === '==' && !classes.has(value)) {
           const replacement = legacyClasses.get(value);
           issue(replacement === undefined ? `У класса «${value}» нет точного совпадения в списке PoE 2 1.0.` : `Класс «${value}»: используй ${replacement}.`);
+        } else if (name === 'BaseType' && operator === '==' && !acceptsExactBase(value)) {
+          issue(`Игра не принимает «${value}» в BaseType ==. Удали это имя из списка или отключи правило, если оно единственное.`);
         } else if (name === 'BaseType' && removedBases.has(value)) {
           issue(`База «${value}» удалена в PoE 2 1.0.`);
         } else if (name === 'BaseType' && operator === '==' && !catalogue.has(value.toLowerCase())) {

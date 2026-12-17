@@ -1,5 +1,6 @@
 import type { Market } from '#market/snapshot';
 
+import { acceptsExactBase } from './base-compatibility.ts';
 import { listExchange } from '#filter/TierList/index';
 import { styleForgemarks } from './forgemarks.ts';
 import { marketPools, pooledTier, tiers } from '#market/tiers';
@@ -87,12 +88,15 @@ export function renderFilter(market: Market, fallback: string): { filter: string
   ].join('\n');
   const currency = pools.get('Currency');
   const lowCurrency = currency?.quotes
+    .filter(({ name }) => acceptsExactBase(name))
     .filter(({ divines }) => hideFrom(pooledTier(divines, currency.cutoffs), divines) === 71)
     .map(({ name }) => name) ?? [];
   const blocks: string[] = [];
   let items = 0;
 
-  for (const [pool, { quotes, cutoffs }] of pools) {
+  for (const [pool, { quotes: poolQuotes, cutoffs }] of pools) {
+    // Preserve market cutoffs shared with Studio, excluding unsupported names only from the filter.
+    const quotes = poolQuotes.filter(({ name }) => acceptsExactBase(name));
     items += quotes.length;
     const groups = new Map<string, { names: string[], tier: typeof tiers[number][0], skill: boolean, uncut: boolean, level?: number, hideAt?: number }>();
     const verisium = pool === 'Verisium' ? quotes.find(({ name }) => name === 'Verisium') : undefined;
