@@ -7,7 +7,7 @@ import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs, promisify } from 'node:util';
 
-import { fetchMarket } from './market.ts';
+import { fetchMarket } from '#market/snapshot';
 
 const directory = new URL('../public/item-icons/', import.meta.url);
 const userAgent = 'let_me_in_filter (https://github.com/thisVioletHydra/let_me_in_filter)';

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { previewDrop, previewSound } from './drop-preview.ts';
+import { previewDrop, previewSound } from '#studio/drop-preview';
 import { command, parseFilter } from './studio.ts';
 
 const map = {

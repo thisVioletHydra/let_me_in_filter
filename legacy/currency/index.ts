@@ -1,10 +1,10 @@
 import type { CurrencyID } from '~~@types/currency';
 import type { CurrencyResponse, Offer } from '~~@types/currency-json';
 
-import type { Goods } from '~~api/currency/utils';
-import { singleBar } from '~~api/currency/utils';
+import type { Goods } from './utils.ts';
+import { singleBar } from './utils.ts';
 
-import { db } from '~~db/connect';
+import { db } from './connect.ts';
 import { sleep } from '~~utils/sleep';
 
 // 🚀 💩 ☘️ 🏎 🚨 🐳 🪚

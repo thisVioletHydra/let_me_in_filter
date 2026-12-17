@@ -1,7 +1,7 @@
 import type { DbOffer } from '~~@types/currency-json';
-import type { Goods } from '~~api/currency/utils';
+import type { Goods } from './utils.ts';
 
-import { db } from '~~db/connect';
+import { db } from './connect.ts';
 import { sleep } from '~~utils/sleep';
 
 // main().then().catch(console.error);

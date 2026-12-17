@@ -1,6 +1,6 @@
-import type { MarketTier } from './market-tiers.ts';
+import type { MarketTier } from '#market/tiers';
 
-import { tiers } from './market-tiers.ts';
+import { tiers } from '#market/tiers';
 
 type Color = readonly [number, number, number];
 type Palette = { lights: Color, shadow: Color, beam: string, shape: string };

@@ -18,6 +18,18 @@ pnpm test:filter
 
 Файл заменяется только после получения котировок и успешной генерации. Для повторной сборки без сети можно использовать сохранённый снимок. Лига и время снимка записываются в заголовок фильтра.
 
+## Архитектура
+
+| Папка | Назначение |
+| --- | --- |
+| `src/` | Интерфейс Loot Studio на Vue. |
+| `studio/` | Локальный HTTP API, ресурсы студии и симулятор дропа. |
+| `market/` | Контракт и загрузка котировок, валютные курсы и расчёт рыночных тиров. |
+| `itemFilter/` | CLI, генерация, разбор и проверка синтаксиса фильтра. |
+| `legacy/currency/` | Старый пайплайн Bun с историей котировок в `db/exile.sqlite`. |
+
+`pnpm filter --save-market generated/market.json` сохраняет общий снимок. Студия читает его через локальный API, а генератор использует тот же снимок при запуске с `--market generated/market.json`. Оба используют котировки в Divine и общие границы тиров из `market/`. Для этого пути SQLite не требуется.
+
 [Изменения фильтров GGG в 1.0](https://pathofexile2.com/news/1420) · [API poe.ninja](https://poe.ninja/docs/api)
 
 ## Локальный редактор
@@ -50,10 +62,10 @@ pnpm studio
 | Папка       | Описание                                                                                        |
 |-------------|-------------------------------------------------------------------------------------------------|
 | **@types**  | Содержит типы TypeScript для типизации данных и интерфейсов.                                    |
-| **api**     | Серверная часть проекта, включающая API и логику бекенда.                                       |
+| **legacy/currency** | Старые скрипты Bun и подключение к SQLite. |
 | **dev**     | Папка для отладки и тестирования кода.                                                          |
 | **download**| Хранилище для собранных данных, загруженных из интернета.                                       |
-| **itemFilter** | Код для генерации фильтров на основе данных, собранных сервером.                             |
+| **itemFilter** | Генератор фильтра и правила PoE 2.                             |
 | **libs**    | Сторонние библиотеки и модули, используемые в проекте, но не включенные в `node_modules`.       |
 | **utils**   | Вспомогательные глобальные функции и утилиты, доступные только для чтения.                      |
 | **web**     | Функции для скрепинга веб-страниц, специфичные для poe2.                                        |
@@ -96,8 +108,8 @@ alexcvzz.vscode-sqlite - cmd + shift + p -> open db
 ### db using example
 
 ```js
-import { goods } from '~~api/currency/utils'
-import type { Goods } from '~~api/currency/utils'
+import { goods } from './legacy/currency/utils.ts'
+import type { Goods } from './legacy/currency/utils.ts'
 
 const goodsExample = [
   // ...
@@ -118,7 +130,7 @@ const goodsExample = [
 
 ```ts
 import type { DbOffer, Offer } from '~~@types/currency-json';
-import { db } from '~~db/connect';
+import { db } from './legacy/currency/connect.ts';
 
 async function scripts() {
   try {
@@ -139,8 +151,8 @@ example
 ```ts
 import type { DbOffer, Offer } from '~~@types/currency-json';
 import { readdir } from 'node:fs/promises';
-import { getCurrentDate, goods } from '~~api/currency/utils';
-import { db } from '~~db/connect';
+import { getCurrentDate, goods } from './legacy/currency/utils.ts';
+import { db } from './legacy/currency/connect.ts';
 import { sleep } from '~~utils/sleep';
 
 async function scripts() {

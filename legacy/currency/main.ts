@@ -1,9 +1,9 @@
 import colors from 'ansi-colors';
-import { main as filterOffersAndRecordDb } from '~~api/currency/filter';
-import { main as getOffersAndRecordDb } from '~~api/currency/index';
-import { main as calculateExchangeAndRecordDb } from '~~api/currency/result';
-import { getCurrentDate, goods, singleBar } from '~~api/currency/utils';
-import { db } from '~~db/connect';
+import { main as filterOffersAndRecordDb } from './filter.ts';
+import { main as getOffersAndRecordDb } from './index.ts';
+import { main as calculateExchangeAndRecordDb } from './result.ts';
+import { getCurrentDate, goods, singleBar } from './utils.ts';
+import { db } from './connect.ts';
 import { sleep } from '~~utils/sleep';
 /**
  * This is an entry point for currency api

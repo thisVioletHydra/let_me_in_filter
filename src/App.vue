@@ -565,19 +565,17 @@
 </template>
 
 <script setup lang="ts">
-  import type { Drop } from '#filter/drop-preview';
-  import type { Market } from '#filter/market';
   import type { FilterDocument, Rule } from '#filter/studio';
-  import type { Unit } from '#studio/studio-economy';
-  import { previewDrop, previewSound } from '#filter/drop-preview';
-
-  import { readMarket } from '#filter/market';
-  import { poolLabels } from '#filter/market-tiers';
+  import type { Unit } from '#market/economy';
+  import type { Market } from '#market/snapshot';
+  import type { Drop } from '#studio/drop-preview';
   import { command, conditions, groupOf, marketGroup, parseFilter, setCommand, setConditions, tags, writeFilter } from '#filter/studio';
+
   import { checkFilter } from '#filter/validate';
-  import { formatPrice, makeEconomy, units } from '#studio/studio-economy';
-  import { itemUse } from '#studio/studio-item-info';
-  import { colorFields, gameColors, gameIcons, groundSprite, hex, minimapSizes, namedColor, paint, rgb } from '#studio/studio-look';
+  import { findItemQuote, makeEconomy, units } from '#market/economy';
+  import { readMarket } from '#market/snapshot';
+  import { poolLabels } from '#market/tiers';
+  import { previewDrop, previewSound } from '#studio/drop-preview';
   import initialBuildHash from 'virtual:studio-build';
   import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
   import fallback from '../itemFilter/originFilter.filter?raw';
@@ -585,10 +583,13 @@
   import divineIcon from './assets/money/Divine.webp';
   import exaltedIcon from './assets/money/Exalted.webp';
   import mirrorIcon from './assets/money/Mirror.webp';
-
   import MinimapMarker from './MinimapMarker.vue';
   import MinimapPreview from './MinimapPreview.vue';
 
+  import { itemUse } from './studio-item-info.ts';
+  import { colorFields, gameColors, gameIcons, groundSprite, hex, minimapSizes, namedColor, paint, rgb } from './studio-look.ts';
+
+  const priceFormat = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 4 });
   const moneyIcons = { Chaos: chaosIcon, Divine: divineIcon, Exalted: exaltedIcon, Mirror: mirrorIcon };
 
   const document = ref<FilterDocument>(parseFilter(fallback));
@@ -827,8 +828,7 @@
     const configured = /^==\s+(\d+)$/u.exec(command(rule, 'GemLevel'))?.[1];
     const level = testDrop.value && sample.gemLevel !== '' ? Number(sample.gemLevel) : configured === undefined ? undefined : Number(configured);
 
-    return snapshot.quotes.filter((quote) => quote.name === sceneName.value && quote.gemLevel === level)
-      .reduce<Market['quotes'][number] | undefined>((lowest, quote) => !lowest || quote.divines < lowest.divines ? quote : lowest, undefined);
+    return findItemQuote({ quotes: snapshot.quotes, name: sceneName.value, gemLevel: level });
   });
   const price = computed(() => {
     if (!itemQuote.value || !market.value)
@@ -916,6 +916,10 @@
     const dialog = economyDialog.value;
     if (dialog && !dialog.open)
       dialog.showModal();
+  }
+
+  function formatPrice(amount: number | undefined): string {
+    return amount === undefined ? '—' : priceFormat.format(amount);
   }
 
   function convertPrice(divines: number | undefined): number | undefined {

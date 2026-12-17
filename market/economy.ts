@@ -1,27 +1,30 @@
-import type { Market } from '#filter/market';
+import type { Market, Quote } from './snapshot.ts';
 
-import { marketPools, medianPrice, pooledTier, tierQuotes, tiers } from '#filter/market-tiers';
+import { marketPools, medianPrice, pooledTier, tierQuotes, tiers } from './tiers.ts';
 
 export const units = ['Chaos', 'Exalted', 'Divine'] as const;
 export type Unit = typeof units[number];
 
-const currencyNames: Record<Unit, string> = {
-  Chaos: 'Chaos Orb',
-  Exalted: 'Exalted Orb',
-  Divine: 'Divine Orb',
-};
-const decimal = new Intl.NumberFormat('ru-RU', { maximumSignificantDigits: 4 });
+export function findItemQuote({ quotes, name, gemLevel }: {
+  quotes: Quote[]
+  name: string
+  gemLevel: number | undefined
+}): Quote | undefined {
+  let lowest: Quote | undefined;
+  for (const quote of quotes) {
+    if (quote.name === name && quote.gemLevel === gemLevel && (!lowest || quote.divines < lowest.divines))
+      lowest = quote;
+  }
 
-export function formatPrice(amount: number | undefined): string {
-  return amount === undefined ? '—' : decimal.format(amount);
+  return lowest;
 }
 
 export function makeEconomy(market: Market) {
   const quotes = tierQuotes(market.quotes);
   const byName = new Map(quotes.filter((quote) => quote.gemLevel === undefined).map((quote) => [quote.name, quote.divines]));
   const rates = {
-    Chaos: byName.get(currencyNames.Chaos),
-    Exalted: byName.get(currencyNames.Exalted),
+    Chaos: byName.get('Chaos Orb'),
+    Exalted: byName.get('Exalted Orb'),
     Divine: 1,
   };
   const preferred = market.referenceCurrency === 'exalted' && rates.Exalted !== undefined
@@ -39,5 +42,5 @@ export function makeEconomy(market: Market) {
     return [pool, bands];
   }));
 
-  return { mirror: byName.get('Mirror of Kalandra'), rates, preferred, pools, bands: pools.get('Currency') ?? [] };
+  return { mirror: byName.get('Mirror of Kalandra'), rates, preferred, pools };
 }

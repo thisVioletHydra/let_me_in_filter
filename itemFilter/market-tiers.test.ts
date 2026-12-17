@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { makeEconomy } from '#studio/studio-economy';
-import { tierFor, tierQuotes } from './market-tiers.ts';
+import { findItemQuote, makeEconomy } from '#market/economy';
+import { marketPools, pooledTier, tierQuotes } from '#market/tiers';
 
 await test('shares tier boundaries with the filter and uses one conservative quote per item and gem level', () => {
-  assert.equal(tierFor(1), 'SS');
-  assert.equal(tierFor(0.2), 'S');
-  assert.equal(tierFor(0.199), 'A');
+  const currency = marketPools([{ name: 'Divine Orb', divines: 1 }]).get('Currency');
+  assert.ok(currency);
+  assert.equal(pooledTier(1, currency.cutoffs), 'SS');
+  assert.equal(pooledTier(0.2, currency.cutoffs), 'S');
+  assert.equal(pooledTier(0.199, currency.cutoffs), 'A');
   assert.deepEqual(tierQuotes([
     { name: 'Uncut Skill Gem', divines: 1, gemLevel: 19 },
     { name: 'Uncut Skill Gem', divines: 0.2, gemLevel: 19 },
@@ -35,7 +37,19 @@ await test('converts Divine to whole currency units and reports the median of th
   assert.equal(economy.preferred, 'Chaos');
   assert.equal(1 / (economy.rates.Chaos ?? Number.NaN), 40);
   assert.equal(1 / (economy.rates.Exalted ?? Number.NaN), 200);
-  assert.deepEqual(economy.bands.find((band) => band.tier === 'S'), {
+  assert.deepEqual(economy.pools.get('Currency')?.find((band) => band.tier === 'S'), {
     tier: 'S', total: 3, low: 0.2, high: 0.8, median: 0.4,
   });
+});
+
+await test('the item preview uses the cheapest quote for the exact gem level', () => {
+  const name = 'Uncut Skill Gem';
+  const quotes = [
+    { name, divines: 0.1, gemLevel: 19 },
+    { name, divines: 0.4, gemLevel: 20 },
+    { name, divines: 0.3, gemLevel: 20 },
+  ];
+
+  assert.equal(findItemQuote({ quotes, name, gemLevel: 20 }), quotes[2]);
+  assert.equal(findItemQuote({ quotes, name, gemLevel: undefined }), undefined);
 });

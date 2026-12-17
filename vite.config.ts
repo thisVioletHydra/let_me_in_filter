@@ -1,7 +1,7 @@
 import type { UserConfig } from 'vite';
 
-import { studioBuild } from '#filter/studio-build';
-import { studioLocal } from '#filter/studio-local';
+import { studioBuild } from '#studio/studio-build';
+import { studioLocal } from '#studio/studio-local';
 
 import vue from '@vitejs/plugin-vue';
 import { defineConfig } from 'vite';

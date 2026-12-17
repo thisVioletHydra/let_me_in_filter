@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { exchangeQuotes, readMarket } from './market.ts';
+import { exchangeQuotes, readMarket } from '#market/snapshot';
 import { renderFilter } from './render.ts';
 
 test('normalizes exchange rates and preserves the base and level of uncut gems', () => {

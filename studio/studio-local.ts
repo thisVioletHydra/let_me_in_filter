@@ -7,8 +7,8 @@ import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 
-import { readMarket } from './market.ts';
-import { validateFilter } from './validate.ts';
+import { validateFilter } from '#filter/validate';
+import { readMarket } from '#market/snapshot';
 
 const limit = 1_000_000;
 const gameFile = path.resolve(process.env.LOOT_STUDIO_FILE ?? path.join(

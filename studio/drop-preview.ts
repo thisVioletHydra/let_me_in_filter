@@ -1,6 +1,6 @@
-import type { Rule } from './studio.ts';
+import type { Rule } from '#filter/studio';
 
-import { command, conditions } from './studio.ts';
+import { command, conditions } from '#filter/studio';
 
 export type Drop = {
   base: string

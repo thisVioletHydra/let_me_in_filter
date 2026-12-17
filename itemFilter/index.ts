@@ -4,7 +4,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { parseArgs } from 'node:util';
 
-import { fetchMarket, readMarket } from './market.ts';
+import { fetchMarket, readMarket } from '#market/snapshot';
 import { renderFilter } from './render.ts';
 import { validateFilter } from './validate.ts';
 

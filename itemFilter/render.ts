@@ -1,8 +1,8 @@
-import type { Market } from './market.ts';
+import type { Market } from '#market/snapshot';
 import { listExchange } from '#filter/TierList/index';
 
 import { styleForgemarks } from './forgemarks.ts';
-import { marketPools, pooledTier, tiers } from './market-tiers.ts';
+import { marketPools, pooledTier, tiers } from '#market/tiers';
 import { poolActions, skillGemActions, uncutGemColors } from './pool-style.ts';
 
 const iconSize = { Large: 0, Normal: 1, Small: 2 } as const;

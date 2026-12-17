@@ -6,7 +6,7 @@ import path from 'node:path';
 
 const moduleId = 'virtual:studio-build';
 const resolvedId = `\0${moduleId}`;
-const trees = ['src', 'itemFilter', 'download/currency'];
+const trees = ['src', 'itemFilter', 'market', 'studio', 'download/currency'];
 const manifestFiles = ['index.html', 'package.json', 'pnpm-lock.yaml', 'vite.config.ts'];
 
 export function studioBuild(): Plugin {

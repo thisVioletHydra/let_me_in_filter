@@ -1,4 +1,4 @@
-import type { Quote } from './market.ts';
+import type { Quote } from './snapshot.ts';
 
 export const tiers = [
   ['SS', 1],
@@ -12,10 +12,6 @@ export const tiers = [
 ] as const;
 
 const staticOnly = new Set(['Gold', 'Scroll of Wisdom']);
-
-export function tierFor(divines: number): typeof tiers[number][0] {
-  return (tiers.find(([, minimum]) => divines >= minimum) ?? tiers[tiers.length - 1])[0];
-}
 
 export function tierQuotes(quotes: Quote[]): Quote[] {
   const unique = new Map<string, Quote>();
