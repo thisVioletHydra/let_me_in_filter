@@ -62,7 +62,7 @@ export function poolActions(pool: string, tier: MarketTier): string[] {
     ...colors,
     ...(showMarker ? [`MinimapIcon ${rank === 0 ? 0 : rank <= 2 ? 1 : 2} ${beam} ${rank === 0 && pool !== 'Verisium' ? 'Star' : shape}`] : []),
     ...(rank <= 2 ? [`PlayEffect ${beam} Temp`] : []),
-    ...(sound !== undefined ? [`PlayAlertSound ${sound} ${volume}`] : []),
+    ...(sound === undefined ? [] : [`PlayAlertSound ${sound} ${volume}`]),
   ];
 }
 

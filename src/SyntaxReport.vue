@@ -29,24 +29,24 @@
 </template>
 
 <script setup lang="ts">
-  import type { Issue } from '#filter/validate';
+import type { Issue } from '#filter/validate';
 
-  import { computed, useTemplateRef } from 'vue';
+import { computed, useTemplateRef } from 'vue';
 
-  const props = defineProps<{ syntaxIssues: Issue[], syntaxErrors: number }>();
-  const emit = defineEmits<{ select: [rule: number] }>();
-  const reportDialog = useTemplateRef<HTMLDialogElement>('reportDialog');
-  const syntaxWarnings = computed(() => props.syntaxIssues.length - props.syntaxErrors);
+const props = defineProps<{ syntaxIssues: Issue[], syntaxErrors: number }>();
+const emit = defineEmits<{ select: [rule: number] }>();
+const reportDialog = useTemplateRef<HTMLDialogElement>('reportDialog');
+const syntaxWarnings = computed(() => props.syntaxIssues.length - props.syntaxErrors);
 
-  function open(): void {
-    const dialog = reportDialog.value;
-    if (dialog?.open === false)
-      dialog.showModal();
-  }
+function open(): void {
+  const dialog = reportDialog.value;
+  if (dialog?.open === false)
+    dialog.showModal();
+}
 
-  function close(): void {
-    reportDialog.value?.close();
-  }
+function close(): void {
+  reportDialog.value?.close();
+}
 
-  defineExpose({ open, close });
+defineExpose({ open, close });
 </script>

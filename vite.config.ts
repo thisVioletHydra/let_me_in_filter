@@ -1,12 +1,11 @@
 import type { UserConfig } from 'vite';
 
-import process from 'node:process';
-
 import { studioBuild } from '#studio/studio-build';
 import { studioLocal } from '#studio/studio-local';
-
-import vue from '@vitejs/plugin-vue';
 import { defineConfig, loadEnv } from 'vite';
+
+import process from 'node:process';
+import vue from '@vitejs/plugin-vue';
 
 export default defineConfig(({ mode }): UserConfig => {
   console.clear();
@@ -23,7 +22,6 @@ export default defineConfig(({ mode }): UserConfig => {
 
   return {
     plugins: [vue(), studioBuild(), studioLocal(gameFile)],
-
     server: {
       host: '127.0.0.1',
       strictPort: true,

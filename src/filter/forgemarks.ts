@@ -19,18 +19,18 @@ const marketPalette = new Map([
 ]);
 
 export function styleForgemarks(source: string): string {
-  const document = parseFilter(source);
-  const fallback = document.rules.find((rule) => rule.header === fallbackHeader);
-  if (!fallback)
+  const draft = parseFilter(source);
+  const fallback = draft.rules.find((rule) => rule.header === fallbackHeader);
+  if (fallback === undefined)
     return source;
 
   const forgemarks = new Set(tags(fallback, 'BaseType'));
-  document.rules = document.rules.flatMap((rule) => {
+  draft.rules = draft.rules.flatMap((rule) => {
     const tier = /^Show # Market tier (\w+)$/u.exec(rule.header)?.[1];
     const palette = tier === undefined ? undefined : marketPalette.get(tier);
     const bases = tags(rule, 'BaseType');
     const themed = bases.filter((base) => forgemarks.has(base));
-    if (!palette || !themed.length || !command(rule, 'BaseType').startsWith('== '))
+    if (palette === undefined || themed.length === 0 || command(rule, 'BaseType').startsWith('== ') === false)
       return [rule];
 
     const styled = { ...rule, lines: [...rule.lines] };
@@ -40,7 +40,7 @@ export function styleForgemarks(source: string): string {
     setCommand(styled, 'SetBackgroundColor', `${palette.background} 244`);
 
     const other = bases.filter((base) => !forgemarks.has(base));
-    if (!other.length)
+    if (other.length === 0)
       return [styled];
 
     setCommand(rule, 'BaseType', `== ${other.map((base) => `"${base}"`).join(' ')}`);
@@ -48,5 +48,5 @@ export function styleForgemarks(source: string): string {
     return [rule, styled];
   });
 
-  return writeFilter(document);
+  return writeFilter(draft);
 }

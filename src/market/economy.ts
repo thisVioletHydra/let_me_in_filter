@@ -5,14 +5,18 @@ import { marketPools, medianPrice, pooledTier, tierQuotes, tiers } from './tiers
 export const units = ['Chaos', 'Exalted', 'Divine'] as const;
 export type Unit = typeof units[number];
 
-export function findItemQuote({ quotes, name, gemLevel }: {
-  quotes: Quote[]
-  name: string
-  gemLevel: number | undefined
-}): Quote | undefined {
+type ItemQuoteQuery = {
+  quotes: Quote[],
+  name: string,
+  gemLevel: number | undefined,
+};
+
+export function findItemQuote({ quotes, name, gemLevel }: ItemQuoteQuery): Quote | undefined {
   let lowest: Quote | undefined;
+
   for (const quote of quotes) {
-    if (quote.name === name && quote.gemLevel === gemLevel && (!lowest || quote.divines < lowest.divines))
+    const lowerPrice = lowest === undefined || quote.divines < lowest.divines;
+    if (quote.name === name && quote.gemLevel === gemLevel && lowerPrice)
       lowest = quote;
   }
 
@@ -29,7 +33,7 @@ export function makeEconomy(market: Market) {
   };
   const preferred: Unit = market.referenceCurrency === 'exalted' && rates.Exalted !== undefined
     ? 'Exalted'
-    : rates.Chaos !== undefined ? 'Chaos' : rates.Exalted !== undefined ? 'Exalted' : 'Divine';
+    : rates.Chaos === undefined ? (rates.Exalted === undefined ? 'Divine' : 'Exalted') : 'Chaos';
   const pools = new Map([...marketPools(quotes)].map(([pool, { quotes: entries, cutoffs }]) => {
     const bands = tiers.map(([tier]) => {
       const prices = entries.filter((quote) => pooledTier(quote.divines, cutoffs) === tier)

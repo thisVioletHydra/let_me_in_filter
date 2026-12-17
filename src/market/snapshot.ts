@@ -36,7 +36,7 @@ function record(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function number(value: unknown): value is number {
+function positiveNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0;
 }
 
@@ -64,33 +64,40 @@ async function request(endpoint: string, query?: URLSearchParams): Promise<unkno
 }
 
 export function exchangeQuotes(payload: unknown, category: string): Quote[] {
-  if (!record(payload) || !record(payload.core) || !Array.isArray(payload.lines)
-    || !Array.isArray(payload.items)) {
+  if (record(payload) === false || record(payload.core) === false)
+    throw new Error(`Unexpected poe.ninja exchange response for ${category}`);
+
+  if (Array.isArray(payload.lines) === false || Array.isArray(payload.items) === false) {
     throw new Error(`Unexpected poe.ninja exchange response for ${category}`);
   }
+
   const { core } = payload;
   const divineRate = core.primary === 'divine' ? 1 : record(core.rates) && core.rates.divine;
-  if (!number(divineRate))
+  if (positiveNumber(divineRate) === false)
     throw new Error(`Missing Divine Orb exchange rate for ${category}`);
 
   const names = new Map<string, string>();
+
   for (const item of payload.items) {
     if (record(item) && typeof item.id === 'string' && name(item.name))
       names.set(item.id, item.name);
   }
 
   const quotes: Quote[] = [];
+
   for (const line of payload.lines) {
-    if (!record(line) || typeof line.id !== 'string' || !number(line.primaryValue))
+    if (!record(line) || typeof line.id !== 'string' || !positiveNumber(line.primaryValue))
       continue;
+
     const display = names.get(line.id);
     if (display === undefined || removed.has(display))
       continue;
 
     const level = /^(Uncut (?:Skill|Spirit|Support) Gem) \(Level (\d+)\)$/u.exec(display);
     const divines = line.primaryValue * divineRate;
-    if (!number(divines))
+    if (positiveNumber(divines) === false)
       continue;
+
     if (level) {
       const gemLevel = Number(level[2]);
       if (gemLevel >= 1 && gemLevel <= 20)
@@ -103,6 +110,7 @@ export function exchangeQuotes(payload: unknown, category: string): Quote[] {
   if (payload.lines.length && !quotes.length) {
     throw new Error(`No usable exchange quotes for ${category}`);
   }
+
   if (category === 'Currency' && !quotes.some((quote) => quote.name === 'Divine Orb')) {
     quotes.push({ name: 'Divine Orb', divines: 1, category });
   }
@@ -117,6 +125,7 @@ export async function fetchMarket(
   const leagues = await request('leagues');
   if (!Array.isArray(leagues))
     throw new Error('Unexpected poe.ninja league response');
+
   const first: unknown = leagues[0];
   const league = requestedLeague ?? (record(first) ? first.id : undefined);
   if (!name(league) || !leagues.some((entry) => record(entry) && entry.id === league)) {
@@ -125,6 +134,7 @@ export async function fetchMarket(
 
   let referenceCurrency: Market['referenceCurrency'];
   const quotes: Quote[] = [];
+
   for (let index = 0; index < categories.length; index += 4) {
     const batch = await Promise.all(categories.slice(index, index + 4).map(async (type) => {
       const query = new URLSearchParams({ league, type });
@@ -138,6 +148,7 @@ export async function fetchMarket(
 
       return exchangeQuotes(payload, type);
     }));
+
     for (const group of batch) quotes.push(...group);
   }
 
@@ -145,20 +156,24 @@ export async function fetchMarket(
 }
 
 export function readMarket(value: unknown): Market {
-  if (!record(value) || !name(value.league) || typeof value.fetchedAt !== 'string'
-    || !Number.isFinite(Date.parse(value.fetchedAt)) || !Array.isArray(value.quotes)) {
+  if (record(value) === false || name(value.league) === false || typeof value.fetchedAt !== 'string')
+    throw new Error('Invalid market snapshot');
+
+  if (Number.isFinite(Date.parse(value.fetchedAt)) === false || Array.isArray(value.quotes) === false) {
     throw new Error('Invalid market snapshot');
   }
 
   const quotes = value.quotes.map((quote): Quote => {
-    if (!record(quote) || !name(quote.name) || !number(quote.divines)) {
+    if (!record(quote) || !name(quote.name) || !positiveNumber(quote.divines)) {
       throw new Error('Invalid quote in market snapshot');
     }
+
     const { gemLevel } = quote;
     const category = name(quote.category) && /^[A-Za-z]+$/u.test(quote.category) ? quote.category : undefined;
     if (gemLevel === undefined)
       return { name: quote.name, divines: quote.divines, ...(category === undefined ? {} : { category }) };
-    if (!number(gemLevel) || !Number.isSafeInteger(gemLevel) || gemLevel > 20)
+
+    if (!positiveNumber(gemLevel) || !Number.isSafeInteger(gemLevel) || gemLevel > 20)
       throw new Error('Invalid gem level');
 
     return { name: quote.name, divines: quote.divines, gemLevel, ...(category === undefined ? {} : { category }) };

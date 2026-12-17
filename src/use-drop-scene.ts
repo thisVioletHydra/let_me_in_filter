@@ -1,0 +1,233 @@
+import type { Ref } from 'vue';
+import type { FilterDocument } from '#filter/studio';
+import type { Market } from '#market/snapshot';
+import type { Drop } from '#studio/drop-preview';
+import type { useRuleLibrary } from './use-rule-library.ts';
+import type { Notify } from './use-studio-document.ts';
+
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { command, groupOf, marketGroup, tags } from '#filter/studio';
+import { findItemQuote } from '#market/economy';
+import { poolLabels } from '#market/tiers';
+import { previewDrop, previewSound } from '#studio/drop-preview';
+import { useGameAlert } from './studio-audio.ts';
+import { readIconCatalogue } from './studio-files.ts';
+import { itemUse } from './studio-item-info.ts';
+import { groundSprite, minimapSizes, namedColor, paint, rgb } from './studio-look.ts';
+
+type DropSceneOptions = {
+  draft: Ref<FilterDocument>,
+  library: ReturnType<typeof useRuleLibrary>,
+  market: Readonly<Ref<Market | undefined>>,
+  source: Readonly<Ref<string>>,
+  convertPrice: (divines: number | undefined) => number | undefined,
+  notify: Notify,
+  pages: boolean,
+};
+
+export function useDropScene({ draft, library, market, source, convertPrice, notify, pages }: DropSceneOptions) {
+  const { bases, classes, itemName, ruleCategory, selected } = library;
+
+  const iconCatalogue = ref(new Map<string, string>());
+
+  const stage = ref<'dark' | 'light'>('dark');
+  const testDrop = ref(false);
+  const testName = ref('');
+  const beamReplay = ref(0);
+  const sample = reactive<Omit<Drop, 'base' | 'gemLevel' | 'waystoneTier' | 'unidentifiedItemTier'> & { gemLevel: number | string, waystoneTier: number | string, unidentifiedItemTier: number | string }>({
+    itemClass: '',
+    rarity: 'Normal',
+    itemLevel: 80,
+    areaLevel: 80,
+    stack: 1,
+    gemLevel: '',
+    waystoneTier: '',
+    unidentifiedItemTier: '',
+    quality: 0,
+    sockets: 0,
+    identified: false,
+  });
+  const { playing: alertPlaying, play: playAlert, stop: stopGameAlert } = useGameAlert();
+
+  const sceneName = computed(() => testDrop.value ? testName.value || itemName.value : itemName.value);
+  const itemSprite = computed(() => spriteFor(sceneName.value));
+  const inferredWaystoneTier = computed(() => Number(/Waystone \(Tier (\d+)\)/u.exec(sceneName.value)?.[1] ?? 0));
+  const inferredGemLevel = computed(() => selected.value ? Number(/^==\s+(\d+)$/u.exec(command(selected.value, 'GemLevel'))?.[1] ?? 0) : 0);
+  const simulation = computed(() => testDrop.value
+    ? previewDrop(draft.value.rules, {
+      ...sample,
+      base: sceneName.value,
+      itemClass: sample.itemClass || (inferredWaystoneTier.value > 0 ? 'Waystones' : classes.value[0] ?? ''),
+      gemLevel: sample.gemLevel === '' ? inferredGemLevel.value : Number(sample.gemLevel),
+      unidentifiedItemTier: sample.unidentifiedItemTier === '' ? 0 : Number(sample.unidentifiedItemTier),
+      waystoneTier: sample.waystoneTier === '' ? inferredWaystoneTier.value : Number(sample.waystoneTier),
+    })
+    : undefined);
+  const sceneRule = computed(() => simulation.value?.rule ?? selected.value);
+  const sceneVisible = computed(() => sceneRule.value?.enabled === true && /^Show\b/u.test(sceneRule.value.header));
+  const sceneBeam = computed(() => sceneRule.value ? command(sceneRule.value, 'PlayEffect').split(/\s+/u) : []);
+  const sceneIcon = computed(() => sceneRule.value ? command(sceneRule.value, 'MinimapIcon').split(/\s+/u) : []);
+  const sceneBeamOn = computed(() => Boolean(sceneBeam.value[0]) && sceneBeam.value[0] !== 'None');
+  const sceneIconOn = computed(() => Boolean(sceneIcon.value[2]) && sceneIcon.value[0] !== '-1');
+  const minimapDialog = ref<HTMLDialogElement>();
+  const mapSize = computed(() => minimapSizes.find(({ id }) => id === sceneIcon.value[0]) ?? minimapSizes[1]);
+  const mapIcon = computed(() => sceneVisible.value && sceneIconOn.value
+    ? { shape: sceneIcon.value[2], color: sceneIcon.value[1] === 'White' ? '#dfedf1' : namedColor(sceneIcon.value[1]), pixels: mapSize.value.pixels }
+    : undefined);
+
+  const sceneSound = computed(() => sceneRule.value ? previewSound(sceneRule.value) : { label: 'Нет', volume: 0, id: undefined });
+  const canPlayAlert = computed(() => {
+    const { id, volume } = sceneSound.value;
+
+    return pages === false && id !== undefined && Number.isInteger(id) && id >= 1 && id <= 16 && volume > 0;
+  });
+  watch([sceneName, () => sceneSound.value.id, () => sceneSound.value.volume, sceneVisible], stopGameAlert);
+  watch([sceneName, sceneBeam], () => {
+    beamReplay.value = 0;
+  });
+
+  const league = computed(() => /# League: (.+?) \|/u.exec(source.value)?.[1] || 'Локальный фильтр');
+  const itemQuote = computed(() => {
+    const snapshot = market.value;
+    const rule = sceneRule.value;
+    if (rule === undefined || snapshot === undefined || snapshot.league !== league.value)
+      return undefined;
+
+    const configured = /^==\s+(\d+)$/u.exec(command(rule, 'GemLevel'))?.[1];
+    const level = testDrop.value && sample.gemLevel !== '' ? Number(sample.gemLevel) : configured === undefined ? undefined : Number(configured);
+
+    return findItemQuote({ quotes: snapshot.quotes, name: sceneName.value, gemLevel: level });
+  });
+  const price = computed(() => {
+    if (itemQuote.value === undefined || market.value === undefined)
+      return undefined;
+
+    const divines = itemQuote.value.divines * (testDrop.value ? Math.max(1, Number(sample.stack) || 1) : 1);
+
+    return { amount: convertPrice(divines), divines };
+  });
+  const itemMechanic = computed(() => {
+    const rule = sceneRule.value;
+    const pool = (rule ? marketGroup(rule)?.pool : undefined) ?? itemQuote.value?.category;
+
+    return pool && pool !== 'Currency' ? poolLabels[pool] ?? pool : '';
+  });
+  const itemCategory = computed(() => {
+    if (itemQuote.value?.category === 'Currency')
+      return 'Stackable Currency';
+
+    if (itemQuote.value?.category === 'UncutGems')
+      return 'Неогранённый камень';
+
+    if (itemQuote.value?.category === 'Forgemarks')
+      return 'Материал перековки';
+
+    if (itemQuote.value?.category === 'Ritual')
+      return sceneName.value.startsWith('Omen of ') ? 'Знамение' : 'Награда Ритуала';
+
+    if (itemQuote.value?.category === 'Verisium')
+      return 'Материал рунического ремесла';
+
+    const rule = sceneRule.value;
+
+    return rule ? tags(rule, 'Class')[0] || (itemMechanic.value ? 'Награда механики' : groupOf(rule)) : 'Проверка дропа';
+  });
+  const description = computed(() => itemUse(sceneName.value));
+  const wikiUrl = computed(() => itemQuote.value || bases.value.includes(sceneName.value)
+    ? `https://www.poe2wiki.net/wiki/${encodeURIComponent(sceneName.value.replaceAll(' ', '_'))}`
+    : undefined);
+  const appearanceReason = computed(() => {
+    const rule = sceneRule.value;
+    if (rule === undefined || rule.id === 0 || Number.isNaN(rule.id))
+      return 'Оформление по умолчанию';
+
+    const market = marketGroup(rule);
+    const order = draft.value.rules.findIndex(({ id }) => id === rule.id) + 1;
+    const size = command(rule, 'SetFontSize') || '32';
+    const reason = market
+      ? `Цвет задаёт рыночный тир ${market.tier} в пуле «${poolLabels[market.pool] ?? market.pool}»`
+      : `Палитра из правила «${ruleCategory(rule)}»`;
+
+    return `${reason} · правило №${order} · ${size}`;
+  });
+
+  const previewStyle = computed(() => {
+    const rule = sceneRule.value;
+    if (rule === undefined)
+      return {};
+
+    return {
+      color: paint(rgb(rule, 'SetTextColor')),
+      borderColor: paint(rgb(rule, 'SetBorderColor')),
+      backgroundColor: paint(rgb(rule, 'SetBackgroundColor')),
+      fontSize: `${(Number(command(rule, 'SetFontSize')) || 32) * 0.65}px`,
+    };
+  });
+
+  async function playGameAlert(): Promise<void> {
+    const { id, volume } = sceneSound.value;
+    if (canPlayAlert.value === false || id === undefined)
+      return;
+
+    try {
+      await playAlert({ id, volume });
+    } catch {
+      notify('error', `Не удалось проиграть игровой звук №${id}. Проверь локальную копию файла.`);
+    }
+  }
+
+  function spriteFor(name: string): string | undefined {
+    const filename = iconCatalogue.value.get(name);
+
+    return filename === undefined
+      ? groundSprite(name)
+      : `${import.meta.env.BASE_URL}item-icons/${filename}`;
+  }
+
+  onMounted(() => {
+    if (pages)
+      return;
+
+    void readIconCatalogue().then((catalogue) => {
+      if (catalogue !== undefined)
+        iconCatalogue.value = catalogue;
+    }).catch((failure: unknown) => {
+      console.warn('Не удалось прочитать локальные иконки:', failure);
+    });
+  });
+  onBeforeUnmount(stopGameAlert);
+
+  return {
+    stage,
+    testDrop,
+    testName,
+    beamReplay,
+    sample,
+    alertPlaying,
+    sceneName,
+    itemSprite,
+    inferredWaystoneTier,
+    inferredGemLevel,
+    simulation,
+    sceneRule,
+    sceneVisible,
+    sceneBeam,
+    sceneIcon,
+    sceneBeamOn,
+    sceneIconOn,
+    minimapDialog,
+    mapSize,
+    mapIcon,
+    sceneSound,
+    spriteFor,
+    canPlayAlert,
+    price,
+    itemMechanic,
+    itemCategory,
+    description,
+    wikiUrl,
+    appearanceReason,
+    previewStyle,
+    playGameAlert,
+  };
+}

@@ -1,8 +1,8 @@
 import type { Plugin } from 'vite';
 
-import { createHash } from 'node:crypto';
-import fs from 'node:fs';
+import fsPromises from 'node:fs/promises';
 import path from 'node:path';
+import crypto from 'node:crypto';
 
 const moduleId = 'virtual:studio-build';
 const resolvedId = `\0${moduleId}`;
@@ -11,19 +11,24 @@ const manifestFiles = ['index.html', 'package.json', 'pnpm-lock.yaml', 'vite.con
 
 export function studioBuild(): Plugin {
   let root = '';
+  let updateVersion = 0;
 
-  function fingerprint(): string {
-    const hash = createHash('sha256');
+  async function fingerprint(): Promise<string> {
+    const hash = crypto.createHash('sha256');
     const files = [...manifestFiles];
+
     for (const directory of trees) {
-      const entries = fs.readdirSync(path.join(root, directory), { recursive: true, withFileTypes: true });
+      const entries = await fsPromises.readdir(path.join(root, directory), { recursive: true, withFileTypes: true });
+
       for (const entry of entries) {
         if (entry.isFile())
           files.push(path.relative(root, path.join(entry.parentPath, entry.name)));
       }
     }
+
     for (const file of files.sort()) {
-      hash.update(file).update('\0').update(fs.readFileSync(path.join(root, file), { encoding: undefined })).update('\0');
+      const content = await fsPromises.readFile(path.join(root, file));
+      hash.update(file).update('\0').update(content).update('\0');
     }
 
     return hash.digest('hex').slice(0, 8);
@@ -31,23 +36,31 @@ export function studioBuild(): Plugin {
 
   return {
     name: 'let-me-in-studio-build',
-    configResolved(config) {
+    configResolved: (config) => {
       root = config.root;
     },
-    resolveId(id) {
+    resolveId: (id) => {
       return id === moduleId ? resolvedId : undefined;
     },
-    load(id) {
-      return id === resolvedId ? `export default ${JSON.stringify(fingerprint())};` : undefined;
+    load: async (id) => {
+      return id === resolvedId ? `export default ${JSON.stringify(await fingerprint())};` : undefined;
     },
-    handleHotUpdate({ file, server }) {
+    handleHotUpdate: async ({ file, server }) => {
       const relative = path.relative(root, file).split(path.sep).join('/');
       if (!manifestFiles.includes(relative) && !trees.some((tree) => relative.startsWith(`${tree}/`)))
         return;
-      const module = server.moduleGraph.getModuleById(resolvedId);
-      if (module)
-        server.moduleGraph.invalidateModule(module);
-      server.ws.send({ type: 'custom', event: 'studio:build', data: fingerprint() });
+
+      updateVersion += 1;
+      const version = updateVersion;
+      const hash = await fingerprint();
+      if (version !== updateVersion)
+        return;
+
+      const fingerprintModule = server.moduleGraph.getModuleById(resolvedId);
+      if (fingerprintModule)
+        server.moduleGraph.invalidateModule(fingerprintModule);
+
+      server.ws.send({ type: 'custom', event: 'studio:build', data: hash });
     },
   };
 }

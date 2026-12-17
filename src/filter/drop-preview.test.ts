@@ -1,13 +1,21 @@
-import assert from 'node:assert/strict';
-import test from 'node:test';
-
 import { previewDrop, previewSound } from '#studio/drop-preview';
 import { command, parseFilter } from './studio.ts';
 
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
 const map = {
-  base: 'Waystone (Tier 15)', itemClass: 'Waystones', rarity: 'Rare',
-  itemLevel: 80, areaLevel: 80, gemLevel: 0, stack: 1, waystoneTier: 15,
-  quality: 0, sockets: 0, identified: false,
+  base: 'Waystone (Tier 15)',
+  itemClass: 'Waystones',
+  rarity: 'Rare',
+  itemLevel: 80,
+  areaLevel: 80,
+  gemLevel: 0,
+  stack: 1,
+  waystoneTier: 15,
+  quality: 0,
+  sockets: 0,
+  identified: false,
 };
 
 await test('resolves the final appearance through Continue and honors explicit effect removal', () => {

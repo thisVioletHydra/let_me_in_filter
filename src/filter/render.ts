@@ -1,6 +1,6 @@
 import type { Market } from '#market/snapshot';
-import { listExchange } from '#filter/TierList/index';
 
+import { listExchange } from '#filter/TierList/index';
 import { styleForgemarks } from './forgemarks.ts';
 import { marketPools, pooledTier, tiers } from '#market/tiers';
 import { poolActions, skillGemActions, uncutGemColors } from './pool-style.ts';
@@ -39,6 +39,7 @@ function levelingCurrencyRules(names: string[]): string[] {
     { bases: usefulCurrency, area: 76 },
   ];
   const rules: string[] = [];
+
   for (const { bases, area } of pools) {
     for (let start = 0; start < bases.length; start += 20) {
       rules.push(...displayRules('Show # Basic currency', [
@@ -90,16 +91,19 @@ export function renderFilter(market: Market, fallback: string): { filter: string
     .map(({ name }) => name) ?? [];
   const blocks: string[] = [];
   let items = 0;
+
   for (const [pool, { quotes, cutoffs }] of pools) {
     items += quotes.length;
     const groups = new Map<string, { names: string[], tier: typeof tiers[number][0], skill: boolean, uncut: boolean, level?: number, hideAt?: number }>();
     const verisium = pool === 'Verisium' ? quotes.find(({ name }) => name === 'Verisium') : undefined;
     if (verisium) {
       const stacks = new Set<number>();
+
       for (const [[tier], minimum] of tiers.map((entry, index) => [entry, cutoffs[index]] as const)) {
         const stack = Math.ceil(minimum / verisium.divines);
         if (stack <= 1 || stack > 2_147_483_647 || stacks.has(stack))
           continue;
+
         stacks.add(stack);
         blocks.push(...displayRules(`Show # Market tier ${tier} | ${pool}`, [
           'BaseType == "Verisium"',
@@ -121,12 +125,16 @@ export function renderFilter(market: Market, fallback: string): { filter: string
     }
 
     const suffix = pool === 'Currency' ? '' : ` | ${pool}`;
+
     for (const [tier] of tiers) {
       const actions = pool === 'Currency' ? currencyActions(tier) : poolActions(pool, tier);
+
       for (const group of groups.values()) {
         if (group.tier !== tier)
           continue;
+
         const names = group.names.sort();
+
         for (let start = 0; start < names.length; start += 20) {
           const tokens = names.slice(start, start + 20).map((name) => `"${name}"`);
           blocks.push(...displayRules(`Show # Market tier ${tier}${suffix}`, [

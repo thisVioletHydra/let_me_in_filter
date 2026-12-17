@@ -11,7 +11,7 @@
 </template>
 
 <script setup lang="ts">
-  import MinimapMarker from './MinimapMarker.vue';
+import MinimapMarker from './MinimapMarker.vue';
 
-  defineProps<{ icon?: { shape: string, color: string, pixels: number } }>();
+defineProps<{ icon?: { shape: string, color: string, pixels: number } }>();
 </script>

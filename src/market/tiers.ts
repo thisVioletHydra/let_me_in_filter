@@ -15,9 +15,11 @@ const staticOnly = new Set(['Gold', 'Scroll of Wisdom']);
 
 export function tierQuotes(quotes: Quote[]): Quote[] {
   const unique = new Map<string, Quote>();
+
   for (const quote of quotes) {
     if (staticOnly.has(quote.name))
       continue;
+
     const key = JSON.stringify([quote.name, quote.gemLevel]);
     const previous = unique.get(key);
     if (!previous || quote.divines < previous.divines)
@@ -59,7 +61,7 @@ const gemPools = new Map([
 const multiples = [16, 8, 4, 2, 1, 0.5, 0.2, 0] as const;
 
 export function medianPrice(sorted: number[]): number | undefined {
-  if (!sorted.length)
+  if (sorted.length === 0)
     return undefined;
 
   return (sorted[Math.floor((sorted.length - 1) / 2)] + sorted[Math.floor(sorted.length / 2)]) / 2;
@@ -67,6 +69,7 @@ export function medianPrice(sorted: number[]): number | undefined {
 
 export function marketPools(quotes: Quote[]): Map<string, { quotes: Quote[], cutoffs: number[] }> {
   const groups = new Map<string, Quote[]>();
+
   for (const quote of tierQuotes(quotes)) {
     const category = quote.category === 'UncutGems'
       ? gemPools.get(quote.name) ?? quote.category

@@ -60,8 +60,9 @@ function valuesOf(value: string): string[] {
 function matchCondition(line: string, item: Drop): boolean | undefined {
   const source = line.trimStart();
   const match = /^\w+/u.exec(source);
-  if (!match)
+  if (match === null || match === undefined)
     return undefined;
+
   const [key] = match;
   const input = source.slice(key.length).trimStart();
   const operator = /^(?:==|!=|<=|>=|[=<>!])/u.exec(input)?.[0];
@@ -77,11 +78,13 @@ function matchCondition(line: string, item: Drop): boolean | undefined {
 
     return compare.get(comparison)?.(actual, Number(literal));
   }
+
   if (key === 'Identified') {
     return values.length === 1 && ['True', 'False'].includes(values[0])
       ? ((values[0] === 'True') === item.identified) !== negated
       : undefined;
   }
+
   if (key === 'Rarity') {
     const actual = rarities.indexOf(item.rarity);
 
@@ -89,10 +92,12 @@ function matchCondition(line: string, item: Drop): boolean | undefined {
       ? values.every((value) => value !== item.rarity)
       : values.some((value) => compare.get(comparison)?.(actual, rarities.indexOf(value)));
   }
+
   if (key === 'BaseType' || key === 'Class') {
     const actual = (key === 'BaseType' ? item.base : item.itemClass).toLowerCase();
     if (actual === '')
       return undefined;
+
     const found = values.some((value) => operator === '=='
       ? actual === value.toLowerCase()
       : actual.includes(value.toLowerCase()));
@@ -112,27 +117,35 @@ export function previewDrop(rules: Rule[], item: Drop): { rule: Rule, overrides:
   for (const rule of rules) {
     if (!rule.enabled)
       continue;
+
     const results = conditions(rule).map((line) => matchCondition(line, item));
     if (results.includes(false))
       continue;
+
     if (results.includes(undefined)) {
       unresolved.push(rule.id);
       continue;
     }
+
     overrides.push(rule.id);
     current = rule;
+
     for (const key of displayActions) {
       const value = command(rule, key);
       if (value === '')
         continue;
+
       if (sounds.includes(key)) {
         for (const sound of sounds) actions.delete(sound);
       }
+
       if (customSounds.includes(key)) {
         for (const sound of customSounds) actions.delete(sound);
       }
+
       actions.set(key, value);
     }
+
     if (!rule.lines.some((line) => /^\s*Continue\s*(?:#.*)?$/u.test(line)))
       break;
   }
@@ -147,10 +160,12 @@ export function previewSound(rule: Rule): { label: string, id?: number, volume: 
 
     return { label: `${custom[0]} · ${volume === 0 ? 'выключен' : `${volume} / 300`}`, volume };
   }
+
   const positional = valuesOf(command(rule, 'PlayAlertSoundPositional'));
   const [id, raw] = positional.length ? positional : valuesOf(command(rule, 'PlayAlertSound'));
   if (id === undefined || id.toLowerCase() === 'none')
     return { label: 'Нет', volume: 0 };
+
   const volume = Number(raw ?? '50');
 
   return { label: `№${id}${positional.length ? ' · 3D' : ''} · ${volume === 0 ? 'выключен' : `${volume} / 300`}`, id: Number(id), volume };

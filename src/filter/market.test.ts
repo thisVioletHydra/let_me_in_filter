@@ -1,8 +1,8 @@
-import assert from 'node:assert/strict';
-import test from 'node:test';
-
 import { exchangeQuotes, readMarket } from '#market/snapshot';
 import { renderFilter } from './render.ts';
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
 
 test('normalizes exchange rates and preserves the base and level of uncut gems', () => {
   const quotes = exchangeQuotes({
@@ -34,7 +34,7 @@ test('rejects invalid market data before rendering', () => {
 });
 
 test('renders exact matches, deduplicates by base and gem level, and preserves static rules', () => {
-  const { filter, items } = renderFilter({
+  const { filter: renderedFilter, items } = renderFilter({
     league: 'Standard',
     fetchedAt: '2026-12-16T00:00:00Z',
     quotes: [
@@ -47,10 +47,10 @@ test('renders exact matches, deduplicates by base and gem level, and preserves s
   }, 'Hide\nBaseType == "Scroll of Wisdom"\nAreaLevel >= 65\n');
 
   assert.equal(items, 3);
-  assert.match(filter, /Show # Market tier SS\nBaseType "Uncut Skill Gem"\nGemLevel == 20/u);
-  assert.match(filter, /Show # Market tier E\nBaseType "Uncut Skill Gem"\nGemLevel == 19/u);
-  assert.match(filter, /Show # Market tier B\nBaseType == "Orb of Annulment"/u);
-  assert.equal(filter.match(/Scroll of Wisdom/gu)?.length, 1);
+  assert.match(renderedFilter, /Show # Market tier SS\nBaseType "Uncut Skill Gem"\nGemLevel == 20/u);
+  assert.match(renderedFilter, /Show # Market tier E\nBaseType "Uncut Skill Gem"\nGemLevel == 19/u);
+  assert.match(renderedFilter, /Show # Market tier B\nBaseType == "Orb of Annulment"/u);
+  assert.equal(renderedFilter.match(/Scroll of Wisdom/gu)?.length, 1);
 });
 
 test('ranks each mechanic independently and promotes valuable Verisium stacks', () => {
@@ -66,9 +66,9 @@ test('ranks each mechanic independently and promotes valuable Verisium stacks', 
       { name: 'An Audience with the King', divines: 0.06, category: 'Ritual' },
     ],
   });
-  const { filter } = renderFilter(market, '');
+  const { filter: renderedFilter } = renderFilter(market, '');
 
-  assert.match(filter, /Market tier A \| Ritual\nBaseType == "An Audience with the King"/u);
-  assert.match(filter, /Market tier B \| Verisium\nBaseType == "Exceptional Verisium"/u);
-  assert.match(filter, /Market tier SS \| Verisium\nBaseType == "Verisium"\nStackSize >= 48/u);
+  assert.match(renderedFilter, /Market tier A \| Ritual\nBaseType == "An Audience with the King"/u);
+  assert.match(renderedFilter, /Market tier B \| Verisium\nBaseType == "Exceptional Verisium"/u);
+  assert.match(renderedFilter, /Market tier SS \| Verisium\nBaseType == "Verisium"\nStackSize >= 48/u);
 });

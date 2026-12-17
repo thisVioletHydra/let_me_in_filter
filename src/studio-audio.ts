@@ -26,7 +26,9 @@ export function useGameAlert(): {
     } catch (failure) {
       if (currentAudio !== audio)
         return;
+
       stop();
+
       throw failure;
     }
   }

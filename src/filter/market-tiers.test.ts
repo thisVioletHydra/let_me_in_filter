@@ -1,8 +1,8 @@
-import assert from 'node:assert/strict';
-import test from 'node:test';
-
 import { findItemQuote, makeEconomy } from '#market/economy';
 import { marketPools, pooledTier, tierQuotes } from '#market/tiers';
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
 
 await test('shares tier boundaries with the filter and uses one conservative quote per item and gem level', () => {
   const currency = marketPools([{ name: 'Divine Orb', divines: 1 }]).get('Currency');
@@ -23,7 +23,9 @@ await test('shares tier boundaries with the filter and uses one conservative quo
 
 await test('converts Divine to whole currency units and reports the median of the tier', () => {
   const economy = makeEconomy({
-    league: 'Test', fetchedAt: '2026-12-16T00:00:00.000Z', referenceCurrency: 'chaos',
+    league: 'Test',
+    fetchedAt: '2026-12-16T00:00:00.000Z',
+    referenceCurrency: 'chaos',
     quotes: [
       { name: 'Mirror of Kalandra', divines: 830 },
       { name: 'Chaos Orb', divines: 0.025 },
@@ -38,7 +40,11 @@ await test('converts Divine to whole currency units and reports the median of th
   assert.equal(1 / (economy.rates.Chaos ?? Number.NaN), 40);
   assert.equal(1 / (economy.rates.Exalted ?? Number.NaN), 200);
   assert.deepEqual(economy.pools.get('Currency')?.find((band) => band.tier === 'S'), {
-    tier: 'S', total: 3, low: 0.2, high: 0.8, median: 0.4,
+    tier: 'S',
+    total: 3,
+    low: 0.2,
+    high: 0.8,
+    median: 0.4,
   });
 });
 

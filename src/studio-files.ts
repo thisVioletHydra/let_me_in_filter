@@ -36,7 +36,9 @@ export async function writeLocalFilter(payload: { source: string, revision: stri
   return revision;
 }
 
-export async function readPublishedFilter(): Promise<{ source: string, market: Market }> {
+type PublishedFilter = { source: string, market: Market };
+
+export async function readPublishedFilter(): Promise<PublishedFilter> {
   const base = import.meta.env.BASE_URL;
   const [filterResponse, marketResponse] = await Promise.all([
     fetch(`${base}let_me_in.filter`),
@@ -57,11 +59,13 @@ export async function readIconCatalogue(): Promise<Map<string, string> | undefin
   const response = await fetch(`${import.meta.env.BASE_URL}item-icons/index.json`, { cache: 'no-store' });
   if (response.ok === false || response.headers.get('content-type')?.includes('application/json') !== true)
     return undefined;
+
   const catalogue: unknown = await response.json();
   if (isRecord(catalogue) === false)
     return undefined;
 
   const validated = new Map<string, string>();
+
   for (const [name, filename] of Object.entries(catalogue)) {
     if (typeof filename === 'string' && /^[a-f0-9]{20}\.(?:webp|png|jpe?g|avif)$/u.test(filename))
       validated.set(name, filename);
@@ -74,6 +78,7 @@ async function readResponse(response: Response): Promise<Record<string, unknown>
   const data: unknown = await response.json();
   if (isRecord(data) === false)
     throw new Error('Ответ локального редактора не распознан.');
+
   if (response.ok === false) {
     throw new Error(typeof data.error === 'string' ? data.error : 'Операция не выполнена.');
   }

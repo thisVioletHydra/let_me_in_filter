@@ -1,17 +1,17 @@
-import assert from 'node:assert/strict';
-import test from 'node:test';
-
 import { command, conditions, parseFilter, setCommand, setConditions, writeFilter } from './studio.ts';
 import { validateFilter } from './validate.ts';
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
 
 const fixture = '# Filter\n\nShow # Market tier SS\nBaseType == "Divine Orb"\n\tCustomAlertSound "drop.mp3"\n\tContinue\n\nHide\nBaseType == "Scroll of Wisdom"\nAreaLevel >= 65\n';
 
 await test('keeps the original order, comments and unedited actions after saving', () => {
-  const document = parseFilter(fixture);
-  const [rule] = document.rules;
+  const draft = parseFilter(fixture);
+  const [rule] = draft.rules;
   setCommand(rule, 'SetFontSize', '35');
   setConditions(rule, 'BaseType == "Divine Orb"\nStackSize >= 2');
-  const output = writeFilter(document);
+  const output = writeFilter(draft);
   const parsed = parseFilter(output);
   assert.equal(parsed.rules.length, 2);
   assert.equal(command(parsed.rules[0], 'SetFontSize'), '35');
@@ -22,9 +22,9 @@ await test('keeps the original order, comments and unedited actions after saving
 });
 
 await test('persists disabled rules as comments and restores them when reopened', () => {
-  const document = parseFilter(fixture);
-  document.rules[0].enabled = false;
-  const output = writeFilter(document);
+  const draft = parseFilter(fixture);
+  draft.rules[0].enabled = false;
+  const output = writeFilter(draft);
   assert.doesNotMatch(output, /^Show/mu);
   assert.equal(parseFilter(output).rules[0].enabled, false);
   assert.equal(parseFilter(output).rules[1].enabled, true);

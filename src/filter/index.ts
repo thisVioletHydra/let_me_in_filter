@@ -1,26 +1,26 @@
-import { randomUUID } from 'node:crypto';
-import fs from 'node:fs/promises';
-import path from 'node:path';
-import process from 'node:process';
-import { parseArgs } from 'node:util';
-
 import { fetchMarket, readMarket } from '#market/snapshot';
 import { renderFilter } from './render.ts';
 import { validateFilter } from './validate.ts';
 
+import crypto from 'node:crypto';
+import fsPromises from 'node:fs/promises';
+import path from 'node:path';
+import process from 'node:process';
+import util from 'node:util';
+
 async function writeAtomic(file: string, content: string): Promise<void> {
-  await fs.mkdir(path.dirname(file), { recursive: true });
-  const temporary = `${file}.${randomUUID()}.tmp`;
+  await fsPromises.mkdir(path.dirname(file), { recursive: true });
+  const temporary = `${file}.${crypto.randomUUID()}.tmp`;
   try {
-    await fs.writeFile(temporary, content, { flag: 'wx' });
-    await fs.rename(temporary, file);
+    await fsPromises.writeFile(temporary, content, { flag: 'wx' });
+    await fsPromises.rename(temporary, file);
   } finally {
-    await fs.rm(temporary, { force: true });
+    await fsPromises.rm(temporary, { force: true });
   }
 }
 
 async function main(): Promise<void> {
-  const { values } = parseArgs({
+  const { values } = util.parseArgs({
     options: {
       'league': { type: 'string' },
       'market': { type: 'string' },
@@ -34,6 +34,7 @@ async function main(): Promise<void> {
 
     return;
   }
+
   if (values.market !== undefined && values.league !== undefined)
     throw new Error('Choose --market or --league');
 
@@ -41,24 +42,27 @@ async function main(): Promise<void> {
   const snapshotOption = values['save-market'];
   const snapshot = snapshotOption === undefined ? undefined : path.resolve(snapshotOption);
   const source = values.market === undefined ? undefined : path.resolve(values.market);
-  if (output === source || output === snapshot || (source !== undefined && source === snapshot)) {
+  const duplicateMarketPath = source !== undefined && source === snapshot;
+  if (output === source || output === snapshot || duplicateMarketPath) {
     throw new Error('Filter and market snapshot paths must be different');
   }
 
   const start = performance.now();
   const [market, fallback] = await Promise.all([
-    source !== undefined ? fs.readFile(source, 'utf8').then((data) => readMarket(JSON.parse(data))) : fetchMarket(values.league),
-    fs.readFile(new URL('./originFilter.filter', import.meta.url), 'utf8'),
+    source === undefined ? fetchMarket(values.league) : fsPromises.readFile(source, 'utf8').then((data) => readMarket(JSON.parse(data))),
+    fsPromises.readFile(new URL('./originFilter.filter', import.meta.url), 'utf8'),
   ]);
   const renderStart = performance.now();
-  const { filter, items } = renderFilter(market, fallback);
-  const problem = validateFilter(filter);
+  const { filter: renderedFilter, items } = renderFilter(market, fallback);
+  const problem = validateFilter(renderedFilter);
   if (problem !== undefined)
     throw new Error(problem);
+
   const renderMs = performance.now() - renderStart;
   if (snapshot !== undefined)
     await writeAtomic(snapshot, `${JSON.stringify(market, null, 2)}\n`);
-  await writeAtomic(output, filter);
+
+  await writeAtomic(output, renderedFilter);
   console.log(`${market.league} | ${items} market entries | snapshot ${market.fetchedAt}`);
   console.log(`${output} | render ${renderMs.toFixed(1)} ms | total ${(performance.now() - start).toFixed(0)} ms`);
 }
