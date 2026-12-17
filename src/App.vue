@@ -1,5 +1,17 @@
 <template>
+  <nav class="rail" aria-label="Инструменты">
+    <button title="Категории" aria-label="Категории" :aria-pressed="!!library.categoryPanel.value" @click="browse(true)"><LayoutGrid /></button>
+    <button title="Список правил" aria-label="Список правил" :aria-pressed="!library.categoryPanel.value" @click="browse(false)"><ListFilter /></button>
+    <button title="Сцена дропа" aria-label="Сцена дропа" @click="focusPane('editor')"><Layers /></button>
+    <button title="Свойства правила" aria-label="Свойства правила" :disabled="!selected" @click="focusPane('properties')"><Settings /></button>
+    <button title="Цены тиров" aria-label="Цены тиров" :disabled="!economy" @click="economyDialog?.open()"><ChartColumn /></button>
+    <button class="rail-end" title="Проверить синтаксис" aria-label="Проверить синтаксис" @click="validationDialog?.open()"><ShieldCheck /></button>
+  </nav>
   <StudioToolbar :files="files" :prices="prices" @validate="validationDialog?.open()">
+    <label class="search">
+      <Search :size="19" />
+      <input v-model="query" type="search" placeholder="Предмет или #номер" aria-label="Поиск по предмету, условию или номеру правила" @input="browse(false)" @keydown.enter.prevent="library.visibleRules.value[0] && pickRule(library.visibleRules.value[0])">
+    </label>
     <ItemExtractor :library="library" :scene="scene" :rules="draft.rules" />
   </StudioToolbar>
   <main class="workspace" :data-pane="mobilePane">
@@ -55,7 +67,8 @@
 import type { FilterDocument } from '#filter/studio';
 
 import { parseFilter } from '#filter/studio';
-import { ref, useTemplateRef } from 'vue';
+import { ChartColumn, Layers, LayoutGrid, ListFilter, Search, Settings, ShieldCheck } from 'lucide-vue-next';
+import { nextTick, ref, useTemplateRef } from 'vue';
 import { useDropScene } from './use-drop-scene.ts';
 import { useRuleActions } from './use-rule-actions.ts';
 import { useRuleLibrary } from './use-rule-library.ts';
@@ -91,6 +104,20 @@ const prices = useStudioPrices(files);
 const scene = useDropScene({ draft, library, market, source, convertPrice: prices.convertPrice, notify, pages });
 const { sceneName, simulation, testName } = scene;
 const actions = useRuleActions({ draft, library, notify, confirmAction });
+
+function browse(categories: boolean) {
+  library.categoryPanel.value = categories ? 'pools' : undefined;
+  mobilePane.value = 'library';
+}
+
+function focusPane(pane: 'editor' | 'properties') {
+  mobilePane.value = pane;
+  void nextTick(() => {
+    const target = document.querySelector<HTMLElement>('.' + pane);
+    target?.focus({ preventScroll: true });
+    target?.scrollTo({ top: 0 });
+  });
+}
 
 function notify(kind: 'success' | 'error' | 'warning', text: string, report?: boolean): void {
   notices.value?.notify(kind, text, report);

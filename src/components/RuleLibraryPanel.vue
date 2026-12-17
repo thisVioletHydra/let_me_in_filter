@@ -1,33 +1,18 @@
 <template>
   <aside class="sidebar workspace-pane" tabindex="0" aria-label="Библиотека правил">
     <div class="section-head">
-      <h2>Библиотека правил</h2>
-      <button class="square" title="Добавить правило" aria-label="Добавить правило" @click="emit('addRule')">
-        ＋
-      </button>
+      <h2><Gem :size="23" /> Loot Studio</h2>
+      <button class="square" title="Добавить правило" aria-label="Добавить правило" @click="emit('addRule')"><Plus :size="19" /></button>
     </div>
-    <label class="search">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6" />
-      </svg>
-      <input v-model="query" type="search" placeholder="Предмет, условие или #номер" aria-label="Поиск по предмету, условию или номеру правила" @input="categoryPanel = undefined" @keydown.enter.prevent="visibleRules[0] && pickRule(visibleRules[0])">
-    </label>
+    <div class="library-mode">
+      <button :aria-pressed="!categoryPanel" @click="categoryPanel = undefined"><ListFilter :size="16" />Правила</button>
+      <button :aria-pressed="!!categoryPanel" @click="categoryPanel = 'pools'"><LayoutGrid :size="16" />Категории</button>
+    </div>
     <p v-if="lookup.tier && /^\d+$/u.test(lookup.tier)" class="empty">
       Запрошен T{{ lookup.tier }}. Рыночные тиры обозначены буквами. Показаны все совпадения по названию.
     </p>
-    <div class="library-browser" :class="{ 'is-browsing': categoryPanel && !query }">
+    <div class="library-browser" :class="{ 'is-browsing': categoryPanel }">
       <nav class="library-filters" aria-label="Категории правил">
-        <div class="library-nav-tabs" role="group" aria-label="Раздел библиотеки">
-          <button type="button" :aria-pressed="libraryCategory === 'all' && !query && !categoryPanel" @click="chooseCategory('all')">
-            <span lang="en">All rules</span>Все правила
-          </button>
-          <button v-if="marketPoolOptions.length" type="button" :aria-expanded="categoryPanel === 'pools'" aria-controls="library-mechanics" @click="categoryPanel = categoryPanel === 'pools' ? undefined : 'pools'">
-            <span lang="en">Mechanics</span>Механики <span aria-hidden="true">{{ categoryPanel === 'pools' ? '▴' : '▾' }}</span>
-          </button>
-          <button v-if="staticGroups.length" type="button" :aria-expanded="categoryPanel === 'static'" aria-controls="library-static" @click="categoryPanel = categoryPanel === 'static' ? undefined : 'static'">
-            <span lang="en">Static</span>Статические <span aria-hidden="true">{{ categoryPanel === 'static' ? '▴' : '▾' }}</span>
-          </button>
-        </div>
         <button class="library-all" type="button" :aria-pressed="libraryCategory === 'all' && !query" @click="chooseCategory('all')">
           <span>All rules · Все правила</span><small>{{ rules.length }}</small>
         </button>
@@ -88,7 +73,7 @@
         </div>
         <div ref="list" class="rules-list">
           <button v-for="rule in visibleRules" :key="rule.id" class="rule-row" :class="{ chosen: rule.id === selectedId }" :aria-pressed="rule.id === selectedId" :title="ruleName(rule)" @click="pickRule(rule)">
-            <i :style="{ background: paint(rgb(rule, 'SetBorderColor')) }"></i>
+            <Gem :size="17" :style="{ color: paint(rgb(rule, 'SetBorderColor')) }" />
             <span><strong>{{ ruleName(rule) }}</strong><small>{{ ruleSummary(rule) }}</small></span>
             <span class="rule-meta">
               <b>#{{ rules.indexOf(rule) + 1 }}</b>
@@ -109,6 +94,7 @@
 import type { Rule } from '#filter/studio';
 import type { useRuleLibrary } from '../use-rule-library.ts';
 
+import { Gem, LayoutGrid, ListFilter, Plus } from 'lucide-vue-next';
 import { useTemplateRef, watch } from 'vue';
 import { paletteFor } from '#filter/pool-style';
 import { poolLabels } from '#market/tiers';
@@ -160,7 +146,6 @@ const {
   libraryResultsTitle,
   marketGroups,
   marketPool,
-  marketPoolOptions,
   marketSections,
   poolCounts,
   query,
@@ -180,7 +165,7 @@ watch([query, status, activeGroup], () => {
   if (list.value)
     list.value.scrollTop = 0;
 }, { flush: 'post' });
-watch([props.library.navigation, props.library.mobilePane], () => {
+watch([props.library.navigation, props.library.mobilePane, categoryPanel], () => {
   list.value?.querySelector('.chosen')?.scrollIntoView({ block: 'nearest' });
 }, { flush: 'post' });
 </script>

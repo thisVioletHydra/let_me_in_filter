@@ -1,10 +1,7 @@
 <template>
   <header class="topbar">
-    <div class="identity">
-      <span class="logomark" aria-hidden="true"><i></i><i></i><i></i></span><strong>Loot Studio</strong>
-    </div>
     <slot />
-    <div class="session">
+    <div class="session" :title="buildHash">
       <i></i>{{ connected ? 'Локальный режим' : 'Режим файла' }}
     </div>
     <code class="build-hash" title="Хеш сборки Loot Studio">{{ buildHash }}</code>
@@ -20,14 +17,14 @@
     </dl>
     <div class="top-actions">
       <input ref="fileInput" type="file" accept=".filter,text/plain" hidden @change="importFilter">
-      <button class="button subtle" @click="fileInput?.click()">
-        Импорт
+      <button class="button subtle icon-action" title="Импорт" aria-label="Импорт" @click="fileInput?.click()">
+        <Upload :size="18" />
       </button>
-      <button class="button" aria-haspopup="dialog" @click="emit('validate')">
-        Проверить синтаксис
+      <button class="button icon-action" title="Проверить синтаксис" aria-label="Проверить синтаксис" aria-haspopup="dialog" @click="emit('validate')">
+        <ShieldCheck :size="18" />
       </button>
-      <button class="button" :class="{ primary: !connected }" @click="exportFilter">
-        {{ connected ? 'Экспорт' : 'Скачать .filter' }}
+      <button class="button" :class="{ primary: !connected }" aria-label="Скачать .filter" @click="exportFilter">
+        <Download :size="17" /><span>{{ connected ? 'Экспорт' : 'Скачать .filter' }}</span>
       </button>
       <button v-if="connected" class="button primary" :disabled="saving || loading" @click="save">
         {{ saving ? 'Записываю…' : 'Сохранить в игру' }}
@@ -40,6 +37,7 @@
 import type { useStudioDocument } from '../use-studio-document.ts';
 import type { useStudioPrices } from '../use-studio-prices.ts';
 
+import { Download, ShieldCheck, Upload } from 'lucide-vue-next';
 import { ref } from 'vue';
 import { formatPrice, moneyIcons } from '../use-studio-prices.ts';
 

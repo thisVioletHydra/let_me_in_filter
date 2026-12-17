@@ -1,6 +1,6 @@
 <template>
-  <button class="button extractor" aria-haspopup="dialog" @click="dialog?.showModal()">
-    Экстрактор <kbd>Ctrl V</kbd>
+  <button class="button extractor" aria-label="Экстрактор" title="Экстрактор · Ctrl+V" aria-haspopup="dialog" @click="dialog?.showModal()">
+    <ClipboardPaste :size="18" /><span>Экстрактор</span>
   </button>
   <dialog ref="dialog" aria-label="Экстрактор предмета" @close="error = ''">
     <h2>Предмет из игры</h2>
@@ -19,6 +19,7 @@ import type { Rule } from '#filter/studio';
 import type { useRuleLibrary } from '../use-rule-library.ts';
 import type { useDropScene } from '../use-drop-scene.ts';
 
+import { ClipboardPaste } from 'lucide-vue-next';
 import { tags } from '#filter/studio';
 import { nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { extractItem } from '../extractor.ts';
