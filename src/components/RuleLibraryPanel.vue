@@ -19,13 +19,13 @@
       <nav class="library-filters" aria-label="Категории правил">
         <div class="library-nav-tabs" role="group" aria-label="Раздел библиотеки">
           <button type="button" :aria-pressed="libraryCategory === 'all' && !query && !categoryPanel" @click="chooseCategory('all')">
-            Все правила
+            <span lang="en">All rules</span>Все правила
           </button>
           <button v-if="marketPoolOptions.length" type="button" :aria-expanded="categoryPanel === 'pools'" aria-controls="library-mechanics" @click="categoryPanel = categoryPanel === 'pools' ? undefined : 'pools'">
-            Механики <span aria-hidden="true">{{ categoryPanel === 'pools' ? '▴' : '▾' }}</span>
+            <span lang="en">Mechanics</span>Механики <span aria-hidden="true">{{ categoryPanel === 'pools' ? '▴' : '▾' }}</span>
           </button>
           <button v-if="staticGroups.length" type="button" :aria-expanded="categoryPanel === 'static'" aria-controls="library-static" @click="categoryPanel = categoryPanel === 'static' ? undefined : 'static'">
-            Статические <span aria-hidden="true">{{ categoryPanel === 'static' ? '▴' : '▾' }}</span>
+            <span lang="en">Static</span>Статические <span aria-hidden="true">{{ categoryPanel === 'static' ? '▴' : '▾' }}</span>
           </button>
         </div>
         <button class="library-all" type="button" :aria-pressed="libraryCategory === 'all' && !query" @click="chooseCategory('all')">
@@ -186,6 +186,7 @@ watch([props.library.navigation, props.library.mobilePane], () => {
 </script>
 
 <style scoped>
+.library-nav-tabs [lang=en] { display: block; font-weight: 600; color: var(--text); }
 .category-name { position: relative; display: grid; min-width: 0; gap: 2px; padding-block: 2px; line-height: 1.25; overflow-wrap: anywhere; }
 .category-name:has(.pool-dot) { padding-inline-start: 14px; }
 .category-name [lang=en] { color: var(--text); font-weight: 600; }
