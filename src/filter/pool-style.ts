@@ -11,13 +11,6 @@ const violet = { lights: [199, 127, 255], shadow: [35, 16, 58], beam: 'Purple', 
 const crimson = { lights: [255, 190, 86], shadow: [77, 17, 26], beam: 'Red', shape: 'Diamond' } as const;
 
 const palettes = new Map<string, Palette>([
-  ['Currency', { lights: [255, 226, 147], shadow: [51, 36, 13], beam: 'Yellow', shape: 'Circle' }],
-  ['Crafting', { lights: [201, 184, 255], shadow: [37, 26, 64], beam: 'Purple', shape: 'Diamond' }],
-  ['Quality', { lights: [152, 222, 255], shadow: [12, 43, 65], beam: 'Cyan', shape: 'Triangle' }],
-  ['Sockets', { lights: [126, 231, 201], shadow: [9, 47, 44], beam: 'Green', shape: 'Hexagon' }],
-  ['Vaal', { lights: [255, 147, 129], shadow: [69, 14, 24], beam: 'Red', shape: 'Kite' }],
-  ['Shards', { lights: [207, 208, 222], shadow: [34, 35, 46], beam: 'Grey', shape: 'Square' }],
-  ['Keys', { lights: [255, 182, 99], shadow: [62, 32, 13], beam: 'Orange', shape: 'Pentagon' }],
   ['Forgemarks', crimson],
   ['Verisium', { lights: [133, 248, 107], shadow: [8, 68, 48], beam: 'Green', shape: 'Kite' }],
   ['SkillGems', ice],

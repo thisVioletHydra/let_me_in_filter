@@ -29,23 +29,30 @@
           </button>
         </div>
         <button class="library-all" type="button" :aria-pressed="libraryCategory === 'all' && !query" @click="chooseCategory('all')">
-          <span>Все правила</span><small>{{ rules.length }}</small>
+          <span>All rules · Все правила</span><small>{{ rules.length }}</small>
         </button>
         <div id="library-mechanics" :class="{ 'category-open': categoryPanel === 'pools' }" class="library-category-sections" aria-label="Рыночные механики">
           <section v-for="section in marketSections" :key="section.label" :aria-label="section.label">
-            <h3>{{ section.label }}</h3>
+            <h3>{{ english[section.label] }} · {{ section.label }}</h3>
             <div class="library-category-grid">
               <button v-for="pool in section.pools" :key="pool" type="button" :aria-pressed="libraryCategory === `pool:${pool}` && !query" @click="chooseCategory(`pool:${pool}`)">
-                <span><i v-if="paletteFor(pool)" class="pool-dot" :style="{ background: paint([...(paletteFor(pool)?.lights ?? []), 255]) }" aria-hidden="true"></i>{{ poolLabels[pool] ?? pool }}</span><small>{{ poolCounts.get(pool) ?? 0 }}</small>
+                <span class="category-name">
+                  <i v-if="paletteFor(pool)" class="pool-dot" :style="{ background: paint([...(paletteFor(pool)?.lights ?? []), 255]) }" aria-hidden="true"></i>
+                  <span lang="en">{{ english[pool] ?? pool }}</span>
+                  <span v-if="poolLabels[pool]" lang="ru">{{ poolLabels[pool] }}</span>
+                </span><small>{{ poolCounts.get(pool) ?? 0 }}</small>
               </button>
             </div>
           </section>
         </div>
         <section id="library-static" :class="{ 'category-open': categoryPanel === 'static' }" class="library-category-sections" aria-label="Статические правила">
-          <h3>Статические правила</h3>
+          <h3>Static · Статические правила</h3>
           <div class="library-category-grid">
             <button v-for="group in staticGroups" :key="group.name" type="button" :aria-pressed="libraryCategory === `static:${group.name}` && !query" @click="chooseCategory(`static:${group.name}`)">
-              <span>{{ group.name }}</span><small>{{ group.count }}</small>
+              <span class="category-name">
+                <span lang="en">{{ english[group.name] ?? group.name }}</span>
+                <span lang="ru">{{ group.name === 'Currency & Crafting' ? 'Валюта и крафт' : group.name }}</span>
+              </span><small>{{ group.count }}</small>
             </button>
           </div>
         </section>
@@ -107,6 +114,33 @@ import { paletteFor } from '#filter/pool-style';
 import { poolLabels } from '#market/tiers';
 import { paint, rgb } from '../studio-look.ts';
 
+const english: Record<string, string> = {
+  Валюта: 'Currency',
+  Материалы: 'Materials',
+  Камни: 'Gems',
+  'Механики и награды': 'Mechanics & Rewards',
+  Прочее: 'Other',
+  Экипировка: 'Equipment',
+  'Карты и ключи': 'Maps & Keys',
+  Скрытие: 'Hidden',
+  Currency: 'Exchange & Rarities',
+  Crafting: 'Crafting & Modifiers',
+  Quality: 'Quality',
+  Sockets: 'Sockets & Jewels',
+  Vaal: 'Vaal & Sacrifice',
+  Shards: 'Currency Shards',
+  Keys: 'Keys',
+  Verisium: 'Verisium & Alloys',
+  SoulCores: 'Soul Cores',
+  SkillGems: 'Skill Gems',
+  SupportGems: 'Support Gems',
+  LineageSupportGems: 'Lineage Support Gems',
+  SpiritGems: 'Spirit Gems',
+  UncutGems: 'Uncut Gems',
+  Ritual: 'Ritual & Omens',
+  Breach: 'Breach & Catalysts',
+};
+
 const props = defineProps<{
   library: ReturnType<typeof useRuleLibrary>,
   hasEconomy: boolean,
@@ -152,7 +186,11 @@ watch([props.library.navigation, props.library.mobilePane], () => {
 </script>
 
 <style scoped>
-.pool-dot { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; }
+.category-name { position: relative; display: grid; min-width: 0; gap: 2px; padding-block: 2px; line-height: 1.25; overflow-wrap: anywhere; }
+.category-name:has(.pool-dot) { padding-inline-start: 14px; }
+.category-name [lang=en] { color: var(--text); font-weight: 600; }
+.category-name [lang=ru] { font-size: 11px; color: var(--muted); }
+.pool-dot { position: absolute; top: 6px; left: 0; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; }
 .search:focus-within { border-color: var(--accent); }
 .status-tabs {
   display: grid;
