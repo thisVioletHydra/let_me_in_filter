@@ -1,9 +1,27 @@
 @font-face {
   font-family: 'Fontin Loot';
-  src: local('Fontin SmallCaps'), local('Fontin-SmallCaps');
+  src: local('Fontin SmallCaps'), local('Fontin Small Caps'), local('Fontin-SmallCaps');
   unicode-range: U+0000-024F, U+2000-206F;
   font-style: normal;
   font-weight: 400;
+}
+
+@font-face {
+  font-family: 'Ysabeau Loot';
+  src: url('./assets/fonts/ysabeau-sc-cyrillic-600-normal.woff2') format('woff2');
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Ysabeau Loot';
+  src: url('./assets/fonts/ysabeau-sc-latin-600-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F;
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
 }
 
 @font-face {
@@ -237,7 +255,7 @@ h1 { font-size: clamp(24px, 3vw, 35px); font-weight: 700; letter-spacing: -.045e
 .drop-audio:hover:not(:disabled), .drop-audio.playing { background: var(--accent-wash); color: var(--accent); }
 .drop.muted .item-label { opacity: .42; }
 .drop-off { position: absolute; inset-block-start: -24px; inset-inline-start: 50%; translate: -50% 0; white-space: nowrap; color: #f2d18d; font: 10px ui-monospace, monospace; letter-spacing: .08em; }
-.item-label { border: 1px solid; border-radius: 0; padding: .04em .23em; box-shadow: 0 2px 5px #0008; text-align: center; font-family: 'Fontin Loot', 'Alegreya SC', serif; font-weight: 400; line-height: 1.2; letter-spacing: normal; overflow-wrap: anywhere; }
+.item-label { border: 1px solid; border-radius: 0; padding: .04em .23em; box-shadow: 0 2px 5px #0008; text-align: center; font-family: 'Fontin Loot', 'Ysabeau Loot', 'Alegreya SC', serif; font-weight: 400; line-height: 1.2; letter-spacing: .035em; overflow-wrap: anywhere; }
 .minimap { position: absolute; inline-size: clamp(104px, 23%, 174px); inset: auto 13px 13px auto; padding: 0; border: 1px solid #8389a7; border-radius: 7px; overflow: clip; background: #1a1b25; cursor: zoom-in; }
 .minimap-preview { position: relative; aspect-ratio: 240 / 152; background: linear-gradient(#171b28a3, #171b28ca), url('./assets/loot-ground.webp') 49% 36% / cover; }
 .minimap-layout { display: block; inline-size: 100%; block-size: 100%; }

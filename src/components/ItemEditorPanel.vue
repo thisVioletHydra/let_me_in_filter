@@ -140,7 +140,7 @@
       </div>
       <details class="render-options">
         <summary>Шрифт {{ sceneRule && command(sceneRule, 'SetFontSize') || 32 }} · цвета RGBA · настройки вида</summary>
-        <p>Превью использует Fontin SmallCaps или замену Alegreya SC. Свой шрифт действует только в этой вкладке и не меняет фильтр.</p>
+        <p>Превью использует Fontin SmallCaps или замену Ysabeau SC. Свой шрифт действует только в этой вкладке и не меняет фильтр.</p>
         <input type="file" accept=".ttf,.otf,.woff,.woff2" aria-label="Шрифт для превью" @change="loadFont">
         <span role="status">{{ fontStatus }}</span>
         <button v-if="customFont" class="text-button" @click="customFont = false; fontStatus = ''">Сбросить</button>
