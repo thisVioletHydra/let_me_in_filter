@@ -64,7 +64,7 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
   const itemSprite = computed(() => spriteFor(sceneName.value));
   const inferredWaystoneTier = computed(() => Number(/Waystone \(Tier (\d+)\)/u.exec(sceneName.value)?.[1] ?? 0));
   const inferredGemLevel = computed(() => selected.value ? Number(/^==\s+(\d+)$/u.exec(command(selected.value, 'GemLevel'))?.[1] ?? 0) : 0);
-  const verdict = computed(() => previewDrop(draft.value.rules, {
+  const dropInput = computed(() => ({
     ...sample,
     base: sceneName.value,
     itemClass: (testDrop.value && sample.itemClass) || (inferredWaystoneTier.value > 0 ? 'Waystones' : classes.value[0] ?? (market.value?.quotes.some((quote) => quote.name === sceneName.value && quote.category === 'Currency') ? 'Stackable Currency' : '')),
@@ -72,6 +72,11 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
     unidentifiedItemTier: sample.unidentifiedItemTier === '' ? 0 : Number(sample.unidentifiedItemTier),
     waystoneTier: sample.waystoneTier === '' ? inferredWaystoneTier.value : Number(sample.waystoneTier),
   }));
+  function previewAt(areaLevel: number) {
+    return previewDrop(draft.value.rules, { ...dropInput.value, areaLevel });
+  }
+
+  const verdict = computed(() => previewAt(sample.areaLevel));
   const simulation = computed(() => testDrop.value ? verdict.value : undefined);
   const sceneRule = computed(() => simulation.value?.rule ?? selected.value);
   const sceneVisible = computed(() => sceneRule.value?.enabled === true && /^Show\b/u.test(sceneRule.value.header));
@@ -209,6 +214,7 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
 
   return {
     draft,
+    previewAt,
     verdict,
     extracted,
     stage,

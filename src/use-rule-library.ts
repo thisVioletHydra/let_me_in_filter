@@ -199,7 +199,10 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
       ? `Тир ${market.tier}`
       : ruleCategory(rule);
 
-    return stack ? `${category} · стопка от ${stack}` : category;
+    const limit = /^(>=|<)\s*(\d+)$/u.exec(command(rule, 'AreaLevel'));
+    const zone = limit && (limit[1] === '<' ? 'зоны до ' + (Number(limit[2]) - 1) : 'зоны от ' + limit[2]);
+
+    return [category, zone, stack && 'стопка от ' + stack].filter(Boolean).join(' · ');
   }
 
   function chooseCategory(category: string): void {

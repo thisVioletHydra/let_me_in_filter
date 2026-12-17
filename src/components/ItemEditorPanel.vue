@@ -33,13 +33,14 @@
           <small v-if="price && testDrop && sample.stack > 1">{{ formatPrice(props.prices.convertPrice(price.divines / sample.stack)) }} {{ economyUnit }} за штуку</small>
         </div>
         <div class="facts">
-          <strong>{{ tier ? 'Рынок · ' + tier : 'Без рыночного тира' }}</strong>
-          <span>Уровень зоны · {{ zone }}</span>
+          <strong v-if="tier">{{ 'Рынок · ' + tier }}</strong>
+          <span v-if="sceneVisible">Уровень зоны · {{ zone }}</span>
           <span v-if="price">poe.ninja · {{ marketTime }}</span>
         </div>
-        <p class="item-rule">
-          <i :style="{ background: sceneRule ? paint(rgb(sceneRule, 'SetBorderColor')) : undefined }" aria-hidden="true"></i>
-          <span :title="appearanceReason">{{ appearanceReason }}</span>
+        <VisibilityReason :scene="scene" :selected="selected" />
+        <p v-if="sceneVisible || (testDrop && simulation?.rule.id)" class="item-rule">
+          <i v-if="sceneVisible" :style="{ background: sceneRule ? paint(rgb(sceneRule, 'SetBorderColor')) : undefined }" aria-hidden="true"></i>
+          <span v-if="sceneVisible" :title="appearanceReason">{{ appearanceReason }}</span>
           <button v-if="testDrop && simulation?.rule.id" class="text-button" @click="emit('openMatchedRule')">
             Открыть правило
           </button>
@@ -91,7 +92,7 @@
         <img v-if="itemSprite" :src="itemSprite" class="ground-item ground-sprite" alt="" width="48" height="48">
         <div v-else class="ground-item ground-marker" aria-hidden="true"></div>
         <div class="drop" :class="{ muted: !sceneVisible }">
-          <span v-if="!sceneVisible" class="drop-off">{{ sceneRule?.enabled ? 'СКРЫТО' : 'ПРАВИЛО ВЫКЛЮЧЕНО' }}</span>
+          <span v-if="!sceneVisible" class="drop-off">{{ sceneRule?.enabled ? (testDrop ? 'СКРЫТО В ЭТОЙ ЗОНЕ' : 'ПРАВИЛО СКРЫТИЯ') : 'ПРАВИЛО ВЫКЛЮЧЕНО' }}</span>
           <div v-if="sceneVisible || !testDrop" class="item-label" :style="[previewStyle, customFont ? { fontFamily: 'LocalPreview' } : {}]">
             {{ sceneName }}
           </div>
@@ -213,6 +214,7 @@ import { command, conditions, marketGroup } from '#filter/studio';
 import { colorFields, namedColor, paint, rgb } from '../studio-look.ts';
 import { formatPrice, moneyIcons } from '../use-studio-prices.ts';
 
+import VisibilityReason from './VisibilityReason.vue';
 import MinimapMarker from '../MinimapMarker.vue';
 import MinimapPreview from '../MinimapPreview.vue';
 
