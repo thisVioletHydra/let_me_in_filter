@@ -1,0 +1,31 @@
+import { extractItem, parseLookup } from '../../studio/extractor.ts';
+import { previewDrop } from '../../studio/drop-preview.ts';
+import { parseFilter } from '../core/studio.ts';
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+test('Russian currency and stack size drive drop simulation', () => {
+  const item = extractItem('Класс предмета: Валюта\r\nРедкость: Валюта\r\nСфера хаоса\r\n--------\r\nРазмер стопки: 3/20', []);
+  assert.ok(item);
+  assert.equal(item.base, 'Chaos Orb');
+  assert.equal(item.sample.stack, 3);
+  const { rules } = parseFilter('Show\nBaseType == "Chaos Orb"\nStackSize >= 3\nAreaLevel >= 66\nHide');
+  assert.equal(previewDrop(rules, { ...item.sample, base: item.base, areaLevel: 80 }).rule.id, 1);
+  assert.equal(previewDrop(rules, { ...item.sample, base: item.base, areaLevel: 50 }).rule.id, 2);
+});
+
+test('rare item uses base instead of generated name', () => {
+  const item = extractItem('Item Class: Rings\nRarity: Rare\nDoom Loop\nIron Ring\n--------\nItem Level: 82\nQuality: +13%', []);
+  assert.equal(item?.title, 'Doom Loop');
+  assert.equal(item?.base, 'Iron Ring');
+  assert.equal(item?.sample.itemLevel, 82);
+  assert.equal(item?.sample.quality, 13);
+});
+
+test('magic bases, market tier suffixes and unrelated clipboard text', () => {
+  const item = extractItem('Rarity: Magic\nBright Iron Ring of Fire\n--------', ['Ring', 'Iron Ring']);
+  assert.equal(item?.base, 'Iron Ring');
+  assert.deepEqual(parseLookup('орб хаоса тир D'), { name: 'chaos orb', tier: 'D' });
+  assert.equal(extractItem('ordinary clipboard text', []), undefined);
+});

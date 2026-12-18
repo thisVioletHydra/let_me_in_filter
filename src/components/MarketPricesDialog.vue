@@ -57,13 +57,13 @@
 </template>
 
 <script setup lang="ts">
-import type { useStudioDocument } from '../use-studio-document.ts';
-import type { useStudioPrices } from '../use-studio-prices.ts';
+import type { useStudioDocument } from '../composables/use-studio-document.ts';
+import type { useStudioPrices } from '../composables/use-studio-prices.ts';
 
 import { units } from '#market/economy';
 import { multiples, poolLabels } from '#market/tiers';
 import { computed, useTemplateRef } from 'vue';
-import { formatPrice } from '../use-studio-prices.ts';
+import { formatPrice } from '../composables/use-studio-prices.ts';
 
 const props = defineProps<{
   files: ReturnType<typeof useStudioDocument>,

@@ -45,20 +45,6 @@
       </div>
       <div class="card-top scene-bar">
         <ItemInsights :name="sceneLabel" :quote="itemQuote" :market="market" :unit="economyUnit" :convert-price="props.prices.convertPrice" />
-        <div class="scene-tools">
-          <button class="button" :aria-pressed="testDrop" @click="testDrop = !testDrop">
-            {{ testDrop ? 'К виду правила' : 'Проверить дроп' }}
-          </button>
-          <label class="button icon-only" :title="customFont ? `Шрифт превью: ${fontStatus}` : 'Свой шрифт для превью (фильтр не меняется)'">
-            <Type :size="15" /><input type="file" accept=".ttf,.otf,.woff,.woff2" aria-label="Шрифт для превью" hidden @change="loadFont">
-          </label>
-          <button v-if="customFont" class="button icon-only" type="button" title="Вернуть шрифт Fontin" aria-label="Вернуть шрифт Fontin" @click="customFont = false; fontStatus = ''">
-            <X :size="15" />
-          </button>
-          <button class="button icon-only" type="button" :title="stage === 'dark' ? 'Светлый фон сцены' : 'Тёмный фон сцены'" :aria-label="stage === 'dark' ? 'Светлый фон сцены' : 'Тёмный фон сцены'" @click="stage = stage === 'dark' ? 'light' : 'dark'">
-            <Sun v-if="stage === 'dark'" :size="15" /><Moon v-else :size="15" />
-          </button>
-        </div>
       </div>
       <div v-if="testDrop" class="drop-test">
         <label class="drop-name">Предмет<input v-model="testName" @input="extracted = ''" type="text" :placeholder="itemName"></label>
@@ -86,13 +72,13 @@
           Подключённые через Import файлы в этой проверке не участвуют.
         </p>
       </div>
-      <div class="stage" :class="{ light: stage === 'light' }" :style="{ '--beam': namedColor(sceneBeam[0]) }">
+      <div class="stage" :style="{ '--beam': namedColor(sceneBeam[0]) }">
         <div v-if="sceneVisible && sceneBeamOn" :key="beamReplay" class="beam" :class="{ 'beam-replay': beamReplay > 0 && sceneBeam[1] === 'Temp' }" aria-hidden="true"></div>
         <img v-if="itemSprite" :src="itemSprite" class="ground-item ground-sprite" alt="" width="48" height="48">
         <div v-else class="ground-item ground-marker" aria-hidden="true"></div>
         <div class="drop" :class="{ muted: !sceneVisible }">
           <span v-if="!sceneVisible" class="drop-off">{{ sceneRule?.enabled ? (testDrop ? 'СКРЫТО В ЭТОЙ ЗОНЕ' : 'ПРАВИЛО СКРЫТИЯ') : 'ПРАВИЛО ВЫКЛЮЧЕНО' }}</span>
-          <div v-if="sceneVisible || !testDrop" class="item-label" :style="[previewStyle, customFont ? { fontFamily: 'LocalPreview' } : {}]">
+          <div v-if="sceneVisible || !testDrop" class="item-label" :style="previewStyle">
             {{ sceneLabel }}
           </div>
         </div>
@@ -147,24 +133,24 @@
 </template>
 
 <script setup lang="ts">
-import type { Rule } from '#filter/studio';
-import type { useStudioDocument } from '../use-studio-document.ts';
-import type { useRuleLibrary } from '../use-rule-library.ts';
-import type { useDropScene } from '../use-drop-scene.ts';
-import type { useStudioPrices } from '../use-studio-prices.ts';
+import type { Rule } from '#filter/core/studio';
+import type { useStudioDocument } from '../composables/use-studio-document.ts';
+import type { useRuleLibrary } from '../composables/use-rule-library.ts';
+import type { useDropScene } from '../composables/use-drop-scene.ts';
+import type { useStudioPrices } from '../composables/use-studio-prices.ts';
 
-import { Moon, Sun, Type, X, Zap } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
-import { command, conditions, marketGroup } from '#filter/studio';
-import { namedColor, paint, rgb } from '../studio-look.ts';
-import { formatPrice, moneyIcons, priceParts } from '../use-studio-prices.ts';
+import { Zap } from 'lucide-vue-next';
+import { computed } from 'vue';
+import { command, conditions, marketGroup } from '#filter/core/studio';
+import { namedColor, paint, rgb } from '../studio/studio-look.ts';
+import { formatPrice, moneyIcons, priceParts } from '../composables/use-studio-prices.ts';
 
 import ItemInsights from './ItemInsights.vue';
 import ItemLore from './ItemLore.vue';
 import ItemStrip from './ItemStrip.vue';
 import PriceNeighbours from './PriceNeighbours.vue';
 import VisibilityReason from './VisibilityReason.vue';
-import MinimapPreview from '../MinimapPreview.vue';
+import MinimapPreview from './MinimapPreview.vue';
 
 const props = defineProps<{
   files: ReturnType<typeof useStudioDocument>,
@@ -199,7 +185,6 @@ const {
 
 const {
   extracted,
-  stage,
   testDrop,
   testName,
   beamReplay,
@@ -246,31 +231,6 @@ const zone = computed(() => {
 
   return limits.join(' · ') || 'без ограничения в правиле';
 });
-const fontStatus = ref('');
-const customFont = ref(false);
-async function loadFont(event: Event) {
-  const field = event.target as HTMLInputElement;
-  const file = field.files?.[0];
-  if (file === undefined)
-    return;
-
-  try {
-    const face = await new FontFace('LocalPreview', await file.arrayBuffer()).load();
-
-    for (const font of document.fonts) {
-      if (font.family === 'LocalPreview')
-        document.fonts.delete(font);
-    }
-
-    document.fonts.add(face);
-    customFont.value = true;
-    fontStatus.value = file.name;
-  } catch {
-    fontStatus.value = 'Не удалось прочитать шрифт';
-  }
-
-  field.value = '';
-}
 
 function chooseExample(name: string): void {
   testDrop.value = false;

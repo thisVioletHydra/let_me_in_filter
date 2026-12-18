@@ -1,137 +1,20 @@
-# ----------------- HELPER -----------------
-# ignore all .a files
-# *.a
-# # but do track lib.a, even though you're ignoring .a files above
-# !lib.a
-# # only ignore the TODO file in the current directory, not subdir/TODO
-# /TODO
-# # ignore all files in any directory named build
-# build/
-# # ignore doc/notes.txt, but not doc/server/arch.txt
-# doc/*.txt
-# # ignore all .pdf files in the doc/ directory and any of its subdirectories
-# doc/**/*.pdf
-# ----------------- END -----------------
-
-# --------- Exception --------- 
-!__resource/.gitkeeper
-cheat.md
-
-## --------- Expansion --------- 
-*.ai
-*.AppleDouble
-*.cache
-*.code-workspace
-*.DS_Store
-*.editorconfig
-*.grunt
-*.idea
-*.log
-*.log-*
-*.logs
-*.LSOverride
-*.map
-*.next
-*.njsproj
-*.node_repl_history
-*.npm
-*.ntvs*
-*.nuxt
-*.nuxt-storybook
-*.nyc_output
-*.OLD
-*.pid
-*.pid.lock
-*.psd
-*.seed
-*.serverless
-*.sln
-*.stTheme.cache
-*.sublime-workspace
-*.suo
-*.swp
-*.tgz
-*.tmlanguage.cache
-*.tmp
-*.tmPreferences.cache
-# *.vscode
-*.vuepress/dist
-*.yarn-integrity
-
-## --------- Folder ---------
-__resource/
-.idea/
-.nuxt/
-.output/
-.viteAliases/
-# .vscode/
-/coverage/
-bower_components/
-build/Release/
-coverage/
-del/
-delete/
-delme/
-jspm_packages/
-lib-cov/
-logs/
+# Dependencies and build output
 node_modules/
-pids/
-storybook-static/
-temp/
-test/e2e/reports/
-test/unit/coverage/
-textChannel/
-tmp/
-trash/
-typings/
-upload/ 
-## --------- Folder Extend ---------
-**/*/tmp
+dist/
+generated/
+coverage/
+*.tsbuildinfo
+*.log
+.vite/
 
-## --------- Files --------- 
-.cache
-.cacheDir
-.DS_Store
-.grunt
-.idea
-.local
-.lock-wscript
-.next
-.node_repl_history
-.npm
-.nuxt
-.nyc_output
-.serverless
-.vite
-.viteCache
-.vuepress/dist
-.yarn-integrity
-/logs
-bower_components
-build/Release
-coverage
-dev-dist
-dist
-lib-cov
-node_modules
-npm-debug.log*
-PDF
-pids
-sftp-config.json
-sw.*
-temp-*
-wizard.png
-yarn-debug.log*
-yarn-error.log
-yarn-error.log*
-!SSH
-
-.env*
-!.env.*
-
-.vite-archive-plugin
-
-/.vscode/
-/generated/
+# Local game assets
 /public/game-alerts/
+
+# Local configuration
+.env
+.env.*
+!.env.example
+/.claude/
+/.vscode/
+/.idea/
+.DS_Store

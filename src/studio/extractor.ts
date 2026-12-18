@@ -1,0 +1,97 @@
+const aliases = new Map([
+  ['сфера хаоса', 'Chaos Orb'],
+  ['орб хаоса', 'Chaos Orb'],
+  ['хаос', 'Chaos Orb'],
+  ['божественная сфера', 'Divine Orb'],
+  ['сфера возвышения', 'Exalted Orb'],
+  ['сфера алхимии', 'Orb of Alchemy'],
+  ['сфера отмены', 'Orb of Annulment'],
+  ['зеркало каландры', 'Mirror of Kalandra'],
+  ['свиток мудрости', 'Scroll of Wisdom'],
+  ['сфера царей', 'Regal Orb'],
+  ['сфера усиления', 'Orb of Augmentation'],
+]);
+
+function itemAlias(name: string) {
+  return aliases.get(name.trim().toLowerCase()) ?? name.trim();
+}
+
+const classes = new Map([
+  ['валюта', 'Stackable Currency'],
+  ['накапливаемая валюта', 'Stackable Currency'],
+  ['currency', 'Stackable Currency'],
+  ['кольца', 'Rings'],
+  ['амулеты', 'Amulets'],
+  ['перчатки', 'Gloves'],
+  ['шлемы', 'Helmets'],
+  ['сапоги', 'Boots'],
+  ['обувь', 'Boots'],
+  ['доспехи', 'Body Armours'],
+  ['пояса', 'Belts'],
+  ['путевые камни', 'Waystones'],
+]);
+const rarities = new Map([
+  ['обычный', 'Normal'],
+  ['магический', 'Magic'],
+  ['редкий', 'Rare'],
+  ['уникальный', 'Unique'],
+  ['обычная', 'Normal'],
+  ['магическая', 'Magic'],
+  ['редкая', 'Rare'],
+  ['уникальная', 'Unique'],
+  ['обычное', 'Normal'],
+  ['магическое', 'Magic'],
+  ['редкое', 'Rare'],
+  ['уникальное', 'Unique'],
+]);
+
+export function extractItem(text: string, bases: string[]) {
+  const lines = text.replace(/\r/gu, '').split('\n').map((line) => line.trim());
+  const index = lines.findIndex((line) => /^(?:Rarity|Редкость):/iu.test(line));
+  const end = lines.findIndex((line) => /^-{4,}$/u.test(line));
+  if (index < 0 || end <= index + 1)
+    return undefined;
+
+  const header = lines.slice(index + 1, end).filter(Boolean);
+  const raw = header.at(-1)?.replace(/^<<[^>]+>>\s*/u, '');
+  if (!raw || raw.includes(':'))
+    return undefined;
+
+  const field = (pattern: RegExp) => lines.find((line) => pattern.test(line))?.split(':').slice(1).join(':').trim() ?? '';
+  const numeric = (pattern: RegExp) => Number(field(pattern).match(/\d+/u)?.[0] ?? 0);
+  const kind = field(/^(?:Item Class|Класс предмета|Класс):/iu);
+  const rarity = field(/^(?:Rarity|Редкость):/iu);
+  const normalized = rarities.get(rarity.toLowerCase()) ?? rarity;
+  const name = itemAlias(raw);
+  const lower = name.toLowerCase();
+  const base = bases.find((entry) => entry.toLowerCase() === lower)
+    ?? (normalized === 'Magic' ? bases.filter((entry) => (' ' + lower + ' ').includes(' ' + entry.toLowerCase() + ' ')).sort((a, b) => b.length - a.length)[0] : undefined)
+    ?? name;
+  const tier = numeric(/^(?:Item Tier|Tier|Тир предмета|Ранг предмета):/iu);
+  const itemLevel = numeric(/^(?:Item Level|Уровень предмета):/iu);
+
+  return {
+    base,
+    title: header.length > 1 ? header[0] : '',
+    sample: {
+      itemClass: classes.get(kind.toLowerCase()) ?? (kind || classes.get(rarity.toLowerCase()) || ''),
+      rarity: ['Magic', 'Rare', 'Unique'].includes(normalized) ? normalized : 'Normal',
+      itemLevel,
+      quality: numeric(/^(?:Quality|Качество)(?: \([^)]+\))?:/iu),
+      sockets: field(/^(?:Sockets|Гнёзда|Гнезда):/iu).match(/[a-z]/giu)?.length ?? 0,
+      stack: numeric(/^(?:Stack Size|Размер стопки|Размер пачки|Размер стопы):/iu) || 1,
+      gemLevel: numeric(/^(?:Gem Level|Уровень камня):/iu) || (/gem|камень/iu.test(base) ? numeric(/^(?:Level|Уровень):/iu) : 0),
+      waystoneTier: numeric(/^(?:Waystone Tier|Map Tier|Уровень путевого камня):/iu) || Number(/\(Tier (\d+)\)/iu.exec(base)?.[1] ?? 0),
+      unidentifiedItemTier: tier,
+      identified: !lines.some((line) => /^(?:Unidentified|Неопознан[а-яё]*)$/iu.test(line)),
+    },
+  };
+}
+
+export function parseLookup(query: string) {
+  const input = query.trim();
+  const suffix = /\s+(?:тир|tier|t)\s*(ss|[sabcdef]|\d+)$/iu.exec(input);
+  const name = itemAlias(suffix ? input.slice(0, suffix.index) : input);
+
+  return { name: name.toLowerCase(), tier: suffix?.[1].toUpperCase() };
+}

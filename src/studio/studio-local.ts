@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
 
-import { validateFilter } from '#filter/validate';
+import { validateFilter } from '#filter/validation/validate';
 import { readMarket } from '#market/snapshot';
 
 import crypto from 'node:crypto';
@@ -11,7 +11,7 @@ import path from 'node:path';
 
 const limit = 1_000_000;
 const generatedFile = path.resolve('generated/let_me_in.filter');
-const baseline = path.resolve('src/filter/originFilter.filter');
+const baseline = path.resolve('src/filter/data/originFilter.filter');
 const snapshotFile = path.resolve('generated/market.json');
 
 function digest(content: string): string {

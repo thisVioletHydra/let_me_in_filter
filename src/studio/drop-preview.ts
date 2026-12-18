@@ -1,6 +1,6 @@
-import type { Rule } from '#filter/studio';
+import type { Rule } from '#filter/core/studio';
 
-import { command, conditions } from '#filter/studio';
+import { command, conditions } from '#filter/core/studio';
 
 export type Drop = {
   base: string

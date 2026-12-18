@@ -65,7 +65,7 @@ const gemPools = new Map([
 export const multiples = [32, 16, 8, 4, 2, 1, 0.5, 0.2, 0] as const;
 
 // How a pool's cutoffs were derived, so Studio can show the arithmetic behind each tier.
-export type PoolScale =
+type PoolScale =
   | { kind: 'currency' }
   | { kind: 'small', size: number }
   | { kind: 'median', size: number, median: number, benchmark: number, lower: number };

@@ -30,7 +30,7 @@ import type { Unit } from '#market/economy';
 import { ChartColumn, EyeOff } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { units } from '#market/economy';
-import { moneyIcons } from '../use-studio-prices.ts';
+import { moneyIcons } from '../composables/use-studio-prices.ts';
 
 defineProps<{ hasEconomy: boolean, hiddenCount: number, divine: boolean }>();
 const emit = defineEmits<{ prices: [], hidden: [], divine: [] }>();

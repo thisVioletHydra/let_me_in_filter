@@ -59,16 +59,16 @@
 </template>
 
 <script setup lang="ts">
-import type { FilterDocument } from '#filter/studio';
+import type { FilterDocument } from '#filter/core/studio';
 
-import { parseFilter } from '#filter/studio';
+import { parseFilter } from '#filter/core/studio';
 import { Search } from 'lucide-vue-next';
 import { ref, useTemplateRef } from 'vue';
-import { useDropScene } from './use-drop-scene.ts';
-import { useRuleActions } from './use-rule-actions.ts';
-import { useRuleLibrary } from './use-rule-library.ts';
-import { useStudioDocument } from './use-studio-document.ts';
-import { useStudioPrices } from './use-studio-prices.ts';
+import { useDropScene } from './composables/use-drop-scene.ts';
+import { useRuleActions } from './composables/use-rule-actions.ts';
+import { useRuleLibrary } from './composables/use-rule-library.ts';
+import { useStudioDocument } from './composables/use-studio-document.ts';
+import { useStudioPrices } from './composables/use-studio-prices.ts';
 
 import ConfirmDialog from './components/ConfirmDialog.vue';
 import ItemExtractor from './components/ItemExtractor.vue';
@@ -79,8 +79,8 @@ import RuleInspector from './components/RuleInspector.vue';
 import RuleLibraryPanel from './components/RuleLibraryPanel.vue';
 import StudioNotices from './components/StudioNotices.vue';
 import StudioToolbar from './components/StudioToolbar.vue';
-import fallback from './filter/originFilter.filter?raw';
-import SyntaxReport from './SyntaxReport.vue';
+import fallback from './filter/data/originFilter.filter?raw';
+import SyntaxReport from './components/SyntaxReport.vue';
 import TierGallery from './components/TierGallery.vue';
 
 const draft = ref<FilterDocument>(parseFilter(fallback));

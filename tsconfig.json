@@ -22,6 +22,8 @@
     ],
     "allowJs": true,
     "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
     "strictNullChecks": true,
     "noImplicitAny": true,
     "declaration": true,

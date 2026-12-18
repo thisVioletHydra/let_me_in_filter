@@ -130,12 +130,12 @@
 </template>
 
 <script setup lang="ts">
-import type { useDropScene } from '../use-drop-scene.ts';
-import type { useRuleActions } from '../use-rule-actions.ts';
-import type { useRuleLibrary } from '../use-rule-library.ts';
+import type { useDropScene } from '../composables/use-drop-scene.ts';
+import type { useRuleActions } from '../composables/use-rule-actions.ts';
+import type { useRuleLibrary } from '../composables/use-rule-library.ts';
 
-import { command, conditions } from '#filter/studio';
-import { colorFields, gameColors, gameIcons, hex, minimapSizes, paint, rgb } from '../studio-look.ts';
+import { command, conditions } from '#filter/core/studio';
+import { colorFields, gameColors, gameIcons, hex, paint, rgb } from '../studio/studio-look.ts';
 
 import DropVerdict from './DropVerdict.vue';
 

@@ -33,11 +33,11 @@
 </template>
 
 <script setup lang="ts">
-import type { Rule } from '#filter/studio';
-import type { useDropScene } from '../use-drop-scene.ts';
+import type { Rule } from '#filter/core/studio';
+import type { useDropScene } from '../composables/use-drop-scene.ts';
 
 import { computed } from 'vue';
-import { command, conditions, tags } from '#filter/studio';
+import { command, conditions, tags } from '#filter/core/studio';
 
 const emit = defineEmits<{ preview: [] }>();
 const props = defineProps<{ scene: ReturnType<typeof useDropScene>, selected: Rule }>();

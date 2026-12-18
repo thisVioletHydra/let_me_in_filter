@@ -1,6 +1,6 @@
 import { fetchMarket, readMarket } from '#market/snapshot';
-import { renderFilter } from './render.ts';
-import { validateFilter } from './validate.ts';
+import { renderFilter } from './render/render.ts';
+import { validateFilter } from './validation/validate.ts';
 
 import crypto from 'node:crypto';
 import fsPromises from 'node:fs/promises';
@@ -50,7 +50,7 @@ async function main(): Promise<void> {
   const start = performance.now();
   const [market, fallback] = await Promise.all([
     source === undefined ? fetchMarket(values.league) : fsPromises.readFile(source, 'utf8').then((data) => readMarket(JSON.parse(data))),
-    fsPromises.readFile(new URL('./originFilter.filter', import.meta.url), 'utf8'),
+    fsPromises.readFile(new URL('./data/originFilter.filter', import.meta.url), 'utf8'),
   ]);
   const renderStart = performance.now();
   const { filter: renderedFilter, items } = renderFilter(market, fallback);

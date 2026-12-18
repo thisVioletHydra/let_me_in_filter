@@ -1,4 +1,4 @@
-import { checkFilter } from './validate.ts';
+import { checkFilter } from './validation/validate.ts';
 
 import fsPromises from 'node:fs/promises';
 import process from 'node:process';

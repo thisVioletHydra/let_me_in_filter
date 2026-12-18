@@ -1,0 +1,171 @@
+import type { Market } from '#market/snapshot';
+
+import { acceptsExactBase } from '../core/base-compatibility.ts';
+import { listExchange } from '#filter/render/tier-list';
+import { styleForgemarks } from './forgemarks.ts';
+import { currencyLabels, currencyPool } from '#market/currency';
+import { marketPools, pooledTier, tiers } from '#market/tiers';
+import { poolActions, skillGemActions, styleFamily, uncutGemColors } from './pool-style.ts';
+
+const iconSize = { Large: 0, Normal: 1, Small: 2 } as const;
+
+const campaignCurrency = ['Orb of Transmutation', 'Orb of Augmentation', 'Regal Shard'];
+const usefulCurrency = ['Exalted Orb', 'Glassblower\'s Bauble', 'Blacksmith\'s Whetstone', 'Armourer\'s Scrap'];
+// The old median scale topped out at 32 × 25 Verisium; a bigger stack threshold is a rule that never fires.
+const maxVerisiumStack = 800;
+
+const cutoffsByTier = new Map([
+  ['F', { area: 71, below: 0.008 }],
+  ['E', { area: 76, below: 0.012 }],
+  ['D', { area: 80, below: 0.02 }],
+]);
+
+function hideFrom(tier: string, divines: number): number | undefined {
+  const cutoff = cutoffsByTier.get(tier);
+
+  return cutoff && divines < cutoff.below ? cutoff.area : undefined;
+}
+
+function displayRules(header: string, conditions: string[], actions: string[], hideAt?: number): string[] {
+  if (hideAt === undefined)
+    return [[header, ...conditions, ...actions].join('\n')];
+
+  return [
+    [header, ...conditions, `AreaLevel < ${hideAt}`, ...actions].join('\n'),
+    [header.replace(/^Show # /u, 'Hide # Progression: '), ...conditions, `AreaLevel >= ${hideAt}`].join('\n'),
+  ];
+}
+
+function levelingCurrencyRules(names: string[]): string[] {
+  const explicit = new Set([...campaignCurrency, ...usefulCurrency]);
+  const pools = [
+    { bases: campaignCurrency, area: 66 },
+    { bases: names.filter((name) => !explicit.has(name)), area: 71 },
+    { bases: usefulCurrency, area: 76 },
+  ];
+  const rules: string[] = [];
+
+  for (const { bases, area } of pools) {
+    const categories = Map.groupBy(bases, currencyPool);
+
+    for (const [pool, entries] of categories) {
+      for (let start = 0; start < entries.length; start += 20) {
+        rules.push(...displayRules(`Show # Basic currency | ${pool}`, [
+          'Class == "Stackable Currency"',
+          `BaseType == ${entries.slice(start, start + 20).map((name) => `"${name}"`).join(' ')}`,
+        ], [
+          'SetFontSize 36',
+          'SetTextColor 34 23 14 255',
+          'SetBorderColor 236 188 112 255',
+          'SetBackgroundColor 217 171 105 244',
+        ], area));
+      }
+    }
+  }
+
+  return rules;
+}
+
+function rgba(color: string, opaque: number): string {
+  const [red, green, blue, alpha] = color.slice(5, -1).split(', ');
+
+  return `${red} ${green} ${blue} ${alpha === '1' ? opaque : alpha}`;
+}
+
+// The S series looks the same in every mechanic: price, not the item's family, decides its colour.
+const topTiers = new Set<string>(['SSS', 'SS', 'S']);
+
+function currencyActions(tier: typeof tiers[number][0]): string[] {
+  const style = listExchange[tier];
+  const icon = 'minimap' in style ? style.minimap : undefined;
+
+  return [
+    'SetFontSize 36',
+    `SetTextColor ${rgba(style.text, 255)}`,
+    `SetBorderColor ${rgba(style.border, 255)}`,
+    `SetBackgroundColor ${rgba(style.background, 244)}`,
+    ...('playerSound' in style ? [`PlayAlertSound ${style.playerSound} 100`] : []),
+    ...('playerEffect' in style ? [`PlayEffect ${style.playerEffect} Temp`] : []),
+    ...(icon ? [`MinimapIcon ${iconSize[icon[2]]} ${icon[1]} ${icon[0]}`] : []),
+  ];
+}
+
+export function renderFilter(market: Market, fallback: string): { filter: string, items: number } {
+  const pools = marketPools(market.quotes);
+
+  const header = [
+    '# let_me_in_filter | Path of Exile 2 1.0',
+    `# League: ${market.league} | Market snapshot (UTC): ${market.fetchedAt}`,
+  ].join('\n');
+  const lowCurrency = [...pools].filter(([pool]) => Object.hasOwn(currencyLabels, pool))
+    .flatMap(([, currency]) => currency.quotes
+      .filter(({ name }) => acceptsExactBase(name))
+      .filter(({ divines }) => hideFrom(pooledTier(divines, currency.cutoffs), divines) === 71)
+      .map(({ name }) => name));
+  // Basic currency rules show and then hide these names at every area level, so market rules after them would never fire.
+  const levelingNames = new Set([...campaignCurrency, ...usefulCurrency, ...lowCurrency]);
+  const blocks: string[] = [];
+  let items = 0;
+
+  for (const [pool, { quotes: poolQuotes, cutoffs }] of pools) {
+    // Preserve market cutoffs shared with Studio, excluding unsupported names only from the filter.
+    const quotes = poolQuotes.filter(({ name }) => acceptsExactBase(name, pool));
+    items += quotes.length;
+    const groups = new Map<string, { names: string[], family: string, tier: typeof tiers[number][0], skill: boolean, uncut: boolean, level?: number, hideAt?: number }>();
+    const verisium = pool === 'Verisium' ? quotes.find(({ name }) => name === 'Verisium') : undefined;
+    if (verisium) {
+      const stacks = new Set<number>();
+
+      for (const [[tier], minimum] of tiers.map((entry, index) => [entry, cutoffs[index]] as const)) {
+        const stack = Math.ceil(minimum / verisium.divines);
+        if (stack <= 1 || stack > maxVerisiumStack || stacks.has(stack))
+          continue;
+
+        stacks.add(stack);
+        blocks.push(...displayRules(`Show # Market tier ${tier} | ${pool}`, [
+          'BaseType == "Verisium"',
+          `StackSize >= ${stack}`,
+        ], topTiers.has(tier) ? currencyActions(tier) : poolActions(pool, tier), hideFrom(tier, stack * verisium.divines)));
+      }
+    }
+
+    for (const { name, gemLevel, divines } of quotes) {
+      if (Object.hasOwn(currencyLabels, pool) && levelingNames.has(name))
+        continue;
+
+      const tier = pooledTier(divines, cutoffs);
+      const keepGem = gemLevel !== undefined && (gemLevel >= 19 || (pool === 'SupportGems' && gemLevel >= 4));
+      const hideAt = keepGem ? undefined : hideFrom(tier, divines);
+      const skill = name === 'Uncut Skill Gem';
+      const uncut = /^Uncut (?:Skill|Spirit|Support) Gem$/u.test(name);
+      const family = styleFamily(pool, name);
+      const key = JSON.stringify([family, tier, gemLevel, hideAt, skill, uncut]);
+      const group = groups.get(key) ?? { names: [], family, tier, skill, uncut, level: gemLevel, hideAt };
+      group.names.push(name);
+      groups.set(key, group);
+    }
+
+    const suffix = pool === 'Currency' ? '' : ` | ${pool}`;
+
+    for (const [tier] of tiers) {
+      for (const group of groups.values()) {
+        if (group.tier !== tier)
+          continue;
+
+        const top = topTiers.has(tier);
+        const actions = top || Object.hasOwn(currencyLabels, pool) ? currencyActions(tier) : poolActions(group.family, tier);
+        const names = group.names.sort();
+
+        for (let start = 0; start < names.length; start += 20) {
+          const tokens = names.slice(start, start + 20).map((name) => `"${name}"`);
+          blocks.push(...displayRules(`Show # Market tier ${tier}${suffix}`, [
+            `BaseType${group.uncut ? '' : ' =='} ${tokens.join(' ')}`,
+            ...(group.level === undefined ? [] : [`GemLevel == ${group.level}`]),
+          ], top ? actions : group.skill ? skillGemActions(group.level ?? 0) : group.uncut ? [...actions.filter((line) => !/^Set(?:Text|Border|Background)Color /u.test(line)), ...uncutGemColors] : actions, group.hideAt));
+        }
+      }
+    }
+  }
+
+  return { filter: styleForgemarks([header, ...levelingCurrencyRules(lowCurrency), ...blocks, fallback.trim(), ''].join('\n\n')), items };
+}

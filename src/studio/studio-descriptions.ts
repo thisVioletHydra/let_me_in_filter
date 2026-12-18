@@ -3,7 +3,7 @@ import process from 'node:process';
 
 // Official Russian item texts from poe2db, collected once so Studio never calls poe2db at runtime.
 const marketFile = new URL('../../pages-data/market.json', import.meta.url);
-const output = new URL('../item-descriptions.ru.json', import.meta.url);
+const output = new URL('../data/item-descriptions.ru.json', import.meta.url);
 const userAgent = 'let_me_in_filter (https://github.com/thisVioletHydra/let_me_in_filter)';
 const parallel = 3;
 
