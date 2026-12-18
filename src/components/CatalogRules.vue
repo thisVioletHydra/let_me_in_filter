@@ -10,7 +10,7 @@
     </label>
     <div class="summary">
       <span>{{ labels[library.ruleStatus(active)] }} · №{{ rules.indexOf(active) + 1 }}</span>
-      <b v-if="price !== undefined">{{ formatPrice(price) }} Divine</b>
+      <CatalogPrice :divines="price" :rates="rates" />
     </div>
     <div class="stage"><span class="item-label" :style="labelStyle(active)">{{ item.name }}</span></div>
     <button class="button primary" @click="emit('edit', { rule: active, name: item.name })">
@@ -21,6 +21,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ExchangeRates } from '#market/economy';
 import type { Rule } from '#filter/core/studio';
 import type { Market } from '#market/snapshot';
 import type { useRuleLibrary } from '../composables/use-rule-library.ts';
@@ -29,12 +30,13 @@ import type { CatalogItem } from '../studio/catalog.ts';
 
 import { computed, ref } from 'vue';
 import { Pencil } from 'lucide-vue-next';
-import { command } from '#filter/core/studio';
-import { findItemQuote } from '#market/economy';
-import { formatPrice } from '../composables/use-studio-prices.ts';
+import { catalogPrice } from '../studio/catalog.ts';
 import { labelStyle } from '../studio/studio-look.ts';
 
+import CatalogPrice from './CatalogPrice.vue';
+
 const props = defineProps<{
+  rates: ExchangeRates | undefined,
   item: CatalogItem,
   rules: Rule[],
   library: ReturnType<typeof useRuleLibrary>,
@@ -44,18 +46,7 @@ const emit = defineEmits<{ edit: [item: TierItem] }>();
 const labels = { show: 'Показ', hide: 'Скрытие', off: 'Выкл.' };
 const index = ref(0);
 const active = computed(() => props.item.rules[index.value] ?? props.item.rules[0]);
-const price = computed(() => {
-  if (props.market === undefined || active.value === undefined)
-    return undefined;
-
-  const level = /^==\s+(\d+)$/u.exec(command(active.value, 'GemLevel'))?.[1];
-
-  return findItemQuote({
-    quotes: props.market.quotes,
-    name: props.item.name,
-    gemLevel: level === undefined ? undefined : Number(level),
-  })?.divines;
-});
+const price = computed(() => catalogPrice(props.item, props.market, active.value));
 </script>
 
 <style scoped>

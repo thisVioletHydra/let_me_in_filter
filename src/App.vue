@@ -20,7 +20,7 @@
     </label>
     <ItemExtractor :library="library" :scene="scene" :rules="draft.rules" />
   </StudioToolbar>
-  <ItemCatalog v-show="browsing" ref="catalog" :market="market" :rules="draft.rules" :library="library" :sprite-for="scene.spriteFor" @edit="editItem" />
+  <ItemCatalog v-show="browsing" ref="catalog" :rates="economy?.rates" :market="market" :rules="draft.rules" :library="library" :sprite-for="scene.spriteFor" @edit="editItem" />
   <main v-if="!browsing" class="workspace" :data-pane="mobilePane">
     <nav class="workspace-nav segmented full" aria-label="Области редактора">
       <button
@@ -253,7 +253,17 @@ function showIssue(block: number): void {
   padding: 12px 24px;
   min-height: 66px;
 }
-#app:not(:has(.workspace)) .market-rates { display: none; }
+#app:not(:has(.workspace)) .market-rates { margin-inline: auto; }
+@media (min-width: 1361px) {
+  #app:not(:has(.workspace)) .market-rates { gap: 22px; }
+  #app:not(:has(.workspace)) .market-rates div { display: flex; align-items: center; gap: 6px; }
+  #app:not(:has(.workspace)) .market-rates :is(dt, dd) { font-size: 14px; }
+  #app:not(:has(.workspace)) .market-rates img { width: 21px; height: 21px; }
+}
+@media (max-width: 1130px) {
+  #app .topbar { flex-wrap: wrap; }
+  #app .market-rates { display: flex; flex-basis: 100%; justify-content: space-evenly; }
+}
 .sidebar .section-head { padding-inline: 0; gap: 4px; }
 @media (max-width: 1130px) {
   #app:has(.workspace) { --nav: 294px; }
@@ -262,7 +272,7 @@ function showIssue(block: number): void {
 .topbar .mode-switch { white-space: nowrap; background: var(--panel-raised); }
 @media (max-width: 1120px) {
   #app:not(:has(.workspace)) { grid-template-columns: 190px minmax(0, 1fr); }
-  .topbar .market-rates, .topbar .session { display: none; }
+  .topbar .session { display: none; }
 }
 @media (max-width: 800px) {
   #app:not(:has(.workspace)) { grid-template-columns: minmax(0, 1fr); }

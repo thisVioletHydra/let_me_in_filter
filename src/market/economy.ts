@@ -5,6 +5,25 @@ import { marketPools, medianPrice, pooledTier, tierQuotes, tiers } from './tiers
 export const units = ['Chaos', 'Exalted', 'Divine'] as const;
 export type Unit = typeof units[number];
 
+export type ExchangeRates = Record<Unit, number | undefined>;
+
+export function displayPrice(divines: number | undefined, rates?: ExchangeRates): { amount: number, unit: Unit } | undefined {
+  if (divines === undefined)
+    return undefined;
+
+  if (divines >= 1 || rates === undefined)
+    return { amount: divines, unit: 'Divine' };
+
+  const { Chaos: chaos, Exalted: exalted } = rates;
+  if (chaos && divines >= chaos)
+    return { amount: divines / chaos, unit: 'Chaos' };
+
+  if (exalted)
+    return { amount: divines / exalted, unit: 'Exalted' };
+
+  return chaos ? { amount: divines / chaos, unit: 'Chaos' } : { amount: divines, unit: 'Divine' };
+}
+
 type ItemQuoteQuery = {
   quotes: Quote[],
   name: string,

@@ -8,10 +8,10 @@
     <dl v-if="economy" class="market-rates" :title="`poe.ninja · ${market?.league} · ${marketTime}`" aria-label="Рыночные курсы">
       <div v-for="rate in marketRates" :key="`${rate.from}-${rate.to}`">
         <dt class="money">
-          {{ rate.prefix }}1 <img :src="moneyIcons[rate.from]" :alt="rate.from" :title="rate.from" width="16" height="16">
+          1 <img :src="moneyIcons[rate.from]" :alt="rate.from" :title="rate.from" width="16" height="16">
         </dt>
         <dd class="money">
-          {{ formatPrice(rate.amount) }} <img :src="moneyIcons[rate.to]" :alt="rate.to" :title="rate.to" width="16" height="16">
+          = {{ formatPrice(rate.amount) }} <img :src="moneyIcons[rate.to]" :alt="rate.to" :title="rate.to" width="16" height="16">
         </dd>
       </div>
     </dl>

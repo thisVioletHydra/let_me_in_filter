@@ -1,7 +1,9 @@
 import type { Rule } from '#filter/core/studio';
 import type { ItemDescription } from './studio-descriptions.ts';
+import type { Market } from '#market/snapshot';
 
-import { groupOf, rulePool, tags } from '#filter/core/studio';
+import { findItemQuote } from '#market/economy';
+import { command, groupOf, rulePool, tags } from '#filter/core/studio';
 import { poolLabels } from '#market/tiers';
 import { librarySections } from './library-sections.ts';
 import { describedItems, itemInfo } from './studio-item-info.ts';
@@ -104,4 +106,17 @@ export function matchingLine(lines: string[], terms: string[]): string {
   }
 
   return best;
+}
+
+export function catalogPrice(item: CatalogItem, market?: Market, rule = item.rules[0]): number | undefined {
+  if (market === undefined)
+    return undefined;
+
+  const level = rule && /^==\s+(\d+)$/u.exec(command(rule, 'GemLevel'))?.[1];
+
+  return findItemQuote({
+    quotes: market.quotes,
+    name: item.name,
+    gemLevel: level === undefined ? undefined : Number(level),
+  })?.divines;
 }

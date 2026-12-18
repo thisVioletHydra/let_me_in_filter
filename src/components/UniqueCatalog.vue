@@ -19,7 +19,7 @@
       </div>
     </header>
     <div ref="list" class="ranking">
-      <div class="columns"><span>Предмет</span><span>Динамика</span><span>Изменение</span><span>Цена, Div</span><span>Объявл.</span></div>
+      <div class="columns"><span>Предмет</span><span>Динамика</span><span>Изменение</span><span>Цена</span><span>Объявл.</span></div>
       <button v-for="item in results" :key="item.id" class="entry" :aria-pressed="current === item" @click="choose(item)">
         <span class="identity">
           <img :src="item.icon" loading="lazy" alt="" referrerpolicy="no-referrer">
@@ -29,7 +29,7 @@
           <i v-for="(point, index) in item.bars" :key="index" :style="{ height: point + '%' }"></i>
         </span>
         <strong :class="direction(item.change)">{{ percent(item.change) }}</strong>
-        <b>{{ formatPrice(item.price) }}</b>
+        <CatalogPrice :divines="item.price" :rates="rates" />
         <span>{{ item.listings }}</span>
       </button>
       <p v-if="!results.length" class="empty">Совпадений нет. <button @click="reset">Сбросить фильтры</button></p>
@@ -40,7 +40,7 @@
       <img :src="current.icon" alt="" referrerpolicy="no-referrer">
       <h2>{{ current.name }}</h2>
       <p v-if="current.variant">{{ current.variant }}</p>
-      <div class="price">{{ formatPrice(current.price) }} Divine <strong :class="direction(current.change)">{{ percent(current.change) }}</strong></div>
+      <div class="price"><CatalogPrice :divines="current.price" :rates="rates" /> <strong :class="direction(current.change)">{{ percent(current.change) }}</strong></div>
       <small>Объявлений · {{ current.listings }}</small>
       <div class="history">
         <div v-for="(point, index) in current.samples" :key="index">
@@ -55,11 +55,15 @@
 </template>
 
 <script setup lang="ts">
+import type { ExchangeRates } from '#market/economy';
+
 import { Search } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
-import { formatPrice } from '../composables/use-studio-prices.ts';
 import { fetchedAt, items, league } from '../data/uniques.json';
 
+import CatalogPrice from './CatalogPrice.vue';
+
+defineProps<{ rates: ExchangeRates | undefined }>();
 const emit = defineEmits<{ back: [] }>();
 const updated = new Date(fetchedAt).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
 const categories = [...new Set(items.map((item) => item.category))];
@@ -228,7 +232,7 @@ h2 { color: #ffc792; font-size: 22px; }
 .back { display: none; }
 @media (max-width: 1280px) {
   .chart, .columns span:nth-child(2) { display: none; }
-  .columns, .entry { grid-template-columns: minmax(0,1fr) 82px 65px 55px; }
+  .columns, .entry { grid-template-columns: minmax(0,1fr) 82px 78px 55px; }
 }
 @media (max-width: 1050px) {
   .uniques { grid-template-columns: minmax(0,1fr); position: relative; }
@@ -242,7 +246,7 @@ h2 { color: #ffc792; font-size: 22px; }
   .options { flex-wrap: nowrap; overflow: auto; }
   .options > * { flex-shrink: 0; }
   .entry > span:last-child, .columns span:last-child, kbd { display: none; }
-  .columns, .entry { grid-template-columns: minmax(0,1fr) 75px 60px; gap: 4px; padding: 8px 5px; }
+  .columns, .entry { grid-template-columns: minmax(0,1fr) 72px 76px; gap: 4px; padding: 8px 5px; }
   .identity img { width: 28px; }
 }
 </style>

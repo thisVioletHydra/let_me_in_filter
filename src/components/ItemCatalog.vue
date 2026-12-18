@@ -19,7 +19,7 @@
         </div>
       </template>
     </nav>
-    <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" @back="browse('Все предметы')" />
+    <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" :rates="rates" @back="browse('Все предметы')" />
     <section v-show="group !== 'Уникальные'" class="collection">
       <label class="lookup">
         <Search :size="19" />
@@ -56,6 +56,7 @@
           <span><b>{{ item.name }}</b><small>{{ item.info?.ru || item.label }}</small>
             <em v-if="terms.length">{{ matchingLine(item.lines, terms) }}</em>
           </span>
+          <CatalogPrice class="tile-quote" :divines="item.price" :rates="rates" />
           <Star v-if="favorites.includes(item.name)" class="star" :size="14" fill="currentColor" />
           <strong v-if="item.tier" :style="{ color: item.color }">{{ item.tier }}</strong>
         </button>
@@ -79,7 +80,7 @@
       <div class="stats">
         <p v-for="line in current.lines" :key="line" :class="{ hit: terms.length && line === matchingLine(current.lines, terms) }">{{ line }}</p>
       </div>
-      <CatalogRules :item="current" :rules="rules" :library="library" :market="market" @edit="emit('edit', $event)" />
+      <CatalogRules :rates="rates" :item="current" :rules="rules" :library="library" :market="market" @edit="emit('edit', $event)" />
       <template v-if="similar.length">
         <h3>Похожие предметы</h3>
         <button v-for="item in similar" :key="item.name" class="related" @click="choose(item)">
@@ -91,6 +92,7 @@
 </template>
 
 <script setup lang="ts">
+import type { ExchangeRates } from '#market/economy';
 import type { Market } from '#market/snapshot';
 import type { Rule } from '#filter/core/studio';
 import type { TierItem } from '../market/price-tiers.ts';
@@ -101,13 +103,15 @@ import { TrendingUp, ChevronLeft, Clock3, Gem, LayoutGrid, List, Search, Star } 
 import { defineAsyncComponent, computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { marketGroup } from '#filter/core/studio';
 import { useCatalogHistory } from '../composables/use-catalog-history.ts';
-import { tiers, catalogItems, matchingLine, searchTerms } from '../studio/catalog.ts';
+import { tiers, catalogPrice, catalogItems, matchingLine, searchTerms } from '../studio/catalog.ts';
 import { parseLookup } from '../studio/extractor.ts';
 import { paint, rgb } from '../studio/studio-look.ts';
 
+import CatalogPrice from './CatalogPrice.vue';
 import CatalogRules from './CatalogRules.vue';
 
 const props = defineProps<{
+  rates: ExchangeRates | undefined,
   market: Market | undefined,
   rules: Rule[],
   library: ReturnType<typeof useRuleLibrary>,
@@ -133,7 +137,7 @@ const { favorites, recent } = useCatalogHistory();
 const items = computed(() => catalogItems(props.rules).map((item) => {
   const rule = item.rules.find((entry) => marketGroup(entry));
 
-  return { ...item, tier: rule && marketGroup(rule)?.tier, color: rule && paint(rgb(rule, 'SetBorderColor')) };
+  return { ...item, price: catalogPrice(item, props.market), tier: rule && marketGroup(rule)?.tier, color: rule && paint(rgb(rule, 'SetBorderColor')) };
 }));
 const groups = computed(() => {
   const map = new Map<string, { count: number, labels: Set<string>, icon: string }>();
@@ -201,7 +205,7 @@ const results = computed(() => {
       return sameTier && (!status.value || props.library.ruleStatus(rule) === status.value);
     });
 
-    return rules.length ? [{ ...item, rules }] : [];
+    return rules.length ? [{ ...item, rules, price: catalogPrice(item, props.market, rules[0]) }] : [];
   });
 
   if (terms.value.length === 0)

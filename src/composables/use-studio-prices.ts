@@ -42,10 +42,9 @@ export function useStudioPrices(files: ReturnType<typeof useStudioDocument>) {
   const chaosPerDivine = computed(() => economy.value?.rates.Chaos === undefined ? undefined : 1 / economy.value.rates.Chaos);
   const exaltedPerDivine = computed(() => economy.value?.rates.Exalted === undefined ? undefined : 1 / economy.value.rates.Exalted);
   const marketRates = computed(() => [
-    { from: 'Mirror', to: 'Divine', amount: economy.value?.mirror, prefix: '' },
-    { from: 'Divine', to: 'Divine', amount: 1, prefix: '' },
-    { from: 'Divine', to: 'Chaos', amount: chaosPerDivine.value, prefix: 'За ' },
-    { from: 'Divine', to: 'Exalted', amount: exaltedPerDivine.value, prefix: 'За ' },
+    { from: 'Mirror', to: 'Divine', amount: economy.value?.mirror },
+    { from: 'Divine', to: 'Chaos', amount: chaosPerDivine.value },
+    { from: 'Divine', to: 'Exalted', amount: exaltedPerDivine.value },
   ] as const);
   const marketTime = computed(() => market.value
     ? new Intl.DateTimeFormat('ru-RU', {

@@ -122,3 +122,6 @@ em { color: #d3dcff; font-style: normal; line-height: 1.55; }
 
 .shelf .unique-link { color: #ffc792; margin-top: 12px; background: #352c30; }
 .shelf .unique-link:is(:hover,[aria-pressed=true]) { background: #64422f; color: #ffe0b9; }
+
+.tiles .tile-quote { margin-top: auto; color: #ffda9c; }
+.rows .tile-quote { margin: 0 0 0 auto; flex-shrink: 0; }

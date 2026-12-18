@@ -1,3 +1,4 @@
+import { displayPrice } from '#market/economy';
 import { exchangeQuotes, readMarket } from '#market/snapshot';
 import { renderFilter } from '../render/render.ts';
 
@@ -71,4 +72,14 @@ test('ranks each mechanic independently and promotes valuable Verisium stacks', 
   assert.match(renderedFilter, /Market tier A \| Ritual\nBaseType == "An Audience with the King"/u);
   assert.match(renderedFilter, /Market tier B \| Verisium\nBaseType == "Exceptional Verisium"/u);
   assert.match(renderedFilter, /Market tier SS \| Verisium\nBaseType == "Verisium"\nStackSize >= 220/u);
+});
+
+test('catalog chooses currency before rounding at Chaos and Divine boundaries', () => {
+  const rates = { Chaos: 0.05, Exalted: 0.004, Divine: 1 };
+  assert.deepEqual(displayPrice(0.004, rates), { amount: 1, unit: 'Exalted' });
+  assert.equal(displayPrice(0.04999, rates)?.unit, 'Exalted');
+  assert.deepEqual(displayPrice(0.05, rates), { amount: 1, unit: 'Chaos' });
+  assert.equal(displayPrice(0.99999, rates)?.unit, 'Chaos');
+  assert.deepEqual(displayPrice(1, rates), { amount: 1, unit: 'Divine' });
+  assert.equal(displayPrice(undefined, rates), undefined);
 });
