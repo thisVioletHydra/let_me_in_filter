@@ -108,3 +108,12 @@ export function groundSprite(name: string): string | undefined {
 
   return file === undefined ? undefined : currencySprites[`../assets/currency/${file}.webp`];
 }
+
+export function labelStyle(rule: Rule): Record<string, string> {
+  return {
+    color: paint(rgb(rule, 'SetTextColor')),
+    borderColor: paint(rgb(rule, 'SetBorderColor')),
+    backgroundColor: paint(rgb(rule, 'SetBackgroundColor')),
+    fontSize: `${(Number(command(rule, 'SetFontSize')) || 32) * 0.6}px`,
+  };
+}

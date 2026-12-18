@@ -1,0 +1,106 @@
+import type { Rule } from '#filter/core/studio';
+import type { ItemDescription } from './studio-descriptions.ts';
+
+import { groupOf, rulePool, tags } from '#filter/core/studio';
+import { poolLabels } from '#market/tiers';
+import { librarySections } from './library-sections.ts';
+import { describedItems, itemInfo } from './studio-item-info.ts';
+
+const sections = new Map(librarySections(Object.keys(poolLabels))
+  .flatMap(({ pools, label }) => pools.map((pool) => [pool, label] as const)));
+
+const kinds: Record<string, string> = {
+  Династический: 'LineageSupportGems',
+  Руна: 'Runes',
+  'Ядро душ': 'SoulCores',
+  Идол: 'Idols',
+  Предзнаменования: 'Ritual',
+  'Глаз Бездны': 'Abyss',
+  'Обрывки карт': 'Fragments',
+  Валюта: 'Currency',
+};
+
+function category(rules: Rule[], info?: ItemDescription) {
+  const kind = info?.kind?.split(',')[0] ?? '';
+  const pool = rules.map(rulePool).find(Boolean) ?? kinds[kind];
+  if (pool)
+    return { group: sections.get(pool) ?? 'Прочее', category: poolLabels[pool] ?? pool };
+
+  const group = rules.length ? groupOf(rules[0]) : 'Прочее';
+
+  if (group === 'Currency & Crafting')
+    return { group: 'Валюта', category: 'Крафт и модификаторы' };
+
+  return { group, category: kind || group };
+}
+
+export function catalogItems(rules: Rule[]) {
+  const byName = new Map<string, Rule[]>();
+
+  for (const rule of rules) {
+    for (const name of tags(rule, 'BaseType')) {
+      const entries = byName.get(name) ?? [];
+      entries.push(rule);
+      byName.set(name, entries);
+    }
+  }
+
+  for (const name of describedItems()) {
+    if (!byName.has(name))
+      byName.set(name, []);
+  }
+
+  return Array.from(byName, ([name, entries]) => {
+    const info = itemInfo(name);
+    const { group, category: label } = category(entries, info);
+    const lines = [...info?.stats ?? [], info?.hint ?? ''].filter((line) => line && !line.startsWith('Категория:'));
+    const title = [name, info?.ru].join(' ').toLowerCase();
+    const text = [title, group, label, info?.kind, ...lines].join(' ').toLowerCase();
+
+    return { name, rules: entries, info, group, label, lines, title, text };
+  });
+}
+
+export type CatalogItem = ReturnType<typeof catalogItems>[number];
+
+const synonyms: Record<string, string> = {
+  gem: 'камни',
+  цепь: 'цеп',
+  chain: 'цеп',
+  projectile: 'снаряд',
+  снаряды: 'снаряд',
+  крит: 'критич',
+  огонь: 'огн',
+  молния: 'молни',
+  броня: 'брон',
+  умножения: 'больше',
+  умножение: 'больше',
+};
+
+export function searchTerms(query: string): string[] {
+  return query.toLowerCase().split(/[\s,]+/u).filter(Boolean).map((word) => {
+    if (/^(джем|гем|камень|камня)$/u.test(word))
+      return 'камни';
+
+    if (/^(отскок|рикошет|цепочк|цепи)/u.test(word))
+      return 'цеп';
+
+    return Object.hasOwn(synonyms, word) ? synonyms[word] : word;
+  });
+}
+
+export function matchingLine(lines: string[], terms: string[]): string {
+  let best = '';
+  let score = 0;
+
+  for (const line of lines) {
+    const lower = line.toLowerCase();
+    const matches = terms.filter((term) => lower.includes(term)).length;
+    if (matches > score) {
+      best = line;
+      score = matches;
+    }
+  }
+
+  return best;
+}

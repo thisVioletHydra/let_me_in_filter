@@ -1,7 +1,7 @@
 <template>
   <aside class="sidebar workspace-pane" tabindex="0" aria-label="Библиотека правил">
     <div class="section-head">
-      <h2><Gem :size="23" /> Loot Studio</h2>
+      <h2 aria-label="Loot Studio"><Gem :size="23" /></h2>
       <LibraryQuickActions v-model:unit="unit" :has-economy="hasEconomy" :hidden-count="hiddenCount" :divine="divineRule !== undefined" @prices="emit('prices')" @hidden="chooseCategory('static:Скрытие')" @divine="divineRule && pickItem({ rule: divineRule, name: 'Divine Orb' })" />
       <button class="square" title="Добавить правило" aria-label="Добавить правило" @click="emit('addRule')"><Plus :size="19" /></button>
     </div>

@@ -13,7 +13,7 @@ import { previewDrop, previewSound } from '#studio/drop-preview';
 import { useGameAlert } from '../studio/studio-audio.ts';
 import { readIconCatalogue } from '../studio/studio-files.ts';
 import { itemInfo } from '../studio/studio-item-info.ts';
-import { groundSprite, minimapSizes, namedColor, paint, rgb } from '../studio/studio-look.ts';
+import { groundSprite, minimapSizes, namedColor, labelStyle } from '../studio/studio-look.ts';
 import { conditionalItem } from '../market/price-tiers.ts';
 
 type DropSceneOptions = {
@@ -165,18 +165,7 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
     return `${reason} · №${order} · шрифт ${size}`;
   });
 
-  const previewStyle = computed(() => {
-    const rule = sceneRule.value;
-    if (rule === undefined)
-      return {};
-
-    return {
-      color: paint(rgb(rule, 'SetTextColor')),
-      borderColor: paint(rgb(rule, 'SetBorderColor')),
-      backgroundColor: paint(rgb(rule, 'SetBackgroundColor')),
-      fontSize: `${(Number(command(rule, 'SetFontSize')) || 32) * 0.6}px`,
-    };
-  });
+  const previewStyle = computed(() => sceneRule.value && labelStyle(sceneRule.value));
 
   async function playGameAlert(): Promise<void> {
     const { id, volume } = sceneSound.value;

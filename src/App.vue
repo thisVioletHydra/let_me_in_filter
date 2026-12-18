@@ -1,6 +1,9 @@
 <template>
   <StudioToolbar :files="files" :prices="prices" @validate="validationDialog?.open()">
-    <label class="search">
+    <button class="button mode-switch" @click="browsing = !browsing">
+      {{ browsing ? 'Редактор правил' : '← Каталог' }}
+    </button>
+    <label v-if="!browsing" class="search">
       <Search :size="19" />
       <input
         ref="search"
@@ -17,7 +20,8 @@
     </label>
     <ItemExtractor :library="library" :scene="scene" :rules="draft.rules" />
   </StudioToolbar>
-  <main class="workspace" :data-pane="mobilePane">
+  <ItemCatalog v-show="browsing" ref="catalog" :market="market" :rules="draft.rules" :library="library" :sprite-for="scene.spriteFor" @edit="editItem" />
+  <main v-if="!browsing" class="workspace" :data-pane="mobilePane">
     <nav class="workspace-nav segmented full" aria-label="Области редактора">
       <button
         type="button"
@@ -70,6 +74,7 @@
 </template>
 
 <script setup lang="ts">
+import type { TierItem } from './market/price-tiers.ts';
 import type { FilterDocument } from '#filter/core/studio';
 
 import { parseFilter } from '#filter/core/studio';
@@ -83,6 +88,7 @@ import { useStudioPrices } from './composables/use-studio-prices.ts';
 
 import ConfirmDialog from './components/ConfirmDialog.vue';
 import ItemExtractor from './components/ItemExtractor.vue';
+import ItemCatalog from './components/ItemCatalog.vue';
 import ItemEditorPanel from './components/ItemEditorPanel.vue';
 import MarketPricesDialog from './components/MarketPricesDialog.vue';
 import MinimapDialog from './components/MinimapDialog.vue';
@@ -94,6 +100,8 @@ import fallback from './filter/data/originFilter.filter?raw';
 import SyntaxReport from './components/SyntaxReport.vue';
 import TierGallery from './components/TierGallery.vue';
 
+const browsing = ref(true);
+const catalog = useTemplateRef<InstanceType<typeof ItemCatalog>>('catalog');
 const draft = ref<FilterDocument>(parseFilter(fallback));
 const pages = import.meta.env.MODE === 'pages';
 const tab = ref<'items' | 'code'>('items');
@@ -128,6 +136,12 @@ function focusSearch(event: KeyboardEvent): void {
     return;
 
   event.preventDefault();
+  if (browsing.value) {
+    catalog.value?.focus();
+
+    return;
+  }
+
   search.value?.focus();
   search.value?.select();
 }
@@ -178,6 +192,18 @@ const scene = useDropScene({ draft, library, market, source, convertPrice: price
 const { sceneName, simulation, testName } = scene;
 const actions = useRuleActions({ draft, library, notify, confirmAction });
 
+watch(scene.testDrop, (active) => {
+  if (active)
+    browsing.value = false;
+});
+
+function editItem(item: TierItem): void {
+  library.chooseCategory('all');
+  query.value = item.name;
+  library.pickItem(item);
+  browsing.value = false;
+}
+
 function notify(kind: 'success' | 'error' | 'warning', text: string, report?: boolean): void {
   notices.value?.notify(kind, text, report);
 }
@@ -206,8 +232,41 @@ function showIssue(block: number): void {
   activeGroup.value = 'Все правила';
   query.value = '';
   pickRule(rule);
+  browsing.value = false;
   tab.value = 'code';
   inspector.value = 'conditions';
   validationDialog.value?.close();
 }
 </script>
+
+<style>
+@media (min-width: 1131px) {
+  #app:has(.workspace) { --nav: clamp(320px, 22vw, 396px); }
+}
+#app:has(.workspace) .topbar .session { display: none; }
+#app:not(:has(.workspace)) {
+  grid-template-columns: 228px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+#app:not(:has(.workspace)) .topbar {
+  grid-area: 1 / 2;
+  padding: 12px 24px;
+  min-height: 66px;
+}
+#app:not(:has(.workspace)) .market-rates { display: none; }
+.sidebar .section-head { padding-inline: 0; gap: 4px; }
+@media (max-width: 1130px) {
+  #app:has(.workspace) { --nav: 294px; }
+  .sidebar .section-head h2 { display: none; }
+}
+.topbar .mode-switch { white-space: nowrap; background: var(--panel-raised); }
+@media (max-width: 1120px) {
+  #app:not(:has(.workspace)) { grid-template-columns: 190px minmax(0, 1fr); }
+  .topbar .market-rates, .topbar .session { display: none; }
+}
+@media (max-width: 800px) {
+  #app:not(:has(.workspace)) { grid-template-columns: minmax(0, 1fr); }
+  #app:not(:has(.workspace)) .topbar { grid-area: 1 / 1; padding: 8px 12px; }
+  .topbar { flex-wrap: wrap; }
+}
+</style>
