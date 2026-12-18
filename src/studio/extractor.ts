@@ -1,3 +1,5 @@
+import type { Rule } from '#filter/core/studio';
+
 const aliases = new Map([
   ['сфера хаоса', 'Chaos Orb'],
   ['орб хаоса', 'Chaos Orb'],
@@ -88,10 +90,24 @@ export function extractItem(text: string, bases: string[]) {
   };
 }
 
-export function parseLookup(query: string) {
+function resolveLayout(name: string, rules: Rule[]): string {
+  if (!/[а-яё]/u.test(name))
+    return name;
+
+  const literal = rules.some((rule) => [rule.header, ...rule.lines].join(' ').toLowerCase().includes(name));
+  if (literal)
+    return name;
+
+  const russian = 'йцукенгшщзфывапролдячсмить';
+  const english = 'qwertyuiopasdfghjklzxcvbnm';
+
+  return name.replace(/[а-яё]/gu, (letter) => english[russian.indexOf(letter)] ?? letter);
+}
+
+export function parseLookup(query: string, rules: Rule[] = []): { name: string, tier: string | undefined } {
   const input = query.trim();
   const suffix = /\s+(?:тир|tier|t)\s*(ss|[sabcdef]|\d+)$/iu.exec(input);
   const name = itemAlias(suffix ? input.slice(0, suffix.index) : input);
 
-  return { name: name.toLowerCase(), tier: suffix?.[1].toUpperCase() };
+  return { name: resolveLayout(name.toLowerCase(), rules), tier: suffix?.[1].toUpperCase() };
 }

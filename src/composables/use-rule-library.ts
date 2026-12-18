@@ -12,7 +12,7 @@ import { conditionalItem, statusTotals, usePriceTiers } from '../market/price-ti
 export function useRuleLibrary(draft: Ref<FilterDocument>) {
   const navigation = ref(0);
   const query = ref('');
-  const lookup = computed(() => parseLookup(query.value));
+  const lookup = computed(() => parseLookup(query.value, draft.value.rules));
   const activeGroup = ref('Все правила');
   const selectedId = ref(1);
   const mobilePane = ref<'library' | 'editor' | 'properties'>('editor');

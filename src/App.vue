@@ -2,7 +2,18 @@
   <StudioToolbar :files="files" :prices="prices" @validate="validationDialog?.open()">
     <label class="search">
       <Search :size="19" />
-      <input v-model="query" type="search" placeholder="Предмет или #номер" aria-label="Поиск по предмету, условию или номеру правила" @input="library.categoryPanel.value = undefined; mobilePane = 'library'" @keydown.enter.prevent="library.visibleRules.value[0] && pickRule(library.visibleRules.value[0])">
+      <input
+        ref="search"
+        v-model="query"
+        type="search"
+        placeholder="Предмет или #номер"
+        aria-label="Поиск по предмету, условию или номеру правила"
+        aria-keyshortcuts="/"
+        @input="library.categoryPanel.value = undefined; mobilePane = 'library'"
+        @keydown="navigateSearch"
+      >
+      <kbd v-if="!query">/</kbd>
+      <small v-else aria-live="polite">{{ resultPosition }}</small>
     </label>
     <ItemExtractor :library="library" :scene="scene" :rules="draft.rules" />
   </StudioToolbar>
@@ -63,7 +74,7 @@ import type { FilterDocument } from '#filter/core/studio';
 
 import { parseFilter } from '#filter/core/studio';
 import { Search } from 'lucide-vue-next';
-import { ref, useTemplateRef } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { useDropScene } from './composables/use-drop-scene.ts';
 import { useRuleActions } from './composables/use-rule-actions.ts';
 import { useRuleLibrary } from './composables/use-rule-library.ts';
@@ -94,6 +105,72 @@ const notices = useTemplateRef<InstanceType<typeof StudioNotices>>('notices');
 
 const library = useRuleLibrary(draft);
 const { activeGroup, marketPool, mobilePane, pickRule, query, selected, selectRule } = library;
+const search = useTemplateRef<HTMLInputElement>('search');
+const results = library.visibleRules;
+const cursor = ref(-1);
+const resultPosition = computed(() => cursor.value < 0
+  ? String(results.value.length)
+  : `${cursor.value + 1}/${results.value.length}`);
+
+watch(results, () => {
+  cursor.value = -1;
+});
+
+function hasModifier(event: KeyboardEvent): boolean {
+  return event.ctrlKey || event.altKey || event.metaKey || event.shiftKey;
+}
+
+function focusSearch(event: KeyboardEvent): void {
+  if (event.key !== '/' || hasModifier(event) || event.defaultPrevented)
+    return;
+
+  if (document.querySelector('dialog[open]') || document.activeElement?.closest('input, textarea, select, [contenteditable]'))
+    return;
+
+  event.preventDefault();
+  search.value?.focus();
+  search.value?.select();
+}
+
+onMounted(() => window.addEventListener('keydown', focusSearch));
+onBeforeUnmount(() => window.removeEventListener('keydown', focusSearch));
+
+function navigateSearch(event: KeyboardEvent): void {
+  if (event.isComposing || hasModifier(event))
+    return;
+
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    query.value = '';
+    search.value?.blur();
+    mobilePane.value = 'editor';
+
+    return;
+  }
+
+  const rules = results.value;
+  if (!query.value.trim() || !rules.length)
+    return;
+
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    pickRule(rules[Math.max(0, cursor.value)]);
+    search.value?.blur();
+
+    return;
+  }
+
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')
+    return;
+
+  event.preventDefault();
+  const step = event.key === 'ArrowDown' ? 1 : -1;
+  const start = cursor.value < 0 && step < 0 ? 0 : cursor.value;
+  cursor.value = (start + step + rules.length) % rules.length;
+  pickRule(rules[cursor.value]);
+  mobilePane.value = 'library';
+}
+
 const files = useStudioDocument({ draft, library, notify, confirmAction, pages });
 const { economy, economyUnit, market, source, syntaxErrors, syntaxIssues } = files;
 const prices = useStudioPrices(files);

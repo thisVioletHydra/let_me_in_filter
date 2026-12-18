@@ -29,3 +29,10 @@ test('magic bases, market tier suffixes and unrelated clipboard text', () => {
   assert.deepEqual(parseLookup('орб хаоса тир D'), { name: 'chaos orb', tier: 'D' });
   assert.equal(extractItem('ordinary clipboard text', []), undefined);
 });
+
+test('search preserves Russian matches and recovers English keyboard input', () => {
+  const { rules } = parseFilter('Show # Валюта\nBaseType == "Divine Orb"');
+  assert.equal(parseLookup('Валюта', rules).name, 'валюта');
+  assert.equal(parseLookup('Вшмшту Щки', rules).name, 'divine orb');
+  assert.equal(parseLookup('Божественная сфера', rules).name, 'divine orb');
+});
