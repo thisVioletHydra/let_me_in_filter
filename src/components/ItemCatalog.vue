@@ -1,0 +1,290 @@
+<template>
+  <main class="catalog" :class="{ inspecting }">
+    <nav aria-label="Категории предметов" class="shelf">
+      <h2><Gem :size="23" /> Loot Studio</h2>
+      <button v-for="entry in shortcuts" :key="entry.name" :aria-pressed="group === entry.name" @click="browse(entry.name)">
+        <component :is="entry.icon" :size="17" />{{ entry.name }}<small>{{ entry.count }}</small>
+      </button>
+      <button class="unique-link" :aria-pressed="group === 'Уникальные'" @click="browse('Уникальные')">
+        <TrendingUp :size="18" /> Уникальные
+      </button>
+      <h3>Категории</h3>
+      <template v-for="[name, entries] in groups" :key="name">
+        <button :aria-pressed="group === name" @click="browse(name)">
+          <img v-if="spriteFor(entries.icon)" :src="spriteFor(entries.icon)" alt=""><Gem v-else :size="18" />
+          {{ name }}<small>{{ entries.count }}</small>
+        </button>
+        <div v-if="group === name && entries.labels.size > 1" class="subgroups">
+          <button v-for="label in entries.labels" :key="label" :aria-pressed="category === label" @click="category = category === label ? '' : label; effect = ''">{{ label }}</button>
+        </div>
+      </template>
+    </nav>
+    <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" @back="browse('Все предметы')" />
+    <section v-show="group !== 'Уникальные'" class="collection">
+      <label class="lookup">
+        <Search :size="19" />
+        <input ref="field" v-model="query" type="search" placeholder="Название, эффект или число…" aria-label="Поиск по каталогу" aria-keyshortcuts="/" @keydown="navigate">
+        <kbd v-if="!query">/</kbd>
+      </label>
+      <div class="heading">
+        <select v-model="group" aria-label="Категория" @change="browse(group)">
+          <option>Уникальные</option>
+          <option v-for="name in [...shortcuts.map(entry => entry.name), ...groups.keys()]" :key="name">{{ name }}</option>
+        </select>
+        <h1>{{ category || group }}</h1><small aria-live="polite">{{ results.length }}</small>
+        <div class="views">
+          <button aria-label="Сетка" :aria-pressed="!list" @click="list = false"><LayoutGrid :size="17" /></button>
+          <button aria-label="Список" :aria-pressed="list" @click="list = true"><List :size="19" /></button>
+        </div>
+      </div>
+      <div class="filters">
+        <select v-if="(groups.get(group)?.labels.size ?? 0) > 1" v-model="category" class="mobile-category" aria-label="Подкатегория" @change="effect = ''">
+          <option value="">Все подкатегории</option><option v-for="label in groups.get(group)?.labels" :key="label">{{ label }}</option>
+        </select>
+        <select v-model="tier" aria-label="Рыночный тир">
+          <option value="">Все тиры</option><option v-for="value in tiers" :key="value">{{ value }}</option>
+        </select>
+        <select v-model="status" aria-label="Видимость">
+          <option value="">Любой статус</option><option value="show">Показ</option><option value="hide">Скрытие</option><option value="off">Выкл.</option><option value="none">Без привязки</option>
+        </select>
+        <button v-for="tag in effects" :key="tag" :aria-pressed="effect === tag" @click="effect = effect === tag ? '' : tag">{{ tag }}</button>
+        <button v-if="tier || status || effect || query" class="clear" @click="reset">Сбросить</button>
+      </div>
+      <div v-if="results.length" ref="tiles" class="tiles" :class="{ rows: list || terms.length > 0 }">
+        <button v-for="item in results" :key="item.name" :aria-pressed="current?.name === item.name" @click="choose(item)">
+          <img v-if="spriteFor(item.name)" :src="spriteFor(item.name)" loading="lazy" alt=""><Gem v-else :size="28" />
+          <span><b>{{ item.name }}</b><small>{{ item.info?.ru || item.label }}</small>
+            <em v-if="terms.length">{{ matchingLine(item.lines, terms) }}</em>
+          </span>
+          <Star v-if="favorites.includes(item.name)" class="star" :size="14" fill="currentColor" />
+          <strong v-if="item.tier" :style="{ color: item.color }">{{ item.tier }}</strong>
+        </button>
+      </div>
+      <div v-else class="empty">
+        <h2>{{ group === 'Избранное' && !favorites.length ? 'Отметь предмет звёздочкой' : 'Нет подходящих предметов' }}</h2>
+        <button class="button" @click="browse('Все предметы'); reset()">Все предметы</button>
+      </div>
+    </section>
+    <aside v-if="current" class="detail" :key="current.name">
+      <div class="heading">
+        <button class="back" @click="inspecting = false"><ChevronLeft :size="18" /> Назад</button>
+        <small>{{ current.group }} {{ current.group === current.label ? '' : ' / ' + current.label }}</small>
+        <button class="favorite" aria-label="В избранное" :aria-pressed="favorites.includes(current.name)" @click="favorite(current.name)"><Star :size="19" /></button>
+      </div>
+      <img v-if="spriteFor(current.name)" class="portrait" :src="spriteFor(current.name)" alt="">
+      <h1>{{ current.name }}</h1>
+      <h2>{{ current.info?.ru }}</h2>
+      <p>{{ current.info?.kind }}</p>
+      <p v-if="current.info?.requires">{{ current.info.requires }}</p>
+      <div class="stats">
+        <p v-for="line in current.lines" :key="line" :class="{ hit: terms.length && line === matchingLine(current.lines, terms) }">{{ line }}</p>
+      </div>
+      <CatalogRules :item="current" :rules="rules" :library="library" :market="market" @edit="emit('edit', $event)" />
+      <template v-if="similar.length">
+        <h3>Похожие предметы</h3>
+        <button v-for="item in similar" :key="item.name" class="related" @click="choose(item)">
+          <img v-if="spriteFor(item.name)" :src="spriteFor(item.name)" alt="">{{ item.name }}
+        </button>
+      </template>
+    </aside>
+  </main>
+</template>
+
+<script setup lang="ts">
+import type { Market } from '#market/snapshot';
+import type { Rule } from '#filter/core/studio';
+import type { TierItem } from '../market/price-tiers.ts';
+import type { useRuleLibrary } from '../composables/use-rule-library.ts';
+import type { CatalogItem } from '../studio/catalog.ts';
+
+import { TrendingUp, ChevronLeft, Clock3, Gem, LayoutGrid, List, Search, Star } from 'lucide-vue-next';
+import { defineAsyncComponent, computed, nextTick, ref, useTemplateRef, watch } from 'vue';
+import { marketGroup } from '#filter/core/studio';
+import { useCatalogHistory } from '../composables/use-catalog-history.ts';
+import { tiers, catalogItems, matchingLine, searchTerms } from '../studio/catalog.ts';
+import { parseLookup } from '../studio/extractor.ts';
+import { paint, rgb } from '../studio/studio-look.ts';
+
+import CatalogRules from './CatalogRules.vue';
+
+const props = defineProps<{
+  market: Market | undefined,
+  rules: Rule[],
+  library: ReturnType<typeof useRuleLibrary>,
+  spriteFor: (name: string) => string | undefined,
+}>();
+const emit = defineEmits<{ edit: [item: TierItem] }>();
+const UniqueCatalog = defineAsyncComponent(() => import('./UniqueCatalog.vue'));
+const uniques = useTemplateRef<InstanceType<typeof UniqueCatalog>>('uniques');
+const field = useTemplateRef<HTMLInputElement>('field');
+const tiles = useTemplateRef<HTMLElement>('tiles');
+const query = ref('');
+const group = ref('Все предметы');
+const category = ref('');
+const effect = ref('');
+const status = ref('');
+const tier = ref('');
+const list = ref(false);
+const inspecting = ref(false);
+const selected = ref('');
+
+const { favorites, recent } = useCatalogHistory();
+
+const items = computed(() => catalogItems(props.rules).map((item) => {
+  const rule = item.rules.find((entry) => marketGroup(entry));
+
+  return { ...item, tier: rule && marketGroup(rule)?.tier, color: rule && paint(rgb(rule, 'SetBorderColor')) };
+}));
+const groups = computed(() => {
+  const map = new Map<string, { count: number, labels: Set<string>, icon: string }>();
+
+  for (const item of items.value) {
+    const entry = map.get(item.group) ?? { count: 0, labels: new Set<string>(), icon: item.name };
+    entry.count++;
+    entry.labels.add(item.label);
+    map.set(item.group, entry);
+  }
+
+  return map;
+});
+const shortcuts = computed(() => [
+  { name: 'Все предметы', icon: LayoutGrid, count: items.value.length },
+  { name: 'Избранное', icon: Star, count: favorites.value.length },
+  { name: 'Недавние', icon: Clock3, count: recent.value.length },
+]);
+
+const scoped = computed(() => {
+  if (group.value === 'Избранное')
+    return items.value.filter((item) => favorites.value.includes(item.name));
+
+  if (group.value === 'Недавние')
+    return items.value.filter((item) => recent.value.includes(item.name))
+      .sort((a, b) => recent.value.indexOf(a.name) - recent.value.indexOf(b.name));
+
+  if (group.value === 'Все предметы')
+    return items.value;
+
+  return items.value.filter((item) => item.group === group.value && (!category.value || category.value === item.label));
+});
+const mechanics = ['Снаряды', 'Цепь', 'Огонь', 'Холод', 'Молния', 'Хаос', 'Крит', 'Броня', 'Мана', 'Скорость'];
+const effects = computed(() => mechanics.filter((tag) => scoped.value.some((item) => item.text.includes(searchTerms(tag)[0]))));
+const terms = computed(() => {
+  const raw = query.value.trim().toLowerCase();
+  if (/^#\d+$/u.test(raw))
+    return [];
+
+  const words = searchTerms(raw);
+  if (items.value.some((item) => words.every((word) => item.text.includes(word))))
+    return words;
+
+  return searchTerms(parseLookup(raw, props.rules).name);
+});
+const results = computed(() => {
+  const words = [...terms.value, ...searchTerms(effect.value)];
+  const ruleNumber = /^#(\d+)$/u.exec(query.value.trim());
+  const matches = scoped.value.flatMap((item) => {
+    if (words.some((word) => !item.text.includes(word)))
+      return [];
+
+    if (status.value === 'none')
+      return !ruleNumber && !tier.value && item.rules.length === 0 ? [item] : [];
+
+    if (!tier.value && !status.value && !ruleNumber)
+      return [item];
+
+    const rules = item.rules.filter((rule) => {
+      if (ruleNumber && props.rules[Number(ruleNumber[1]) - 1] !== rule)
+        return false;
+
+      const sameTier = !tier.value || marketGroup(rule)?.tier === tier.value;
+
+      return sameTier && (!status.value || props.library.ruleStatus(rule) === status.value);
+    });
+
+    return rules.length ? [{ ...item, rules }] : [];
+  });
+
+  if (terms.value.length === 0)
+    return matches;
+
+  const titleMatch = (item: CatalogItem) => Number(item.title.includes(query.value.trim().toLowerCase()));
+
+  return matches.sort((a, b) => titleMatch(b) - titleMatch(a));
+});
+const current = computed(() => results.value.find((item) => item.name === selected.value) ?? results.value[0]);
+const similar = computed(() => {
+  const item = current.value;
+  if (item === undefined)
+    return [];
+
+  const tags = mechanics.filter((tag) => item.text.includes(searchTerms(tag)[0]));
+
+  return results.value.filter((other) => other.name !== item.name && other.label === item.label
+    && (!tags.length || tags.some((tag) => other.text.includes(searchTerms(tag)[0])))).slice(0, 4);
+});
+
+watch([query, group, category, effect, tier, status], () => {
+  tiles.value?.scrollTo(0, 0);
+  inspecting.value = false;
+  selected.value = '';
+});
+
+function browse(name: string): void {
+  group.value = name;
+  category.value = '';
+  effect.value = '';
+}
+
+function reset(): void {
+  query.value = '';
+  effect.value = '';
+  status.value = '';
+  tier.value = '';
+}
+
+function favorite(name: string): void {
+  favorites.value = favorites.value.includes(name)
+    ? favorites.value.filter((item) => item !== name)
+    : [...favorites.value, name];
+}
+
+function choose(item: CatalogItem): void {
+  selected.value = item.name;
+  inspecting.value = true;
+  recent.value = [item.name, ...recent.value.filter((name) => name !== item.name)].slice(0, 30);
+}
+
+function navigate(event: KeyboardEvent): void {
+  if (event.isComposing)
+    return;
+
+  if (event.key === 'Escape') {
+    query.value = '';
+    field.value?.blur();
+  }
+
+  if (current.value === undefined)
+    return;
+
+  if (event.key === 'Enter') {
+    choose(current.value);
+    field.value?.blur();
+  }
+
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')
+    return;
+
+  event.preventDefault();
+  const index = results.value.indexOf(current.value);
+  const step = event.key === 'ArrowDown' ? 1 : -1;
+  selected.value = results.value[(index + step + results.value.length) % results.value.length].name;
+  void nextTick(() => tiles.value?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' }));
+}
+
+defineExpose({ focus: () => {
+  inspecting.value = false;
+  void nextTick(() => (uniques.value ? uniques.value.focus() : field.value?.select()));
+} });
+</script>
+
+<style scoped src="../styles/catalog.css"></style>

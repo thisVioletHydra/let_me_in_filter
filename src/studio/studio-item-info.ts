@@ -14,3 +14,7 @@ import('../data/item-descriptions.ru.json').then((texts) => {
 export function itemInfo(name: string): ItemDescription | undefined {
   return byName.value[name] ?? byName.value[name.replace(/ \(Level \d+\)$/u, '')];
 }
+
+export function describedItems(): string[] {
+  return Object.keys(byName.value);
+}

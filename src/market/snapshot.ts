@@ -45,7 +45,7 @@ function name(value: unknown): value is string {
     && !/["\\\r\n\t]/u.test(value);
 }
 
-async function request(endpoint: string, query?: URLSearchParams): Promise<unknown> {
+export async function request(endpoint: string, query?: URLSearchParams): Promise<unknown> {
   const url = new URL(endpoint, api);
   if (query)
     url.search = query.toString();
