@@ -6,6 +6,7 @@ import { poolLabels } from '#market/tiers';
 import { librarySections } from './library-sections.ts';
 import { describedItems, itemInfo } from './studio-item-info.ts';
 
+export const tiers = ['SSS', 'SS', 'S', 'A', 'B', 'C', 'D', 'E', 'F'];
 const sections = new Map(librarySections(Object.keys(poolLabels))
   .flatMap(({ pools, label }) => pools.map((pool) => [pool, label] as const)));
 

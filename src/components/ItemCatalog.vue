@@ -5,6 +5,9 @@
       <button v-for="entry in shortcuts" :key="entry.name" :aria-pressed="group === entry.name" @click="browse(entry.name)">
         <component :is="entry.icon" :size="17" />{{ entry.name }}<small>{{ entry.count }}</small>
       </button>
+      <button class="unique-link" :aria-pressed="group === 'Уникальные'" @click="browse('Уникальные')">
+        <TrendingUp :size="18" /> Уникальные
+      </button>
       <h3>Категории</h3>
       <template v-for="[name, entries] in groups" :key="name">
         <button :aria-pressed="group === name" @click="browse(name)">
@@ -16,7 +19,8 @@
         </div>
       </template>
     </nav>
-    <section class="collection">
+    <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" @back="browse('Все предметы')" />
+    <section v-show="group !== 'Уникальные'" class="collection">
       <label class="lookup">
         <Search :size="19" />
         <input ref="field" v-model="query" type="search" placeholder="Название, эффект или число…" aria-label="Поиск по каталогу" aria-keyshortcuts="/" @keydown="navigate">
@@ -24,6 +28,7 @@
       </label>
       <div class="heading">
         <select v-model="group" aria-label="Категория" @change="browse(group)">
+          <option>Уникальные</option>
           <option v-for="name in [...shortcuts.map(entry => entry.name), ...groups.keys()]" :key="name">{{ name }}</option>
         </select>
         <h1>{{ category || group }}</h1><small aria-live="polite">{{ results.length }}</small>
@@ -92,10 +97,11 @@ import type { TierItem } from '../market/price-tiers.ts';
 import type { useRuleLibrary } from '../composables/use-rule-library.ts';
 import type { CatalogItem } from '../studio/catalog.ts';
 
-import { ChevronLeft, Clock3, Gem, LayoutGrid, List, Search, Star } from 'lucide-vue-next';
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
+import { TrendingUp, ChevronLeft, Clock3, Gem, LayoutGrid, List, Search, Star } from 'lucide-vue-next';
+import { defineAsyncComponent, computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { marketGroup } from '#filter/core/studio';
-import { catalogItems, matchingLine, searchTerms } from '../studio/catalog.ts';
+import { useCatalogHistory } from '../composables/use-catalog-history.ts';
+import { tiers, catalogItems, matchingLine, searchTerms } from '../studio/catalog.ts';
 import { parseLookup } from '../studio/extractor.ts';
 import { paint, rgb } from '../studio/studio-look.ts';
 
@@ -108,6 +114,8 @@ const props = defineProps<{
   spriteFor: (name: string) => string | undefined,
 }>();
 const emit = defineEmits<{ edit: [item: TierItem] }>();
+const UniqueCatalog = defineAsyncComponent(() => import('./UniqueCatalog.vue'));
+const uniques = useTemplateRef<InstanceType<typeof UniqueCatalog>>('uniques');
 const field = useTemplateRef<HTMLInputElement>('field');
 const tiles = useTemplateRef<HTMLElement>('tiles');
 const query = ref('');
@@ -120,26 +128,7 @@ const list = ref(false);
 const inspecting = ref(false);
 const selected = ref('');
 
-function savedNames(key: string): string[] {
-  try {
-    const names: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
-
-    return Array.isArray(names) ? names.filter((name) => typeof name === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
-const favorites = ref(savedNames('loot.favorites'));
-const recent = ref(savedNames('loot.recent'));
-watch([favorites, recent], () => {
-  try {
-    localStorage.setItem('loot.favorites', JSON.stringify(favorites.value));
-    localStorage.setItem('loot.recent', JSON.stringify(recent.value));
-  } catch {
-    console.warn('Списки предметов доступны только в этой вкладке');
-  }
-});
+const { favorites, recent } = useCatalogHistory();
 
 const items = computed(() => catalogItems(props.rules).map((item) => {
   const rule = item.rules.find((entry) => marketGroup(entry));
@@ -163,7 +152,7 @@ const shortcuts = computed(() => [
   { name: 'Избранное', icon: Star, count: favorites.value.length },
   { name: 'Недавние', icon: Clock3, count: recent.value.length },
 ]);
-const tiers = ['SSS', 'SS', 'S', 'A', 'B', 'C', 'D', 'E', 'F'];
+
 const scoped = computed(() => {
   if (group.value === 'Избранное')
     return items.value.filter((item) => favorites.value.includes(item.name));
@@ -294,7 +283,7 @@ function navigate(event: KeyboardEvent): void {
 
 defineExpose({ focus: () => {
   inspecting.value = false;
-  void nextTick(() => field.value?.select());
+  void nextTick(() => (uniques.value ? uniques.value.focus() : field.value?.select()));
 } });
 </script>
 
