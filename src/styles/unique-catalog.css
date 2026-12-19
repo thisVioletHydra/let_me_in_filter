@@ -24,7 +24,8 @@ select { inline-size: auto; width: auto; }
 .ranking { overflow: auto; padding: 0 22px 18px; }
 .entry:hover, .entry[aria-pressed=true] { background: #303d55; border-color: #8897bb; }
 aside { grid-area: 1 / 2 / 3; background: var(--panel); padding: 24px; overflow: auto; }
-aside img { display: block; height: 132px; width: 100%; object-fit: contain; margin: 20px 0; }
+/* One inventory cell is 44px in the card and 28px in the grid; the art keeps its own aspect ratio. */
+aside img { display: block; width: auto; height: auto; max-width: min(calc(var(--w, 1) * 44px), 132px); max-height: min(calc(var(--h, 1) * 44px), 180px); object-fit: contain; margin: 20px 0; }
 h2 { color: #ffc792; font-size: 22px; }
 .price { margin: 14px 0 5px; font-size: 18px; font-weight: 700; }
 .mod { color: #d1dbff; line-height: 1.55; margin-top: 12px; }
@@ -58,7 +59,7 @@ h2 { color: #ffc792; font-size: 22px; }
 }
 .ranking { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(138px, 100%), 1fr)); gap: 9px; align-content: start; }
 .entry { display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; background: var(--panel); border: 1px solid #394760; padding: 10px 8px 8px; overflow-wrap: anywhere; }
-.entry img { width: 54px; height: 48px; object-fit: contain; }
+.entry img { width: auto; height: auto; max-width: min(calc(var(--w, 1) * 28px), 72px); max-height: min(calc(var(--h, 1) * 28px), 72px); object-fit: contain; }
 .entry b { color: #ffd1a3; }
 .tier { position: absolute; top: 7px; right: 4px; font-weight: 700; }
 .estimate { margin-top: auto; padding-top: 2px; display: flex; align-items: center; gap: 4px; color: var(--muted); }

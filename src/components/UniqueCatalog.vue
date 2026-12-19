@@ -48,7 +48,7 @@
     <div ref="list" class="ranking">
       <button v-for="item in results" :key="item.id" class="entry" :data-forge="item.forge" :aria-pressed="current === item" @click="choose(item)">
         <span v-if="tierOf(item) !== '?'" class="tier" :class="{ mythic: tierOf(item) === 'T0' }">≈{{ tierOf(item) }}</span>
-        <img draggable="false" :src="item.image" loading="lazy" alt="" referrerpolicy="no-referrer" @error="fallbackIcon($event, item.icon)">
+        <img draggable="false" :src="item.image" loading="lazy" alt="" referrerpolicy="no-referrer" :style="{ '--w': item.cells.w, '--h': item.cells.h }" @error="fallbackIcon($event, item.icon)">
         <b>{{ item.name }}</b>
         <small>{{ item.baseName }} {{ item.variant }}</small>
         <span v-if="item.forge" class="forge-label">{{ item.forgeLabel }}</span>
@@ -65,7 +65,7 @@
         </button>
       </div>
       <span v-if="current.forge" class="forge-label" :data-forge="current.forge">{{ current.forgeLabel }}</span>
-      <img draggable="false" :src="current.image" alt="" referrerpolicy="no-referrer" :style="{ width: iconWidth + 'px', height: 'auto' }" @load="sizeIcon" @error="fallbackIcon($event, current.icon)">
+      <img draggable="false" :src="current.image" alt="" referrerpolicy="no-referrer" :style="{ '--w': current.cells.w, '--h': current.cells.h }" @error="fallbackIcon($event, current.icon)">
       <h2 class="pair"><span lang="en">{{ current.name }}</span><span lang="ru">{{ current.guide?.title }}</span></h2>
       <p class="pair"><span lang="en">{{ current.base }}</span><span lang="ru">{{ current.guide?.base }}</span></p>
       <p v-if="current.variant">{{ current.variant }}</p>
@@ -150,6 +150,7 @@ const catalog = equipment.map((item, id) => {
   return {
     ...item,
     image: hdIcon(item.icon),
+    cells: iconCells(item.icon),
     category,
     effects,
     forge,
@@ -169,19 +170,36 @@ type Unique = typeof catalog[number];
 
 // PoE2DB serves the same art at 108–212px, while poe.ninja sends 47–94px.
 // The poe.ninja URL carries the art path in its base64 payload, so the PoE2DB URL can be built from it.
-function hdIcon(icon: string): string {
+// The poe.ninja payload also gives the item's footprint in inventory cells (w × h).
+function iconPayload(icon: string): { f?: string, w?: number, h?: number } {
   const segment = /\/image\/([^/]+)\//u.exec(icon)?.[1];
   if (segment === undefined)
-    return icon;
+    return {};
 
   try {
     const payload: unknown = JSON.parse(atob(segment.replaceAll('-', '+').replaceAll('_', '/')));
-    const path = Array.isArray(payload) && typeof payload[2] === 'object' && payload[2] !== null && 'f' in payload[2] ? payload[2].f : undefined;
+    const data = Array.isArray(payload) && typeof payload[2] === 'object' && payload[2] !== null ? payload[2] : {};
 
-    return typeof path === 'string' ? `https://cdn.poe2db.tw/image/Art/${path}.webp` : icon;
+    return {
+      f: 'f' in data && typeof data.f === 'string' ? data.f : undefined,
+      w: 'w' in data && typeof data.w === 'number' ? data.w : undefined,
+      h: 'h' in data && typeof data.h === 'number' ? data.h : undefined,
+    };
   } catch {
-    return icon;
+    return {};
   }
+}
+
+function iconCells(icon: string): { w: number, h: number } {
+  const { w, h } = iconPayload(icon);
+
+  return { w: w ?? 1, h: h ?? 1 };
+}
+
+function hdIcon(icon: string): string {
+  const { f } = iconPayload(icon);
+
+  return f === undefined ? icon : `https://cdn.poe2db.tw/image/Art/${f}.webp`;
 }
 
 function fallbackIcon(event: Event, icon: string): void {
@@ -210,15 +228,6 @@ function writeItemHash(key: string | null): void {
   const hash = text ? `#${text}` : '';
   if (window.location.hash !== hash)
     window.history.replaceState(null, '', window.location.pathname + window.location.search + hash);
-}
-
-// Poe.ninja sends 1×1 item icons at 47px. Stretching them to the card height makes them blurry,
-// so the card shows each icon at most at twice its natural size.
-const iconWidth = ref(132);
-function sizeIcon(event: Event): void {
-  const image = event.target instanceof HTMLImageElement ? event.target : null;
-  if (image !== null)
-    iconWidth.value = Math.min(image.naturalWidth * 2, 132);
 }
 
 const copyState = ref<'idle' | 'copied' | 'failed'>('idle');
