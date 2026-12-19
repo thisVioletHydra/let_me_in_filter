@@ -5,13 +5,21 @@
         <h1>Уникальные</h1><span>Загрузка каталога…</span>
       </div>
     </header>
-    <ul class="ranking" aria-hidden="true">
+    <ul class="placeholder-list" aria-hidden="true">
       <li v-for="n in 12" :key="n" class="placeholder" />
     </ul>
   </section>
 </template>
 
 <style scoped>
+.placeholder-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .placeholder {
   block-size: 150px;
   border-radius: 8px;
