@@ -11,8 +11,8 @@
       <h3>Категории</h3>
       <template v-for="[name, entries] in groups" :key="name">
         <button :aria-pressed="group === name" @click="browse(name)">
-          <img draggable="false" v-if="spriteFor(entries.icon)" :src="spriteFor(entries.icon)" alt=""><Gem v-else :size="18" />
-          {{ name }}<small>{{ entries.count }}</small>
+          <img draggable="false" v-if="spriteFor(name === 'Экипировка' ? 'Orb of Chance' : entries.icon)" :src="spriteFor(name === 'Экипировка' ? 'Orb of Chance' : entries.icon)" alt=""><Gem v-else :size="18" />
+          {{ name === 'Экипировка' ? 'Сфера удачи' : name }}<small v-if="name !== 'Экипировка'">{{ entries.count }}</small>
         </button>
         <div v-if="group === name && entries.labels.size > 1" class="subgroups">
           <button v-for="label in entries.labels" :key="label" :aria-pressed="category === label" @click="category = category === label ? '' : label; effect = ''">{{ label }}</button>
@@ -20,14 +20,16 @@
       </template>
     </nav>
     <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" :rates="rates" @back="browse('Все предметы'); reset()" />
-    <section v-show="group !== 'Уникальные'" class="collection">
+    <ChanceCatalog v-if="chance" ref="chanceView" :items="items" :rates="rates" :sprite-for="spriteFor" @equipment="equipment = true; reset()" @back="browse('Все предметы'); reset()" @edit="emit('edit', $event)" />
+    <section v-show="group !== 'Уникальные' && !chance" class="collection">
       <div class="heading">
         <select v-model="group" aria-label="Категория" @change="browse(group)">
           <option>Уникальные</option>
-          <option v-for="name in [...shortcuts.map(entry => entry.name), ...groups.keys()]" :key="name">{{ name }}</option>
+          <option v-for="name in [...shortcuts.map(entry => entry.name), ...groups.keys()]" :key="name" :value="name">{{ name === 'Экипировка' ? 'Сфера удачи' : name }}</option>
         </select>
         <h1>{{ category || group }}</h1><small aria-live="polite">{{ results.length }}</small>
         <div class="views">
+          <button v-if="equipment && group === 'Экипировка'" @click="equipment = false">Сфера удачи</button>
           <select v-model="order" aria-label="Сортировка по цене">
             <option value="default">По умолчанию</option>
             <option value="desc">Сначала дорогие</option>
@@ -71,7 +73,7 @@
         <button class="button" @click="browse('Все предметы'); reset()">Все предметы</button>
       </div>
     </section>
-    <aside v-if="current" class="detail" :key="current.name">
+    <aside v-if="current && !chance" class="detail" :key="current.name">
       <div class="heading">
         <button class="back" @click="inspecting = false"><ChevronLeft :size="18" /> Назад</button>
         <small>{{ current.group }} {{ current.group === current.label ? '' : ' / ' + current.label }}</small>
@@ -152,6 +154,9 @@ const UniqueCatalog = defineAsyncComponent({
     fail();
   },
 });
+const ChanceCatalog = defineAsyncComponent(() => import('./ChanceCatalog.vue'));
+const chanceView = useTemplateRef<InstanceType<typeof ChanceCatalog>>('chanceView');
+const equipment = ref(false);
 const uniques = useTemplateRef<InstanceType<typeof UniqueCatalog>>('uniques');
 const field = useTemplateRef<HTMLInputElement>('field');
 const tiles = useTemplateRef<HTMLElement>('tiles');
@@ -201,6 +206,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('popstate', onPopState);
 });
+const chance = computed(() => group.value === 'Экипировка' && !equipment.value);
 const effect = ref('');
 const status = ref('');
 const tier = ref('');
@@ -309,6 +315,7 @@ watch([query, group, category, effect, tier, status, order], () => {
 });
 
 function browse(name: string): void {
+  equipment.value = false;
   group.value = name;
   category.value = '';
   effect.value = '';
@@ -362,7 +369,13 @@ function navigate(event: KeyboardEvent): void {
 
 defineExpose({ focus: () => {
   inspecting.value = false;
-  void nextTick(() => (uniques.value ? uniques.value.focus() : field.value?.select()));
+  void nextTick(() => {
+    const view = chanceView.value ?? uniques.value;
+    if (view)
+      view.focus();
+    else
+      field.value?.select();
+  });
 } });
 </script>
 
