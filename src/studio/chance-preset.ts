@@ -1,25 +1,7 @@
 import type { FilterDocument } from '../filter/core/studio.ts';
 
 import { ref } from 'vue';
-
-// Only the exact pairs in the 1.0 list participate in automatic selection.
-export const chanceGuide = 'https://poe2tools.net/en/orb-of-chance/';
-const targets = new Map([
-  ['Heavy Belt', 'Headhunter'],
-  ['Silver Charm', 'The Fall of the Axe'],
-  ['Tribal Mask', 'The Vertex'],
-  ['Intricate Crest Shield', 'Prism Guardian'],
-  ['Bloodstone Amulet', 'Yoke of Suffering'],
-  ['Jade Amulet', 'Defiance of Destiny'],
-  ['Gargantuan Mana Flask', "Lavianga's Spirits"],
-]);
-
-export function chanceStatus(base: string, name: string): 'listed' | 'conflict' | 'unknown' {
-  if (base === 'Utility Belt' && name === 'Mageblood')
-    return 'conflict';
-
-  return targets.get(base) === name ? 'listed' : 'unknown';
-}
+import { chanceStatus } from './chance-evidence.ts';
 
 export const recipes = [
   { base: 'Heavy Belt', names: ['Headhunter', 'Waistgate'] },
@@ -59,7 +41,7 @@ function readSkipped(): string[] | undefined {
   return undefined;
 }
 
-const skipped = ref(readSkipped() ?? recipes.map(({ base }) => base).filter((base) => !targets.has(base)));
+const skipped = ref(readSkipped() ?? recipes.filter(({ base, names }) => !names.some((name) => chanceStatus(base, name) === 'listed')).map(({ base }) => base));
 
 export function selectedBases(): string[] {
   return recipes.map(({ base }) => base).filter((base) => !skipped.value.includes(base));

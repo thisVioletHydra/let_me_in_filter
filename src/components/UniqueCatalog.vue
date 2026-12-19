@@ -25,6 +25,10 @@
           <option v-for="tier in availableTiers" :key="tier" :value="tier">{{ tier }} · {{ tierCounts.byTier.get(tier) ?? 0 }}</option>
           <option value="?">Без оценки · {{ tierCounts.byTier.get('?') ?? 0 }}</option>
         </select>
+        <select v-model="chanceFilter" aria-label="Сфера удачи">
+          <option value="">Сфера удачи</option>
+          <option v-for="(description, status) in evidence" :key="status" :value="status">{{ description[0] }}</option>
+        </select>
         <select v-model="sortMode" aria-label="Сортировка">
           <option v-for="mode in modes" :key="mode">{{ mode }}</option>
         </select>
@@ -51,6 +55,8 @@
         <img draggable="false" :src="item.sources[0]" loading="lazy" alt="" referrerpolicy="no-referrer" :style="{ '--w': item.cells.w, '--h': item.cells.h }" @error="nextIcon($event, item.sources)">
         <b>{{ item.name }}</b>
         <small>{{ item.baseName }} {{ item.variant }}</small>
+        <span v-if="item.chance === 'conflict'" class="chance-warning">Сфера · спорно</span>
+        <span v-if="item.chance === 'blocked'" class="chance-warning blocked">Сфера · отказ</span>
         <span v-if="item.forge" class="forge-label">{{ item.forgeLabel }}</span>
         <span class="estimate">≈ <CatalogPrice compact :divines="item.price" :rates="rates" /></span>
       </button>
@@ -81,13 +87,14 @@
       <h3>Где достать</h3>
       <p>
         <a v-if="current.forge" href="https://poe2db.tw/us/Runeforging" target="_blank" rel="noopener">Рунная ковка · таблица баз ↗</a>
-        <template v-else-if="current.name === 'The Fallen Formation'">
-          Источник в 1.0 не подтверждён. Игроки сообщают, что Сфера удачи на Lamellar Mail не работает.
-          <a href="https://www.reddit.com/r/PathOfExile2/comments/1ym3dm1/the_fallen_formation_boss_drop_location/" target="_blank" rel="noopener">Обсуждение ↗</a>
+        <template v-else-if="current.report">
+          {{ current.report.note }}
+          <a :href="current.report.url" target="_blank" rel="noopener">Reddit ↗</a>
         </template>
         <template v-else-if="current.source">{{ current.source }} · по данным Wiki</template>
         <template v-else>Источник в 1.0 не подтверждён</template>
       </p>
+      <ChanceEvidence :status="current.chance" />
       <h3>Свойства</h3>
       <p v-for="(mod, index) in current.effects" :key="index" class="pair mod">
         <span lang="en">{{ mod.en }}</span><span lang="ru">{{ mod.ru || '—' }}</span>
@@ -108,10 +115,12 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { items } from '../data/uniques.json';
 import { readStudioState, writeStudioState } from '../composables/use-studio-state.ts';
 import { createModTranslator } from '../studio/unique-mods.ts';
+import { chanceStatus, evidence, reportFor } from '../studio/chance-evidence.ts';
 
 import slotIcons from '../data/slot-icons.json';
 import guideData from '../data/unique-guide.json';
 import dropTiers from '../data/unique-drop-tiers.json';
+import ChanceEvidence from './ChanceEvidence.vue';
 import CatalogPrice from './CatalogPrice.vue';
 
 defineProps<{ rates: ExchangeRates | undefined }>();
@@ -123,6 +132,7 @@ const tierByBase = new Map(Object.entries(dropTiers));
 const savedView = readStudioState().uniqueView ?? {};
 const modes = ['По тиру', 'По имени', 'Сначала дорогие', 'Сначала дешёвые'] as const;
 const bases = ['Тир по рынку', 'Архив Wiki до 1.0'] as const;
+const chanceFilter = ref('');
 const showSlots = ref(savedView.showSlots ?? true);
 const basis = ref<typeof bases[number]>(bases.find((name) => name === savedView.basis) ?? 'Тир по рынку');
 const marketTiers = ['T0', 'T1', 'T2', 'T3', 'T4', 'T5'];
@@ -169,6 +179,8 @@ const catalog = equipment.map((item, id) => {
   const forgeLabel = forge === 'Runemastered' ? 'Улучшено' : forge ? 'Перековано' : '';
   const baseName = forge ? item.base.slice(forge.length + 1) : item.base;
   const category = guide?.slot ?? guides.get(item.name + ' ' + baseName)?.slot ?? item.category;
+  const report = reportFor(item.base, item.name);
+  const chance = chanceStatus(item.base, item.name);
   const source = forge || item.name === 'The Fallen Formation' || guide?.source?.startsWith('Общий дроп') ? '' : guide?.source;
   const effects = item.mods.map((en) => ({ en, ru: translateMod(en, guide?.mods) }));
 
@@ -180,13 +192,15 @@ const catalog = equipment.map((item, id) => {
     effects,
     forge,
     forgeLabel,
+    report,
+    chance,
     source,
     baseName,
     guide,
     id,
     tier: marketTier(item.price, item.listings),
     drop: item.name === 'The Fallen Formation' ? '?' : tierByBase.get(key) ?? '?',
-    text: [forgeLabel, item.name, item.base, item.variant, category, guide?.title, guide?.base, source, ...effects.map((mod) => mod.ru), ...item.mods].join(' ').toLowerCase(),
+    text: [report?.note, forgeLabel, item.name, item.base, item.variant, category, guide?.title, guide?.base, source, ...effects.map((mod) => mod.ru), ...item.mods].join(' ').toLowerCase(),
   };
 });
 const categories = [...new Set(catalog.map((item) => item.category))].sort((a, b) => a.localeCompare(b, 'ru'));
@@ -306,7 +320,7 @@ function score(item: Unique): number {
 const matches = computed(() => {
   const terms = query.value.toLowerCase().trim().split(/\s+/u);
 
-  return catalog.filter((item) => terms.every((term) => item.text.includes(term)));
+  return catalog.filter((item) => (!chanceFilter.value || item.chance === chanceFilter.value) && terms.every((term) => item.text.includes(term)));
 });
 const tierCounts = computed(() => {
   const byTier = new Map<string, number>();
@@ -345,6 +359,7 @@ watch(results, () => {
 });
 
 function reset(): void {
+  chanceFilter.value = '';
   query.value = '';
   category.value = '';
   marketFilter.value = '';

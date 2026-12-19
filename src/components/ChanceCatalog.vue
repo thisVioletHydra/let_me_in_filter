@@ -8,7 +8,7 @@
         <button @click="emit('equipment')">Вся экипировка</button>
         <button aria-label="Все предметы" @click="emit('back')">← Все предметы</button>
       </header>
-      <p>Для обычных белых баз. Сфера может уничтожить предмет. Автовыбор по <a :href="chanceGuide" target="_blank" rel="noopener">гайду 1.0 ↗</a>.</p>
+      <p>Для обычных белых баз. Сфера может уничтожить предмет. Автовыбор учитывает только совпадения двух гайдов и Scout.</p>
       <label><Search :size="17" /><input ref="search" v-model="query" @input="selected = ''" type="search" placeholder="База или уникальный предмет · Heavy Belt, Headhunter…" aria-label="Поиск базы или уникального предмета" @keydown.esc="query = ''"><kbd>/</kbd></label>
       <div class="preset">
         <strong>В фильтре · {{ bases.length }} из {{ catalog.length }}</strong>
@@ -17,7 +17,7 @@
         <button @click="bases = []">Снять все</button>
         <button class="save" @click="save">Сохранить пресет</button>
       </div>
-      <p role="status">{{ message || '«От 1 DIV» учитывает только цели из гайда без известных противоречий. Остальные можно включить вручную.' }}</p>
+      <p role="status">{{ message || '«От 1 DIV» учитывает только эти четыре цели. Остальные можно включить вручную.' }}</p>
       <div class="head"><span>Белая база · {{ rows.length }}</span><span>Уникальные предметы на этой базе</span></div>
       <div class="rows">
         <div v-for="row in rows" :key="row.base" class="row" :class="{ active: row === current }">
@@ -32,7 +32,7 @@
           <div class="targets">
             <button v-for="target in row.targets" :key="target.name" :aria-pressed="target === chosen" @click="choose(target.name)">
               <img v-if="target.icon" :src="target.icon" alt="" draggable="false" referrerpolicy="no-referrer">
-              <span>{{ target.name }}<small v-if="target.status !== 'listed'" class="gold">{{ labels[target.status] }}</small><small v-if="target.price">≈ <CatalogPrice compact :rates="rates" :divines="target.price" /></small><small v-else>Нет цены</small></span>
+              <span>{{ target.name }}<small v-if="target.status !== 'listed'" :class="{ gold: target.status === 'conflict' }">{{ evidence[target.status][0] }}</small><small v-if="target.price">≈ <CatalogPrice compact :rates="rates" :divines="target.price" /></small><small v-else>Нет цены</small></span>
             </button>
           </div>
         </div>
@@ -53,8 +53,8 @@
       <p>{{ chosen.guide?.title }}</p>
       <p v-if="chosen.price">≈ <CatalogPrice compact :rates="rates" :divines="chosen.price" /></p>
       <p v-for="mod in chosen.mods" :key="mod" class="mod">{{ mod }}</p>
-      <p>{{ labels[chosen.status] }} · <a :href="chanceGuide" target="_blank" rel="noopener">POE2TOOLS ↗</a></p>
-      <p v-if="chosen.status !== 'listed'">Совпадение базы не гарантирует, что сфера сработает.</p>
+      <ChanceEvidence :status="chosen.status" />
+      <p v-if="chosen.report">{{ chosen.report.note }} <a :href="chosen.report.url" target="_blank" rel="noopener">Reddit ↗</a></p>
       <p>Шанс успеха неизвестен. Цена по poe.ninja не отражает вероятность.</p>
       <button v-if="current.rule" class="edit" @click="emit('edit', { name: current.base, rule: current.rule })">Правило базы №{{ current.rule.id }} →</button>
       <a :href="'https://www.poe2wiki.net/wiki/' + encodeURIComponent(chosen.name.replaceAll(' ', '_'))" target="_blank" rel="noopener">Проверить на PoE2 Wiki ↗</a>
@@ -70,9 +70,11 @@ import type { CatalogItem } from '../studio/catalog.ts';
 import { ArrowRight, Search } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { items as prices } from '../data/uniques.json';
-import { chanceGuide, chanceStatus, recipes, saveBases, selectedBases } from '../studio/chance-preset.ts';
+import { chanceStatus, evidence, reportFor } from '../studio/chance-evidence.ts';
+import { recipes, saveBases, selectedBases } from '../studio/chance-preset.ts';
 
 import guideData from '../data/unique-guide.json';
+import ChanceEvidence from './ChanceEvidence.vue';
 import CatalogPrice from './CatalogPrice.vue';
 
 const props = defineProps<{
@@ -82,7 +84,6 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ back: [], equipment: [], edit: [item: TierItem] }>();
 
-const labels = { listed: 'По гайду 1.0', unknown: 'Не проверено в 1.0', conflict: 'Источники расходятся' };
 const guides = new Map(Object.entries(guideData));
 const orbPrice = computed(() => props.items.find((item) => item.name === 'Orb of Chance')?.price);
 const detail = useTemplateRef<HTMLElement>('detail');
@@ -117,7 +118,7 @@ const catalog = recipes.map(({ base, names }) => {
     const translations: Record<string, string> = guide?.mods ?? {};
     const mods = item?.mods.map((mod) => translations[mod] || mod) ?? [];
 
-    return { name, status: chanceStatus(base, name), guide, mods, price: item?.price, icon: item?.icon };
+    return { name, report: reportFor(base, name), status: chanceStatus(base, name), guide, mods, price: item?.price, icon: item?.icon };
   });
 
   const listed = targets.filter((target) => target.status === 'listed');
