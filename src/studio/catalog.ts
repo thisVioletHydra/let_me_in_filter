@@ -12,6 +12,8 @@ export const tiers = ['SSS', 'SS', 'S', 'A', 'B', 'C', 'D', 'E', 'F'];
 const sections = new Map(librarySections(Object.keys(poolLabels))
   .flatMap(({ pools, label }) => pools.map((pool) => [pool, label] as const)));
 
+const chancePresetHeader = 'Hide # Loot Studio chance preset';
+
 const kinds: Record<string, string> = {
   Династический: 'LineageSupportGems',
   Руна: 'Runes',
@@ -55,7 +57,8 @@ export function catalogItems(rules: Rule[]) {
 
   return Array.from(byName, ([name, entries]) => {
     const info = itemInfo(name);
-    const { group, category: label } = category(entries, info);
+    // The chance preset hides plain bases so the Orb of Chance can pick them; it is not a category of its own.
+    const { group, category: label } = category(entries.filter((rule) => rule.header !== chancePresetHeader), info);
     const lines = [...info?.stats ?? [], info?.hint ?? ''].filter((line) => line && !line.startsWith('Категория:'));
     const en = itemInfoEn(name);
     const enLines = [...en?.stats ?? [], en?.hint ?? ''].filter((line) => line && !line.startsWith('Category:'));
