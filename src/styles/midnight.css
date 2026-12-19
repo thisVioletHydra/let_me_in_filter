@@ -28,7 +28,7 @@ body { height: 100dvh; background: var(--panel); }
 }
 .workspace { display: contents; }
 .library-mode button, .topbar button, .square { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
-.topbar { grid-area: 1 / 2 / 2 / -1; background: var(--panel); gap: 12px; padding: 18px clamp(18px,2vw,36px); }
+.topbar { grid-area: 1 / 2 / 2 / -1; background: var(--panel); gap: 20px 28px; padding: 24px clamp(20px,2.5vw,44px); }
 .topbar .search { flex: 1; max-width: 395px; min-width: 150px; padding: 0 18px; height: 48px; margin: 0; border: 1px solid transparent; border-radius: 28px; background: #344156; color: white; gap: 12px; }
 .topbar .search:focus-within { border-color: var(--accent); }
 .search kbd, .search small { color: #ced9eb; font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -40,7 +40,7 @@ body { height: 100dvh; background: var(--panel); }
 .search input::placeholder { color: #bac5d6; }
 .topbar .build-hash { display: none; }
 .topbar .session { padding: 0; border: none; }
-.topbar .market-rates { gap: 12px; flex-wrap: nowrap; }
+.topbar .market-rates { gap: 24px; flex-wrap: nowrap; }
 .topbar .market-rates div { min-width: 0; border: 0; padding: 0; }
 .market-rates dt { font-size: 10px; }
 .market-rates dd { font-size: 12px; }
