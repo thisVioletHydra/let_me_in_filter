@@ -6,7 +6,7 @@ import { findItemQuote } from '#market/economy';
 import { command, groupOf, rulePool, tags } from '#filter/core/studio';
 import { poolLabels } from '#market/tiers';
 import { librarySections } from './library-sections.ts';
-import { describedItems, itemInfo } from './studio-item-info.ts';
+import { describedItems, itemInfo, itemInfoEn } from './studio-item-info.ts';
 
 export const tiers = ['SSS', 'SS', 'S', 'A', 'B', 'C', 'D', 'E', 'F'];
 const sections = new Map(librarySections(Object.keys(poolLabels))
@@ -57,10 +57,12 @@ export function catalogItems(rules: Rule[]) {
     const info = itemInfo(name);
     const { group, category: label } = category(entries, info);
     const lines = [...info?.stats ?? [], info?.hint ?? ''].filter((line) => line && !line.startsWith('Категория:'));
+    const en = itemInfoEn(name);
+    const enLines = [...en?.stats ?? [], en?.hint ?? ''].filter((line) => line && !line.startsWith('Category:'));
     const title = [name, info?.ru].join(' ').toLowerCase();
     const text = [title, group, label, info?.kind, ...lines].join(' ').toLowerCase();
 
-    return { name, rules: entries, info, group, label, lines, title, text };
+    return { name, rules: entries, info, en, group, label, lines, enLines, title, text };
   });
 }
 

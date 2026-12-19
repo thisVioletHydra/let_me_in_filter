@@ -82,12 +82,17 @@
         <button class="favorite" aria-label="В избранное" :aria-pressed="favorites.includes(current.name)" @click="favorite(current.name)"><Star :size="19" /></button>
       </div>
       <img draggable="false" v-if="spriteFor(current.name)" class="portrait" :src="spriteFor(current.name)" alt="">
-      <h1>{{ current.name }}</h1>
-      <h2>{{ current.info?.ru }}</h2>
-      <p>{{ current.info?.kind }}</p>
-      <p v-if="current.info?.requires">{{ current.info.requires }}</p>
-      <div class="stats">
-        <p v-for="line in current.lines" :key="line" :class="{ hit: terms.length && line === matchingLine(current.lines, terms) }">{{ line }}</p>
+      <h1 class="pair"><span lang="en">{{ current.name }}</span><span lang="ru">{{ current.info?.ru }}</span></h1>
+      <p class="pair"><span lang="en">{{ current.en?.kind }}</span><span lang="ru">{{ current.info?.kind }}</span></p>
+      <p v-if="current.info?.requires || current.en?.requires" class="pair"><span lang="en">{{ current.en?.requires }}</span><span lang="ru">{{ current.info?.requires }}</span></p>
+      <div v-if="current.enLines.length === current.lines.length" class="stats">
+        <p v-for="(line, index) in current.lines" :key="line" class="pair" :class="{ hit: terms.length && line === matchingLine(current.lines, terms) }">
+          <span lang="en">{{ current.enLines[index] }}</span><span lang="ru">{{ line }}</span>
+        </p>
+      </div>
+      <div v-else class="stats">
+        <p v-for="line in current.enLines" :key="line" lang="en">{{ line }}</p>
+        <p v-for="line in current.lines" :key="line" lang="ru" :class="{ hit: terms.length && line === matchingLine(current.lines, terms) }">{{ line }}</p>
       </div>
       <CatalogRules :rates="rates" :item="current" :rules="rules" :library="library" :market="market" @edit="emit('edit', $event)" />
       <template v-if="similar.length">

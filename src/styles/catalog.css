@@ -132,3 +132,8 @@ em { color: #d3dcff; font-style: normal; line-height: 1.55; }
   .heading .views { width: 100%; }
   .heading .views select { margin-right: auto; }
 }
+
+/* English and Russian side by side in the item card; the same look as the uniques card. */
+.detail .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; overflow-wrap: anywhere; hyphens: auto; }
+.detail h1.pair { margin: 0; }
+.detail h1.pair [lang=ru] { color: #bbc8e3; font-weight: 500; font-size: 0.8em; }
