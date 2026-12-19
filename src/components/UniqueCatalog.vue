@@ -1,55 +1,88 @@
 <template>
   <section class="uniques">
     <header>
-      <button class="back" @click="emit('back')">← Каталог</button>
-      <div class="title"><h1>Уникальные</h1><span aria-live="polite">{{ results.length }} из {{ items.length }}</span></div>
-      <small>{{ league }} · <a href="https://poe.ninja/poe2/economy" target="_blank" rel="noopener">poe.ninja ↗</a> · {{ updated }}</small>
+      <div class="title">
+        <h1>{{ category || 'Уникальные' }}</h1><span aria-live="polite">{{ results.length }} из {{ catalog.length }}</span>
+        <div class="tier-buttons" role="group" :aria-label="basis">
+          <button v-for="tier in availableTiers" :key="tier" :aria-pressed="marketFilter === tier" @click="marketFilter = marketFilter === tier ? '' : tier">
+            {{ tier }}
+          </button>
+        </div>
+        <button class="return" @click="emit('back')">← Все предметы</button>
+      </div>
       <label class="search-box">
         <Search :size="18" />
-        <input ref="search" v-model="query" type="search" placeholder="Название, база или свойство на английском" aria-label="Поиск уникальных предметов" @keydown="navigate">
+        <input ref="search" v-model="query" type="search" placeholder="Название, свойство, слот или босс" aria-label="Поиск уникальных предметов" @keydown="navigate">
         <kbd>/</kbd>
       </label>
       <div class="options">
-        <select v-model="category" aria-label="Тип уникального предмета">
-          <option value="">Все типы</option>
-          <option v-for="name in categories" :key="name">{{ name }}</option>
+        <select v-model="basis" aria-label="Источник тира" @change="marketFilter = ''">
+          <option>Тир по рынку</option>
+          <option>Тир по Wiki</option>
         </select>
-        <button v-for="mode in modes" :key="mode" :aria-pressed="sortMode === mode" @click="sortMode = mode">{{ mode }}</button>
-        <label><input v-model="liquid" type="checkbox"> От 10 объявлений</label>
+        <select v-model="marketFilter" :aria-label="basis">
+          <option value="">Все тиры · {{ tierCounts.total }}</option>
+          <option v-for="tier in availableTiers" :key="tier" :value="tier">{{ tier }} · {{ tierCounts.byTier.get(tier) ?? 0 }}</option>
+          <option value="?">Без оценки · {{ tierCounts.byTier.get('?') ?? 0 }}</option>
+        </select>
+        <select v-model="sortMode" aria-label="Сортировка">
+          <option v-for="mode in modes" :key="mode">{{ mode }}</option>
+        </select>
+      </div>
+      <div class="choices" role="group" aria-label="Категории уникальных предметов">
+        <button  aria-label="Все категории" :aria-pressed="!category" @click="category = ''">
+          <LayoutGrid :size="21" /><small>{{ filtered.length }}</small>
+        </button>
+        <button v-for="slot in slots" :key="slot.name" :aria-label="slot.name"
+          :aria-pressed="category === slot.name" @click="category = category === slot.name ? '' : slot.name">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path :d="slot.icon" />
+          </svg>
+          <small>{{ counts.get(slot.name) ?? 0 }}</small>
+        </button>
       </div>
     </header>
     <div ref="list" class="ranking">
-      <div class="columns"><span>Предмет</span><span>Динамика</span><span>Изменение</span><span>Цена</span><span>Объявл.</span></div>
-      <button v-for="item in results" :key="item.id" class="entry" :aria-pressed="current === item" @click="choose(item)">
-        <span class="identity">
-          <img :src="item.icon" loading="lazy" alt="" referrerpolicy="no-referrer">
-          <span><b>{{ item.name }}</b><small>{{ item.base }} {{ item.variant }}</small></span>
-        </span>
-        <span class="chart" aria-hidden="true">
-          <i v-for="(point, index) in item.bars" :key="index" :style="{ height: point + '%' }"></i>
-        </span>
-        <strong :class="direction(item.change)">{{ percent(item.change) }}</strong>
-        <CatalogPrice :divines="item.price" :rates="rates" />
-        <span>{{ item.listings }}</span>
+      <button v-for="item in results" :key="item.id" class="entry" :data-forge="item.forge" :aria-pressed="current === item" @click="choose(item)">
+        <span v-if="tierOf(item) !== '?'" class="tier" :class="{ mythic: tierOf(item) === 'T0' }">≈{{ tierOf(item) }}</span>
+        <img :src="item.icon" loading="lazy" alt="" referrerpolicy="no-referrer">
+        <b>{{ item.name }}</b>
+        <small>{{ item.baseName }} {{ item.variant }}</small>
+        <span v-if="item.forge" class="forge-label">{{ item.forgeLabel }}</span>
+        <span class="estimate">≈ <CatalogPrice compact :divines="item.price" :rates="rates" /></span>
       </button>
       <p v-if="!results.length" class="empty">Совпадений нет. <button @click="reset">Сбросить фильтры</button></p>
     </div>
     <aside v-if="current" :key="current.id" :class="{ opened }">
       <button class="back" @click="opened = false">← К списку</button>
-      <small>{{ current.category }} · {{ current.base }}</small>
+      <small>{{ current.category }}</small>
+      <span v-if="current.forge" class="forge-label" :data-forge="current.forge">{{ current.forgeLabel }}</span>
       <img :src="current.icon" alt="" referrerpolicy="no-referrer">
-      <h2>{{ current.name }}</h2>
+      <h2 class="pair"><span lang="en">{{ current.name }}</span><span lang="ru">{{ current.guide?.title }}</span></h2>
+      <p class="pair"><span lang="en">{{ current.base }}</span><span lang="ru">{{ current.guide?.base }}</span></p>
       <p v-if="current.variant">{{ current.variant }}</p>
-      <div class="price"><CatalogPrice :divines="current.price" :rates="rates" /> <strong :class="direction(current.change)">{{ percent(current.change) }}</strong></div>
-      <small>Объявлений · {{ current.listings }}</small>
-      <div class="history">
-        <div v-for="(point, index) in current.samples" :key="index">
-          <small>{{ percent(point) }}</small>
-          <i :style="{ height: current.bars[index] + '%' }"></i>
-        </div>
-      </div>
-      <small>Изменение цены от первой доступной точки</small>
-      <p v-for="(mod, index) in current.mods" :key="index" class="mod">{{ mod }}</p>
+      <p class="rarity">Тир выпадения ·
+        <span v-if="current.drop === '?'">нет данных</span>
+        <a v-else href="https://www.poe2wiki.net/wiki/Unique_item_tier" target="_blank" rel="noopener">≈ {{ current.drop }} ↗</a>
+      </p>
+      <details>
+        <summary>Тир по рынку · {{ current.tier === '?' ? 'мало данных' : '≈' + current.tier }}</summary>
+        Цена в Divine × 1 000 000 / число объявлений. Пороги от T4 до T0 — 2, 10, 100, 1 000 и 100 000. Ниже 2 — T5.
+        Оценка зависит от спроса и не определяет шанс выпадения. Нужно хотя бы 10 объявлений.
+      </details>
+      <h3>Где достать</h3>
+      <p>
+        <a v-if="current.forge" href="https://poe2db.tw/us/Runeforging" target="_blank" rel="noopener">Рунная ковка · наковальня веризия ↗</a>
+        <template v-else>{{ current.guide?.source || 'Источник не подтверждён' }}</template>
+      </p>
+      <h3>Свойства</h3>
+      <p v-for="(mod, index) in current.effects" :key="index" class="pair mod">
+        <span lang="en">{{ mod.en }}</span><span lang="ru">{{ mod.ru || '—' }}</span>
+      </p>
+      <p v-if="!current.effects.length">Нет описания</p>
+      <div class="price">≈ <CatalogPrice :divines="current.price" :rates="rates" /></div>
+      <a :href="'https://www.poe2wiki.net/wiki/' + encodeURIComponent(current.name.replaceAll(' ', '_'))" target="_blank" rel="noopener">PoE2 Wiki ↗</a>
+      <a v-if="current.guide?.url" :href="'https://poe2db.tw/ru/' + current.guide.url" target="_blank" rel="noopener">PoE2DB ↗</a>
     </aside>
   </section>
 </template>
@@ -57,94 +90,132 @@
 <script setup lang="ts">
 import type { ExchangeRates } from '#market/economy';
 
-import { Search } from 'lucide-vue-next';
+import { LayoutGrid, Search } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
-import { fetchedAt, items, league } from '../data/uniques.json';
+import { items } from '../data/uniques.json';
 
+import slotIcons from '../data/slot-icons.json';
+import guideData from '../data/unique-guide.json';
+import dropTiers from '../data/unique-drop-tiers.json';
 import CatalogPrice from './CatalogPrice.vue';
 
 defineProps<{ rates: ExchangeRates | undefined }>();
 const emit = defineEmits<{ back: [] }>();
-const updated = new Date(fetchedAt).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' });
-const categories = [...new Set(items.map((item) => item.category))];
-const modes = ['Рост', 'Падение', 'Дорогие', 'Объявления'] as const;
-const sortMode = ref<typeof modes[number]>('Рост');
+const guides = new Map(Object.entries(guideData));
+const equipment = items.filter((item) => !['Скрижали', 'Реликвии', 'Карты'].includes(item.category));
+const tierByBase = new Map(Object.entries(dropTiers));
+const basis = ref('Тир по рынку');
+const marketTiers = ['T0', 'T1', 'T2', 'T3', 'T4', 'T5'];
+const availableTiers = computed(() => basis.value === 'Тир по рынку' ? marketTiers : ['T0', 'T0–T1', 'T1', 'Mythic', 'T5']);
+const marketFilter = ref('');
+const modes = ['По тиру', 'По имени', 'Сначала дорогие', 'Сначала дешёвые'] as const;
+const sortMode = ref<typeof modes[number]>('По тиру');
 const query = ref('');
 const category = ref('');
-const liquid = ref(true);
+
 const opened = ref(false);
 const selected = ref(-1);
 const search = useTemplateRef<HTMLInputElement>('search');
 const list = useTemplateRef<HTMLElement>('list');
 
-function bars(samples: (number | null)[]): number[] {
-  const values = samples.filter((point) => point !== null);
-  const min = Math.min(...values);
-  const range = Math.max(...values) - min || 1;
+function marketTier(price: number, listings: number): string {
+  if (listings < 10 || price <= 0 || !Number.isFinite(price + listings))
+    return '?';
 
-  return samples.map((point) => point === null ? 0 : 10 + 85 * (point - min) / range);
+  const index = price * 1_000_000 / listings;
+  const thresholds = [100_000, 1000, 100, 10, 2, 0];
+
+  return marketTiers[thresholds.findIndex((threshold) => index >= threshold)];
 }
 
-const catalog = items.map((item, id) => ({
-  ...item,
-  id,
-  bars: bars(item.samples),
-  text: [item.name, item.base, item.variant, ...item.mods].join(' ').toLowerCase(),
-}));
+const catalog = equipment.map((item, id) => {
+  const key = item.name + ' ' + item.base;
+  const guide = guides.get(key);
+  const forge = /^(Runemastered|Runeforged) /u.exec(item.base)?.[1];
+  const forgeLabel = forge === 'Runemastered' ? 'Улучшено' : forge ? 'Перековано' : '';
+  const category = guide?.slot ?? item.category;
+  const translations: Record<string, string> = guide?.mods ?? {};
+  const effects = item.mods.map((en) => ({ en, ru: translations[en] }));
+
+  return {
+    ...item,
+    category,
+    effects,
+    forge,
+    forgeLabel,
+    baseName: forge ? item.base.slice(forge.length + 1) : item.base,
+    guide,
+    id,
+    tier: marketTier(item.price, item.listings),
+    drop: tierByBase.get(key) ?? '?',
+    text: [forgeLabel, item.name, item.base, item.variant, category, guide?.title, guide?.base, guide?.source, ...effects.map((mod) => mod.ru), ...item.mods].join(' ').toLowerCase(),
+  };
+});
+const categories = [...new Set(catalog.map((item) => item.category))].sort((a, b) => a.localeCompare(b, 'ru'));
+const icons = new Map(Object.entries(slotIcons));
+const slots = categories.map((name) => ({ name, icon: icons.get(name) ?? 'M3 12L12 3L21 12L12 21Z' }));
 type Unique = typeof catalog[number];
 
-function score(item: Unique): number {
-  if (sortMode.value === 'Дорогие')
-    return item.price;
-
-  if (sortMode.value === 'Объявления')
-    return item.listings;
-
-  if (item.change === null)
-    return -Infinity;
-
-  return sortMode.value === 'Рост' ? item.change : -item.change;
+function tierOf(item: Unique): string {
+  return basis.value === 'Тир по рынку' ? item.tier : item.drop;
 }
 
-const results = computed(() => {
+function score(item: Unique): number {
+  if (sortMode.value === 'Сначала дорогие' || sortMode.value === 'Сначала дешёвые') {
+    if (!(item.price > 0))
+      return Infinity;
+
+    return sortMode.value === 'Сначала дорогие' ? -item.price : item.price;
+  }
+
+  return sortMode.value === 'По имени' || tierOf(item) === '?' ? availableTiers.value.length : availableTiers.value.indexOf(tierOf(item));
+}
+
+const matches = computed(() => {
   const terms = query.value.toLowerCase().trim().split(/\s+/u);
 
-  return catalog.filter((item) => {
-    if (liquid.value && item.listings < 10)
-      return false;
-
-    if (category.value && item.category !== category.value)
-      return false;
-
-    return terms.every((term) => item.text.includes(term));
-  }).sort((a, b) => score(b) - score(a) || b.listings - a.listings);
+  return catalog.filter((item) => terms.every((term) => item.text.includes(term)));
 });
+const tierCounts = computed(() => {
+  const byTier = new Map<string, number>();
+  let total = 0;
+
+  for (const item of matches.value) {
+    if (category.value && item.category !== category.value)
+      continue;
+
+    const tier = tierOf(item);
+    byTier.set(tier, (byTier.get(tier) ?? 0) + 1);
+    total++;
+  }
+
+  return { byTier, total };
+});
+const filtered = computed(() => matches.value.filter((item) => !marketFilter.value || tierOf(item) === marketFilter.value));
+const counts = computed(() => {
+  const totals = new Map<string, number>();
+
+  for (const item of filtered.value)
+    totals.set(item.category, (totals.get(item.category) ?? 0) + 1);
+
+  return totals;
+});
+const results = computed(() => filtered.value
+  .filter((item) => !category.value || item.category === category.value)
+  .sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name)));
 const current = computed(() => results.value.find((item) => item.id === selected.value) ?? results.value[0]);
 
 watch(results, () => {
   selected.value = -1;
   opened.value = false;
   list.value?.scrollTo(0, 0);
+  list.value?.parentElement?.scrollTo(0, 0);
 });
-
-function direction(value: number | null): string {
-  if (value === null || value === 0)
-    return '';
-
-  return value > 0 ? 'up' : 'down';
-}
-
-function percent(value: number | null): string {
-  if (value === null)
-    return '—';
-
-  return (value > 0 ? '+' : '') + Number(value.toFixed(1)) + '%';
-}
 
 function reset(): void {
   query.value = '';
   category.value = '';
-  liquid.value = false;
+  marketFilter.value = '';
 }
 
 function choose(item: Unique): void {
@@ -182,71 +253,4 @@ defineExpose({ focus: () => {
 } });
 </script>
 
-<style scoped>
-.uniques {
-  grid-area: 2 / 2;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(320px, 28vw, 480px);
-  grid-template-rows: auto minmax(0, 1fr);
-  background: var(--well);
-  min-height: 0;
-  color: var(--text);
-  font-size: 13px;
-}
-header { padding: 22px 24px 12px; }
-.title, .options, .search-box, .identity, .price, label { display: flex; align-items: center; gap: 10px; }
-h1 { font-size: 23px; }
-small, .title span, kbd, .columns { color: var(--muted); font-size: 12px; }
-a { color: var(--accent); }
-.search-box { margin: 16px 0 12px; background: #2b3850; border: 1px solid #42516b; border-radius: 12px; padding: 0 14px; }
-.search-box:focus-within { border-color: var(--accent); }
-.search-box input { width: 100%; height: 44px; background: transparent; outline: none; color: white; border: none; }
-input::placeholder { color: var(--muted); }
-button, select { background: #29374e; border: none; border-radius: 8px; padding: 8px 11px; color: inherit; }
-select { inline-size: auto; width: auto; }
-.options { flex-wrap: wrap; gap: 6px; }
-.options label { gap: 5px; color: var(--muted); margin-left: auto; }
-.options input { width: 15px; accent-color: var(--accent-solid); }
-.options button[aria-pressed=true] { background: var(--accent-solid); }
-.ranking { overflow: auto; padding: 0 22px 18px; }
-.columns, .entry { display: grid; grid-template-columns: minmax(0,1fr) 76px 88px 78px 62px; align-items: center; text-align: right; gap: 10px; padding: 10px 12px; }
-.columns { position: sticky; top: 0; background: var(--well); z-index: 1; }
-.columns span:first-child, .identity { text-align: left; }
-.entry { width: 100%; background: var(--panel); margin-bottom: 5px; border: 1px solid transparent; font-variant-numeric: tabular-nums; scroll-margin-top: 40px; }
-.entry:hover, .entry[aria-pressed=true] { background: #303d55; border-color: #8897bb; }
-.identity img { width: 40px; height: 46px; object-fit: contain; }
-.identity small { display: block; margin-top: 3px; }
-.identity { overflow-wrap: anywhere; }
-.up { color: #64e1b3; }
-.down { color: #ff9696; }
-.chart, .history, .history div { display: flex; align-items: flex-end; gap: 3px; height: 30px; }
-i { display: block; width: 100%; background: #98a9ee; border-radius: 3px 3px 0 0; }
-aside { grid-area: 1 / 2 / 3; background: var(--panel); padding: 24px; overflow: auto; }
-aside img { display: block; height: 132px; width: 100%; object-fit: contain; margin: 20px 0; }
-h2 { color: #ffc792; font-size: 22px; }
-.price { margin: 14px 0 5px; font-size: 18px; font-weight: 700; }
-.history { height: 100px; margin: 25px 0 6px; gap: 6px; }
-.history div { height: 100%; flex: 1; flex-direction: column; justify-content: end; align-items: center; min-width: 0; }
-.history small { font-size: 10px; }
-.mod { color: #d1dbff; line-height: 1.55; margin-top: 12px; }
-.back { display: none; }
-@media (max-width: 1280px) {
-  .chart, .columns span:nth-child(2) { display: none; }
-  .columns, .entry { grid-template-columns: minmax(0,1fr) 82px 78px 55px; }
-}
-@media (max-width: 1050px) {
-  .uniques { grid-template-columns: minmax(0,1fr); position: relative; }
-  aside { display: none; }
-  aside.opened { display: block; position: absolute; inset: 0; grid-area: auto; z-index: 2; }
-  .back { display: inline-flex; margin-bottom: 12px; }
-}
-@media (max-width: 800px) {
-  .uniques { grid-area: 2 / 1; }
-  header, .ranking, aside { padding: 12px; }
-  .options { flex-wrap: nowrap; overflow: auto; }
-  .options > * { flex-shrink: 0; }
-  .entry > span:last-child, .columns span:last-child, kbd { display: none; }
-  .columns, .entry { grid-template-columns: minmax(0,1fr) 72px 76px; gap: 4px; padding: 8px 5px; }
-  .identity img { width: 28px; }
-}
-</style>
+<style scoped src="../styles/unique-catalog.css"></style>

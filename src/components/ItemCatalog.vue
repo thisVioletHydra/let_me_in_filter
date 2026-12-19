@@ -5,8 +5,8 @@
       <button v-for="entry in shortcuts" :key="entry.name" :aria-pressed="group === entry.name" @click="browse(entry.name)">
         <component :is="entry.icon" :size="17" />{{ entry.name }}<small>{{ entry.count }}</small>
       </button>
-      <button class="unique-link" :aria-pressed="group === 'Уникальные'" @click="browse('Уникальные')">
-        <TrendingUp :size="18" /> Уникальные
+      <button class="unique-link" :aria-pressed="group === 'Уникальные'" @click="browse(group === 'Уникальные' ? 'Все предметы' : 'Уникальные')">
+        <Shield :size="18" /> Уникальные
       </button>
       <h3>Категории</h3>
       <template v-for="[name, entries] in groups" :key="name">
@@ -19,13 +19,8 @@
         </div>
       </template>
     </nav>
-    <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" :rates="rates" @back="browse('Все предметы')" />
+    <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" :rates="rates" @back="browse('Все предметы'); reset()" />
     <section v-show="group !== 'Уникальные'" class="collection">
-      <label class="lookup">
-        <Search :size="19" />
-        <input ref="field" v-model="query" type="search" placeholder="Название, эффект или число…" aria-label="Поиск по каталогу" aria-keyshortcuts="/" @keydown="navigate">
-        <kbd v-if="!query">/</kbd>
-      </label>
       <div class="heading">
         <select v-model="group" aria-label="Категория" @change="browse(group)">
           <option>Уникальные</option>
@@ -42,6 +37,11 @@
           <button aria-label="Список" :aria-pressed="list" @click="list = true"><List :size="19" /></button>
         </div>
       </div>
+      <label class="lookup">
+        <Search :size="19" />
+        <input ref="field" v-model="query" type="search" placeholder="Название, эффект или число…" aria-label="Поиск по каталогу" aria-keyshortcuts="/" @keydown="navigate">
+        <kbd v-if="!query">/</kbd>
+      </label>
       <div class="filters">
         <select v-if="(groups.get(group)?.labels.size ?? 0) > 1" v-model="category" class="mobile-category" aria-label="Подкатегория" @change="effect = ''">
           <option value="">Все подкатегории</option><option v-for="label in groups.get(group)?.labels" :key="label">{{ label }}</option>
@@ -104,7 +104,7 @@ import type { TierItem } from '../market/price-tiers.ts';
 import type { useRuleLibrary } from '../composables/use-rule-library.ts';
 import type { CatalogItem } from '../studio/catalog.ts';
 
-import { TrendingUp, ChevronLeft, Clock3, Gem, LayoutGrid, List, Search, Star } from 'lucide-vue-next';
+import { Shield, ChevronLeft, Clock3, Gem, LayoutGrid, List, Search, Star } from 'lucide-vue-next';
 import { defineAsyncComponent, computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { marketGroup } from '#filter/core/studio';
 import { useCatalogHistory } from '../composables/use-catalog-history.ts';
