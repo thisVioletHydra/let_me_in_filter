@@ -108,6 +108,7 @@ import { Shield, ChevronLeft, Clock3, Gem, LayoutGrid, List, Search, Star } from
 import { defineAsyncComponent, computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { marketGroup } from '#filter/core/studio';
 import { useCatalogHistory } from '../composables/use-catalog-history.ts';
+import { readStudioState, writeStudioState } from '../composables/use-studio-state.ts';
 import { catalogGroups, comparePrices, tiers, catalogPrice, catalogItems, matchingLine, searchTerms } from '../studio/catalog.ts';
 import { vCatalogIcon } from '../studio/catalog-icon.ts';
 import { parseLookup } from '../studio/extractor.ts';
@@ -117,7 +118,6 @@ import CatalogPrice from './CatalogPrice.vue';
 import CatalogRules from './CatalogRules.vue';
 import UniquesError from './UniquesError.vue';
 import UniquesLoading from './UniquesLoading.vue';
-import { readStudioState, writeStudioState } from '../composables/use-studio-state.ts';
 
 const props = defineProps<{
   rates: ExchangeRates | undefined,
