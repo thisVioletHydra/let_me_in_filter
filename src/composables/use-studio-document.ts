@@ -29,7 +29,7 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
   const revision = ref<string | null>(null);
   const gameFile = ref('');
   const market = ref<Market>();
-  const refresh = useMarketRefresh(market, pages);
+  const refresh = useMarketRefresh(market, pages, () => void syncPublishedFilter());
 
   const economyUnit = ref<Unit>('Chaos');
   const economy = computed(() => market.value ? makeEconomy(market.value) : undefined);
@@ -125,6 +125,27 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
       notify('error', 'Не удалось загрузить опубликованный фильтр и цены.');
     } finally {
       loading.value = false;
+    }
+  }
+
+  // Rules come from the published filter, so a newer price snapshot must bring them along.
+  // The filter is only replaced when it matches the snapshot on screen and the draft has no edits.
+  async function syncPublishedFilter(): Promise<void> {
+    if (dirty.value) {
+      notify('warning', 'Цены обновились, но в редакторе есть правки. Скачай свежий фильтр или перезагрузи страницу.');
+
+      return;
+    }
+
+    try {
+      const { source: text, market: snapshot } = await readPublishedFilter();
+      if (dirty.value || market.value?.fetchedAt !== snapshot.fetchedAt)
+        return;
+
+      setDocument(text);
+      savedSource.value = source.value;
+    } catch {
+      notify('warning', 'Не удалось обновить опубликованный фильтр в соответствии с новыми ценами.');
     }
   }
 
