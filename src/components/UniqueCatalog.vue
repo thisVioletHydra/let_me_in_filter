@@ -86,6 +86,7 @@
       <div class="price">≈ <CatalogPrice :divines="current.price" :rates="rates" /></div>
       <a :href="'https://www.poe2wiki.net/wiki/' + encodeURIComponent(current.name.replaceAll(' ', '_'))" target="_blank" rel="noopener">PoE2 Wiki ↗</a>
       <a v-if="current.guide?.url" :href="'https://poe2db.tw/ru/' + current.guide.url" target="_blank" rel="noopener">PoE2DB ↗</a>
+      <button class="button copy-link" type="button" @click="copyLink(current)">{{ copied ? 'Ссылка скопирована' : 'Скопировать ссылку' }}</button>
     </aside>
   </section>
 </template>
@@ -161,6 +162,44 @@ const icons = new Map(Object.entries(slotIcons));
 const slots = categories.map((name) => ({ name, icon: icons.get(name) ?? 'M3 12L12 3L21 12L12 21Z' }));
 type Unique = typeof catalog[number];
 
+// Items are linked by name and base, because the numeric id changes with each snapshot.
+function itemKey(item: Unique): string {
+  return `${item.name} ${item.base}`;
+}
+
+const linkedKey = new URLSearchParams(window.location.hash.slice(1)).get('item') ?? '';
+const linkedIndex = linkedKey ? catalog.findIndex((item) => itemKey(item) === linkedKey) : -1;
+opened.value = linkedIndex >= 0;
+selected.value = linkedIndex;
+
+function writeItemHash(key: string | null): void {
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  if (key)
+    params.set('item', key);
+  else
+    params.delete('item');
+
+  const text = params.toString();
+  const hash = text ? `#${text}` : '';
+  if (window.location.hash !== hash)
+    window.history.replaceState(null, '', window.location.pathname + window.location.search + hash);
+}
+
+const copied = ref(false);
+async function copyLink(item: Unique): Promise<void> {
+  const params = new URLSearchParams({ group: 'Уникальные', item: itemKey(item) });
+  const url = `${window.location.origin}${window.location.pathname}#${params.toString()}`;
+  try {
+    await navigator.clipboard.writeText(url);
+    copied.value = true;
+    window.setTimeout(() => {
+      copied.value = false;
+    }, 2000);
+  } catch {
+    window.prompt('Скопируй ссылку', url);
+  }
+}
+
 function tierOf(item: Unique): string {
   return basis.value === 'Тир по рынку' ? item.tier : item.drop;
 }
@@ -226,6 +265,7 @@ function reset(): void {
 function choose(item: Unique): void {
   selected.value = item.id;
   opened.value = true;
+  writeItemHash(itemKey(item));
 }
 
 function navigate(event: KeyboardEvent): void {
