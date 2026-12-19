@@ -5,16 +5,18 @@ import type { Drop } from '#studio/drop-preview';
 import type { useRuleLibrary } from './use-rule-library.ts';
 import type { Notify } from './use-studio-document.ts';
 
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { command, groupOf, marketGroup, rulePool, tags } from '#filter/core/studio';
 import { findItemQuote } from '#market/economy';
 import { poolLabels } from '#market/tiers';
 import { previewDrop, previewSound } from '#studio/drop-preview';
 import { useGameAlert } from '../studio/studio-audio.ts';
-import { readIconCatalogue } from '../studio/studio-files.ts';
 import { itemInfo } from '../studio/studio-item-info.ts';
 import { groundSprite, minimapSizes, namedColor, labelStyle } from '../studio/studio-look.ts';
 import { conditionalItem } from '../market/price-tiers.ts';
+
+import icons from '../../public/item-icons/index.json';
+import extraIcons from '../data/extra-icons.json';
 
 type DropSceneOptions = {
   draft: Ref<FilterDocument>,
@@ -26,10 +28,14 @@ type DropSceneOptions = {
   pages: boolean,
 };
 
+const iconCatalogue = new Map(Object.entries({ ...extraIcons, ...icons }));
+// These partial BaseType conditions match a family rather than one item.
+iconCatalogue.set('Catalyst', icons['Adaptive Catalyst']);
+iconCatalogue.set('Essence of', icons['Essence of Abrasion']);
+iconCatalogue.set('Greater Essence of', icons['Greater Essence of Abrasion']);
+
 export function useDropScene({ draft, library, market, source, convertPrice, notify, pages }: DropSceneOptions) {
   const { classes, itemName, ruleCategory, selected } = library;
-
-  const iconCatalogue = ref(new Map<string, string>());
 
   const testDrop = ref(false);
   const testName = ref('');
@@ -180,21 +186,13 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
   }
 
   function spriteFor(name: string): string | undefined {
-    const filename = iconCatalogue.value.get(name);
+    const filename = iconCatalogue.get(name);
 
     return filename === undefined
       ? groundSprite(name)
       : `${import.meta.env.BASE_URL}item-icons/${filename}`;
   }
 
-  onMounted(() => {
-    void readIconCatalogue().then((catalogue) => {
-      if (catalogue !== undefined)
-        iconCatalogue.value = catalogue;
-    }).catch((failure: unknown) => {
-      console.warn('Не удалось прочитать локальные иконки:', failure);
-    });
-  });
   onBeforeUnmount(stopGameAlert);
 
   return {

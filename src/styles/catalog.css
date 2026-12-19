@@ -113,7 +113,7 @@ em { color: #d3dcff; font-style: normal; line-height: 1.55; }
 }
 @media (max-width: 800px) {
   .shelf, .heading h1, kbd { display: none; }
-  .heading select, .mobile-category { display: block; width: auto; inline-size: auto; max-width: 60%; }
+  .heading > select, .mobile-category { display: block; width: auto; inline-size: auto; max-width: 60%; }
   .collection, .detail { grid-area: 2 / 1; padding: 12px; gap: 10px; }
   .filters { flex-wrap: nowrap; overflow-x: auto; flex-shrink: 0; }
   .filters > * { flex-shrink: 0; }
@@ -125,3 +125,10 @@ em { color: #d3dcff; font-style: normal; line-height: 1.55; }
 
 .tiles .tile-quote { margin-top: auto; color: #ffda9c; }
 .rows .tile-quote { margin: 0 0 0 auto; flex-shrink: 0; }
+
+.heading .views select { display: block; inline-size: auto; max-width: none; margin-right: 6px; }
+@media (max-width: 540px) {
+  .heading { flex-wrap: wrap; }
+  .heading .views { width: 100%; }
+  .heading .views select { margin-right: auto; }
+}

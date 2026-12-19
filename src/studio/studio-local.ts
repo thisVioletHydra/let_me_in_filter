@@ -146,6 +146,12 @@ export function studioLocal(file: string | undefined): Plugin {
   return {
     name: 'let-me-in-studio-local',
     configureServer: (server) => {
+      server.middlewares.use('/item-icons', (request, response, next) => {
+        if (/^\/[a-f0-9]{20}\.webp$/u.test(request.url ?? ''))
+          response.setHeader('Cache-Control', 'public, max-age=86400, immutable');
+
+        next();
+      });
       server.middlewares.use('/api/local-filter', (request, response) => {
         void handle(request, response);
       });

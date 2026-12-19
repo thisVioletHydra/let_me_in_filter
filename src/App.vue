@@ -20,7 +20,8 @@
     </label>
     <ItemExtractor :library="library" :scene="scene" :rules="draft.rules" />
   </StudioToolbar>
-  <ItemCatalog v-show="browsing" ref="catalog" :rates="economy?.rates" :market="market" :rules="draft.rules" :library="library" :sprite-for="scene.spriteFor" @edit="editItem" />
+  <p v-if="browsing && !catalogReady" class="catalog-loading">Загрузка каталога…</p>
+  <ItemCatalog v-if="catalogReady" v-show="browsing" ref="catalog" :rates="economy?.rates" :market="market" :rules="draft.rules" :library="library" :sprite-for="scene.spriteFor" @edit="editItem" />
   <main v-if="!browsing" class="workspace" :data-pane="mobilePane">
     <nav class="workspace-nav segmented full" aria-label="Области редактора">
       <button
@@ -187,6 +188,11 @@ function navigateSearch(event: KeyboardEvent): void {
 
 const files = useStudioDocument({ draft, library, notify, confirmAction, pages });
 const { economy, economyUnit, market, source, syntaxErrors, syntaxIssues } = files;
+const catalogReady = ref(false);
+watch(files.loading, (loading) => {
+  if (!loading)
+    catalogReady.value = true;
+}, { once: true });
 const prices = useStudioPrices(files);
 const scene = useDropScene({ draft, library, market, source, convertPrice: prices.convertPrice, notify, pages });
 const { sceneName, simulation, testName } = scene;
@@ -240,6 +246,7 @@ function showIssue(block: number): void {
 </script>
 
 <style>
+.catalog-loading { grid-area: 2 / 1 / 3 / -1; place-self: center; color: var(--muted); }
 @media (min-width: 1131px) {
   #app:has(.workspace) { --nav: clamp(320px, 22vw, 396px); }
 }

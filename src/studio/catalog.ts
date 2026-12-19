@@ -120,3 +120,26 @@ export function catalogPrice(item: CatalogItem, market?: Market, rule = item.rul
     gemLevel: level === undefined ? undefined : Number(level),
   })?.divines;
 }
+
+export function comparePrices(first: number | undefined, second: number | undefined, descending: boolean): number {
+  if (first === undefined)
+    return second === undefined ? 0 : 1;
+
+  if (second === undefined)
+    return -1;
+
+  return descending ? second - first : first - second;
+}
+
+export function catalogGroups(items: CatalogItem[]): Map<string, { count: number, labels: Set<string>, icon: string }> {
+  const map = new Map<string, { count: number, labels: Set<string>, icon: string }>();
+
+  for (const item of items) {
+    const entry = map.get(item.group) ?? { count: 0, labels: new Set<string>(), icon: item.name };
+    entry.count++;
+    entry.labels.add(item.label);
+    map.set(item.group, entry);
+  }
+
+  return map;
+}

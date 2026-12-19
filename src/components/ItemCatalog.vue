@@ -33,6 +33,11 @@
         </select>
         <h1>{{ category || group }}</h1><small aria-live="polite">{{ results.length }}</small>
         <div class="views">
+          <select v-model="order" aria-label="Сортировка по цене">
+            <option value="default">По умолчанию</option>
+            <option value="desc">Сначала дорогие</option>
+            <option value="asc">Сначала дешёвые</option>
+          </select>
           <button aria-label="Сетка" :aria-pressed="!list" @click="list = false"><LayoutGrid :size="17" /></button>
           <button aria-label="Список" :aria-pressed="list" @click="list = true"><List :size="19" /></button>
         </div>
@@ -52,11 +57,11 @@
       </div>
       <div v-if="results.length" ref="tiles" class="tiles" :class="{ rows: list || terms.length > 0 }">
         <button v-for="item in results" :key="item.name" :aria-pressed="current?.name === item.name" @click="choose(item)">
-          <img v-if="spriteFor(item.name)" :src="spriteFor(item.name)" loading="lazy" alt=""><Gem v-else :size="28" />
+          <img v-if="spriteFor(item.name)" v-catalog-icon="spriteFor(item.name)" :data-src="spriteFor(item.name)" width="54" height="54" alt=""><Gem v-else :size="28" />
           <span><b>{{ item.name }}</b><small>{{ item.info?.ru || item.label }}</small>
             <em v-if="terms.length">{{ matchingLine(item.lines, terms) }}</em>
           </span>
-          <CatalogPrice class="tile-quote" :divines="item.price" :rates="rates" />
+          <CatalogPrice compact class="tile-quote" :divines="item.price" :rates="rates" />
           <Star v-if="favorites.includes(item.name)" class="star" :size="14" fill="currentColor" />
           <strong v-if="item.tier" :style="{ color: item.color }">{{ item.tier }}</strong>
         </button>
@@ -103,7 +108,8 @@ import { TrendingUp, ChevronLeft, Clock3, Gem, LayoutGrid, List, Search, Star } 
 import { defineAsyncComponent, computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { marketGroup } from '#filter/core/studio';
 import { useCatalogHistory } from '../composables/use-catalog-history.ts';
-import { tiers, catalogPrice, catalogItems, matchingLine, searchTerms } from '../studio/catalog.ts';
+import { catalogGroups, comparePrices, tiers, catalogPrice, catalogItems, matchingLine, searchTerms } from '../studio/catalog.ts';
+import { vCatalogIcon } from '../studio/catalog-icon.ts';
 import { parseLookup } from '../studio/extractor.ts';
 import { paint, rgb } from '../studio/studio-look.ts';
 
@@ -128,29 +134,25 @@ const category = ref('');
 const effect = ref('');
 const status = ref('');
 const tier = ref('');
+const order = ref<'default' | 'desc' | 'asc'>('default');
 const list = ref(false);
 const inspecting = ref(false);
 const selected = ref('');
 
 const { favorites, recent } = useCatalogHistory();
 
+function tierColor(rule: Rule): string {
+  const channels = rgb(rule, 'SetBorderColor');
+
+  return Math.max(...channels.slice(0, 3)) < 100 ? '#c4d2e8' : paint(channels);
+}
+
 const items = computed(() => catalogItems(props.rules).map((item) => {
   const rule = item.rules.find((entry) => marketGroup(entry));
 
-  return { ...item, price: catalogPrice(item, props.market), tier: rule && marketGroup(rule)?.tier, color: rule && paint(rgb(rule, 'SetBorderColor')) };
+  return { ...item, price: catalogPrice(item, props.market), tier: rule && marketGroup(rule)?.tier, color: rule && tierColor(rule) };
 }));
-const groups = computed(() => {
-  const map = new Map<string, { count: number, labels: Set<string>, icon: string }>();
-
-  for (const item of items.value) {
-    const entry = map.get(item.group) ?? { count: 0, labels: new Set<string>(), icon: item.name };
-    entry.count++;
-    entry.labels.add(item.label);
-    map.set(item.group, entry);
-  }
-
-  return map;
-});
+const groups = computed(() => catalogGroups(items.value));
 const shortcuts = computed(() => [
   { name: 'Все предметы', icon: LayoutGrid, count: items.value.length },
   { name: 'Избранное', icon: Star, count: favorites.value.length },
@@ -208,12 +210,15 @@ const results = computed(() => {
     return rules.length ? [{ ...item, rules, price: catalogPrice(item, props.market, rules[0]) }] : [];
   });
 
+  if (order.value !== 'default')
+    return matches.sort((a, b) => comparePrices(a.price, b.price, order.value === 'desc'));
+
   if (terms.value.length === 0)
     return matches;
 
-  const titleMatch = (item: CatalogItem) => Number(item.title.includes(query.value.trim().toLowerCase()));
+  const term = query.value.trim().toLowerCase();
 
-  return matches.sort((a, b) => titleMatch(b) - titleMatch(a));
+  return matches.sort((a, b) => Number(b.title.includes(term)) - Number(a.title.includes(term)));
 });
 const current = computed(() => results.value.find((item) => item.name === selected.value) ?? results.value[0]);
 const similar = computed(() => {
@@ -227,7 +232,7 @@ const similar = computed(() => {
     && (!tags.length || tags.some((tag) => other.text.includes(searchTerms(tag)[0])))).slice(0, 4);
 });
 
-watch([query, group, category, effect, tier, status], () => {
+watch([query, group, category, effect, tier, status, order], () => {
   tiles.value?.scrollTo(0, 0);
   inspecting.value = false;
   selected.value = '';
