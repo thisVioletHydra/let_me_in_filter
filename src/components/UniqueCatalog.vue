@@ -86,7 +86,7 @@
       <div class="price">≈ <CatalogPrice :divines="current.price" :rates="rates" /></div>
       <a :href="'https://www.poe2wiki.net/wiki/' + encodeURIComponent(current.name.replaceAll(' ', '_'))" target="_blank" rel="noopener">PoE2 Wiki ↗</a>
       <a v-if="current.guide?.url" :href="'https://poe2db.tw/ru/' + current.guide.url" target="_blank" rel="noopener">PoE2DB ↗</a>
-      <button class="button copy-link" type="button" @click="copyLink(current)">{{ copied ? 'Ссылка скопирована' : 'Скопировать ссылку' }}</button>
+      <button class="button copy-link" type="button" @click="copyLink(current)">{{ copyLabel }}</button>
     </aside>
   </section>
 </template>
@@ -185,81 +185,21 @@ function writeItemHash(key: string | null): void {
     window.history.replaceState(null, '', window.location.pathname + window.location.search + hash);
 }
 
-const copied = ref(false);
+const copyState = ref<'idle' | 'copied' | 'failed'>('idle');
+const copyLabel = computed(() => ({ idle: 'Скопировать ссылку', copied: 'Ссылка скопирована', failed: 'Не удалось скопировать' })[copyState.value]);
+
 async function copyLink(item: Unique): Promise<void> {
   const params = new URLSearchParams({ group: 'Уникальные', item: itemKey(item) });
   const url = `${window.location.origin}${window.location.pathname}#${params.toString()}`;
   try {
     await navigator.clipboard.writeText(url);
-    copied.value = true;
-    window.setTimeout(() => {
-      copied.value = false;
-    }, 2000);
+    copyState.value = 'copied';
   } catch {
-    window.prompt('Скопируй ссылку', url);
+    copyState.value = 'failed';
   }
-}
-
-function tierOf(item: Unique): string {
-  return basis.value === 'Тир по рынку' ? item.tier : item.drop;
-}
-
-function score(item: Unique): number {
-  if (sortMode.value === 'Сначала дорогие' || sortMode.value === 'Сначала дешёвые') {
-    if (!(item.price > 0))
-      return Infinity;
-
-    return sortMode.value === 'Сначала дорогие' ? -item.price : item.price;
-  }
-
-  return sortMode.value === 'По имени' || tierOf(item) === '?' ? availableTiers.value.length : availableTiers.value.indexOf(tierOf(item));
-}
-
-const matches = computed(() => {
-  const terms = query.value.toLowerCase().trim().split(/\s+/u);
-
-  return catalog.filter((item) => terms.every((term) => item.text.includes(term)));
-});
-const tierCounts = computed(() => {
-  const byTier = new Map<string, number>();
-  let total = 0;
-
-  for (const item of matches.value) {
-    if (category.value && item.category !== category.value)
-      continue;
-
-    const tier = tierOf(item);
-    byTier.set(tier, (byTier.get(tier) ?? 0) + 1);
-    total++;
-  }
-
-  return { byTier, total };
-});
-const filtered = computed(() => matches.value.filter((item) => !marketFilter.value || tierOf(item) === marketFilter.value));
-const counts = computed(() => {
-  const totals = new Map<string, number>();
-
-  for (const item of filtered.value)
-    totals.set(item.category, (totals.get(item.category) ?? 0) + 1);
-
-  return totals;
-});
-const results = computed(() => filtered.value
-  .filter((item) => !category.value || item.category === category.value)
-  .sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name)));
-const current = computed(() => results.value.find((item) => item.id === selected.value) ?? results.value[0]);
-
-watch(results, () => {
-  selected.value = -1;
-  opened.value = false;
-  list.value?.scrollTo(0, 0);
-  list.value?.parentElement?.scrollTo(0, 0);
-});
-
-function reset(): void {
-  query.value = '';
-  category.value = '';
-  marketFilter.value = '';
+  window.setTimeout(() => {
+    copyState.value = 'idle';
+  }, 2000);
 }
 
 function choose(item: Unique): void {
