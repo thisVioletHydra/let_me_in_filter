@@ -45,7 +45,7 @@
     <div ref="list" class="ranking">
       <button v-for="item in results" :key="item.id" class="entry" :data-forge="item.forge" :aria-pressed="current === item" @click="choose(item)">
         <span v-if="tierOf(item) !== '?'" class="tier" :class="{ mythic: tierOf(item) === 'T0' }">≈{{ tierOf(item) }}</span>
-        <img :src="item.icon" loading="lazy" alt="" referrerpolicy="no-referrer">
+        <img draggable="false" :src="item.icon" loading="lazy" alt="" referrerpolicy="no-referrer">
         <b>{{ item.name }}</b>
         <small>{{ item.baseName }} {{ item.variant }}</small>
         <span v-if="item.forge" class="forge-label">{{ item.forgeLabel }}</span>
@@ -57,7 +57,7 @@
       <button class="back" @click="opened = false">← К списку</button>
       <small>{{ current.category }}</small>
       <span v-if="current.forge" class="forge-label" :data-forge="current.forge">{{ current.forgeLabel }}</span>
-      <img :src="current.icon" alt="" referrerpolicy="no-referrer">
+      <img draggable="false" :src="current.icon" alt="" referrerpolicy="no-referrer">
       <h2 class="pair"><span lang="en">{{ current.name }}</span><span lang="ru">{{ current.guide?.title }}</span></h2>
       <p class="pair"><span lang="en">{{ current.base }}</span><span lang="ru">{{ current.guide?.base }}</span></p>
       <p v-if="current.variant">{{ current.variant }}</p>

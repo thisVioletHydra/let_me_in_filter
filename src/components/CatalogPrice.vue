@@ -2,7 +2,7 @@
   <b class="catalog-price" :title="price ? price.unit + ' Orb' : 'Нет котировки'">
     <span v-if="compact">{{ parts.whole }}<small>{{ parts.fraction }}</small></span>
     <template v-else>{{ formatPrice(price?.amount) }}</template>
-    <img v-if="price" :src="moneyIcons[price.unit]" :alt="price.unit" width="17" height="17">
+    <img draggable="false" v-if="price" :src="moneyIcons[price.unit]" :alt="price.unit" width="17" height="17">
     <abbr v-if="compact && price" :class="price.unit" aria-hidden="true">{{ labels[price.unit] }}</abbr>
   </b>
 </template>

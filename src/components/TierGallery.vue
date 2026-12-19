@@ -14,12 +14,12 @@
         :title="`${tile.item.name} · ${tile.mechanic}`"
         @click="emit('choose', tile.item)"
       >
-        <img v-if="spriteFor(tile.item.name)" :src="spriteFor(tile.item.name)" alt="" loading="lazy" decoding="async" width="44" height="44">
+        <img draggable="false" v-if="spriteFor(tile.item.name)" :src="spriteFor(tile.item.name)" alt="" loading="lazy" decoding="async" width="44" height="44">
         <span class="tile-name">{{ tile.item.name }}</span>
         <span class="tile-price">
           <template v-if="tile.price">
             {{ tile.price.whole }}<small>{{ tile.price.fraction }}</small>
-            <img :src="moneyIcons[unit]" alt="" width="13" height="13">
+            <img draggable="false" :src="moneyIcons[unit]" alt="" width="13" height="13">
           </template>
           <template v-else>Нет котировки</template>
         </span>

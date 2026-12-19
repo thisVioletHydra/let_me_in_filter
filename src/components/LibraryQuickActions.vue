@@ -8,13 +8,13 @@
       :aria-label="`Валюта цен: ${unit}. Переключить на ${nextUnit}`"
       @click="unit = nextUnit"
     >
-      <img :src="moneyIcons[unit]" alt="" width="20" height="20">
+      <img draggable="false" :src="moneyIcons[unit]" alt="" width="20" height="20">
     </button>
     <button v-if="hasEconomy" type="button" title="Цены тиров и формула порогов" aria-label="Цены тиров" @click="emit('prices')">
       <ChartColumn :size="17" />
     </button>
     <button v-if="divine" type="button" title="Divine Orb — опора тира S (1 div)" aria-label="Открыть правило Divine Orb" @click="emit('divine')">
-      <img :src="moneyIcons.Divine" alt="" width="18" height="18">
+      <img draggable="false" :src="moneyIcons.Divine" alt="" width="18" height="18">
       <b>S</b>
     </button>
     <button type="button" :title="`Скрытые правила: ${hiddenCount}`" :aria-label="`Скрытые правила: ${hiddenCount}`" @click="emit('hidden')">

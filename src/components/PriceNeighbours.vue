@@ -8,10 +8,10 @@
       <li v-for="row in rows" :key="row.key">
         <button type="button" :class="{ current: row.current }" :disabled="row.target === undefined" @click="row.target && emit('choose', row.target)">
           <b class="neighbour-rank">№{{ row.rank }}</b>
-          <img v-if="spriteFor(row.name)" :src="spriteFor(row.name)" alt="" width="20" height="20" loading="lazy">
+          <img draggable="false" v-if="spriteFor(row.name)" :src="spriteFor(row.name)" alt="" width="20" height="20" loading="lazy">
           <span class="neighbour-name">{{ row.name }}<small v-if="row.level !== undefined"> · ур. {{ row.level }}</small></span>
           <span class="neighbour-tier" :style="{ color: tierColors[row.tier] }">{{ row.tier }}</span>
-          <span class="neighbour-price">{{ money(row.divines) }} <img :src="moneyIcons[unit]" alt="" width="13" height="13"></span>
+          <span class="neighbour-price">{{ money(row.divines) }} <img draggable="false" :src="moneyIcons[unit]" alt="" width="13" height="13"></span>
         </button>
       </li>
     </ol>

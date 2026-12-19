@@ -11,7 +11,7 @@
       <h3>Категории</h3>
       <template v-for="[name, entries] in groups" :key="name">
         <button :aria-pressed="group === name" @click="browse(name)">
-          <img v-if="spriteFor(entries.icon)" :src="spriteFor(entries.icon)" alt=""><Gem v-else :size="18" />
+          <img draggable="false" v-if="spriteFor(entries.icon)" :src="spriteFor(entries.icon)" alt=""><Gem v-else :size="18" />
           {{ name }}<small>{{ entries.count }}</small>
         </button>
         <div v-if="group === name && entries.labels.size > 1" class="subgroups">
@@ -57,7 +57,7 @@
       </div>
       <div v-if="results.length" ref="tiles" class="tiles" :class="{ rows: list || terms.length > 0 }">
         <button v-for="item in results" :key="item.name" :aria-pressed="current?.name === item.name" @click="choose(item)">
-          <img v-if="spriteFor(item.name)" v-catalog-icon="spriteFor(item.name)" :data-src="spriteFor(item.name)" width="54" height="54" alt=""><Gem v-else :size="28" />
+          <img draggable="false" v-if="spriteFor(item.name)" v-catalog-icon="spriteFor(item.name)" :data-src="spriteFor(item.name)" width="54" height="54" alt=""><Gem v-else :size="28" />
           <span><b>{{ item.name }}</b><small>{{ item.info?.ru || item.label }}</small>
             <em v-if="terms.length">{{ matchingLine(item.lines, terms) }}</em>
           </span>
@@ -77,7 +77,7 @@
         <small>{{ current.group }} {{ current.group === current.label ? '' : ' / ' + current.label }}</small>
         <button class="favorite" aria-label="В избранное" :aria-pressed="favorites.includes(current.name)" @click="favorite(current.name)"><Star :size="19" /></button>
       </div>
-      <img v-if="spriteFor(current.name)" class="portrait" :src="spriteFor(current.name)" alt="">
+      <img draggable="false" v-if="spriteFor(current.name)" class="portrait" :src="spriteFor(current.name)" alt="">
       <h1>{{ current.name }}</h1>
       <h2>{{ current.info?.ru }}</h2>
       <p>{{ current.info?.kind }}</p>
@@ -89,7 +89,7 @@
       <template v-if="similar.length">
         <h3>Похожие предметы</h3>
         <button v-for="item in similar" :key="item.name" class="related" @click="choose(item)">
-          <img v-if="spriteFor(item.name)" :src="spriteFor(item.name)" alt="">{{ item.name }}
+          <img draggable="false" v-if="spriteFor(item.name)" :src="spriteFor(item.name)" alt="">{{ item.name }}
         </button>
       </template>
     </aside>

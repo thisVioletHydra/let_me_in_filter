@@ -13,6 +13,9 @@ export function useMarketRefresh(market: Ref<Market | undefined>, pages: boolean
   const now = ref(Date.now());
   const elapsed = computed(() => (now.value - offset) % period);
   const progress = computed(() => elapsed.value / period);
+  const remaining = computed(() => Math.ceil((period - elapsed.value) / minute));
+  const nextRun = computed(() => new Date(now.value - elapsed.value + period)
+    .toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }));
   const pending = computed(() => Date.parse(market.value?.fetchedAt ?? '') < now.value - elapsed.value);
   let timer: number | undefined;
   let retryAt = 0;
@@ -61,5 +64,5 @@ export function useMarketRefresh(market: Ref<Market | undefined>, pages: boolean
     document.removeEventListener('visibilitychange', tick);
   });
 
-  return { pending, progress };
+  return { nextRun, pending, progress, remaining };
 }

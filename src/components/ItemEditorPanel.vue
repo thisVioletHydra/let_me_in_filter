@@ -24,7 +24,7 @@
         <div class="item-price" :title="price ? `Снимок poe.ninja · ${marketTime}` : undefined">
           <span>{{ testDrop && sample.stack > 1 ? 'Цена стопки' : 'Цена за штуку' }}</span>
           <strong v-if="price" class="money">
-            <span>{{ pricePieces.whole }}<small class="money-fraction">{{ pricePieces.fraction }}</small></span> <img :src="moneyIcons[economyUnit]" alt="" width="18" height="18"> <span class="money-unit">{{ economyUnit }}</span>
+            <span>{{ pricePieces.whole }}<small class="money-fraction">{{ pricePieces.fraction }}</small></span> <img draggable="false" :src="moneyIcons[economyUnit]" alt="" width="18" height="18"> <span class="money-unit">{{ economyUnit }}</span>
           </strong>
           <strong v-else>Нет котировки</strong>
           <small v-if="price && economyUnit !== 'Divine'">{{ formatPrice(price.divines) }} Divine</small>
@@ -74,7 +74,7 @@
       </div>
       <div class="stage" :style="{ '--beam': namedColor(sceneBeam[0]) }">
         <div v-if="sceneVisible && sceneBeamOn" :key="beamReplay" class="beam" :class="{ 'beam-replay': beamReplay > 0 && sceneBeam[1] === 'Temp' }" aria-hidden="true"></div>
-        <img v-if="itemSprite" :src="itemSprite" class="ground-item ground-sprite" alt="" width="48" height="48">
+        <img draggable="false" v-if="itemSprite" :src="itemSprite" class="ground-item ground-sprite" alt="" width="48" height="48">
         <div v-else class="ground-item ground-marker" aria-hidden="true"></div>
         <div class="drop" :class="{ muted: !sceneVisible }">
           <span v-if="!sceneVisible" class="drop-off">{{ sceneRule?.enabled ? (testDrop ? 'СКРЫТО В ЭТОЙ ЗОНЕ' : 'ПРАВИЛО СКРЫТИЯ') : 'ПРАВИЛО ВЫКЛЮЧЕНО' }}</span>
