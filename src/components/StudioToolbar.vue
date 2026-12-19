@@ -98,10 +98,10 @@ const ring = ref<HTMLButtonElement>();
 const percent = computed(() => `${Math.round(progress.value * 100)}%`);
 
 function closeOnOutside(event: PointerEvent): void {
-  if (!open.value || !snapshot.value || !(event.target instanceof Node))
-    return;
-
-  if (!snapshot.value.contains(event.target))
+  const target = event.target instanceof Node ? event.target : null;
+  const root = snapshot.value ?? null;
+  const outside = target !== null && root !== null && root.contains(target) === false;
+  if (open.value && outside)
     open.value = false;
 }
 
