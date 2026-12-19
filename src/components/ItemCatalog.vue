@@ -115,6 +115,8 @@ import { paint, rgb } from '../studio/studio-look.ts';
 
 import CatalogPrice from './CatalogPrice.vue';
 import CatalogRules from './CatalogRules.vue';
+import UniquesError from './UniquesError.vue';
+import UniquesLoading from './UniquesLoading.vue';
 
 const props = defineProps<{
   rates: ExchangeRates | undefined,
@@ -124,7 +126,31 @@ const props = defineProps<{
   spriteFor: (name: string) => string | undefined,
 }>();
 const emit = defineEmits<{ edit: [item: TierItem] }>();
-const UniqueCatalog = defineAsyncComponent(() => import('./UniqueCatalog.vue'));
+// After a deploy, an open tab can request a chunk name that no longer exists.
+// Reload once per session to pick up the new build; a second failure shows a message instead.
+const reloadKey = 'loot.chunk-reload';
+const UniqueCatalog = defineAsyncComponent({
+  loader: () => import('./UniqueCatalog.vue'),
+  loadingComponent: UniquesLoading,
+  errorComponent: UniquesError,
+  delay: 0,
+  onError: (_error, retry, fail, attempts) => {
+    if (attempts <= 1) {
+      retry();
+
+      return;
+    }
+
+    if (sessionStorage.getItem(reloadKey) === null) {
+      sessionStorage.setItem(reloadKey, '1');
+      window.location.reload();
+
+      return;
+    }
+
+    fail();
+  },
+});
 const uniques = useTemplateRef<InstanceType<typeof UniqueCatalog>>('uniques');
 const field = useTemplateRef<HTMLInputElement>('field');
 const tiles = useTemplateRef<HTMLElement>('tiles');

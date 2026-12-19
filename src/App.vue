@@ -84,6 +84,7 @@ import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from
 import { useDropScene } from './composables/use-drop-scene.ts';
 import { useRuleActions } from './composables/use-rule-actions.ts';
 import { useRuleLibrary } from './composables/use-rule-library.ts';
+import { readStudioState, writeStudioState } from './composables/use-studio-state.ts';
 import { useStudioDocument } from './composables/use-studio-document.ts';
 import { useStudioPrices } from './composables/use-studio-prices.ts';
 
@@ -101,19 +102,22 @@ import fallback from './filter/data/originFilter.filter?raw';
 import SyntaxReport from './components/SyntaxReport.vue';
 import TierGallery from './components/TierGallery.vue';
 
-const browsing = ref(true);
+const savedState = readStudioState();
+const browsing = ref(savedState.browsing ?? true);
 const catalog = useTemplateRef<InstanceType<typeof ItemCatalog>>('catalog');
 const draft = ref<FilterDocument>(parseFilter(fallback));
 const pages = import.meta.env.MODE === 'pages';
-const tab = ref<'items' | 'code'>('items');
-const inspector = ref<'look' | 'effects' | 'conditions'>('look');
+const tab = ref<'items' | 'code'>(savedState.tab ?? 'items');
+const inspector = ref<'look' | 'effects' | 'conditions'>(savedState.inspector ?? 'look');
 const confirmDialog = useTemplateRef<InstanceType<typeof ConfirmDialog>>('confirmDialog');
 const economyDialog = useTemplateRef<InstanceType<typeof MarketPricesDialog>>('economyDialog');
 const validationDialog = useTemplateRef<InstanceType<typeof SyntaxReport>>('validationDialog');
 const notices = useTemplateRef<InstanceType<typeof StudioNotices>>('notices');
 
 const library = useRuleLibrary(draft);
-const { activeGroup, marketPool, mobilePane, pickRule, query, selected, selectRule } = library;
+const { activeGroup, marketPool, mobilePane, pickRule, query, selected, selectedIndex, selectRule } = library;
+activeGroup.value = savedState.group ?? activeGroup.value;
+query.value = savedState.query ?? query.value;
 const search = useTemplateRef<HTMLInputElement>('search');
 const results = library.visibleRules;
 const cursor = ref(-1);
@@ -190,9 +194,29 @@ const files = useStudioDocument({ draft, library, notify, confirmAction, pages }
 const { economy, economyUnit, market, source, syntaxErrors, syntaxIssues } = files;
 const catalogReady = ref(false);
 watch(files.loading, (loading) => {
-  if (!loading)
-    catalogReady.value = true;
+  if (loading)
+    return;
+
+  catalogReady.value = true;
+  // The published or local filter replaces the rules after startup, so the saved rule is restored here.
+  const rule = savedState.rule === undefined ? undefined : draft.value.rules[savedState.rule];
+  if (rule)
+    selectRule(rule);
 }, { once: true });
+
+watch([browsing, tab, inspector, query, activeGroup, selectedIndex], () => {
+  if (files.loading.value)
+    return;
+
+  writeStudioState({
+    browsing: browsing.value,
+    tab: tab.value,
+    inspector: inspector.value,
+    query: query.value,
+    group: activeGroup.value,
+    rule: selectedIndex.value < 0 ? undefined : selectedIndex.value,
+  });
+});
 const prices = useStudioPrices(files);
 const scene = useDropScene({ draft, library, market, source, convertPrice: prices.convertPrice, notify, pages });
 const { sceneName, simulation, testName } = scene;
