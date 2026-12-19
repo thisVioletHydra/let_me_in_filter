@@ -10,6 +10,7 @@ import { checkFilter } from '#filter/validation/validate';
 import { makeEconomy } from '#market/economy';
 import { readMarket } from '#market/snapshot';
 import { readLocalFilter, readPublishedFilter, writeLocalFilter } from '../studio/studio-files.ts';
+import { useMarketRefresh } from './use-market-refresh.ts';
 
 export type Notify = (kind: 'success' | 'error' | 'warning', text: string, report?: boolean) => void;
 
@@ -28,6 +29,7 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
   const revision = ref<string | null>(null);
   const gameFile = ref('');
   const market = ref<Market>();
+  const refresh = useMarketRefresh(market, pages);
 
   const economyUnit = ref<Unit>('Chaos');
   const economy = computed(() => market.value ? makeEconomy(market.value) : undefined);
@@ -219,12 +221,14 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
   });
 
   return {
+    pages,
     connected,
     loading,
     saving,
     dirty,
     gameFile,
     market,
+    refresh,
     economy,
     economyUnit,
     source,

@@ -14,7 +14,17 @@
           = {{ formatPrice(rate.amount) }} <img :src="moneyIcons[rate.to]" :alt="rate.to" :title="rate.to" width="16" height="16">
         </dd>
       </div>
-      <div v-if="market" class="snapshot">
+      <div v-if="market && pages" class="snapshot automatic" :title="'Последний снимок рынка · ' + marketTime">
+        <dt>
+          <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true" :class="{ pending }">
+            <circle cx="18" cy="18" r="15" />
+            <circle class="arc" cx="18" cy="18" r="15" pathLength="100" :stroke-dasharray="(pending ? 25 : progress * 100) + ' 100'" />
+          </svg>
+          Автообновление рынка
+        </dt>
+        <dd aria-live="polite">{{ pending ? 'Ждём свежие цены' : 'Уникалки · ежедневно' }}</dd>
+      </div>
+      <div v-else-if="market" class="snapshot">
         <dt>Обновлено</dt>
         <dd><time :datetime="market.fetchedAt">{{ marketTime }}</time></dd>
       </div>
@@ -55,6 +65,7 @@ const props = defineProps<{
 const emit = defineEmits<{ validate: [] }>();
 
 const {
+  pages,
   connected,
   loading,
   saving,
@@ -65,6 +76,7 @@ const {
   exportFilter,
 } = props.files;
 
+const { pending, progress } = props.files.refresh;
 const { marketRates, marketTime } = props.prices;
 
 const fileInput = ref<HTMLInputElement>();
@@ -98,5 +110,25 @@ import.meta.hot?.on('studio:build', (hash: unknown) => {
     border: 0;
     padding: 0;
   }
+}
+.topbar .market-rates .automatic {
+  display: grid;
+  position: relative;
+  padding-left: 54px;
+  gap: 2px;
+  align-content: center;
+}
+.automatic svg { position: absolute; left: 12px; top: calc(50% - 16px); transform: rotate(-90deg); }
+.automatic circle { fill: none; stroke: #43516b; stroke-width: 3; }
+.automatic .arc { stroke: #79dbba; stroke-linecap: round; transition: stroke-dasharray 5s linear; }
+.automatic .pending .arc { transition: none; stroke: #ffca8e; }
+.automatic .pending { animation: spin-market 2s linear infinite; }
+@keyframes spin-market { to { transform: rotate(270deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .automatic .pending { animation: none; }
+  .automatic .arc { transition: none; }
+}
+@media (max-width: 800px) {
+  .topbar .market-rates .automatic { flex-basis: auto; }
 }
 </style>
