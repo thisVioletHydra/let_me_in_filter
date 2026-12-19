@@ -14,6 +14,10 @@
           = {{ formatPrice(rate.amount) }} <img :src="moneyIcons[rate.to]" :alt="rate.to" :title="rate.to" width="16" height="16">
         </dd>
       </div>
+      <div v-if="market" class="snapshot">
+        <dt>Обновлено</dt>
+        <dd><time :datetime="market.fetchedAt">{{ marketTime }}</time></dd>
+      </div>
     </dl>
     <div class="top-actions">
       <input ref="fileInput" type="file" accept=".filter,text/plain" hidden @change="importFilter">
@@ -71,3 +75,28 @@ import.meta.hot?.on('studio:build', (hash: unknown) => {
     buildHash.value = hash;
 });
 </script>
+
+<style scoped>
+.topbar .market-rates .snapshot {
+  display: grid;
+  gap: 2px;
+  padding-inline-start: 14px;
+  border-inline-start: 1px solid var(--line-hover);
+  border-radius: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.snapshot dt { font-size: 11px; }
+.snapshot dd { font-size: 13px; }
+@media (max-width: 1130px) {
+  .topbar .market-rates .snapshot { display: flex; gap: 6px; align-items: center; }
+}
+@media (max-width: 800px) {
+  .topbar .market-rates .snapshot {
+    flex-basis: 100%;
+    justify-content: center;
+    border: 0;
+    padding: 0;
+  }
+}
+</style>

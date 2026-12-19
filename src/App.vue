@@ -263,8 +263,8 @@ function showIssue(block: number): void {
 #app:not(:has(.workspace)) .market-rates { margin-inline: auto; }
 @media (min-width: 1361px) {
   #app:not(:has(.workspace)) .market-rates { gap: 22px; }
-  #app:not(:has(.workspace)) .market-rates div { display: flex; align-items: center; gap: 6px; }
-  #app:not(:has(.workspace)) .market-rates :is(dt, dd) { font-size: 14px; }
+  #app:not(:has(.workspace)) .market-rates div:not(.snapshot) { display: flex; align-items: center; gap: 6px; }
+  #app:not(:has(.workspace)) .market-rates .money { font-size: 14px; }
   #app:not(:has(.workspace)) .market-rates img { width: 21px; height: 21px; }
 }
 @media (max-width: 1130px) {

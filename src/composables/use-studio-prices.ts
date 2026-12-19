@@ -50,7 +50,6 @@ export function useStudioPrices(files: ReturnType<typeof useStudioDocument>) {
     ? new Intl.DateTimeFormat('ru-RU', {
       dateStyle: 'short',
       timeStyle: 'short',
-      timeZone: 'Asia/Bishkek',
     }).format(new Date(market.value.fetchedAt))
     : '');
   const economyRate = computed(() => economy.value?.rates[economyUnit.value]);
