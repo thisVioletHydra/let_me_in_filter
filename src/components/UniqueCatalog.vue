@@ -107,6 +107,7 @@ import { ChevronDown, LayoutGrid, Link, Search } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { items } from '../data/uniques.json';
 import { readStudioState, writeStudioState } from '../composables/use-studio-state.ts';
+import { createModTranslator } from '../studio/unique-mods.ts';
 
 import slotIcons from '../data/slot-icons.json';
 import guideData from '../data/unique-guide.json';
@@ -159,6 +160,8 @@ function marketTier(price: number, listings: number): string {
   return marketTiers[thresholds.findIndex((threshold) => index >= threshold)];
 }
 
+const translateMod = createModTranslator(guides.values());
+
 const catalog = equipment.map((item, id) => {
   const key = item.name + ' ' + item.base;
   const guide = guides.get(key);
@@ -167,8 +170,7 @@ const catalog = equipment.map((item, id) => {
   const baseName = forge ? item.base.slice(forge.length + 1) : item.base;
   const category = guide?.slot ?? guides.get(item.name + ' ' + baseName)?.slot ?? item.category;
   const source = forge || item.name === 'The Fallen Formation' || guide?.source?.startsWith('Общий дроп') ? '' : guide?.source;
-  const translations: Record<string, string> = guide?.mods ?? {};
-  const effects = item.mods.map((en) => ({ en, ru: translations[en] }));
+  const effects = item.mods.map((en) => ({ en, ru: translateMod(en, guide?.mods) }));
 
   return {
     ...item,
