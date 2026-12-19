@@ -48,7 +48,7 @@
     <div ref="list" class="ranking">
       <button v-for="item in results" :key="item.id" class="entry" :data-forge="item.forge" :aria-pressed="current === item" @click="choose(item)">
         <span v-if="tierOf(item) !== '?'" class="tier" :class="{ mythic: tierOf(item) === 'T0' }">≈{{ tierOf(item) }}</span>
-        <img draggable="false" :src="item.icon" loading="lazy" alt="" referrerpolicy="no-referrer">
+        <img draggable="false" :src="item.image" loading="lazy" alt="" referrerpolicy="no-referrer" @error="fallbackIcon($event, item.icon)">
         <b>{{ item.name }}</b>
         <small>{{ item.baseName }} {{ item.variant }}</small>
         <span v-if="item.forge" class="forge-label">{{ item.forgeLabel }}</span>
@@ -65,7 +65,7 @@
         </button>
       </div>
       <span v-if="current.forge" class="forge-label" :data-forge="current.forge">{{ current.forgeLabel }}</span>
-      <img draggable="false" :src="current.icon" alt="" referrerpolicy="no-referrer" :style="{ width: iconWidth + 'px', height: 'auto' }" @load="sizeIcon">
+      <img draggable="false" :src="current.image" alt="" referrerpolicy="no-referrer" :style="{ width: iconWidth + 'px', height: 'auto' }" @load="sizeIcon" @error="fallbackIcon($event, current.icon)">
       <h2 class="pair"><span lang="en">{{ current.name }}</span><span lang="ru">{{ current.guide?.title }}</span></h2>
       <p class="pair"><span lang="en">{{ current.base }}</span><span lang="ru">{{ current.guide?.base }}</span></p>
       <p v-if="current.variant">{{ current.variant }}</p>
@@ -149,6 +149,7 @@ const catalog = equipment.map((item, id) => {
 
   return {
     ...item,
+    image: hdIcon(item.icon),
     category,
     effects,
     forge,
@@ -165,6 +166,28 @@ const categories = [...new Set(catalog.map((item) => item.category))].sort((a, b
 const icons = new Map(Object.entries(slotIcons));
 const slots = categories.map((name) => ({ name, icon: icons.get(name) ?? 'M3 12L12 3L21 12L12 21Z' }));
 type Unique = typeof catalog[number];
+
+// PoE2DB serves the same art at 108–212px, while poe.ninja sends 47–94px.
+// The poe.ninja URL carries the art path in its base64 payload, so the PoE2DB URL can be built from it.
+function hdIcon(icon: string): string {
+  const segment = /\/image\/([^/]+)\//u.exec(icon)?.[1];
+  if (segment === undefined)
+    return icon;
+
+  try {
+    const payload: unknown = JSON.parse(atob(segment.replaceAll('-', '+').replaceAll('_', '/')));
+    const path = Array.isArray(payload) && typeof payload[2] === 'object' && payload[2] !== null && 'f' in payload[2] ? payload[2].f : undefined;
+
+    return typeof path === 'string' ? `https://cdn.poe2db.tw/image/Art/${path}.webp` : icon;
+  } catch {
+    return icon;
+  }
+}
+
+function fallbackIcon(event: Event, icon: string): void {
+  if (event.target instanceof HTMLImageElement && event.target.src !== icon)
+    event.target.src = icon;
+}
 
 // Items are linked by name and base, because the numeric id changes with each snapshot.
 function itemKey(item: Unique): string {
