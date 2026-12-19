@@ -51,7 +51,7 @@ jobs:
         run: |
           pnpm filter --market pages-data/market.json --output generated/pages.filter
           cmp pages-data/let_me_in.filter generated/pages.filter
-      - name: Refresh unique prices once per UTC day
+      - name: Refresh unique prices and descriptions
         run: sh sh/refresh-pages-uniques.sh
       - name: Build Loot Studio
         run: pnpm build --mode pages
