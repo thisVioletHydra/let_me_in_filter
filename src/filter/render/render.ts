@@ -9,6 +9,7 @@ import { poolActions, skillGemActions, styleFamily, uncutGemColors } from './poo
 
 const iconSize = { Large: 0, Normal: 1, Small: 2 } as const;
 
+const alwaysVisible = new Set(['Vaal Orb', 'Orb of Alchemy']);
 const campaignCurrency = ['Orb of Transmutation', 'Orb of Augmentation', 'Regal Shard'];
 const usefulCurrency = ['Exalted Orb', 'Glassblower\'s Bauble', 'Blacksmith\'s Whetstone', 'Armourer\'s Scrap'];
 // The old median scale topped out at 32 × 25 Verisium; a bigger stack threshold is a rule that never fires.
@@ -99,7 +100,7 @@ export function renderFilter(market: Market, fallback: string): { filter: string
   ].join('\n');
   const lowCurrency = [...pools].filter(([pool]) => Object.hasOwn(currencyLabels, pool))
     .flatMap(([, currency]) => currency.quotes
-      .filter(({ name }) => acceptsExactBase(name))
+      .filter(({ name }) => acceptsExactBase(name) && !alwaysVisible.has(name))
       .filter(({ divines }) => hideFrom(pooledTier(divines, currency.cutoffs), divines) === 71)
       .map(({ name }) => name));
   // Basic currency rules show and then hide these names at every area level, so market rules after them would never fire.
@@ -135,7 +136,7 @@ export function renderFilter(market: Market, fallback: string): { filter: string
 
       const tier = pooledTier(divines, cutoffs);
       const keepGem = gemLevel !== undefined && (gemLevel >= 19 || (pool === 'SupportGems' && gemLevel >= 4));
-      const hideAt = keepGem ? undefined : hideFrom(tier, divines);
+      const hideAt = keepGem || alwaysVisible.has(name) ? undefined : hideFrom(tier, divines);
       const skill = name === 'Uncut Skill Gem';
       const uncut = /^Uncut (?:Skill|Spirit|Support) Gem$/u.test(name);
       const family = styleFamily(pool, name);

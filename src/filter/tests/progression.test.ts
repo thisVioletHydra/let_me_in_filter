@@ -1,0 +1,40 @@
+import { previewDrop } from '../../studio/drop-preview.ts';
+import { parseFilter } from '../core/studio.ts';
+import { renderFilter } from '../render/render.ts';
+
+import assert from 'node:assert/strict';
+import fsPromises from 'node:fs/promises';
+import test from 'node:test';
+
+const fallback = await fsPromises.readFile(new URL('../data/originFilter.filter', import.meta.url), 'utf8');
+const currencies = ['Vaal Orb', 'Orb of Alchemy'];
+
+test('Vaal and Alchemy remain visible with missing, cheap and expensive quotes', () => {
+  for (const divines of [0, 0.001, 0.008, 0.015, 1]) {
+    const { filter: renderedFilter } = renderFilter({
+      league: 'Test',
+      fetchedAt: '2026-12-19T00:00:00Z',
+      quotes: divines ? currencies.map((name) => ({ name, category: 'Currency', divines })) : [],
+    }, fallback);
+    const { rules } = parseFilter(renderedFilter);
+
+    for (const base of currencies) {
+      for (let areaLevel = 1; areaLevel <= 100; areaLevel++) {
+        const { rule } = previewDrop(rules, {
+          base,
+          areaLevel,
+          itemClass: 'Stackable Currency',
+          rarity: 'Normal',
+          itemLevel: areaLevel,
+          stack: 1,
+          gemLevel: 0,
+          waystoneTier: 0,
+          quality: 0,
+          sockets: 0,
+          identified: true,
+        });
+        assert.match(rule.header, /^Show/u, `${base} at level ${areaLevel}, price ${divines}`);
+      }
+    }
+  }
+});

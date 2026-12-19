@@ -31,7 +31,7 @@ AreaLevel >= 66
 
 Show # Basic currency | Crafting
 Class == "Stackable Currency"
-BaseType == "Orb of Alchemy" "Regal Orb" "Greater Orb of Augmentation" "Greater Orb of Transmutation"
+BaseType == "Regal Orb" "Greater Orb of Augmentation" "Greater Orb of Transmutation"
 AreaLevel < 71
 SetFontSize 36
 SetTextColor 34 23 14 255
@@ -40,7 +40,7 @@ SetBackgroundColor 217 171 105 244
 
 Hide # Progression: Basic currency | Crafting
 Class == "Stackable Currency"
-BaseType == "Orb of Alchemy" "Regal Orb" "Greater Orb of Augmentation" "Greater Orb of Transmutation"
+BaseType == "Regal Orb" "Greater Orb of Augmentation" "Greater Orb of Transmutation"
 AreaLevel >= 71
 
 Show # Basic currency | Quality
@@ -202,6 +202,13 @@ Hide # Progression: Market tier D | Crafting
 BaseType == "Greater Regal Orb"
 AreaLevel >= 80
 
+Show # Market tier F | Crafting
+BaseType == "Orb of Alchemy"
+SetFontSize 36
+SetTextColor 170 158 130 255
+SetBorderColor 105 101 91 255
+SetBackgroundColor 20 20 0 244
+
 Show # Market tier SSS
 BaseType == "Hinekora's Lock" "Mirror of Kalandra"
 SetFontSize 36
@@ -326,7 +333,17 @@ PlayEffect Orange Temp
 MinimapIcon 1 Orange Circle
 
 Show # Market tier D | Vaal
-BaseType == "Vaal Orb" "Yugul's Orb of Sacrifice"
+BaseType == "Vaal Orb" "Yaomac's Orb of Sacrifice"
+SetFontSize 36
+SetTextColor 0 0 0 255
+SetBorderColor 0 0 0 255
+SetBackgroundColor 240 180 25 244
+PlayAlertSound 2 100
+PlayEffect Yellow Temp
+MinimapIcon 2 Yellow Circle
+
+Show # Market tier D | Vaal
+BaseType == "Yugul's Orb of Sacrifice"
 AreaLevel < 80
 SetFontSize 36
 SetTextColor 0 0 0 255
@@ -337,18 +354,8 @@ PlayEffect Yellow Temp
 MinimapIcon 2 Yellow Circle
 
 Hide # Progression: Market tier D | Vaal
-BaseType == "Vaal Orb" "Yugul's Orb of Sacrifice"
+BaseType == "Yugul's Orb of Sacrifice"
 AreaLevel >= 80
-
-Show # Market tier D | Vaal
-BaseType == "Yaomac's Orb of Sacrifice"
-SetFontSize 36
-SetTextColor 0 0 0 255
-SetBorderColor 0 0 0 255
-SetBackgroundColor 240 180 25 244
-PlayAlertSound 2 100
-PlayEffect Yellow Temp
-MinimapIcon 2 Yellow Circle
 
 Show # Market tier A | Keys
 BaseType == "Cryptic Key"
@@ -2153,6 +2160,104 @@ SetFontSize 36
 SetTextColor 225 196 103 255
 SetBorderColor 126 104 51 255
 SetBackgroundColor 24 20 10 244
+
+Show # Orb of Chance base
+Rarity == Normal
+BaseType == "Lamellar Mail"
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
+
+Show # Orb of Chance base
+Rarity == Normal
+BaseType == "Silver Charm"
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
+
+Show # Orb of Chance base
+Rarity == Normal
+BaseType == "Tribal Mask"
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
+
+Show # Orb of Chance base
+Rarity == Normal
+BaseType == "Leather Vest"
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
+
+Show # Orb of Chance base
+Rarity == Normal
+BaseType == "Gargantuan Mana Flask"
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
+
+Show # Orb of Chance base
+Rarity == Normal
+BaseType == "Commander Sword"
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
+
+Show # Orb of Chance base
+Rarity == Normal
+BaseType == "Giant Maul"
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
+
+Show # Orb of Chance base
+Rarity == Normal
+BaseType == "Intricate Crest Shield"
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
+
+Show # Orb of Chance base
+Rarity == Normal
+BaseType == "Primed Quiver"
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
+
+Show # Orb of Chance base
+Rarity == Normal
+BaseType == "Morning Star"
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
+
+Show # Orb of Chance base
+Rarity == Normal
+BaseType == "Bloodstone Amulet"
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
+
+Show # Orb of Chance base
+Rarity == Normal
+BaseType == "Jade Amulet"
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
+
+Show # Orb of Chance base
+Rarity == Normal
+BaseType == "Conqueror Plate"
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
+
+Show # Orb of Chance base
+Rarity == Normal
+BaseType == "Plumed Cap"
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
 
 Show
 Rarity == Normal

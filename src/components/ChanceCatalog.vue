@@ -10,7 +10,7 @@
       </header>
       <p>Подбирай белые базы. Без предзнаменований сфера даст один из уникальных предметов или уничтожит базу.</p>
       <label><Search :size="17" /><input ref="search" v-model="query" @input="selected = ''" type="search" placeholder="База или уникальный предмет · Heavy Belt, Headhunter…" aria-label="Поиск базы или уникального предмета" @keydown.esc="query = ''"><kbd>/</kbd></label>
-      <div class="head"><span>Белая база · {{ rows.length }}</span><span>Возможные результаты · цена за предмет</span></div>
+      <div class="head"><span>Белая база · {{ rows.length }}</span><span>По цене самого дорогого результата ↓</span></div>
       <div class="rows">
         <div v-for="row in rows" :key="row.base" class="row" :class="{ active: row === current }">
           <button class="base" @click="selected = row.targets[0].name">
@@ -73,6 +73,20 @@ const emit = defineEmits<{ back: [], equipment: [], edit: [item: TierItem] }>();
 const recipes = [
   { base: 'Heavy Belt', names: ['Headhunter', 'Waistgate'], excluded: "Zerphi's Genesis" },
   { base: 'Utility Belt', names: ['Mageblood', "Cat O' Nine Tails"], excluded: 'Ingenuity' },
+  { base: 'Lamellar Mail', names: ['The Fallen Formation'] },
+  { base: 'Silver Charm', names: ['The Fall of the Axe'] },
+  { base: 'Tribal Mask', names: ['The Vertex'], excluded: 'Glimpse of Chaos' },
+  { base: 'Leather Vest', names: ['The Wanderer', 'Bristleboar'] },
+  { base: 'Gargantuan Mana Flask', names: ['Lavianga\'s Spirits'] },
+  { base: 'Commander Sword', names: ['Benevolence'] },
+  { base: 'Giant Maul', names: ['The Hammer of Faith'] },
+  { base: 'Intricate Crest Shield', names: ['Prism Guardian'] },
+  { base: 'Primed Quiver', names: ['Cadiro\'s Gambit'] },
+  { base: 'Morning Star', names: ['Brutus\' Lead Sprinkler'] },
+  { base: 'Bloodstone Amulet', names: ['Yoke of Suffering', 'The Anvil'], excluded: 'Dreadroar' },
+  { base: 'Jade Amulet', names: ['Defiance of Destiny', 'Surefooted Sigil'], excluded: 'Choir of the Storm' },
+  { base: 'Conqueror Plate', names: ['Kaom\'s Heart'] },
+  { base: 'Plumed Cap', names: ['Alpha\'s Howl'] },
   { base: 'Stellar Amulet', names: ['Astramentis', "Hinekora's Will", "Hinekora's Sight", 'Fixation of Yix'], excluded: 'Strugglescream, Fellflight' },
   { base: 'Gold Ring', names: ["Ventor's Gamble", 'Andvarius', 'Perandus Seal'] },
   { base: 'Sapphire Ring', names: ['Dream Fragments', 'Polcirkeln', 'Whisper of the Brotherhood'] },
@@ -91,7 +105,7 @@ function choose(name: string): void {
 }
 
 const query = ref('');
-const selected = ref('Headhunter');
+const selected = ref('');
 const search = useTemplateRef<HTMLInputElement>('search');
 const catalog = recipes.map(({ base, names, excluded }) => {
   const targets = names.map((name) => {
@@ -114,8 +128,13 @@ const rows = computed(() => {
     const rule = props.items.find((item) => item.name === row.base)?.rules[0];
 
     return match ? [{ ...row, match, rule }] : [];
-  });
+  }).sort((a, b) => topPrice(b.targets) - topPrice(a.targets));
 });
+
+function topPrice(targets: { price?: number }[]): number {
+  return Math.max(...targets.map((target) => target.price ?? 0));
+}
+
 const current = computed(() => rows.value.find((row) => row.targets.some((target) => target.name === selected.value)) ?? rows.value[0]);
 const chosen = computed(() => current.value?.targets.find((target) => target.name === selected.value) ?? current.value?.match);
 
