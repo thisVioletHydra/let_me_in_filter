@@ -105,7 +105,7 @@ import type { useRuleLibrary } from '../composables/use-rule-library.ts';
 import type { CatalogItem } from '../studio/catalog.ts';
 
 import { Shield, ChevronLeft, Clock3, Gem, LayoutGrid, List, Search, Star } from 'lucide-vue-next';
-import { defineAsyncComponent, computed, nextTick, ref, useTemplateRef, watch } from 'vue';
+import { defineAsyncComponent, computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { marketGroup } from '#filter/core/studio';
 import { useCatalogHistory } from '../composables/use-catalog-history.ts';
 import { readStudioState, writeStudioState } from '../composables/use-studio-state.ts';
@@ -156,11 +156,50 @@ const uniques = useTemplateRef<InstanceType<typeof UniqueCatalog>>('uniques');
 const field = useTemplateRef<HTMLInputElement>('field');
 const tiles = useTemplateRef<HTMLElement>('tiles');
 const query = ref('');
+// The section lives in the address hash (#group=…&category=…) so links and Back work.
+// Without a hash, the last saved section is used.
 const savedView = readStudioState();
-const group = ref(savedView.catalogGroup ?? 'Все предметы');
-const category = ref(savedView.catalogCategory ?? '');
+const hashView = readHashView();
+const group = ref(hashView.group ?? savedView.catalogGroup ?? 'Все предметы');
+const category = ref(hashView.category ?? savedView.catalogCategory ?? '');
 watch([group, category], ([nextGroup, nextCategory]) => {
   writeStudioState({ catalogGroup: nextGroup, catalogCategory: nextCategory });
+  const hash = viewHash(nextGroup, nextCategory);
+  if (window.location.hash !== hash)
+    window.history.pushState(null, '', hash);
+});
+
+function readHashView(): { group?: string, category?: string } {
+  const params = new URLSearchParams(window.location.hash.slice(1));
+
+  return { group: params.get('group') ?? undefined, category: params.get('category') ?? undefined };
+}
+
+function viewHash(nextGroup: string, nextCategory: string): string {
+  const params = new URLSearchParams();
+
+  if (nextGroup !== 'Все предметы')
+    params.set('group', nextGroup);
+
+  if (nextCategory)
+    params.set('category', nextCategory);
+
+  const text = params.toString();
+
+  return text ? `#${text}` : window.location.pathname + window.location.search;
+}
+
+function onPopState(): void {
+  const view = readHashView();
+  group.value = view.group ?? 'Все предметы';
+  category.value = view.category ?? '';
+}
+
+onMounted(() => {
+  window.addEventListener('popstate', onPopState);
+});
+onBeforeUnmount(() => {
+  window.removeEventListener('popstate', onPopState);
 });
 const effect = ref('');
 const status = ref('');
