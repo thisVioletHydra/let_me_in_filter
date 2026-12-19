@@ -197,9 +197,73 @@ async function copyLink(item: Unique): Promise<void> {
   } catch {
     copyState.value = 'failed';
   }
+
   window.setTimeout(() => {
     copyState.value = 'idle';
   }, 2000);
+}
+
+
+function tierOf(item: Unique): string {
+  return basis.value === 'Тир по рынку' ? item.tier : item.drop;
+}
+
+function score(item: Unique): number {
+  if (sortMode.value === 'Сначала дорогие' || sortMode.value === 'Сначала дешёвые') {
+    if (!(item.price > 0))
+      return Infinity;
+
+    return sortMode.value === 'Сначала дорогие' ? -item.price : item.price;
+  }
+
+  return sortMode.value === 'По имени' || tierOf(item) === '?' ? availableTiers.value.length : availableTiers.value.indexOf(tierOf(item));
+}
+
+const matches = computed(() => {
+  const terms = query.value.toLowerCase().trim().split(/\s+/u);
+
+  return catalog.filter((item) => terms.every((term) => item.text.includes(term)));
+});
+const tierCounts = computed(() => {
+  const byTier = new Map<string, number>();
+  let total = 0;
+
+  for (const item of matches.value) {
+    if (category.value && item.category !== category.value)
+      continue;
+
+    const tier = tierOf(item);
+    byTier.set(tier, (byTier.get(tier) ?? 0) + 1);
+    total++;
+  }
+
+  return { byTier, total };
+});
+const filtered = computed(() => matches.value.filter((item) => !marketFilter.value || tierOf(item) === marketFilter.value));
+const counts = computed(() => {
+  const totals = new Map<string, number>();
+
+  for (const item of filtered.value)
+    totals.set(item.category, (totals.get(item.category) ?? 0) + 1);
+
+  return totals;
+});
+const results = computed(() => filtered.value
+  .filter((item) => !category.value || item.category === category.value)
+  .sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name)));
+const current = computed(() => results.value.find((item) => item.id === selected.value) ?? results.value[0]);
+
+watch(results, () => {
+  selected.value = -1;
+  opened.value = false;
+  list.value?.scrollTo(0, 0);
+  list.value?.parentElement?.scrollTo(0, 0);
+});
+
+function reset(): void {
+  query.value = '';
+  category.value = '';
+  marketFilter.value = '';
 }
 
 function choose(item: Unique): void {
