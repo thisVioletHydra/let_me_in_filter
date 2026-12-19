@@ -59,6 +59,7 @@ jobs:
       - name: Add item icons
         run: |
           cp -R public/item-icons dist/item-icons
+          cp -R public/unique-icons dist/unique-icons
           cp src/data/uniques.json dist/uniques.json
       - name: Setup Pages
         uses: actions/configure-pages@v5

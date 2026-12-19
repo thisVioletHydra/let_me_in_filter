@@ -48,7 +48,7 @@
     <div ref="list" class="ranking">
       <button v-for="item in results" :key="item.id" class="entry" :data-forge="item.forge" :aria-pressed="current === item" @click="choose(item)">
         <span v-if="tierOf(item) !== '?'" class="tier" :class="{ mythic: tierOf(item) === 'T0' }">≈{{ tierOf(item) }}</span>
-        <img draggable="false" :src="item.image" loading="lazy" alt="" referrerpolicy="no-referrer" :style="{ '--w': item.cells.w, '--h': item.cells.h }" @error="fallbackIcon($event, item.icon)">
+        <img draggable="false" :src="item.sources[0]" loading="lazy" alt="" referrerpolicy="no-referrer" :style="{ '--w': item.cells.w, '--h': item.cells.h }" @error="nextIcon($event, item.sources)">
         <b>{{ item.name }}</b>
         <small>{{ item.baseName }} {{ item.variant }}</small>
         <span v-if="item.forge" class="forge-label">{{ item.forgeLabel }}</span>
@@ -65,7 +65,7 @@
         </button>
       </div>
       <span v-if="current.forge" class="forge-label" :data-forge="current.forge">{{ current.forgeLabel }}</span>
-      <img draggable="false" :src="current.image" alt="" referrerpolicy="no-referrer" :style="{ '--w': current.cells.w, '--h': current.cells.h }" @error="fallbackIcon($event, current.icon)">
+      <img draggable="false" :src="current.sources[0]" alt="" referrerpolicy="no-referrer" :style="{ '--w': current.cells.w, '--h': current.cells.h }" @error="nextIcon($event, current.sources)">
       <h2 class="pair"><span lang="en">{{ current.name }}</span><span lang="ru">{{ current.guide?.title }}</span></h2>
       <p class="pair"><span lang="en">{{ current.base }}</span><span lang="ru">{{ current.guide?.base }}</span></p>
       <p v-if="current.variant">{{ current.variant }}</p>
@@ -166,7 +166,7 @@ const catalog = equipment.map((item, id) => {
 
   return {
     ...item,
-    image: hdIcon(item.icon),
+    sources: iconSources(item.icon),
     cells: iconCells(item.icon),
     category,
     effects,
@@ -213,15 +213,28 @@ function iconCells(icon: string): { w: number, h: number } {
   return { w: w ?? 1, h: h ?? 1 };
 }
 
-function hdIcon(icon: string): string {
+// Sources in order: the copy shipped with the site, PoE2DB's high-resolution art, then the poe.ninja icon.
+function iconSources(icon: string): string[] {
   const { f } = iconPayload(icon);
+  if (f === undefined)
+    return [icon];
 
-  return f === undefined ? icon : `https://cdn.poe2db.tw/image/Art/${f}.webp`;
+  return [
+    `${import.meta.env.BASE_URL}unique-icons/${f.replaceAll('/', '_')}.webp`,
+    `https://cdn.poe2db.tw/image/Art/${f}.webp`,
+    icon,
+  ];
 }
 
-function fallbackIcon(event: Event, icon: string): void {
-  if (event.target instanceof HTMLImageElement && event.target.src !== icon)
-    event.target.src = icon;
+function nextIcon(event: Event, sources: string[]): void {
+  if (!(event.target instanceof HTMLImageElement))
+    return;
+
+  const step = Number(event.target.dataset.step ?? 0) + 1;
+  if (step < sources.length) {
+    event.target.dataset.step = String(step);
+    event.target.src = sources[step];
+  }
 }
 
 // Items are linked by name and base, because the numeric id changes with each snapshot.
