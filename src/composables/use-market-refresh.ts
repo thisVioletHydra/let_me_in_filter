@@ -9,7 +9,7 @@ const minute = 60_000;
 const period = 30 * minute;
 const offset = 13 * minute;
 
-export function useMarketRefresh(market: Ref<Market | undefined>, pages: boolean) {
+export function useMarketRefresh(market: Ref<Market | undefined>, pages: boolean, onUpdate?: () => void) {
   const now = ref(Date.now());
   const elapsed = computed(() => (now.value - offset) % period);
   const progress = computed(() => elapsed.value / period);
@@ -40,8 +40,10 @@ export function useMarketRefresh(market: Ref<Market | undefined>, pages: boolean
         return;
 
       const snapshot = readMarket(await response.json());
-      if (market.value && Date.parse(snapshot.fetchedAt) > Date.parse(market.value.fetchedAt))
+      if (market.value && Date.parse(snapshot.fetchedAt) > Date.parse(market.value.fetchedAt)) {
         market.value = snapshot;
+        onUpdate?.();
+      }
     } catch {
       retryAt = Date.now() + minute;
     } finally {
