@@ -2,6 +2,8 @@
 name: Deploy static content to Pages
 
 on:
+  schedule:
+    - cron: "13,43 * * * *"
   # Runs on pushes targeting the default branch
   push:
     branches: ["main"]
@@ -40,6 +42,11 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Refresh exchange prices and regenerate the filter
+        timeout-minutes: 5
+        run: |
+          pnpm filter --save-market pages-data/market.json --output pages-data/let_me_in.filter
+          jq -e '["Divine Orb", "Chaos Orb", "Exalted Orb"] - [.quotes[] | select(.divines > 0) | .name] == []' pages-data/market.json
       - name: Verify the published filter matches the market snapshot
         run: |
           pnpm filter --market pages-data/market.json --output generated/pages.filter
