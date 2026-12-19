@@ -9,6 +9,7 @@ import { conditions, parseFilter, writeFilter } from '#filter/core/studio';
 import { checkFilter } from '#filter/validation/validate';
 import { makeEconomy } from '#market/economy';
 import { readMarket } from '#market/snapshot';
+import { withChancePreset } from '../studio/chance-preset.ts';
 import { readLocalFilter, readPublishedFilter, writeLocalFilter } from '../studio/studio-files.ts';
 import { useMarketRefresh } from './use-market-refresh.ts';
 
@@ -25,7 +26,7 @@ type StudioDocumentOptions = {
 export function useStudioDocument({ draft, library, notify, confirmAction, pages }: StudioDocumentOptions) {
   const { example, selected, selectRule, setDocument, visibleRules } = library;
 
-  const savedSource = ref(writeFilter(draft.value));
+  const savedSource = ref(writeFilter(withChancePreset(draft.value)));
   const revision = ref<string | null>(null);
   const gameFile = ref('');
   const market = ref<Market>();
@@ -38,7 +39,7 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
   const loading = ref(true);
   const saving = ref(false);
 
-  const source = computed(() => writeFilter(draft.value));
+  const source = computed(() => writeFilter(withChancePreset(draft.value)));
   const hasFilterImports = computed(() => /^\s*Import\s/mu.test(source.value));
   const syntaxIssues = computed(() => checkFilter(source.value));
   const syntaxErrors = computed(() => syntaxIssues.value.filter((issue) => issue.severity === 'error').length);

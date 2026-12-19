@@ -18,7 +18,7 @@
         </label>
         <select v-model="basis" aria-label="Источник тира" @change="marketFilter = ''">
           <option>Тир по рынку</option>
-          <option>Тир по Wiki</option>
+          <option>Архив Wiki до 1.0</option>
         </select>
         <select v-model="marketFilter" :aria-label="basis">
           <option value="">Все тиры · {{ tierCounts.total }}</option>
@@ -69,7 +69,7 @@
       <h2 class="pair"><span lang="en">{{ current.name }}</span><span lang="ru">{{ current.guide?.title }}</span></h2>
       <p class="pair"><span lang="en">{{ current.base }}</span><span lang="ru">{{ current.guide?.base }}</span></p>
       <p v-if="current.variant">{{ current.variant }}</p>
-      <p class="rarity">Тир выпадения ·
+      <p v-if="basis === 'Архив Wiki до 1.0'" class="rarity">Архив Wiki до 1.0 ·
         <span v-if="current.drop === '?'">нет данных</span>
         <a v-else href="https://www.poe2wiki.net/wiki/Unique_item_tier" target="_blank" rel="noopener">≈ {{ current.drop }} ↗</a>
       </p>
@@ -80,8 +80,13 @@
       </details>
       <h3>Где достать</h3>
       <p>
-        <a v-if="current.forge" href="https://poe2db.tw/us/Runeforging" target="_blank" rel="noopener">Рунная ковка · наковальня веризия ↗</a>
-        <template v-else>{{ current.guide?.source || 'Источник не подтверждён' }}</template>
+        <a v-if="current.forge" href="https://poe2db.tw/us/Runeforging" target="_blank" rel="noopener">Рунная ковка · таблица баз ↗</a>
+        <template v-else-if="current.name === 'The Fallen Formation'">
+          Источник в 1.0 не подтверждён. Игроки сообщают, что Сфера удачи на Lamellar Mail не работает.
+          <a href="https://www.reddit.com/r/PathOfExile2/comments/1ym3dm1/the_fallen_formation_boss_drop_location/" target="_blank" rel="noopener">Обсуждение ↗</a>
+        </template>
+        <template v-else-if="current.source">{{ current.source }} · по данным Wiki</template>
+        <template v-else>Источник в 1.0 не подтверждён</template>
       </p>
       <h3>Свойства</h3>
       <p v-for="(mod, index) in current.effects" :key="index" class="pair mod">
@@ -116,12 +121,12 @@ const tierByBase = new Map(Object.entries(dropTiers));
 // Filters are restored from localStorage, so a page reload keeps the view the user chose.
 const savedView = readStudioState().uniqueView ?? {};
 const modes = ['По тиру', 'По имени', 'Сначала дорогие', 'Сначала дешёвые'] as const;
-const bases = ['Тир по рынку', 'Тир выпадения'] as const;
+const bases = ['Тир по рынку', 'Архив Wiki до 1.0'] as const;
 const showSlots = ref(savedView.showSlots ?? true);
 const basis = ref<typeof bases[number]>(bases.find((name) => name === savedView.basis) ?? 'Тир по рынку');
 const marketTiers = ['T0', 'T1', 'T2', 'T3', 'T4', 'T5'];
 const availableTiers = computed(() => basis.value === 'Тир по рынку' ? marketTiers : ['T0', 'T0–T1', 'T1', 'Mythic', 'T5']);
-const marketFilter = ref(savedView.marketFilter ?? '');
+const marketFilter = ref(savedView.basis === basis.value ? savedView.marketFilter ?? '' : '');
 const sortMode = ref<typeof modes[number]>(modes.find((name) => name === savedView.sortMode) ?? 'По тиру');
 const query = ref(savedView.query ?? '');
 const category = ref(savedView.category ?? '');
@@ -161,6 +166,7 @@ const catalog = equipment.map((item, id) => {
   const forgeLabel = forge === 'Runemastered' ? 'Улучшено' : forge ? 'Перековано' : '';
   const baseName = forge ? item.base.slice(forge.length + 1) : item.base;
   const category = guide?.slot ?? guides.get(item.name + ' ' + baseName)?.slot ?? item.category;
+  const source = forge || item.name === 'The Fallen Formation' || guide?.source?.startsWith('Общий дроп') ? '' : guide?.source;
   const translations: Record<string, string> = guide?.mods ?? {};
   const effects = item.mods.map((en) => ({ en, ru: translations[en] }));
 
@@ -172,12 +178,13 @@ const catalog = equipment.map((item, id) => {
     effects,
     forge,
     forgeLabel,
+    source,
     baseName,
     guide,
     id,
     tier: marketTier(item.price, item.listings),
-    drop: tierByBase.get(key) ?? '?',
-    text: [forgeLabel, item.name, item.base, item.variant, category, guide?.title, guide?.base, guide?.source, ...effects.map((mod) => mod.ru), ...item.mods].join(' ').toLowerCase(),
+    drop: item.name === 'The Fallen Formation' ? '?' : tierByBase.get(key) ?? '?',
+    text: [forgeLabel, item.name, item.base, item.variant, category, guide?.title, guide?.base, source, ...effects.map((mod) => mod.ru), ...item.mods].join(' ').toLowerCase(),
   };
 });
 const categories = [...new Set(catalog.map((item) => item.category))].sort((a, b) => a.localeCompare(b, 'ru'));

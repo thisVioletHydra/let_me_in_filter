@@ -44,3 +44,10 @@ a { color: var(--accent); }
   .head { display: none; }
   .targets button { max-width: none; }
 }
+.preset, .pick { display: flex; align-items: center; gap: 8px; }
+.preset { flex-wrap: wrap; }
+.preset strong { margin-right: auto; }
+.preset .save { background: #5145df; color: white; }
+.pick input { flex: none; width: 18px; height: 18px; margin-left: 5px; accent-color: #998aff; cursor: pointer; }
+.pick input:focus-visible { outline: 2px solid var(--accent); }
+.pick button { flex: 1; min-width: 0; overflow-wrap: anywhere; }

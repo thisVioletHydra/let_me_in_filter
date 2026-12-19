@@ -50,12 +50,9 @@ SetTextColor 225 196 103 255
 SetBorderColor 126 104 51 255
 SetBackgroundColor 24 20 10 244
 
-Show # Orb of Chance base
+Hide # Loot Studio chance preset
 Rarity == Normal
-BaseType == "Lamellar Mail"
-SetFontSize 36
-SetBorderColor 249 53 97 255
-SetBackgroundColor 0 0 0 244
+BaseType == "Utility Belt" "Leather Vest" "Commander Sword" "Giant Maul" "Primed Quiver" "Morning Star" "Conqueror Plate" "Plumed Cap" "Stellar Amulet" "Gold Ring" "Sapphire Ring" "Attuned Wand" "Siphoning Wand"
 
 Show # Orb of Chance base
 Rarity == Normal
