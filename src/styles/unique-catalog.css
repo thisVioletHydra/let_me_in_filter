@@ -137,3 +137,7 @@ aside .forge-label { margin-left: 8px; }
   .options > :is(select, button) { padding: 6px; font-size: 12px; }
 }
 .toggle[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
+
+.uniques aside .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.uniques .copy-link { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid #394760; border-radius: 16px; background: var(--panel); color: var(--text); font-size: 12px; cursor: pointer; }
+.uniques .copy-link:hover { background: #2a3850; }

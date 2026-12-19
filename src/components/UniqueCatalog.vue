@@ -58,7 +58,12 @@
     </div>
     <aside v-if="current" :key="current.id" :class="{ opened }">
       <button class="back" @click="opened = false">← К списку</button>
-      <small>{{ current.category }}</small>
+      <div class="card-head">
+        <small>{{ current.category }}</small>
+        <button class="copy-link" type="button" :title="'Скопировать ссылку на предмет'" @click="copyLink(current)">
+          <Link :size="14" aria-hidden="true" />{{ copyLabel }}
+        </button>
+      </div>
       <span v-if="current.forge" class="forge-label" :data-forge="current.forge">{{ current.forgeLabel }}</span>
       <img draggable="false" :src="current.icon" alt="" referrerpolicy="no-referrer">
       <h2 class="pair"><span lang="en">{{ current.name }}</span><span lang="ru">{{ current.guide?.title }}</span></h2>
@@ -86,7 +91,6 @@
       <div class="price">≈ <CatalogPrice :divines="current.price" :rates="rates" /></div>
       <a :href="'https://www.poe2wiki.net/wiki/' + encodeURIComponent(current.name.replaceAll(' ', '_'))" target="_blank" rel="noopener">PoE2 Wiki ↗</a>
       <a v-if="current.guide?.url" :href="'https://poe2db.tw/ru/' + current.guide.url" target="_blank" rel="noopener">PoE2DB ↗</a>
-      <button class="button copy-link" type="button" @click="copyLink(current)">{{ copyLabel }}</button>
     </aside>
   </section>
 </template>
@@ -94,7 +98,7 @@
 <script setup lang="ts">
 import type { ExchangeRates } from '#market/economy';
 
-import { ChevronDown, LayoutGrid, Search } from 'lucide-vue-next';
+import { ChevronDown, LayoutGrid, Link, Search } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { items } from '../data/uniques.json';
 
