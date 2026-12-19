@@ -51,11 +51,15 @@ jobs:
         run: |
           pnpm filter --market pages-data/market.json --output generated/pages.filter
           cmp pages-data/let_me_in.filter generated/pages.filter
+      - name: Refresh unique prices once per UTC day
+        run: sh sh/refresh-pages-uniques.sh
       - name: Build Loot Studio
         run: pnpm build --mode pages
       # The pages build serves pages-data, so the committed item icons are copied in alongside it.
       - name: Add item icons
-        run: cp -R public/item-icons dist/item-icons
+        run: |
+          cp -R public/item-icons dist/item-icons
+          cp src/data/uniques.json dist/uniques.json
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
