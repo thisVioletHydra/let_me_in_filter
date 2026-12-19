@@ -101,6 +101,7 @@ import type { ExchangeRates } from '#market/economy';
 import { ChevronDown, LayoutGrid, Link, Search } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { items } from '../data/uniques.json';
+import { readStudioState, writeStudioState } from '../composables/use-studio-state.ts';
 
 import slotIcons from '../data/slot-icons.json';
 import guideData from '../data/unique-guide.json';
@@ -112,15 +113,31 @@ const emit = defineEmits<{ back: [] }>();
 const guides = new Map(Object.entries(guideData));
 const equipment = items.filter((item) => !['Скрижали', 'Реликвии', 'Карты'].includes(item.category));
 const tierByBase = new Map(Object.entries(dropTiers));
-const showSlots = ref(true);
-const basis = ref('Тир по рынку');
+// Filters are restored from localStorage, so a page reload keeps the view the user chose.
+const savedView = readStudioState().uniqueView ?? {};
+const modes = ['По тиру', 'По имени', 'Сначала дорогие', 'Сначала дешёвые'] as const;
+const bases = ['Тир по рынку', 'Тир выпадения'] as const;
+const showSlots = ref(savedView.showSlots ?? true);
+const basis = ref<typeof bases[number]>(bases.find((name) => name === savedView.basis) ?? 'Тир по рынку');
 const marketTiers = ['T0', 'T1', 'T2', 'T3', 'T4', 'T5'];
 const availableTiers = computed(() => basis.value === 'Тир по рынку' ? marketTiers : ['T0', 'T0–T1', 'T1', 'Mythic', 'T5']);
-const marketFilter = ref('');
-const modes = ['По тиру', 'По имени', 'Сначала дорогие', 'Сначала дешёвые'] as const;
-const sortMode = ref<typeof modes[number]>('По тиру');
-const query = ref('');
-const category = ref('');
+const marketFilter = ref(savedView.marketFilter ?? '');
+const sortMode = ref<typeof modes[number]>(modes.find((name) => name === savedView.sortMode) ?? 'По тиру');
+const query = ref(savedView.query ?? '');
+const category = ref(savedView.category ?? '');
+
+watch([showSlots, basis, marketFilter, sortMode, query, category], () => {
+  writeStudioState({
+    uniqueView: {
+      showSlots: showSlots.value,
+      basis: basis.value,
+      marketFilter: marketFilter.value,
+      sortMode: sortMode.value,
+      query: query.value,
+      category: category.value,
+    },
+  });
+});
 
 const opened = ref(false);
 const selected = ref(-1);
