@@ -5,18 +5,18 @@
       <i></i>{{ connected ? 'Локальный режим' : 'Режим файла' }}
     </div>
     <code class="build-hash" title="Хеш сборки Loot Studio">{{ buildHash }}</code>
-    <dl v-if="economy" class="market-rates" :title="`poe.ninja · ${market?.league} · ${marketTime}`" aria-label="Рыночные курсы">
+    <dl v-if="economy" class="market-rates" :title="`Ориентировочные курсы poe.ninja · ${market?.league} · ${marketTime}`" aria-label="Ориентировочные курсы">
       <div v-for="rate in marketRates" :key="`${rate.from}-${rate.to}`">
         <dt class="money">
           1 <img draggable="false" :src="moneyIcons[rate.from]" :alt="rate.from" :title="rate.from" width="16" height="16">
         </dt>
         <dd class="money">
-          = {{ formatPrice(rate.amount) }} <img draggable="false" :src="moneyIcons[rate.to]" :alt="rate.to" :title="rate.to" width="16" height="16">
+          ≈ {{ formatPrice(rate.amount) }} <img draggable="false" :src="moneyIcons[rate.to]" :alt="rate.to" :title="rate.to" width="16" height="16">
         </dd>
       </div>
       <div v-if="market && pages" class="snapshot automatic" title="Местное время · Уникальные предметы обновляются ежедневно">
         <dt>
-          <svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true" :class="{ pending }">
+          <svg viewBox="0 0 36 36" width="26" height="26" aria-hidden="true" :class="{ pending }">
             <circle cx="18" cy="18" r="15" />
             <circle class="arc" cx="18" cy="18" r="15" pathLength="100" :stroke-dasharray="(progress * 100) + ' 100'" />
           </svg>
@@ -116,11 +116,11 @@ import.meta.hot?.on('studio:build', (hash: unknown) => {
 .topbar .market-rates .automatic {
   display: grid;
   position: relative;
-  padding-left: 54px;
+  padding-left: 48px;
   gap: 2px;
   align-content: center;
 }
-.automatic svg { position: absolute; left: 12px; top: calc(50% - 16px); transform: rotate(-90deg); }
+.automatic svg { position: absolute; left: 12px; top: calc(50% - 13px); transform: rotate(-90deg); }
 .automatic circle { fill: none; stroke: #43516b; stroke-width: 3; }
 .automatic .arc { stroke: #79dbba; stroke-linecap: round; transition: stroke-dasharray 5s linear; }
 .automatic .pending .arc { stroke: #ffca8e; }

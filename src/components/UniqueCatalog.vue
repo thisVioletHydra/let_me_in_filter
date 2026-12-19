@@ -10,12 +10,12 @@
         </div>
         <button class="return" @click="emit('back')">← Все предметы</button>
       </div>
-      <label class="search-box">
-        <Search :size="18" />
-        <input ref="search" v-model="query" type="search" placeholder="Название, свойство, слот или босс" aria-label="Поиск уникальных предметов" @keydown="navigate">
-        <kbd>/</kbd>
-      </label>
       <div class="options">
+        <label class="search-box">
+          <Search :size="18" />
+          <input ref="search" v-model="query" type="search" placeholder="Название, свойство, слот или босс" aria-label="Поиск уникальных предметов" @keydown="navigate">
+          <kbd>/</kbd>
+        </label>
         <select v-model="basis" aria-label="Источник тира" @change="marketFilter = ''">
           <option>Тир по рынку</option>
           <option>Тир по Wiki</option>
@@ -28,8 +28,11 @@
         <select v-model="sortMode" aria-label="Сортировка">
           <option v-for="mode in modes" :key="mode">{{ mode }}</option>
         </select>
+        <button class="toggle" aria-controls="unique-slots" :aria-expanded="showSlots" :title="showSlots ? 'Скрыть категории' : 'Показать категории'" @click="showSlots = !showSlots">
+          <LayoutGrid :size="16" /> Категории <ChevronDown :size="13" />
+        </button>
       </div>
-      <div class="choices" role="group" aria-label="Категории уникальных предметов">
+      <div v-show="showSlots" id="unique-slots" class="choices" role="group" aria-label="Категории уникальных предметов">
         <button  aria-label="Все категории" :aria-pressed="!category" @click="category = ''">
           <LayoutGrid :size="21" /><small>{{ filtered.length }}</small>
         </button>
@@ -90,7 +93,7 @@
 <script setup lang="ts">
 import type { ExchangeRates } from '#market/economy';
 
-import { LayoutGrid, Search } from 'lucide-vue-next';
+import { ChevronDown, LayoutGrid, Search } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { items } from '../data/uniques.json';
 
@@ -104,6 +107,7 @@ const emit = defineEmits<{ back: [] }>();
 const guides = new Map(Object.entries(guideData));
 const equipment = items.filter((item) => !['Скрижали', 'Реликвии', 'Карты'].includes(item.category));
 const tierByBase = new Map(Object.entries(dropTiers));
+const showSlots = ref(true);
 const basis = ref('Тир по рынку');
 const marketTiers = ['T0', 'T1', 'T2', 'T3', 'T4', 'T5'];
 const availableTiers = computed(() => basis.value === 'Тир по рынку' ? marketTiers : ['T0', 'T0–T1', 'T1', 'Mythic', 'T5']);
@@ -133,7 +137,8 @@ const catalog = equipment.map((item, id) => {
   const guide = guides.get(key);
   const forge = /^(Runemastered|Runeforged) /u.exec(item.base)?.[1];
   const forgeLabel = forge === 'Runemastered' ? 'Улучшено' : forge ? 'Перековано' : '';
-  const category = guide?.slot ?? item.category;
+  const baseName = forge ? item.base.slice(forge.length + 1) : item.base;
+  const category = guide?.slot ?? guides.get(item.name + ' ' + baseName)?.slot ?? item.category;
   const translations: Record<string, string> = guide?.mods ?? {};
   const effects = item.mods.map((en) => ({ en, ru: translations[en] }));
 
@@ -143,7 +148,7 @@ const catalog = equipment.map((item, id) => {
     effects,
     forge,
     forgeLabel,
-    baseName: forge ? item.base.slice(forge.length + 1) : item.base,
+    baseName,
     guide,
     id,
     tier: marketTier(item.price, item.listings),

@@ -8,18 +8,18 @@
   color: var(--text);
   font-size: 13px;
 }
-header { padding: 22px 24px 12px; container-type: inline-size; }
+header { padding: 12px 22px 10px; container-type: inline-size; }
 .title, .options, .search-box, .price, label { display: flex; align-items: center; gap: 10px; }
 h1 { font-size: 23px; }
 small, .title span, kbd { color: var(--muted); font-size: 12px; }
 a { color: var(--accent); }
-.search-box { margin: 16px 0 12px; background: #2b3850; border: 1px solid #42516b; border-radius: 12px; padding: 0 14px; }
+.search-box { flex: 1 1 200px; min-width: 0; background: #2b3850; border: 1px solid #42516b; border-radius: 12px; padding: 0 14px; }
 .search-box:focus-within { border-color: var(--accent); }
-.search-box input { width: 100%; height: 46px; background: transparent; outline: none; color: white; border: none; }
+.search-box input { min-width: 0; width: 100%; height: 32px; background: transparent; outline: none; color: white; border: none; }
 input::placeholder { color: var(--muted); }
 button, select { background: #29374e; border: none; border-radius: 8px; padding: 8px 11px; color: inherit; }
 select { inline-size: auto; width: auto; }
-.options { flex-wrap: wrap; gap: 6px; }
+.options { margin-top: 9px; flex-wrap: wrap; gap: 6px; }
 .options button[aria-pressed=true] { background: var(--accent-solid); }
 .ranking { overflow: auto; padding: 0 22px 18px; }
 .entry:hover, .entry[aria-pressed=true] { background: #303d55; border-color: #8897bb; }
@@ -57,11 +57,11 @@ h2 { color: #ffc792; font-size: 22px; }
   .return { padding: 7px; font-size: 12px; }
 }
 .ranking { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(138px, 100%), 1fr)); gap: 9px; align-content: start; }
-.entry { display: flex; flex-direction: column; align-items: center; gap: 6px; position: relative; background: var(--panel); border: 1px solid #394760; padding: 17px 9px 12px; overflow-wrap: anywhere; }
-.entry img { width: 64px; height: 72px; object-fit: contain; }
+.entry { display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; background: var(--panel); border: 1px solid #394760; padding: 10px 8px 8px; overflow-wrap: anywhere; }
+.entry img { width: 54px; height: 48px; object-fit: contain; }
 .entry b { color: #ffd1a3; }
 .tier { position: absolute; top: 7px; right: 4px; font-weight: 700; }
-.estimate { margin-top: auto; padding-top: 6px; display: flex; align-items: center; gap: 4px; color: var(--muted); }
+.estimate { margin-top: auto; padding-top: 2px; display: flex; align-items: center; gap: 4px; color: var(--muted); }
 aside h3 { margin: 20px 0 6px; font-size: 14px; }
 aside a { margin-right: 12px; }
 aside p { line-height: 1.5; }
@@ -79,8 +79,8 @@ p.pair { color: var(--muted); margin-top: 6px; }
 .entry[data-forge][aria-pressed=true] { border-color: var(--forge-color); box-shadow: inset 0 0 0 1px var(--forge-color); }
 .forge-label { color: var(--forge-color); background: color-mix(in srgb, var(--forge-color) 11%, transparent); border-radius: 5px; padding: 3px 7px; font-size: 11px; font-weight: 650; }
 aside .forge-label { margin-left: 8px; }
-.choices { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 5px; margin-top: 12px; }
-.choices button { display: grid; justify-items: center; align-items: center; grid-template-rows: 28px 14px; padding: 4px 0; border: 1px solid #394760; background: var(--panel); }
+.choices { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 5px; margin-top: 9px; }
+.choices button { display: grid; justify-items: center; align-items: center; grid-template-rows: 22px 13px; padding: 3px 0; border: 1px solid #394760; background: var(--panel); }
 .choices small { font-size: 11px; font-variant-numeric: tabular-nums; }
 .choices button:hover { background: #34425b; }
 .choices button[aria-pressed=true] { background: #533b2b; border-color: #e3aa6e; }
@@ -123,3 +123,17 @@ aside .forge-label { margin-left: 8px; }
   .ranking { overflow: visible; }
   .uniques aside.opened { position: fixed; inset: 0; z-index: 20; }
 }
+
+.toggle { display: flex; align-items: center; gap: 6px; }
+.choices svg { width: 20px; height: 20px; }
+.entry { line-height: 1.3; }
+.entry small { font-size: 11px; }
+@container (min-width: 650px) {
+  .choices button { grid-template-rows: 26px; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 4px; }
+  .choices small { font-size: 10px; }
+}
+@container (max-width: 715px) {
+  .search-box { flex-basis: 100%; }
+  .options > :is(select, button) { padding: 6px; font-size: 12px; }
+}
+.toggle[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
