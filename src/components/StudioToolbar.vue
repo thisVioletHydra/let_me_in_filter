@@ -14,17 +14,18 @@
           ≈ {{ formatPrice(rate.amount) }} <img draggable="false" :src="moneyIcons[rate.to]" :alt="rate.to" :title="rate.to" width="16" height="16">
         </dd>
       </div>
-      <div v-if="market && pages" class="snapshot automatic" title="Местное время · Уникальные предметы обновляются ежедневно">
-        <dt>
-          <svg viewBox="0 0 36 36" width="26" height="26" aria-hidden="true" :class="{ pending }">
-            <circle cx="18" cy="18" r="15" />
-            <circle class="arc" cx="18" cy="18" r="15" pathLength="100" :stroke-dasharray="(progress * 100) + ' 100'" />
-          </svg>
-          Автообновление рынка каждые 30 мин
-        </dt>
-        <dd>Снимок · <time :datetime="market.fetchedAt">{{ marketTime }}</time></dd>
-        <dd class="schedule">Следующий запуск в {{ nextRun }} · {{ remaining === 1 ? '≤ 1 мин' : 'через ' + remaining + ' мин' }}</dd>
-        <dd v-if="pending" class="delay" role="status">Новый снимок ещё не получен</dd>
+      <div v-if="market && pages" class="snapshot automatic" tabindex="0" :aria-label="`Снимок ${shortTime}. Подробности при наведении`">
+        <svg viewBox="0 0 36 36" width="18" height="18" aria-hidden="true" :class="{ pending }">
+          <circle cx="18" cy="18" r="15" />
+          <circle class="arc" cx="18" cy="18" r="15" pathLength="100" :stroke-dasharray="(progress * 100) + ' 100'" />
+        </svg>
+        <time :datetime="market.fetchedAt">{{ shortTime }}</time>
+        <div class="details" role="tooltip">
+          <p>Автообновление рынка каждые 30 мин</p>
+          <p>Снимок · <time :datetime="market.fetchedAt">{{ marketTime }}</time></p>
+          <p class="schedule">Следующий запуск в {{ nextRun }} · {{ remaining === 1 ? '≤ 1 мин' : 'через ' + remaining + ' мин' }}</p>
+          <p v-if="pending" class="delay" role="status">Новый снимок ещё не получен</p>
+        </div>
       </div>
       <div v-else-if="market" class="snapshot">
         <dt>Обновлено</dt>
@@ -54,7 +55,7 @@ import type { useStudioDocument } from '../composables/use-studio-document.ts';
 import type { useStudioPrices } from '../composables/use-studio-prices.ts';
 
 import { Download, ShieldCheck, Upload } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { formatPrice, moneyIcons } from '../composables/use-studio-prices.ts';
 
 import initialBuildHash from 'virtual:studio-build';
@@ -80,6 +81,9 @@ const {
 
 const { nextRun, pending, progress, remaining } = props.files.refresh;
 const { marketRates, marketTime } = props.prices;
+const shortTime = computed(() => market.value
+  ? new Date(market.value.fetchedAt).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+  : '');
 
 const fileInput = ref<HTMLInputElement>();
 const buildHash = ref(initialBuildHash);
@@ -114,18 +118,39 @@ import.meta.hot?.on('studio:build', (hash: unknown) => {
   }
 }
 .topbar .market-rates .automatic {
-  display: grid;
   position: relative;
-  padding-left: 48px;
-  gap: 2px;
-  align-content: center;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 0 0 12px;
+  border-inline-start: 1px solid var(--line-hover);
+  cursor: default;
+  outline: none;
 }
-.automatic svg { position: absolute; left: 12px; top: calc(50% - 13px); transform: rotate(-90deg); }
+.automatic svg { flex: none; transform: rotate(-90deg); }
 .automatic circle { fill: none; stroke: #43516b; stroke-width: 3; }
 .automatic .arc { stroke: #79dbba; stroke-linecap: round; transition: stroke-dasharray 5s linear; }
 .automatic .pending .arc { stroke: #ffca8e; }
-.automatic .schedule, .automatic .delay { font-size: 11px; font-weight: 500; color: var(--muted); }
-.automatic .delay { color: #ffca8e; }
+.automatic time { font-size: 12px; font-weight: 600; color: var(--text); }
+.automatic .details {
+  white-space: normal;
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-end: 0;
+  z-index: 30;
+  display: none;
+  min-inline-size: 260px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-hover);
+  border-radius: 8px;
+  background: var(--panel-raised);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 35%);
+}
+.automatic:hover .details,
+.automatic:focus-visible .details { display: grid; gap: 4px; }
+.automatic .details p { margin: 0; font-size: 11px; color: var(--muted); }
+.automatic .details .schedule { color: var(--muted); }
+.automatic .details .delay { color: #ffca8e; }
 @media (prefers-reduced-motion: reduce) {
   .automatic .arc { transition: none; }
 }

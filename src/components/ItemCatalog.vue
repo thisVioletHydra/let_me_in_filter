@@ -117,6 +117,7 @@ import CatalogPrice from './CatalogPrice.vue';
 import CatalogRules from './CatalogRules.vue';
 import UniquesError from './UniquesError.vue';
 import UniquesLoading from './UniquesLoading.vue';
+import { readStudioState, writeStudioState } from '../composables/use-studio-state.ts';
 
 const props = defineProps<{
   rates: ExchangeRates | undefined,
@@ -155,8 +156,12 @@ const uniques = useTemplateRef<InstanceType<typeof UniqueCatalog>>('uniques');
 const field = useTemplateRef<HTMLInputElement>('field');
 const tiles = useTemplateRef<HTMLElement>('tiles');
 const query = ref('');
-const group = ref('Все предметы');
-const category = ref('');
+const savedView = readStudioState();
+const group = ref(savedView.catalogGroup ?? 'Все предметы');
+const category = ref(savedView.catalogCategory ?? '');
+watch([group, category], ([nextGroup, nextCategory]) => {
+  writeStudioState({ catalogGroup: nextGroup, catalogCategory: nextCategory });
+});
 const effect = ref('');
 const status = ref('');
 const tier = ref('');
