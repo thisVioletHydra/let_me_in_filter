@@ -65,7 +65,7 @@
         </button>
       </div>
       <span v-if="current.forge" class="forge-label" :data-forge="current.forge">{{ current.forgeLabel }}</span>
-      <img draggable="false" :src="current.icon" alt="" referrerpolicy="no-referrer">
+      <img draggable="false" :src="current.icon" alt="" referrerpolicy="no-referrer" :style="{ width: iconWidth + 'px', height: 'auto' }" @load="sizeIcon">
       <h2 class="pair"><span lang="en">{{ current.name }}</span><span lang="ru">{{ current.guide?.title }}</span></h2>
       <p class="pair"><span lang="en">{{ current.base }}</span><span lang="ru">{{ current.guide?.base }}</span></p>
       <p v-if="current.variant">{{ current.variant }}</p>
@@ -187,6 +187,15 @@ function writeItemHash(key: string | null): void {
   const hash = text ? `#${text}` : '';
   if (window.location.hash !== hash)
     window.history.replaceState(null, '', window.location.pathname + window.location.search + hash);
+}
+
+// Poe.ninja sends 1×1 item icons at 47px. Stretching them to the card height makes them blurry,
+// so the card shows each icon at most at twice its natural size.
+const iconWidth = ref(132);
+function sizeIcon(event: Event): void {
+  const image = event.target instanceof HTMLImageElement ? event.target : null;
+  if (image !== null)
+    iconWidth.value = Math.min(image.naturalWidth * 2, 132);
 }
 
 const copyState = ref<'idle' | 'copied' | 'failed'>('idle');
