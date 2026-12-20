@@ -12,11 +12,11 @@
       <FarmStrategies />
       <h3>Категории</h3>
       <template v-for="[name, entries] in groups" :key="name">
-        <button :aria-pressed="group === name" @click="browse(name)">
+        <button :aria-pressed="group === name" @click="toggleGroup(name)">
           <img draggable="false" v-if="spriteFor(name === 'Экипировка' ? 'Orb of Chance' : entries.icon)" :src="spriteFor(name === 'Экипировка' ? 'Orb of Chance' : entries.icon)" alt=""><Gem v-else :size="18" />
           {{ name === 'Экипировка' ? 'Сфера удачи' : name }}<small v-if="name !== 'Экипировка'">{{ entries.count }}</small>
         </button>
-        <div v-if="group === name && entries.labels.size > 1" class="subgroups">
+        <div v-if="group === name && folded !== name && entries.labels.size > 1" class="subgroups">
           <button v-for="label in entries.labels" :key="label" :aria-pressed="category === label" @click="category = category === label ? '' : label; effect = ''">{{ label }}</button>
         </div>
       </template>
@@ -63,7 +63,7 @@
       <div v-if="results.length" ref="tiles" class="tiles" :class="{ rows: list || terms.length > 0 }">
         <button v-for="item in results" :key="item.name" :aria-pressed="current?.name === item.name" @click="choose(item)">
           <img draggable="false" v-if="spriteFor(item.name)" v-catalog-icon="spriteFor(item.name)" :data-src="spriteFor(item.name)" width="54" height="54" alt=""><Gem v-else :size="28" />
-          <span><b>{{ item.name }}</b><small>{{ item.info?.ru || item.label }}</small>
+          <span><b>{{ item.name }}</b><small>{{ item.info?.ru || item.label }}<template v-if="item.level"> · ур. {{ item.level }}</template></small>
             <em v-if="terms.length">{{ matchingLine(item.lines, terms) }}</em>
           </span>
           <CatalogPrice compact class="tile-quote" :divines="item.price" :rates="rates" />
@@ -85,6 +85,7 @@
       <img draggable="false" v-if="spriteFor(current.name)" class="portrait" :src="spriteFor(current.name)" alt="">
       <h1 class="pair"><span lang="en">{{ current.name }}</span><span lang="ru">{{ current.info?.ru }}</span></h1>
       <p class="pair"><span lang="en">{{ current.en?.kind }}</span><span lang="ru">{{ current.info?.kind }}</span></p>
+      <p v-if="current.level">Уровень камня {{ current.level }}</p>
       <p v-if="current.info?.requires || current.en?.requires" class="pair"><span lang="en">{{ current.en?.requires }}</span><span lang="ru">{{ current.info?.requires }}</span></p>
       <div v-if="current.enLines.length === current.lines.length" class="stats">
         <p v-for="(line, index) in current.lines" :key="line" class="pair" :class="{ hit: terms.length && line === matchingLine(current.lines, terms) }">
@@ -119,7 +120,7 @@ import { defineAsyncComponent, computed, nextTick, onBeforeUnmount, onMounted, r
 import { marketGroup } from '#filter/core/studio';
 import { useCatalogHistory } from '../composables/use-catalog-history.ts';
 import { readStudioState, writeStudioState } from '../composables/use-studio-state.ts';
-import { catalogGroups, comparePrices, tiers, catalogPrice, catalogItems, matchingLine, searchTerms } from '../studio/catalog.ts';
+import { catalogGroups, comparePrices, tiers, tierRank, catalogPrice, catalogItems, gemLevel, matchingLine, searchTerms } from '../studio/catalog.ts';
 import { vCatalogIcon } from '../studio/catalog-icon.ts';
 import { parseLookup } from '../studio/extractor.ts';
 import { paint, rgb } from '../studio/studio-look.ts';
@@ -178,6 +179,7 @@ const savedView = readStudioState();
 const hashView = readHashView();
 const group = ref(hashView.group ?? savedView.catalogGroup ?? 'Все предметы');
 const category = ref(hashView.category ?? savedView.catalogCategory ?? '');
+const folded = ref('');
 watch([group, category], ([nextGroup, nextCategory]) => {
   writeStudioState({ catalogGroup: nextGroup, catalogCategory: nextCategory });
   const hash = viewHash(nextGroup, nextCategory);
@@ -238,7 +240,7 @@ function tierColor(rule: Rule): string {
 const items = computed(() => catalogItems(props.rules).map((item) => {
   const rule = item.rules.find((entry) => marketGroup(entry));
 
-  return { ...item, price: catalogPrice(item, props.market), tier: rule && marketGroup(rule)?.tier, color: rule && tierColor(rule) };
+  return { ...item, price: catalogPrice(item, props.market), level: gemLevel(item.rules[0]), tier: rule && marketGroup(rule)?.tier, color: rule && tierColor(rule) };
 }));
 const groups = computed(() => catalogGroups(items.value));
 const shortcuts = computed(() => [
@@ -295,11 +297,13 @@ const results = computed(() => {
       return sameTier && (!status.value || props.library.ruleStatus(rule) === status.value);
     });
 
-    return rules.length ? [{ ...item, rules, price: catalogPrice(item, props.market, rules[0]) }] : [];
+    return rules.length ? [{ ...item, rules, price: catalogPrice(item, props.market, rules[0]), level: gemLevel(rules[0]) }] : [];
   });
 
   if (order.value !== 'default')
     return matches.sort((a, b) => comparePrices(a.price, b.price, order.value === 'desc'));
+
+  matches.sort((a, b) => tierRank(a.tier) - tierRank(b.tier));
 
   if (terms.value.length === 0)
     return matches;
@@ -325,6 +329,17 @@ watch([query, group, category, effect, tier, status, order], () => {
   inspecting.value = false;
   selected.value = '';
 });
+
+// A second click on the open section folds its subcategories; another click opens them again.
+function toggleGroup(name: string): void {
+  if (group.value !== name) {
+    browse(name);
+
+    return;
+  }
+
+  folded.value = folded.value === name ? '' : name;
+}
 
 function browse(name: string): void {
   equipment.value = false;

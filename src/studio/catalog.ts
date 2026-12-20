@@ -117,13 +117,25 @@ export function catalogPrice(item: CatalogItem, market?: Market, rule = item.rul
   if (market === undefined)
     return undefined;
 
-  const level = rule && /^==\s+(\d+)$/u.exec(command(rule, 'GemLevel'))?.[1];
-
   return findItemQuote({
     quotes: market.quotes,
     name: item.name,
-    gemLevel: level === undefined ? undefined : Number(level),
+    gemLevel: gemLevel(rule),
   })?.divines;
+}
+
+// The gem level a rule asks for, such as 20 in «GemLevel == 20».
+export function gemLevel(rule?: Rule): number | undefined {
+  const level = rule && /^==\s+(\d+)$/u.exec(command(rule, 'GemLevel'))?.[1];
+
+  return level === undefined ? undefined : Number(level);
+}
+
+// Higher market tiers first; items without a tier go last.
+export function tierRank(tier?: string): number {
+  const index = tiers.indexOf(tier ?? '');
+
+  return index === -1 ? tiers.length : index;
 }
 
 export function comparePrices(first: number | undefined, second: number | undefined, descending: boolean): number {
