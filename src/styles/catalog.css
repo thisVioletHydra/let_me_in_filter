@@ -137,3 +137,17 @@ em { color: #d3dcff; font-style: normal; line-height: 1.55; }
 .detail .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; overflow-wrap: anywhere; hyphens: auto; }
 .detail h1.pair { margin: 0; }
 .detail h1.pair [lang=ru] { color: #bbc8e3; font-weight: 500; font-size: 0.8em; }
+.farm-strategies { margin: 4px 0 10px; border: 1px solid #4a3a36; border-radius: 8px; background: #241d20; font-size: 13px; }
+.farm-strategies summary { display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: pointer; font-weight: 700; color: #ffc792; list-style: none; }
+.farm-strategies summary small { margin-left: auto; color: #9a8b84; font-weight: 500; }
+.farm-strategies .farm-note { margin: 0; padding: 0 12px 8px; color: #b9a9a2; line-height: 1.4; }
+.farm-strategies ol { margin: 0; padding: 0 8px 8px; list-style: none; display: grid; gap: 6px; }
+.farm-strategies li { padding: 8px; border-radius: 6px; background: #2e2629; }
+.farm-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.farm-rank { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #64422f; color: #ffe0b9; font-size: 12px; font-weight: 700; }
+.farm-level { margin-left: auto; font-size: 11px; color: #d8c4b8; }
+.farm-level[data-effort="1"], .farm-level[data-effort="2"] { color: #9fd49a; }
+.farm-level[data-effort="8"], .farm-level[data-effort="9"] { color: #f09a9a; }
+.farm-strategies dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 8px; margin: 6px 0 0; line-height: 1.4; }
+.farm-strategies dt { color: #9a8b84; }
+.farm-strategies dd { margin: 0; color: #e8dcd6; }

@@ -9,6 +9,7 @@
         <Shield :size="18" /> Уникальные
       </button>
       <button :aria-pressed="progression" @click="browse('Уровни карт')"><ChartNoAxesColumnIncreasing :size="18" /> Что скрыто на картах</button>
+      <FarmStrategies />
       <h3>Категории</h3>
       <template v-for="[name, entries] in groups" :key="name">
         <button :aria-pressed="group === name" @click="browse(name)">
@@ -127,6 +128,7 @@ import CatalogPrice from './CatalogPrice.vue';
 import CatalogRules from './CatalogRules.vue';
 import UniquesError from './UniquesError.vue';
 import UniquesLoading from './UniquesLoading.vue';
+import FarmStrategies from './FarmStrategies.vue';
 
 const props = defineProps<{
   rates: ExchangeRates | undefined,
