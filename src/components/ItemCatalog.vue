@@ -8,7 +8,7 @@
       <button class="unique-link" :aria-pressed="group === 'Уникальные'" @click="browse(group === 'Уникальные' ? 'Все предметы' : 'Уникальные')">
         <Shield :size="18" /> Уникальные
       </button>
-      <button :aria-pressed="progression" @click="browse('Уровни карт')"><ChartNoAxesColumnIncreasing :size="18" /> Уровни карт</button>
+      <button :aria-pressed="progression" @click="browse('Уровни карт')"><ChartNoAxesColumnIncreasing :size="18" /> Что скрыто на картах</button>
       <h3>Категории</h3>
       <template v-for="[name, entries] in groups" :key="name">
         <button :aria-pressed="group === name" @click="browse(name)">
@@ -26,7 +26,7 @@
     <section v-show="group !== 'Уникальные' && !chance && !progression" class="collection">
       <div class="heading">
         <select v-model="group" aria-label="Категория" @change="browse(group)">
-          <option>Уникальные</option><option>Уровни карт</option>
+          <option>Уникальные</option><option value="Уровни карт">Что скрыто на картах</option>
           <option v-for="name in [...shortcuts.map(entry => entry.name), ...groups.keys()]" :key="name" :value="name">{{ name === 'Экипировка' ? 'Сфера удачи' : name }}</option>
         </select>
         <h1>{{ category || group }}</h1><small aria-live="polite">{{ results.length }}</small>

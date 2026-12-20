@@ -1,7 +1,7 @@
 <template>
   <section class="progression">
     <header>
-      <h1>Уровни карт</h1>
+      <h1>Что скрыто на картах</h1>
       <button @click="emit('back')">← Все предметы</button>
     </header>
     <div class="plot">
