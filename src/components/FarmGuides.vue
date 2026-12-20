@@ -1,134 +1,129 @@
 <template>
-  <section class="farm-guides">
-    <GuideHeader v-if="!current" title="Стратегии фарма" tone="#ffb86b" back-label="← Все предметы" @back="emit('back')">
-      <template #eyebrow>Патч 1.0 · гайды от нищего к элитному</template>
-    </GuideHeader>
-    <GuideHeader v-else :title="current.name" :tone="toneFor(current.effort)" back-label="← Все гайды" @back="current = null">
-      <template #eyebrow>Стратегия фарма · патч 1.0</template>
-    </GuideHeader>
-
-    <div v-if="!current" class="table-wrap">
-      <p class="lede">Гайды от самого дешёвого входа к самому сложному. Цифры — оценки игроков, не проверены.</p>
-      <table>
-        <thead>
-          <tr><th>#</th><th>Гайд</th><th>Вход</th><th>Сложность</th><th>Дивайны в час</th></tr>
-        </thead>
-        <tbody>
-          <tr v-for="(guide, index) in strategies" :key="guide.name" tabindex="0" :style="{ '--tone': toneFor(guide.effort) }" @click="current = guide" @keydown.enter="current = guide">
-            <td><span class="rank">{{ index + 1 }}</span></td>
-            <td><strong>{{ guide.name }}</strong><small>{{ guide.level }}</small></td>
-            <td><ItemText :text="guide.entry" :known="known" :sprite-for="spriteFor" @open="(name) => emit('open', name)" /></td>
-            <td><Meter :effort="guide.effort" /></td>
-            <td><span class="pill" :class="{ none: guide.perHour === 'нет данных' }">{{ guide.perHour }}</span></td>
-          </tr>
-        </tbody>
-      </table>
+  <section class="farm-guides" ref="view">
+    <div class="inner">
+      <header>
+        <div><small>PATH OF EXILE 2　/　1.0</small><h1>{{ mechanic?.name ?? 'Стратегии фарма' }}</h1></div>
+        <button class="back" @click="back">← {{ guide ? 'К маршрутам' : mechanic ? 'Все механики' : 'Все предметы' }}</button>
+      </header>
+      <template v-if="!mechanic">
+        <div class="tools">
+          <span>{{ strategies.length }} механик · {{ count }} маршрутов</span>
+          <select aria-label="Порядок механик" v-model="order">
+            <option value="default">По умолчанию</option><option value="budget">Сначала дешёвые</option><option value="difficulty">Сначала простые</option>
+          </select>
+        </div>
+        <div class="gallery">
+          <button v-for="m in sorted" :key="m.id" class="tile" :style="{ '--tone': m.color }" @click="route = m.id">
+            <img class="scene" :src="art(m.art)" alt="" draggable="false">
+            <img class="actor" :class="m.id" :src="art(front.get(m.id) ?? m.id)" alt="" draggable="false">
+            <span class="info">
+              <span class="count">{{ m.guides.length }} {{ m.guides.length === 1 ? 'маршрут' : 'маршрута' }} <ChevronRight :size="14" /></span>
+              <strong>{{ m.name }}</strong>
+              <FarmRating :difficulty="m.guides[0].difficulty" :budget="m.guides[0].budget" />
+            </span>
+          </button>
+        </div>
+        <p>Шкалы показывают сложность и вложения для первого маршрута каждой механики. 1 — минимум, 5 — максимум.</p>
+      </template>
+      <div v-else class="reader" :style="{ '--tone': mechanic.color }">
+        <div class="hero">
+          <img :src="art(mechanic.art)" alt="" draggable="false">
+          <div><small>{{ guide ? 'МАРШРУТ · ' + routeNumber : 'ВЫБОР МАРШРУТА' }}</small>
+            <h2>{{ guide?.title ?? mechanic.guides[0].goal }}</h2>
+            <template v-if="guide">
+              <ItemText :text="guide.goal" v-bind="links" />
+              <FarmRating :difficulty="guide.difficulty" :budget="guide.budget" />
+            </template>
+          </div>
+        </div>
+        <template v-if="!guide">
+          <button class="choice" v-for="(option,i) in mechanic.guides" :key="option.title" @click="route = mechanic.id + '/' + (i+1)">
+            <img :src="art(thumbnails.get(option.plan) ?? front.get(mechanic.id) ?? mechanic.id)" alt="" draggable="false">
+            <span><strong>{{ option.title }}</strong>{{ option.goal }}</span>
+            <FarmRating :difficulty="option.difficulty" :budget="option.budget" /><ChevronRight />
+          </button>
+        </template>
+        <template v-else>
+          <div class="duo">
+            <ListCard title="Кому подходит" variant="good" :items="[guide.fit]" v-bind="links" />
+            <ListCard title="Что помешает" variant="bad" :items="[guide.avoid]" v-bind="links" />
+          </div>
+          <TemplePlan v-if="guide.plan" :key="guide.plan" :plan="guide.plan" />
+          <RunBudget :key="route" :example="guide.example" :cost="guide.cost" :rates="rates" :market="market" v-bind="links" />
+          <h2>Порядок действий</h2>
+          <ol><StepCard v-for="(step,i) in guide.steps" :key="step" :number="i+1" :text="step" v-bind="links" /></ol>
+          <div class="duo">
+            <Callout title="Подвох" :text="guide.trap" variant="warn" v-bind="links" />
+            <Callout title="Совет" :text="guide.tip" variant="info" v-bind="links" />
+          </div>
+          <footer>
+            <a v-if="mechanic.id === 'delirium'" href="https://poe2db.tw/us/Version_1.0.0" target="_blank" rel="noopener">Изменения 1.0 ↗</a>
+            <a :href="'https://poe2db.tw/us/' + mechanic.db" target="_blank" rel="noopener">PoE2DB · механика ↗</a>
+            <a v-if="guide.db" :href="'https://poe2db.tw/us/' + guide.db" target="_blank" rel="noopener">PoE2DB · детали ↗</a>
+            <a :href="'https://www.poe2wiki.net/wiki/' + (guide.wiki || mechanic.wiki)" target="_blank" rel="noopener">PoE2 Wiki ↗</a>
+            <a v-if="guide.video" :href="'https://www.youtube.com/watch?v=' + guide.video" target="_blank" rel="noopener">Видео {{ guide.plan === 'snake' ? '· архив' : '· 1.0' }} ↗</a>
+            <a v-if="guide.plan === 'rush'" href="https://www.reddit.com/r/PathOfExile2/comments/1qk87ja/" target="_blank" rel="noopener">Пример храма · Reddit ↗</a>
+          </footer>
+        </template>
+      </div>
+      <p class="credits">Иллюстрации · Grinding Gear Games / <a href="https://www.poe2wiki.net/wiki/Encounter" target="_blank" rel="noopener">PoE2 Wiki</a> · <a :href="credits" target="_blank" rel="noopener">Источники изображений</a></p>
     </div>
-
-    <article v-else class="guide" :style="{ '--tone': toneFor(current.effort) }">
-      <GuideFacts
-        :facts="[
-          { label: 'Вход', value: current.entry, items: true },
-          { label: 'Фарм', value: current.farms, items: true },
-          { label: 'Дивайны в час', value: current.perHour },
-        ]"
-        :effort="current.effort" :known="known" :sprite-for="spriteFor" @open="(name) => emit('open', name)"
-      />
-      <p class="rate-note">{{ current.perHourNote }}</p>
-
-      <div class="duo">
-        <ListCard title="+ Плюсы" variant="good" :items="current.pros" :known="known" :sprite-for="spriteFor" @open="(name) => emit('open', name)" />
-        <ListCard title="− Минусы" variant="bad" :items="current.cons" :known="known" :sprite-for="spriteFor" @open="(name) => emit('open', name)" />
-      </div>
-      <div class="duo">
-        <ListCard title="✓ Кому подходит" variant="good" :items="current.fits" :known="known" :sprite-for="spriteFor" @open="(name) => emit('open', name)" />
-        <ListCard title="✕ Кому не стоит" variant="bad" :items="current.skip" :known="known" :sprite-for="spriteFor" @open="(name) => emit('open', name)" />
-      </div>
-      <div class="costs">
-        <ListCard title="Смета по снимку рынка (18.12.2026)" variant="neutral" :items="current.costs" :known="known" :sprite-for="spriteFor" @open="(name) => emit('open', name)" />
-      </div>
-
-      <h2 class="steps-title">Пошагово</h2>
-      <ol class="steps">
-        <StepCard v-for="(step, index) in current.steps" :key="index" :number="index + 1" :text="step" :known="known" :sprite-for="spriteFor" @open="(name) => emit('open', name)" />
-      </ol>
-
-      <Callout title="⚠ Подвох" :text="current.pitfall" variant="warn" :known="known" :sprite-for="spriteFor" @open="(name) => emit('open', name)" />
-
-      <div v-if="current.more.length" class="more"><strong>Где ещё смотреть</strong>
-        <ul><li v-for="link in current.more" :key="link.url"><a :href="link.url" target="_blank" rel="noopener">{{ link.title }}</a></li></ul>
-        <small>Видео и заявленные цифры не проверены.</small>
-      </div>
-    </article>
   </section>
 </template>
-
 <script setup lang="ts">
-import { ref } from 'vue';
+import type { ExchangeRates } from '#market/economy';
+import type { Market } from '../market/snapshot.ts';
+
+import { ChevronRight } from 'lucide-vue-next';
+import { computed, ref, useTemplateRef, watch } from 'vue';
+
 import strategies from '../data/farm-strategies.json';
 import Callout from './guide/Callout.vue';
-import GuideFacts from './guide/GuideFacts.vue';
-import GuideHeader from './guide/GuideHeader.vue';
+import FarmRating from './guide/FarmRating.vue';
 import ItemText from './guide/ItemText.vue';
 import ListCard from './guide/ListCard.vue';
-import Meter from './guide/Meter.vue';
+import RunBudget from './guide/RunBudget.vue';
 import StepCard from './guide/StepCard.vue';
+import TemplePlan from './guide/TemplePlan.vue';
 
-defineProps<{
+const props = defineProps<{
   known: Set<string>,
   spriteFor: (name: string) => string | undefined,
+  market?: Market,
+  rates?: ExchangeRates,
 }>();
 const emit = defineEmits<{ back: [], open: [name: string] }>();
+const route = defineModel<string>({ required: true });
+const credits = import.meta.env.BASE_URL + 'farm-guides/sources.json';
+const view = useTemplateRef('view');
+const order = ref<'default' | 'difficulty' | 'budget'>('default');
+const count = strategies.reduce((total, m) => total + m.guides.length, 0);
+const front = new Map(Object.entries({ ritual: 'king', chaos: 'exile', rogue: 'conquer' }));
+const thumbnails = new Map(Object.entries({ rush: 'cinematic', snake: 'spy', rooms: 'armoury' }));
+const mechanic = computed(() => strategies.find(m => m.id === route.value.split('/')[0]));
+const routeNumber = computed(() => Number(route.value.split('/')[1]));
+const guide = computed(() => mechanic.value?.guides[routeNumber.value - 1]);
+const links = computed(() => ({ known: props.known, spriteFor: props.spriteFor, onOpen: (name: string) => emit('open', name) }));
+const sorted = computed(() => {
+  const key = order.value;
 
-interface Guide {
-  name: string,
-  level: string,
-  effort: number,
-  entry: string,
-  farms: string,
-  perHour: string,
-  perHourNote: string,
-  steps: string[],
-  pitfall: string,
-  pros: string[],
-  cons: string[],
-  fits: string[],
-  skip: string[],
-  costs: string[],
-  more: { title: string, url: string }[],
+  return key === 'default' ? strategies : [...strategies].sort((a, b) => a.guides[0][key] - b.guides[0][key]);
+});
+
+watch(route, () => view.value?.scrollTo(0, 0), { flush: 'post' });
+
+function art(id: string): string {
+  return import.meta.env.BASE_URL + 'farm-guides/' + id + '.webp';
 }
 
-const current = ref<Guide | null>(null);
+function back(): void {
+  if (mechanic.value === undefined) {
+    emit('back');
 
-function toneFor(effort: number): string {
-  return effort <= 3 ? '#8fd18a' : effort <= 6 ? '#f1c27d' : '#f08a8a';
+    return;
+  }
+
+  route.value = guide.value ? mechanic.value.id : '';
 }
-
 </script>
-
-<style scoped>
-.farm-guides { grid-area: 2 / 2; min-width: 0; min-height: 0; overflow: auto; padding: 22px 26px 40px; color: var(--text); background: radial-gradient(1200px 400px at 10% -10%, #2b2140 0%, transparent 60%), var(--well); font-size: 14px; }
-.lede { margin: 0 0 12px; color: #c9bcb6; }
-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
-th { text-align: left; color: #9a8b84; font-weight: 600; padding: 4px 10px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; }
-td { padding: 12px 10px; background: #1d1a2e; vertical-align: middle; }
-td:first-child { border-radius: 10px 0 0 10px; box-shadow: inset 5px 0 0 var(--tone); }
-td:last-child { border-radius: 0 10px 10px 0; }
-tbody tr { cursor: pointer; transition: transform .12s; }
-tbody tr:hover, tbody tr:focus-visible { outline: none; transform: translateX(3px); }
-tbody tr:hover td, tbody tr:focus-visible td { background: #252039; }
-td strong { display: block; color: #fff0dc; font-size: 15px; }
-td small { display: block; color: #a99aa0; margin-top: 2px; }
-.rank { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #ffb86b, #d9653b); color: #2a140a; font-weight: 800; }
-.pill { display: inline-block; padding: 5px 10px; border-radius: 999px; background: #3a2d55; color: #e8dcff; font-weight: 600; font-size: 13px; }
-.pill.none { background: #ffffff10; color: #8e8594; font-weight: 400; }
-.guide { max-width: 860px; }
-.rate-note { color: #b9abb0; font-style: italic; margin: 6px 2px 18px; }
-.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-.costs { margin-top: 12px; }
-.steps-title { margin: 22px 0 10px; font-size: 16px; color: var(--tone); }
-.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.more { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: #1d1a2e; border: 1px solid #ffffff10; }
-.more strong { color: #c9bcf7; } .more small { color: #8e8594; } .more ul { margin: 6px 0 0; padding-left: 18px; }
-.more a { color: #ffb86b; }
-</style>
+<style scoped src="../styles/farm.css"></style>

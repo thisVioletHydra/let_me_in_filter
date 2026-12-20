@@ -60,6 +60,7 @@ jobs:
         run: |
           cp -R public/item-icons dist/item-icons
           cp -R public/unique-icons dist/unique-icons
+          cp -R public/farm-guides dist/farm-guides
           cp src/data/uniques.json dist/uniques.json
       - name: Setup Pages
         uses: actions/configure-pages@v5

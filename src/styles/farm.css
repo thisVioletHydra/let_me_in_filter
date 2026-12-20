@@ -1,0 +1,50 @@
+.farm-guides { grid-area:2 / 2 / 3 / -1; overflow:auto; min-width:0; min-height:0; container-type:inline-size; color:var(--text); background:radial-gradient(ellipse at top left,#242d48,transparent 55%),var(--well); font-size:14px; line-height:1.5 }
+.inner { max-width:1390px; margin:auto; padding:24px clamp(14px,3cqw,48px) 50px }
+header,.tools,footer,.choice,.count { display:flex; align-items:center; justify-content:space-between; gap:12px }
+h1,h2,p,ol { margin:0 }
+h1 { font-size:clamp(22px,2.4cqw,32px); letter-spacing:-.6px }
+small,.count { font-weight:650; font-size:11px; letter-spacing:1.2px; color:#ffcb95 }
+button,select { font:inherit; color:inherit; cursor:pointer; border:1px solid #ffffff20; background:#28364d; border-radius:10px; text-align:left }
+.back,select { padding:8px 13px; font-size:13px }
+.tools { margin:14px 0 24px; color:#c1cee2 }
+.gallery { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px 16px; margin-bottom:20px }
+.tile { isolation:isolate; position:relative; padding:0; background:#111826; border-color:color-mix(in srgb,var(--tone) 35%,#162033); border-radius:16px; box-shadow:0 8px 16px #04081133; transition:transform .2s,border-color .2s }
+.scene,.actor,.hero img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; z-index:-2 }
+.scene { border-radius:inherit; opacity:.55; mask-image:linear-gradient(90deg,black,transparent 90%) }
+.tile::before,.hero::before { content:''; position:absolute; inset:0; border-radius:inherit; background:linear-gradient(105deg,color-mix(in srgb,var(--tone) 27%,transparent),transparent 55%),linear-gradient(90deg,transparent 8%,#0c1221bb 48%,#111b2aef); z-index:-1 }
+.actor { width:49%; height:110%; top:-10%; object-fit:contain; object-position:center bottom; filter:drop-shadow(2px 4px 10px #000b); z-index:-1 }
+.actor:is(.vaal,.expedition,.abyss,.essence,.corruption,.chaos,.shrine,.box,.boss,.trial,.conquer,.rogue) { object-fit:cover; border-radius:0 0 0 15px; mask-image:radial-gradient(ellipse 66% 78% at 40% 55%,black 45%,transparent 82%) }
+.actor.expedition { object-position:48% center }
+.actor.conquer { object-position:24% center }
+.actor.rogue { object-position:80% center }
+.actor:is(.wild,.wisp,.rune,.king,.circle,.breach,.ritual) { height:84%; top:7%; width:43%; left:2%; object-position:center }
+.info { display:grid; position:relative; margin-left:44%; padding:19px 8px 22px 0; min-height:150px; align-content:center; justify-items:start }
+.count { color:var(--tone); letter-spacing:.3px; width:92% }
+strong { display:block; font-size:clamp(17px,1.65cqw,23px); line-height:1.15; font-weight:700; margin:5px 0 16px; color:#fff }
+button:hover { border-color:var(--tone,#c7d5ff); background-color:#27364d }
+.tile:hover { transform:translateY(-3px) }
+.reader,ol { display:grid; gap:14px; padding:0; min-width:0 }
+.reader { max-width:1060px; margin:20px auto }
+.hero { isolation:isolate; position:relative; border-radius:16px; overflow:hidden; padding:28px; display:grid; align-items:center; min-height:175px; background:#101624 }
+.hero img { object-position:center 42% }
+.hero::before { background:linear-gradient(90deg,#0d1525fa,#0b1426b0 50%,#0b142611) }
+.hero h2 { font-size:clamp(22px,3cqw,32px); max-width:630px; line-height:1.2; margin:6px 0 }
+.hero small { color:var(--tone) }
+.hero .rating { margin-top:14px }
+.choice { padding:12px 20px; background:var(--panel); color:var(--muted); gap:20px }
+.choice img { width:80px; height:80px; object-fit:contain; border-radius:10px }
+.choice>span:first-of-type { flex:1 }
+.choice strong { margin:0 0 5px; font-size:19px }
+.duo { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+footer { flex-wrap:wrap; justify-content:flex-start; gap:16px }
+a { color:#b1caff }
+p,.credits { font-size:12px; color:var(--muted) }
+.credits { margin-top:22px }
+@container(max-width:1080px) { .gallery { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@container(max-width:710px) { .gallery,.duo { grid-template-columns:1fr } .choice { flex-wrap:wrap; padding:12px } .choice img { width:52px; height:60px } .choice>span:first-of-type { min-width:55% } .hero { padding:16px } .back,select { padding:6px; font-size:12px } .info { margin-left:40% } }
+@container(max-width:360px) { .info { margin-left:32% } .actor { width:35% } }
+@media(max-width:800px) { .farm-guides { grid-area:2 / 1 } }
+@media(prefers-reduced-motion:reduce) { .tile { transition:none } }
+.tools select { width:auto; inline-size:auto; max-width:54% }
+.gallery { margin-top:36px }
+.actor.vaal { top:-23%; height:123%; width:47%; object-fit:cover; object-position:50% 0; border-bottom-left-radius:16px; mask-image:none; clip-path:polygon(0 100%,0 40%,12% 39%,5% 30%,5% 22%,9% 6%,11% 7%,9% 25%,15% 30%,18% 23%,18% 10%,22% 12%,26% 24%,23% 31%,17% 36%,19% 43%,30% 43%,39% 39%,34% 32%,32% 22%,37% 20%,39% 29%,46% 16%,51% 12%,57% 12%,62% 19%,65% 33%,71% 25%,76% 24%,77% 30%,71% 37%,64% 44%,83% 46%,93% 52%,96% 78%,91% 100%) }
