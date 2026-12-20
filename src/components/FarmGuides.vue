@@ -130,8 +130,9 @@ td { padding: 12px 10px; background: #1d1a2e; vertical-align: middle; }
 td:first-child { border-radius: 10px 0 0 10px; }
 td:last-child { border-radius: 0 10px 10px 0; }
 tbody tr { cursor: pointer; transition: transform .12s, box-shadow .12s; }
-tbody tr { box-shadow: inset 5px 0 0 var(--tone); }
-tbody tr:hover, tbody tr:focus-visible { outline: none; transform: translateX(3px); box-shadow: inset 5px 0 0 var(--tone), 0 0 0 1px var(--tone); }
+td:first-child { box-shadow: inset 5px 0 0 var(--tone); }
+tbody tr:hover, tbody tr:focus-visible { outline: none; transform: translateX(3px); }
+tbody tr:hover td, tbody tr:focus-visible td { background: #252039; }
 td strong { display: block; color: #fff0dc; font-size: 15px; }
 td small { display: block; color: #a99aa0; margin-top: 2px; }
 .rank { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #ffb86b, #d9653b); color: #2a140a; font-weight: 800; }
