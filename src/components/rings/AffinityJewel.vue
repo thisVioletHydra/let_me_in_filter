@@ -6,6 +6,12 @@
         <div><h1>{{ jewelName }}</h1><span>Алмаз · не более одного · {{ selected.length }} из 3 свойств</span></div>
         <button @click="$emit('back')">← Все предметы</button>
       </header>
+      <div class="tabs">
+        <button :aria-pressed="!top" @click="top = false">Конструктор</button>
+        <button :aria-pressed="top" @click="top = true">Топы по билдам</button>
+      </div>
+      <AffinityTop v-show="top" v-if="opened" :names="names" @choose="choose" />
+      <div v-show="!top">
       <div class="import">
         <textarea v-model="raw" aria-label="Текст самоцвета" placeholder="Скопируй самоцвет в игре и вставь сюда · Ctrl / ⌘ + V" rows="2"></textarea>
         <button class="primary" @click="parse(raw)">Разобрать</button>
@@ -45,6 +51,7 @@
           <button @click="counts = {}">Сбросить счётчики</button>
         </div>
         <div><h2>Цена для продажи</h2>
+          <p v-if="match"><strong>Твоя комбинация · {{ match.low }}–{{ match.high }} DIV</strong><br>Медиана {{ match.median }} DIV · объявлений {{ match.count }} · присланная выборка</p>
           <p v-if="base">Все варианты ≈ <CatalogPrice :rates="rates" :divines="base" compact /> · poe.ninja · {{ new Date(fetchedAt).toLocaleDateString('ru') }}</p>
           <a :href="trade" target="_blank" rel="noopener">Найти выбранные свойства на трейде ↗</a>
           <p>Цена конкретной комбинации зависит от спроса. Сравни варианты с тем же числом свойств и введи минимум три цены в DIV.</p>
@@ -53,6 +60,7 @@
         </div>
       </div>
       </template>
+      </div>
       <footer><a href="https://poe2db.tw/ru/Pale_Sovereigns_Demand" target="_blank" rel="noopener">PoE2DB · свойства ↗</a>
         <a href="https://lockit.gg/poe2/wiki/unique/pale-sovereigns-demand/" target="_blank" rel="noopener">Как считаются теги ↗</a></footer>
     </div>
@@ -61,15 +69,23 @@
 
 <script setup lang="ts">
 import type { ExchangeRates } from '#market/economy';
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { fetchedAt, items, league } from '../../data/uniques.json';
 import { jewelName, pools, readJewel, tiers } from '../../studio/affinity.ts';
 import { askingPrice } from '../../studio/kulemak-import.ts';
+import { marketMatch } from '../../studio/affinity-ranking.ts';
+import AffinityTop from './AffinityTop.vue';
 import CatalogPrice from '../catalog/CatalogPrice.vue';
 
 defineProps<{ icon: string, rates: ExchangeRates | undefined }>();
 defineEmits<{ back: [] }>();
 
+const top = ref(false);
+const opened = ref(false);
+watch(top, visible => {
+  if (visible)
+    opened.value = true;
+});
 const raw = ref('');
 const error = ref('');
 const message = ref('');
@@ -80,6 +96,7 @@ const base = items.find(item => item.name === jewelName)?.price;
 const median = computed(() => askingPrice(samples.value));
 const chosen = computed(() => pools.map((pool, index) => pool.find(item => item.name === names.value[index])));
 const selected = computed(() => chosen.value.filter(item => item !== undefined));
+const match = computed(() => marketMatch(selected.value));
 const trade = computed(() => {
   const filters = selected.value.map(item => ({ id: item.stat, disabled: false }));
   const query = { status: { option: 'online' }, name: jewelName, stats: [{ type: 'and', filters }] };
@@ -103,6 +120,14 @@ function maximum(tag: string) {
   return Math.max(...selected.value.filter(item => item.tag === tag).map(item => item.effects.length));
 }
 
+function choose(picks: string[]) {
+  manual();
+  counts.value = {};
+  names.value = [picks[0], picks[1], picks[2] ?? ''];
+  top.value = false;
+  message.value = 'Из рейтинга · проверь, сколько бонусов открывает твоя экипировка';
+}
+
 function manual() {
   raw.value = '';
   error.value = '';
@@ -111,6 +136,7 @@ function manual() {
 }
 
 function parse(text: string) {
+  top.value = false;
   const result = readJewel(text);
   raw.value = text;
   error.value = result.error ?? '';
@@ -157,6 +183,7 @@ h1,h2,p,ol { margin:0 }
 h1 { font-size:clamp(20px,3cqw,28px); color:#ffce95 }
 h2 { font-size:17px }
 header span,small,.help,p,.counter { color:var(--muted) }
+.tabs { display:flex; gap:8px; margin:16px 0 }
 .import { margin-top:18px }
 button,select,textarea,input { color:var(--text); font:inherit; border:1px solid #42506b; background:#293650; border-radius:9px; padding:9px 12px; cursor:pointer }
 textarea,input { background:#141d30; cursor:text; min-width:0 }

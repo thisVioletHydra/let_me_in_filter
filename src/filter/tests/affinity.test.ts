@@ -21,3 +21,27 @@ test('all affinity thresholds have descriptions', () => {
     }
   }
 });
+
+test('ranks all pairs and triples for every build and keeps market samples separate', async () => {
+  const { builds, marketMatch, rank, offerCount } = await import('../../studio/affinity-ranking.ts');
+
+  assert.equal(offerCount, 60);
+  for (const build of builds) {
+    const pairs = rank(build, false);
+    const triples = rank(build, true);
+
+    assert.equal(pairs.length, 1121);
+    assert.equal(triples.length, 21299);
+    assert.equal(pairs[0].score, 70);
+    assert.equal(triples[0].score, 100);
+    assert.equal(marketMatch(triples[0].items), undefined);
+    for (const [index, names] of build.priority.entries()) {
+      for (const name of names)
+        assert.ok(pools[index].some(item => item.name.split(' ')[1] === name), name);
+    }
+  }
+  const example = rank(builds[0], false).find(row => row.items[0].name.includes('Leadership') && row.items[1].name.includes('Subdual'));
+
+  assert.ok(example);
+  assert.equal(marketMatch(example.items)?.median, 18);
+});
