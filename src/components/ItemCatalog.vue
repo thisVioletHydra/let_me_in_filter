@@ -9,6 +9,7 @@
         <Shield :size="18" /> Уникальные
       </button>
       <button :aria-pressed="progression" @click="browse('Уровни карт')"><ChartNoAxesColumnIncreasing :size="18" /> Что скрыто на картах</button>
+      <button :aria-pressed="kulemak" @click="browse('Кольцо Кулемака')"><img :src="ringIcon" alt="" draggable="false">Кольцо Кулемака</button>
       <button :aria-pressed="group === 'Стратегии фарма'" @click="browse(group === 'Стратегии фарма' ? 'Все предметы' : 'Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
       <h3>Категории</h3>
       <template v-for="[name, entries] in groups" :key="name">
@@ -22,13 +23,14 @@
       </template>
     </nav>
     <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" :rates="rates" @back="browse('Все предметы'); reset()" />
+    <KulemakRing v-if="kulemak" :icon="ringIcon" @back="browse('Все предметы'); reset()" />
     <FarmGuides v-if="group === 'Стратегии фарма'" :known="new Set(items.map((item) => item.name))" :sprite-for="spriteFor" @back="browse('Все предметы'); reset()" @open="openItem" />
     <AreaProgression v-if="progression" ref="areaView" :rules="rules" :sprite-for="spriteFor" @back="browse('Все предметы'); reset()" />
     <ChanceCatalog v-if="chance" ref="chanceView" :items="items" :rates="rates" :sprite-for="spriteFor" @equipment="equipment = true; reset()" @back="browse('Все предметы'); reset()" @edit="emit('edit', $event)" />
-    <section v-show="group !== 'Уникальные' && !chance && !progression && group !== 'Стратегии фарма'" class="collection">
+    <section v-show="group !== 'Уникальные' && !chance && !progression && !kulemak && group !== 'Стратегии фарма'" class="collection">
       <div class="heading">
         <select v-model="group" aria-label="Категория" @change="browse(group)">
-          <option>Уникальные</option><option value="Уровни карт">Что скрыто на картах</option>
+          <option>Уникальные</option><option>Кольцо Кулемака</option><option value="Уровни карт">Что скрыто на картах</option>
           <option v-for="name in [...shortcuts.map(entry => entry.name), ...groups.keys()]" :key="name" :value="name">{{ name === 'Экипировка' ? 'Сфера удачи' : name }}</option>
         </select>
         <h1>{{ category || group }}</h1><small aria-live="polite">{{ results.length }}</small>
@@ -77,7 +79,7 @@
         <button class="button" @click="browse('Все предметы'); reset()">Все предметы</button>
       </div>
     </section>
-    <aside v-if="current && !chance && !progression" class="detail" :key="current.name">
+    <aside v-if="current && !chance && !progression && !kulemak" class="detail" :key="current.name">
       <div class="heading">
         <button class="back" @click="inspecting = false"><ChevronLeft :size="18" /> Назад</button>
         <small>{{ current.group }} {{ current.group === current.label ? '' : ' / ' + current.label }}</small>
@@ -166,6 +168,8 @@ const UniqueCatalog = defineAsyncComponent({
 });
 const AreaProgression = defineAsyncComponent(() => import('./AreaProgression.vue'));
 const areaView = useTemplateRef<InstanceType<typeof AreaProgression>>('areaView');
+const ringIcon = import.meta.env.BASE_URL + 'unique-icons/2DItems_Rings_Uniques_TokenOfPassage05.webp';
+const KulemakRing = defineAsyncComponent(() => import('./KulemakRing.vue'));
 const FarmGuides = defineAsyncComponent(() => import('./FarmGuides.vue'));
 const ChanceCatalog = defineAsyncComponent(() => import('./ChanceCatalog.vue'));
 const chanceView = useTemplateRef<InstanceType<typeof ChanceCatalog>>('chanceView');
@@ -214,13 +218,12 @@ function onPopState(): void {
   category.value = view.category ?? '';
 }
 
-onMounted(() => {
-  window.addEventListener('popstate', onPopState);
-});
+onMounted(() => window.addEventListener('popstate', onPopState));
 onBeforeUnmount(() => {
   window.removeEventListener('popstate', onPopState);
 });
 const progression = computed(() => group.value === 'Уровни карт');
+const kulemak = computed(() => group.value === 'Кольцо Кулемака');
 const chance = computed(() => group.value === 'Экипировка' && !equipment.value);
 const effect = ref('');
 const status = ref('');
