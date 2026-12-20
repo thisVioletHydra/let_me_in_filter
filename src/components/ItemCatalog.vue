@@ -9,7 +9,7 @@
         <Shield :size="18" /> Уникальные
       </button>
       <button :aria-pressed="progression" @click="browse('Уровни карт')"><ChartNoAxesColumnIncreasing :size="18" /> Что скрыто на картах</button>
-      <FarmStrategies />
+      <button :aria-pressed="farm" @click="browse(farm ? 'Все предметы' : 'Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
       <h3>Категории</h3>
       <template v-for="[name, entries] in groups" :key="name">
         <button :aria-pressed="group === name" @click="toggleGroup(name)">
@@ -22,9 +22,10 @@
       </template>
     </nav>
     <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" :rates="rates" @back="browse('Все предметы'); reset()" />
+    <FarmGuides v-if="farm" @back="browse('Все предметы'); reset()" />
     <AreaProgression v-if="progression" ref="areaView" :rules="rules" :sprite-for="spriteFor" @back="browse('Все предметы'); reset()" />
     <ChanceCatalog v-if="chance" ref="chanceView" :items="items" :rates="rates" :sprite-for="spriteFor" @equipment="equipment = true; reset()" @back="browse('Все предметы'); reset()" @edit="emit('edit', $event)" />
-    <section v-show="group !== 'Уникальные' && !chance && !progression" class="collection">
+    <section v-show="group !== 'Уникальные' && !chance && !progression && !farm" class="collection">
       <div class="heading">
         <select v-model="group" aria-label="Категория" @change="browse(group)">
           <option>Уникальные</option><option value="Уровни карт">Что скрыто на картах</option>
@@ -115,7 +116,7 @@ import type { TierItem } from '../market/price-tiers.ts';
 import type { useRuleLibrary } from '../composables/use-rule-library.ts';
 import type { CatalogItem } from '../studio/catalog.ts';
 
-import { ChartNoAxesColumnIncreasing, Shield, ChevronLeft, Clock3, Gem, LayoutGrid, List, Search, Star } from 'lucide-vue-next';
+import { ChartNoAxesColumnIncreasing, Flame, Shield, ChevronLeft, Clock3, Gem, LayoutGrid, List, Search, Star } from 'lucide-vue-next';
 import { defineAsyncComponent, computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { marketGroup } from '#filter/core/studio';
 import { useCatalogHistory } from '../composables/use-catalog-history.ts';
@@ -129,7 +130,6 @@ import CatalogPrice from './CatalogPrice.vue';
 import CatalogRules from './CatalogRules.vue';
 import UniquesError from './UniquesError.vue';
 import UniquesLoading from './UniquesLoading.vue';
-import FarmStrategies from './FarmStrategies.vue';
 
 const props = defineProps<{
   rates: ExchangeRates | undefined,
@@ -166,6 +166,7 @@ const UniqueCatalog = defineAsyncComponent({
 });
 const AreaProgression = defineAsyncComponent(() => import('./AreaProgression.vue'));
 const areaView = useTemplateRef<InstanceType<typeof AreaProgression>>('areaView');
+const FarmGuides = defineAsyncComponent(() => import('./FarmGuides.vue'));
 const ChanceCatalog = defineAsyncComponent(() => import('./ChanceCatalog.vue'));
 const chanceView = useTemplateRef<InstanceType<typeof ChanceCatalog>>('chanceView');
 const equipment = ref(false);
@@ -220,6 +221,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('popstate', onPopState);
 });
 const progression = computed(() => group.value === 'Уровни карт');
+const farm = computed(() => group.value === 'Стратегии фарма');
 const chance = computed(() => group.value === 'Экипировка' && !equipment.value);
 const effect = ref('');
 const status = ref('');
