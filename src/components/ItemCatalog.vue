@@ -23,7 +23,7 @@
       </template>
     </nav>
     <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" :rates="rates" @back="browse('Все предметы'); reset()" />
-    <KulemakRing v-if="kulemak" :icon="ringIcon" @back="browse('Все предметы'); reset()" />
+    <KulemakRing v-if="kulemak" :icon="ringIcon" :rates="rates" @back="browse('Все предметы'); reset()" />
     <FarmGuides v-if="group === 'Стратегии фарма'" :known="new Set(items.map((item) => item.name))" :sprite-for="spriteFor" @back="browse('Все предметы'); reset()" @open="openItem" />
     <AreaProgression v-if="progression" ref="areaView" :rules="rules" :sprite-for="spriteFor" @back="browse('Все предметы'); reset()" />
     <ChanceCatalog v-if="chance" ref="chanceView" :items="items" :rates="rates" :sprite-for="spriteFor" @equipment="equipment = true; reset()" @back="browse('Все предметы'); reset()" @edit="emit('edit', $event)" />

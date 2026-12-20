@@ -62,11 +62,12 @@ export function model(profile: number, weights: number[]) {
     return Math.round((base + Math.min(15, bonus)) * 10) / 10;
   }
 
-  function rank(required: Mod[]) {
+  function rank(required: Mod[], threshold = Infinity) {
     const pool = [...required, ...mods.filter(mod => !required.includes(mod))].map(mod => mods.indexOf(mod));
     const best: { items: Mod[], value: number }[] = [];
     const n = pool.length;
     let count = 0;
+    let better = 0;
 
     for (let index = 0; index < (required.length ? 1 : n - 3); index++) {
       const a = pool[index];
@@ -83,6 +84,9 @@ export function model(profile: number, weights: number[]) {
             count++;
             const d = pool[l];
             const value = base + values[d] + Math.min(15, bonus + pair[a][d] + pair[b][d] + pair[c][d]);
+            if (Math.round(value * 10) > threshold * 10)
+              better++;
+
             if (best.length === 5 && value <= best[4].value)
               continue;
 
@@ -94,7 +98,7 @@ export function model(profile: number, weights: number[]) {
       }
     }
 
-    return { best, count };
+    return { best, count, better };
   }
 
   return { rank, score };

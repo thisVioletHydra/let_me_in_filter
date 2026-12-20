@@ -48,3 +48,4 @@ label input { margin-left: auto; }
   .grid { max-height: 43vh; overflow: auto; }
 }
 @media (max-width: 800px) { .kulemak { grid-area: 2 / 1; } }
+.rolled { display: block; color: var(--tone); margin-top: 4px; }

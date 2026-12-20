@@ -67,6 +67,9 @@ function readText(event: Event) {
 }
 
 function paste(event: ClipboardEvent) {
+  if (event.defaultPrevented)
+    return;
+
   if (document.querySelector('dialog[open]') || (event.target instanceof Element && event.target.closest('textarea, input:not([type=search]), [contenteditable]')))
     return;
 

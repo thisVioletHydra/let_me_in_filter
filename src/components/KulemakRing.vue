@@ -2,6 +2,7 @@
   <section class="kulemak">
     <div class="main">
       <header><h1>Кольцо Кулемака</h1><button @click="emit('back')">← Все предметы</button></header>
+      <RingImport @import="loadRing" />
       <div class="bar">
         <button v-for="(title, i) in tabs" :key="title" :aria-pressed="tab === i" @click="tab = i">{{ title }}</button>
         <select v-model="profile" aria-label="Тип билда">
@@ -44,6 +45,7 @@
       </template>
       <article v-if="tab === 2">
         <h2>Как получить четыре свойства</h2>
+        <p>По данным PoE2 Wiki, особые свойства кольца не делятся на префиксы и суффиксы. Свободный префикс для взрывов не требуется. Пятое свойство получить нельзя, а после выпадения выбор личей уже завершён.</p>
         <p>В бою с Сосудом Кулемака после победы выбирай Steal a Lich’s Power и одну из трёх статуй. Это добавляет скрытое свойство из пула лича и усиливает босса. Повтори до трёх раз. Можно выбирать одного лича несколько раз.</p>
         <div class="grid">
           <button v-for="(name, i) in liches" :key="name" class="mod" :data-lich="name" @click="pool = name; query = ''; tab = 0">
@@ -61,7 +63,7 @@
       </article>
     </div>
     <aside>
-      <header><small>Моё кольцо · {{ chosen.length }}/4</small><button :disabled="!chosen.length" @click="chosen = []">Очистить</button></header>
+      <header><small>Моё кольцо · {{ chosen.length }}/4</small><button :disabled="!chosen.length" @click="clearRolls(); chosen = []">Очистить</button></header>
       <img :src="icon" alt="" draggable="false">
       <h2>Grip of Kulemak</h2>
       <p>Хватка Кулемака · Abyssal Signet</p>
@@ -69,10 +71,12 @@
       <div v-for="(mod, i) in chosen" :key="mod.id" :data-lich="mod.lich" class="slot">
         <button :aria-label="'Убрать ' + mod.label" @click="toggle(mod)">×</button>
         <strong>{{ mod.label }} · {{ mod.lich }}</strong>{{ mod.effect }}
+        <small v-for="line in imported?.get(mod.id)" :key="line" class="rolled">{{ line }}</small>
         <button v-if="chosen.length === 4 && i !== 3" @click="toggleLast(mod)">Поставить четвёртым</button>
       </div>
       <button v-for="n in 4 - chosen.length" :key="n" class="empty" @click="tab = 0; query = ''; pool = ''">+ Свойство {{ chosen.length + n }}</button>
       <header><h2>Оценка модели</h2><b>{{ engine.score(chosen) }} / 100</b></header>
+      <RingPrice v-if="chosen.length" :key="chosen.map(m => m.id).join('-')" :items="chosen" :rates="rates" :partial="partial" />
       <p v-for="pair in pairs" :key="pair">{{ pair }}</p>
       <p v-if="chosen.length">Для всей комбинации · {{ chosen.slice(0, 3).map(m => m.lich).join(' → ') }}{{ chosen.length === 4 ? ' → случайный пул' : '' }}</p>
       <p v-if="chosen.length">Чтобы чаще пробовать один эффект, повторяй его лича. Конкретный мод выбрать нельзя.</p>
@@ -83,12 +87,26 @@
 </template>
 
 <script setup lang="ts">
+import type { ExchangeRates } from '#market/economy';
 import type { Mod } from '../studio/kulemak.ts';
 
 import { computed, ref, shallowRef, watch } from 'vue';
 import { affinity, liches, model, mods, profiles } from '../studio/kulemak.ts';
 
-defineProps<{ icon: string }>();
+import RingImport from './RingImport.vue';
+import RingPrice from './RingPrice.vue';
+
+defineProps<{ icon: string, rates: ExchangeRates | undefined }>();
+const imported = shallowRef<Map<number, string[]>>();
+const partial = ref(false);
+
+function loadRing(items: Mod[], rolls: Map<number, string[]>, incomplete: boolean) {
+  apply(items);
+  imported.value = rolls;
+  partial.value = incomplete;
+  pool.value = '';
+  query.value = '';
+}
 const emit = defineEmits<{ back: [] }>();
 const tabs = ['Конструктор', 'Топ сочетаний', 'Бой и личи'];
 const tab = ref(0);
@@ -111,15 +129,20 @@ const copyText = ref('Скопировать кольцо');
 watch(chosen, () => {
   copyText.value = 'Скопировать кольцо';
   try {
-    localStorage.setItem('loot.kulemak.v1', JSON.stringify(chosen.value.map(m => m.id)));
+    localStorage.setItem('loot.kulemak.v1', JSON.stringify({ ids: chosen.value.map(m => m.id), rolls: [...(imported.value ?? [])], partial: partial.value }));
   } catch {
   }
 });
 
 try {
-  const ids: unknown = JSON.parse(localStorage.getItem('loot.kulemak.v1') ?? '[]');
+  const saved = JSON.parse(localStorage.getItem('loot.kulemak.v1') ?? '[]');
+  const ids: unknown = Array.isArray(saved) ? saved : saved.ids;
   if (Array.isArray(ids))
     chosen.value = [...new Set(ids)].flatMap(id => mods.filter(mod => mod.id === id)).slice(0, 4);
+  partial.value = saved.partial === true;
+  if (Array.isArray(saved.rolls) && saved.rolls.every((pair: unknown) => Array.isArray(pair)
+    && Array.isArray(pair[1]) && pair[1].every((line: unknown) => typeof line === 'string')))
+    imported.value = new Map(saved.rolls);
 } catch {
 }
 
@@ -128,6 +151,8 @@ function power(mod: Mod) {
 }
 
 function toggle(mod: Mod) {
+  clearRolls();
+
   if (chosen.value.includes(mod))
     chosen.value = chosen.value.filter(item => item !== mod);
   else if (chosen.value.length < 4)
@@ -138,7 +163,13 @@ function toggleLast(mod: Mod) {
   chosen.value = [...chosen.value.filter(item => item !== mod), mod];
 }
 
+function clearRolls() {
+  imported.value = undefined;
+  partial.value = false;
+}
+
 function apply(items: Mod[]) {
+  clearRolls();
   chosen.value = items;
   locked.value = false;
   tab.value = 0;
@@ -152,6 +183,7 @@ function explosion() {
   if (chosen.value.length === 4 && !chosen.value.includes(mod) && !window.confirm('Заменить четвёртое свойство на взрывы?'))
     return;
 
+  clearRolls();
   chosen.value = [mod, ...chosen.value.filter(item => item !== mod)].slice(0, 4);
   profile.value = 0;
   locked.value = true;
