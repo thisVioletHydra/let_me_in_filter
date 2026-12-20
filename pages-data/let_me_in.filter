@@ -2896,6 +2896,12 @@ Quality >= 1
 SetBorderColor 49 153 97 244
 SetFontSize 36
 
+Show # Valuable amulet bases kept visible
+BaseType == "Twisted Amulet"
+SetFontSize 36
+SetBorderColor 249 53 97 255
+SetBackgroundColor 0 0 0 244
+
 Hide
 Rarity Normal Magic
 Class == "Rings" "Amulets" "Belts" "Charms" "Boots" "Gloves" "Helmets" "Body Armours" "Tower Shields" "Crest Shields" "Targes" "Bucklers" "Quivers" "Bows" "Crossbows" "Foci" "Quarterstaves" "Life Flasks" "Mana Flasks" "Staves" "One Hand Maces" "Two Hand Maces" "Wands" "Sceptres" "One Hand Swords" "Two Hand Swords" "Daggers" "Traps" "Spears" "Talismans"
