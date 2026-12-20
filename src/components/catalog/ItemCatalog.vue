@@ -10,6 +10,7 @@
       </button>
       <button :aria-pressed="progression" @click="open('Уровни карт')"><ChartNoAxesColumnIncreasing :size="18" /> Что скрыто на картах</button>
       <button :aria-pressed="kulemak" @click="open('Кольцо Кулемака')"><img :src="ringIcon" alt="" draggable="false">Кольцо Кулемака</button>
+      <button :aria-pressed="diamond" @click="open('Алмаз суверена')"><img :src="diamondIcon" alt="" draggable="false">Алмаз суверена</button>
       <button class="unique-link" :aria-pressed="group === 'Стратегии фарма'" @click="open('Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
       <h3>Категории</h3>
       <template v-for="[name, entries] in groups" :key="name">
@@ -24,13 +25,14 @@
     </nav>
     <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" :rates="rates" @back="browse('Все предметы'); reset()" />
     <KulemakRing v-if="kulemak" :icon="ringIcon" :rates="rates" @back="browse('Все предметы'); reset()" />
+    <AffinityJewel v-if="diamond" :icon="diamondIcon" :rates="rates" @back="browse('Все предметы'); reset()" />
     <FarmGuides v-model="category" :market="market" :rates="rates" v-if="group === 'Стратегии фарма'" :known="new Set(items.map((item) => item.name))" :sprite-for="spriteFor" @back="browse('Все предметы'); reset()" @open="openItem" />
     <AreaProgression v-if="progression" ref="areaView" :rules="rules" :sprite-for="spriteFor" @back="browse('Все предметы'); reset()" />
     <ChanceCatalog v-if="chance" ref="chanceView" :items="items" :rates="rates" :sprite-for="spriteFor" @equipment="equipment = true; reset()" @back="browse('Все предметы'); reset()" @edit="emit('edit', $event)" />
-    <section v-show="group !== 'Уникальные' && !chance && !progression && !kulemak && group !== 'Стратегии фарма'" class="collection">
+    <section v-show="group !== 'Уникальные' && !chance && !progression && !kulemak && !diamond && group !== 'Стратегии фарма'" class="collection">
       <div class="heading">
         <select v-model="group" aria-label="Категория" @change="browse(group)">
-          <option>Уникальные</option><option>Стратегии фарма</option><option>Кольцо Кулемака</option><option value="Уровни карт">Что скрыто на картах</option>
+          <option>Уникальные</option><option>Стратегии фарма</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option value="Уровни карт">Что скрыто на картах</option>
           <option v-for="name in [...shortcuts.map(entry => entry.name), ...groups.keys()]" :key="name" :value="name">{{ name === 'Экипировка' ? 'Сфера удачи' : name }}</option>
         </select>
         <h1>{{ category || group }}</h1><small aria-live="polite">{{ results.length }}</small>
@@ -79,7 +81,7 @@
         <button class="button" @click="browse('Все предметы'); reset()">Все предметы</button>
       </div>
     </section>
-    <aside v-if="group !== 'Стратегии фарма' && current && !chance && !progression && !kulemak" class="detail" :key="current.name">
+    <aside v-if="group !== 'Стратегии фарма' && current && !chance && !progression && !kulemak && !diamond" class="detail" :key="current.name">
       <div class="heading">
         <button class="back" @click="inspecting = false"><ChevronLeft :size="18" /> Назад</button>
         <small>{{ current.group }} {{ current.group === current.label ? '' : ' / ' + current.label }}</small>
@@ -129,6 +131,7 @@ import { parseLookup } from '../../studio/extractor.ts';
 import { prefetchSections } from './prefetch-sections.ts';
 import { paint, rgb } from '../../studio/studio-look.ts';
 
+import { readHashView, viewHash } from '../../studio/catalog-hash.ts';
 import CatalogPrice from './CatalogPrice.vue';
 import CatalogRules from './CatalogRules.vue';
 import UniquesError from './UniquesError.vue';
@@ -169,6 +172,8 @@ const UniqueCatalog = defineAsyncComponent({
 });
 const AreaProgression = defineAsyncComponent(() => import('./AreaProgression.vue'));
 const areaView = useTemplateRef<InstanceType<typeof AreaProgression>>('areaView');
+const diamondIcon = import.meta.env.BASE_URL + 'unique-icons/2DItems_Jewels_Uniques_ConquerorsDemand.webp';
+const AffinityJewel = defineAsyncComponent(() => import('../rings/AffinityJewel.vue'));
 const ringIcon = import.meta.env.BASE_URL + 'unique-icons/2DItems_Rings_Uniques_TokenOfPassage05.webp';
 const KulemakRing = defineAsyncComponent(() => import('../rings/KulemakRing.vue'));
 const FarmGuides = defineAsyncComponent(() => import('../guide/FarmGuides.vue'));
@@ -193,26 +198,6 @@ watch([group, category], ([nextGroup, nextCategory]) => {
     window.history.pushState(null, '', hash);
 });
 
-function readHashView(): { group?: string, category?: string } {
-  const params = new URLSearchParams(window.location.hash.slice(1));
-
-  return { group: params.get('group') ?? undefined, category: params.get('category') ?? undefined };
-}
-
-function viewHash(nextGroup: string, nextCategory: string): string {
-  const params = new URLSearchParams();
-
-  if (nextGroup !== 'Все предметы')
-    params.set('group', nextGroup);
-
-  if (nextCategory)
-    params.set('category', nextCategory);
-
-  const text = params.toString();
-
-  return text ? `#${text}` : window.location.pathname + window.location.search;
-}
-
 function onPopState(): void {
   const view = readHashView();
   group.value = view.group ?? 'Все предметы';
@@ -225,6 +210,7 @@ onBeforeUnmount(() => {
 });
 const progression = computed(() => group.value === 'Уровни карт');
 const kulemak = computed(() => group.value === 'Кольцо Кулемака');
+const diamond = computed(() => group.value === 'Алмаз суверена');
 const chance = computed(() => group.value === 'Экипировка' && !equipment.value);
 const effect = ref('');
 const status = ref('');
