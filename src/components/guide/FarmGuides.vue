@@ -17,7 +17,7 @@
             <img class="scene" :src="art(m.art)" alt="" draggable="false">
             <img class="actor" :class="m.id" :src="art(front.get(m.id) ?? m.id)" alt="" draggable="false">
             <span class="info">
-              <span class="count">{{ m.guides.length }} {{ m.guides.length === 1 ? 'маршрут' : 'маршрута' }} <ChevronRight :size="14" /></span>
+              <span class="count">{{ m.guides.length }} {{ m.guides.length === 1 ? 'маршрут' : m.guides.length < 5 ? 'маршрута' : 'маршрутов' }} <ChevronRight :size="14" /></span>
               <strong>{{ m.name }}</strong>
               <FarmRating :difficulty="m.guides[0].difficulty" :budget="m.guides[0].budget" />
             </span>
@@ -44,11 +44,11 @@
           </button>
         </template>
         <template v-else>
+          <TemplePlan v-if="guide.plan" :key="guide.plan" :plan="guide.plan" />
           <div class="duo">
             <ListCard title="Кому подходит" variant="good" :items="[guide.fit]" v-bind="links" />
             <ListCard title="Что помешает" variant="bad" :items="[guide.avoid]" v-bind="links" />
           </div>
-          <TemplePlan v-if="guide.plan" :key="guide.plan" :plan="guide.plan" />
           <RunBudget :key="route" :example="guide.example" :cost="guide.cost" :rates="rates" :market="market" v-bind="links" />
           <h2>Порядок действий</h2>
           <ol><StepCard v-for="(step,i) in guide.steps" :key="step" :number="i+1" :text="step" v-bind="links" /></ol>
@@ -61,7 +61,7 @@
             <a :href="'https://poe2db.tw/us/' + mechanic.db" target="_blank" rel="noopener">PoE2DB · механика ↗</a>
             <a v-if="guide.db" :href="'https://poe2db.tw/us/' + guide.db" target="_blank" rel="noopener">PoE2DB · детали ↗</a>
             <a :href="'https://www.poe2wiki.net/wiki/' + (guide.wiki || mechanic.wiki)" target="_blank" rel="noopener">PoE2 Wiki ↗</a>
-            <a v-if="guide.video" :href="'https://www.youtube.com/watch?v=' + guide.video" target="_blank" rel="noopener">Видео {{ guide.plan === 'snake' ? '· архив' : '· 1.0' }} ↗</a>
+            <a v-if="guide.video" :href="'https://www.youtube.com/watch?v=' + guide.video" target="_blank" rel="noopener">Видео {{ ['snake', 'hydra'].includes(guide.plan) ? '· архив' : '· 1.0' }} ↗</a>
             <a v-if="guide.plan === 'rush'" href="https://www.reddit.com/r/PathOfExile2/comments/1qk87ja/" target="_blank" rel="noopener">Пример храма · Reddit ↗</a>
           </footer>
         </template>
@@ -99,7 +99,7 @@ const view = useTemplateRef('view');
 const order = ref<'default' | 'difficulty' | 'budget'>('default');
 const count = strategies.reduce((total, m) => total + m.guides.length, 0);
 const front = new Map(Object.entries({ ritual: 'king', chaos: 'exile', rogue: 'conquer' }));
-const thumbnails = new Map(Object.entries({ rush: 'cinematic', snake: 'spy', rooms: 'armoury' }));
+const thumbnails = new Map(Object.entries({ craft: 'corruption_chamber', hydra: 'smithy', vault: 'vault', rush: 'cinematic', snake: 'spy', rooms: 'armoury' }));
 const mechanic = computed(() => strategies.find(m => m.id === route.value.split('/')[0]));
 const routeNumber = computed(() => Number(route.value.split('/')[1]));
 const guide = computed(() => mechanic.value?.guides[routeNumber.value - 1]);
