@@ -112,14 +112,14 @@ import type { ExchangeRates } from '#market/economy';
 
 import { ChevronDown, LayoutGrid, Link, Search } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
-import { items } from '../data/uniques.json';
-import { readStudioState, writeStudioState } from '../composables/use-studio-state.ts';
-import { createModTranslator } from '../studio/unique-mods.ts';
-import { chanceStatus, evidence, reportFor } from '../studio/chance-evidence.ts';
+import { items } from '../../data/uniques.json';
+import { readStudioState, writeStudioState } from '../../composables/use-studio-state.ts';
+import { createModTranslator } from '../../studio/unique-mods.ts';
+import { chanceStatus, evidence, reportFor } from '../../studio/chance-evidence.ts';
 
-import slotIcons from '../data/slot-icons.json';
-import guideData from '../data/unique-guide.json';
-import dropTiers from '../data/unique-drop-tiers.json';
+import slotIcons from '../../data/slot-icons.json';
+import guideData from '../../data/unique-guide.json';
+import dropTiers from '../../data/unique-drop-tiers.json';
 import ChanceEvidence from './ChanceEvidence.vue';
 import CatalogPrice from './CatalogPrice.vue';
 
@@ -401,4 +401,4 @@ defineExpose({ focus: () => {
 } });
 </script>
 
-<style scoped src="../styles/unique-catalog.css"></style>
+<style scoped src="../../styles/unique-catalog.css"></style>

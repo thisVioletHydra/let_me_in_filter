@@ -72,19 +72,19 @@
 </template>
 <script setup lang="ts">
 import type { ExchangeRates } from '#market/economy';
-import type { Market } from '../market/snapshot.ts';
+import type { Market } from '../../market/snapshot.ts';
 
 import { ChevronRight } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
-import strategies from '../data/farm-strategies.json';
-import Callout from './guide/Callout.vue';
-import FarmRating from './guide/FarmRating.vue';
-import ItemText from './guide/ItemText.vue';
-import ListCard from './guide/ListCard.vue';
-import RunBudget from './guide/RunBudget.vue';
-import StepCard from './guide/StepCard.vue';
-import TemplePlan from './guide/TemplePlan.vue';
+import strategies from '../../data/farm-strategies.json';
+import Callout from './Callout.vue';
+import FarmRating from './FarmRating.vue';
+import ItemText from '../shared/ItemText.vue';
+import ListCard from './ListCard.vue';
+import RunBudget from './RunBudget.vue';
+import StepCard from './StepCard.vue';
+import TemplePlan from './TemplePlan.vue';
 
 const props = defineProps<{
   known: Set<string>,
@@ -126,4 +126,4 @@ function back(): void {
   route.value = guide.value ? mechanic.value.id : '';
 }
 </script>
-<style scoped src="../styles/farm.css"></style>
+<style scoped src="../../styles/farm.css"></style>

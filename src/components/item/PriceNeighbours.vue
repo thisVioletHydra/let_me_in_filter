@@ -21,13 +21,13 @@
 <script setup lang="ts">
 import type { Rule } from '#filter/core/studio';
 import type { Market, Quote } from '#market/snapshot';
-import type { TierItem } from '../market/price-tiers.ts';
+import type { TierItem } from '../../market/price-tiers.ts';
 
 import { computed } from 'vue';
 import { command, marketGroup, tags } from '#filter/core/studio';
 import { marketPools, poolLabels, pooledTier } from '#market/tiers';
-import { poolPlace } from '../market/pool-place.ts';
-import { formatPrice, moneyIcons } from '../composables/use-studio-prices.ts';
+import { poolPlace } from '../../market/pool-place.ts';
+import { formatPrice, moneyIcons } from '../../composables/use-studio-prices.ts';
 
 const props = defineProps<{
   quote: Quote | undefined,

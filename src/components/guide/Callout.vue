@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts">
-import ItemText from './ItemText.vue';
+import ItemText from '../shared/ItemText.vue';
 
 defineProps<{ title: string, text: string, variant: 'warn' | 'info', known: Set<string>, spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ open: [name: string] }>();

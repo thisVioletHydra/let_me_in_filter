@@ -22,9 +22,9 @@
 </template>
 
 <script setup lang="ts">
-import type { useDropScene } from '../composables/use-drop-scene.ts';
+import type { useDropScene } from '../../composables/use-drop-scene.ts';
 
-import { minimapSizes } from '../studio/studio-look.ts';
+import { minimapSizes } from '../../studio/studio-look.ts';
 
 import MinimapMarker from './MinimapMarker.vue';
 import MinimapPreview from './MinimapPreview.vue';

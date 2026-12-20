@@ -64,16 +64,16 @@
 
 <script setup lang="ts">
 import type { ExchangeRates } from '#market/economy';
-import type { TierItem } from '../market/price-tiers.ts';
-import type { CatalogItem } from '../studio/catalog.ts';
+import type { TierItem } from '../../market/price-tiers.ts';
+import type { CatalogItem } from '../../studio/catalog.ts';
 
 import { ArrowRight, Search } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef, watch } from 'vue';
-import { items as prices } from '../data/uniques.json';
-import { chanceStatus, evidence, reportFor } from '../studio/chance-evidence.ts';
-import { recipes, saveBases, selectedBases } from '../studio/chance-preset.ts';
+import { items as prices } from '../../data/uniques.json';
+import { chanceStatus, evidence, reportFor } from '../../studio/chance-evidence.ts';
+import { recipes, saveBases, selectedBases } from '../../studio/chance-preset.ts';
 
-import guideData from '../data/unique-guide.json';
+import guideData from '../../data/unique-guide.json';
 import ChanceEvidence from './ChanceEvidence.vue';
 import CatalogPrice from './CatalogPrice.vue';
 
@@ -147,4 +147,4 @@ const chosen = computed(() => current.value?.targets.find((target) => target.nam
 defineExpose({ focus: () => search.value?.select() });
 </script>
 
-<style scoped src="../styles/chance.css"></style>
+<style scoped src="../../styles/chance.css"></style>

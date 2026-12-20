@@ -12,7 +12,7 @@ import type { ExchangeRates } from '#market/economy';
 
 import { computed } from 'vue';
 import { displayPrice } from '#market/economy';
-import { formatPrice, moneyIcons, priceParts } from '../composables/use-studio-prices.ts';
+import { formatPrice, moneyIcons, priceParts } from '../../composables/use-studio-prices.ts';
 
 const props = defineProps<{ compact?: boolean, divines: number | undefined, rates: ExchangeRates | undefined }>();
 const labels = { Chaos: 'C', Exalted: 'EX', Divine: 'DIV' };

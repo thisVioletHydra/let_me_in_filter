@@ -38,8 +38,8 @@ import type { Market } from '../../market/snapshot.ts';
 import { computed, ref } from 'vue';
 import { items } from '../../data/uniques.json';
 
-import CatalogPrice from '../CatalogPrice.vue';
-import ItemText from './ItemText.vue';
+import CatalogPrice from '../catalog/CatalogPrice.vue';
+import ItemText from '../shared/ItemText.vue';
 
 const props = defineProps<{
   example: string,

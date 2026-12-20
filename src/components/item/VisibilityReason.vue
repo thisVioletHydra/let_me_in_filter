@@ -9,7 +9,7 @@
 
 <script setup lang="ts">
 import type { Rule } from '#filter/core/studio';
-import type { useDropScene } from '../composables/use-drop-scene.ts';
+import type { useDropScene } from '../../composables/use-drop-scene.ts';
 
 import { computed } from 'vue';
 import { command, conditions, tags } from '#filter/core/studio';

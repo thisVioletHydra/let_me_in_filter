@@ -134,23 +134,23 @@
 
 <script setup lang="ts">
 import type { Rule } from '#filter/core/studio';
-import type { useStudioDocument } from '../composables/use-studio-document.ts';
-import type { useRuleLibrary } from '../composables/use-rule-library.ts';
-import type { useDropScene } from '../composables/use-drop-scene.ts';
-import type { useStudioPrices } from '../composables/use-studio-prices.ts';
+import type { useStudioDocument } from '../../composables/use-studio-document.ts';
+import type { useRuleLibrary } from '../../composables/use-rule-library.ts';
+import type { useDropScene } from '../../composables/use-drop-scene.ts';
+import type { useStudioPrices } from '../../composables/use-studio-prices.ts';
 
 import { Zap } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { command, conditions, marketGroup } from '#filter/core/studio';
-import { namedColor, paint, rgb } from '../studio/studio-look.ts';
-import { formatPrice, moneyIcons, priceParts } from '../composables/use-studio-prices.ts';
+import { namedColor, paint, rgb } from '../../studio/studio-look.ts';
+import { formatPrice, moneyIcons, priceParts } from '../../composables/use-studio-prices.ts';
 
 import ItemInsights from './ItemInsights.vue';
 import ItemLore from './ItemLore.vue';
 import ItemStrip from './ItemStrip.vue';
 import PriceNeighbours from './PriceNeighbours.vue';
 import VisibilityReason from './VisibilityReason.vue';
-import MinimapPreview from './MinimapPreview.vue';
+import MinimapPreview from '../minimap/MinimapPreview.vue';
 
 const props = defineProps<{
   files: ReturnType<typeof useStudioDocument>,

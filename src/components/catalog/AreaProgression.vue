@@ -59,7 +59,7 @@ import { Search } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef } from 'vue';
 import { command, conditions, rulePool, tags } from '#filter/core/studio';
 import { poolLabels } from '#market/tiers';
-import { previewDrop } from '../studio/drop-preview.ts';
+import { previewDrop } from '../../studio/drop-preview.ts';
 
 const props = defineProps<{ rules: Rule[], spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ back: [] }>();
@@ -194,4 +194,4 @@ const visible = computed(() => ['Vaal Orb', 'Orb of Alchemy'].filter((base) => {
 defineExpose({ focus: () => search.value?.select() });
 </script>
 
-<style scoped src="../styles/progression.css"></style>
+<style scoped src="../../styles/progression.css"></style>

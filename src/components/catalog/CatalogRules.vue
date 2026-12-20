@@ -24,14 +24,14 @@
 import type { ExchangeRates } from '#market/economy';
 import type { Rule } from '#filter/core/studio';
 import type { Market } from '#market/snapshot';
-import type { useRuleLibrary } from '../composables/use-rule-library.ts';
-import type { TierItem } from '../market/price-tiers.ts';
-import type { CatalogItem } from '../studio/catalog.ts';
+import type { useRuleLibrary } from '../../composables/use-rule-library.ts';
+import type { TierItem } from '../../market/price-tiers.ts';
+import type { CatalogItem } from '../../studio/catalog.ts';
 
 import { computed, ref } from 'vue';
 import { Pencil } from 'lucide-vue-next';
-import { catalogPrice } from '../studio/catalog.ts';
-import { labelStyle } from '../studio/studio-look.ts';
+import { catalogPrice } from '../../studio/catalog.ts';
+import { labelStyle } from '../../studio/studio-look.ts';
 
 import CatalogPrice from './CatalogPrice.vue';
 

@@ -6,7 +6,7 @@
 </template>
 
 <script setup lang="ts">
-import ItemText from './ItemText.vue';
+import ItemText from '../shared/ItemText.vue';
 
 defineProps<{ number: number, text: string, known: Set<string>, spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ open: [name: string] }>();

@@ -88,10 +88,10 @@
 
 <script setup lang="ts">
 import type { ExchangeRates } from '#market/economy';
-import type { Mod } from '../studio/kulemak.ts';
+import type { Mod } from '../../studio/kulemak.ts';
 
 import { computed, ref, shallowRef, watch } from 'vue';
-import { affinity, liches, model, mods, profiles } from '../studio/kulemak.ts';
+import { affinity, liches, model, mods, profiles } from '../../studio/kulemak.ts';
 
 import RingImport from './RingImport.vue';
 import RingPrice from './RingPrice.vue';
@@ -200,4 +200,4 @@ async function copy() {
 }
 </script>
 
-<style scoped src="../styles/kulemak.css"></style>
+<style scoped src="../../styles/kulemak.css"></style>

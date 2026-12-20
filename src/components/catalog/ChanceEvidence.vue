@@ -12,9 +12,9 @@
 </template>
 
 <script setup lang="ts">
-import type { ChanceStatus } from '../studio/chance-evidence.ts';
+import type { ChanceStatus } from '../../studio/chance-evidence.ts';
 
-import { evidence } from '../studio/chance-evidence.ts';
+import { evidence } from '../../studio/chance-evidence.ts';
 
 defineProps<{ status: ChanceStatus }>();
 </script>

@@ -130,14 +130,14 @@
 </template>
 
 <script setup lang="ts">
-import type { useDropScene } from '../composables/use-drop-scene.ts';
-import type { useRuleActions } from '../composables/use-rule-actions.ts';
-import type { useRuleLibrary } from '../composables/use-rule-library.ts';
+import type { useDropScene } from '../../composables/use-drop-scene.ts';
+import type { useRuleActions } from '../../composables/use-rule-actions.ts';
+import type { useRuleLibrary } from '../../composables/use-rule-library.ts';
 
 import { command, conditions } from '#filter/core/studio';
-import { colorFields, gameColors, gameIcons, hex, paint, rgb } from '../studio/studio-look.ts';
+import { colorFields, gameColors, gameIcons, hex, paint, rgb } from '../../studio/studio-look.ts';
 
-import DropVerdict from './DropVerdict.vue';
+import DropVerdict from '../item/DropVerdict.vue';
 
 const props = defineProps<{
   scene: ReturnType<typeof useDropScene>,

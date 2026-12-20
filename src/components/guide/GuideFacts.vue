@@ -6,8 +6,8 @@
 </template>
 
 <script setup lang="ts">
-import ItemText from './ItemText.vue';
-import Meter from './Meter.vue';
+import ItemText from '../shared/ItemText.vue';
+import Meter from '../shared/Meter.vue';
 
 export interface Fact { label: string, value: string, items?: boolean }
 defineProps<{ facts: Fact[], effort: number, known: Set<string>, spriteFor: (name: string) => string | undefined }>();

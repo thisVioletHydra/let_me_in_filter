@@ -8,7 +8,7 @@
 </template>
 
 <script setup lang="ts">
-import ItemText from './ItemText.vue';
+import ItemText from '../shared/ItemText.vue';
 
 // One titled list: pros, cons, fitting builds, builds to avoid, cost lines.
 defineProps<{ title: string, items: string[], variant: 'good' | 'bad' | 'neutral', known: Set<string>, spriteFor: (name: string) => string | undefined }>();

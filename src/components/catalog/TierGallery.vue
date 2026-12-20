@@ -31,14 +31,14 @@
 
 <script setup lang="ts">
 import type { Market } from '#market/snapshot';
-import type { TierItem } from '../market/price-tiers.ts';
+import type { TierItem } from '../../market/price-tiers.ts';
 
 import { computed } from 'vue';
 import { command, rulePool } from '#filter/core/studio';
 import { findItemQuote } from '#market/economy';
 import { poolLabels } from '#market/tiers';
-import { paint, rgb } from '../studio/studio-look.ts';
-import { moneyIcons, priceParts } from '../composables/use-studio-prices.ts';
+import { paint, rgb } from '../../studio/studio-look.ts';
+import { moneyIcons, priceParts } from '../../composables/use-studio-prices.ts';
 
 const props = defineProps<{
   items: TierItem[],

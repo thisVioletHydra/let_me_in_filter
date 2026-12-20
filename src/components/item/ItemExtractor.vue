@@ -16,13 +16,13 @@
 
 <script setup lang="ts">
 import type { Rule } from '#filter/core/studio';
-import type { useRuleLibrary } from '../composables/use-rule-library.ts';
-import type { useDropScene } from '../composables/use-drop-scene.ts';
+import type { useRuleLibrary } from '../../composables/use-rule-library.ts';
+import type { useDropScene } from '../../composables/use-drop-scene.ts';
 
 import { ClipboardPaste } from 'lucide-vue-next';
 import { tags } from '#filter/core/studio';
 import { nextTick, onMounted, onUnmounted, ref } from 'vue';
-import { extractItem } from '../studio/extractor.ts';
+import { extractItem } from '../../studio/extractor.ts';
 
 const props = defineProps<{ rules: Rule[], library: ReturnType<typeof useRuleLibrary>, scene: ReturnType<typeof useDropScene> }>();
 const dialog = ref<HTMLDialogElement>();

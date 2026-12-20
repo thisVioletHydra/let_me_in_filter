@@ -88,19 +88,19 @@ import { readStudioState, writeStudioState } from './composables/use-studio-stat
 import { useStudioDocument } from './composables/use-studio-document.ts';
 import { useStudioPrices } from './composables/use-studio-prices.ts';
 
-import ConfirmDialog from './components/ConfirmDialog.vue';
-import ItemExtractor from './components/ItemExtractor.vue';
-import ItemCatalog from './components/ItemCatalog.vue';
-import ItemEditorPanel from './components/ItemEditorPanel.vue';
-import MarketPricesDialog from './components/MarketPricesDialog.vue';
-import MinimapDialog from './components/MinimapDialog.vue';
-import RuleInspector from './components/RuleInspector.vue';
-import RuleLibraryPanel from './components/RuleLibraryPanel.vue';
-import StudioNotices from './components/StudioNotices.vue';
-import StudioToolbar from './components/StudioToolbar.vue';
+import ConfirmDialog from './components/layout/ConfirmDialog.vue';
+import ItemExtractor from './components/item/ItemExtractor.vue';
+import ItemCatalog from './components/catalog/ItemCatalog.vue';
+import ItemEditorPanel from './components/item/ItemEditorPanel.vue';
+import MarketPricesDialog from './components/catalog/MarketPricesDialog.vue';
+import MinimapDialog from './components/minimap/MinimapDialog.vue';
+import RuleInspector from './components/rules/RuleInspector.vue';
+import RuleLibraryPanel from './components/rules/RuleLibraryPanel.vue';
+import StudioNotices from './components/layout/StudioNotices.vue';
+import StudioToolbar from './components/layout/StudioToolbar.vue';
 import fallback from './filter/data/originFilter.filter?raw';
-import SyntaxReport from './components/SyntaxReport.vue';
-import TierGallery from './components/TierGallery.vue';
+import SyntaxReport from './components/rules/SyntaxReport.vue';
+import TierGallery from './components/catalog/TierGallery.vue';
 
 const savedState = readStudioState();
 const browsing = ref(savedState.browsing ?? true);

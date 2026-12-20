@@ -62,12 +62,12 @@
 </template>
 
 <script setup lang="ts">
-import type { useStudioDocument } from '../composables/use-studio-document.ts';
-import type { useStudioPrices } from '../composables/use-studio-prices.ts';
+import type { useStudioDocument } from '../../composables/use-studio-document.ts';
+import type { useStudioPrices } from '../../composables/use-studio-prices.ts';
 
 import { Download, ShieldCheck, Upload } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { formatPrice, moneyIcons } from '../composables/use-studio-prices.ts';
+import { formatPrice, moneyIcons } from '../../composables/use-studio-prices.ts';
 
 import initialBuildHash from 'virtual:studio-build';
 

@@ -114,19 +114,19 @@
 import type { ExchangeRates } from '#market/economy';
 import type { Market } from '#market/snapshot';
 import type { Rule } from '#filter/core/studio';
-import type { TierItem } from '../market/price-tiers.ts';
-import type { useRuleLibrary } from '../composables/use-rule-library.ts';
-import type { CatalogItem } from '../studio/catalog.ts';
+import type { TierItem } from '../../market/price-tiers.ts';
+import type { useRuleLibrary } from '../../composables/use-rule-library.ts';
+import type { CatalogItem } from '../../studio/catalog.ts';
 
 import { ChartNoAxesColumnIncreasing, Flame, Shield, ChevronLeft, Clock3, Gem, LayoutGrid, List, Search, Star } from 'lucide-vue-next';
 import { defineAsyncComponent, computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { marketGroup } from '#filter/core/studio';
-import { useCatalogHistory } from '../composables/use-catalog-history.ts';
-import { readStudioState, writeStudioState } from '../composables/use-studio-state.ts';
-import { catalogGroups, comparePrices, tiers, tierRank, catalogPrice, catalogItems, gemLevel, matchingLine, searchTerms } from '../studio/catalog.ts';
-import { vCatalogIcon } from '../studio/catalog-icon.ts';
-import { parseLookup } from '../studio/extractor.ts';
-import { paint, rgb } from '../studio/studio-look.ts';
+import { useCatalogHistory } from '../../composables/use-catalog-history.ts';
+import { readStudioState, writeStudioState } from '../../composables/use-studio-state.ts';
+import { catalogGroups, comparePrices, tiers, tierRank, catalogPrice, catalogItems, gemLevel, matchingLine, searchTerms } from '../../studio/catalog.ts';
+import { vCatalogIcon } from '../../studio/catalog-icon.ts';
+import { parseLookup } from '../../studio/extractor.ts';
+import { paint, rgb } from '../../studio/studio-look.ts';
 
 import CatalogPrice from './CatalogPrice.vue';
 import CatalogRules from './CatalogRules.vue';
@@ -169,8 +169,8 @@ const UniqueCatalog = defineAsyncComponent({
 const AreaProgression = defineAsyncComponent(() => import('./AreaProgression.vue'));
 const areaView = useTemplateRef<InstanceType<typeof AreaProgression>>('areaView');
 const ringIcon = import.meta.env.BASE_URL + 'unique-icons/2DItems_Rings_Uniques_TokenOfPassage05.webp';
-const KulemakRing = defineAsyncComponent(() => import('./KulemakRing.vue'));
-const FarmGuides = defineAsyncComponent(() => import('./FarmGuides.vue'));
+const KulemakRing = defineAsyncComponent(() => import('../rings/KulemakRing.vue'));
+const FarmGuides = defineAsyncComponent(() => import('../guide/FarmGuides.vue'));
 const ChanceCatalog = defineAsyncComponent(() => import('./ChanceCatalog.vue'));
 const chanceView = useTemplateRef<InstanceType<typeof ChanceCatalog>>('chanceView');
 const equipment = ref(false);
@@ -412,4 +412,4 @@ defineExpose({ focus: () => {
 } });
 </script>
 
-<style scoped src="../styles/catalog.css"></style>
+<style scoped src="../../styles/catalog.css"></style>

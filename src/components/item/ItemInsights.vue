@@ -17,8 +17,8 @@ import type { Market, Quote } from '#market/snapshot';
 
 import { computed } from 'vue';
 import { marketPools, poolLabels, pooledTier, tiers } from '#market/tiers';
-import { poolPlace } from '../market/pool-place.ts';
-import { formatPrice } from '../composables/use-studio-prices.ts';
+import { poolPlace } from '../../market/pool-place.ts';
+import { formatPrice } from '../../composables/use-studio-prices.ts';
 
 const props = defineProps<{
   name: string,
