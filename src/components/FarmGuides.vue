@@ -16,7 +16,7 @@
           <tr><th>#</th><th>Гайд</th><th>Вход</th><th>Сложность</th><th>Дивайны в час</th></tr>
         </thead>
         <tbody>
-          <tr v-for="(guide, index) in strategies" :key="guide.name" tabindex="0" @click="current = guide" @keydown.enter="current = guide">
+          <tr v-for="(guide, index) in strategies" :key="guide.name" tabindex="0" :style="{ '--tone': toneFor(guide.effort) }" @click="current = guide" @keydown.enter="current = guide">
             <td><span class="rank">{{ index + 1 }}</span></td>
             <td><strong>{{ guide.name }}</strong><small>{{ guide.level }}</small></td>
             <td>{{ guide.entry }}</td>
@@ -31,7 +31,7 @@
       </table>
     </div>
 
-    <article v-else class="guide">
+    <article v-else class="guide" :style="{ '--tone': toneFor(current.effort) }">
       <div class="facts">
         <div><span>Вход</span>{{ current.entry }}</div>
         <div><span>Фарм</span>{{ current.farms }}</div>
@@ -118,7 +118,7 @@ function toneFor(effort: number): string {
 
 <style scoped>
 .farm-guides { grid-area: 2 / 2; min-width: 0; min-height: 0; overflow: auto; padding: 22px 26px 40px; color: var(--text); background: radial-gradient(1200px 400px at 10% -10%, #2b2140 0%, transparent 60%), var(--well); font-size: 14px; }
-.hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 18px 20px; margin-bottom: 18px; border-radius: 14px; background: linear-gradient(120deg, #3b2a55 0%, #5a3a2a 55%, #6b4a1e 100%); box-shadow: 0 10px 30px #0006; }
+.hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 22px 24px; margin-bottom: 18px; border-radius: 16px; background: linear-gradient(120deg, #3b2a55 0%, #5a3a2a 55%, #6b4a1e 100%); box-shadow: 0 10px 30px #0006; border-bottom: 3px solid var(--tone, #ffb86b); }
 .eyebrow { margin: 0 0 4px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #ffd9a8; opacity: .85; }
 h1 { margin: 0; font-size: 26px; color: #fff4e6; }
 .ghost { padding: 9px 14px; border-radius: 10px; border: 1px solid #ffffff22; background: #0003; color: #ffe0b9; font: inherit; cursor: pointer; white-space: nowrap; }
@@ -130,7 +130,8 @@ td { padding: 12px 10px; background: #1d1a2e; vertical-align: middle; }
 td:first-child { border-radius: 10px 0 0 10px; }
 td:last-child { border-radius: 0 10px 10px 0; }
 tbody tr { cursor: pointer; transition: transform .12s, box-shadow .12s; }
-tbody tr:hover, tbody tr:focus-visible { outline: none; transform: translateX(3px); box-shadow: 0 0 0 1px #c49a6c88; }
+tbody tr { box-shadow: inset 5px 0 0 var(--tone); }
+tbody tr:hover, tbody tr:focus-visible { outline: none; transform: translateX(3px); box-shadow: inset 5px 0 0 var(--tone), 0 0 0 1px var(--tone); }
 td strong { display: block; color: #fff0dc; font-size: 15px; }
 td small { display: block; color: #a99aa0; margin-top: 2px; }
 .rank { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg, #ffb86b, #d9653b); color: #2a140a; font-weight: 800; }
@@ -143,14 +144,14 @@ td small { display: block; color: #a99aa0; margin-top: 2px; }
 .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; margin-bottom: 12px; }
 .facts > div { padding: 12px 14px; border-radius: 12px; background: #1d1a2e; border: 1px solid #ffffff10; line-height: 1.4; }
 .facts span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: #a99aa0; margin-bottom: 4px; }
-.facts b { font-size: 18px; color: #ffd27a; }
+.facts b { font-size: 20px; color: var(--tone); text-shadow: 0 0 12px color-mix(in srgb, var(--tone) 40%, transparent); }
 .facts b.none { font-size: 14px; color: #8e8594; font-weight: 400; }
 .difficulty .meter { margin-top: 6px; }
 .rate-note { color: #b9abb0; font-style: italic; margin: 6px 2px 18px; }
 .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; counter-reset: none; }
-.steps li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; padding: 14px 16px; border-radius: 12px; background: #1d1a2e; border: 1px solid #ffffff0d; }
+.steps li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; padding: 14px 16px; border-radius: 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 14%, #1d1a2e), #1d1a2e 60%); border: 1px solid color-mix(in srgb, var(--tone) 25%, transparent); }
 .steps p { margin: 0; line-height: 1.75; }
-.step-no { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #7c5cff, #c44fb0); color: #fff; font-weight: 800; }
+.step-no { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--tone), #c44fb0); color: #1a0f14; font-weight: 800; box-shadow: 0 0 14px color-mix(in srgb, var(--tone) 45%, transparent); }
 .item-chip { display: inline-flex; align-items: center; gap: 6px; margin: 1px 2px; padding: 2px 10px 2px 4px; border-radius: 999px; border: 1px solid #ffb86b66; background: #3a2a1c; color: #ffe0b9; font: inherit; cursor: pointer; }
 .item-chip img { width: 22px; height: 22px; object-fit: contain; }
 .item-chip:hover { background: #5a3d22; border-color: #ffb86b; }
