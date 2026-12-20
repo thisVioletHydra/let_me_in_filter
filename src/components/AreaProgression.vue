@@ -131,13 +131,43 @@ const changeText = computed(() => {
 
   return changed.length ? 'С этого уровня действуют дополнительные условия скрытия.' : 'Новых скрытий нет. Действуют предыдущие пороги.';
 });
+// Gem rules differ only by their level, so each would get a card of its own. They merge into one card, like the runes.
+function mergeGemLevels<T extends { label: string, tier?: string, extra: string, names: string[] }>(group: T[]): T[] {
+  const gems = new Map<string, { card: T, levels: number[] }>();
+  const result: T[] = [];
+
+  for (const entry of group) {
+    const match = /Уровень камня (\d+)/u.exec(entry.extra);
+    if (match === null) {
+      result.push(entry);
+      continue;
+    }
+
+    const key = [entry.label, entry.tier, entry.extra.replace(/Уровень камня \d+/u, '')].join('|');
+    const found = gems.get(key);
+    if (found) {
+      found.card.names = [...new Set([...found.card.names, ...entry.names])];
+      found.levels.push(Number(match[1]));
+    } else {
+      const card = { ...entry, names: [...entry.names] };
+      gems.set(key, { card, levels: [Number(match[1])] });
+      result.push(card);
+    }
+  }
+
+  for (const { card, levels } of gems.values())
+    card.extra = card.extra.replace(/Уровень камня \d+/u, 'Уровень камня ' + [...new Set(levels)].sort((a, b) => a - b).join(', '));
+
+  return result;
+}
+
 const blocks = computed(() => {
   const term = query.value.toLowerCase().trim();
   const active = entries.value.filter((entry) => entry.start <= level.value && entry.text.includes(term));
 
   return [...Map.groupBy(active, (entry) => entry.start)]
     .sort(([a], [b]) => b - a)
-    .map(([start, group]) => ({ level: start, entries: group }));
+    .map(([start, group]) => ({ level: start, entries: mergeGemLevels(group) }));
 });
 const visible = computed(() => ['Vaal Orb', 'Orb of Alchemy'].filter((base) => {
   const rules = props.rules.filter((rule) => !command(rule, 'BaseType') || tags(rule, 'BaseType').includes(base));
