@@ -2,15 +2,15 @@
   <main class="catalog" :class="{ inspecting }">
     <nav aria-label="Категории предметов" class="shelf">
       <h2><Gem :size="23" /> Loot Studio</h2>
-      <button v-for="entry in shortcuts" :key="entry.name" :aria-pressed="group === entry.name" @click="browse(entry.name)">
+      <button v-for="entry in shortcuts" :key="entry.name" :aria-pressed="group === entry.name" @click="open(entry.name)">
         <component :is="entry.icon" :size="17" />{{ entry.name }}<small>{{ entry.count }}</small>
       </button>
-      <button class="unique-link" :aria-pressed="group === 'Уникальные'" @click="browse(group === 'Уникальные' ? 'Все предметы' : 'Уникальные')">
+      <button class="unique-link" :aria-pressed="group === 'Уникальные'" @click="open('Уникальные')">
         <Shield :size="18" /> Уникальные
       </button>
-      <button :aria-pressed="progression" @click="browse('Уровни карт')"><ChartNoAxesColumnIncreasing :size="18" /> Что скрыто на картах</button>
-      <button :aria-pressed="kulemak" @click="browse('Кольцо Кулемака')"><img :src="ringIcon" alt="" draggable="false">Кольцо Кулемака</button>
-      <button class="unique-link" :aria-pressed="group === 'Стратегии фарма'" @click="browse(group === 'Стратегии фарма' ? 'Все предметы' : 'Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
+      <button :aria-pressed="progression" @click="open('Уровни карт')"><ChartNoAxesColumnIncreasing :size="18" /> Что скрыто на картах</button>
+      <button :aria-pressed="kulemak" @click="open('Кольцо Кулемака')"><img :src="ringIcon" alt="" draggable="false">Кольцо Кулемака</button>
+      <button class="unique-link" :aria-pressed="group === 'Стратегии фарма'" @click="open('Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
       <h3>Категории</h3>
       <template v-for="[name, entries] in groups" :key="name">
         <button :aria-pressed="group === name" @click="toggleGroup(name)">
@@ -126,6 +126,7 @@ import { readStudioState, writeStudioState } from '../../composables/use-studio-
 import { catalogGroups, comparePrices, tiers, tierRank, catalogPrice, catalogItems, gemLevel, matchingLine, searchTerms } from '../../studio/catalog.ts';
 import { vCatalogIcon } from '../../studio/catalog-icon.ts';
 import { parseLookup } from '../../studio/extractor.ts';
+import { prefetchSections } from './prefetch-sections.ts';
 import { paint, rgb } from '../../studio/studio-look.ts';
 
 import CatalogPrice from './CatalogPrice.vue';
@@ -218,7 +219,7 @@ function onPopState(): void {
   category.value = view.category ?? '';
 }
 
-onMounted(() => window.addEventListener('popstate', onPopState));
+onMounted(() => { window.addEventListener('popstate', onPopState); prefetchSections(); });
 onBeforeUnmount(() => {
   window.removeEventListener('popstate', onPopState);
 });
@@ -336,14 +337,13 @@ watch([query, group, category, effect, tier, status, order], () => {
 
 // A second click on the open section folds its subcategories; another click opens them again.
 function toggleGroup(name: string): void {
-  if (group.value !== name) {
-    browse(name);
-
-    return;
-  }
+  if (group.value !== name)
+    return browse(name);
 
   folded.value = folded.value === name ? '' : name;
 }
+
+function open(name: string): void { if (group.value !== name) browse(name); }
 
 function browse(name: string): void {
   equipment.value = false; group.value = name;
