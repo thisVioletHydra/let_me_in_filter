@@ -1,27 +1,26 @@
 <template>
-  <span class="item-text"><template v-for="(part, index) in parts" :key="index"><button v-if="part.item" class="item-ref" :title="'Открыть «' + part.item + '» в каталоге'" @click="emit('open', part.item)"><img v-if="spriteFor(part.item)" :src="spriteFor(part.item)" alt="" draggable="false">{{ part.text }}</button><template v-else>{{ part.text }}</template></template></span>
+  <span class="item-text"><template v-for="(part, index) in parts" :key="index"><button v-if="part.item && ctx" class="item-ref" :title="'Открыть «' + part.item + '» в каталоге'" @click="ctx.open(part.item)"><img v-if="ctx.spriteFor(part.item)" :src="ctx.spriteFor(part.item)" alt="" draggable="false">{{ part.text }}</button><template v-else>{{ part.text }}</template></template></span>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, inject } from 'vue';
 import { englishName, nameMatcher } from './item-names.ts';
+import { itemContextKey } from './item-context.ts';
 
 // Writes text with item names replaced by an icon chip; a chip opens the item in the catalog.
-// Accepts English and Russian names, and explicit [[Name]] markers for names the matcher should not guess.
-const props = defineProps<{
-  text: string,
-  known: Set<string>,
-  spriteFor: (name: string) => string | undefined,
-}>();
-const emit = defineEmits<{ open: [name: string] }>();
+// The context is provided once by the app root, so no props are passed down.
+// Without a provider the text stays plain. Accepts English and Russian names and explicit [[Name]] markers.
+const props = defineProps<{ text: string }>();
+const ctx = inject(itemContextKey, null);
 
 const parts = computed(() => {
-  const matcher = nameMatcher(props.known);
+  const known = ctx?.known ?? new Set<string>();
+  const matcher = nameMatcher(known);
   return props.text.split(/\[\[(.+?)\]\]/u).flatMap((chunk, index) => {
-    if (index % 2) return [{ text: chunk, item: englishName(chunk, props.known) }];
+    if (index % 2) return [{ text: chunk, item: englishName(chunk, known) }];
     if (matcher === undefined) return [{ text: chunk }];
     return chunk.split(matcher).map((piece, pieceIndex) => {
-      const item = pieceIndex % 2 ? englishName(piece, props.known) : undefined;
+      const item = pieceIndex % 2 ? englishName(piece, known) : undefined;
       return item ? { text: piece, item } : { text: piece };
     });
   }).filter((part) => part.text);

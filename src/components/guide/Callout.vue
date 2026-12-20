@@ -1,12 +1,11 @@
 <template>
-  <div class="callout" :class="variant"><strong>{{ title }}</strong><p><ItemText :text="text" :known="known" :sprite-for="spriteFor" @open="(name) => emit('open', name)" /></p></div>
+  <div class="callout" :class="variant"><strong>{{ title }}</strong><p><ItemText :text="text" /></p></div>
 </template>
 
 <script setup lang="ts">
 import ItemText from '../shared/ItemText.vue';
 
-defineProps<{ title: string, text: string, variant: 'warn' | 'info', known: Set<string>, spriteFor: (name: string) => string | undefined }>();
-const emit = defineEmits<{ open: [name: string] }>();
+defineProps<{ title: string, text: string, variant: 'warn' | 'info' }>();
 </script>
 
 <style scoped>

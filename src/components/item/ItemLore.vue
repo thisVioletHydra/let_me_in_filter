@@ -6,10 +6,10 @@
       <button v-if="foldable" type="button" class="text-button lore-more" @click="open = !open">{{ open ? 'свернуть' : 'подробнее' }}</button>
     </figcaption>
     <ul v-if="shown.length" :class="{ folded: !open }">
-      <li v-for="line in shown" :key="line">{{ line }}</li>
+      <li v-for="line in shown" :key="line"><ItemText :text="line" /></li>
     </ul>
-    <blockquote v-if="info.flavour && open">{{ info.flavour }}</blockquote>
-    <p v-if="info.hint" class="lore-hint" :class="{ folded: !open }" :title="open ? undefined : info.hint">{{ info.hint }}</p>
+    <blockquote v-if="info.flavour && open"><ItemText :text="info.flavour" /></blockquote>
+    <p v-if="info.hint" class="lore-hint" :class="{ folded: !open }" :title="open ? undefined : info.hint"><ItemText :text="info.hint" /></p>
   </figure>
 </template>
 
@@ -17,6 +17,8 @@
 import type { ItemDescription } from '#studio/studio-descriptions';
 
 import { computed, ref, watch } from 'vue';
+
+import ItemText from '../shared/ItemText.vue';
 
 const props = defineProps<{ info: ItemDescription, edge?: string }>();
 

@@ -2,7 +2,7 @@
   <div class="list-card" :class="variant">
     <strong>{{ title }}</strong>
     <ul>
-      <li v-for="line in items" :key="line"><ItemText :text="line" :known="known" :sprite-for="spriteFor" @open="(name) => emit('open', name)" /></li>
+      <li v-for="line in items" :key="line"><ItemText :text="line" /></li>
     </ul>
   </div>
 </template>
@@ -11,8 +11,7 @@
 import ItemText from '../shared/ItemText.vue';
 
 // One titled list: pros, cons, fitting builds, builds to avoid, cost lines.
-defineProps<{ title: string, items: string[], variant: 'good' | 'bad' | 'neutral', known: Set<string>, spriteFor: (name: string) => string | undefined }>();
-const emit = defineEmits<{ open: [name: string] }>();
+defineProps<{ title: string, items: string[], variant: 'good' | 'bad' | 'neutral' }>();
 </script>
 
 <style scoped>

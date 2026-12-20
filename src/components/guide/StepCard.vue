@@ -1,15 +1,14 @@
 <template>
   <li class="step-card">
     <span class="step-no">{{ number }}</span>
-    <p><ItemText :text="text" :known="known" :sprite-for="spriteFor" @open="(name) => emit('open', name)" /></p>
+    <p><ItemText :text="text" /></p>
   </li>
 </template>
 
 <script setup lang="ts">
 import ItemText from '../shared/ItemText.vue';
 
-defineProps<{ number: number, text: string, known: Set<string>, spriteFor: (name: string) => string | undefined }>();
-const emit = defineEmits<{ open: [name: string] }>();
+defineProps<{ number: number, text: string }>();
 </script>
 
 <style scoped>

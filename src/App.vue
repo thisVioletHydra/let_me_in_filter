@@ -78,9 +78,9 @@
 import type { TierItem } from './market/price-tiers.ts';
 import type { FilterDocument } from '#filter/core/studio';
 
-import { parseFilter } from '#filter/core/studio';
+import { parseFilter, tags } from '#filter/core/studio';
 import { Search } from 'lucide-vue-next';
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, provide, ref, useTemplateRef, watch } from 'vue';
 import { useDropScene } from './composables/use-drop-scene.ts';
 import { useRuleActions } from './composables/use-rule-actions.ts';
 import { useRuleLibrary } from './composables/use-rule-library.ts';
@@ -89,6 +89,8 @@ import { useStudioDocument } from './composables/use-studio-document.ts';
 import { useStudioPrices } from './composables/use-studio-prices.ts';
 
 import ConfirmDialog from './components/layout/ConfirmDialog.vue';
+import { itemContextKey } from './components/shared/item-context.ts';
+import { describedItems } from './studio/studio-item-info.ts';
 import ItemExtractor from './components/item/ItemExtractor.vue';
 import ItemCatalog from './components/catalog/ItemCatalog.vue';
 import ItemEditorPanel from './components/item/ItemEditorPanel.vue';
@@ -219,6 +221,14 @@ watch([browsing, tab, inspector, query, activeGroup, selectedIndex], () => {
 });
 const prices = useStudioPrices(files);
 const scene = useDropScene({ draft, library, market, source, convertPrice: prices.convertPrice, notify, pages });
+
+// Item names in any text (guides, item cards, rules) become icon chips that open the catalog.
+const itemNames = computed(() => new Set([...describedItems(), ...draft.value.rules.flatMap((rule) => tags(rule, 'BaseType'))]));
+function openCatalogItem(name: string): void {
+  browsing.value = true;
+  catalog.value?.openItem(name);
+}
+provide(itemContextKey, { get known() { return itemNames.value; }, spriteFor: (name: string) => scene.spriteFor(name), open: openCatalogItem });
 const { sceneName, simulation, testName } = scene;
 const actions = useRuleActions({ draft, library, notify, confirmAction });
 

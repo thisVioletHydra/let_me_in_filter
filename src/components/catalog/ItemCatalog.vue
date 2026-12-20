@@ -400,7 +400,7 @@ function navigate(event: KeyboardEvent): void {
   void nextTick(() => tiles.value?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' }));
 }
 
-defineExpose({ focus: () => {
+defineExpose({ openItem, focus: () => {
   inspecting.value = false;
   void nextTick(() => {
     const view = areaView.value ?? chanceView.value ?? uniques.value;

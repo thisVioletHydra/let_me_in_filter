@@ -1,6 +1,6 @@
 <template>
   <div class="facts">
-    <div v-for="fact in facts" :key="fact.label"><span>{{ fact.label }}</span><ItemText v-if="fact.items" :text="fact.value" :known="known" :sprite-for="spriteFor" @open="(name) => emit('open', name)" /><template v-else>{{ fact.value }}</template></div>
+    <div v-for="fact in facts" :key="fact.label"><span>{{ fact.label }}</span><ItemText v-if="fact.items" :text="fact.value" /><template v-else>{{ fact.value }}</template></div>
     <div class="difficulty"><span>Сложность</span><Meter :effort="effort" /></div>
   </div>
 </template>
@@ -10,8 +10,7 @@ import ItemText from '../shared/ItemText.vue';
 import Meter from '../shared/Meter.vue';
 
 export interface Fact { label: string, value: string, items?: boolean }
-defineProps<{ facts: Fact[], effort: number, known: Set<string>, spriteFor: (name: string) => string | undefined }>();
-const emit = defineEmits<{ open: [name: string] }>();
+defineProps<{ facts: Fact[], effort: number }>();
 </script>
 
 <style scoped>
