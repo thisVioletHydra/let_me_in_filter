@@ -9,7 +9,7 @@
         <Shield :size="18" /> Уникальные
       </button>
       <button :aria-pressed="progression" @click="browse('Уровни карт')"><ChartNoAxesColumnIncreasing :size="18" /> Что скрыто на картах</button>
-      <button :aria-pressed="farm" @click="browse(farm ? 'Все предметы' : 'Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
+      <button :aria-pressed="group === 'Стратегии фарма'" @click="browse(group === 'Стратегии фарма' ? 'Все предметы' : 'Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
       <h3>Категории</h3>
       <template v-for="[name, entries] in groups" :key="name">
         <button :aria-pressed="group === name" @click="toggleGroup(name)">
@@ -22,10 +22,10 @@
       </template>
     </nav>
     <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" :rates="rates" @back="browse('Все предметы'); reset()" />
-    <FarmGuides v-if="farm" @back="browse('Все предметы'); reset()" />
+    <FarmGuides v-if="group === 'Стратегии фарма'" :known="new Set(items.map((item) => item.name))" :sprite-for="spriteFor" @back="browse('Все предметы'); reset()" @open="openItem" />
     <AreaProgression v-if="progression" ref="areaView" :rules="rules" :sprite-for="spriteFor" @back="browse('Все предметы'); reset()" />
     <ChanceCatalog v-if="chance" ref="chanceView" :items="items" :rates="rates" :sprite-for="spriteFor" @equipment="equipment = true; reset()" @back="browse('Все предметы'); reset()" @edit="emit('edit', $event)" />
-    <section v-show="group !== 'Уникальные' && !chance && !progression && !farm" class="collection">
+    <section v-show="group !== 'Уникальные' && !chance && !progression && group !== 'Стратегии фарма'" class="collection">
       <div class="heading">
         <select v-model="group" aria-label="Категория" @change="browse(group)">
           <option>Уникальные</option><option value="Уровни карт">Что скрыто на картах</option>
@@ -221,7 +221,6 @@ onBeforeUnmount(() => {
   window.removeEventListener('popstate', onPopState);
 });
 const progression = computed(() => group.value === 'Уровни карт');
-const farm = computed(() => group.value === 'Стратегии фарма');
 const chance = computed(() => group.value === 'Экипировка' && !equipment.value);
 const effect = ref('');
 const status = ref('');
@@ -344,10 +343,8 @@ function toggleGroup(name: string): void {
 }
 
 function browse(name: string): void {
-  equipment.value = false;
-  group.value = name;
-  category.value = '';
-  effect.value = '';
+  equipment.value = false; group.value = name;
+  category.value = ''; effect.value = '';
 }
 
 function reset(): void {
@@ -363,9 +360,13 @@ function favorite(name: string): void {
     : [...favorites.value, name];
 }
 
+function openItem(name: string): void {
+  const item = items.value.find((entry) => entry.name === name);
+  if (item) { browse(item.group); reset(); query.value = item.name; choose(item); }
+}
+
 function choose(item: CatalogItem): void {
-  selected.value = item.name;
-  inspecting.value = true;
+  selected.value = item.name; inspecting.value = true;
   recent.value = [item.name, ...recent.value.filter((name) => name !== item.name)].slice(0, 30);
 }
 
