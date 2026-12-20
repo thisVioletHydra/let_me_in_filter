@@ -37,13 +37,17 @@
           </div>
         </div>
         <template v-if="!guide">
-          <button class="choice" v-for="(option,i) in mechanic.guides" :key="option.title" @click="route = mechanic.id + '/' + (i+1)">
+          <button class="choice" v-for="(option,i) in mechanic.guides" :key="option.title" @click="route = mechanic.id + '/' + guideId(option, i)">
             <img :src="art(thumbnails.get(option.plan) ?? front.get(mechanic.id) ?? mechanic.id)" alt="" draggable="false">
             <span><strong>{{ option.title }}</strong>{{ option.goal }}</span>
             <FarmRating :difficulty="option.difficulty" :budget="option.budget" /><ChevronRight />
           </button>
         </template>
         <template v-else>
+          <div class="strategy-summary">
+            <span aria-hidden="true">!</span>
+            <div><strong>Суть стратегии</strong><p>{{ guide.summary }}</p></div>
+          </div>
           <TemplePlan v-if="guide.plan" :key="guide.plan" :plan="guide.plan" />
           <div class="duo">
             <ListCard title="Кому подходит" variant="good" :items="[guide.fit]" v-bind="links" />
@@ -51,7 +55,7 @@
           </div>
           <RunBudget :key="route" :example="guide.example" :cost="guide.cost" :rates="rates" :market="market" v-bind="links" />
           <h2>Порядок действий</h2>
-          <ol><StepCard v-for="(step,i) in guide.steps" :key="step" :number="i+1" :text="step" v-bind="links" /></ol>
+          <ol><StepCard v-for="(step,i) in guide.steps" :key="i" :number="i+1" :step="step" /></ol>
           <div class="duo">
             <Callout title="Подвох" :text="guide.trap" variant="warn" v-bind="links" />
             <Callout title="Совет" :text="guide.tip" variant="info" v-bind="links" />
@@ -61,7 +65,7 @@
             <a :href="'https://poe2db.tw/us/' + mechanic.db" target="_blank" rel="noopener">PoE2DB · механика ↗</a>
             <a v-if="guide.db" :href="'https://poe2db.tw/us/' + guide.db" target="_blank" rel="noopener">PoE2DB · детали ↗</a>
             <a :href="'https://www.poe2wiki.net/wiki/' + (guide.wiki || mechanic.wiki)" target="_blank" rel="noopener">PoE2 Wiki ↗</a>
-            <a v-if="guide.video" :href="'https://www.youtube.com/watch?v=' + guide.video" target="_blank" rel="noopener">Видео {{ ['snake', 'hydra'].includes(guide.plan) ? '· архив' : '· 1.0' }} ↗</a>
+            <a v-if="guide.video" :href="'https://www.youtube.com/watch?v=' + guide.video" target="_blank" rel="noopener">Видео ↗</a>
             <a v-if="guide.plan === 'rush'" href="https://www.reddit.com/r/PathOfExile2/comments/1qk87ja/" target="_blank" rel="noopener">Пример храма · Reddit ↗</a>
           </footer>
         </template>
@@ -99,9 +103,18 @@ const view = useTemplateRef('view');
 const order = ref<'default' | 'difficulty' | 'budget'>('default');
 const count = strategies.reduce((total, m) => total + m.guides.length, 0);
 const front = new Map(Object.entries({ ritual: 'king', chaos: 'exile', rogue: 'conquer' }));
-const thumbnails = new Map(Object.entries({ craft: 'corruption_chamber', hydra: 'smithy', vault: 'vault', rush: 'cinematic', snake: 'spy', rooms: 'armoury' }));
+const thumbnails = new Map(Object.entries({ craft: 'corruption_chamber', vault: 'vault', rush: 'cinematic', rooms: 'armoury' }));
 const mechanic = computed(() => strategies.find(m => m.id === route.value.split('/')[0]));
-const routeNumber = computed(() => Number(route.value.split('/')[1]));
+function guideId(item: { title: string, routeId?: number }, index: number) {
+  return item.routeId ?? index + 1;
+}
+
+const routeNumber = computed(() => {
+  const id = Number(route.value.split('/')[1]);
+  const index = mechanic.value?.guides.findIndex((item, position) => guideId(item, position) === id);
+
+  return (index ?? -1) + 1;
+});
 const guide = computed(() => mechanic.value?.guides[routeNumber.value - 1]);
 const links = computed(() => ({ known: props.known, spriteFor: props.spriteFor, onOpen: (name: string) => emit('open', name) }));
 const sorted = computed(() => {

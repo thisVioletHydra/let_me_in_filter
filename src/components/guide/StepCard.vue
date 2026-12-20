@@ -1,18 +1,30 @@
 <template>
   <li class="step-card">
-    <span class="step-no">{{ number }}</span>
-    <p><ItemText :text="text" /></p>
+    <span class="step-no" aria-hidden="true">{{ number }}</span>
+    <h3 v-if="typeof step !== 'string'">{{ step.heading }}</h3>
+    <p><ItemText :text="typeof step === 'string' ? step : step.text" /></p>
   </li>
 </template>
 
 <script setup lang="ts">
 import ItemText from '../shared/ItemText.vue';
 
-defineProps<{ number: number, text: string }>();
+defineProps<{ number: number, step: string | { heading: string, text: string } }>();
 </script>
 
 <style scoped>
-.step-card { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: start; padding: 14px 16px; border-radius: 12px; list-style: none; background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 14%, #1d1a2e), #1d1a2e 60%); border: 1px solid color-mix(in srgb, var(--tone) 25%, transparent); }
-.step-card p { margin: 0; line-height: 1.75; }
-.step-no { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--tone), #c44fb0); color: #1a0f14; font-weight: 800; box-shadow: 0 0 14px color-mix(in srgb, var(--tone) 45%, transparent); }
+.step-card { display:grid; grid-template-columns:30px minmax(0,1fr); gap:5px 14px; padding:18px 0; list-style:none; align-items:start }
+.step-card + .step-card { border-top:1px solid #354359 }
+.step-no { display:grid; place-items:center; width:28px; height:28px; border-radius:8px; color:#ffcd94; background:#443831; font-weight:750 }
+h3 { margin:0; font-size:16px; line-height:28px; text-wrap:balance }
+p { grid-column:2; color:#d2dcef; margin:0; max-width:76ch; font-size:15px; line-height:1.6; text-wrap:pretty; overflow-wrap:anywhere }
+@container (min-width:880px) {
+  .step-card:has(h3) { grid-template-columns:30px 23% minmax(0,1fr); gap:18px }
+  h3 { line-height:1.45 }
+  h3 + p { grid-column:3 }
+}
+@container (max-width:500px) {
+  .step-card { gap:9px; padding:15px 0 }
+  .step-card p { grid-column:1/-1 }
+}
 </style>

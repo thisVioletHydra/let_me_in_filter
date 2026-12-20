@@ -14,7 +14,7 @@ export function nameMatcher(known: Set<string>): RegExp | undefined {
   for (const [ru, english] of russianToEnglish) if (known.has(english)) names.add(ru);
   if (names.size === 0) return undefined;
   const alternation = [...names].sort((a, b) => b.length - a.length).map((name) => name.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')).join('|');
-  return new RegExp(`(${alternation})`, 'giu');
+  return new RegExp(String.raw`(?<![\p{L}\p{N}_])(${alternation})(?![\p{L}\p{N}_])`, 'giu');
 }
 
 export function englishName(text: string, known: Set<string>): string | undefined {

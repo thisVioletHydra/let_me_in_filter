@@ -23,12 +23,6 @@
       <span v-for="key in legend" :key="key"><img :src="base + icons.get(key) + '.webp'" alt="">{{ names.get(key) }}</span>
     </div>
     <small>Позиции могут отличаться. Перед установкой проверь выходы и подсветку связей на консоли.</small>
-    <div v-if="plan === 'hydra'" class="medals">
-      <div v-for="medal in medals" :key="medal.id">
-        <img :src="base + medal.id + '.webp'" alt="" draggable="false">
-        <span><strong>{{ medal.name }}</strong>{{ medal.action }}</span>
-      </div>
-    </div>
   </section>
   <div v-if="plan === 'rush'" class="fight">
     <figure><img :src="base + 'cinematic.webp'" alt="Атзири"><figcaption>01 · Королева<br>Два красных круга — выйди за оба. На 10% следуй в зеркало.</figcaption></figure>
@@ -41,14 +35,8 @@ import { plans } from '../../studio/temple-plans.ts';
 
 const props = defineProps<{ plan: string }>();
 const base = import.meta.env.BASE_URL + 'farm-guides/';
-const icons = new Map(Object.entries({ H: 'alchemy_lab_temp', X: 'corruption_chamber', R: 'sacrificial_chamber', T: 'thaumaturge', V: 'vault', A: 'architect', Q: 'queen', K: 'access', G: 'guard', S: 'spy', F: 'smithy', W: 'armoury', M: 'golem', P: 'power' }));
-const names = new Map(Object.entries({ H: 'Алхимическая лаборатория', X: 'Зал осквернения', R: 'Жертвенная палата', T: 'Тауматург', V: 'Хранилище валюты', A: 'Архитектор', Q: 'Атзири', K: 'Королевский доступ', G: 'Гарнизон / казармы', S: 'Шпион', W: 'Оружейная', F: 'Кузница', M: 'Мастерская големов', P: 'Генератор' }));
-const medals = [
-  { id: 'lock', name: 'Juatalotli', action: 'Защити комнату от следующей дестабилизации.' },
-  { id: 'add', name: 'Uromoti', action: 'Добавь комнату, указанную на медальоне.' },
-  { id: 'raise', name: 'Quipolatl', action: 'Подними тир на один. Повторный бонус не складывается.' },
-  { id: 'reroll', name: 'Puhuarte', action: 'Поставь полезные карты, затем замени остаток.' },
-];
+const icons = new Map(Object.entries({ H: 'alchemy_lab_temp', X: 'corruption_chamber', R: 'sacrificial_chamber', T: 'thaumaturge', V: 'vault', A: 'architect', Q: 'queen', K: 'access', G: 'guard', F: 'smithy', W: 'armoury', M: 'golem', P: 'power' }));
+const names = new Map(Object.entries({ H: 'Алхимическая лаборатория', X: 'Зал осквернения', R: 'Жертвенная палата', T: 'Тауматург', V: 'Хранилище валюты', A: 'Архитектор', Q: 'Атзири', K: 'Королевский доступ', G: 'Гарнизон / казармы', W: 'Оружейная', F: 'Кузница', M: 'Мастерская големов', P: 'Генератор' }));
 
 const phases = computed(() => (plans.get(props.plan) ?? []).map(phase => ({
   ...phase,
@@ -81,8 +69,4 @@ figcaption { padding:12px 16px 16px; font-size:13px }
 .fight figure { display:flex; align-items:center }
 .fight img { width:32%; height:120px; object-fit:cover }
 @container (max-width:800px) { .stages,.fight { grid-template-columns:1fr } }
-.medals { grid-column:1/-1; display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px }
-.medals div { display:flex; gap:10px; align-items:center; padding:10px; border-radius:9px; font-size:12px; background:#ffffff08 }
-.medals img { width:36px; height:36px }
-.medals strong { display:block; color:#ffca87 }
 </style>
