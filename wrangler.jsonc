@@ -1,0 +1,9 @@
+{
+  "name": "loot-studio-market",
+  "main": "worker/market.ts",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "triggers": { "crons": ["13,43 * * * *"] },
+  "kv_namespaces": [{ "binding": "PRICES", "id": "3d1a584cab4042b7b9eef4dc4862cc5e" }]
+}

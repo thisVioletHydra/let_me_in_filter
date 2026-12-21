@@ -20,6 +20,7 @@
     "uniques:update": "tsx src/market/uniques.ts",
     "prices:update": "sh sh/update-pages-prices.sh",
     "test:filter": "tsx --test src/filter/tests/*.test.ts",
+    "test:worker": "tsx --test worker/*.test.ts",
     "check:types": "vue-tsc --noEmit",
     "check:unused": "pnpm dlx knip@5",
     "lint": "oxlint .",

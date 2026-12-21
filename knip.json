@@ -1,1 +1,11 @@
-{"ignore":["src-tauri/target/**"]}
+{
+  "entry": [
+    "worker/market.ts",
+    "src/filter/index.ts",
+    "src/filter/check.ts",
+    "src/market/uniques.ts",
+    "src/studio/studio-icons.ts",
+    "pages-data/unique-icons-sw.js"
+  ],
+  "ignore": ["src-tauri/target/**"]
+}
