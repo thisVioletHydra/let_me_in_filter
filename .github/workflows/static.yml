@@ -3,7 +3,8 @@ name: Deploy static content to Pages
 
 on:
   schedule:
-    - cron: "13,43 * * * *"
+    # The Worker refreshes prices every 30 minutes. Rebuild static assets daily.
+    - cron: "27 4 * * *"
   # Runs on pushes targeting the default branch
   push:
     branches: ["main"]
@@ -42,10 +43,18 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - run: pnpm test:worker
       - name: Refresh exchange prices and regenerate the filter
         timeout-minutes: 5
         run: |
-          pnpm filter --save-market pages-data/market.json --output pages-data/let_me_in.filter
+          mkdir -p generated
+          if curl -fsS --max-time 15 https://loot-studio-market.mrg0blin-tm.workers.dev/market.json -o generated/market-cloud.json &&
+             jq -e '(.fetchedAt | sub("[.][0-9]+Z$"; "Z") | fromdateiso8601) > now - 3600' generated/market-cloud.json &&
+             pnpm filter --market generated/market-cloud.json --save-market pages-data/market.json --output pages-data/let_me_in.filter; then
+            echo "Built from the Cloudflare snapshot"
+          else
+            pnpm filter --save-market pages-data/market.json --output pages-data/let_me_in.filter
+          fi
           jq -e '["Divine Orb", "Chaos Orb", "Exalted Orb"] - [.quotes[] | select(.divines > 0) | .name] == []' pages-data/market.json
       - name: Verify the published filter matches the market snapshot
         run: |

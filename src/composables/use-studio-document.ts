@@ -6,12 +6,14 @@ import type { useRuleLibrary } from './use-rule-library.ts';
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { conditions, parseFilter, writeFilter } from '#filter/core/studio';
-import { checkFilter } from '#filter/validation/validate';
+import { checkFilter, validateFilter } from '#filter/validation/validate';
 import { makeEconomy } from '#market/economy';
 import { readMarket } from '#market/snapshot';
 import { withChancePreset } from '../studio/chance-preset.ts';
 import { readLocalFilter, readPublishedFilter, writeLocalFilter } from '../studio/studio-files.ts';
 import { useMarketRefresh } from './use-market-refresh.ts';
+
+import baseline from '../filter/data/originFilter.filter?raw';
 
 export type Notify = (kind: 'success' | 'error' | 'warning', text: string, report?: boolean) => void;
 
@@ -129,24 +131,34 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
     }
   }
 
-  // Rules come from the published filter, so a newer price snapshot must bring them along.
-  // The filter is only replaced when it matches the snapshot on screen and the draft has no edits.
   async function syncPublishedFilter(): Promise<void> {
+    const snapshot = market.value;
+
+    if (snapshot === undefined)
+      return;
+
     if (dirty.value) {
-      notify('warning', 'Цены обновились, но в редакторе есть правки. Скачай свежий фильтр или перезагрузи страницу.');
+      notify('warning', 'Цены обновились. Правила оставлены без изменений, чтобы сохранить ваши правки.');
 
       return;
     }
 
     try {
-      const { source: text, market: snapshot } = await readPublishedFilter();
-      if (dirty.value || market.value?.fetchedAt !== snapshot.fetchedAt)
+      const { renderFilter } = await import('#filter/render/render');
+
+      if (dirty.value || market.value !== snapshot)
         return;
 
-      setDocument(text);
+      const { filter: rendered } = renderFilter(snapshot, baseline);
+      const problem = validateFilter(rendered);
+
+      if (problem)
+        throw new Error(problem);
+
+      setDocument(rendered);
       savedSource.value = source.value;
     } catch {
-      notify('warning', 'Не удалось обновить опубликованный фильтр в соответствии с новыми ценами.');
+      notify('warning', 'Цены обновились, но собрать фильтр не удалось. Сохранены прежние правила.');
     }
   }
 

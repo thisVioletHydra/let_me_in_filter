@@ -52,7 +52,7 @@ fn parse(body: &str) -> Option<Cached> {
     })
 }
 
-// GitHub Pages starts at :13 and :43 UTC. Allow for build time and spread clients.
+// Cloudflare Cron starts at :13 and :43 UTC. Allow for build time and spread clients.
 fn delay(now: u64, offset: u64) -> u64 {
     const PERIOD: u64 = 1800;
     let slot = 16 * 60 + offset;
@@ -61,7 +61,7 @@ fn delay(now: u64, offset: u64) -> u64 {
 }
 
 fn fetch(tag: &mut Option<String>) -> Result<Option<Cached>, ()> {
-    let mut request = ureq::get("https://thisviolethydra.github.io/let_me_in_filter/market.json");
+    let mut request = ureq::get("https://loot-studio-market.mrg0blin-tm.workers.dev/market.json");
     if let Some(value) = tag.as_deref() {
         request = request.header("If-None-Match", value);
     }
