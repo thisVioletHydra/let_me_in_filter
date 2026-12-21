@@ -1,4 +1,20 @@
-use crate::platform;
+use crate::{expedition, platform, pricing};
+static LEAGUE: Mutex<String> = Mutex::new(String::new());
+#[tauri::command]
+pub fn select_league(app: tauri::AppHandle, league: String) -> Result<(), String> {
+    if league.trim().is_empty() || league.len() > 80 {
+        return Err("Укажите лигу".into());
+    }
+    use tauri_plugin_global_shortcut::GlobalShortcutExt;
+    let mut selected = LEAGUE.lock().unwrap();
+    if selected.is_empty() {
+        app.global_shortcut()
+            .register("Control+Shift+KeyE")
+            .map_err(|e| e.to_string())?;
+    }
+    *selected = league.trim().into();
+    Ok(())
+}
 use std::sync::Mutex;
 static STATUS: Mutex<String> = Mutex::new(String::new());
 static BUSY: Mutex<()> = Mutex::new(());
@@ -16,12 +32,28 @@ pub fn start(app: tauri::AppHandle) {
             Err(e) => report(e),
             Ok(frame) => {
                 let id = frame.id;
-                let rows = String::from("[]");
+                let elapsed = start.elapsed().as_millis();
+                let league = LEAGUE.lock().unwrap().clone();
+                let result = if !expedition::visible(&frame.lines) {
+                    Err("Runeshape Combinations не найден".to_string())
+                } else if league.is_empty() {
+                    Err("Выберите лигу".into())
+                } else {
+                    pricing::with_market(&league, |market, age| {
+                        let rows = expedition::evaluate(&frame.lines, market);
+                        let note = format!(
+                            "{} цен · {league} · данные на момент сканирования обновлены {age} с назад",
+                            rows.len()
+                        );
+                        (serde_json::to_string(&rows).unwrap(), note)
+                    })
+                };
+                let (rows, note) = result.unwrap_or_else(|e| ("[]".into(), e));
                 report(format!(
-                    "Path of Exile 2 · {}×{} · OCR {} ms · {} строк",
+                    "Path of Exile 2 · {}×{} · OCR {} ms · {} строк · {note}",
                     frame.width,
                     frame.height,
-                    start.elapsed().as_millis(),
+                    elapsed,
                     frame.lines.len()
                 ));
                 let _ = app.run_on_main_thread(move || platform::show(id, rows));

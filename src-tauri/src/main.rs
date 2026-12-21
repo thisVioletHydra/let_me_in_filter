@@ -2,36 +2,37 @@
 #[cfg(target_os = "macos")]
 mod engine;
 #[cfg(target_os = "macos")]
+mod expedition;
+#[cfg(target_os = "macos")]
 mod platform;
+#[cfg(target_os = "macos")]
+mod pricing;
 #[tauri::command]
-fn diagnostics() -> String {
+fn diagnostics() -> serde_json::Value {
     #[cfg(target_os = "macos")]
-    return engine::status();
+    let message = engine::status();
     #[cfg(not(target_os = "macos"))]
-    format!("{} · захват пока недоступен", std::env::consts::OS)
+    let message = "Захват пока недоступен";
+    serde_json::json!({"supported":cfg!(target_os="macos"),"message":message})
 }
 fn main() {
     let builder = tauri::Builder::default();
     #[cfg(target_os = "macos")]
-    let builder = builder
-        .plugin(
-            tauri_plugin_global_shortcut::Builder::new()
-                .with_handler(|app, _, event| {
-                    if event.state() == tauri_plugin_global_shortcut::ShortcutState::Pressed {
-                        engine::start(app.clone());
-                    }
-                })
-                .build(),
-        )
-        .setup(|app| {
-            use tauri_plugin_global_shortcut::GlobalShortcutExt;
-            if let Err(e) = app.global_shortcut().register("Control+Shift+KeyE") {
-                engine::report(e.to_string());
-            }
-            Ok(())
-        });
+    let builder = builder.plugin(
+        tauri_plugin_global_shortcut::Builder::new()
+            .with_handler(|app, _, event| {
+                if event.state() == tauri_plugin_global_shortcut::ShortcutState::Pressed {
+                    engine::start(app.clone());
+                }
+            })
+            .build(),
+    );
+    #[cfg(target_os = "macos")]
+    let builder =
+        builder.invoke_handler(tauri::generate_handler![diagnostics, engine::select_league]);
+    #[cfg(not(target_os = "macos"))]
+    let builder = builder.invoke_handler(tauri::generate_handler![diagnostics]);
     builder
-        .invoke_handler(tauri::generate_handler![diagnostics])
         .run(tauri::generate_context!())
         .expect("Loot Studio");
 }
