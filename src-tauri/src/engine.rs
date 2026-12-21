@@ -35,7 +35,11 @@ pub fn start(app: tauri::AppHandle) {
         let Ok(_guard) = BUSY.try_lock() else { return };
         let start = std::time::Instant::now();
         match platform::capture() {
-            Err(e) => report(e),
+            Err(e) => {
+                report(e);
+                let _ =
+                    app.run_on_main_thread(|| platform::show(0, platform::badge("См. статус цен")));
+            }
             Ok(frame) => {
                 let id = frame.id;
                 let elapsed = start.elapsed().as_millis();

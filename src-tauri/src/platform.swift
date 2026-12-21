@@ -103,8 +103,11 @@ public func scanGame() -> UnsafeMutablePointer<CChar>? {
     return strdup("Нет разрешения на запись экрана")
   }
   guard let (id, _, _) = game() else { return strdup("Path of Exile 2 вне фокуса") }
+  DispatchQueue.main.async {
+    presentRows(id, #"[{"text":"Читаю награды…","x":0.38,"y":0.12,"best":false}]"#)
+  }
   let done = DispatchSemaphore(value: 0)
-  var result = "Ошибка захвата"
+  var result = "Не удалось получить окно PoE 2"
   Task.detached {
     defer { done.signal() }
     do {

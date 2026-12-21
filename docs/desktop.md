@@ -39,7 +39,7 @@
   Захватывается целое окно. Уверенность Vision от 0.85. Скрытие через 8 секунд
   или при потере фокуса. Закрытие меню внутри игры автоматически не определяется.
 - [poe.ninja](https://poe.ninja/poe2/economy) через ureq с TLS, категории
-  Currency и Expedition, кеш одной лиги 300 с, после ошибки 30 с.
+  Currency, Expedition и Runes, кеш одной лиги 300 с, после ошибки 30 с.
   Проверены живые цены Regal Orb и Thaumaturgic Flux (Level 16) командой
   `cargo test --manifest-path src-tauri/Cargo.toml -- --include-ignored`.
   Второй тест использует синтетические строки и курсы. Изображения не тестировались.

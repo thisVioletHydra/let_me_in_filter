@@ -17,7 +17,7 @@ struct Ninja;
 impl PriceProvider for Ninja {
     fn fetch(&self, league: &str) -> Result<Market, String> {
         let mut market = Market::default();
-        for category in ["Currency", "Expedition"] {
+        for category in ["Currency", "Expedition", "Runes"] {
             let body = ureq::get("https://poe.ninja/poe2/api/economy/exchange/current/overview")
                 .query("league", league)
                 .query("type", category)
@@ -89,4 +89,22 @@ fn live() {
     let market = Ninja.fetch("Conquerors of Wraeclast").unwrap();
     assert!(market.prices["Regal Orb"] > 0.);
     assert!(market.prices["Thaumaturgic Flux (Level 16)"] > 0.);
+
+    let lines = [
+        "Hollowing",
+        "Bodyguards",
+        "Equinox",
+        "Obsession",
+        "Armature",
+    ]
+    .map(|suffix| crate::platform::Line {
+        text: format!("1x Warding Rune of {suffix}"),
+        x: 0.32,
+        y: 0.2,
+    });
+    let rows = crate::expedition::evaluate(&lines, &market);
+    assert_eq!(rows.len(), 5);
+    for row in rows {
+        println!("{}", row.text);
+    }
 }
