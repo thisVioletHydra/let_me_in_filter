@@ -1,92 +1,103 @@
-use serde_json::Value;
-use std::{
-    collections::HashMap,
-    sync::Mutex,
-    time::{Duration, Instant},
-};
+use serde::Deserialize;
+use std::{collections::HashMap, sync::Mutex, time::Duration};
 
 #[derive(Default)]
 pub struct Market {
     pub prices: HashMap<String, f64>,
     pub exalted: f64,
 }
-pub trait PriceProvider {
-    fn fetch(&self, league: &str) -> Result<Market, String>;
-}
-struct Ninja;
-impl PriceProvider for Ninja {
-    fn fetch(&self, league: &str) -> Result<Market, String> {
-        let mut market = Market::default();
-        for category in ["Currency", "Expedition", "Runes"] {
-            let body = ureq::get("https://poe.ninja/poe2/api/economy/exchange/current/overview")
-                .query("league", league)
-                .query("type", category)
-                .config()
-                .timeout_global(Some(Duration::from_secs(5)))
-                .build()
-                .call()
-                .and_then(|mut r| r.body_mut().read_to_string())
-                .map_err(|e| e.to_string())?;
-            let data: Value = serde_json::from_str(&body).map_err(|e| e.to_string())?;
-            market.load(&data).ok_or("Нет данных poe.ninja")?;
-        }
-        Ok(market)
-    }
-}
-impl Market {
-    fn load(&mut self, data: &Value) -> Option<()> {
-        let core = &data["core"];
-        if core["primary"] != "divine" {
-            return None;
-        }
-        self.exalted = core["rates"]["exalted"].as_f64().filter(|v| *v > 0.)?;
-        let mut names = HashMap::new();
-        for item in data["items"].as_array()? {
-            names.insert(item["id"].as_str()?, item["name"].as_str()?);
-        }
-        let mut count = 0;
-        for line in data["lines"].as_array()? {
-            if let (Some(name), Some(value)) = (
-                names.get(line["id"].as_str()?),
-                line["primaryValue"].as_f64().filter(|v| *v > 0.),
-            ) {
-                self.prices.insert(name.to_string(), value);
-                count += 1;
-            }
-        }
-        (count > 0).then_some(())
-    }
-}
-struct Cache {
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Snapshot {
     league: String,
-    at: Instant,
-    result: Result<Market, String>,
+    fetched_at: String,
+    quotes: Vec<Quote>,
 }
-static CACHE: Mutex<Option<Cache>> = Mutex::new(None);
-pub fn with_market<T>(league: &str, run: impl FnOnce(&Market, u64) -> T) -> Result<T, String> {
-    let mut cache = CACHE.lock().unwrap();
-    if let Some(c) = cache.as_ref() {
-        let age = c.at.elapsed().as_secs();
-        if age < 15 && c.league != league {
-            return Err("Подождите 15 секунд перед сменой лиги".into());
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Quote {
+    name: String,
+    divines: f64,
+    gem_level: Option<u8>,
+}
+struct Cached {
+    league: String,
+    at: String,
+    market: Market,
+}
+static CACHE: Mutex<Option<Cached>> = Mutex::new(None);
+
+fn parse(body: &str) -> Option<Cached> {
+    let snapshot: Snapshot = serde_json::from_str(body).ok()?;
+    let mut prices = HashMap::new();
+    for quote in snapshot.quotes {
+        if quote.divines <= 0. {
+            continue;
         }
-        if c.league == league && age < if c.result.is_ok() { 300 } else { 30 } {
-            return c.result.as_ref().map(|m| run(m, age)).map_err(Clone::clone);
-        }
+        let name = match quote.gem_level {
+            Some(level) => format!("{} (Level {level})", quote.name),
+            None => quote.name,
+        };
+        prices.insert(name, quote.divines);
     }
-    let result = Ninja.fetch(league);
-    let output = result.as_ref().map(|m| run(m, 0)).map_err(Clone::clone);
-    *cache = Some(Cache {
-        league: league.into(),
-        at: Instant::now(),
-        result,
+    let exalted = 1. / prices.get("Exalted Orb")?;
+    Some(Cached {
+        league: snapshot.league,
+        at: snapshot.fetched_at,
+        market: Market { prices, exalted },
+    })
+}
+
+fn fetch() -> Option<Cached> {
+    let body = ureq::get("https://thisviolethydra.github.io/let_me_in_filter/market.json")
+        .config()
+        .timeout_global(Some(Duration::from_secs(10)))
+        .build()
+        .call()
+        .ok()?
+        .body_mut()
+        .read_to_string()
+        .ok()?;
+    parse(&body)
+}
+
+pub fn start() {
+    std::thread::spawn(|| {
+        loop {
+            let delay = if let Some(next) = fetch() {
+                *CACHE.lock().unwrap() = Some(next);
+                1800
+            } else {
+                crate::engine::report("Не удалось обновить прайс. Повтор через 5 минут".into());
+                300
+            };
+            std::thread::sleep(Duration::from_secs(delay));
+        }
     });
-    output
+}
+pub fn info() -> Option<(String, String)> {
+    let cache = CACHE.lock().unwrap();
+    cache.as_ref().map(|c| (c.league.clone(), c.at.clone()))
+}
+pub fn with_market<T>(league: &str, run: impl FnOnce(&Market, &str) -> T) -> Result<T, String> {
+    let cache = CACHE.lock().unwrap();
+    let c = cache.as_ref().ok_or("Прайс пока не загружен")?;
+    if c.league != league {
+        return Err(format!("Прайс доступен только для {}", c.league));
+    }
+    Ok(run(&c.market, &c.at))
+}
+#[test]
+fn snapshot() {
+    let c = parse(include_str!("../../pages-data/market.json")).unwrap();
+    assert!(c.market.prices["Warding Rune of Hollowing"] > 0.);
+    assert!((c.market.exalted * c.market.prices["Exalted Orb"] - 1.).abs() < 1e-9);
+    assert!(parse(r#"{"league":"test","fetchedAt":"now","quotes":[]}"#).is_none());
 }
 #[test]
 #[ignore = "live network"]
 fn live() {
-    let market = Ninja.fetch("Conquerors of Wraeclast").unwrap();
+    let market = fetch().unwrap().market;
     assert!(market.prices["Regal Orb"] > 0.);
     assert!(market.prices["Thaumaturgic Flux (Level 16)"] > 0.);
 

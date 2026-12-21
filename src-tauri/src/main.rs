@@ -10,7 +10,7 @@ mod pricing;
 #[tauri::command]
 fn diagnostics() -> serde_json::Value {
     #[cfg(target_os = "macos")]
-    return serde_json::json!({"supported":true,"message":engine::status(),"allowed":platform::permitted(),"enabled":engine::enabled()});
+    return serde_json::json!({"supported":true,"message":engine::status(),"allowed":platform::permitted(),"enabled":engine::enabled(),"snapshot":pricing::info()});
     #[cfg(not(target_os = "macos"))]
     serde_json::json!({"supported":false,"message":"Захват пока недоступен"})
 }

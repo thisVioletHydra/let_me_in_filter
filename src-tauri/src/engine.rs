@@ -14,6 +14,7 @@ pub fn select_league(app: tauri::AppHandle, league: String) -> Result<(), String
         app.global_shortcut()
             .register("Alt+KeyE")
             .map_err(|e| e.to_string())?;
+        pricing::start();
     }
     *selected = league.trim().into();
     Ok(())
@@ -49,12 +50,9 @@ pub fn start(app: tauri::AppHandle) {
                 } else if league.is_empty() {
                     Err("Выберите лигу".into())
                 } else {
-                    pricing::with_market(&league, |market, age| {
+                    pricing::with_market(&league, |market, at| {
                         let rows = expedition::evaluate(&frame.lines, market);
-                        let note = format!(
-                            "{} цен · {league} · данные на момент сканирования обновлены {age} с назад",
-                            rows.len()
-                        );
+                        let note = format!("{} цен · {league} · прайс от {at}", rows.len());
                         (serde_json::to_string(&rows).unwrap(), note)
                     })
                 };
