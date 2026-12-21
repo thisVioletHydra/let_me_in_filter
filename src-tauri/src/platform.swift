@@ -72,3 +72,45 @@ private struct Row: Decodable {
     let x,y: Double
     let best: Bool
 }
+
+import Vision
+
+@_cdecl("scan_game")
+public func scanGame() -> UnsafeMutablePointer<CChar>? {
+    guard CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess() else {
+        return strdup("Нет разрешения на запись экрана")
+    }
+    guard let (id, _) = game() else { return strdup("Path of Exile 2 вне фокуса") }
+    let done = DispatchSemaphore(value: 0)
+    var result = "Ошибка захвата"
+    Task.detached {
+        defer { done.signal() }
+        do {
+            let content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
+            guard let window = content.windows.first(where: { $0.windowID == id }) else { return }
+            let filter = SCContentFilter(desktopIndependentWindow: window)
+            let config = SCStreamConfiguration()
+            config.showsCursor = false
+            config.width = Int(window.frame.width * CGFloat(filter.pointPixelScale))
+            config.height = Int(window.frame.height * CGFloat(filter.pointPixelScale))
+            let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
+            let request = VNRecognizeTextRequest()
+            request.recognitionLanguages = ["en-US"]
+            request.usesLanguageCorrection = false
+            try VNImageRequestHandler(cgImage: image).perform([request])
+            var lines = [[String:Any]]()
+            for observation in request.results ?? [] {
+                guard let item = observation.topCandidates(1).first, item.confidence >= 0.85 else { continue }
+                let box = observation.boundingBox
+                lines.append(["text":item.string,"x":box.maxX,"y":1-box.midY])
+            }
+            let data = try JSONSerialization.data(withJSONObject: ["id":id,"width":image.width,"height":image.height,"lines":lines])
+            result = String(decoding:data,as:UTF8.self)
+        } catch { result = error.localizedDescription }
+    }
+    done.wait()
+    return strdup(result)
+}
+
+@_cdecl("free_scan")
+public func freeScan(_ pointer: UnsafeMutablePointer<CChar>) { free(pointer) }
