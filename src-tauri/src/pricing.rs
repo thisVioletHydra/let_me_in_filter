@@ -1,5 +1,9 @@
 use serde::Deserialize;
-use std::{collections::HashMap, sync::Mutex, time::Duration};
+use std::{
+    collections::HashMap,
+    sync::{Arc, Mutex},
+    time::{Duration, SystemTime, UNIX_EPOCH},
+};
 
 #[derive(Default)]
 pub struct Market {
@@ -25,7 +29,7 @@ struct Cached {
     at: String,
     market: Market,
 }
-static CACHE: Mutex<Option<Cached>> = Mutex::new(None);
+static CACHE: Mutex<Option<Arc<Cached>>> = Mutex::new(None);
 
 fn parse(body: &str) -> Option<Cached> {
     let snapshot: Snapshot = serde_json::from_str(body).ok()?;
@@ -48,39 +52,95 @@ fn parse(body: &str) -> Option<Cached> {
     })
 }
 
-fn fetch() -> Option<Cached> {
-    let body = ureq::get("https://thisviolethydra.github.io/let_me_in_filter/market.json")
+// GitHub Pages starts at :13 and :43 UTC. Allow for build time and spread clients.
+fn delay(now: u64, offset: u64) -> u64 {
+    const PERIOD: u64 = 1800;
+    let slot = 16 * 60 + offset;
+    let wait = PERIOD - (now + PERIOD - slot) % PERIOD;
+    if wait < 120 { wait + PERIOD } else { wait }
+}
+
+fn fetch(tag: &mut Option<String>) -> Result<Option<Cached>, ()> {
+    let mut request = ureq::get("https://thisviolethydra.github.io/let_me_in_filter/market.json");
+    if let Some(value) = tag.as_deref() {
+        request = request.header("If-None-Match", value);
+    }
+    let mut response = request
         .config()
         .timeout_global(Some(Duration::from_secs(10)))
         .build()
         .call()
-        .ok()?
-        .body_mut()
-        .read_to_string()
-        .ok()?;
-    parse(&body)
+        .map_err(|_| ())?;
+    if response.status() == 304 && tag.is_some() {
+        return Ok(None);
+    }
+    if response.status() != 200 {
+        return Err(());
+    }
+    let next = parse(&response.body_mut().read_to_string().map_err(|_| ())?).ok_or(())?;
+    *tag = response
+        .headers()
+        .get("ETag")
+        .and_then(|v| v.to_str().ok())
+        .map(str::to_owned);
+    Ok(Some(next))
 }
 
 pub fn start() {
     std::thread::spawn(|| {
+        let mut tag = None;
+        let offset = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .subsec_nanos() as u64
+            % 300;
+        let mut retry = false;
         loop {
-            let delay = if let Some(next) = fetch() {
-                *CACHE.lock().unwrap() = Some(next);
-                1800
-            } else {
-                crate::engine::report("Не удалось обновить прайс. Повтор через 5 минут".into());
-                300
-            };
-            std::thread::sleep(Duration::from_secs(delay));
+            let result = fetch(&mut tag);
+            let now = SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs();
+            let mut wait = delay(now, offset);
+            match result {
+                Ok(next) => {
+                    retry = false;
+                    if let Some(next) = next {
+                        let old = CACHE.lock().unwrap().replace(Arc::new(next));
+                        drop(old);
+                    }
+                }
+                Err(()) => {
+                    if !retry {
+                        wait = wait.min(300 + offset % 120);
+                        retry = true;
+                    } else {
+                        retry = false;
+                    }
+                    crate::engine::report(format!(
+                        "Не удалось обновить прайс. Повтор через {} мин",
+                        wait.div_ceil(60)
+                    ));
+                }
+            }
+            std::thread::sleep(Duration::from_secs(wait));
         }
     });
+}
+#[test]
+fn schedule() {
+    assert_eq!(delay(13 * 60, 0), 180);
+    assert_eq!(delay(43 * 60, 299), 479);
+    assert_eq!(delay(59 * 60, 0), 17 * 60);
+    assert_eq!(delay(16 * 60, 0), 1800);
+    assert_eq!(delay(15 * 60, 0), 31 * 60);
 }
 pub fn info() -> Option<(String, String)> {
     let cache = CACHE.lock().unwrap();
     cache.as_ref().map(|c| (c.league.clone(), c.at.clone()))
 }
 pub fn with_market<T>(league: &str, run: impl FnOnce(&Market, &str) -> T) -> Result<T, String> {
-    let cache = CACHE.lock().unwrap();
+    let cache = CACHE.lock().unwrap().clone();
     let c = cache.as_ref().ok_or("Прайс пока не загружен")?;
     if c.league != league {
         return Err(format!("Прайс доступен только для {}", c.league));
@@ -97,7 +157,10 @@ fn snapshot() {
 #[test]
 #[ignore = "live network"]
 fn live() {
-    let market = fetch().unwrap().market;
+    let mut tag = None;
+    let market = fetch(&mut tag).unwrap().unwrap().market;
+    assert!(tag.is_some());
+    assert!(fetch(&mut tag).unwrap().is_none());
     assert!(market.prices["Regal Orb"] > 0.);
     assert!(market.prices["Thaumaturgic Flux (Level 16)"] > 0.);
 
