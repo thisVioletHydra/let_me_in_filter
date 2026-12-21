@@ -5,20 +5,21 @@ import Vision
 private var panel: NSPanel?
 private var timer: Timer?
 
-private func game() -> (CGWindowID, CGRect)? {
+private func game() -> (CGWindowID, CGRect, Int)? {
   let windows =
     CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], 0)
     as? [[String: Any]] ?? []
-  for w in windows where w[kCGWindowLayer as String] as? Int == 0 {
+  // CrossOver raises the focused fullscreen game above the macOS menu bar.
+  guard let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier else { return nil }
+  for w in windows where w[kCGWindowOwnerPID as String] as? Int32 == pid {
+    guard w[kCGWindowName as String] as? String == "Path of Exile 2",
+      let level = w[kCGWindowLayer as String] as? Int
+    else { continue }
     guard let id = w[kCGWindowNumber as String] as? CGWindowID,
       let data = w[kCGWindowBounds as String] as? NSDictionary,
       let rect = CGRect(dictionaryRepresentation: data), rect.width > 300
     else { continue }
-    guard w[kCGWindowName as String] as? String == "Path of Exile 2",
-      w[kCGWindowOwnerPID as String] as? Int32
-        == NSWorkspace.shared.frontmostApplication?.processIdentifier
-    else { return nil }
-    return (id, rect)
+    return (id, rect, level)
   }
   return nil
 }
@@ -29,17 +30,17 @@ public func presentRows(_ id: UInt32, _ json: UnsafePointer<CChar>) {
   timer?.invalidate()
   panel?.orderOut(nil)
   panel = nil
-  func target() -> (CGWindowID, CGRect)? {
+  func target() -> (CGWindowID, CGRect, Int)? {
     if id != 0 { return game() }
     guard let screen = NSScreen.main, let first = NSScreen.screens.first else { return nil }
     let rect = screen.frame
     return (
       0,
       CGRect(
-        x: rect.minX, y: first.frame.height - rect.maxY, width: rect.width, height: rect.height)
+        x: rect.minX, y: first.frame.height - rect.maxY, width: rect.width, height: rect.height), 0
     )
   }
-  guard let (current, bounds) = target(), current == id,
+  guard let (current, bounds, _) = target(), current == id,
     let rows = try? JSONDecoder().decode([Row].self, from: Data(String(cString: json).utf8)),
     !rows.isEmpty
   else { return }
@@ -54,13 +55,15 @@ public func presentRows(_ id: UInt32, _ json: UnsafePointer<CChar>) {
   window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
   let start = Date()
   func update() {
-    guard let (active, rect) = target(), active == id, Date().timeIntervalSince(start) < 8 else {
+    guard let (active, rect, level) = target(), active == id, Date().timeIntervalSince(start) < 8
+    else {
       timer?.invalidate()
       timer = nil
       window.orderOut(nil)
       panel = nil
       return
     }
+    window.level = NSWindow.Level(rawValue: max(NSWindow.Level.floating.rawValue, level + 1))
     let top = NSScreen.screens.first?.frame.height ?? 0
     window.setFrame(
       CGRect(x: rect.minX, y: top - rect.maxY, width: rect.width, height: rect.height),
@@ -99,7 +102,7 @@ public func scanGame() -> UnsafeMutablePointer<CChar>? {
   guard CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess() else {
     return strdup("Нет разрешения на запись экрана")
   }
-  guard let (id, _) = game() else { return strdup("Path of Exile 2 вне фокуса") }
+  guard let (id, _, _) = game() else { return strdup("Path of Exile 2 вне фокуса") }
   let done = DispatchSemaphore(value: 0)
   var result = "Ошибка захвата"
   Task.detached {
