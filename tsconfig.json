@@ -45,6 +45,7 @@
     "**/*.vue"
   ],
   "exclude": [
+    "src-tauri/target",
     "node_modules",
     "generated",
     "logs",

@@ -10,10 +10,9 @@ mod pricing;
 #[tauri::command]
 fn diagnostics() -> serde_json::Value {
     #[cfg(target_os = "macos")]
-    let message = engine::status();
+    return serde_json::json!({"supported":true,"message":engine::status(),"allowed":platform::permitted(),"enabled":engine::enabled()});
     #[cfg(not(target_os = "macos"))]
-    let message = "Захват пока недоступен";
-    serde_json::json!({"supported":cfg!(target_os="macos"),"message":message})
+    serde_json::json!({"supported":false,"message":"Захват пока недоступен"})
 }
 fn main() {
     let builder = tauri::Builder::default();
@@ -28,8 +27,12 @@ fn main() {
             .build(),
     );
     #[cfg(target_os = "macos")]
-    let builder =
-        builder.invoke_handler(tauri::generate_handler![diagnostics, engine::select_league]);
+    let builder = builder.invoke_handler(tauri::generate_handler![
+        diagnostics,
+        engine::select_league,
+        platform::permission,
+        platform::preview
+    ]);
     #[cfg(not(target_os = "macos"))]
     let builder = builder.invoke_handler(tauri::generate_handler![diagnostics]);
     builder

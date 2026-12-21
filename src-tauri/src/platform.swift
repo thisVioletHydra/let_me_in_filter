@@ -29,7 +29,17 @@ public func presentRows(_ id: UInt32, _ json: UnsafePointer<CChar>) {
   timer?.invalidate()
   panel?.orderOut(nil)
   panel = nil
-  guard let (current, bounds) = game(), current == id,
+  func target() -> (CGWindowID, CGRect)? {
+    if id != 0 { return game() }
+    guard let screen = NSScreen.main, let first = NSScreen.screens.first else { return nil }
+    let rect = screen.frame
+    return (
+      0,
+      CGRect(
+        x: rect.minX, y: first.frame.height - rect.maxY, width: rect.width, height: rect.height)
+    )
+  }
+  guard let (current, bounds) = target(), current == id,
     let rows = try? JSONDecoder().decode([Row].self, from: Data(String(cString: json).utf8)),
     !rows.isEmpty
   else { return }
@@ -44,7 +54,7 @@ public func presentRows(_ id: UInt32, _ json: UnsafePointer<CChar>) {
   window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
   let start = Date()
   func update() {
-    guard let (active, rect) = game(), active == id, Date().timeIntervalSince(start) < 8 else {
+    guard let (active, rect) = target(), active == id, Date().timeIntervalSince(start) < 8 else {
       timer?.invalidate()
       timer = nil
       window.orderOut(nil)
@@ -129,3 +139,8 @@ public func scanGame() -> UnsafeMutablePointer<CChar>? {
 
 @_cdecl("free_scan")
 public func freeScan(_ pointer: UnsafeMutablePointer<CChar>) { free(pointer) }
+
+@_cdecl("screen_access")
+public func screenAccess(_ request: Bool) -> Bool {
+  CGPreflightScreenCaptureAccess() || (request && CGRequestScreenCaptureAccess())
+}

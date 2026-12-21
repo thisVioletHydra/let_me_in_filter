@@ -16,6 +16,7 @@ pub struct Line {
 }
 
 unsafe extern "C" {
+    fn screen_access(request: bool) -> bool;
     fn scan_game() -> *mut c_char;
     fn free_scan(p: *mut c_char);
     fn present_rows(id: u32, json: *const c_char);
@@ -42,4 +43,23 @@ pub fn show(id: u32, json: String) {
     let rows = CString::new(json).unwrap();
     // AppKit consumes the string synchronously on the main thread.
     unsafe { present_rows(id, rows.as_ptr()) }
+}
+
+pub fn permitted() -> bool {
+    unsafe { screen_access(false) }
+}
+#[tauri::command]
+pub fn permission() {
+    if !unsafe { screen_access(true) } {
+        let _ = std::process::Command::new("/usr/bin/open")
+            .arg("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
+            .status();
+    }
+}
+#[tauri::command]
+pub fn preview() {
+    show(0, badge("Тест · Оверлей виден"))
+}
+pub fn badge(text: &str) -> String {
+    serde_json::json!([{"text":text,"x":0.38,"y":0.12,"best":true}]).to_string()
 }

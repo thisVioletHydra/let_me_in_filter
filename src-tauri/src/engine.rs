@@ -2,6 +2,9 @@ use crate::{expedition, platform, pricing};
 static LEAGUE: Mutex<String> = Mutex::new(String::new());
 #[tauri::command]
 pub fn select_league(app: tauri::AppHandle, league: String) -> Result<(), String> {
+    if !platform::permitted() {
+        return Err("Разрешите запись экрана".into());
+    }
     if league.trim().is_empty() || league.len() > 80 {
         return Err("Укажите лигу".into());
     }
@@ -9,7 +12,7 @@ pub fn select_league(app: tauri::AppHandle, league: String) -> Result<(), String
     let mut selected = LEAGUE.lock().unwrap();
     if selected.is_empty() {
         app.global_shortcut()
-            .register("Control+Shift+KeyE")
+            .register("Alt+KeyE")
             .map_err(|e| e.to_string())?;
     }
     *selected = league.trim().into();
@@ -20,6 +23,9 @@ static STATUS: Mutex<String> = Mutex::new(String::new());
 static BUSY: Mutex<()> = Mutex::new(());
 pub fn report(s: String) {
     *STATUS.lock().unwrap() = s
+}
+pub fn enabled() -> bool {
+    !LEAGUE.lock().unwrap().is_empty()
 }
 pub fn status() -> String {
     STATUS.lock().unwrap().clone()
@@ -56,6 +62,15 @@ pub fn start(app: tauri::AppHandle) {
                     elapsed,
                     frame.lines.len()
                 ));
+                let rows = if rows == "[]" {
+                    platform::badge(if note.contains("не найден") {
+                        "Меню не найдено"
+                    } else {
+                        "Нет цен · см. статус"
+                    })
+                } else {
+                    rows
+                };
                 let _ = app.run_on_main_thread(move || platform::show(id, rows));
             }
         }
