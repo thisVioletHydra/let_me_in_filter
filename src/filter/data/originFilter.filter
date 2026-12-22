@@ -11,6 +11,17 @@ MinimapIcon 1 Yellow Diamond
 PlayAlertSound 12 100
 PlayEffect Yellow
 
+Show # White craft bases
+Rarity == Normal
+BaseType == "Attuned Wand" "Siphoning Wand"
+ItemLevel >= 80
+Corrupted False
+SetFontSize 35
+SetTextColor 235 242 255 255
+SetBorderColor 210 225 245 255
+SetBackgroundColor 24 36 55 230
+MinimapIcon 2 White Diamond
+
 Show # Magic bases | affix
 Rarity == Magic
 BaseType == "Ornate Knife" "Plate Piercer"

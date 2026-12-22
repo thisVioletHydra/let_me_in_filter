@@ -22,13 +22,18 @@
         <span class="check"><Scan /> Проверь базу</span>
         <span class="affix"><Star /> Опознано с нужным свойством</span>
       </div>
-      <h3>Короткие крафты</h3>
+      <div class="tools">
+        <h3>Что выпало?</h3>
+        <button :aria-pressed="!white" @click="switchMode(false)">Синяя база</button>
+        <button :aria-pressed="white" @click="switchMode(true)">Белая база</button>
+      </div>
+      <p>{{ white ? 'Белая рамка · жезлы с уровня предмета 80. После алхимии отбракуй слабые варианты.' : 'Сначала опознай вещь. Для сценария 1 из 3 выбирай жезлы. У лука и кинжалов 4 исхода, у кольца 5.' }}</p>
       <div class="gallery">
-        <button v-for="base in candidates" :key="base.base" :aria-pressed="active === base" :class="base.priority ? 'priority' : 'check'" @click="choose(base)">
+        <button v-for="base in candidates" :key="base.base" :aria-pressed="active === base" :class="white ? 'normal' : base.priority ? 'priority' : 'check'" @click="choose(base)">
           <span><img draggable="false" :src="art(base)" alt=""><small>{{ base.level }}+</small></span>
           <strong>{{ title(base) }}</strong>
-          <small>{{ base.target }}</small>
-          <em v-if="snapshot">{{ base.kind === 'ring' ? 'Проверить рынок' : 'Готовые от ' + base.finishPrice?.split(' ')[0] + ' Div' }}</em>
+          <small>{{ white ? 'Обычный · без свойств' : base.target }}</small>
+          <em v-if="snapshot && !white">{{ base.kind === 'ring' ? 'Проверить рынок' : 'Готовые от ' + base.finishPrice?.split(' ')[0] + ' Div' }}</em>
         </button>
       </div>
       <article v-if="recipe">
@@ -38,34 +43,42 @@
         </div>
         <p>{{ recipe.result }}</p>
         <div class="sequence" aria-label="Последовательность крафта">
-          <template v-for="([item, label], index) in recipe.steps" :key="label">
+          <template v-for="(item, index) in sequence" :key="index">
             <ChevronRight v-if="index" aria-hidden="true" />
             <button v-if="item" :title="local(item)" @click="copy(local(item))">
               <img draggable="false" :src="spriteFor(item)" :alt="local(item)">
             </button>
-            <Hammer v-else aria-label="Перековка" />
+            <Scan v-else-if="white && index === 1" aria-label="Проверка" /><Hammer v-else aria-label="Перековка" />
           </template>
         </div>
         <div class="market">
-          <a :href="trade(active)" target="_blank" rel="noopener"><span>База {{ snapshot ? '· лотов ' + active.offers : '' }} <ArrowUpRight /></span><strong>{{ snapshot ? active.prices : 'Сравнить' }}</strong></a>
-          <div v-if="snapshot"><span>База + материалы</span><strong>≈ {{ div((active.cost ?? 0) + budget) }}</strong><small>Расходники ≈ {{ div(budget) }}</small></div>
-          <a :href="trade(active, 'finish')" target="_blank" rel="noopener"><span>Готовые {{ snapshot ? '· лотов ' + active.offersEnd : '' }} <ArrowUpRight /></span><strong>{{ snapshot ? active.finishPrice : 'Сравнить' }}</strong></a>
+          <a :href="trade(active)" target="_blank" rel="noopener"><span>База {{ snapshot && !white ? '· лотов ' + active.offers : '' }} <ArrowUpRight /></span><strong>{{ snapshot && !white ? active.prices : 'Сравнить' }}</strong></a>
+          <div v-if="snapshot"><span>{{ white ? "Материалы до и после отбора" : "База + материалы" }}</span><strong>≈ {{ div((white ? 0 : active.cost ?? 0) + budget) }}</strong><small v-if="!white">Расходники ≈ {{ div(budget) }}</small></div>
+          <a :href="trade(active, 'finish')" target="_blank" rel="noopener"><span>Готовые {{ snapshot && !white ? '· лотов ' + active.offersEnd : '' }} <ArrowUpRight /></span><strong>{{ snapshot && !white ? active.finishPrice : 'Сравнить' }}</strong></a>
         </div>
-        <small>Instant Buyout · {{ league }}{{ snapshot ? ' · 23.12.2026 · цены объявлений и курс poe.ninja. Расчёт по самой дешёвой базе до проверки второго свойства. Продажи не подтверждены.' : '' }}</small>
+        <small>Instant Buyout · {{ league }}{{ snapshot ? ' · 23.12.2026 · цены объявлений и курс poe.ninja. Алхимия по курсу 18.12. Для синих баз взята первая цена до проверки второго свойства. Продажи не подтверждены.' : '' }}</small>
         <p class="risk">{{ recipe.outcomes }}</p>
-        <details>
+        <details v-if="!white">
           <summary>Как оценить основу <ChevronDown /></summary>
           <p><b>{{ active.mods.join(' / ') }}</b> · {{ active.target }}. {{ active.tip }}</p>
 
         </details>
+        <CraftProfit :key="[active.base, white, snapshot].join()" :white="white" :odds="odds"
+          :initial-base="snapshot && !white ? active.cost : undefined"
+          :initial-sale="snapshot && !white && active.kind !== 'ring' ? Number.parseFloat(active.finishPrice ?? '') : undefined"
+          :initial-chance="initialChance" :initial-setup="snapshot ? price('Orb of Alchemy') : undefined"
+          :initial-materials="snapshot ? (white ? price('Bloodvial of Komaki') : budget) : undefined" />
         <aside><AlertTriangle /><div><b>До крафта</b><p>{{ recipe.warning }}</p></div></aside>
         <div class="heading"><h3>Порядок крафта</h3><small>Нажми на материал, чтобы скопировать</small></div>
         <ol>
           <li v-for="([item, label, hint], index) in recipe.steps" :key="label">
             <small>0{{ index + 1 }}</small>
-            <button v-if="item" class="material" @click="copy(local(item))">
-              <img draggable="false" :src="spriteFor(item)" alt=""><span>{{ local(item) }}<small v-if="snapshot">≈ {{ div(price(item)) }}</small></span><Copy />
-            </button>
+            <div v-if="item" class="stack">
+              <button v-for="part in parts(item)" :key="part" class="material" @click="copy(local(part))">
+              <img draggable="false" :src="spriteFor(part)" alt=""><span>{{ local(part) }}<small v-if="snapshot">≈ {{ div(price(part)) }}</small></span><Copy />
+              </button>
+            </div>
+            <div v-else-if="white && index === 1" class="material"><Scan />Отбор</div>
             <div v-else class="material"><Hammer />{{ language === 'EN' ? 'Reforging Bench' : 'Верстак для перековки' }}</div>
             <div><strong>{{ label }}</strong><p>{{ hint }}</p></div>
           </li>
@@ -94,6 +107,8 @@ import { extractItem } from '#studio/extractor';
 import { AlertTriangle, ArrowUpRight, ChevronDown, ChevronRight, ClipboardPaste, Copy, Diamond, Hammer, Scan, Star } from 'lucide-vue-next';
 import { computed, ref, shallowRef, watch } from 'vue';
 
+import CraftProfit from './CraftProfit.vue';
+
 import descriptions from '../../data/item-descriptions.ru.json';
 import crafts from '../../data/magic-crafts.json';
 import bases from '../../data/magic-bases.json';
@@ -113,12 +128,14 @@ Rarity: Magic
 Sorceror's Attuned Wand of the Fox
 --------
 Item Level: 81`;
-const candidates = bases.filter(base => base.focus);
+const white = ref(false);
+const candidates = computed(() => bases.filter(base => base.focus && (!white.value || base.kind === 'wand')));
 const resale = [
   { ...bases.find(base => base.kind === 'bow')!, stat: '1509134228', min: 160, target: 'От 160% физического урона', prices: '6 / 7 / 7 Divine' },
   ...bases.filter(base => !base.focus),
 ];
 const prices = new Map([
+  ['Orb of Alchemy', 0.004354],
   ['Greater Essence of Alacrity', 0.008355],
   ['Greater Essence of Seeking', 0.005062],
   ['Greater Essence of Grounding', 0.006598],
@@ -140,11 +157,30 @@ const parsed = computed(() => extractItem(raw.value, bases.flatMap(base => [base
 const match = computed(() => bases.find(base => base.base === parsed.value?.base || base.ru === parsed.value?.base));
 const selected = shallowRef<Base>(bases[0]);
 const active = computed(() => match.value ?? selected.value);
-const recipe = computed(() => crafts[active.value.kind as keyof typeof crafts]);
-const budget = computed(() => recipe.value?.steps.reduce((total, [item]) => total + price(item), 0) ?? 0);
+const recipe = computed(() => white.value ? crafts.white : crafts[active.value.kind as keyof typeof crafts]);
+const sequence = computed(() => recipe.value?.steps.flatMap(([item]) => parts(item)) ?? []);
+const odds = computed(() => {
+  if (active.value.kind === 'ring') return '1 из 5 на тип свойства. Для значения от 8% шанс ниже, введи свою оценку';
+  return active.value.kind === 'wand' ? '1 из 3 на триггер после отбора' : '1 из 4 на нужное свойство';
+});
+const initialChance = computed(() => {
+  if (active.value.kind === 'ring') return undefined;
+  return active.value.kind === 'wand' ? 33.3333 : 25;
+});
+
+function parts(item: string) {
+  return item === 'Omen of Sinistral Crystallisation' ? [item, 'Perfect Essence of Battle'] : [item];
+}
+
+function switchMode(normal: boolean) {
+  white.value = normal;
+  choose(normal && active.value.kind !== 'wand' ? bases[0] : active.value);
+}
+const budget = computed(() => sequence.value.reduce((total, item) => total + price(item), 0));
 const trigger = computed(() => recipe.value?.trigger[language.value === 'EN' ? 0 : 1] ?? '');
 
-watch(match, (base) => {
+watch([match, parsed], ([base, item]) => {
+  if (base) white.value = base.kind === 'wand' && item?.sample.rarity === 'Normal';
   if (base?.focus) selected.value = base;
 });
 
@@ -171,9 +207,12 @@ const message = computed(() => {
 
   if (base === null || base === undefined) return 'Этой базы в подборке нет.';
 
-  if (item.sample.rarity !== 'Magic' || item.sample.corrupted) return 'Для сравнения нужна магическая вещь без осквернения.';
+  if (item.sample.corrupted) return 'Осквернённая база не подходит.';
+  if (item.sample.rarity !== 'Magic' && !white.value) return 'Выбери магическую основу или обычный жезл.';
 
   if (item.sample.itemLevel < base.level) return 'Уровень предмета ниже порога фильтра или не указан.';
+
+  if (white.value) return 'Белый жезл подходит для отбора через алхимию.';
 
   if (item.sample.identified === false) return 'Подходит по базе и уровню. Опознай предмет.';
 
@@ -209,7 +248,10 @@ async function copy(text: string): Promise<void> {
 function trade(base: Base, mode: 'base' | 'finish' = 'base'): string {
   const filters: { id: string, value?: { min: number } }[] = [{ id: 'explicit.stat_' + base.stat, value: { min: base.min } }];
 
-  if (mode === 'finish' && base.finishStat && base.finishMin) {
+  if (white.value && base.kind === 'wand') {
+    filters.length = 0;
+    if (mode === 'finish') filters.push({ id: 'explicit.stat_2083919829' });
+  } else if (mode === 'finish' && base.finishStat && base.finishMin) {
     filters.push({ id: 'explicit.stat_' + base.finishStat, value: { min: base.finishMin } });
 
     if (base.blood) filters.push({ id: 'explicit.stat_' + base.blood });
@@ -220,7 +262,7 @@ function trade(base: Base, mode: 'base' | 'finish' = 'base'): string {
     status: { option: 'securable' },
     stats: [{ type: 'and', filters }],
     filters: {
-      type_filters: { filters: { rarity: { option: mode === 'finish' ? 'rare' : 'magic' }, ilvl: { min: base.level } } },
+      type_filters: { filters: { rarity: { option: mode === 'finish' ? 'rare' : white.value && base.kind === 'wand' ? 'normal' : 'magic' }, ilvl: { min: base.level } } },
       misc_filters: { filters: { corrupted: { option: 'false' }, mirrored: { option: 'false' } } },
     },
   };
@@ -251,6 +293,8 @@ svg { width:17px; height:17px; flex:none }
 details { margin:17px 0 }
 textarea { display:block; width:100%; background:#0e1725; color:white; padding:14px; border:1px solid #40516d; border-radius:12px; margin:12px 0 }
 .legend { gap:12px 24px; margin:22px 0 14px; font-size:13px }
+.normal { --accent:#d2e1f5 }
+.stack { display:grid; gap:8px; min-width:0 }
 .priority { --accent:#67dbff }
 .check { --accent:#ba9bff }
 .affix { --accent:#ffca74 }
@@ -263,7 +307,7 @@ textarea { display:block; width:100%; background:#0e1725; color:white; padding:1
 .gallery span small { position:absolute; right:8px; bottom:6px; color:var(--accent) }
 .gallery strong,.gallery small { display:block }
 article { border-top:1px solid #334157; margin-top:26px; padding:23px 0 50px }
-.sequence { display:flex; gap:clamp(3px,1.2cqw,14px); align-items:center; margin-top:15px; color:#91aaca }
+.sequence { display:flex; flex-wrap:wrap; gap:clamp(3px,1.2cqw,14px); align-items:center; margin-top:15px; color:#91aaca }
 .sequence button { padding:4px }
 .sequence img { width:clamp(30px,6cqw,44px); aspect-ratio:1; object-fit:contain }
 .sequence svg:last-child { width:24px; height:24px; color:#ffce93 }

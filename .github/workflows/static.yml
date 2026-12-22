@@ -42,6 +42,11 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+      - name: Check crafting routes and filter
+        run: |
+          pnpm check:types
+          pnpm test:filter
+          pnpm filter:check pages-data/let_me_in.filter
       - name: Refresh exchange prices and regenerate the filter
         timeout-minutes: 5
         run: |
