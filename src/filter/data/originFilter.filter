@@ -484,9 +484,9 @@ PlayAlertSound 16 100
 Show
 Class "Tablet"
 SetFontSize 36
-SetTextColor 250 220 175 255
-SetBorderColor 240 250 70  255
-SetBackgroundColor 25 30 23 244
+SetTextColor 15 19 24 255
+SetBorderColor 225 235 240 255
+SetBackgroundColor 164 181 193 255
 PlayAlertSound 5 100
 PlayEffect White
 MinimapIcon 2 White UpsideDownHouse
