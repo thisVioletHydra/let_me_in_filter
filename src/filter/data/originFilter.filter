@@ -11,6 +11,121 @@ MinimapIcon 1 Yellow Diamond
 PlayAlertSound 12 100
 PlayEffect Yellow
 
+Show # Magic bases | affix
+Rarity == Magic
+BaseType == "Ornate Knife" "Plate Piercer"
+ItemLevel >= 80
+Corrupted False
+Identified True
+HasExplicitMod >=1 "of Celebration"
+SetFontSize 43
+SetTextColor 255 235 175 255
+SetBorderColor 255 188 72 255
+SetBackgroundColor 64 32 5 245
+MinimapIcon 1 Yellow Star
+PlayEffect Yellow Temp
+
+Show # Magic bases | affix
+Rarity == Magic
+BaseType == "Gemini Bow"
+ItemLevel >= 80
+Corrupted False
+Identified True
+HasExplicitMod >=1 "Tyrannical" "Merciless" "of Acclaim" "of Amanamu"
+SetFontSize 43
+SetTextColor 255 235 175 255
+SetBorderColor 255 188 72 255
+SetBackgroundColor 64 32 5 245
+MinimapIcon 1 Yellow Star
+PlayEffect Yellow Temp
+
+Show # Magic bases | affix
+Rarity == Magic
+BaseType == "Elaborate Sandals"
+ItemLevel >= 82
+Corrupted False
+Identified True
+HasExplicitMod >=1 "Hellion's"
+SetFontSize 43
+SetTextColor 255 235 175 255
+SetBorderColor 255 188 72 255
+SetBackgroundColor 64 32 5 245
+MinimapIcon 1 Yellow Star
+PlayEffect Yellow Temp
+
+Show # Magic bases | affix
+Rarity == Magic
+BaseType == "Ancestral Tiara"
+ItemLevel >= 80
+Corrupted False
+Identified True
+HasExplicitMod >=1 "Unassailable"
+SetFontSize 43
+SetTextColor 255 235 175 255
+SetBorderColor 255 188 72 255
+SetBackgroundColor 64 32 5 245
+MinimapIcon 1 Yellow Star
+PlayEffect Yellow Temp
+
+Show # Magic bases | affix
+Rarity == Magic
+BaseType == "Attuned Wand" "Siphoning Wand"
+ItemLevel >= 80
+Corrupted False
+Identified True
+HasExplicitMod >=1 "Sorceror's"
+SetFontSize 43
+SetTextColor 255 235 175 255
+SetBorderColor 255 188 72 255
+SetBackgroundColor 64 32 5 245
+MinimapIcon 1 Yellow Star
+PlayEffect Yellow Temp
+
+Show # Magic bases | affix
+Rarity == Magic
+BaseType == "Gold Ring"
+ItemLevel >= 80
+Corrupted False
+Identified True
+HasExplicitMod >=1 "of Archaeology"
+SetFontSize 43
+SetTextColor 255 235 175 255
+SetBorderColor 255 188 72 255
+SetBackgroundColor 64 32 5 245
+MinimapIcon 1 Yellow Star
+PlayEffect Yellow Temp
+
+Show # Magic bases | priority
+Rarity == Magic
+BaseType == "Ornate Knife" "Gemini Bow" "Plate Piercer" "Attuned Wand" "Siphoning Wand"
+ItemLevel >= 80
+Corrupted False
+SetFontSize 38
+SetTextColor 206 247 255 255
+SetBorderColor 80 218 255 255
+SetBackgroundColor 8 39 61 240
+MinimapIcon 2 Cyan Diamond
+
+Show # Magic bases | check
+Rarity == Magic
+BaseType == "Elaborate Sandals"
+ItemLevel >= 82
+Corrupted False
+SetFontSize 33
+SetTextColor 217 210 255 255
+SetBorderColor 167 142 246 255
+SetBackgroundColor 33 25 57 228
+
+Show # Magic bases | check
+Rarity == Magic
+BaseType == "Ancestral Tiara" "Gold Ring"
+ItemLevel >= 80
+Corrupted False
+SetFontSize 33
+SetTextColor 217 210 255 255
+SetBorderColor 167 142 246 255
+SetBackgroundColor 33 25 57 228
+
 Show # Equipment tier 5
 Rarity == Rare
 Identified False

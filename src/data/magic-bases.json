@@ -1,0 +1,176 @@
+[
+  {
+    "base": "Attuned Wand",
+    "ru": "Вытягивающий жезл",
+    "kind": "wand",
+    "level": 80,
+    "mods": [
+      "Sorceror's"
+    ],
+    "stat": "124131830",
+    "min": 3,
+    "target": "+3 к уровню всех умений чар",
+    "prices": "2 / 3 / 3 Chaos",
+    "offers": 107,
+    "tip": "Проверь, что бонус действует на все чары. Бонус к одной стихии оценивай отдельно. Сравни скорость сотворения чар на суффиксе.",
+    "priority": true,
+    "finishStat": "2891184298",
+    "finishMin": 22,
+    "finishPrice": "10 / 25 / 30 Divine",
+    "focus": true,
+    "blood": 2083919829,
+    "cost": 0.0703,
+    "offersEnd": 8
+  },
+  {
+    "base": "Siphoning Wand",
+    "ru": "Переливающий жезл",
+    "kind": "wand",
+    "level": 80,
+    "mods": [
+      "Sorceror's"
+    ],
+    "stat": "124131830",
+    "min": 3,
+    "target": "+3 к уровню всех умений чар",
+    "prices": "2 / 3 / 3 Chaos",
+    "offers": 120,
+    "tip": "Проверь, что бонус действует на все чары. Бонус к одной стихии оценивай отдельно. Сравни скорость сотворения чар на суффиксе.",
+    "priority": true,
+    "finishStat": "2891184298",
+    "finishMin": 22,
+    "finishPrice": "20 / 20 / 25 Divine",
+    "focus": true,
+    "blood": 2083919829,
+    "cost": 0.0703,
+    "offersEnd": 9
+  },
+  {
+    "base": "Gemini Bow",
+    "ru": "Двойной лук",
+    "kind": "bow",
+    "level": 80,
+    "mods": [
+      "of Acclaim",
+      "of Amanamu",
+      "Tyrannical",
+      "Merciless"
+    ],
+    "stat": "210067635",
+    "min": 17,
+    "target": "От 17% скорости атаки",
+    "prices": "1 / 2 / 3 Exalted",
+    "offers": 424,
+    "tip": "Уже есть 160% физического урона? Продай основу отдельно. Под крафт бери дешёвую скорость с расходным префиксом.",
+    "priority": true,
+    "finishStat": "3035140377",
+    "finishMin": 2,
+    "finishPrice": "2 / 15 / 60 Divine",
+    "focus": true,
+    "cost": 0.00327,
+    "offersEnd": 3,
+    "blood": 3182919012
+  },
+  {
+    "base": "Gold Ring",
+    "ru": "Золотое кольцо",
+    "kind": "ring",
+    "level": 80,
+    "mods": [
+      "of Archaeology"
+    ],
+    "stat": "3917489142",
+    "min": 15,
+    "target": "От 15% явной редкости",
+    "prices": "1 / 1 / 1 Chaos",
+    "offers": 2852,
+    "tip": "Зажми Alt. Встроенную редкость на золотом кольце не считай, нужен отдельный суффикс.",
+    "priority": false,
+    "finishStat": "2587176568",
+    "finishMin": 8,
+    "finishPrice": "Проверить цену",
+    "offersEnd": 27,
+    "cost": 0.03514,
+    "focus": true
+  },
+  {
+    "base": "Ornate Knife",
+    "ru": "Украшенный нож",
+    "kind": "dagger",
+    "level": 80,
+    "mods": [
+      "of Celebration"
+    ],
+    "stat": "210067635",
+    "min": 28,
+    "target": "28% к скорости атаки",
+    "prices": "1 / 1 / 1 Divine",
+    "offers": 35,
+    "tip": "26–27% тоже относятся к T1. Указанные цены и оба поиска рассчитаны на максимальные 28%.",
+    "priority": true,
+    "finishStat": "3035140377",
+    "finishMin": 2,
+    "finishPrice": "19 и 30 Divine",
+    "focus": true,
+    "blood": 4097332380,
+    "cost": 1,
+    "offersEnd": 2
+  },
+  {
+    "base": "Plate Piercer",
+    "ru": "Пронзатель доспеха",
+    "kind": "dagger",
+    "level": 80,
+    "mods": [
+      "of Celebration"
+    ],
+    "stat": "210067635",
+    "min": 28,
+    "target": "28% к скорости атаки",
+    "prices": "1 / 1 / 1 Divine",
+    "offers": 56,
+    "tip": "26–27% тоже относятся к T1. Указанные цены и оба поиска рассчитаны на максимальные 28%.",
+    "priority": true,
+    "finishStat": "3035140377",
+    "finishMin": 2,
+    "finishPrice": "18 Divine",
+    "focus": true,
+    "blood": 4097332380,
+    "cost": 1,
+    "offersEnd": 1
+  },
+  {
+    "base": "Elaborate Sandals",
+    "ru": "Искусные сандалии",
+    "kind": "boots",
+    "level": 82,
+    "mods": [
+      "Hellion's"
+    ],
+    "stat": "2250533757",
+    "min": 35,
+    "target": "35% к скорости передвижения",
+    "prices": "8 / 8 / 10 Chaos",
+    "offers": 164,
+    "tip": "Ищи скорость передвижения на самой вещи. Проверь сопротивление на суффиксе и сравни с похожими сандалиями. Этот префикс требует ilvl 82.",
+    "priority": false,
+    "focus": false
+  },
+  {
+    "base": "Ancestral Tiara",
+    "ru": "Фамильная тиара",
+    "kind": "helm",
+    "level": 80,
+    "mods": [
+      "Unassailable"
+    ],
+    "stat": "4015621042",
+    "min": 95,
+    "target": "От 95% энергетического щита",
+    "prices": "50 Exalted · 5 Chaos · 6 Chaos",
+    "offers": 1150,
+    "tip": "Сравни процент увеличения, затем итоговый щит. Предложений много. Если нет полезного второго свойства, проверь нижние цены перед продажей.",
+    "priority": false,
+    "focus": false
+  }
+]

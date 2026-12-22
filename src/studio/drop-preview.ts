@@ -14,6 +14,8 @@ export type Drop = {
   unidentifiedItemTier?: number
   quality: number
   sockets: number
+  corrupted?: boolean
+  magicName?: string
   identified: boolean
 };
 
@@ -79,9 +81,20 @@ function matchCondition(line: string, item: Drop): boolean | undefined {
     return compare.get(comparison)?.(actual, Number(literal));
   }
 
-  if (key === 'Identified') {
+  if (key === 'HasExplicitMod' && operator === '>=' && values[0] === '1') {
+    if (item.rarity !== 'Magic' || !item.identified || !item.magicName)
+      return undefined;
+
+    const title = ' ' + item.magicName + ' ';
+
+    return values.slice(1).some((value) => title.includes(' ' + value + ' '));
+  }
+
+  if (key === 'Identified' || key === 'Corrupted') {
+    const flag = key === 'Identified' ? item.identified : item.corrupted ?? false;
+
     return values.length === 1 && ['True', 'False'].includes(values[0])
-      ? ((values[0] === 'True') === item.identified) !== negated
+      ? ((values[0] === 'True') === flag) !== negated
       : undefined;
   }
 

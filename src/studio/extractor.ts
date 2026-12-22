@@ -85,6 +85,8 @@ export function extractItem(text: string, bases: string[]) {
       gemLevel: numeric(/^(?:Gem Level|Уровень камня):/iu) || (/gem|камень/iu.test(base) ? numeric(/^(?:Level|Уровень):/iu) : 0),
       waystoneTier: numeric(/^(?:Waystone Tier|Map Tier|Уровень путевого камня):/iu) || Number(/\(Tier (\d+)\)/iu.exec(base)?.[1] ?? 0),
       unidentifiedItemTier: tier,
+      corrupted: lines.some((line) => /^(?:Corrupted|Осквернен[а-яё]*|Осквернён[а-яё]*)$/iu.test(line)),
+      magicName: normalized === 'Magic' ? raw : undefined,
       identified: !lines.some((line) => /^(?:Unidentified|Неопознан[а-яё]*)$/iu.test(line)),
     },
   };
