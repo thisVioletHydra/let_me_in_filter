@@ -88,7 +88,7 @@ export function parseKulemak(text: string) {
 export function tradeLink(items: Mod[], league: string) {
   const filters = [...new Set(items.flatMap(item => groups.get(item.id) ?? []))].map(id => ({ id, disabled: false }));
   const query = {
-    query: { status: { option: 'online' }, name: 'Grip of Kulemak', stats: [{ type: 'and', filters }] },
+    query: { status: { option: 'securable' }, name: 'Grip of Kulemak', stats: [{ type: 'and', filters }] },
     sort: { price: 'asc' },
   };
 

@@ -127,7 +127,7 @@ function search(item?: Term, stat?: string): string {
     misc_filters: item && isTrial(item.EN) ? { filters: { area_level: { min: 75 } } } : undefined,
   };
   const query = {
-    status: { option: 'online' },
+    status: { option: 'securable' },
     type: item?.[client.value],
     stats: [{ type: 'and', filters: stat ? [{ id: stat }] : [] }],
     filters,

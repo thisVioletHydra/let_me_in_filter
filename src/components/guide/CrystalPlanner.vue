@@ -187,7 +187,7 @@ const estimate = computed(() => {
 
 function trade(min: number): string {
   const query = {
-    status: { option: 'online' },
+    status: { option: 'securable' },
     type: names.value.tablet,
     stats: [{ type: 'and', filters: [{ id: 'explicit.stat_1940774881', value: { min } }] }],
   };

@@ -99,7 +99,7 @@ const selected = computed(() => chosen.value.filter(item => item !== undefined))
 const match = computed(() => marketMatch(selected.value));
 const trade = computed(() => {
   const filters = selected.value.map(item => ({ id: item.stat, disabled: false }));
-  const query = { status: { option: 'online' }, name: jewelName, stats: [{ type: 'and', filters }] };
+  const query = { status: { option: 'securable' }, name: jewelName, stats: [{ type: 'and', filters }] };
 
   return 'https://www.pathofexile.com/trade2/search/poe2/' + encodeURIComponent(league)
     + '?q=' + encodeURIComponent(JSON.stringify({ query, sort: { price: 'asc' } }));
