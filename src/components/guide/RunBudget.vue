@@ -5,7 +5,7 @@
       <thead><tr><th>Предмет</th><th>Шт.</th><th>Цена</th><th>Сумма</th></tr></thead>
       <tbody>
         <tr v-for="row in rows" :key="row.name">
-          <td><a v-if="row.name === 'Sacred Bloom' && !known.has(row.name)" href="https://poe2db.tw/us/Sacred_Bloom" target="_blank" rel="noopener"><img :src="flower" alt=""> Sacred Bloom ↗</a><ItemText v-else :text="row.name" /></td>
+          <td><a v-if="row.name === 'Sacred Bloom' && !known.has(row.name)" href="https://poe2db.tw/us/Sacred_Bloom" target="_blank" rel="noopener"><img draggable="false" :src="flower" alt=""> Sacred Bloom ↗</a><ItemText v-else :text="row.name" /></td>
           <td>1</td>
           <td colspan="2" v-if="row.price === undefined">нет цены</td>
           <template v-else><td v-for="i in 2" :key="i"><CatalogPrice compact :divines="row.price" :rates="rates" /></td></template>

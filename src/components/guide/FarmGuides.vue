@@ -31,7 +31,7 @@
           <div><small>{{ guide ? 'МАРШРУТ · ' + routeNumber : 'ВЫБОР МАРШРУТА' }}</small>
             <h2>{{ guide?.title ?? mechanic.guides[0].goal }}</h2>
             <template v-if="guide">
-              <ItemText :text="guide.goal" v-bind="links" />
+              <ItemText :text="localized(guide.goal)" v-bind="links" />
               <FarmRating :difficulty="guide.difficulty" :budget="guide.budget" />
             </template>
           </div>
@@ -44,23 +44,31 @@
           </button>
         </template>
         <template v-else>
-          <div class="strategy-summary">
+          <CrystalPlanner v-model="spending" v-model:client="client" :rush="guide.plan === 'rush'" v-if="mechanic.id === 'vaal'" :league="market?.league" />
+          <FarmCycle v-else-if="preparation" :key="route" v-model="spending" v-model:client="client"
+            :plan="preparation" :localize="localized" :icon="front.get(mechanic.id) ?? mechanic.id" :mechanic="mechanic.id" :art="mechanic.art" :league="market?.league" :sprite-for="spriteFor" />
+          <div v-if="spending && !preparation" class="strategy-summary">
             <span aria-hidden="true">!</span>
             <div><strong>Суть стратегии</strong><p>{{ guide.summary }}</p></div>
           </div>
-          <TemplePlan v-if="guide.plan" :key="guide.plan" :plan="guide.plan" />
-          <div class="duo">
-            <ListCard title="Кому подходит" variant="good" :items="[guide.fit]" v-bind="links" />
-            <ListCard title="Что помешает" variant="bad" :items="[guide.avoid]" v-bind="links" />
-          </div>
-          <RunBudget :key="route" :example="guide.example" :cost="guide.cost" :rates="rates" :market="market" v-bind="links" />
-          <h2>Порядок действий</h2>
-          <ol><StepCard v-for="(step,i) in guide.steps" :key="i" :number="i+1" :step="step" /></ol>
-          <div class="duo">
-            <Callout title="Подвох" :text="guide.trap" variant="warn" v-bind="links" />
-            <Callout title="Совет" :text="guide.tip" variant="info" v-bind="links" />
-          </div>
+          <template v-if="spending">
+            <TemplePlan v-if="guide.plan" :key="guide.plan" :plan="guide.plan" />
+            <h2>Порядок действий</h2>
+            <ol><StepCard v-for="(step,i) in guide.steps" :key="i" :number="i+1" :step="{ heading: step.heading, text: localized(step.text) }" /></ol>
+            <Callout v-if="preparation" title="Следующий запуск" :text="localized(preparation.repeat)" variant="info" />
+            <div class="duo">
+              <ListCard title="Кому подходит" variant="good" :items="[guide.fit]" v-bind="links" />
+              <ListCard title="Что помешает" variant="bad" :items="[guide.avoid]" v-bind="links" />
+            </div>
+            <RunBudget :key="route" :example="guide.example" :cost="guide.cost" :rates="rates" :market="market" v-bind="links" />
+            <div class="duo">
+              <Callout title="Подвох" :text="localized(guide.trap)" variant="warn" v-bind="links" />
+              <Callout title="Совет" :text="localized(guide.tip)" variant="info" v-bind="links" />
+            </div>
+          </template>
           <footer>
+            <a href="https://poe2db.tw/us/atlas-skill-tree/" target="_blank" rel="noopener">Атлас 1.0 ↗</a>
+            <a v-if="mechanic.id !== 'vaal'" href="https://poe2db.tw/us/Tablet" target="_blank" rel="noopener">Скрижали ↗</a>
             <a v-if="mechanic.id === 'delirium'" href="https://poe2db.tw/us/Version_1.0.0" target="_blank" rel="noopener">Изменения 1.0 ↗</a>
             <a :href="'https://poe2db.tw/us/' + mechanic.db" target="_blank" rel="noopener">PoE2DB · механика ↗</a>
             <a v-if="guide.db" :href="'https://poe2db.tw/us/' + guide.db" target="_blank" rel="noopener">PoE2DB · детали ↗</a>
@@ -83,6 +91,8 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import strategies from '../../data/farm-strategies.json';
 import Callout from './Callout.vue';
+import CrystalPlanner from './CrystalPlanner.vue';
+import FarmCycle from './FarmCycle.vue';
 import FarmRating from './FarmRating.vue';
 import ItemText from '../shared/ItemText.vue';
 import ListCard from './ListCard.vue';
@@ -101,6 +111,13 @@ const route = defineModel<string>({ required: true });
 const credits = import.meta.env.BASE_URL + 'farm-guides/sources.json';
 const view = useTemplateRef('view');
 const order = ref<'default' | 'difficulty' | 'budget'>('default');
+const spending = ref(false);
+const client = ref<'EN' | 'RU'>(localStorage.getItem('temple-client') === 'RU' ? 'RU' : 'EN');
+
+watch(client, (language) => localStorage.setItem('temple-client', language));
+
+watch(route, () => { spending.value = false; });
+
 const count = strategies.reduce((total, m) => total + m.guides.length, 0);
 const front = new Map(Object.entries({ ritual: 'king', chaos: 'exile', rogue: 'conquer' }));
 const thumbnails = new Map(Object.entries({ craft: 'corruption_chamber', vault: 'vault', rush: 'cinematic', rooms: 'armoury' }));
@@ -116,6 +133,16 @@ const routeNumber = computed(() => {
   return (index ?? -1) + 1;
 });
 const guide = computed(() => mechanic.value?.guides[routeNumber.value - 1]);
+const preparation = computed(() => guide.value && 'preparation' in guide.value ? guide.value.preparation : undefined);
+
+function localized(text: string): string {
+  const plan = preparation.value;
+
+  if (!plan || client.value === 'EN') return text;
+
+  return [...plan.trade, ...plan.passives, ...plan.terms].reduce((line, term) => line.replaceAll(term.EN, term.RU), text);
+}
+
 const links = computed(() => ({ known: props.known, spriteFor: props.spriteFor, onOpen: (name: string) => emit('open', name) }));
 const sorted = computed(() => {
   const key = order.value;

@@ -24,7 +24,7 @@ strong { display:block; font-size:clamp(17px,1.65cqw,23px); line-height:1.15; fo
 button:hover { border-color:var(--tone,#c7d5ff); background-color:#27364d }
 .tile:hover { transform:translateY(-3px) }
 ol { gap:0; background:#1b2639; border:1px solid #344159; border-radius:14px; padding:0 18px; }
-.reader { display:grid; gap:14px; padding:0; min-width:0 }
+.reader { display:grid; gap:clamp(18px,2.3cqw,28px); padding:0; min-width:0 }
 .reader { max-width:1060px; margin:20px auto }
 .hero { isolation:isolate; position:relative; border-radius:16px; overflow:hidden; padding:28px; display:grid; align-items:center; min-height:175px; background:#101624 }
 .hero img { object-position:center 42% }
@@ -50,7 +50,7 @@ p,.credits { font-size:12px; color:var(--muted) }
 .gallery { margin-top:36px }
 .actor.vaal { top:-23%; height:123%; width:47%; object-fit:cover; object-position:50% 0; border-bottom-left-radius:16px; mask-image:none; clip-path:polygon(0 100%,0 40%,12% 39%,5% 30%,5% 22%,9% 6%,11% 7%,9% 25%,15% 30%,18% 23%,18% 10%,22% 12%,26% 24%,23% 31%,17% 36%,19% 43%,30% 43%,39% 39%,34% 32%,32% 22%,37% 20%,39% 29%,46% 16%,51% 12%,57% 12%,62% 19%,65% 33%,71% 25%,76% 24%,77% 30%,71% 37%,64% 44%,83% 46%,93% 52%,96% 78%,91% 100%) }
 
-.strategy-summary { display:flex; gap:14px; align-items:flex-start; padding:15px 18px; border:1px solid #735639; border-radius:12px; background:linear-gradient(110deg,#362b26,#202839) }
+.strategy-summary { display:flex; gap:16px; align-items:flex-start; padding:clamp(16px,2cqw,24px); border:1px solid #735639; border-radius:12px; background:linear-gradient(110deg,#362b26,#202839) }
 .strategy-summary > span { flex:none; display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:#ffcb85; color:#322315; font-size:19px; font-weight:800 }
 .strategy-summary strong { color:#ffcf93; font-size:16px }
-.strategy-summary p { margin-top:3px; font-size:15px; line-height:1.55; max-width:88ch; text-wrap:pretty }
+.strategy-summary p { margin-top:8px; font-size:15px; line-height:1.65; max-width:76ch; text-wrap:pretty }

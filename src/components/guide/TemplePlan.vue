@@ -12,7 +12,7 @@
             <div v-for="(cell,j) in phase.cells" :key="j" :class="{ path: cell === '+', room: icons.has(cell), fresh: cell !== '.' && i > 0 && phases[i-1].cells[j] !== cell }">
               <img v-if="icons.has(cell)" :src="base + icons.get(cell) + '.webp'" alt="" draggable="false">
             </div>
-            <img v-if="plan === 'rush'" class="queen" :src="base + 'queen.webp'" alt="">
+            <img draggable="false" v-if="plan === 'rush'" class="queen" :src="base + 'queen.webp'" alt="">
             <span class="entry">Вход ↗</span>
           </div>
         </div>
@@ -20,13 +20,13 @@
       </figure>
     </div>
     <div class="legend">
-      <span v-for="key in legend" :key="key"><img :src="base + icons.get(key) + '.webp'" alt="">{{ names.get(key) }}</span>
+      <span v-for="key in legend" :key="key"><img draggable="false" :src="base + icons.get(key) + '.webp'" alt="">{{ names.get(key) }}</span>
     </div>
     <small>Позиции могут отличаться. Перед установкой проверь выходы и подсветку связей на консоли.</small>
   </section>
   <div v-if="plan === 'rush'" class="fight">
-    <figure><img :src="base + 'cinematic.webp'" alt="Атзири"><figcaption>01 · Королева<br>Два красных круга — выйди за оба. На 10% следуй в зеркало.</figcaption></figure>
-    <figure><img :src="base + 'serpent.webp'" alt="Форма змеи"><figcaption>02 · Змея<br>Молнии — в свободную полосу. Огненное кольцо — внутрь.</figcaption></figure>
+    <figure><img draggable="false" :src="base + 'cinematic.webp'" alt="Атзири"><figcaption>01 · Королева<br>Два красных круга — выйди за оба. На 10% следуй в зеркало.</figcaption></figure>
+    <figure><img draggable="false" :src="base + 'serpent.webp'" alt="Форма змеи"><figcaption>02 · Змея<br>Молнии — в свободную полосу. Огненное кольцо — внутрь.</figcaption></figure>
   </div>
 </template>
 <script setup lang="ts">
@@ -45,10 +45,10 @@ const phases = computed(() => (plans.get(props.plan) ?? []).map(phase => ({
 const legend = computed(() => new Set([...(props.plan === 'rush' ? ['Q'] : []), ...phases.value.flatMap(phase => phase.cells).filter(cell => icons.has(cell))]));
 </script>
 <style scoped>
-.plans { display:grid; gap:12px }
+.plans { display:grid; gap:16px }
 .key,.legend,.legend span,h3 { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
 .key span,small { color:var(--muted); font-size:12px }
-.stages,.fight { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
+.stages,.fight { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px }
 figure { margin:0; background:var(--panel); border-radius:12px; overflow:hidden; border:1px solid #38445a }
 h3 { margin:14px 14px 0; font-size:15px }
 b,.entry { color:#ffd190 }
@@ -62,7 +62,7 @@ b,.entry { color:#ffd190 }
 img { object-fit:contain; width:100%; height:100% }
 .board .queen { width:11%; height:11%; top:-13%; left:44.5% }
 .entry { top:105%; width:32%; left:34%; text-align:center; font-weight:bold; font-size:12px; white-space:nowrap }
-figcaption { padding:12px 16px 16px; font-size:13px }
+figcaption { padding:16px 18px 20px; font-size:14px; line-height:1.6 }
 .legend { gap:16px; font-size:13px }
 .legend img { width:30px; height:30px }
 .fight { grid-template-columns:1fr 1fr }
