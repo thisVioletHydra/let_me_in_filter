@@ -41,7 +41,9 @@ function readSkipped(): string[] | undefined {
   return undefined;
 }
 
-const skipped = ref(readSkipped() ?? recipes.filter(({ base, names }) => !names.some((name) => chanceStatus(base, name) === 'listed')).map(({ base }) => base));
+const saved = readSkipped();
+let customised = saved !== undefined;
+const skipped = ref(saved ?? recipes.filter(({ base, names }) => !names.some((name) => chanceStatus(base, name) === 'listed')).map(({ base }) => base));
 
 export function selectedBases(): string[] {
   return recipes.map(({ base }) => base).filter((base) => !skipped.value.includes(base));
@@ -50,6 +52,7 @@ export function selectedBases(): string[] {
 export function saveBases(selected: string[]): void {
   const next = recipes.map(({ base }) => base).filter((base) => !selected.includes(base));
   localStorage.setItem(key, JSON.stringify(next));
+  customised = true;
   skipped.value = next;
 }
 
@@ -60,7 +63,9 @@ export function withChancePreset(draft: FilterDocument): FilterDocument {
 
   const rules = draft.rules.filter(({ header }) => header !== marker);
   if (hidden.length) {
-    const index = rules.findIndex(({ header }) => header === 'Show # Orb of Chance base');
+    // Explicit user exclusions take precedence over default white crafting highlights.
+    const index = rules.findIndex(({ header }) => header === 'Show # Orb of Chance base'
+      || (customised && header === 'Show # White craft bases'));
     rules.splice(index, 0, {
       id: 0,
       enabled: true,
