@@ -71,7 +71,7 @@ const kind = computed(() => {
 
 <style scoped>
 .node { display:flex; align-items:flex-start }
-.card { display:flex; flex:none; flex-direction:column; align-items:stretch; gap:4px; width:196px; padding:8px; font:inherit; font-size:12px; line-height:1.4; text-align:left; color:#c6d2e6; background:#1b293d; border:1px solid #374760; border-radius:14px; box-shadow:0 2px 10px #0004; cursor:pointer }
+.card { display:flex; flex:none; flex-direction:column; align-items:stretch; gap:4px; width:184px; padding:8px; font:inherit; font-size:12px; line-height:1.4; text-align:left; color:#c6d2e6; background:#1b293d; border:1px solid #374760; border-radius:14px; box-shadow:0 2px 10px #0004; cursor:pointer }
 .card:hover,.card:focus-visible { background:#22324a; border-color:#83bdfc }
 .card.good { border-color:#3f8f76 }
 .card.trash { border-color:#94565d }
@@ -89,7 +89,7 @@ small { display:block; font-size:11px; color:#9fb0ca }
 .find { background:#152f2c }
 .find span { display:block; color:#9fc9bb }
 .find b { display:block; color:#85e5c1 }
-ul { list-style:none; margin:0; padding:0 0 0 44px }
+ul { list-style:none; margin:0; padding:0 0 0 40px }
 li { display:flex; flex-direction:column; align-items:flex-start; padding-bottom:14px }
 li:last-child { padding-bottom:0 }
 .when { margin:0 0 5px; padding:2px 9px; font-size:11px; font-weight:700; color:#c6d2e6; background:#223149; border-radius:8px }

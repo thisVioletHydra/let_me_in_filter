@@ -1,6 +1,7 @@
 <template>
   <section class="magic-bases">
-    <div class="inner">
+    <CraftNavigator :current="current" :language="language" @choose="choose" />
+    <div class="content"><div class="inner">
       <header>
         <div><small>LOOT STUDIO　/　КРАФТ</small><h1>Магические базы</h1></div>
         <div class="tools">
@@ -17,8 +18,6 @@
           <span role="status">{{ message }}</span>
         </div>
       </details>
-      <div class="bases-layout">
-        <CraftNavigator :current="current" :language="language" @choose="choose" />
         <div class="guide" ref="guide">
           <div class="found">
             <small>{{ displayName }} · ilvl {{ itemLevel }}+</small>
@@ -93,9 +92,8 @@
       </div>
           </details>
         </div>
-      </div>
       <output v-if="copied || copyError">{{ copyError || 'Скопировано · ' + copied }}</output>
-    </div>
+    </div></div>
   </section>
 </template>
 
@@ -395,8 +393,9 @@ async function copy(text: string): Promise<void> {
 
 </script>
 <style scoped>
-.magic-bases { grid-area:2 / 2 / 3 / -1; overflow:auto; container-type:inline-size; color:#eff4ff; background:#131c2c; line-height:1.5; font-size:15px }
-.inner { max-width:1320px; padding:clamp(16px,3cqw,40px); margin:auto }
+.magic-bases { grid-area:2 / 2 / 3 / -1; overflow:auto; color:#eff4ff; background:#131c2c; line-height:1.5; font-size:15px }
+.content { min-width:0; container-type:inline-size; background:#131c2c }
+.inner { padding:clamp(14px,2cqw,28px) }
 header,.heading,.tools,.legend,.legend span,button,a,summary,aside { display:flex; gap:10px; align-items:center }
 header,.heading,.tools,.legend { flex-wrap:wrap }
 header,.heading { justify-content:space-between }
@@ -422,7 +421,6 @@ textarea { display:block; width:100%; background:#0e1725; color:white; padding:1
 .affix { --accent:#ffca74 }
 .legend span { color:var(--accent); gap:6px }
 article,.resale { margin-top:24px }
-.bases-layout { display:grid; grid-template-columns:260px minmax(0,1fr); gap:30px; align-items:start; margin-top:24px; min-width:0 }
 .guide { min-width:0; scroll-margin-top:20px }
 .found { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between }
 .found small { color:#ffce93; font-size:15px; font-weight:600 }
@@ -434,7 +432,6 @@ article,.resale { margin-top:24px }
 .calculator { border-block:1px solid #334157; padding:16px 0 }
 .calculator summary { font-weight:600; font-size:16px }
 @container(max-width:900px) {
-  .bases-layout { grid-template-columns:minmax(0,1fr); gap:18px }
   .guide { scroll-margin-top:110px }
   .routes button { padding:10px 12px }
 }
@@ -454,4 +451,16 @@ output { position:sticky; bottom:15px; padding:12px; background:#d6ebff; color:#
 
 }
 @media(max-width:800px) { .magic-bases { grid-area:2 / 1 } }
+/* Широкое окно: список баз становится второй боковой панелью на всю высоту. */
+@media(min-width:1280px) {
+  .magic-bases { display:contents }
+  .content { grid-area:2 / 3; overflow:auto; color:#eff4ff; line-height:1.5; font-size:15px }
+}
+</style>
+
+<style>
+@media (min-width: 1280px) {
+  #app:has(.magic-bases):not(:has(.workspace)) { grid-template-columns: 208px 244px minmax(0, 1fr); }
+  #app:has(.magic-bases):not(:has(.workspace)) .topbar { grid-area: 1 / 3; }
+}
 </style>

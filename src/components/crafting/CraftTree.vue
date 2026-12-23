@@ -1,7 +1,7 @@
 <template>
   <div class="craft-tree">
-    <div class="board">
-      <div ref="canvas" class="canvas">
+    <div ref="frame" class="board">
+      <div ref="canvas" class="canvas" :style="{ zoom: scale }">
         <svg aria-hidden="true">
           <g v-for="link in links" :key="link.id" :class="link.tone">
             <path :d="link.path" />
@@ -13,9 +13,9 @@
       </div>
     </div>
     <p class="foot">
-      Нажми на карточку, чтобы прочитать подробнее.
-      <span class="wide">Не всё поместилось — листай дерево вправо.</span>
-      <template v-if="market">Цены материалов · {{ market.league }} · {{ date }}.</template>
+      <span>Нажми на карточку, чтобы прочитать подробнее.</span>
+      <span v-if="overflowing">Листай дерево вправо.</span>
+      <span v-if="market">Цены материалов · {{ market.league }} · {{ date }}.</span>
     </p>
     <dialog ref="dialog" @click.self="dialog?.close()">
       <div v-if="shown" class="sheet">
@@ -69,6 +69,25 @@ type Link = { id: string, path: string, tone: string, from: number[], to: number
 
 const canvas = useTemplateRef<HTMLElement>('canvas');
 const links = ref<Link[]>([]);
+const frame = useTemplateRef<HTMLElement>('frame');
+// Длинное дерево уменьшается, чтобы влезть по ширине. Мельче этого текст не читается.
+const smallest = 0.7;
+const scale = ref(1);
+const overflowing = ref(false);
+
+function fit(): void {
+  const board = frame.value;
+  const content = canvas.value?.querySelector<HTMLElement>(':scope > .node');
+  if (board === null || content === null || content === undefined) return;
+
+  const style = getComputedStyle(board);
+  const room = board.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight);
+  // Узкая доска раскладывает дерево сверху вниз, там уменьшать нечего.
+  const narrow = frame.value?.parentElement !== null && (frame.value?.parentElement?.clientWidth ?? 0) <= 700;
+  const width = content.offsetWidth;
+  scale.value = narrow || width === 0 ? 1 : Math.max(smallest, Math.min(1, room / width));
+  overflowing.value = narrow === false && width * scale.value > room + 1;
+}
 // Общий ствол веток остаётся чёрным: цветные линии рисуются под обычными.
 const order = ['trash', 'good', ''];
 
@@ -83,7 +102,9 @@ function connect(from: number[], to: number[]): string {
   return `M${x1} ${y1}H${middle - radius}Q${middle} ${y1} ${middle} ${y1 + turn}V${y2 - turn}Q${middle} ${y2} ${middle + radius} ${y2}H${x2}`;
 }
 
-function draw(): void {
+async function draw(): Promise<void> {
+  fit();
+  await nextTick();
   // id карточек уникальны только внутри своего холста.
   const board = canvas.value;
   if (board === null) return;
@@ -98,8 +119,8 @@ function draw(): void {
 
       const start = parent.getBoundingClientRect();
       const end = card.getBoundingClientRect();
-      const from = [start.right - origin.left, start.top - origin.top + 30];
-      const to = [end.left - origin.left, end.top - origin.top + 30];
+      const from = [(start.right - origin.left) / scale.value, (start.top - origin.top) / scale.value + 30];
+      const to = [(end.left - origin.left) / scale.value, (end.top - origin.top) / scale.value + 30];
 
 
       return [{ id: card.dataset.node!, path: connect(from, to), tone: card.dataset.tone ?? '', from, to }];
@@ -107,9 +128,10 @@ function draw(): void {
   }).sort((a, b) => order.indexOf(a.tone) - order.indexOf(b.tone));
 }
 
-const observer = new ResizeObserver(draw);
+const observer = new ResizeObserver(() => void draw());
 onMounted(() => {
   if (canvas.value !== null) observer.observe(canvas.value);
+  if (frame.value !== null) observer.observe(frame.value);
 });
 // Другой рецепт той же высоты не меняет размер холста, поэтому линии перерисовываем сами.
 watch([() => root, () => language], () => void nextTick(draw));
@@ -166,7 +188,7 @@ g { fill:#0f1725; stroke:#7f93b3; stroke-width:2 }
 g path { fill:none }
 g.good { stroke:#4cbb3c }
 g.trash { stroke:#ef5350 }
-.foot { margin:8px 0 0; font-size:13px; color:#9fb0ca }
+.foot { display:flex; flex-wrap:wrap; gap:0 10px; margin:8px 0 0; font-size:13px; color:#9fb0ca }
 dialog { width:min(520px, calc(100vw - 24px)); padding:0; color:#c6d2e6; background:#172235; border:1px solid #374760; border-radius:18px; box-shadow:0 20px 60px #0008 }
 dialog::backdrop { background:#050a14b0 }
 .sheet { position:relative; padding:20px 22px }
@@ -184,6 +206,5 @@ output { display:block; min-height:1.2em; color:#85e5c1; font-size:13px }
   .board { padding:12px 10px }
   .canvas { width:auto }
   .canvas > svg { display:none }
-  .wide { display:none }
 }
 </style>

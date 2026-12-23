@@ -54,7 +54,7 @@ function change(event: Event) {
 </script>
 
 <style scoped>
-nav { position:sticky; top:16px; max-height:calc(100dvh - 115px); overflow:auto; scrollbar-width:thin; padding-right:14px; border-right:1px solid #30415a }
+nav { grid-area:1 / 2 / 3; min-height:0; overflow:auto; scrollbar-width:thin; padding:18px 10px; background:#111a2a; border-inline:1px solid #30415a; color:#eff4ff }
 label { display:none }
 h3,label span { color:#9bb0cb; font-size:12px; text-transform:uppercase; letter-spacing:.1em; margin:0 0 8px 9px }
 .group + .group { margin-top:20px }
@@ -64,8 +64,8 @@ button[aria-pressed=true],select { background:#223754; border-color:#688fbe }
 img,svg { width:36px; height:42px; object-fit:contain; flex:none; color:#ffd398 }
 span { font-weight:600; line-height:1.35 }
 small { display:block; margin-top:3px; font-weight:400; color:#adbfd7; font-size:12px }
-@container(max-width:900px) {
-  nav { position:static; padding:0; border:0; max-height:none }
+@media(max-width:1279px) {
+  nav { padding:12px 16px 0; border:0; background:none; overflow:visible }
   .group { display:none }
   label { display:block }
   select { margin-top:6px; min-width:0; font-size:16px }
