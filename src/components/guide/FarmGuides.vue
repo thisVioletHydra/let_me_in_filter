@@ -18,7 +18,7 @@
           <button v-for="m in sorted" :key="m.id" class="tile" :style="{ '--tone': m.color }" @click="route = m.id">
             <img class="scene" :class="{ icon: icons.has(m.art), soft: m.id === 'rune' || m.id === 'trial' || m.id === 'shrine' }" :src="art(m.art)" alt="" draggable="false">
             <img v-if="m.actor !== false" class="actor" :class="popping.has(m.id) ? ['pop', m.id] : [m.id, { icon: icons.has(m.id) }]" :src="art(front.get(m.id) ?? m.id)" alt="" draggable="false">
-            <img v-if="m.id === 'vaal'" class="actor vaal crown" :src="art('pop/vaal')" alt="" draggable="false">
+            <img v-if="m.id === 'vaal'" class="actor vaal crown" :src="art('pop/vaal-crown')" alt="" draggable="false">
             <span class="info">
               <span class="count">{{ m.guides.length }} {{ m.guides.length === 1 ? 'маршрут' : m.guides.length < 5 ? 'маршрута' : 'маршрутов' }} <ChevronRight :size="14" /></span>
               <strong>{{ m.name }}</strong>
