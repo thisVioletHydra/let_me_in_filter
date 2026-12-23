@@ -9,9 +9,11 @@ import { poolActions, skillGemActions, styleFamily, uncutGemColors } from './poo
 
 const iconSize = { Large: 0, Normal: 1, Small: 2 } as const;
 
-const alwaysVisible = new Set(['Vaal Orb', 'Orb of Alchemy']);
+const alwaysVisible = new Set(['Vaal Orb', 'Orb of Alchemy', 'Exalted Orb']);
+// Picked up from the ground for maps at any level, so they wear the current colours of Chaos Orb.
+const mapCurrency = ['Exalted Orb', 'Orb of Alchemy'];
 const campaignCurrency = ['Orb of Transmutation', 'Orb of Augmentation', 'Regal Shard'];
-const usefulCurrency = ['Exalted Orb', 'Glassblower\'s Bauble', 'Blacksmith\'s Whetstone', 'Armourer\'s Scrap'];
+const usefulCurrency = ['Glassblower\'s Bauble', 'Blacksmith\'s Whetstone', 'Armourer\'s Scrap'];
 // The old median scale topped out at 32 × 25 Verisium; a bigger stack threshold is a rule that never fires.
 const maxVerisiumStack = 800;
 
@@ -38,7 +40,7 @@ function displayRules(header: string, conditions: string[], actions: string[], h
 }
 
 function levelingCurrencyRules(names: string[]): string[] {
-  const explicit = new Set([...campaignCurrency, ...usefulCurrency]);
+  const explicit = new Set([...campaignCurrency, ...usefulCurrency, ...mapCurrency]);
   const pools = [
     { bases: campaignCurrency, area: 66 },
     { bases: names.filter((name) => !explicit.has(name)), area: 71 },
@@ -65,6 +67,21 @@ function levelingCurrencyRules(names: string[]): string[] {
   }
 
   return rules;
+}
+
+function mapCurrencyRules(pools: ReturnType<typeof marketPools>): string[] {
+  const currency = pools.get('Currency');
+  const chaos = currency?.quotes.find(({ name }) => name === 'Chaos Orb');
+  const tier = currency && chaos ? pooledTier(chaos.divines, currency.cutoffs) : 'D';
+  const colors = currencyActions(tier).filter((line) => /^Set(?:Text|Border|Background)Color /u.test(line));
+
+  return mapCurrency.map((name) => [
+    `Show # Basic currency | ${currencyPool(name)}`,
+    'Class == "Stackable Currency"',
+    `BaseType == "${name}"`,
+    'SetFontSize 36',
+    ...colors,
+  ].join('\n'));
 }
 
 function rgba(color: string, opaque: number): string {
@@ -141,7 +158,7 @@ export function renderFilter(market: Market, fallback: string): { filter: string
       .filter(({ divines }) => hideFrom(pooledTier(divines, currency.cutoffs), divines) === 71)
       .map(({ name }) => name));
   // Basic currency rules show and then hide these names at every area level, so market rules after them would never fire.
-  const levelingNames = new Set([...campaignCurrency, ...usefulCurrency, ...lowCurrency]);
+  const levelingNames = new Set([...campaignCurrency, ...usefulCurrency, ...mapCurrency, ...lowCurrency]);
   const blocks: string[] = [];
   let items = 0;
 
@@ -209,5 +226,5 @@ export function renderFilter(market: Market, fallback: string): { filter: string
 
   blocks.push(...unpricedLineageRules(new Set(market.quotes.map(({ name }) => name))));
 
-  return { filter: styleForgemarks([header, ...levelingCurrencyRules(lowCurrency), ...blocks, fallback.trim(), ''].join('\n\n')), items };
+  return { filter: styleForgemarks([header, ...mapCurrencyRules(pools), ...levelingCurrencyRules(lowCurrency), ...blocks, fallback.trim(), ''].join('\n\n')), items };
 }

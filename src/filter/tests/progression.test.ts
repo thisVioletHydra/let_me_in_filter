@@ -7,9 +7,9 @@ import fsPromises from 'node:fs/promises';
 import test from 'node:test';
 
 const fallback = await fsPromises.readFile(new URL('../data/originFilter.filter', import.meta.url), 'utf8');
-const currencies = ['Vaal Orb', 'Orb of Alchemy'];
+const currencies = ['Vaal Orb', 'Orb of Alchemy', 'Exalted Orb'];
 
-test('Vaal and Alchemy remain visible with missing, cheap and expensive quotes', () => {
+test('Vaal, Alchemy and Exalted remain visible with missing, cheap and expensive quotes', () => {
   for (const divines of [0, 0.001, 0.008, 0.015, 1]) {
     const { filter: renderedFilter } = renderFilter({
       league: 'Test',
@@ -37,6 +37,21 @@ test('Vaal and Alchemy remain visible with missing, cheap and expensive quotes',
       }
     }
   }
+});
+
+test('Alchemy and Exalted wear the colours of Chaos Orb', () => {
+  const { filter: renderedFilter } = renderFilter({
+    league: 'Test',
+    fetchedAt: '2026-12-19T00:00:00Z',
+    quotes: ['Chaos Orb', ...currencies].map((name) => ({ name, category: 'Currency', divines: name === 'Chaos Orb' ? 0.1 : 0.001 })),
+  }, fallback);
+  const { rules } = parseFilter(renderedFilter);
+  const colors = (base: string): string[] => previewDrop(rules, { base, areaLevel: 80, itemClass: 'Stackable Currency', rarity: 'Normal', itemLevel: 80, stack: 1, gemLevel: 0, waystoneTier: 0, quality: 0, sockets: 0, identified: true })
+    .rule.lines.filter((line) => /Set(?:Text|Border|Background)Color/u.test(line)).map((line) => line.trim());
+
+  assert.equal(colors('Chaos Orb').length, 3);
+  assert.deepEqual(colors('Exalted Orb'), colors('Chaos Orb'));
+  assert.deepEqual(colors('Orb of Alchemy'), colors('Chaos Orb'));
 });
 
 test('lineage support gems stay visible however cheap they are', () => {
