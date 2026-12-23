@@ -91,19 +91,17 @@ function currencyActions(tier: typeof tiers[number][0]): string[] {
   ];
 }
 
-// A lineage gem is a find at any price: large text, map star, beam and sound. Top tiers keep their own colours.
+// A lineage gem must not be missed at any price: cheap tiers keep their modest look but get a map icon and a quiet sound.
 function lineageActions(tier: typeof tiers[number][0]): string[] {
   if (topTiers.has(tier))
-    return currencyActions(tier).map((line) => line.startsWith('SetFontSize ') ? 'SetFontSize 45' : line);
+    return currencyActions(tier);
+
+  const actions = poolActions('LineageSupportGems', tier);
 
   return [
-    'SetFontSize 45',
-    'SetTextColor 255 255 255 255',
-    'SetBorderColor 255 255 255 255',
-    'SetBackgroundColor 130 30 200 255',
-    'MinimapIcon 0 Purple Star',
-    'PlayEffect Purple',
-    'PlayAlertSound 1 200',
+    ...actions,
+    ...(actions.some((line) => line.startsWith('MinimapIcon ')) ? [] : ['MinimapIcon 2 Purple Circle']),
+    ...(actions.some((line) => line.startsWith('PlayAlertSound ')) ? [] : ['PlayAlertSound 2 55']),
   ];
 }
 
