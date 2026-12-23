@@ -2092,6 +2092,15 @@ SetBorderColor 210 92 84 255
 SetBackgroundColor 84 12 21 244
 MinimapIcon 2 Red Diamond
 
+Show # Lineage without price, check the market | LineageSupportGems
+BaseType == "Brutus' Brain" "Catha's Brilliance" "Innocence's Ambition" "Sin's Lament"
+SetFontSize 36
+SetTextColor 255 255 255 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 35 16 58 244
+MinimapIcon 1 White Circle
+PlayAlertSound 2 55
+
 # Static fallback for Path of Exile 2 1.0
 
 Show # Non-unique jewels

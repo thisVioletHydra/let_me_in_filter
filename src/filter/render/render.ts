@@ -105,6 +105,27 @@ function lineageActions(tier: typeof tiers[number][0]): string[] {
   ];
 }
 
+// Lineage gems known to poe2-base-types.json that the market may not quote. A class condition cannot
+// tell them from ordinary supports, so they are listed by name.
+const lineageExtras = ['Brutus\' Brain', 'Catha\'s Brilliance', 'Innocence\'s Ambition', 'Sin\'s Lament'];
+
+function unpricedLineageRules(priced: Set<string>): string[] {
+  const names = lineageExtras.filter((name) => !priced.has(name));
+  if (names.length === 0)
+    return [];
+
+  return [[
+    'Show # Lineage without price, check the market | LineageSupportGems',
+    `BaseType == ${names.map((name) => `"${name}"`).join(' ')}`,
+    'SetFontSize 36',
+    'SetTextColor 255 255 255 255',
+    'SetBorderColor 255 255 255 255',
+    'SetBackgroundColor 35 16 58 244',
+    'MinimapIcon 1 White Circle',
+    'PlayAlertSound 2 55',
+  ].join('\n')];
+}
+
 export function renderFilter(market: Market, fallback: string): { filter: string, items: number } {
   const pools = marketPools(market.quotes);
 
@@ -183,6 +204,8 @@ export function renderFilter(market: Market, fallback: string): { filter: string
       }
     }
   }
+
+  blocks.push(...unpricedLineageRules(new Set(market.quotes.map(({ name }) => name))));
 
   return { filter: styleForgemarks([header, ...levelingCurrencyRules(lowCurrency), ...blocks, fallback.trim(), ''].join('\n\n')), items };
 }
