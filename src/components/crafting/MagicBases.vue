@@ -109,6 +109,7 @@ import { computed, ref, watch } from 'vue';
 import { craftTrees } from '../../data/craft-trees.ts';
 import { recipeTree } from '../../studio/crafting/recipe-tree.ts';
 import { sieves } from '../../studio/crafting/sieves.ts';
+import { crossbow } from '../../studio/crafting/crossbow.ts';
 import { targets } from '../../studio/crafting/targets.ts';
 import { useRecipeLink } from '../../composables/use-recipe-link.ts';
 import { pendingCraft } from '../../studio/crafting/pending.ts';
@@ -152,7 +153,6 @@ const resale = [
   { ...bases.find(base => base.kind === 'bow')!, stat: '1509134228', min: 160, target: 'От 160% физического урона', prices: '6 / 7 / 7 Divine' },
   ...bases.filter(base => !base.focus),
 ];
-const crossbow = { base: 'Elegant Crossbow', ru: 'Изящный самострел', level: 75 };
 const special = computed(() => current.value === crossbow.base ? craftTrees[0] : undefined);
 const parsed = computed(() => extractItem(raw.value, [...bases, ...targets, crossbow].flatMap(base => [base.base, base.ru])));
 const target = computed(() => targets.find(row => row.base === parsed.value?.base || row.ru === parsed.value?.base));

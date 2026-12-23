@@ -165,6 +165,26 @@ SetBorderColor 140 77 235 255
 SetBackgroundColor 45 35 49 244
 MinimapIcon 1 Purple Cross
 
+Show # Magic bases | check
+Rarity == Magic
+BaseType == "Solar Amulet" "Spiral Wraps"
+ItemLevel >= 80
+Corrupted False
+SetFontSize 40
+SetBorderColor 140 77 235 255
+SetBackgroundColor 45 35 49 244
+MinimapIcon 1 Purple Cross
+
+Show # Magic bases | check
+Rarity == Magic
+BaseType == "Elegant Crossbow"
+ItemLevel >= 75
+Corrupted False
+SetFontSize 40
+SetBorderColor 140 77 235 255
+SetBackgroundColor 45 35 49 244
+MinimapIcon 1 Purple Cross
+
 Show # Equipment tier 5
 Rarity == Rare
 Identified False
@@ -217,36 +237,6 @@ MinimapIcon 1 Purple Cross
 Show # White craft bases
 Rarity == Normal
 BaseType == "Attuned Wand" "Siphoning Wand" "Gemini Crossbow" "Chiming Staff"
-ItemLevel >= 80
-Corrupted False
-SetFontSize 40
-SetBorderColor 140 77 235 255
-SetBackgroundColor 45 35 49 244
-MinimapIcon 1 Purple Cross
-
-Show # Craft bases 1.0
-Rarity Normal Magic
-BaseType == "Tasalian Greaves" "Drakeskin Boots" "Sekhema Sandals" "Blacksteel Sabatons" "Cryptic Leggings" "Daggerfoot Shoes"
-ItemLevel >= 82
-Corrupted False
-SetFontSize 40
-SetBorderColor 140 77 235 255
-SetBackgroundColor 45 35 49 244
-MinimapIcon 1 Purple Cross
-
-Show # Craft bases 1.0
-Rarity Normal Magic
-BaseType == "Warlord Cuirass" "Corsair Coat" "Feathered Raiment" "Thane Mail" "Seastorm Mantle" "Austere Garb" "Imperial Greathelm" "Freebooter Cap" "Ancestral Tiara" "Gladiatorial Helm" "Cryptic Crown" "Grinning Mask" "Massive Mitts" "Polished Bracers" "Sirenscale Gloves" "Blacksteel Gauntlets" "Adherent Cuffs" "Secured Wraps" "Tawhoan Tower Shield" "Desert Buckler" "Golden Targe" "Blacksteel Crest Shield" "Tasalian Focus"
-ItemLevel >= 80
-Corrupted False
-SetFontSize 40
-SetBorderColor 140 77 235 255
-SetBackgroundColor 45 35 49 244
-MinimapIcon 1 Purple Cross
-
-Show # Craft bases 1.0
-Rarity Normal Magic
-BaseType == "Fanatic Bow" "Obliterator Bow" "Gemini Bow" "Siege Crossbow" "Elegant Crossbow" "Gemini Crossbow" "Grand Spear" "Akoyan Spear" "Flying Spear" "Fortified Hammer" "Akoyan Club" "Strife Pick" "Ruination Maul" "Fanatic Greathammer" "Tawhoan Greatclub" "Aegis Quarterstaff" "Bolting Quarterstaff" "Dreaming Quarterstaff" "Dueling Wand" "Chronal Sceptre"
 ItemLevel >= 80
 Corrupted False
 SetFontSize 40
