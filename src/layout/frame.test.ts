@@ -59,3 +59,64 @@ for (const width of [1728, 1280, 1024]) {
     await page.close();
   });
 }
+
+// The item card stands beside the grid, or covers it with its own background on narrow screens.
+// It must never lie underneath: that is what zeroing the grid margin once did.
+const catalogs = 'Все предметы,Избранное,Недавние,Уникальные,Карты и ключи,Валюта,Механики и награды,Материалы,Камни'.split(',');
+
+async function cardState(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const unique = document.querySelector('.uniques');
+    const grid = document.querySelector(unique ? '.uniques .ranking' : '.collection')!;
+    const card = document.querySelector(unique ? '.uniques aside' : 'aside.detail');
+    if (card === null || card.checkVisibility({ visibilityProperty: true }) === false)
+      return 'closed';
+
+    const area = card.getBoundingClientRect();
+    const tiles = grid.getBoundingClientRect();
+    if (area.left >= tiles.right - 1)
+      return 'beside';
+
+    // Every point of the card must hit the card, not a tile painted over it.
+    const onTop = [0.2, 0.5, 0.8].every((part) => card.contains(document.elementFromPoint(area.left + area.width * part, area.top + area.height * part)));
+    const opaque = getComputedStyle(card).backgroundColor !== 'rgba(0, 0, 0, 0)';
+
+    return onTop && opaque ? 'over' : 'broken';
+  });
+}
+
+for (const width of [1728, 1280, 1024, 390]) {
+  nodeTest(`item card never lies under the grid at ${width}px`, async () => {
+    const page = await browser.newPage({ viewport: { width, height: 950 } });
+    await page.addInitScript('globalThis.__name = (value) => value');
+    await page.addInitScript(`localStorage.setItem('loot.favorites', '["Divine Orb","Chaos Orb"]'); localStorage.setItem('loot.recent', '["Divine Orb","Chaos Orb"]');`);
+    const wide = width > 1120;
+    for (const section of catalogs) {
+      await page.goto(`${server.resolvedUrls!.local[0]}#group=${encodeURIComponent(section)}`);
+      await page.reload();
+      const unique = section === 'Уникальные';
+      const tiles = page.locator(unique ? '.uniques .entry' : '.tiles button');
+      await tiles.first().waitFor();
+      for (const view of unique ? ['grid'] : ['Сетка', 'Список']) {
+        const label = `${section}, ${view}`;
+        if (unique === false)
+          await page.locator(`.views button[aria-label="${view}"]`).click({ timeout: 3000 }).catch(async (error) => {
+            await page.screenshot({ path: '/tmp/tabtest/fail.png' });
+            throw new Error(label, { cause: error });
+          });
+
+        // On wide screens the card column is always there; narrow ones open it on demand.
+        if (wide === false)
+          assert.equal(await cardState(page), 'closed', label);
+
+        await tiles.first().click();
+        const state = await cardState(page);
+        assert.ok(wide ? state === 'beside' : state === 'over' || state === 'beside', `${label}: ${state}`);
+        if (wide === false && state === 'over')
+          await page.locator(unique ? '.uniques aside .back' : '.detail .back').click();
+      }
+    }
+
+    await page.close();
+  });
+}

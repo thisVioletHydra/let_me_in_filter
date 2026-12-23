@@ -16,6 +16,8 @@
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 10px 12px;
+  /* A min-height alone lets a flex column squash a wrapped title row under the next element. */
+  flex-shrink: 0;
   min-height: 44px;
   margin: 0 0 14px;
 }
