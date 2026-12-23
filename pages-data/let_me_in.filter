@@ -1026,7 +1026,7 @@ AreaLevel >= 71
 
 Show # Market tier SSS | LineageSupportGems
 BaseType == "Atalui's Bloodletting" "Atziri's Communion" "Dialla's Desire" "Esh's Radiance" "Her Declaration" "Khatal's Rejuvenation" "Rakiata's Flow" "Rigwald's Ferocity" "Seraph's Heart" "Silas' Hunger" "Tul's Stillness" "Uhtred's Exodus" "Uul-Netol's Embrace" "Vorana's Siege" "Xoph's Pyre"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 0 255 255
 SetBorderColor 255 0 255 255
 SetBackgroundColor 255 255 255 244
@@ -1036,7 +1036,7 @@ MinimapIcon 0 Pink Star
 
 Show # Market tier SS | LineageSupportGems
 BaseType == "Breachlord's Amalgam" "Breachlord's Rift" "Medved's Felling" "Sevira's Devotion" "Uhtred's Augury" "Uhtred's Omen" "Zerphi's Infamy"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
 SetBackgroundColor 255 255 255 244
@@ -1046,7 +1046,7 @@ MinimapIcon 0 Blue Star
 
 Show # Market tier S | LineageSupportGems
 BaseType == "Arbiter's Ignition" "Garukhan's Resolve" "Greatwolf's Bane" "Hyrri's Draw" "Lundara's Gale" "Mórrigan's Insight"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -1056,51 +1056,63 @@ MinimapIcon 0 Red Star
 
 Show # Market tier A | LineageSupportGems
 BaseType == "Doedre's Undoing" "Esh's Prowess" "Ixchel's Torment" "Kaom's Madness" "Meginord's Pride" "Sione's Temper" "Styrn's Ferocity" "Uhtred's Constellation"
-SetFontSize 36
-SetTextColor 233 205 255 255
-SetBorderColor 160 101 208 255
-SetBackgroundColor 66 37 95 244
-MinimapIcon 1 Purple Circle
-PlayEffect Purple Temp
-PlayAlertSound 2 85
+SetFontSize 45
+SetTextColor 255 255 255 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 130 30 200 255
+MinimapIcon 0 Purple Star
+PlayEffect Purple
+PlayAlertSound 1 200
 
 Show # Market tier B | LineageSupportGems
 BaseType == "Ahn's Citadel" "Amanamu's Tithe" "Dominus' Grasp" "Tecrod's Revenge" "Trickster's Shard" "Zarokh's Refrain"
-SetFontSize 36
-SetTextColor 229 196 255 255
-SetBorderColor 147 92 193 255
-SetBackgroundColor 60 33 88 244
-MinimapIcon 2 Purple Circle
-PlayAlertSound 2 55
+SetFontSize 45
+SetTextColor 255 255 255 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 130 30 200 255
+MinimapIcon 0 Purple Star
+PlayEffect Purple
+PlayAlertSound 1 200
 
 Show # Market tier C | LineageSupportGems
 BaseType == "Arbiter's Reach" "Darktongue's Reproach" "Hayoxi's Fulmination" "Sevira's Malice" "Tangmazu's Thurible" "Uhtred's Rite" "Uruk's Smelting"
-SetFontSize 36
-SetTextColor 225 187 255 255
-SetBorderColor 134 83 177 255
-SetBackgroundColor 53 28 80 244
-MinimapIcon 2 Purple Circle
+SetFontSize 45
+SetTextColor 255 255 255 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 130 30 200 255
+MinimapIcon 0 Purple Star
+PlayEffect Purple
+PlayAlertSound 1 200
 
 Show # Market tier D | LineageSupportGems
 BaseType == "Atziri's Allure" "Atziri's Impatience" "Daresso's Passion" "Olroth's Hubris" "Solerai's Spite" "Tasalio's Rhythm" "Zarokh's Revolt"
-SetFontSize 36
-SetTextColor 221 178 255 255
-SetBorderColor 122 75 162 255
-SetBackgroundColor 47 24 73 244
+SetFontSize 45
+SetTextColor 255 255 255 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 130 30 200 255
+MinimapIcon 0 Purple Star
+PlayEffect Purple
+PlayAlertSound 1 200
 
 Show # Market tier E | LineageSupportGems
 BaseType == "Ailith's Chimes" "Arakaali's Lust" "Einhar's Beastrite" "Eonyr's Thunder" "Kalisa's Crescendo" "Morgana's Tempest" "Oisín's Oath" "Olroth's Conviction" "Paquate's Pact" "Prototype Seventeen" "Ratha's Assault" "Romira's Requital" "Styrn's Mountain" "Tul's Avalanche"
-SetFontSize 36
-SetTextColor 217 168 255 255
-SetBorderColor 109 66 146 255
-SetBackgroundColor 41 20 65 244
+SetFontSize 45
+SetTextColor 255 255 255 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 130 30 200 255
+MinimapIcon 0 Purple Star
+PlayEffect Purple
+PlayAlertSound 1 200
 
 Show # Market tier F | LineageSupportGems
 BaseType == "Arjun's Medal" "Bhatair's Vengeance" "Cirel's Cultivation" "Guatelitzi's Ablation" "Helbrym's Hide" "Kulemak's Dominion" "Kurgal's Leash" "Ngamahu's Fire" "Tacati's Ire" "Tawhoa's Tending" "Varashta's Blessing" "Vilenta's Propulsion" "Viridi's Lead" "Vruun's Aftermath" "Vruun's Inevitability" "Xibaqua's Rending"
-SetFontSize 36
-SetTextColor 213 159 255 255
-SetBorderColor 96 57 131 255
-SetBackgroundColor 35 16 58 244
+SetFontSize 45
+SetTextColor 255 255 255 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 130 30 200 255
+MinimapIcon 0 Purple Star
+PlayEffect Purple
+PlayAlertSound 1 200
 
 Show # Market tier S | Essences
 BaseType == "Essence of Hysteria"

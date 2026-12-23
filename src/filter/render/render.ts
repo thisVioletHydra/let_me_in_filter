@@ -91,6 +91,22 @@ function currencyActions(tier: typeof tiers[number][0]): string[] {
   ];
 }
 
+// A lineage gem is a find at any price: large text, map star, beam and sound. Top tiers keep their own colours.
+function lineageActions(tier: typeof tiers[number][0]): string[] {
+  if (topTiers.has(tier))
+    return currencyActions(tier).map((line) => line.startsWith('SetFontSize ') ? 'SetFontSize 45' : line);
+
+  return [
+    'SetFontSize 45',
+    'SetTextColor 255 255 255 255',
+    'SetBorderColor 255 255 255 255',
+    'SetBackgroundColor 130 30 200 255',
+    'MinimapIcon 0 Purple Star',
+    'PlayEffect Purple',
+    'PlayAlertSound 1 200',
+  ];
+}
+
 export function renderFilter(market: Market, fallback: string): { filter: string, items: number } {
   const pools = marketPools(market.quotes);
 
@@ -155,7 +171,8 @@ export function renderFilter(market: Market, fallback: string): { filter: string
           continue;
 
         const top = topTiers.has(tier);
-        const actions = top || Object.hasOwn(currencyLabels, pool) ? currencyActions(tier) : poolActions(group.family, tier);
+        const regular = top || Object.hasOwn(currencyLabels, pool) ? currencyActions(tier) : poolActions(group.family, tier);
+        const actions = pool === 'LineageSupportGems' ? lineageActions(tier) : regular;
         const names = group.names.sort();
 
         for (let start = 0; start < names.length; start += 20) {
@@ -163,7 +180,7 @@ export function renderFilter(market: Market, fallback: string): { filter: string
           blocks.push(...displayRules(`Show # Market tier ${tier}${suffix}`, [
             `BaseType${group.uncut ? '' : ' =='} ${tokens.join(' ')}`,
             ...(group.level === undefined ? [] : [`GemLevel == ${group.level}`]),
-          ], top ? actions : group.skill ? skillGemActions(group.level ?? 0) : group.uncut ? [...actions.filter((line) => !/^Set(?:Text|Border|Background)Color /u.test(line)), ...uncutGemColors] : actions, group.hideAt));
+          ], top || pool === 'LineageSupportGems' ? actions : group.skill ? skillGemActions(group.level ?? 0) : group.uncut ? [...actions.filter((line) => !/^Set(?:Text|Border|Background)Color /u.test(line)), ...uncutGemColors] : actions, group.hideAt));
         }
       }
     }
