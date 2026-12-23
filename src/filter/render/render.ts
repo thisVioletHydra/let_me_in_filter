@@ -135,7 +135,8 @@ export function renderFilter(market: Market, fallback: string): { filter: string
         continue;
 
       const tier = pooledTier(divines, cutoffs);
-      const keepGem = gemLevel !== undefined && (gemLevel >= 19 || (pool === 'SupportGems' && gemLevel >= 4));
+      const keepGem = pool === 'LineageSupportGems'
+        || (gemLevel !== undefined && (gemLevel >= 19 || (pool === 'SupportGems' && gemLevel >= 4)));
       const hideAt = keepGem || alwaysVisible.has(name) ? undefined : hideFrom(tier, divines);
       const skill = name === 'Uncut Skill Gem';
       const uncut = /^Uncut (?:Skill|Spirit|Support) Gem$/u.test(name);

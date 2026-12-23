@@ -38,3 +38,16 @@ test('Vaal and Alchemy remain visible with missing, cheap and expensive quotes',
     }
   }
 });
+
+test('lineage support gems stay visible however cheap they are', () => {
+  const { filter: renderedFilter } = renderFilter({
+    league: 'Test',
+    fetchedAt: '2026-12-19T00:00:00Z',
+    quotes: [
+      { name: 'Arakaali\'s Lust', category: 'LineageSupportGems', divines: 0.0001 },
+      { name: 'Ahn\'s Citadel', category: 'LineageSupportGems', divines: 10 },
+    ],
+  }, fallback);
+
+  assert.doesNotMatch(renderedFilter, /^Hide # [^\n]*LineageSupportGems/mu);
+});

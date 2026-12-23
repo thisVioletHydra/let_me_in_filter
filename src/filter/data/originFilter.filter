@@ -814,7 +814,7 @@ BaseType == "Gold"
 StackSize >= 4500
 SetFontSize 38
 SetTextColor 250 200 0 255
-SetBorderColor 250 0 0 255
+SetBorderColor 0 0 0 0
 SetBackgroundColor 0 0 0 144
 
 Show
@@ -822,7 +822,7 @@ BaseType == "Gold"
 StackSize >= 3000
 SetFontSize 32
 SetTextColor 250 200 0 255
-SetBorderColor 250 200 0 255
+SetBorderColor 0 0 0 0
 SetBackgroundColor 0 0 0 144
 
 Show
@@ -830,7 +830,7 @@ BaseType == "Gold"
 StackSize >= 1000
 SetFontSize 26
 SetTextColor 250 200 0 255
-SetBorderColor 255 255 255 255
+SetBorderColor 0 0 0 0
 SetBackgroundColor 0 0 0 144
 
 Show

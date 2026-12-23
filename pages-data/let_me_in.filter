@@ -1089,38 +1089,14 @@ SetBorderColor 122 75 162 255
 SetBackgroundColor 47 24 73 244
 
 Show # Market tier E | LineageSupportGems
-BaseType == "Ailith's Chimes" "Einhar's Beastrite" "Eonyr's Thunder" "Kalisa's Crescendo" "Morgana's Tempest" "Oisín's Oath" "Olroth's Conviction" "Paquate's Pact" "Prototype Seventeen" "Ratha's Assault" "Romira's Requital" "Styrn's Mountain" "Tul's Avalanche"
+BaseType == "Ailith's Chimes" "Arakaali's Lust" "Einhar's Beastrite" "Eonyr's Thunder" "Kalisa's Crescendo" "Morgana's Tempest" "Oisín's Oath" "Olroth's Conviction" "Paquate's Pact" "Prototype Seventeen" "Ratha's Assault" "Romira's Requital" "Styrn's Mountain" "Tul's Avalanche"
 SetFontSize 36
 SetTextColor 217 168 255 255
 SetBorderColor 109 66 146 255
 SetBackgroundColor 41 20 65 244
 
-Show # Market tier E | LineageSupportGems
-BaseType == "Arakaali's Lust"
-AreaLevel < 76
-SetFontSize 36
-SetTextColor 217 168 255 255
-SetBorderColor 109 66 146 255
-SetBackgroundColor 41 20 65 244
-
-Hide # Progression: Market tier E | LineageSupportGems
-BaseType == "Arakaali's Lust"
-AreaLevel >= 76
-
 Show # Market tier F | LineageSupportGems
-BaseType == "Arjun's Medal" "Bhatair's Vengeance" "Cirel's Cultivation" "Guatelitzi's Ablation" "Helbrym's Hide" "Kulemak's Dominion" "Tawhoa's Tending" "Varashta's Blessing" "Vilenta's Propulsion" "Vruun's Aftermath" "Vruun's Inevitability"
-AreaLevel < 71
-SetFontSize 36
-SetTextColor 213 159 255 255
-SetBorderColor 96 57 131 255
-SetBackgroundColor 35 16 58 244
-
-Hide # Progression: Market tier F | LineageSupportGems
-BaseType == "Arjun's Medal" "Bhatair's Vengeance" "Cirel's Cultivation" "Guatelitzi's Ablation" "Helbrym's Hide" "Kulemak's Dominion" "Tawhoa's Tending" "Varashta's Blessing" "Vilenta's Propulsion" "Vruun's Aftermath" "Vruun's Inevitability"
-AreaLevel >= 71
-
-Show # Market tier F | LineageSupportGems
-BaseType == "Kurgal's Leash" "Ngamahu's Fire" "Tacati's Ire" "Viridi's Lead" "Xibaqua's Rending"
+BaseType == "Arjun's Medal" "Bhatair's Vengeance" "Cirel's Cultivation" "Guatelitzi's Ablation" "Helbrym's Hide" "Kulemak's Dominion" "Kurgal's Leash" "Ngamahu's Fire" "Tacati's Ire" "Tawhoa's Tending" "Varashta's Blessing" "Vilenta's Propulsion" "Viridi's Lead" "Vruun's Aftermath" "Vruun's Inevitability" "Xibaqua's Rending"
 SetFontSize 36
 SetTextColor 213 159 255 255
 SetBorderColor 96 57 131 255
@@ -2925,7 +2901,7 @@ BaseType == "Gold"
 StackSize >= 4500
 SetFontSize 38
 SetTextColor 250 200 0 255
-SetBorderColor 250 0 0 255
+SetBorderColor 0 0 0 0
 SetBackgroundColor 0 0 0 144
 
 Show
@@ -2933,7 +2909,7 @@ BaseType == "Gold"
 StackSize >= 3000
 SetFontSize 32
 SetTextColor 250 200 0 255
-SetBorderColor 250 200 0 255
+SetBorderColor 0 0 0 0
 SetBackgroundColor 0 0 0 144
 
 Show
@@ -2941,7 +2917,7 @@ BaseType == "Gold"
 StackSize >= 1000
 SetFontSize 26
 SetTextColor 250 200 0 255
-SetBorderColor 255 255 255 255
+SetBorderColor 0 0 0 0
 SetBackgroundColor 0 0 0 144
 
 Show
