@@ -362,7 +362,8 @@
           "date": "1.0.0"
         }
       ]
-    }
+    },
+    "actor": false
   },
   {
     "id": "expedition",
@@ -899,7 +900,7 @@
     "color": "#cc97fe",
     "db": "Breach",
     "wiki": "Breach",
-    "art": "atlas",
+    "art": "breach",
     "guides": [
       {
         "title": "Стабилизация и улей",
@@ -1282,7 +1283,7 @@
     "color": "#93d6a5",
     "db": "Sacred_Bloom",
     "wiki": "Viridian_Wildwood",
-    "art": "ritual",
+    "art": "wild",
     "guides": [
       {
         "title": "Один цветок на несколько карт",
@@ -2172,7 +2173,7 @@
     "color": "#93e7d8",
     "db": "Azmeri_Spirit",
     "wiki": "Azmerian_wisp",
-    "art": "trial",
+    "art": "wisp",
     "guides": [
       {
         "title": "Довести духа до редкого врага",
@@ -2272,7 +2273,7 @@
     "color": "#e99b8b",
     "db": "Rogue_Exile",
     "wiki": "Rogue_exile",
-    "art": "conquer",
+    "art": "exile",
     "guides": [
       {
         "title": "Охота за экипировкой",

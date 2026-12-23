@@ -10,8 +10,8 @@
     <div v-if="!spending">
       <h3>С чего начать</h3>
       <div class="group">
-        <div class="row"><h4><Compass />Где искать</h4>{{ localize(plan.source) }}</div>
-        <div class="row"><h4><ListChecks />Перед запуском</h4>{{ localize(plan.check) }}</div>
+        <div class="row"><h4><Compass />Где искать</h4><ItemText :text="localize(plan.source)" /></div>
+        <div class="row"><h4><ListChecks />Перед запуском</h4><ItemText :text="localize(plan.check)" /></div>
         <details>
           <summary><Copy />Названия в игре <small>{{ client }}</small></summary>
           <CopyTerm v-for="term in plan.terms" :key="term.EN" :label="client === 'EN' ? term.RU : term.EN" :text="term[client]" />
@@ -49,7 +49,7 @@
       </div>
       <h3>Настройка маршрута</h3>
       <div class="group">
-        <div class="row"><h4><Lightbulb />{{ localize(plan.note.heading) }}</h4>{{ localize(plan.note.text) }}</div>
+        <div class="row"><h4><Lightbulb />{{ localize(plan.note.heading) }}</h4><ItemText :text="localize(plan.note.text)" /></div>
         <details v-if="plan.passives.length">
           <summary><Network />Пассивки Атласа <small>{{ client }}</small></summary>
           <p>Открой дерево Атласа и вставляй по одному названию в строку поиска.</p>
@@ -62,6 +62,7 @@
 </template>
 
 <script setup lang="ts">
+import ItemText from '../shared/ItemText.vue';
 import type strategies from '../../data/farm-strategies.json';
 
 import { ArrowRight, ArrowUpRight, ChevronRight, Compass, Copy, Layers, Lightbulb, ListChecks, MapPinned, Network, Package, ShoppingBag, Trophy } from 'lucide-vue-next';

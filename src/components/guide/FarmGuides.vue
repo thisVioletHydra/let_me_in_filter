@@ -17,7 +17,7 @@
         <div class="gallery">
           <button v-for="m in sorted" :key="m.id" class="tile" :style="{ '--tone': m.color }" @click="route = m.id">
             <img class="scene" :src="art(m.art)" alt="" draggable="false">
-            <img class="actor" :class="m.id" :src="art(front.get(m.id) ?? m.id)" alt="" draggable="false">
+            <img v-if="m.actor !== false" class="actor" :class="m.id" :src="art(front.get(m.id) ?? m.id)" alt="" draggable="false">
             <span class="info">
               <span class="count">{{ m.guides.length }} {{ m.guides.length === 1 ? 'маршрут' : m.guides.length < 5 ? 'маршрута' : 'маршрутов' }} <ChevronRight :size="14" /></span>
               <strong>{{ m.name }}</strong>
