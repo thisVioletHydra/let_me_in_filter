@@ -41,7 +41,7 @@ PlayEffect Yellow Temp
 
 Show # Magic bases | affix
 Rarity == Magic
-BaseType == "Elaborate Sandals"
+BaseType == "Elaborate Sandals" "Blacksteel Sabatons" "Dragonscale Boots"
 ItemLevel >= 82
 Corrupted False
 Identified True
@@ -83,6 +83,20 @@ PlayEffect Yellow Temp
 
 Show # Magic bases | affix
 Rarity == Magic
+BaseType == "Chiming Staff"
+ItemLevel >= 80
+Corrupted False
+Identified True
+HasExplicitMod >=1 "Thunderous"
+SetFontSize 43
+SetTextColor 255 235 175 255
+SetBorderColor 255 188 72 255
+SetBackgroundColor 64 32 5 245
+MinimapIcon 1 Yellow Star
+PlayEffect Yellow Temp
+
+Show # Magic bases | affix
+Rarity == Magic
 BaseType == "Gold Ring"
 ItemLevel >= 80
 Corrupted False
@@ -108,7 +122,7 @@ MinimapIcon 2 Cyan Diamond
 
 Show # Magic bases | check
 Rarity == Magic
-BaseType == "Elaborate Sandals"
+BaseType == "Elaborate Sandals" "Blacksteel Sabatons" "Dragonscale Boots"
 ItemLevel >= 82
 Corrupted False
 SetFontSize 33
@@ -118,7 +132,7 @@ SetBackgroundColor 33 25 57 228
 
 Show # Magic bases | check
 Rarity == Magic
-BaseType == "Ancestral Tiara" "Gold Ring"
+BaseType == "Ancestral Tiara" "Gold Ring" "Gemini Crossbow" "Chiming Staff"
 ItemLevel >= 80
 Corrupted False
 SetFontSize 33
@@ -167,7 +181,18 @@ SetBackgroundColor 24 20 10 244
 
 Show # White craft bases
 Rarity == Normal
-BaseType == "Attuned Wand" "Siphoning Wand"
+BaseType == "Blacksteel Sabatons"
+ItemLevel >= 82
+Corrupted False
+SetFontSize 35
+SetTextColor 235 242 255 255
+SetBorderColor 210 225 245 255
+SetBackgroundColor 24 36 55 230
+MinimapIcon 2 White Diamond
+
+Show # White craft bases
+Rarity == Normal
+BaseType == "Attuned Wand" "Siphoning Wand" "Gemini Crossbow" "Chiming Staff"
 ItemLevel >= 80
 Corrupted False
 SetFontSize 35

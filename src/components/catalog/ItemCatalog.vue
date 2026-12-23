@@ -174,7 +174,7 @@ const UniqueCatalog = defineAsyncComponent({
     fail();
   },
 });
-const MagicBases = defineAsyncComponent(() => import('./MagicBases.vue'));
+const MagicBases = defineAsyncComponent(() => import('../crafting/MagicBases.vue'));
 const AreaProgression = defineAsyncComponent(() => import('./AreaProgression.vue'));
 const areaView = useTemplateRef<InstanceType<typeof AreaProgression>>('areaView');
 const diamondIcon = import.meta.env.BASE_URL + 'unique-icons/2DItems_Jewels_Uniques_ConquerorsDemand.webp';
