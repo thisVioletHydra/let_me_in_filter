@@ -1,7 +1,7 @@
 import type { Drop } from '../../studio/drop-preview.ts';
 
 import { previewDrop } from '../../studio/drop-preview.ts';
-import { groupTarget, saveMapChanges, withMapChanges } from '../../studio/map-changes.ts';
+import { groupTarget, mapChanges, moveMapChange, saveMapChanges, setMapChange, withMapChanges } from '../../studio/map-changes.ts';
 import { parseFilter, writeFilter } from '../core/studio.ts';
 import { validateFilter } from '../validation/validate.ts';
 
@@ -47,8 +47,8 @@ await test('a whole tier or group follows the price tiers, and an item choice wi
   assert.equal(hidden('Exalted Orb', 80), false);
   assert.equal(hidden('Other', 80), false);
   saveMapChanges([
-    { target: 'E', kind: 'tier', gemLevels: [], label: '' },
     { target: 'Other', kind: 'item', hideFrom: 70, gemLevels: [], label: '' },
+    { target: 'E', kind: 'tier', gemLevels: [], label: '' },
   ]);
   assert.equal(hidden('Exalted Orb', 80), false);
   assert.equal(hidden('Other', 70), true);
@@ -65,4 +65,14 @@ await test('an own set hides or shows exactly its items and keeps their group', 
   assert.equal(hidden('Exalted Orb', 76), true);
   const changed = withMapChanges(parseFilter(source)).rules.filter((rule) => 'origin' in rule);
   assert.deepEqual(changed.map((rule) => 'origin' in rule && rule.origin), ['Show # Market tier E']);
+});
+
+await test('the list order decides between competing changes', () => {
+  saveMapChanges([]);
+  setMapChange({ target: 'E', kind: 'tier', hideFrom: 70, gemLevels: [], label: '' });
+  setMapChange({ target: 'Other', kind: 'item', gemLevels: [], label: '' });
+  assert.deepEqual(mapChanges.value.map(({ kind }) => kind), ['item', 'tier']);
+  assert.equal(hidden('Other', 80), false);
+  moveMapChange(1, 0);
+  assert.equal(hidden('Other', 80), true);
 });

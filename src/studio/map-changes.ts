@@ -4,7 +4,9 @@ import { ref } from 'vue';
 import { command, conditions, rulePool, tags } from '../filter/core/studio.ts';
 
 // A visitor's own changes to what maps hide. The key and the fields must survive site updates.
-const storageKey = 'loot.map-changes.v1';
+// The list order is the priority. The first version had no order of its own and is read once.
+const storageKey = 'loot.map-changes.v2';
+const unorderedKey = 'loot.map-changes.v1';
 const marker = 'Loot Studio my map change';
 
 export type MapChange = {
@@ -23,11 +25,19 @@ export type MapChange = {
 // A rewritten rule remembers where it came from, so the page keeps its group and tier.
 export type ChangedRule = Rule & { origin?: string };
 
+// The order a new change takes: the narrower choice goes above the wider one.
+const rank = { item: 0, set: 1, group: 2, pool: 3, tier: 4 } as const;
+
 function read(): MapChange[] | undefined {
   try {
-    const value: unknown = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+    const ordered = localStorage.getItem(storageKey);
+    const value: unknown = JSON.parse(ordered ?? localStorage.getItem(unorderedKey) ?? 'null');
+    if (Array.isArray(value) === false)
+      return undefined;
 
-    return Array.isArray(value) ? value.map((change: MapChange) => ({ ...change, gemLevels: change.gemLevels ?? [] })) : undefined;
+    const changes = value.map((change: MapChange) => ({ ...change, gemLevels: change.gemLevels ?? [] }));
+
+    return ordered === null ? changes.sort((a, b) => rank[a.kind] - rank[b.kind]) : changes;
   } catch {
     return undefined;
   }
@@ -49,7 +59,22 @@ export function saveMapChanges(changes: MapChange[]): boolean {
 export const sameTarget = (a: MapChange, b: MapChange): boolean => a.kind === b.kind && a.target === b.target && a.gemLevels.join() === b.gemLevels.join();
 
 export function setMapChange(change: MapChange): boolean {
-  return saveMapChanges([...mapChanges.value.filter((entry) => !sameTarget(entry, change)), change]);
+  const next = [...mapChanges.value];
+  const same = next.findIndex((entry) => sameTarget(entry, change));
+  if (same >= 0) {
+    next[same] = change;
+  } else {
+    const wider = next.findIndex((entry) => rank[entry.kind] > rank[change.kind]);
+    next.splice(wider < 0 ? next.length : wider, 0, change);
+  }
+
+  return saveMapChanges(next);
+}
+
+export function moveMapChange(from: number, to: number): void {
+  const next = [...mapChanges.value];
+  next.splice(to, 0, ...next.splice(from, 1));
+  saveMapChanges(next);
 }
 
 export function groupTarget(rule: Rule): string {
@@ -69,24 +94,28 @@ function withoutName(rule: Rule, names: string[]): Rule {
 const tierOf = (rule: Rule): string | undefined => /Market tier (\w+)/u.exec(rule.header)?.[1];
 const valuable = new Set(['SSS', 'SS', 'S']);
 
-// The narrower choice wins: an item over its group, a group over its tier.
+function covers(change: MapChange, rule: Rule, name: string): boolean {
+  if (change.kind === 'item')
+    return change.target === name && (change.gemLevels.length === 0 || change.gemLevels.includes(gemLevelOf(rule)));
+
+  if (change.kind === 'set')
+    return change.names?.includes(name) === true;
+
+  if (change.kind === 'pool')
+    return change.target === rulePool(rule);
+
+  return change.kind === 'tier' && change.target === tierOf(rule);
+}
+
+// The highest change in the list that covers the item wins.
 function changeFor(rule: Rule, name: string): MapChange | undefined {
-  const changes = mapChanges.value;
-  const item = changes.find((change) => change.kind === 'item' && change.target === name
-    && (change.gemLevels.length === 0 || change.gemLevels.includes(gemLevelOf(rule))));
-  if (item)
-    return item;
+  return mapChanges.value.find((change) => {
+    const wide = change.kind === 'pool' || change.kind === 'tier';
+    // Hiding a whole category never takes the expensive tiers with it.
+    const spared = wide && change.hideFrom !== undefined && valuable.has(tierOf(rule) ?? '');
 
-  const set = changes.find((change) => change.kind === 'set' && change.names?.includes(name));
-  if (set)
-    return set;
-
-  const wide = changes.find((change) => change.kind === 'pool' && change.target === rulePool(rule))
-    ?? changes.find((change) => change.kind === 'tier' && change.target === tierOf(rule));
-  // Hiding a whole category never takes the expensive tiers with it.
-  const spared = wide?.hideFrom !== undefined && valuable.has(tierOf(rule) ?? '');
-
-  return spared ? undefined : wide;
+    return spared === false && covers(change, rule, name);
+  });
 }
 
 // Rules that list items are split, so that only the chosen ones change.

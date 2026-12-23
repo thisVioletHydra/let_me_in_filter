@@ -1,8 +1,8 @@
 .progression {
   grid-area: 2 / 2;
   display: grid;
-  grid-template-columns: clamp(295px, 29%, 430px) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, max-content) minmax(180px, 1fr);
+  grid-template-columns: clamp(270px, 24%, 380px) minmax(0, 1fr) clamp(280px, 24%, 360px);
+  grid-template-rows: auto auto minmax(0, 1fr);
   color: var(--text);
   background: var(--well);
   padding: 18px 22px;
@@ -25,7 +25,7 @@ button:hover { background: #34445c; }
 i, b { height: 8px; display: block; border-radius: 5px; background: #34425a; }
 b { background: #969ee9; }
 [aria-pressed=true] b { background: #d0ceff; }
-.pinned { flex-wrap: wrap; margin: 12px 0; color: #87dfbc; }
+.pinned { flex-wrap: wrap; margin: 6px 0 10px; color: #87dfbc; }
 .pinned span { border-radius: 8px; padding: 5px 9px; background: #193837; }
 img { width: 22px; height: 22px; object-fit: contain; }
 label { border: 1px solid #42516b; background: #29374e; border-radius: 10px; padding: 0 10px; margin-bottom: 7px; }
@@ -42,14 +42,24 @@ summary { cursor: pointer; }
 .names button { display: flex; gap: 9px; align-items: center; background: var(--well); border-radius: 6px; min-height: 30px; padding: 4px 8px; }
 @media (max-width: 800px) {
   .progression { grid-area: 2 / 1; display: flex; flex-direction: column; padding: 12px; overflow: auto; }
-  .plot, .summary, .breakdown { flex: none; }
+  .progression header, .plot, .summary, .breakdown, .progression > .map-changes { flex: none; }
   .plot { grid-template-rows: auto auto; grid-auto-rows: 34px; max-height: 32vh; }
 }
-.progression header .own-rules { margin-inline-start: auto; margin-inline-end: 8px; background: var(--accent-solid); color: white; }
+.progression header .own-rules { background: var(--accent-solid); color: white; }
+.reset-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-inline-start: auto; }
+.reset-box .reset { color: #ffb4ba; background: #402530; }
+.reset-box .reset:disabled { opacity: 0.5; }
+.progression > .map-changes { grid-column: 3; grid-row: 2 / 4; }
+/* Not enough width for three columns: the rules sit above the list and scroll on their own. */
+@media (min-width: 801px) and (max-width: 1250px) {
+  .progression { grid-template-columns: clamp(250px, 29%, 340px) minmax(0, 1fr); grid-template-rows: auto auto minmax(230px, 42vh) minmax(0, 1fr); }
+  .plot { grid-row: 2 / 5; }
+  .progression > .map-changes { grid-column: 2; grid-row: 3; }
+  .breakdown { grid-column: 2; grid-row: 4; }
+}
 .names button:hover { border-color: var(--accent); }
 .adjust { margin-top: 8px; }
 .changed { color: #87dfbc; border: 1px solid #2f6a5a; border-radius: 99px; padding: 0 8px; }
 .category { padding: 2px 8px; margin-inline-start: -8px; background: transparent; font-weight: 700; }
 .category:hover { border-color: var(--accent); }
 .no-tier { font-size: 11px; color: var(--muted); border: 1px dashed var(--line-hover); border-radius: 99px; padding: 0 8px; }
-.summary { min-block-size: 0; overflow: auto; }

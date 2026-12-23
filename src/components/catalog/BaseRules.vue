@@ -3,102 +3,96 @@
     <header class="page-head">
       <div>
         <h1>Мои базы</h1>
-        <p>Свои правила для экипировки. Сохраняются в этом браузере сразу и попадают в скачанный .filter.</p>
+        <p>Свои правила для экипировки. Сохраняются сразу и попадают в скачанный .filter.</p>
       </div>
       <button class="button" @click="emit('back')">
         ← Все предметы
       </button>
     </header>
 
-    <p v-if="!baseRules.length" class="empty">
-      Пока своих правил нет, фильтр стандартный. Добавь правило, например «все белые сапоги от 82 уровня».
-    </p>
+    <RuleList title="Мои правила" :rows="rows" :sortable="baseRules.length > 1" :open-id="openId" @open="toggleOpen" @toggle="toggleEnabled" @remove="removeRow" @move="move">
+      <template #details="{ id }">
+        <template v-for="rule in baseRules" :key="rule.id">
+          <article v-if="String(rule.id) === id && opened.has(rule.id)">
+            <div class="row top">
+              <div class="chips" role="group" aria-label="Действие">
+                <button :aria-pressed="rule.action === 'Show'" @click="patch(rule, { action: 'Show' })">
+                  Показывать
+                </button>
+                <button :aria-pressed="rule.action === 'Hide'" @click="patch(rule, { action: 'Hide' })">
+                  Скрывать
+                </button>
+              </div>
+            </div>
+            <div class="row">
+              <span class="label">Редкость</span>
+              <div class="chips">
+                <button v-for="[value, label] in rarities" :key="value" :aria-pressed="rule.rarities.includes(value)" @click="patch(rule, { rarities: toggle(rule.rarities, value) })">
+                  {{ label }}
+                </button>
+              </div>
+            </div>
 
-    <article v-for="rule in baseRules" :key="rule.id" :class="{ off: !rule.enabled, folded: !opened.has(rule.id) }">
-      <div v-if="!opened.has(rule.id)" class="row top">
-        <label class="check" title="Включить или выключить"><input type="checkbox" :aria-label="`Включено: ${summary(rule)}`" :checked="rule.enabled" @change="patch(rule, { enabled: !rule.enabled })"></label>
-        <button type="button" class="line" title="Развернуть" @click="opened.add(rule.id)">
-          <i v-if="rule.action === 'Show'" :style="{ background: rule.color }"></i>{{ summary(rule) }} <span>▾</span>
-        </button>
-        <button class="text-button remove" @click="save(baseRules.filter((entry) => entry.id !== rule.id))">
-          Удалить
-        </button>
-      </div>
-      <template v-else>
-      <div class="row top">
-        <label class="check"><input type="checkbox" :checked="rule.enabled" @change="patch(rule, { enabled: !rule.enabled })"> Включено</label>
-        <div class="chips" role="group" aria-label="Действие">
-          <button :aria-pressed="rule.action === 'Show'" @click="patch(rule, { action: 'Show' })">
-            Показывать
-          </button>
-          <button :aria-pressed="rule.action === 'Hide'" @click="patch(rule, { action: 'Hide' })">
-            Скрывать
-          </button>
-        </div>
-        <button class="text-button remove" @click="save(baseRules.filter((entry) => entry.id !== rule.id))">
-          Удалить
-        </button>
-      </div>
-      <strong>{{ summary(rule) }}</strong>
+            <div class="row">
+              <span class="label">Тип</span>
+              <select aria-label="Добавить тип предмета" @change="addClass(rule, $event)">
+                <option value="">
+                  {{ rule.classes.length ? 'Добавить ещё…' : 'Все типы' }}
+                </option>
+                <option v-if="rule.classes.length" value="all">
+                  Все типы
+                </option>
+                <option v-for="[value, label] in gearClasses.filter(([value]) => !rule.classes.includes(value))" :key="value" :value="value">
+                  {{ label }}
+                </option>
+              </select>
+              <div class="chips">
+                <button v-for="value in rule.classes" :key="value" :title="`Убрать: ${className(value)}`" @click="patch(rule, { classes: toggle(rule.classes, value) })">
+                  {{ className(value) }} ×
+                </button>
+              </div>
+            </div>
 
-      <div class="row">
-        <span class="label">Редкость</span>
-        <div class="chips">
-          <button v-for="[value, label] in rarities" :key="value" :aria-pressed="rule.rarities.includes(value)" @click="patch(rule, { rarities: toggle(rule.rarities, value) })">
-            {{ label }}
-          </button>
-        </div>
-      </div>
+            <div class="ranges">
+              <label v-for="range in ranges" :key="range.field">
+                <span>{{ range.label }} <b>{{ rule[range.field] || 'любое' }}</b></span>
+                <input type="range" :min="range.min" :max="range.max" :value="rule[range.field]" :style="{ '--fill': (rule[range.field] - range.min) / (range.max - range.min) * 100 + '%' }" @input="slide(rule, range.field, $event)">
+              </label>
+            </div>
 
-      <div class="row">
-        <span class="label">Тип</span>
-        <select aria-label="Добавить тип предмета" @change="addClass(rule, $event)">
-          <option value="">
-            {{ rule.classes.length ? 'Добавить ещё…' : 'Все типы' }}
-          </option>
-          <option v-if="rule.classes.length" value="all">
-            Все типы
-          </option>
-          <option v-for="[value, label] in gearClasses.filter(([value]) => !rule.classes.includes(value))" :key="value" :value="value">
-            {{ label }}
-          </option>
-        </select>
-        <div class="chips">
-          <button v-for="value in rule.classes" :key="value" :title="`Убрать: ${className(value)}`" @click="patch(rule, { classes: toggle(rule.classes, value) })">
-            {{ className(value) }} ×
-          </button>
-        </div>
-      </div>
-
-      <div class="ranges">
-        <label v-for="range in ranges" :key="range.field">
-          <span>{{ range.label }} <b>{{ rule[range.field] || 'любое' }}</b></span>
-          <input type="range" :min="range.min" :max="range.max" :value="rule[range.field]" :style="{ '--fill': (rule[range.field] - range.min) / (range.max - range.min) * 100 + '%' }" @input="slide(rule, range.field, $event)">
-        </label>
-      </div>
-
-      <div class="row">
-        <label class="check"><input type="checkbox" :checked="rule.clean" @change="patch(rule, { clean: !rule.clean })"> Без осквернённых</label>
-        <div v-if="rule.action === 'Show'" class="row colors" role="group" aria-label="Цвет рамки">
-          <span class="label">Цвет рамки</span>
-          <button v-for="color in swatches" :key="color" type="button" class="swatch" :style="{ background: color }" :aria-label="`Цвет ${color}`" :aria-pressed="rule.color === color" @click="patch(rule, { color })"></button>
-          <label class="swatch custom" :class="{ chosen: !swatches.includes(rule.color) }" :style="swatches.includes(rule.color) ? undefined : { background: rule.color }" title="Свой цвет">+<input type="color" aria-label="Свой цвет рамки" :value="rule.color" @input="slide(rule, 'color', $event)"></label>
-        </div>
-      </div>
-      <div class="row end">
-        <small>Изменения уже сохранены</small>
-        <button type="button" class="button primary" @click="opened.delete(rule.id)">
-          Применить
-        </button>
-      </div>
+            <div class="row">
+              <label class="check"><input type="checkbox" :checked="rule.clean" @change="patch(rule, { clean: !rule.clean })"> Без осквернённых</label>
+              <div v-if="rule.action === 'Show'" class="row colors" role="group" aria-label="Цвет рамки">
+                <span class="label">Цвет рамки</span>
+                <button v-for="color in swatches" :key="color" type="button" class="swatch" :style="{ background: color }" :aria-label="`Цвет ${color}`" :aria-pressed="rule.color === color" @click="patch(rule, { color })"></button>
+                <label class="swatch custom" :class="{ chosen: !swatches.includes(rule.color) }" :style="swatches.includes(rule.color) ? undefined : { background: rule.color }" title="Свой цвет">+<input type="color" aria-label="Свой цвет рамки" :value="rule.color" @input="slide(rule, 'color', $event)"></label>
+              </div>
+            </div>
+            <div class="row end">
+              <small>Изменения уже сохранены</small>
+              <button type="button" class="button primary" @click="opened.delete(rule.id)">
+                Применить
+              </button>
+            </div>
+          </article>
+        </template>
       </template>
-    </article>
-
-    <button class="button primary add" @click="add">
-      + Добавить правило
-    </button>
+      <p v-if="!baseRules.length" class="empty">
+        Пока своих правил нет, фильтр стандартный. Например: все белые сапоги от 82 уровня.
+      </p>
+      <p v-else-if="baseRules.length > 1" class="empty">
+        Верхнее правило главнее.
+      </p>
+      <p v-if="deleted" class="empty" role="status">
+        Правило удалено.
+        <button class="text-button" @click="bringBack">Отменить</button>
+      </p>
+      <button class="button primary add" @click="add">
+        + Добавить правило
+      </button>
+    </RuleList>
     <p class="note">
-      Ценные базы, которые фильтр уже подсвечивает ярче, выглядят как раньше, и правило «Скрывать» их не прячет. Правила проверяются сверху вниз. Проверить результат можно в «Редакторе правил»: вставь предмет через «Экстрактор».
+      Ценные базы, подсвеченные ярче, выглядят как раньше, и «Скрывать» их не прячет.
     </p>
   </section>
 </template>
@@ -106,7 +100,10 @@
 <script setup lang="ts">
 import type { BaseRule } from '../../studio/base-rules.ts';
 
-import { reactive } from 'vue';
+import { computed, reactive, ref } from 'vue';
+import type { RuleRow } from '../shared/RuleList.vue';
+
+import RuleList from '../shared/RuleList.vue';
 import { baseRules, gearClasses, newBaseRule, rarities, saveBaseRules } from '../../studio/base-rules.ts';
 
 const emit = defineEmits<{ back: [] }>();
@@ -125,11 +122,58 @@ const opened = reactive(new Set<number>());
 function add(): void {
   const id = Math.max(0, ...baseRules.value.map((rule) => rule.id)) + 1;
   save([...baseRules.value, newBaseRule(id)]);
+  deleted.value = undefined;
+  opened.clear();
   opened.add(id);
 }
 
 function save(rules: BaseRule[]): void {
   saveBaseRules(rules);
+}
+
+const deleted = ref<{ rule: BaseRule, index: number }>();
+const openId = computed(() => String([...opened].at(-1) ?? ''));
+const rows = computed<RuleRow[]>(() => baseRules.value.map((rule) => ({
+  id: String(rule.id),
+  title: summary(rule),
+  color: rule.action === 'Show' ? rule.color : '#e0707a',
+  enabled: rule.enabled,
+})));
+const rowIndex = (id: string): number => baseRules.value.findIndex((rule) => String(rule.id) === id);
+
+function toggleOpen(id: string): void {
+  const rule = Number(id);
+  const wasOpen = opened.has(rule);
+  opened.clear();
+  if (wasOpen === false)
+    opened.add(rule);
+}
+
+function toggleEnabled(id: string): void {
+  const rule = baseRules.value[rowIndex(id)];
+  patch(rule, { enabled: !rule.enabled });
+}
+
+function removeRow(id: string): void {
+  const index = rowIndex(id);
+  deleted.value = { rule: baseRules.value[index], index };
+  save(baseRules.value.filter((_, position) => position !== index));
+}
+
+function bringBack(): void {
+  if (deleted.value) {
+    const next = [...baseRules.value];
+    next.splice(deleted.value.index, 0, deleted.value.rule);
+    save(next);
+  }
+
+  deleted.value = undefined;
+}
+
+function move(id: string, to: number): void {
+  const next = [...baseRules.value];
+  next.splice(to, 0, ...next.splice(rowIndex(id), 1));
+  save(next);
 }
 
 function patch(rule: BaseRule, change: Partial<BaseRule>): void {
@@ -183,12 +227,9 @@ function summary(rule: BaseRule): string {
 header { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
 h1 { margin: 0 0 4px; }
 p { margin: 0; color: var(--muted); max-inline-size: 70ch; }
-article { display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; max-inline-size: 860px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-raised); }
-article.off > :not(.top), article.off .line { opacity: 0.45; }
-article.folded { padding-block: 8px; }
-.line { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: 8px; padding: 4px 0; border: 0; background: transparent; color: var(--text); text-align: start; font-weight: 600; cursor: pointer; }
-.line i { flex: none; inline-size: 10px; block-size: 10px; border-radius: 50%; }
-.line span { color: var(--muted); }
+article { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 16px; border-block-start: 1px solid var(--line); }
+.rule-list { flex-shrink: 0; max-inline-size: 860px; }
+.empty { margin: 0; padding: 10px 14px 0; font-size: 12px; }
 .end { justify-content: flex-end; }
 .end small { color: var(--muted); }
 input[type="checkbox"] { accent-color: var(--accent-solid); inline-size: 16px; block-size: 16px; }
@@ -208,11 +249,10 @@ input[type="range"]::-moz-range-thumb { inline-size: 12px; block-size: 12px; bor
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chips button { padding: 5px 12px; border: 1px solid var(--line-hover); border-radius: 99px; background: transparent; color: var(--muted); cursor: pointer; }
 .chips button[aria-pressed="true"] { background: var(--accent-solid); border-color: transparent; color: white; }
-.remove { margin-inline-start: auto; }
 .check { display: flex; align-items: center; gap: 7px; }
 .ranges { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 24px; }
 .ranges label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
-.add { align-self: start; }
+.add { align-self: start; margin: 12px 14px; }
 select { max-inline-size: 240px; }
 @media (max-width: 800px) {
   .bases { grid-column: 1 / -1; padding: 12px; }

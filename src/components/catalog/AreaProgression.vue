@@ -2,6 +2,15 @@
   <section class="progression page-body">
     <header class="page-head">
       <h1>Что скрыто на картах</h1>
+      <div class="reset-box">
+        <template v-if="confirming">
+          <span>Сбросить «Мои правила» этой страницы?</span>
+          <button class="reset" @click="resetAll">Да, сбросить</button>
+          <button @click="confirming = false">Отмена</button>
+        </template>
+        <button v-else-if="removed.length && !mapChanges.length" @click="restore">↶ Отменить сброс</button>
+        <button v-else class="reset" :disabled="!mapChanges.length" :title="mapChanges.length ? 'Убрать все свои правила этой страницы' : 'Своих правил пока нет'" @click="confirming = true">Вернуть всё по умолчанию</button>
+      </div>
       <button class="own-rules" @click="emit('bases')">⚙ Настроить свои правила</button>
       <button @click="emit('back')">← Все предметы</button>
     </header>
@@ -18,15 +27,13 @@
     </div>
     <div class="summary">
       <h2>Зона {{ level }}{{ level === 80 ? '+' : '' }} · карта T{{ level - 64 }}</h2>
-      <p>{{ changeText }}</p>
       <div class="pinned">
         <span v-for="name in visible" :key="name"><img :src="spriteFor(name)" draggable="false" alt="">{{ name }}</span>
         <strong v-if="visible.length">На всех уровнях</strong>
       </div>
       <label><Search :size="16" /><input ref="search" v-model="query" type="search" placeholder="Найти предмет или группу…" aria-label="Поиск по правилам скрытия" @keydown.esc="query = ''"></label>
-      <small>Нажми на предмет или группу, чтобы вернуть показ или выбрать свой уровень зоны. Это только твои настройки.</small>
-      <MapChanges ref="panel" :level="level" :tiers="baseTiers" :pools="pools" :names="itemNames" />
     </div>
+    <MapChanges ref="panel" :level="level" :tiers="baseTiers" :pools="pools" :names="itemNames" :sprite-for="spriteFor" />
     <div ref="list" class="breakdown">
       <section v-for="block in blocks" :key="block.level">
         <h3>{{ block.level === level ? 'Начинают скрываться' : block.level > level ? 'Будут скрываться' : 'Уже скрываются' }} · с {{ block.level }} ур. <span>Т{{ block.level - 64 }}</span></h3>
@@ -64,7 +71,7 @@ import { command, conditions, rulePool, tags } from '#filter/core/studio';
 import { poolLabels } from '#market/tiers';
 import { previewDrop } from '../../studio/drop-preview.ts';
 import { previewRules } from '../../studio/base-rules.ts';
-import { groupTarget } from '../../studio/map-changes.ts';
+import { groupTarget, mapChanges, saveMapChanges } from '../../studio/map-changes.ts';
 import MapChanges from './MapChanges.vue';
 
 const props = defineProps<{ rules: Rule[], spriteFor: (name: string) => string | undefined }>();
@@ -77,6 +84,20 @@ const list = useTemplateRef<HTMLElement>('list');
 function select(value: number): void {
   level.value = value;
   list.value?.scrollTo(0, 0);
+}
+
+const confirming = ref(false);
+const removed = ref<typeof mapChanges.value>([]);
+
+function resetAll(): void {
+  removed.value = mapChanges.value;
+  saveMapChanges([]);
+  confirming.value = false;
+}
+
+function restore(): void {
+  saveMapChanges(removed.value);
+  removed.value = [];
 }
 
 const panel = useTemplateRef<InstanceType<typeof MapChanges>>('panel');
@@ -170,15 +191,6 @@ const steps = computed(() => Array.from({ length: 16 }, (_, index) => {
   return { level: value, total: active.length, label };
 }));
 const maximum = computed(() => steps.value[0].total || 1);
-const changeText = computed(() => {
-  const changed = entries.value.filter((entry) => entry.start === level.value);
-  const tiers = [...new Set(changed.map((entry) => entry.tier).filter(Boolean))];
-
-  if (tiers.length)
-    return 'Часть предметов тира ' + tiers.join(', ') + ' скрывается с этой зоны.';
-
-  return changed.length ? 'С этого уровня действуют дополнительные условия скрытия.' : 'Новых скрытий нет. Действуют предыдущие пороги.';
-});
 // Gem rules differ only by their level, so each would get a card of its own. They merge into one card, like the runes.
 function mergeGemLevels<T extends { label: string, changed: boolean, tier?: string, extra: string, names: string[] }>(group: T[]): T[] {
   const gems = new Map<string, { card: T, levels: number[] }>();

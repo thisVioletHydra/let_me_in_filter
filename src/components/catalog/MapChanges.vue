@@ -1,37 +1,28 @@
 <template>
   <div class="map-changes">
-    <div class="tier-list">
-      <span>Тиры целиком</span>
-      <button v-for="tier in tierStates" :key="tier.name" :class="{ edited: tier.change }" :title="`Настроить весь тир ${tier.name}`" @click="editTier(tier.name)">
-        {{ tier.name }} · {{ tier.state }}{{ tier.change ? ' · изменено' : '' }} ⚙
-      </button>
-    </div>
-
-    <div class="mine">
-      <strong>Мои изменения</strong>
+    <RuleList title="Мои правила" :rows="rows" :sortable="rivals > 1" @open="openRow" @remove="removeRow" @move="move">
+      <template #top>
+        <div class="tier-list">
+          <span>Тир целиком</span>
+          <button v-for="tier in tierStates" :key="tier.name" :class="{ edited: tier.change }" :title="`Настроить весь тир ${tier.name}`" @click="editTier(tier.name)">
+            {{ tier.name }} · {{ tier.state }}
+          </button>
+        </div>
+      </template>
+      <p v-if="!rows.length" class="hint">
+        Нажми на предмет в списке или добавь правило.
+      </p>
+      <p v-else-if="rivals > 1" class="hint">
+        Верхнее правило главнее.
+      </p>
+      <p v-if="deleted" class="hint" role="status">
+        Удалено: {{ deleted.change.label }}
+        <button @click="bringBack">Отменить</button>
+      </p>
       <button class="add" @click="add">
         + Добавить
       </button>
-      <template v-if="mapChanges.length">
-        <span v-for="change in mapChanges" :key="change.kind + change.target + change.gemLevels">
-          <button title="Изменить" @click="open(change)">{{ change.label }} · {{ stateText(change.hideFrom) }}</button>
-          <button :aria-label="'Отменить: ' + change.label" title="Отменить" @click="undo(change)">↺</button>
-        </span>
-        <button v-if="!confirming" class="reset" @click="confirming = true">
-          Вернуть всё по умолчанию
-        </button>
-      </template>
-      <p v-if="confirming" role="alert">
-        Сбросить изменения только этой страницы? «Мои базы» и «Редактор правил» останутся.
-        <button class="reset" @click="resetAll">Да, вернуть</button>
-        <button @click="confirming = false">Отмена</button>
-      </p>
-      <p v-else-if="removed.length && !mapChanges.length" role="status">
-        Эта страница снова по умолчанию.
-        <button @click="restore">Отменить сброс</button>
-      </p>
-      <small v-if="mapChanges.length > 1">Если настройки спорят: предмет сильнее набора, набор сильнее группы, группа сильнее тира.</small>
-    </div>
+    </RuleList>
 
     <form v-if="editing" class="editor" aria-label="Настройка показа" @submit.prevent="apply">
       <template v-if="adding">
@@ -80,7 +71,8 @@
 import type { MapChange } from '../../studio/map-changes.ts';
 
 import { computed, ref } from 'vue';
-import { mapChanges, sameTarget, saveMapChanges, setMapChange } from '../../studio/map-changes.ts';
+import { mapChanges, moveMapChange, sameTarget, saveMapChanges, setMapChange } from '../../studio/map-changes.ts';
+import RuleList from '../shared/RuleList.vue';
 
 const props = defineProps<{
   level: number,
@@ -88,14 +80,14 @@ const props = defineProps<{
   tiers: { name: string, start: number }[],
   pools: { id: string, label: string }[],
   names: string[],
+  spriteFor: (name: string) => string | undefined,
 }>();
 
 const allTiers = ['A', 'B', 'C', 'D', 'E', 'F'];
 const kinds = [['tier', 'Тир'], ['pool', 'Группа'], ['set', 'Свой набор']] as const;
 const editing = ref<MapChange>();
 const adding = ref(false);
-const confirming = ref(false);
-const removed = ref<MapChange[]>([]);
+const deleted = ref<{ change: MapChange, index: number }>();
 
 const stateText = (hideFrom?: number): string => hideFrom ? `скрывать с ${hideFrom} ур.` : 'показывать всегда';
 
@@ -106,9 +98,9 @@ const tierStates = computed(() => {
   return names.map((name) => {
     const change = mapChanges.value.find((entry) => entry.kind === 'tier' && entry.target === name);
     const base = props.tiers.find((tier) => tier.name === name);
-    const changedState = change?.hideFrom ? `с ${change.hideFrom} ур.` : 'всегда';
+    const changedState = change?.hideFrom ? `с ${change.hideFrom}` : 'всегда';
 
-    return { name, change, state: change ? changedState : `с ${base?.start} ур.` };
+    return { name, change, state: change ? changedState : `с ${base?.start}` };
   });
 });
 
@@ -195,27 +187,48 @@ function apply(): void {
   if (change) {
     const label = change.label.trim() || `Набор: ${change.names?.join(', ')}`;
     setMapChange({ ...change, label });
-    removed.value = [];
+    deleted.value = undefined;
   }
 
   editing.value = undefined;
 }
 
-function undo(change: MapChange): void {
-  saveMapChanges(mapChanges.value.filter((entry) => !sameTarget(entry, change)));
+const rowId = (change: MapChange): string => [change.kind, change.target, ...change.gemLevels].join('|');
+const rows = computed(() => mapChanges.value.map((change) => ({
+  id: rowId(change),
+  title: change.label,
+  note: stateText(change.hideFrom),
+  image: change.kind === 'item' ? props.spriteFor(change.target) : undefined,
+  badge: change.kind === 'tier' ? change.target : change.kind === 'set' ? '★' : '◆',
+  // A group without items never competes with another choice.
+  fixed: change.kind === 'group',
+})));
+const rivals = computed(() => mapChanges.value.filter((change) => change.kind !== 'group').length);
+const indexOf = (id: string): number => mapChanges.value.findIndex((change) => rowId(change) === id);
+
+function openRow(id: string): void {
+  open(mapChanges.value[indexOf(id)]);
+}
+
+function removeRow(id: string): void {
+  const index = indexOf(id);
+  deleted.value = { change: mapChanges.value[index], index };
+  saveMapChanges(mapChanges.value.filter((_, position) => position !== index));
   editing.value = undefined;
 }
 
-function resetAll(): void {
-  removed.value = mapChanges.value;
-  saveMapChanges([]);
-  confirming.value = false;
-  editing.value = undefined;
+function bringBack(): void {
+  if (deleted.value) {
+    const next = [...mapChanges.value];
+    next.splice(deleted.value.index, 0, deleted.value.change);
+    saveMapChanges(next);
+  }
+
+  deleted.value = undefined;
 }
 
-function restore(): void {
-  saveMapChanges(removed.value);
-  removed.value = [];
+function move(id: string, to: number): void {
+  moveMapChange(indexOf(id), to);
 }
 
 defineExpose({ openTarget });
