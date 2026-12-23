@@ -110,6 +110,7 @@
 <script setup lang="ts">
 import type { ExchangeRates } from '#market/economy';
 
+import { slug } from '../../studio/slug.ts';
 import { ChevronDown, LayoutGrid, Link, Search } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { items } from '../../data/uniques.json';
@@ -287,7 +288,7 @@ const copyState = ref<'idle' | 'copied' | 'failed'>('idle');
 const copyLabel = computed(() => ({ idle: 'Скопировать ссылку', copied: 'Ссылка скопирована', failed: 'Не удалось скопировать' })[copyState.value]);
 
 async function copyLink(item: Unique): Promise<void> {
-  const params = new URLSearchParams({ group: 'Уникальные', item: itemKey(item) });
+  const params = new URLSearchParams({ group: slug('Уникальные'), item: itemKey(item) });
   const url = `${window.location.origin}${window.location.pathname}#${params.toString()}`;
   try {
     await navigator.clipboard.writeText(url);

@@ -69,7 +69,7 @@ const unique = computed(() => {
   return {
     price: item.price,
     icon: import.meta.env.BASE_URL + 'unique-icons/2DItems_' + icon + '.webp',
-    url: '#' + new URLSearchParams({ group: 'Уникальные', item: item.name + ' ' + item.base }),
+    url: '#' + new URLSearchParams({ group: 'unikalnye', item: item.name + ' ' + item.base }),
   };
 });
 const quote = computed(() => unique.value?.price ?? props.market?.quotes.find(item => item.name === props.example)?.divines);

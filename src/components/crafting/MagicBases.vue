@@ -20,7 +20,10 @@
       <div class="bases-layout">
         <CraftNavigator :current="current" :language="language" @choose="choose" />
         <div class="guide" ref="guide">
-          <small>{{ displayName }} · ilvl {{ itemLevel }}+</small>
+          <div class="found">
+            <small>{{ displayName }} · ilvl {{ itemLevel }}+</small>
+            <button @click="share"><Share2 />Ссылка на рецепт</button>
+          </div>
           <template v-if="special">
             <h2>{{ special.title }}</h2>
             <p>{{ special.note }}</p>
@@ -101,12 +104,13 @@ import type { Market } from '#market/snapshot';
 import type { CraftNode } from '../../data/craft-trees.ts';
 
 import { extractItem } from '#studio/extractor';
-import { AlertTriangle, ArrowUpRight, ChevronDown, ClipboardPaste, Copy, Diamond, Scan, Star } from 'lucide-vue-next';
+import { AlertTriangle, ArrowUpRight, ChevronDown, ClipboardPaste, Copy, Diamond, Scan, Share2, Star } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { craftTrees } from '../../data/craft-trees.ts';
 import { recipeTree } from '../../studio/crafting/recipe-tree.ts';
 import { sieves } from '../../studio/crafting/sieves.ts';
 import { targets } from '../../studio/crafting/targets.ts';
+import { useRecipeLink } from '../../composables/use-recipe-link.ts';
 import { pendingCraft } from '../../studio/crafting/pending.ts';
 import { craftTrade, supportsWhite } from '../../studio/crafting/trade.ts';
 import { parts, price, stepCost } from '../../studio/crafting/materials.ts';
@@ -274,6 +278,15 @@ const successCost = computed(() => recipe.value === crafts.whiteBoots ? Number(s
 const budget = computed(() => sequence.value.reduce((total, item) => total + price(item), 0));
 const trigger = computed(() => recipe.value?.trigger[language.value === 'EN' ? 0 : 1] ?? '');
 
+const share = useRecipeLink({
+  current,
+  mode,
+  routes,
+  names: [...bases, ...targets, crossbow].map(row => row.base),
+  select: name => selectBase(name, false),
+  copy: text => void copy(text),
+});
+
 watch(parsed, result => {
   const base = match.value ?? target.value;
 
@@ -411,7 +424,8 @@ textarea { display:block; width:100%; background:#0e1725; color:white; padding:1
 article,.resale { margin-top:24px }
 .bases-layout { display:grid; grid-template-columns:260px minmax(0,1fr); gap:30px; align-items:start; margin-top:24px; min-width:0 }
 .guide { min-width:0; scroll-margin-top:20px }
-.guide > small { color:#ffce93; font-size:15px; font-weight:600 }
+.found { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between }
+.found small { color:#ffce93; font-size:15px; font-weight:600 }
 .routes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,178px),1fr)); gap:10px; margin:14px 0 24px }
 .routes button { display:grid; align-content:start; text-align:left; padding:14px; gap:5px; line-height:1.35 }
 .routes button[aria-pressed=true] { background:#263d5a; border-color:#8fc3ff; box-shadow:inset 0 -3px #8fc3ff }

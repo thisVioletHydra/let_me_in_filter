@@ -126,17 +126,16 @@ import type { useRuleLibrary } from '../../composables/use-rule-library.ts';
 import type { CatalogItem } from '../../studio/catalog.ts';
 
 import { ChartNoAxesColumnIncreasing, Flame, Layers, Shield, ChevronLeft, Clock3, Gem, LayoutGrid, List, Search, Star, WandSparkles } from 'lucide-vue-next';
-import { defineAsyncComponent, computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
+import { defineAsyncComponent, computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { marketGroup } from '#filter/core/studio';
 import { useCatalogHistory } from '../../composables/use-catalog-history.ts';
-import { readStudioState, writeStudioState } from '../../composables/use-studio-state.ts';
 import { catalogGroups, comparePrices, tiers, tierRank, catalogPrice, catalogItems, gemLevel, matchingLine, searchTerms } from '../../studio/catalog.ts';
 import { vCatalogIcon } from '../../studio/catalog-icon.ts';
 import { parseLookup } from '../../studio/extractor.ts';
 import { prefetchSections } from './prefetch-sections.ts';
 import { paint, rgb } from '../../studio/studio-look.ts';
 
-import { readHashView, viewHash } from '../../studio/catalog-hash.ts';
+import { useCatalogView } from '../../composables/use-catalog-view.ts';
 import CatalogPrice from './CatalogPrice.vue';
 import CatalogRules from './CatalogRules.vue';
 import UniquesError from './UniquesError.vue';
@@ -191,35 +190,7 @@ const uniques = useTemplateRef<InstanceType<typeof UniqueCatalog>>('uniques');
 const field = useTemplateRef<HTMLInputElement>('field');
 const tiles = useTemplateRef<HTMLElement>('tiles');
 const query = ref('');
-// The section lives in the address hash (#group=…&category=…) so links and Back work.
-// Without a hash, the last saved section is used.
-const savedView = readStudioState();
-const hashView = readHashView();
-// Отдельный раздел «Крафт-дерево» переехал в «Магические базы», старые ссылки ведут туда.
-function renamed(name: string | undefined): string | undefined {
-  return name === 'Крафт-дерево' ? 'Магические базы' : name;
-}
-
-const group = ref(renamed(hashView.group) ?? renamed(savedView.catalogGroup) ?? 'Все предметы');
-const category = ref(hashView.category ?? savedView.catalogCategory ?? '');
-const folded = ref('');
-watch([group, category], ([nextGroup, nextCategory]) => {
-  writeStudioState({ catalogGroup: nextGroup, catalogCategory: nextCategory });
-  const hash = viewHash(nextGroup, nextCategory);
-  if (window.location.hash !== hash)
-    window.history.pushState(null, '', hash);
-});
-
-function onPopState(): void {
-  const view = readHashView();
-  group.value = renamed(view.group) ?? 'Все предметы';
-  category.value = view.category ?? '';
-}
-
-onMounted(() => { window.addEventListener('popstate', onPopState); prefetchSections(); });
-onBeforeUnmount(() => {
-  window.removeEventListener('popstate', onPopState);
-});
+onMounted(prefetchSections);
 const magic = computed(() => group.value === 'Магические базы');
 const progression = computed(() => group.value === 'Уровни карт');
 const kulemak = computed(() => group.value === 'Кольцо Кулемака');
@@ -247,6 +218,7 @@ const items = computed(() => catalogItems(props.rules).map((item) => {
   return { ...item, price: catalogPrice(item, props.market), level: gemLevel(item.rules[0]), tier: rule && marketGroup(rule)?.tier, color: rule && tierColor(rule) };
 }));
 const groups = computed(() => catalogGroups(items.value));
+const { group, category, folded } = useCatalogView(groups);
 const shortcuts = computed(() => [
   { name: 'Все предметы', icon: LayoutGrid, count: items.value.length },
   { name: 'Избранное', icon: Star, count: favorites.value.length },
