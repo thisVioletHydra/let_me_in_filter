@@ -45,7 +45,6 @@ summary { cursor: pointer; }
   .progression header, .plot, .summary, .breakdown, .progression > .map-changes { flex: none; }
   .plot { grid-template-rows: auto auto; grid-auto-rows: 34px; max-height: 32vh; }
 }
-.progression header .own-rules { background: var(--accent-solid); color: white; }
 .reset-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-inline-start: auto; }
 .reset-box .reset { color: #ffb4ba; background: #402530; }
 .reset-box .reset:disabled { opacity: 0.5; }

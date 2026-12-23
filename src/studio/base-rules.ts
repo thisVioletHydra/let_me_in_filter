@@ -67,6 +67,29 @@ export function newBaseRule(id: number): BaseRule {
   return { id, enabled: true, action: 'Show', rarities: ['Normal', 'Magic', 'Rare'], classes: [], minLevel: 82, maxLevel: 100, quality: 0, sockets: 0, clean: false, color: '#8fd3ff' };
 }
 
+export function gearClassName(value: string): string {
+  return gearClasses.find(([name]) => name === value)?.[1] ?? value;
+}
+
+// What the rule does, in words.
+export function baseRuleSummary(rule: BaseRule): string {
+  if (rule.rarities.length === 0)
+    return 'Выбери хотя бы одну редкость, иначе правило не работает';
+
+  const rarity = rarities.filter(([value]) => rule.rarities.includes(value)).map(([, label]) => label.toLowerCase()).join(', ');
+  const types = rule.classes.length ? rule.classes.map(gearClassName).join(', ').toLowerCase() : 'вся экипировка';
+  const low = Math.min(rule.minLevel, rule.maxLevel);
+  const high = Math.max(rule.minLevel, rule.maxLevel);
+  const extra = [
+    high < 100 ? `уровень ${low}–${high}` : low > 1 ? `уровень ${low}+` : 'любой уровень',
+    rule.quality ? `качество ${rule.quality}+` : '',
+    rule.sockets ? `гнёзд ${rule.sockets}+` : '',
+    rule.clean ? 'без осквернённых' : '',
+  ].filter(Boolean).join(', ');
+
+  return `${rule.action === 'Show' ? 'Показывать' : 'Скрывать'}: ${types} (${rarity}), ${extra}`;
+}
+
 function read(): BaseRule[] | undefined {
   try {
     const value: unknown = JSON.parse(localStorage.getItem(storageKey) ?? 'null');

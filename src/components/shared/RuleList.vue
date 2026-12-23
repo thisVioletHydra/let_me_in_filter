@@ -9,7 +9,7 @@
       <li v-for="(row, index) in rows" :key="row.id" :class="{ off: row.enabled === false, dragged: dragged === row.id, open: openId === row.id }">
         <div class="row">
           <button
-            v-if="sortable && row.fixed !== true"
+            v-if="row.fixed !== true"
             type="button"
             class="handle"
             :aria-label="`Порядок: ${row.title}. Стрелки вверх и вниз меняют приоритет`"
@@ -58,7 +58,7 @@ export type RuleRow = {
   fixed?: boolean,
 };
 
-const props = defineProps<{ title: string, rows: RuleRow[], sortable: boolean, openId?: string }>();
+const props = defineProps<{ title: string, rows: RuleRow[], openId?: string }>();
 const emit = defineEmits<{ open: [id: string], remove: [id: string], toggle: [id: string], move: [id: string, to: number] }>();
 const list = useTemplateRef<HTMLOListElement>('list');
 const dragged = ref<string>();

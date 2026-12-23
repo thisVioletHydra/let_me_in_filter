@@ -4,14 +4,13 @@
       <h1>Что скрыто на картах</h1>
       <div class="reset-box">
         <template v-if="confirming">
-          <span>Сбросить «Мои правила» этой страницы?</span>
+          <span>Сбросить все «Мои правила»?</span>
           <button class="reset" @click="resetAll">Да, сбросить</button>
           <button @click="confirming = false">Отмена</button>
         </template>
-        <button v-else-if="removed.length && !mapChanges.length" @click="restore">↶ Отменить сброс</button>
-        <button v-else class="reset" :disabled="!mapChanges.length" :title="mapChanges.length ? 'Убрать все свои правила этой страницы' : 'Своих правил пока нет'" @click="confirming = true">Вернуть всё по умолчанию</button>
+        <button v-else-if="removed && !ownCount" @click="restore">↶ Отменить сброс</button>
+        <button v-else class="reset" :disabled="!ownCount" :title="ownCount ? 'Убрать все «Мои правила»' : 'Своих правил пока нет'" @click="confirming = true">Вернуть всё по умолчанию</button>
       </div>
-      <button class="own-rules" @click="emit('bases')">⚙ Настроить свои правила</button>
       <button @click="emit('back')">← Все предметы</button>
     </header>
     <div class="plot">
@@ -70,12 +69,12 @@ import { computed, ref, useTemplateRef } from 'vue';
 import { command, conditions, rulePool, tags } from '#filter/core/studio';
 import { poolLabels } from '#market/tiers';
 import { previewDrop } from '../../studio/drop-preview.ts';
-import { previewRules } from '../../studio/base-rules.ts';
+import { baseRules, previewRules, saveBaseRules } from '../../studio/base-rules.ts';
 import { groupTarget, mapChanges, saveMapChanges } from '../../studio/map-changes.ts';
 import MapChanges from './MapChanges.vue';
 
 const props = defineProps<{ rules: Rule[], spriteFor: (name: string) => string | undefined }>();
-const emit = defineEmits<{ back: [], bases: [] }>();
+const emit = defineEmits<{ back: [] }>();
 const level = ref(79);
 const query = ref('');
 const search = useTemplateRef<HTMLInputElement>('search');
@@ -87,17 +86,23 @@ function select(value: number): void {
 }
 
 const confirming = ref(false);
-const removed = ref<typeof mapChanges.value>([]);
+const removed = ref<{ changes: typeof mapChanges.value, gear: typeof baseRules.value }>();
+const ownCount = computed(() => mapChanges.value.length + baseRules.value.length);
 
 function resetAll(): void {
-  removed.value = mapChanges.value;
+  removed.value = { changes: mapChanges.value, gear: baseRules.value };
   saveMapChanges([]);
+  saveBaseRules([]);
   confirming.value = false;
 }
 
 function restore(): void {
-  saveMapChanges(removed.value);
-  removed.value = [];
+  if (removed.value) {
+    saveMapChanges(removed.value.changes);
+    saveBaseRules(removed.value.gear);
+  }
+
+  removed.value = undefined;
 }
 
 const panel = useTemplateRef<InstanceType<typeof MapChanges>>('panel');

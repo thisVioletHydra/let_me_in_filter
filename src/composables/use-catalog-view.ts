@@ -16,7 +16,9 @@ export function useCatalogView(groups: Ref<Map<string, { labels: Set<string> }>>
       return view;
 
     const found = unslug(view.group, [...fixedSections, ...groups.value.keys()]);
-    const name = found === 'Крафт-дерево' ? craftGroup : found;
+    // «Мои базы» теперь часть «Моих правил» рядом с уровнями зон.
+    const moved: Record<string, string> = { 'Крафт-дерево': craftGroup, 'Мои базы': 'Уровни карт' };
+    const name = moved[found] ?? found;
 
     return { group: name, category: view.category && unslug(view.category, groups.value.get(name)?.labels ?? []) };
   }

@@ -9,9 +9,6 @@
       <button v-for="entry in shortcuts" :key="entry.name" :aria-pressed="group === entry.name" @click="open(entry.name)">
         <component :is="entry.icon" :size="17" />{{ entry.name }}<small>{{ entry.count }}</small>
       </button>
-      <button class="bases-link" :aria-pressed="group === 'Мои базы'" @click="open('Мои базы')">
-        <SlidersHorizontal :size="18" /> Мои базы
-      </button>
       <button class="unique-link" :aria-pressed="group === 'Уникальные'" @click="open('Уникальные')">
         <Shield :size="18" /> Уникальные
       </button>
@@ -40,13 +37,12 @@
     <TabletMods v-if="group === 'Таблички'" @back="browse('Все предметы'); reset()" @strategy="(id) => { open('Стратегии фарма'); category = id; }" />
     <MagicBases v-if="magic" :market="market" :sprite-for="spriteFor" :league="market?.league" @back="browse('Все предметы'); reset()" />
     <Jewels v-if="group === 'Diamond Jewels'" v-model="category" :market="market" :sprite-for="spriteFor" :league="market?.league" @back="browse('Все предметы'); reset()" />
-    <BaseRules v-if="group === 'Мои базы'" @back="browse('Все предметы'); reset()" />
-    <AreaProgression v-if="progression" ref="areaView" @bases="open('Мои базы')" :rules="rules" :sprite-for="spriteFor" @back="browse('Все предметы'); reset()" />
+    <AreaProgression v-if="progression" ref="areaView" :rules="rules" :sprite-for="spriteFor" @back="browse('Все предметы'); reset()" />
     <ChanceCatalog v-if="chance" ref="chanceView" :items="items" :rates="rates" :sprite-for="spriteFor" @equipment="equipment = true; reset()" @back="browse('Все предметы'); reset()" @edit="emit('edit', $event)" />
-    <section v-show="group !== 'Уникальные' && !chance && !magic && !progression && !kulemak && !diamond && group !== 'Стратегии фарма' && group !== 'Таблички' && group !== 'Diamond Jewels' && group !== 'Мои базы'" class="collection page-body">
+    <section v-show="group !== 'Уникальные' && !chance && !magic && !progression && !kulemak && !diamond && group !== 'Стратегии фарма' && group !== 'Таблички' && group !== 'Diamond Jewels'" class="collection page-body">
       <div class="heading page-head">
         <select v-model="group" aria-label="Категория" @change="browse(group)">
-          <option>Уникальные</option><option>Магические базы</option><option>Diamond Jewels</option><option>Таблички</option><option>Мои базы</option><option>Стратегии фарма</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option value="Уровни карт">Что скрыто на картах</option>
+          <option>Уникальные</option><option>Магические базы</option><option>Diamond Jewels</option><option>Таблички</option><option>Стратегии фарма</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option value="Уровни карт">Что скрыто на картах</option>
           <option v-for="name in [...shortcuts.map(entry => entry.name), ...groups.keys()]" :key="name" :value="name">{{ name === 'Экипировка' ? 'Сфера удачи' : name }}</option>
         </select>
         <h1>{{ category || group }}</h1><small aria-live="polite">{{ results.length }}</small>
@@ -135,7 +131,7 @@ import type { TierItem } from '../../market/price-tiers.ts';
 import type { useRuleLibrary } from '../../composables/use-rule-library.ts';
 import type { CatalogItem } from '../../studio/catalog.ts';
 
-import { ChartNoAxesColumnIncreasing, ChevronLeft, Clock3, Diamond, Flame, Gem, Layers, LayoutGrid, List, Search, Shield, Star, WandSparkles, SlidersHorizontal } from 'lucide-vue-next';
+import { ChartNoAxesColumnIncreasing, ChevronLeft, Clock3, Diamond, Flame, Gem, Layers, LayoutGrid, List, Search, Shield, Star, WandSparkles } from 'lucide-vue-next';
 import { defineAsyncComponent, computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { marketGroup } from '#filter/core/studio';
 import { useCatalogHistory } from '../../composables/use-catalog-history.ts';
@@ -192,7 +188,6 @@ const UniqueCatalog = defineAsyncComponent({
 });
 const MagicBases = defineAsyncComponent(() => import('../crafting/MagicBases.vue'));
 const Jewels = defineAsyncComponent(() => import('../crafting/Jewels.vue'));
-const BaseRules = defineAsyncComponent(() => import('./BaseRules.vue'));
 const AreaProgression = defineAsyncComponent(() => import('./AreaProgression.vue'));
 const areaView = useTemplateRef<InstanceType<typeof AreaProgression>>('areaView');
 const diamondIcon = import.meta.env.BASE_URL + 'unique-icons/2DItems_Jewels_Uniques_ConquerorsDemand.webp';
@@ -390,7 +385,7 @@ function navigate(event: KeyboardEvent): void {
   void nextTick(() => tiles.value?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' }));
 }
 
-defineExpose({ openItem, openCraft: () => open('Магические базы'), openBases: () => open('Мои базы'), focus: () => {
+defineExpose({ openItem, openCraft: () => open('Магические базы'), openRules: () => open('Уровни карт'), focus: () => {
   inspecting.value = false;
   void nextTick(() => {
     const view = areaView.value ?? chanceView.value ?? uniques.value;

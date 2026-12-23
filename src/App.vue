@@ -259,10 +259,10 @@ function confirmAction(text: string): Promise<boolean> {
 }
 
 function openMatchedRule(): void {
-  // Added rules are not in the editor list. The visitor's own ones are edited in their section.
+  // Added rules are not in the editor list. The visitor's own ones are edited next to the map levels.
   if ((simulation.value?.rule.id ?? 0) < 0) {
     browsing.value = true;
-    void nextTick(() => catalog.value?.openBases());
+    void nextTick(() => catalog.value?.openRules());
 
     return;
   }

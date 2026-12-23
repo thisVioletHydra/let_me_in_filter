@@ -8,7 +8,7 @@ import { createServer } from 'vite';
 
 // Every section shares one frame: the menu, the header and the title must not move between them.
 // Needs an installed Chrome, or CHROME_PATH pointing at any Chromium build.
-const sections = 'Все предметы,Избранное,Мои базы,Уникальные,Магические базы,Diamond Jewels,Таблички,Уровни карт,Кольцо Кулемака,Алмаз суверена,Стратегии фарма,Валюта,Экипировка'.split(',');
+const sections = 'Все предметы,Избранное,Уникальные,Магические базы,Diamond Jewels,Таблички,Уровни карт,Кольцо Кулемака,Алмаз суверена,Стратегии фарма,Валюта,Экипировка'.split(',');
 const server = await createServer({ server: { port: 0, strictPort: false, forwardConsole: false }, logLevel: 'error' });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
 

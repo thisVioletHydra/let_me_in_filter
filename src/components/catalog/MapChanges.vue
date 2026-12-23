@@ -1,6 +1,6 @@
 <template>
   <div class="map-changes">
-    <RuleList title="Мои правила" :rows="rows" :sortable="rivals > 1" @open="openRow" @remove="removeRow" @move="move">
+    <RuleList title="Мои правила" :rows="rows" @open="openRow" @toggle="toggleEnabled" @remove="removeRow" @move="move">
       <template #top>
         <div class="tier-list">
           <span>Тир целиком</span>
@@ -12,17 +12,29 @@
       <p v-if="!rows.length" class="hint">
         Нажми на предмет в списке или добавь правило.
       </p>
-      <p v-else-if="rivals > 1" class="hint">
+      <p v-else-if="rows.some((row) => !row.fixed)" class="hint">
         Верхнее правило главнее.
       </p>
       <p v-if="deleted" class="hint" role="status">
-        Удалено: {{ deleted.change.label }}
-        <button @click="bringBack">Отменить</button>
+        Удалено: {{ deleted.label }}
+        <button @click="deleted.restore(); deleted = undefined">Отменить</button>
       </p>
       <button class="add" @click="add">
         + Добавить
       </button>
     </RuleList>
+
+    <form v-if="gear" class="editor" aria-label="Правило для экипировки" @submit.prevent="applyGear">
+      <div v-if="adding">
+        <button v-for="[kind, text] in kinds" :key="kind" type="button" :aria-pressed="kind === 'gear'" @click="start(kind)">{{ text }}</button>
+      </div>
+      <strong>{{ baseRuleSummary(gear) }}</strong>
+      <EquipmentForm v-model="gear" />
+      <div>
+        <button type="submit" class="primary" :disabled="!gear.rarities.length">Применить</button>
+        <button type="button" @click="gear = undefined">Отмена</button>
+      </div>
+    </form>
 
     <form v-if="editing" class="editor" aria-label="Настройка показа" @submit.prevent="apply">
       <template v-if="adding">
@@ -68,11 +80,15 @@
 </template>
 
 <script setup lang="ts">
+import type { BaseRule } from '../../studio/base-rules.ts';
 import type { MapChange } from '../../studio/map-changes.ts';
+import type { RuleRow } from '../shared/RuleList.vue';
 
 import { computed, ref } from 'vue';
 import { mapChanges, moveMapChange, sameTarget, saveMapChanges, setMapChange } from '../../studio/map-changes.ts';
+import { baseRules, baseRuleSummary, newBaseRule, saveBaseRules } from '../../studio/base-rules.ts';
 import RuleList from '../shared/RuleList.vue';
+import EquipmentForm from './EquipmentForm.vue';
 
 const props = defineProps<{
   level: number,
@@ -84,10 +100,12 @@ const props = defineProps<{
 }>();
 
 const allTiers = ['A', 'B', 'C', 'D', 'E', 'F'];
-const kinds = [['tier', 'Тир'], ['pool', 'Группа'], ['set', 'Свой набор']] as const;
+const kinds = [['tier', 'Тир'], ['pool', 'Группа'], ['set', 'Свой набор'], ['gear', 'Экипировка']] as const;
+// A draft of an equipment rule. Only one of the two editors is open.
+const gear = ref<BaseRule>();
 const editing = ref<MapChange>();
 const adding = ref(false);
-const deleted = ref<{ change: MapChange, index: number }>();
+const deleted = ref<{ label: string, restore: () => void }>();
 
 const stateText = (hideFrom?: number): string => hideFrom ? `скрывать с ${hideFrom} ур.` : 'показывать всегда';
 
@@ -106,6 +124,7 @@ const tierStates = computed(() => {
 
 function open(change: MapChange): void {
   adding.value = false;
+  gear.value = undefined;
   editing.value = { ...change, names: change.names && [...change.names] };
 }
 
@@ -128,7 +147,30 @@ function editTier(tier: string): void {
   openTarget(tierChange(tier));
 }
 
-function start(kind: 'tier' | 'pool' | 'set'): void {
+function openGear(rule: BaseRule): void {
+  editing.value = undefined;
+  gear.value = { ...rule, rarities: [...rule.rarities], classes: [...rule.classes] };
+}
+
+function applyGear(): void {
+  const rule = gear.value;
+  if (rule === undefined)
+    return;
+
+  const known = baseRules.value.some((entry) => entry.id === rule.id);
+  saveBaseRules(known ? baseRules.value.map((entry) => entry.id === rule.id ? rule : entry) : [...baseRules.value, rule]);
+  deleted.value = undefined;
+  gear.value = undefined;
+}
+
+function start(kind: typeof kinds[number][0]): void {
+  if (kind === 'gear') {
+    openGear(newBaseRule(Math.max(0, ...baseRules.value.map((rule) => rule.id)) + 1));
+    adding.value = true;
+
+    return;
+  }
+
   if (kind === 'tier')
     openTarget(tierChange('E'));
   else if (kind === 'pool')
@@ -194,41 +236,77 @@ function apply(): void {
 }
 
 const rowId = (change: MapChange): string => [change.kind, change.target, ...change.gemLevels].join('|');
-const rows = computed(() => mapChanges.value.map((change) => ({
-  id: rowId(change),
-  title: change.label,
-  note: stateText(change.hideFrom),
-  image: change.kind === 'item' ? props.spriteFor(change.target) : undefined,
-  badge: change.kind === 'tier' ? change.target : change.kind === 'set' ? '★' : '◆',
-  // A group without items never competes with another choice.
-  fixed: change.kind === 'group',
-})));
-const rivals = computed(() => mapChanges.value.filter((change) => change.kind !== 'group').length);
+const gearPrefix = 'gear:';
+// Choices about items come first, equipment rules after them. Each part has its own priority order.
+const rows = computed<RuleRow[]>(() => [
+  ...mapChanges.value.map((change) => ({
+    id: rowId(change),
+    title: change.label,
+    note: stateText(change.hideFrom),
+    image: change.kind === 'item' ? props.spriteFor(change.target) : undefined,
+    badge: change.kind === 'tier' ? change.target : change.kind === 'set' ? '★' : '◆',
+    // A group without items never competes with another choice.
+    fixed: change.kind === 'group' || mapChanges.value.filter((entry) => entry.kind !== 'group').length < 2,
+  })),
+  ...baseRules.value.map((rule) => ({
+    id: gearPrefix + rule.id,
+    title: baseRuleSummary(rule),
+    note: 'экипировка',
+    color: rule.action === 'Show' ? rule.color : '#e0707a',
+    enabled: rule.enabled,
+    fixed: baseRules.value.length < 2,
+  })),
+]);
 const indexOf = (id: string): number => mapChanges.value.findIndex((change) => rowId(change) === id);
+const gearIndex = (id: string): number => baseRules.value.findIndex((rule) => gearPrefix + rule.id === id);
 
 function openRow(id: string): void {
-  open(mapChanges.value[indexOf(id)]);
+  const rule = baseRules.value[gearIndex(id)];
+  if (rule) {
+    adding.value = false;
+    openGear(rule);
+  } else {
+    open(mapChanges.value[indexOf(id)]);
+  }
+}
+
+function toggleEnabled(id: string): void {
+  saveBaseRules(baseRules.value.map((rule) => gearPrefix + rule.id === id ? { ...rule, enabled: !rule.enabled } : rule));
+}
+
+// Removes one entry and remembers how to put it back.
+function take<T>(list: T[], index: number, save: (next: T[]) => void, current: () => T[]): () => void {
+  const entry = list[index];
+  save(list.filter((_, position) => position !== index));
+
+  return () => {
+    const next = [...current()];
+    next.splice(index, 0, entry);
+    save(next);
+  };
 }
 
 function removeRow(id: string): void {
-  const index = indexOf(id);
-  deleted.value = { change: mapChanges.value[index], index };
-  saveMapChanges(mapChanges.value.filter((_, position) => position !== index));
+  const label = rows.value.find((row) => row.id === id)?.title ?? '';
+  const restore = gearIndex(id) >= 0
+    ? take(baseRules.value, gearIndex(id), saveBaseRules, () => baseRules.value)
+    : take(mapChanges.value, indexOf(id), saveMapChanges, () => mapChanges.value);
+  deleted.value = { label, restore };
   editing.value = undefined;
-}
-
-function bringBack(): void {
-  if (deleted.value) {
-    const next = [...mapChanges.value];
-    next.splice(deleted.value.index, 0, deleted.value.change);
-    saveMapChanges(next);
-  }
-
-  deleted.value = undefined;
+  gear.value = undefined;
 }
 
 function move(id: string, to: number): void {
-  moveMapChange(indexOf(id), to);
+  const from = gearIndex(id);
+  if (from < 0) {
+    moveMapChange(indexOf(id), Math.min(to, mapChanges.value.length - 1));
+
+    return;
+  }
+
+  const next = [...baseRules.value];
+  next.splice(Math.max(0, to - mapChanges.value.length), 0, ...next.splice(from, 1));
+  saveBaseRules(next);
 }
 
 defineExpose({ openTarget });
