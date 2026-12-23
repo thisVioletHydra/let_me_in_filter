@@ -17,7 +17,7 @@
           <span role="status">{{ message }}</span>
         </div>
       </details>
-      <div class="workspace">
+      <div class="bases-layout">
         <CraftNavigator :current="current" :language="language" @choose="choose" />
         <div class="guide" ref="guide">
           <small>{{ displayName }} · ilvl {{ itemLevel }}+</small>
@@ -378,7 +378,7 @@ textarea { display:block; width:100%; background:#0e1725; color:white; padding:1
 .affix { --accent:#ffca74 }
 .legend span { color:var(--accent); gap:6px }
 article,.resale { margin-top:24px }
-.workspace { display:grid; grid-template-columns:260px minmax(0,1fr); gap:30px; align-items:start; margin-top:24px }
+.bases-layout { display:grid; grid-template-columns:260px minmax(0,1fr); gap:30px; align-items:start; margin-top:24px; min-width:0 }
 .guide { min-width:0; scroll-margin-top:20px }
 .guide > small { color:#ffce93; font-size:15px; font-weight:600 }
 .routes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,178px),1fr)); gap:10px; margin:14px 0 24px }
@@ -393,7 +393,7 @@ article,.resale { margin-top:24px }
 .calculator { border-block:1px solid #334157; padding:16px 0 }
 .calculator summary { font-weight:600; font-size:16px }
 @container(max-width:900px) {
-  .workspace { grid-template-columns:minmax(0,1fr); gap:18px }
+  .bases-layout { grid-template-columns:minmax(0,1fr); gap:18px }
   .guide { scroll-margin-top:110px }
   .routes button { padding:10px 12px }
 }
