@@ -24,6 +24,7 @@
           </button>
         </div>
         <p>Шкалы показывают сложность и вложения для первого маршрута каждой механики. 1 — минимум, 5 — максимум.</p>
+        <TabletMods />
       </template>
       <div v-else class="reader" :style="{ '--tone': mechanic.color }">
         <div class="hero">
@@ -98,6 +99,7 @@ import ItemText from '../shared/ItemText.vue';
 import ListCard from './ListCard.vue';
 import RunBudget from './RunBudget.vue';
 import StepCard from './StepCard.vue';
+import TabletMods from './TabletMods.vue';
 import TemplePlan from './TemplePlan.vue';
 
 const props = defineProps<{
