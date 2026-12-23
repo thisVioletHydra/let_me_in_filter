@@ -11,8 +11,7 @@
     <div v-for="group in groups" :key="group.title" class="group">
       <h3>{{ group.title }}</h3>
       <button v-for="item in group.items" :key="item.base" :aria-pressed="current === item.base" @click="emit('choose', item.base)">
-        <img v-if="item.kind !== 'amulet'" draggable="false" :src="art(item.base)" alt="">
-        <Gem v-else />
+        <img draggable="false" :src="art(item.base)" alt="">
         <span>{{ name(item) }}<small>{{ item.level }}+ · {{ item.hint }}</small></span>
       </button>
     </div>
@@ -22,7 +21,6 @@
 <script setup lang="ts">
 import type { ClientLanguage } from '../../studio/crafting/trade.ts';
 
-import { Gem } from 'lucide-vue-next';
 import { targets } from '../../studio/crafting/targets.ts';
 
 import bases from '../../data/magic-bases.json';
@@ -61,7 +59,7 @@ h3,label span { color:#9bb0cb; font-size:12px; text-transform:uppercase; letter-
 button,select { font:inherit; color:inherit; text-align:left; width:100%; background:transparent; border:1px solid transparent; border-radius:12px; padding:9px; display:flex; align-items:center; gap:10px; cursor:pointer }
 button:hover { background:#1d2b40 }
 button[aria-pressed=true],select { background:#223754; border-color:#688fbe }
-img,svg { width:36px; height:42px; object-fit:contain; flex:none; color:#ffd398 }
+img { width:36px; height:42px; object-fit:contain; flex:none; color:#ffd398 }
 span { font-weight:600; line-height:1.35 }
 small { display:block; margin-top:3px; font-weight:400; color:#adbfd7; font-size:12px }
 @media(max-width:1279px) {
