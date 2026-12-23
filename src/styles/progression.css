@@ -2,7 +2,7 @@
   grid-area: 2 / 2;
   display: grid;
   grid-template-columns: clamp(295px, 29%, 430px) minmax(0, 1fr);
-  grid-template-rows: auto auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, max-content) minmax(180px, 1fr);
   color: var(--text);
   background: var(--well);
   padding: 18px 22px;
@@ -45,21 +45,11 @@ summary { cursor: pointer; }
   .plot, .summary, .breakdown { flex: none; }
   .plot { grid-template-rows: auto auto; grid-auto-rows: 34px; max-height: 32vh; }
 }
-.tier-list { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
-.tier-list button { color: #ffd2a3; background: #41322b; padding: 5px 9px; }
-.tier-list button:hover { background: #634433; }
 .progression header .own-rules { margin-inline-start: auto; margin-inline-end: 8px; background: var(--accent-solid); color: white; }
 .names button:hover { border-color: var(--accent); }
 .adjust { margin-top: 8px; }
 .changed { color: #87dfbc; border: 1px solid #2f6a5a; border-radius: 99px; padding: 0 8px; }
-.mine { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
-.mine span { display: flex; gap: 2px; }
-.mine span button { background: #193837; color: #b7f0d9; padding: 5px 9px; }
-.editor { position: fixed; z-index: 40; inset-inline-end: 24px; inset-block-end: 84px; inline-size: min(380px, calc(100vw - 48px)); display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--accent); border-radius: 14px; background: var(--panel-raised); box-shadow: 0 14px 40px rgb(0 0 0 / 50%); color-scheme: dark; }
-.editor > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.editor button[aria-pressed=true], .editor .primary { background: var(--accent-solid); color: white; }
-.editor .slider { align-items: center; flex-wrap: nowrap; }
-.editor input { accent-color: var(--accent-solid); }
 .category { padding: 2px 8px; margin-inline-start: -8px; background: transparent; font-weight: 700; }
 .category:hover { border-color: var(--accent); }
 .no-tier { font-size: 11px; color: var(--muted); border: 1px dashed var(--line-hover); border-radius: 99px; padding: 0 8px; }
+.summary { min-block-size: 0; overflow: auto; }

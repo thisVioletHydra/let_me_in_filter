@@ -57,3 +57,12 @@ await test('a whole tier or group follows the price tiers, and an item choice wi
   assert.equal(hidden('Other', 68), true);
   assert.equal(validateFilter(writeFilter(withMapChanges(parseFilter(source)))), undefined);
 });
+
+await test('an own set hides or shows exactly its items and keeps their group', () => {
+  saveMapChanges([{ target: 'set-1', kind: 'set', names: ['Other'], hideFrom: 82, gemLevels: [], label: '' }]);
+  assert.equal(hidden('Other', 81), false);
+  assert.equal(hidden('Other', 82), true);
+  assert.equal(hidden('Exalted Orb', 76), true);
+  const changed = withMapChanges(parseFilter(source)).rules.filter((rule) => 'origin' in rule);
+  assert.deepEqual(changed.map((rule) => 'origin' in rule && rule.origin), ['Show # Market tier E']);
+});

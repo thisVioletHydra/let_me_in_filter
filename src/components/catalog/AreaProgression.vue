@@ -19,51 +19,24 @@
     <div class="summary">
       <h2>Зона {{ level }}{{ level === 80 ? '+' : '' }} · карта T{{ level - 64 }}</h2>
       <p>{{ changeText }}</p>
-      <div v-if="activeTiers.length" class="tier-list">
-        <span>Частично скрыты</span>
-        <button v-for="tier in activeTiers" :key="tier.name" :title="`Настроить весь тир ${tier.name}`" @click="editTier(tier.name)">{{ tier.name }} · с {{ tier.start }} ур. ⚙</button>
-      </div>
       <div class="pinned">
         <span v-for="name in visible" :key="name"><img :src="spriteFor(name)" draggable="false" alt="">{{ name }}</span>
         <strong v-if="visible.length">На всех уровнях</strong>
       </div>
       <label><Search :size="16" /><input ref="search" v-model="query" type="search" placeholder="Найти предмет или группу…" aria-label="Поиск по правилам скрытия" @keydown.esc="query = ''"></label>
       <small>Нажми на предмет или группу, чтобы вернуть показ или выбрать свой уровень зоны. Это только твои настройки.</small>
-      <div v-if="mapChanges.length" class="mine">
-        <strong>Мои изменения</strong>
-        <small v-if="mapChanges.length > 1">Предмет сильнее группы, группа сильнее тира.</small>
-        <span v-for="change in mapChanges" :key="change.kind + change.target + change.gemLevels">
-          <button @click="edit(change)">{{ change.label }} · {{ change.hideFrom ? 'скрывать с ' + change.hideFrom + ' ур.' : 'показывать всегда' }}</button>
-          <button :aria-label="'Отменить: ' + change.label" title="Отменить" @click="undo(change)">↺</button>
-        </span>
-      </div>
-      <form v-if="editing" class="editor" aria-label="Настройка показа" @submit.prevent="apply">
-        <strong>{{ editing.label }}</strong>
-        <div>
-          <button type="button" :aria-pressed="!editing.hideFrom" @click="editing.hideFrom = undefined">Показывать всегда</button>
-          <button type="button" :aria-pressed="Boolean(editing.hideFrom)" @click="editing.hideFrom ??= Math.min(level + 1, 84)">Скрывать с уровня зоны</button>
-        </div>
-        <div v-if="editing.hideFrom" class="slider">
-          <input v-model.number="editing.hideFrom" type="range" min="65" max="84" aria-label="Скрывать с уровня зоны">
-          <output>{{ editing.hideFrom }}</output>
-        </div>
-        <p>{{ editing.hideFrom ? 'Видно в зонах до ' + (editing.hideFrom - 1) + ' уровня включительно.' : 'Видно на любой карте.' }} {{ scopeNote }}</p>
-        <div>
-          <button type="submit" class="primary">Применить</button>
-          <button type="button" @click="editing = undefined">Отмена</button>
-        </div>
-      </form>
+      <MapChanges ref="panel" :level="level" :tiers="baseTiers" :pools="pools" :names="itemNames" />
     </div>
     <div ref="list" class="breakdown">
       <section v-for="block in blocks" :key="block.level">
-        <h3>{{ block.level === level ? 'Начинают скрываться' : 'Уже скрываются' }} · с {{ block.level }} ур. <span>Т{{ block.level - 64 }}</span></h3>
+        <h3>{{ block.level === level ? 'Начинают скрываться' : block.level > level ? 'Будут скрываться' : 'Уже скрываются' }} · с {{ block.level }} ур. <span>Т{{ block.level - 64 }}</span></h3>
         <article v-for="entry in block.entries" :key="entry.rule.id">
           <div>
             <strong v-if="entry.tier" class="tier">{{ entry.tier }}</strong>
             <button v-if="entry.pool" class="category" :title="`Настроить всю группу «${entry.label}»`" @click="editPool(entry)">{{ entry.label }} ⚙</button>
             <strong v-else>{{ entry.label }}</strong>
             <span v-if="entry.pool && !entry.tier" class="no-tier" title="Фиксированный порог, в тиры F, E, D не входит">вне тиров</span>
-            <em v-if="isChanged(entry)" class="changed">изменено</em>
+            <em v-if="entry.changed" class="changed">изменено</em>
             <small v-if="entry.rule.id > 0">№{{ entry.rule.id }}</small>
           </div>
           <p v-if="entry.extra">{{ entry.extra }}</p>
@@ -83,7 +56,7 @@
 
 <script setup lang="ts">
 import type { Rule } from '#filter/core/studio';
-import type { MapChange } from '../../studio/map-changes.ts';
+import type { ChangedRule } from '../../studio/map-changes.ts';
 
 import { Search } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef } from 'vue';
@@ -91,7 +64,8 @@ import { command, conditions, rulePool, tags } from '#filter/core/studio';
 import { poolLabels } from '#market/tiers';
 import { previewDrop } from '../../studio/drop-preview.ts';
 import { previewRules } from '../../studio/base-rules.ts';
-import { groupTarget, mapChanges, sameTarget, saveMapChanges, setMapChange } from '../../studio/map-changes.ts';
+import { groupTarget } from '../../studio/map-changes.ts';
+import MapChanges from './MapChanges.vue';
 
 const props = defineProps<{ rules: Rule[], spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ back: [], bases: [] }>();
@@ -105,7 +79,7 @@ function select(value: number): void {
   list.value?.scrollTo(0, 0);
 }
 
-const editing = ref<MapChange>();
+const panel = useTemplateRef<InstanceType<typeof MapChanges>>('panel');
 // The page shows the rules with the visitor's changes applied.
 const shownRules = computed(() => previewRules(props.rules));
 
@@ -117,70 +91,45 @@ function gemLevels(entry: Card): number[] {
   return found ? found[1].split(',').map(Number) : [];
 }
 
-function edit(change: MapChange): void {
-  editing.value = { ...change };
-}
-
 function editItem(entry: Card, name: string): void {
   const levels = gemLevels(entry);
   const label = levels.length ? `${name} (ур. камня ${levels.join(', ')})` : name;
-  const change: MapChange = { target: name, kind: 'item', hideFrom: undefined, gemLevels: levels, label };
-  editing.value = { ...(mapChanges.value.find((own) => sameTarget(own, change)) ?? change) };
+  panel.value?.openTarget({ target: name, kind: 'item', gemLevels: levels, label });
 }
 
 function editGroup(entry: Card): void {
   const label = [entry.label, entry.extra].filter(Boolean).join(', ');
-  // A group that was already changed keeps the conditions it was saved under.
-  const target = groupTarget(entry.rule);
-  editing.value = { ...(mapChanges.value.find((own) => own.kind === 'group' && own.target === target) ?? { target, kind: 'group', gemLevels: [], label }) };
-}
-
-function editWide(kind: 'pool' | 'tier', target: string, label: string): void {
-  const change: MapChange = { target, kind, hideFrom: undefined, gemLevels: [], label };
-  editing.value = { ...(mapChanges.value.find((own) => sameTarget(own, change)) ?? change) };
-}
-
-function editTier(tier: string): void {
-  editWide('tier', tier, `Весь тир ${tier}`);
+  panel.value?.openTarget({ target: groupTarget(entry.rule), kind: 'group', gemLevels: [], label });
 }
 
 function editPool(entry: Card & { pool?: string }): void {
-  editWide('pool', entry.pool ?? '', `Вся группа «${entry.label}»`);
+  panel.value?.openTarget({ target: entry.pool ?? '', kind: 'pool', gemLevels: [], label: `Вся группа «${entry.label}»` });
 }
 
-const scopeNote = computed(() => {
-  const change = editing.value;
-  if (change === undefined)
-    return '';
+// What the published filter hides, before any choice of the visitor.
+const baseHides = computed(() => props.rules.filter((rule) => rule.enabled && /^Hide\b/u.test(rule.header)));
+const baseTiers = computed(() => {
+  const starts = new Map<string, number>();
 
-  if (change.kind === 'item')
-    return 'Остальные предметы группы не меняются.';
+  for (const rule of baseHides.value) {
+    const tier = /Market tier (\w+)/u.exec(rule.header)?.[1];
+    const start = Number(/^>=\s*(\d+)/u.exec(command(rule, 'AreaLevel'))?.[1] ?? 0);
+    if (tier && start)
+      starts.set(tier, Math.min(start, starts.get(tier) ?? start));
+  }
 
-  const spared = change.hideFrom && change.kind !== 'group' ? ' Тиры S и дороже не скрываются.' : '';
-  if (change.kind === 'tier')
-    return `Считается по текущей цене: предмет, попавший в тир ${change.target}, тоже подчинится. Exalted Orb и другая базовая валюта «вне тиров» сюда не входят.${spared}`;
-
-  return `Меняется вся группа, во всех тирах.${spared}`;
+  return [...starts].map(([name, start]) => ({ name, start }));
 });
+const pools = computed(() => [...new Set(props.rules.map((rule) => rulePool(rule)).filter((pool) => pool !== undefined))]
+  .map((id) => ({ id, label: poolLabels[id] ?? id }))
+  .sort((a, b) => a.label.localeCompare(b.label, 'ru')));
+const itemNames = computed(() => [...new Set(props.rules.filter((rule) => rulePool(rule) !== undefined || command(rule, 'AreaLevel'))
+  .flatMap((rule) => tags(rule, 'BaseType')))].sort());
 
-function apply(): void {
-  if (editing.value)
-    setMapChange(editing.value);
+// The last step stands for level 80 and above, so later custom levels are listed there too.
+const reach = (value: number): number => value === 80 ? 84 : value;
 
-  editing.value = undefined;
-}
-
-function undo(change: MapChange): void {
-  saveMapChanges(mapChanges.value.filter((entry) => !sameTarget(entry, change)));
-  editing.value = undefined;
-}
-
-function isChanged(entry: Card): boolean {
-  // Only the added or rewritten rules count: untouched rules keep their numbers and their thresholds.
-  return entry.rule.id <= 0 || mapChanges.value.some((change) => change.kind === 'group' && change.target === groupTarget(entry.rule));
-}
-
-const entries = computed(() => shownRules.value.flatMap((rule) => {
+const entries = computed(() => shownRules.value.flatMap((rule: ChangedRule) => {
   if (!rule.enabled || !/^Hide\b/u.test(rule.header))
     return [];
 
@@ -190,8 +139,10 @@ const entries = computed(() => shownRules.value.flatMap((rule) => {
 
   const start = Number(match[2]) + Number(match[1] === '>');
   const names = tags(rule, 'BaseType');
-  const tier = /Market tier (\w+)/u.exec(rule.header)?.[1];
-  const pool = rulePool(rule);
+  const header = rule.origin ?? rule.header;
+  const tier = /Market tier (\w+)/u.exec(header)?.[1];
+  const pool = rulePool({ ...rule, header });
+  const changed = rule.origin !== undefined;
   const classes = tags(rule, 'Class');
   const waystone = command(rule, 'WaystoneTier');
   const gear = command(rule, 'Rarity') === 'Normal Magic';
@@ -206,12 +157,12 @@ const entries = computed(() => shownRules.value.flatMap((rule) => {
   const label = pool ? poolLabels[pool] ?? pool : waystone ? 'Путевые камни' : gear ? 'Экипировка' : classes.join(', ') || 'Предметы';
   const text = [label, tier, extra, ...lines].join(' ').toLowerCase();
 
-  return [{ start, names, tier, pool, label, extra, text, conditions: lines, rule }];
+  return [{ start, names, tier, pool, label, extra, text, changed, conditions: lines, rule }];
 }));
 
 const steps = computed(() => Array.from({ length: 16 }, (_, index) => {
   const value = 80 - index;
-  const active = entries.value.filter((entry) => entry.start <= value);
+  const active = entries.value.filter((entry) => entry.start <= reach(value));
   const changes = active.filter((entry) => entry.start === value);
   const tiers = [...new Set(changes.map((entry) => entry.tier).filter(Boolean))];
   const label = tiers.join(' · ') || (changes.length ? '+' + changes.length : '');
@@ -219,16 +170,6 @@ const steps = computed(() => Array.from({ length: 16 }, (_, index) => {
   return { level: value, total: active.length, label };
 }));
 const maximum = computed(() => steps.value[0].total || 1);
-const activeTiers = computed(() => {
-  const tiers = new Map<string, number>();
-
-  for (const entry of entries.value) {
-    if (entry.tier && entry.start <= level.value)
-      tiers.set(entry.tier, Math.min(entry.start, tiers.get(entry.tier) ?? Infinity));
-  }
-
-  return [...tiers].map(([name, start]) => ({ name, start })).sort((a, b) => a.start - b.start);
-});
 const changeText = computed(() => {
   const changed = entries.value.filter((entry) => entry.start === level.value);
   const tiers = [...new Set(changed.map((entry) => entry.tier).filter(Boolean))];
@@ -239,7 +180,7 @@ const changeText = computed(() => {
   return changed.length ? 'С этого уровня действуют дополнительные условия скрытия.' : 'Новых скрытий нет. Действуют предыдущие пороги.';
 });
 // Gem rules differ only by their level, so each would get a card of its own. They merge into one card, like the runes.
-function mergeGemLevels<T extends { label: string, tier?: string, extra: string, names: string[] }>(group: T[]): T[] {
+function mergeGemLevels<T extends { label: string, changed: boolean, tier?: string, extra: string, names: string[] }>(group: T[]): T[] {
   const gems = new Map<string, { card: T, levels: number[] }>();
   const result: T[] = [];
 
@@ -250,7 +191,7 @@ function mergeGemLevels<T extends { label: string, tier?: string, extra: string,
       continue;
     }
 
-    const key = [entry.label, entry.tier, entry.extra.replace(/Уровень камня \d+/u, '')].join('|');
+    const key = [entry.label, entry.tier, entry.changed, entry.extra.replace(/Уровень камня \d+/u, '')].join('|');
     const found = gems.get(key);
     if (found) {
       found.card.names = [...new Set([...found.card.names, ...entry.names])];
@@ -270,7 +211,7 @@ function mergeGemLevels<T extends { label: string, tier?: string, extra: string,
 
 const blocks = computed(() => {
   const term = query.value.toLowerCase().trim();
-  const active = entries.value.filter((entry) => entry.start <= level.value && entry.text.includes(term));
+  const active = entries.value.filter((entry) => entry.start <= reach(level.value) && entry.text.includes(term));
 
   return [...Map.groupBy(active, (entry) => entry.start)]
     .sort(([a], [b]) => b - a)

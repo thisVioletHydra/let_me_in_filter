@@ -48,7 +48,7 @@
       <span v-else-if="settings || baseRules.length || mapChanges.length" title="Настройки лежат в этом браузере">✓ Сохранено</span>
       <span v-else class="default" title="Ты пока ничего не менял. Изменения сохранятся в этом браузере">Стандартные настройки</span>
       <button v-if="settings || baseRules.length || mapChanges.length" type="button" class="text-button" @click="resetSettings">
-        Сбросить
+        Сбросить всё
       </button>
     </div>
     <div class="top-actions">

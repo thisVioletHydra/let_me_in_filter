@@ -10,14 +10,18 @@ const marker = 'Loot Studio my map change';
 export type MapChange = {
   // An item name, a pool, a tier code or the conditions of a hiding rule.
   target: string,
-  // A pool is a market group such as Abyss, a group is one rule without items.
-  kind: 'item' | 'group' | 'pool' | 'tier',
+  // A pool is a market group such as Abyss, a group is one rule without items, a set is the visitor's own list.
+  kind: 'item' | 'set' | 'group' | 'pool' | 'tier',
+  names?: string[],
   // Undefined shows it at every level.
   hideFrom?: number,
   // Uncut gems are changed only for the levels of the card that was clicked.
   gemLevels: number[],
   label: string,
 };
+
+// A rewritten rule remembers where it came from, so the page keeps its group and tier.
+export type ChangedRule = Rule & { origin?: string };
 
 function read(): MapChange[] | undefined {
   try {
@@ -73,6 +77,10 @@ function changeFor(rule: Rule, name: string): MapChange | undefined {
   if (item)
     return item;
 
+  const set = changes.find((change) => change.kind === 'set' && change.names?.includes(name));
+  if (set)
+    return set;
+
   const wide = changes.find((change) => change.kind === 'pool' && change.target === rulePool(rule))
     ?? changes.find((change) => change.kind === 'tier' && change.target === tierOf(rule));
   // Hiding a whole category never takes the expensive tiers with it.
@@ -92,29 +100,37 @@ function changeNamed(rule: Rule, names: string[], shown: Set<string>): Rule[] {
   if (isHide(rule) && zoneHide === false)
     return [rule];
 
-  const result: Rule[] = [];
-  let id = rule.id;
+  const result: ChangedRule[] = [];
+  const untouched = parts.get(undefined);
+  if (untouched)
+    result.push(withoutName(rule, untouched));
+
+  // The untouched part keeps the rule number.
+  let id = untouched ? 0 : rule.id;
+  const origin = rule.header;
   for (const [change, part] of parts) {
-    if (change === undefined) {
-      result.push({ ...withoutName(rule, part), id });
-      id = 0;
+    if (change === undefined)
       continue;
-    }
 
     // Items that are only ever hidden have no look of their own, so they get a plain one.
     const listed = zoneHide ? part.filter((name) => shown.has(name) === false) : part;
+    if (change.hideFrom === undefined && listed.length === 0)
+      continue;
+
+    // A chosen level replaces the published one. It is added once: by the show rule, or by the hide rule of an item without one.
+    const hidden = zoneHide ? listed : part;
+    if (change.hideFrom !== undefined && hidden.length) {
+      const lines = conditions(withoutName(rule, hidden)).filter((line) => isArea(line) === false);
+      result.push({ id: 0, enabled: rule.enabled, header: `Hide # ${marker}`, origin, lines: [...lines, `AreaLevel >= ${change.hideFrom}`] });
+    }
+
     if (listed.length === 0)
       continue;
 
     const own = withoutName(rule, listed);
-    const bare = own.lines.filter((line) => isArea(line) === false);
-    if (change.hideFrom !== undefined) {
-      const kept = conditions({ ...own, lines: bare });
-      result.push({ id: 0, enabled: rule.enabled, header: `Hide # ${marker}`, lines: [...kept, `AreaLevel >= ${change.hideFrom}`] });
-    }
-
     if (zoneHide) {
-      result.push({ id: 0, enabled: rule.enabled, header: `Show # ${marker}`, lines: [...conditions({ ...own, lines: bare }), 'SetFontSize 36'] });
+      const lines = conditions(own).filter((line) => isArea(line) === false);
+      result.push({ id: 0, enabled: rule.enabled, header: `Show # ${marker}`, origin, lines: [...lines, 'SetFontSize 36'] });
     } else {
       // Show rules lose their upper zone limit and keep their looks.
       result.push({ ...own, id, lines: own.lines.filter((line) => !(isArea(line) && line.includes('<'))) });
@@ -131,7 +147,9 @@ function changeGroup(rule: Rule): Rule[] {
   if (change === undefined)
     return [rule];
 
-  return change.hideFrom === undefined ? [] : [{ ...rule, lines: rule.lines.map((line) => isArea(line) ? `AreaLevel >= ${change.hideFrom}` : line) }];
+  const rewritten: ChangedRule = { ...rule, origin: rule.header, lines: rule.lines.map((line) => isArea(line) ? `AreaLevel >= ${change.hideFrom}` : line) };
+
+  return change.hideFrom === undefined ? [] : [rewritten];
 }
 
 export function withMapChanges(draft: FilterDocument): FilterDocument {
