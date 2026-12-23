@@ -2141,7 +2141,7 @@ BaseType == "Gemini Bow"
 ItemLevel >= 80
 Corrupted False
 Identified True
-HasExplicitMod >=1 "Tyrannical" "Merciless" "of Acclaim" "of Amanamu"
+HasExplicitMod >=1 "Tyrannical" "Merciless"
 SetFontSize 45
 SetBorderColor 186 120 255 255
 SetBackgroundColor 45 35 49 244
@@ -2150,24 +2150,11 @@ PlayEffect Purple Temp
 
 Show # Magic bases | affix
 Rarity == Magic
-BaseType == "Elaborate Sandals" "Blacksteel Sabatons" "Dragonscale Boots"
+BaseType == "Blacksteel Sabatons"
 ItemLevel >= 82
 Corrupted False
 Identified True
 HasExplicitMod >=1 "Hellion's"
-SetFontSize 45
-SetBorderColor 186 120 255 255
-SetBackgroundColor 45 35 49 244
-MinimapIcon 0 Purple Cross
-PlayEffect Purple Temp
-
-Show # Magic bases | affix
-Rarity == Magic
-BaseType == "Ancestral Tiara"
-ItemLevel >= 80
-Corrupted False
-Identified True
-HasExplicitMod >=1 "Unassailable"
 SetFontSize 45
 SetBorderColor 186 120 255 255
 SetBackgroundColor 45 35 49 244
@@ -2181,32 +2168,6 @@ ItemLevel >= 80
 Corrupted False
 Identified True
 HasExplicitMod >=1 "Sorceror's"
-SetFontSize 45
-SetBorderColor 186 120 255 255
-SetBackgroundColor 45 35 49 244
-MinimapIcon 0 Purple Cross
-PlayEffect Purple Temp
-
-Show # Magic bases | affix
-Rarity == Magic
-BaseType == "Chiming Staff"
-ItemLevel >= 80
-Corrupted False
-Identified True
-HasExplicitMod >=1 "Thunderous"
-SetFontSize 45
-SetBorderColor 186 120 255 255
-SetBackgroundColor 45 35 49 244
-MinimapIcon 0 Purple Cross
-PlayEffect Purple Temp
-
-Show # Magic bases | affix
-Rarity == Magic
-BaseType == "Gold Ring"
-ItemLevel >= 80
-Corrupted False
-Identified True
-HasExplicitMod >=1 "of Archaeology"
 SetFontSize 45
 SetBorderColor 186 120 255 255
 SetBackgroundColor 45 35 49 244
@@ -2251,6 +2212,7 @@ Rarity == Magic
 BaseType == "Ornate Knife" "Gemini Bow" "Plate Piercer" "Attuned Wand" "Siphoning Wand"
 ItemLevel >= 80
 Corrupted False
+Identified False
 SetFontSize 40
 SetBorderColor 140 77 235 255
 SetBackgroundColor 45 35 49 244
@@ -2258,39 +2220,10 @@ MinimapIcon 1 Purple Cross
 
 Show # Magic bases | check
 Rarity == Magic
-BaseType == "Elaborate Sandals" "Blacksteel Sabatons" "Dragonscale Boots"
+BaseType == "Blacksteel Sabatons"
 ItemLevel >= 82
 Corrupted False
-SetFontSize 40
-SetBorderColor 140 77 235 255
-SetBackgroundColor 45 35 49 244
-MinimapIcon 1 Purple Cross
-
-Show # Magic bases | check
-Rarity == Magic
-BaseType == "Ancestral Tiara" "Gold Ring" "Gemini Crossbow" "Chiming Staff"
-ItemLevel >= 80
-Corrupted False
-SetFontSize 40
-SetBorderColor 140 77 235 255
-SetBackgroundColor 45 35 49 244
-MinimapIcon 1 Purple Cross
-
-Show # Magic bases | check
-Rarity == Magic
-BaseType == "Solar Amulet" "Spiral Wraps"
-ItemLevel >= 80
-Corrupted False
-SetFontSize 40
-SetBorderColor 140 77 235 255
-SetBackgroundColor 45 35 49 244
-MinimapIcon 1 Purple Cross
-
-Show # Magic bases | check
-Rarity == Magic
-BaseType == "Elegant Crossbow"
-ItemLevel >= 75
-Corrupted False
+Identified False
 SetFontSize 40
 SetBorderColor 140 77 235 255
 SetBackgroundColor 45 35 49 244
@@ -2339,16 +2272,6 @@ Show # White craft bases
 Rarity == Normal
 BaseType == "Blacksteel Sabatons"
 ItemLevel >= 82
-Corrupted False
-SetFontSize 40
-SetBorderColor 140 77 235 255
-SetBackgroundColor 45 35 49 244
-MinimapIcon 1 Purple Cross
-
-Show # White craft bases
-Rarity == Normal
-BaseType == "Attuned Wand" "Siphoning Wand" "Gemini Crossbow" "Chiming Staff"
-ItemLevel >= 80
 Corrupted False
 SetFontSize 40
 SetBorderColor 140 77 235 255

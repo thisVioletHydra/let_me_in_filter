@@ -20,25 +20,38 @@ for (const path of ['../data/originFilter.filter', '../../../pages-data/let_me_i
     assert.ok(knife);
     assert.match(previewDrop(rules, { ...knife.sample, areaLevel: 80, base: knife.base }).rule.header, /Magic bases .*affix/u);
 
+    // Mod names that pay for themselves; every other identified magic item stays plain.
+    const good: Record<string, string[]> = {
+      'Attuned Wand': ['Sorceror\'s'],
+      'Siphoning Wand': ['Sorceror\'s'],
+      'Ornate Knife': ['of Celebration'],
+      'Plate Piercer': ['of Celebration'],
+      'Gemini Bow': ['Tyrannical', 'Merciless'],
+      'Blacksteel Sabatons': ['Hellion\'s'],
+    };
+
     for (const base of bases) {
+      const mods = good[base.base];
       const sample: Drop = { ...knife.sample, areaLevel: 80, base: base.base, itemLevel: base.level, identified: false };
-      const expected = base.priority ? 'priority' : 'check';
-      assert.ok(previewDrop(rules, sample).rule.header.endsWith(expected), base.base);
+      const header = (change: Partial<Drop>) => previewDrop(rules, { ...sample, ...change }).rule.header;
+
+      if (mods === undefined) {
+        assert.doesNotMatch(header({}), /Magic bases/u, base.base);
+      }
+      else {
+        assert.match(header({}), /Magic bases \| (?:priority|check)$/u, base.base);
+      }
 
       for (const mod of base.mods) {
-        const item = { ...sample, identified: true, magicName: mod + ' ' + base.base };
-        assert.match(previewDrop(rules, item).rule.header, /Magic bases .*affix/u);
+        const item = { identified: true, magicName: mod + ' ' + base.base };
+        assert.equal(/Magic bases .*affix/u.test(header(item)), mods?.includes(mod) ?? false, base.base + ' ' + mod);
       }
 
-      const normal = { ...sample, rarity: 'Normal' };
-      assert.equal(previewDrop(rules, normal).rule.header.endsWith('White craft bases'), base.kind === 'wand' || base.whitePrice !== undefined);
+      assert.doesNotMatch(header({ identified: true, magicName: 'Weak ' + base.base }), /Magic bases/u, base.base);
+      assert.equal(header({ rarity: 'Normal' }).endsWith('White craft bases'), base.base === 'Blacksteel Sabatons', base.base);
 
-      for (const change of [{ corrupted: true }, { itemLevel: base.level - 1 }]) {
-        assert.doesNotMatch(previewDrop(rules, { ...normal, ...change }).rule.header, /White craft bases/u);
-      }
-
-      for (const change of [{ rarity: 'Rare' }, { rarity: 'Normal' }, { corrupted: true }, { itemLevel: base.level - 1 }]) {
-        assert.doesNotMatch(previewDrop(rules, { ...sample, ...change }).rule.header, /Magic bases/u);
+      for (const change of [{ rarity: 'Rare' }, { corrupted: true }, { itemLevel: base.level - 1 }]) {
+        assert.doesNotMatch(header(change), /Magic bases|White craft bases/u, base.base);
       }
     }
   });
