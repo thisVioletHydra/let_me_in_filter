@@ -28,6 +28,7 @@
             </button>
           </nav>
           <EssenceCrafts v-if="direct" :key="current" :found="current" :league="league" :language="language" :snapshot="snapshot" :sprite-for="spriteFor" @copy="copy" />
+          <aside v-else-if="mode !== 'sell' && broken" role="alert"><AlertTriangle /><div><b>Этот крафт сейчас не делай</b><p>{{ broken }}</p></div></aside>
           <template v-else-if="mode !== 'sell'">
             <div class="shortcuts">
               <button @click="steps?.focus({ preventScroll: true }); steps?.scrollIntoView()">К шагам крафта ↓</button>
@@ -204,6 +205,8 @@ const recipe = computed(() => {
 
   return crafts[active.value.kind as keyof typeof crafts];
 });
+
+const broken = computed(() => recipe.value && 'broken' in recipe.value ? recipe.value.broken : '');
 
 // белый жезл и белая обувь отбираются внутри шагов
 const sieveName = computed(() => {
