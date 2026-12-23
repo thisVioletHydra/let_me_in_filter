@@ -127,7 +127,7 @@ const count = strategies.reduce((total, m) => total + m.guides.length, 0);
 const statusLabel: Record<string, string> = { works: 'Работает в 1.0', nerfed: 'Урезана в 1.0', unknown: 'Нет подтверждений' };
 const front = new Map(Object.entries({
   expedition: 'pop/expedition', ritual: 'king', conquer: 'pop/conquer', rune: 'pop/rune', abyss: 'pop/abyss', wild: 'pop/wild',
-  chaos: 'pop/chaos', trial: 'pop/trial', corruption: 'pop/corruption', essence: 'pop/essence', box: 'pop/box', circle: 'pop/circle', shrine: 'pop/shrine', wisp: 'pop/wisp', rogue: 'pop/rogue',
+  chaos: 'pop/chaos', trial: 'pop/trial', corruption: 'pop/corruption', essence: 'pop/essence-spikes', box: 'pop/box', circle: 'pop/circle', shrine: 'pop/shrine', wisp: 'pop/wisp', rogue: 'pop/rogue-archer',
 }));
 // Figures on a transparent background stick out above their gallery card.
 const popping = new Set(['corruption', 'essence', 'box', 'circle', 'wisp', 'rogue', 'abyss', 'wild', 'expedition', 'ritual', 'breach', 'conquer', 'rune', 'chaos', 'trial', 'shrine']);
