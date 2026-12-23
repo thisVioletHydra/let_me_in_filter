@@ -24,14 +24,14 @@
     </div>
 
     <h2>Префиксы и суффиксы</h2>
-    <p class="meta">Ранг — моя оценка полезности для фарма, не официальный рейтинг. Диапазоны — первый тир патча 1.0.</p>
+    <p class="meta">Эти префиксы и суффиксы бывают на любой табличке. Ранг — моя оценка для фарма. Кнопка копирует английский текст для поиска на трейде.</p>
     <div class="columns">
       <div>
         <h3>Префиксы</h3>
         <ol class="mods">
           <li v-for="mod in data.prefixes" :key="mod.name" :class="'rank-' + mod.rank">
             <span class="rank">{{ mod.rank }}</span>
-            <div><strong>{{ mod.name }}</strong> <span class="roll">{{ mod.roll }}</span><p>{{ mod.why }}</p><small>Лучше для: {{ mod.fits.map(ruName).join(', ') }}</small></div>
+            <div><strong>{{ mod.name }}</strong> <span class="roll">{{ mod.roll }}</span><p>{{ mod.why }}</p><button class="copy" @click="copy(mod.en)"><code>{{ mod.en }}</code><span role="status">{{ copied === mod.en ? 'Скопировано' : 'Копировать' }}</span></button><small>Мой выбор для: {{ mod.fits.map(ruName).join(', ') }}</small></div>
           </li>
         </ol>
       </div>
@@ -40,18 +40,39 @@
         <ol class="mods">
           <li v-for="mod in data.suffixes" :key="mod.name" :class="'rank-' + Math.min(mod.rank, 5)">
             <span class="rank">{{ mod.rank }}</span>
-            <div><strong>{{ mod.name }}</strong> <span class="roll">{{ mod.roll }}</span><p>{{ mod.why }}</p><small>Лучше для: {{ mod.fits.map(ruName).join(', ') }}</small></div>
+            <div><strong>{{ mod.name }}</strong> <span class="roll">{{ mod.roll }}</span><p>{{ mod.why }}</p><button class="copy" @click="copy(mod.en)"><code>{{ mod.en }}</code><span role="status">{{ copied === mod.en ? 'Скопировано' : 'Копировать' }}</span></button><small>Мой выбор для: {{ mod.fits.map(ruName).join(', ') }}</small></div>
           </li>
         </ol>
       </div>
     </div>
+
+    <details class="more">
+      <summary>Остальные общие моды</summary>
+      <div class="columns">
+        <div v-for="group in others" :key="group.title">
+          <h3>{{ group.title }}</h3>
+          <ul class="plain">
+            <li v-for="mod in group.mods" :key="mod.en"><span>{{ mod.ru }} <b class="roll">{{ mod.roll }}</b></span><button class="copy" @click="copy(mod.en)"><code>{{ mod.en }}</code><span role="status">{{ copied === mod.en ? 'Скопировано' : 'Копировать' }}</span></button></li>
+          </ul>
+        </div>
+      </div>
+    </details>
+
+    <h2>Свои суффиксы каждой таблички</h2>
+    <p class="meta">Выпадают только на этом типе. У Храма и Облучённой своих модов в базе нет.</p>
+    <div class="tabs" role="group" aria-label="Тип таблички">
+      <button v-for="item in ownTypes" :key="item" :aria-pressed="selected === item" @click="selected = item">{{ ruName(item) }}</button>
+    </div>
+    <ul class="plain own">
+      <li v-for="mod in ownMods" :key="mod.en"><span>{{ mod.ru }} <b class="roll">{{ mod.roll }}</b></span><button class="copy" @click="copy(mod.en)"><code>{{ mod.en }}</code><span role="status">{{ copied === mod.en ? 'Скопировано' : 'Копировать' }}</span></button></li>
+    </ul>
 
     <h2>Связь со стратегиями</h2>
     <div class="tb-grid">
       <article v-for="m in linked" :key="m.id" class="tb-card">
         <h3>{{ m.name }}</h3>
         <p>Табличка: {{ m.tablet }}</p>
-        <p>Брать: {{ m.take }}</p>
+        <p>Мой выбор: {{ m.take }}</p>
         <span class="badge" :class="m.statusValue">{{ m.statusLabel }}</span>
         <p class="status">{{ m.statusText }}</p>
         <button class="link" @click="emit('strategy', m.id)">Открыть маршруты →</button>
@@ -99,6 +120,10 @@ const types = computed(() => data.types.map(type => {
   return { ...type, icon: icons[type.item], price, divNote: exalted ? '≈ ' + type.divine + ' Div' : '' };
 }));
 
+const ownTypes = Object.keys(data.own) as (keyof typeof data.own)[];
+const selected = ref<keyof typeof data.own>('Abyss Tablet');
+const ownMods = computed(() => data.own[selected.value]);
+const others = [{ title: 'Префиксы', mods: data.otherPrefixes }, { title: 'Суффиксы', mods: data.otherSuffixes }];
 const copied = ref('');
 
 async function copy(text: string): Promise<void> {
@@ -129,6 +154,7 @@ const linked = computed(() => data.types.filter(t => t.mechanic).map(type => {
 
 <style scoped>
 .tablet-page { grid-area: 2 / 2 / 3 / -1; overflow: auto; min-width: 0; min-height: 0; container-type: inline-size; color: var(--text); background: radial-gradient(ellipse at top left, #242d48, transparent 55%), var(--well); font-size: 14px; line-height: 1.5; }
+.tablet-page > .own { padding-left: clamp(14px, 3cqw, 48px); }
 .tablet-page > * { max-width: 1390px; margin-left: auto; margin-right: auto; padding-left: clamp(14px, 3cqw, 48px); padding-right: clamp(14px, 3cqw, 48px); }
 .tablet-page > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 24px; }
 .tablet-page h1, .tablet-page h2, .tablet-page h3, .tablet-page ol, .tablet-page ul, .tablet-page p { margin: 0; }
@@ -166,6 +192,18 @@ const linked = computed(() => data.types.filter(t => t.mechanic).map(type => {
 .roll { color: #8ab4f8; font-weight: 600; margin-left: 6px; }
 .mods p { color: #c8d0e4; font-size: 13px; margin-top: 2px !important; }
 .mods small { color: #8a94ad; font-size: 12px; }
+.more { margin-top: 16px; }
+.more summary { cursor: pointer; color: #8ab4f8; margin-bottom: 12px; }
+.plain { list-style: none; display: grid; gap: 8px; }
+.plain li { display: grid; gap: 6px; padding: 10px 12px; border-radius: 10px; background: #1c2338; }
+.own { grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.tabs button { cursor: pointer; font: inherit; color: inherit; background: none; border: 1px solid #3a4560; border-radius: 999px; padding: 4px 14px; }
+.tabs button[aria-pressed=true] { background: #3b3566; border-color: #8ab4f8; }
+.copy code { min-width: 0; overflow-wrap: anywhere; text-align: left; font-size: 12px; }
+.copy span { flex: none; }
+.mods li > div { min-width: 0; flex: 1; }
+.mods .copy { width: 100%; margin: 6px 0; }
 .sources { margin: 28px auto 40px; color: #aab4cc; font-size: 13px; }
 .sources summary { cursor: pointer; }
 .sources a { color: #8ab4f8; }

@@ -1,7 +1,7 @@
 {
   "updated": "2026-12-23",
   "patch": "1.0 · Conquerors of Wraeclast",
-  "note": "Цены по типам — снимок poe.ninja от 22.12.2026, меняются почасово. Ранг модов — моя оценка для фарма.",
+  "note": "Цены по типам — снимок poe.ninja от 22.12.2026, меняются почасово. Ранг и «мой выбор» — моя оценка для фарма.",
   "types": [
     {
       "item": "Overseer Tablet",
@@ -70,7 +70,8 @@
         "Delirium Tablet",
         "Abyss Tablet",
         "Ritual Tablet"
-      ]
+      ],
+      "en": "#% increased Gold found in Map"
     },
     {
       "name": "Редкие сундуки",
@@ -80,7 +81,8 @@
       "fits": [
         "Temple Tablet",
         "Breach Tablet"
-      ]
+      ],
+      "en": "Map contains # additional Rare Chests"
     },
     {
       "name": "Редкие монстры",
@@ -90,7 +92,8 @@
       "fits": [
         "Abyss Tablet",
         "Expedition Tablet"
-      ]
+      ],
+      "en": "Map has #% increased number of Rare Monsters"
     },
     {
       "name": "Редкость предметов на карте",
@@ -99,7 +102,8 @@
       "why": "Чаще выпадают более дорогие предметы.",
       "fits": [
         "Delirium Tablet"
-      ]
+      ],
+      "en": "#% increased Rarity of Items found in Map"
     },
     {
       "name": "Размер стаи",
@@ -108,7 +112,8 @@
       "why": "Больше врагов за раз, удобно для фарма волн.",
       "fits": [
         "Ritual Tablet"
-      ]
+      ],
+      "en": "#% increased Pack Size in Map"
     }
   ],
   "suffixes": [
@@ -120,7 +125,8 @@
       "fits": [
         "Temple Tablet",
         "Breach Tablet"
-      ]
+      ],
+      "en": "Map has #% increased chance to contain Essences"
     },
     {
       "name": "Шанс на сундуки с силой",
@@ -130,7 +136,8 @@
       "fits": [
         "Delirium Tablet",
         "Abyss Tablet"
-      ]
+      ],
+      "en": "Map has #% increased chance to contain Strongboxes"
     },
     {
       "name": "Шанс на Азмерийских духов",
@@ -139,7 +146,8 @@
       "why": "Духи открывают отдельные награды стратегий.",
       "fits": [
         "Expedition Tablet"
-      ]
+      ],
+      "en": "Map has #% increased chance to contain Azmeri Spirits"
     },
     {
       "name": "Шанс на святилища",
@@ -148,7 +156,8 @@
       "why": "Святилища дают усиления и награды.",
       "fits": [
         "Ritual Tablet"
-      ]
+      ],
+      "en": "Map has #% increased chance to contain Shrines"
     },
     {
       "name": "Количество Waystone",
@@ -157,17 +166,19 @@
       "why": "Больше Waystone — больше карт на следующий запуск. В 1.0 не растёт шанс выпадения осколков кризиса, Origin Cradle и Origin Spark. На сами Waystone эффект остаётся.",
       "fits": [
         "Overseer Tablet"
-      ]
+      ],
+      "en": "#% increased Quantity of Waystones found in Map"
     },
     {
-      "name": "Дополнительные случайные модификаторы карты",
+      "name": "Дополнительный случайный модификатор карты",
       "roll": "+1",
       "rank": 6,
-      "why": "Повышает сложность и награды. Источники расходятся: один пишет 1–2, другой 1.",
+      "why": "Повышает сложность и награды.",
       "fits": [
         "Overseer Tablet",
         "Irradiated Tablet"
-      ]
+      ],
+      "en": "Map has # additional random Modifier"
     }
   ],
   "sources": [
@@ -186,7 +197,377 @@
     {
       "title": "Патчноут 1.0 · guidesofexile (неофициальная копия)",
       "url": "https://guidesofexile.com/poe2/patch-notes-1-0"
+    },
+    {
+      "title": "th.gl · все моды табличек",
+      "url": "https://pathofexile2.th.gl/guides/all-precursor-tablet-modifiers"
+    },
+    {
+      "title": "poe2way · база табличек (1.0, помечена непроверенной)",
+      "url": "https://www.poe2way.com/db/tablets/en"
+    },
+    {
+      "title": "poe2crafting · моды Делириума (1.0)",
+      "url": "https://poe2crafting.com/modifiers/delirium-tablet"
     }
   ],
-  "unverified": "Не проверено: официальный патчноут 1.0 (страница не отдала текст), обсуждения на Reddit, точные английские тексты модов для поиска на трейде и свежие цены по отдельным модам. Связь модов с типами табличек — моя оценка, а не правило игры."
+  "unverified": "Тексты модов взяты из баз сообщества по 1.0, а не из игры. Общие моды и моды Делириума совпадают в нескольких источниках, моды Разлома есть в двух (формулировки местами расходятся), моды Бездны в двух, моды Экспедиции, Ритуала и Надзирателя только в одном (th.gl). Если поиск на трейде не находит строку, выбери мод в подсказке трейда по первым словам. Официальный патчноут 1.0 и Reddit не проверены, свежих цен по отдельным модам нет.",
+  "otherPrefixes": [
+    {
+      "ru": "Опыт на карте",
+      "roll": "12–18%",
+      "en": "#% increased Experience gain in Map"
+    },
+    {
+      "ru": "Магические монстры",
+      "roll": "30–40%",
+      "en": "Map has #% increased Magic Monsters"
+    },
+    {
+      "ru": "Редкость монстров",
+      "roll": "15–20%",
+      "en": "Map has #% increased Monster Rarity"
+    },
+    {
+      "ru": "Эффективность монстров",
+      "roll": "10–15%",
+      "en": "Monsters have #% increased Effectiveness"
+    },
+    {
+      "ru": "Ещё один Азмерийский дух",
+      "roll": "1",
+      "en": "Map contains # additional Azmeri Spirit"
+    },
+    {
+      "ru": "Ещё одна сущность",
+      "roll": "1",
+      "en": "Map contains an additional Essence"
+    },
+    {
+      "ru": "Ещё один круг призыва",
+      "roll": "1",
+      "en": "Map contains an additional Summoning Circle"
+    },
+    {
+      "ru": "Ещё один изгнанник",
+      "roll": "1",
+      "en": "Map is inhabited by # additional Rogue Exile"
+    }
+  ],
+  "otherSuffixes": [
+    {
+      "ru": "Шанс на изгнанников",
+      "roll": "70–100%",
+      "en": "Map has #% increased chance to contain Rogue Exiles"
+    },
+    {
+      "ru": "Шанс на круг призыва",
+      "roll": "70–100%",
+      "en": "Map has #% increased chance to contain a Summoning Circle"
+    },
+    {
+      "ru": "Ещё одно святилище",
+      "roll": "1",
+      "en": "Map contains an additional Shrine"
+    },
+    {
+      "ru": "Ещё один ларец",
+      "roll": "1",
+      "en": "Map contains an additional Strongbox"
+    },
+    {
+      "ru": "Модификатор уникальных монстров",
+      "roll": "1",
+      "en": "Unique Monsters have # additional Rare Modifier"
+    }
+  ],
+  "own": {
+    "Abyss Tablet": [
+      {
+        "ru": "Редкие монстры из Бездн",
+        "roll": "2–3",
+        "en": "# additional Rare Monsters are spawned from Abysses in Map"
+      },
+      {
+        "ru": "Модификаторы Бездны у монстров",
+        "roll": "20–30%",
+        "en": "#% increased chance for Abyssal monsters in Map to have Abyssal Modifiers"
+      },
+      {
+        "ru": "Осквернённая валюта из Бездн",
+        "roll": "20–30%",
+        "en": "#% increased chance for Desecrated Currency from Abysses in Map"
+      },
+      {
+        "ru": "Награды из ям вдвое чаще",
+        "roll": "—",
+        "en": "Abyss Pits in Map are twice as likely to have Rewards"
+      },
+      {
+        "ru": "Эффективность за закрытые ямы",
+        "roll": "8–12%",
+        "en": "Abyssal Monsters have #% increased Effectiveness for each closed Pit, up to 100%"
+      },
+      {
+        "ru": "Шанс Abyssal Depths",
+        "roll": "10–20%",
+        "en": "Abysses in Map have #% increased chance to lead to an Abyssal Depths"
+      },
+      {
+        "ru": "Больше монстров из Бездн",
+        "roll": "20–30%",
+        "en": "Abysses in Map spawn #% increased Monsters"
+      },
+      {
+        "ru": "Ещё одна Бездна",
+        "roll": "1",
+        "en": "Map contains an additional Abyss"
+      },
+      {
+        "ru": "Шанс на четыре Бездны",
+        "roll": "20–40%",
+        "en": "Map has #% chance to contain four additional Abysses"
+      }
+    ],
+    "Breach Tablet": [
+      {
+        "ru": "Эффективность редких монстров Разлома",
+        "roll": "5–20%",
+        "en": "#% increased Effectiveness of Rare Breach Monsters in Map"
+      },
+      {
+        "ru": "Больше Hiveblood",
+        "roll": "30–60%",
+        "en": "#% increased Quantity of Hiveblood found in Map"
+      },
+      {
+        "ru": "Больше Wombgifts",
+        "roll": "30–60%",
+        "en": "#% increased Quantity of Wombgifts found in Map"
+      },
+      {
+        "ru": "Размер стаи в Разломах",
+        "roll": "5–15%",
+        "en": "Breaches in Map have #% increased Pack Size"
+      },
+      {
+        "ru": "Шанс на Vruun",
+        "roll": "20–50%",
+        "en": "Unstable Breaches in Map have #% increased chance to contain Vruun, Marshal of Xesht"
+      },
+      {
+        "ru": "Редкие монстры при стабилизации",
+        "roll": "1–2",
+        "en": "Unstable Breaches in Map spawn # additional Rare Monsters when Stabilised"
+      },
+      {
+        "ru": "Wombgifts выше уровнем",
+        "roll": "10–30%",
+        "en": "Wombgifts have #% chance to drop one Level higher in Map"
+      }
+    ],
+    "Delirium Tablet": [
+      {
+        "ru": "Стопки осколков Симулякра",
+        "roll": "15–30%",
+        "en": "#% increased Stack size of Simulacrum Splinters found in Map"
+      },
+      {
+        "ru": "Уникальные боссы",
+        "roll": "15–30%",
+        "en": "Delirium Encounters in Map are #% more likely to spawn Unique Bosses"
+      },
+      {
+        "ru": "Сила делириума",
+        "roll": "15–30%",
+        "en": "Delirium Fog in Map applies #% increased Deliriousness to Players"
+      },
+      {
+        "ru": "Туман тает медленнее",
+        "roll": "20–30%",
+        "en": "Delirium Fog in Map dissipates #% slower"
+      },
+      {
+        "ru": "Туман держится дольше",
+        "roll": "6–12 с",
+        "en": "Delirium Fog in Map lasts # additional seconds before dissipating"
+      },
+      {
+        "ru": "Трескающиеся зеркала",
+        "roll": "15–30%",
+        "en": "Delirium Fog in Map spawns #% increased Fracturing Mirrors"
+      },
+      {
+        "ru": "Осколки зеркала",
+        "roll": "12–26%",
+        "en": "Delirium Fog in Map spawns #% increased Mirror Shards"
+      },
+      {
+        "ru": "Стаи монстров делириума",
+        "roll": "15–30%",
+        "en": "Delirium Monsters in Map have #% increased Pack Size"
+      },
+      {
+        "ru": "Пауза таймера за редких",
+        "roll": "3–5 с",
+        "en": "Slaying Rare Monsters in Map pauses the Delirium Mirror Timer for # seconds"
+      }
+    ],
+    "Expedition Tablet": [
+      {
+        "ru": "Площадь взрыва",
+        "roll": "5–10%",
+        "en": "#% increased Expedition Explosive Area of Effect in Map"
+      },
+      {
+        "ru": "Редкость монстров экспедиции",
+        "roll": "15–25%",
+        "en": "#% increased Expedition Monster Rarity in Map"
+      },
+      {
+        "ru": "Больше логбуков",
+        "roll": "15–25%",
+        "en": "#% increased Quantity of Expedition Logbooks dropped by Runic Monsters in Map"
+      },
+      {
+        "ru": "Босс во льду",
+        "roll": "1",
+        "en": "Expeditions contain # Additional Boss encased in ice in Map"
+      },
+      {
+        "ru": "Стражи Verisium",
+        "roll": "1–2",
+        "en": "Expeditions contain # Additional Verisium Sentries in Map"
+      },
+      {
+        "ru": "Закопанные ларцы",
+        "roll": "1–2",
+        "en": "Expeditions contain # buried Strongboxes in Map"
+      },
+      {
+        "ru": "Реликвии Ваал",
+        "roll": "1–2",
+        "en": "Expeditions contain # Vaal Relics in Map"
+      },
+      {
+        "ru": "Шанс доп. Verisium Remnant",
+        "roll": "30–40%",
+        "en": "Expeditions have +#% Surpassing chance to contain an additional Verisium Remnant"
+      },
+      {
+        "ru": "Шанс удвоить рунических монстров",
+        "roll": "30–40%",
+        "en": "Expeditions have +#% Surpassing chance to Duplicate Runic Monsters in Map"
+      },
+      {
+        "ru": "Больше Verisium",
+        "roll": "15–25%",
+        "en": "Monsters from Verisium Remnants drop #% increased Verisium"
+      },
+      {
+        "ru": "Больше рунических маркеров",
+        "roll": "15–25%",
+        "en": "Map contains #% increased number of Runic Monster Markers"
+      },
+      {
+        "ru": "Первые рунические монстры редкие",
+        "roll": "1–2",
+        "en": "The first # unearthed Runic Monsters will be Rare Monsters in Map"
+      },
+      {
+        "ru": "Доп. рунический модификатор",
+        "roll": "25–35%",
+        "en": "Verisium Remnants have +#% chance to add an additional Runic Modifier in Map"
+      }
+    ],
+    "Ritual Tablet": [
+      {
+        "ru": "Дешевле отсрочка",
+        "roll": "20–30%",
+        "en": "Deferring Favours at Ritual Altars in Map costs #% reduced Tribute"
+      },
+      {
+        "ru": "Отложенные вернутся раньше",
+        "roll": "25–40%",
+        "en": "Favours Deferred at Ritual Altars in Map reappear #% sooner"
+      },
+      {
+        "ru": "Бесплатный реролл",
+        "roll": "3–6%",
+        "en": "Favours Rerolled at Ritual Altars in Map have #% chance to cost no Tribute"
+      },
+      {
+        "ru": "Больше дани за жертвы",
+        "roll": "18–30%",
+        "en": "Monsters Sacrificed at Ritual Altars in Map grant #% increased Tribute"
+      },
+      {
+        "ru": "Дешевле реролл",
+        "roll": "20–30%",
+        "en": "Rerolling Favours at Ritual Altars in Map costs #% reduced Tribute"
+      },
+      {
+        "ru": "Ожившие магические",
+        "roll": "35–70%",
+        "en": "Revived Monsters from Ritual Altars in Map have #% increased chance to be Magic"
+      },
+      {
+        "ru": "Ожившие редкие",
+        "roll": "25–40%",
+        "en": "Revived Monsters from Ritual Altars in Map have #% increased chance to be Rare"
+      },
+      {
+        "ru": "Доп. рероллы",
+        "roll": "1–3",
+        "en": "Ritual Altars in Map allow rerolling Favours # additional times"
+      },
+      {
+        "ru": "Чаще омены",
+        "roll": "35–70%",
+        "en": "Ritual Favours in Map have #% increased chance to be Omens"
+      }
+    ],
+    "Overseer Tablet": [
+      {
+        "ru": "Количество добычи боссов",
+        "roll": "13–20%",
+        "en": "#% increased Quantity of Items dropped by Map Bosses"
+      },
+      {
+        "ru": "Waystone с боссов",
+        "roll": "18–30%",
+        "en": "#% increased Quantity of Waystones dropped by Map Bosses"
+      },
+      {
+        "ru": "Редкость добычи боссов",
+        "roll": "35–60%",
+        "en": "#% increased Rarity of Items dropped by Map Bosses"
+      },
+      {
+        "ru": "Опыт с боссов",
+        "roll": "40–80%",
+        "en": "Map Bosses grant #% increased Experience"
+      },
+      {
+        "ru": "Доп. Азмерийские духи",
+        "roll": "1–2",
+        "en": "Map contains # additional Azmeri Spirits"
+      },
+      {
+        "ru": "Доп. сущности",
+        "roll": "1–2",
+        "en": "Map contains # additional Essences"
+      },
+      {
+        "ru": "Доп. святилища",
+        "roll": "1–2",
+        "en": "Map contains # additional Shrines"
+      },
+      {
+        "ru": "Доп. ларцы",
+        "roll": "1–2",
+        "en": "Map contains # additional Strongboxes"
+      }
+    ]
+  }
 }
