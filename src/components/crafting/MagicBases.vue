@@ -24,14 +24,13 @@
         <span class="affix"><Star /> Опознано с нужным свойством</span>
       </div>
       <div class="tools">
-        <h3>Что выпало?</h3>
+        <h3>Рецепты</h3>
         <button :aria-pressed="!white && !direct" @click="switchMode(false)">Синяя база</button>
         <button :aria-pressed="white && !direct" @click="switchMode(true)">Белая база</button>
-        <button :aria-pressed="direct" @click="direct = true">Без крови</button>
+        <button :aria-pressed="direct" @click="direct = true">Одна сущность</button>
       </div>
       <EssenceCrafts v-if="direct" :found="target?.base" :league="league" :language="language" :snapshot="snapshot" :sprite-for="spriteFor" @copy="copy" />
       <template v-else>
-        <p>{{ white ? 'Белая рамка · оружие с уровня предмета 80 и Blacksteel Sabatons с 82. Проверь основу до покупки крови.' : 'Начни с обуви или жезла. На посохе и самостреле сначала оцени урон. У лука и кинжалов четыре исхода, у кольца пять.' }}</p>
         <div class="gallery">
           <button v-for="base in candidates" :key="base.base" :aria-pressed="active === base" :class="white ? 'normal' : base.priority ? 'priority' : 'check'" @click="choose(base)">
             <span><img draggable="false" :src="art(base)" alt=""><small>{{ base.level }}+</small></span>
@@ -81,8 +80,8 @@
           </div>
         </article>
         <section class="resale">
-          <h3>Сначала оцени без крафта</h3>
-          <p>Эти основы могут потерять в цене при переходе в редкость.</p>
+          <h3>Продажа исходной базы</h3>
+          <p>Магический предмет может стоить дороже редкого с теми же свойствами.</p>
           <a v-for="base in resale" :key="base.base" :href="craftTrade(base, league, language, false)" target="_blank" rel="noopener">
             <img :src="art(base)" draggable="false" alt=""><span>{{ title(base) }} · {{ base.level }}+<small>{{ base.target }}</small></span>
             <strong v-if="snapshot">{{ base.prices }}</strong><ArrowUpRight />
@@ -144,7 +143,7 @@ const recipe = computed(() => {
 
   if (white.value && active.value.compOnly) {
     const weapon = active.value.kind === 'staff' ? crafts.staff : crafts.crossbow;
-    const prepare = [ 'Greater Orb of Transmutation', 'Проверь два свойства до траты крови', 'Примени сферу превращения и сферу усиления. Зажми Alt. Слабый префикс урона — остановись. Если скорости ещё нет и один суффикс можно заменить, переходи к сущности.' ];
+    const prepare = [ 'Greater Orb of Transmutation', 'Проверка префикса и суффикса', 'Примени сферу превращения и сферу усиления. Зажми Alt. Слабый префикс урона — остановись. Если скорости ещё нет и один суффикс можно заменить, переходи к сущности.' ];
 
     return { ...weapon, steps: [prepare, ...weapon.steps] };
   }
@@ -214,13 +213,13 @@ const message = computed(() => {
   if (item.sample.corrupted) return 'Осквернённая база не подходит.';
 
   if (target.value && (direct.value || base === undefined)) {
-    if (item.sample.rarity !== 'Magic') return 'Без крови нужна синяя база.';
+    if (item.sample.rarity !== 'Magic') return 'Для этого рецепта нужен магический предмет.';
 
     if (item.sample.itemLevel < target.value.level) return 'Уровень ниже порога поиска.';
 
     if (item.sample.identified === false) return 'Опознай предмет.';
 
-    return 'Без крови → ' + target.value.label + '. Сверь первое свойство и цену до крафта.';
+    return 'Одна сущность → ' + target.value.label + '. Проверь исходное свойство.';
   }
 
   if (base === undefined) return 'Этой базы в подборке нет.';
@@ -233,7 +232,7 @@ const message = computed(() => {
   if (item.sample.itemLevel < base.level) return 'Уровень предмета ниже порога фильтра или не указан.';
 
   if (direct.value) {
-    if (item.sample.rarity !== 'Magic') return 'Для крафта без крови нужна синяя база.';
+    if (item.sample.rarity !== 'Magic') return 'Для этого рецепта нужен магический предмет.';
 
     if (item.sample.identified === false) return 'Сначала опознай предмет.';
 
@@ -241,7 +240,7 @@ const message = computed(() => {
 
     if (base.base === 'Chiming Staff') return 'Если есть +5 к чарам молнии, сначала оцени посох без крафта.';
 
-    return 'Для этой базы нет проверенного рецепта без крови.';
+    return 'Для этой базы нет рецепта с одной сущностью.';
   }
 
   if (white.value) return 'Подходит по базе и уровню. Проверь первый шаг перед покупкой материалов.';
@@ -257,7 +256,7 @@ const message = computed(() => {
   if (base.kind === 'bow' && /Tyrannical|Merciless/u.test(item.sample.magicName ?? ''))
     return 'Проверь физический урон. При 160% и выше сначала оцени лук без крафта.';
 
-  if (base.focus === false) return 'Сравни цену в разделе «Сначала оцени без крафта».';
+  if (base.focus === false) return 'Сравни цену в разделе «Продажа исходной базы».';
 
   return base.mods.some(mod => item.sample.magicName?.includes(mod))
     ? 'Найдено нужное свойство. Сверь точное значение ниже.'

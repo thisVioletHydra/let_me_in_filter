@@ -1,7 +1,7 @@
 <template>
   <section class="targets">
-    <h3>Цель · 1 Divine после расходов</h3>
-    <p>Кандидаты для проверки. Прибыль в 1 Div пока не подтверждена. Сначала сравни несколько похожих лотов, потом решай, тратить ли сущность.</p>
+    <h3>Расчёт прибыли</h3>
+    <p>Целевой порог — 1 Divine за предмет после вычета расходов. Для этих рецептов он пока не подтверждён.</p>
     <nav aria-label="Тип основы">
       <button v-for="row in targets" :key="row.base" :aria-pressed="active === row" @click="active = row">{{ row.label }}</button>
     </nav>
@@ -13,14 +13,14 @@
         <a :href="link(false)" target="_blank" rel="noopener">Цена основы ↗</a>
       </div>
       <div>
-        <small>02　Одна сущность</small>
+        <small>02　Расходник</small>
         <button @click="emit('copy', material)">
           <img draggable="false" :src="spriteFor(active.essence)" alt="">{{ material }} <Copy />
         </button>
         <small>Проверь курс на бирже в игре</small>
       </div>
       <div>
-        <small>03　На редкой добавится</small>
+        <small>03　Новое свойство</small>
         <button @click="emit('copy', active.added[language])">{{ active.added[language] }} <Copy /></button>
         <a :href="link(true)" target="_blank" rel="noopener">Цена результата ↗</a>
       </div>
@@ -57,7 +57,7 @@ const { language, league, found } = defineProps<{
 }>();
 const emit = defineEmits<{ copy: [text: string] }>();
 const active = shallowRef(targets[0]);
-const labels = ['Основа', 'Сущность', 'Редкая вещь'];
+const labels = ['Основа', 'Сущность', 'Редкий предмет'];
 const values = ref(['', '', '']);
 const name = computed(() => language === 'EN' ? active.value.base : active.value.ru);
 const material = computed(() => local(active.value.essence, language));
