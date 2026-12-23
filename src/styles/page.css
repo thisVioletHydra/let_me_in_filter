@@ -4,11 +4,11 @@
  * #app raises specificity above the sections' own scoped styles.
  */
 #app .page-body {
-  max-width: none;
-  margin-inline: 0;
   padding: 20px 24px;
   scrollbar-gutter: stable;
 }
+/* Inner wrappers centre themselves; the item grid keeps its own margin, which makes room for the card. */
+#app .page-body:not(.collection) { max-width: none; margin-inline: 0; }
 /* The uniques title sits in a header above its own scrolling list. */
 #app .uniques > .page-body { padding-block-end: 10px; }
 #app .page-head {

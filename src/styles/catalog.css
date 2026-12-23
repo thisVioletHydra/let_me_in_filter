@@ -112,7 +112,7 @@ em { color: #d3dcff; font-style: normal; line-height: 1.55; }
   .collection { margin: 0; }
   .detail { display: none; }
   .inspecting .collection { visibility: hidden; }
-  .inspecting .detail { display: block; width: 100%; z-index: 1; }
+  .inspecting .detail { display: block; width: 100%; z-index: 1; background: var(--well); }
   .back { display: flex; }
 }
 @media (max-width: 800px) {
