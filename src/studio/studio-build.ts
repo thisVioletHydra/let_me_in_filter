@@ -3,9 +3,14 @@ import type { Plugin } from 'vite';
 import fsPromises from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import childProcess from 'node:child_process';
+import util from 'node:util';
 
 const moduleId = 'virtual:studio-build';
 const resolvedId = `\0${moduleId}`;
+const commitId = 'virtual:studio-commit';
+const resolvedCommitId = `\0${commitId}`;
+const execFile = util.promisify(childProcess.execFile);
 const trees = ['src', 'pages-data'];
 const manifestFiles = ['index.html', 'package.json', 'pnpm-lock.yaml', 'vite.config.ts'];
 
@@ -34,15 +39,32 @@ export function studioBuild(): Plugin {
     return hash.digest('hex').slice(0, 8);
   }
 
+  async function lastCommit(): Promise<{ hash: string, date: string } | null> {
+    try {
+      const { stdout } = await execFile('git', ['log', '-1', '--format=%h %cI'], { cwd: root });
+      const [hash = '', date = ''] = stdout.trim().split(' ');
+
+      return { hash, date };
+    } catch {
+      return null;
+    }
+  }
+
   return {
     name: 'let-me-in-studio-build',
     configResolved: (config) => {
       root = config.root;
     },
     resolveId: (id) => {
+      if (id === commitId)
+        return resolvedCommitId;
+
       return id === moduleId ? resolvedId : undefined;
     },
     load: async (id) => {
+      if (id === resolvedCommitId)
+        return `export default ${JSON.stringify(await lastCommit())};`;
+
       return id === resolvedId ? `export default ${JSON.stringify(await fingerprint())};` : undefined;
     },
     handleHotUpdate: async ({ file, server }) => {

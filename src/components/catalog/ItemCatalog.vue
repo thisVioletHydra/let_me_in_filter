@@ -2,6 +2,10 @@
   <main class="catalog" :class="{ inspecting }">
     <nav aria-label="Категории предметов" class="shelf">
       <h2><Gem :size="23" /> Loot Studio</h2>
+      <p v-if="commit" class="version">
+        <a :href="`https://github.com/thisVioletHydra/let_me_in_filter/commit/${commit.hash}`" target="_blank" rel="noopener" title="Последнее обновление сайта">{{ commit.hash }}</a>
+        · <time :datetime="commit.date">{{ updatedAt }}</time>
+      </p>
       <button v-for="entry in shortcuts" :key="entry.name" :aria-pressed="group === entry.name" @click="open(entry.name)">
         <component :is="entry.icon" :size="17" />{{ entry.name }}<small>{{ entry.count }}</small>
       </button>
@@ -142,6 +146,12 @@ import CatalogPrice from './CatalogPrice.vue';
 import CatalogRules from './CatalogRules.vue';
 import UniquesError from './UniquesError.vue';
 import UniquesLoading from './UniquesLoading.vue';
+
+import commit from 'virtual:studio-commit';
+
+const updatedAt = commit
+  ? new Date(commit.date).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  : '';
 
 const props = defineProps<{
   rates: ExchangeRates | undefined,
