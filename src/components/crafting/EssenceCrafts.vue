@@ -1,12 +1,13 @@
 <template>
   <section class="direct">
-    <h2>Улучшение магического предмета до редкого</h2>
-    <p>Большая сущность сохраняет исходные свойства и добавляет одно новое. Его значение выбирается случайно в указанном диапазоне.</p>
-    <p>Нужен опознанный предмет без осквернения и отражения. Проверь уровень базы и убедись, что добавляемого свойства ещё нет.</p>
-    <CraftTargets :found="found" :league="league" :language="language" :snapshot="snapshot" :sprite-for="spriteFor" @copy="emit('copy', $event)" />
-    <h3>Сравнение жезлов и посоха</h3>
+    <details>
+      <summary>Требования к основе</summary>
+      <p>Нужен опознанный магический предмет без осквернения и отражения. Убедись, что добавляемого свойства ещё нет. Сущность сохранит исходные свойства.</p>
+    </details>
+    <CraftTargets v-if="target" :active="target" :league="league" :language="language" :snapshot="snapshot" :sprite-for="spriteFor" @copy="emit('copy', $event)" />
+    <template v-else>
     <small v-if="snapshot">Instant Buyout · 23.12.2026 · первые три цены в Chaos. Разница по минимальным ценам учитывает стоимость основы и сущности. Продажи не подтверждены.</small>
-    <article v-for="row in essenceCrafts" :key="row.name">
+    <article v-for="row in essenceCrafts.filter(item => item.name === found)" :key="row.name">
       <header>
         <button @click="emit('copy', title(row))">
           <img :src="art(row.name)" draggable="false" alt="">{{ title(row) }} <Copy />
@@ -39,12 +40,15 @@
       <p v-else-if="snapshot && row.delta <= 0">Обе цены начинаются с 1 Chaos. Для перепродажи тратить сущность невыгодно.</p>
       <p v-else>При сравнении цен учитывай дополнительные свойства редких предметов.</p>
     </article>
+    </template>
   </section>
 </template>
 
 <script setup lang="ts">
 import type { ClientLanguage } from '../../studio/crafting/trade.ts';
 
+import { computed } from 'vue';
+import { targets } from '../../studio/crafting/targets.ts';
 import { Copy } from 'lucide-vue-next';
 import { essenceCrafts } from '../../studio/crafting/essences.ts';
 import { craftTrade } from '../../studio/crafting/trade.ts';
@@ -52,13 +56,14 @@ import { local } from './material-name.ts';
 
 import CraftTargets from './CraftTargets.vue';
 
-const { language } = defineProps<{
-  found?: string
+const { language, found } = defineProps<{
+  found: string
   language: ClientLanguage
   league: string
   snapshot: boolean
   spriteFor: (name: string) => string | undefined
 }>();
+const target = computed(() => targets.find(item => item.base === found));
 const emit = defineEmits<{ copy: [text: string] }>();
 
 function title(row: typeof essenceCrafts[number]) {
@@ -75,6 +80,7 @@ function chaos(amount: number) {
 </script>
 
 <style scoped>
+summary { cursor:pointer; color:#a6d2ff }
 .direct { margin-top:28px; line-height:1.55; overflow-wrap:anywhere }
 p, small { color:#b7c5dd; max-width:85ch }
 article { margin:22px 0; padding:clamp(14px, 2vw, 26px); border-radius:18px; background:#1c293e; border:1px solid #34445b }

@@ -1,0 +1,72 @@
+<template>
+  <nav aria-label="Выбор базы">
+    <label>
+      <span>Основа</span>
+      <select :value="current" @change="change">
+        <optgroup v-for="group in groups" :key="group.title" :label="group.title">
+          <option v-for="item in group.items" :key="item.base" :value="item.base">{{ name(item) }}</option>
+        </optgroup>
+      </select>
+    </label>
+    <div v-for="group in groups" :key="group.title" class="group">
+      <h3>{{ group.title }}</h3>
+      <button v-for="item in group.items" :key="item.base" :aria-pressed="current === item.base" @click="emit('choose', item.base)">
+        <img v-if="item.kind !== 'amulet'" draggable="false" :src="art(item.base)" alt="">
+        <Gem v-else />
+        <span>{{ name(item) }}<small>{{ item.level }}+ · {{ item.hint }}</small></span>
+      </button>
+    </div>
+  </nav>
+</template>
+
+<script setup lang="ts">
+import type { ClientLanguage } from '../../studio/crafting/trade.ts';
+
+import { Gem } from 'lucide-vue-next';
+import { targets } from '../../studio/crafting/targets.ts';
+
+import bases from '../../data/magic-bases.json';
+
+const { language } = defineProps<{ current: string, language: ClientLanguage }>();
+const emit = defineEmits<{ choose: [name: string] }>();
+const items = [
+  ...bases.map(item => ({ ...item, hint: item.focus ? item.target : 'Продажа базы' })),
+  ...targets.filter(row => !bases.some(item => item.base === row.base)).map(item => ({ ...item, hint: item.input.RU })),
+];
+const groups = [
+  { title: 'Броня', kinds: ['boots', 'gloves', 'helm'] },
+  { title: 'Украшения', kinds: ['ring', 'amulet'] },
+  { title: 'Оружие', kinds: ['wand', 'staff', 'crossbow', 'bow', 'dagger'] },
+].map(group => ({ title: group.title, items: items.filter(item => group.kinds.includes(item.kind)) }));
+
+function name(item: typeof items[number]) {
+  return language === 'EN' ? item.base : item.ru;
+}
+
+function art(base: string) {
+  return import.meta.env.BASE_URL + 'magic-bases/' + base.replaceAll(' ', '_') + '.webp';
+}
+
+function change(event: Event) {
+  if (event.target instanceof HTMLSelectElement) emit('choose', event.target.value);
+}
+</script>
+
+<style scoped>
+nav { position:sticky; top:16px; max-height:calc(100dvh - 115px); overflow:auto; scrollbar-width:thin; padding-right:14px; border-right:1px solid #30415a }
+label { display:none }
+h3,label span { color:#9bb0cb; font-size:12px; text-transform:uppercase; letter-spacing:.1em; margin:0 0 8px 9px }
+.group + .group { margin-top:20px }
+button,select { font:inherit; color:inherit; text-align:left; width:100%; background:transparent; border:1px solid transparent; border-radius:12px; padding:9px; display:flex; align-items:center; gap:10px; cursor:pointer }
+button:hover { background:#1d2b40 }
+button[aria-pressed=true],select { background:#223754; border-color:#688fbe }
+img,svg { width:36px; height:42px; object-fit:contain; flex:none; color:#ffd398 }
+span { font-weight:600; line-height:1.35 }
+small { display:block; margin-top:3px; font-weight:400; color:#adbfd7; font-size:12px }
+@container(max-width:900px) {
+  nav { position:static; padding:0; border:0; max-height:none }
+  .group { display:none }
+  label { display:block }
+  select { margin-top:6px; min-width:0; font-size:16px }
+}
+</style>

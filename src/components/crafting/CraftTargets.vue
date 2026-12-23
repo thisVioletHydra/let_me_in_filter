@@ -1,10 +1,5 @@
 <template>
   <section class="targets">
-    <h3>Расчёт прибыли</h3>
-    <p>Целевой порог — 1 Divine за предмет после вычета расходов. Для этих рецептов он пока не подтверждён.</p>
-    <nav aria-label="Тип основы">
-      <button v-for="row in targets" :key="row.base" :aria-pressed="active === row" @click="active = row">{{ row.label }}</button>
-    </nav>
     <div class="route">
       <div>
         <small>01　Синяя · ilvl {{ active.level }}+</small>
@@ -26,6 +21,8 @@
       </div>
     </div>
     <p>{{ active.note }}</p>
+    <h3>Расчёт прибыли</h3>
+    <p>Цель — 1 Divine после расходов. Доходность пока не подтверждена.</p>
     <small v-if="snapshot">Instant Buyout · 23.12.2026 · {{ active.history }}</small>
     <div class="route">
       <label v-for="(label, i) in labels" :key="label">{{ label }} · Div
@@ -43,54 +40,46 @@
 import type { ClientLanguage } from '../../studio/crafting/trade.ts';
 
 import { Copy } from 'lucide-vue-next';
-import { computed, ref, shallowRef, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { margin, targets } from '../../studio/crafting/targets.ts';
 import { craftTrade } from '../../studio/crafting/trade.ts';
 import { local } from './material-name.ts';
 
-const { language, league, found } = defineProps<{
-  found?: string
+const { language, league, active } = defineProps<{
+  active: typeof targets[number]
   league: string
   language: ClientLanguage
   snapshot: boolean
   spriteFor: (name: string) => string | undefined
 }>();
 const emit = defineEmits<{ copy: [text: string] }>();
-const active = shallowRef(targets[0]);
+
 const labels = ['Основа', 'Сущность', 'Редкий предмет'];
 const values = ref(['', '', '']);
-const name = computed(() => language === 'EN' ? active.value.base : active.value.ru);
-const material = computed(() => local(active.value.essence, language));
+const name = computed(() => language === 'EN' ? active.base : active.ru);
+const material = computed(() => local(active.essence, language));
 const delta = computed(() => {
   const [before, cost, after] = values.value.map(value => Number(value.replace(',', '.')));
 
   return margin(before, cost, after);
 });
 
-watch(() => found, name => {
-  const row = targets.find(item => item.base === name);
-
-  if (row) active.value = row;
-}, { immediate: true });
-
-watch([active, () => league], () => {
+watch(() => league, () => {
   values.value = ['', '', ''];
 });
 
 function link(finished: boolean) {
-  return craftTrade(active.value, league, language, false, finished);
+  return craftTrade(active, league, language, false, finished);
 }
 </script>
 
 <style scoped>
 .targets { margin:24px 0 36px; padding:clamp(14px,2vw,26px); background:#1c293e; border:1px solid #384863; border-radius:18px }
 h3 { margin:0 }
-nav, button { display:flex; gap:8px; align-items:center }
-nav { flex-wrap:wrap }
+button { display:flex; gap:8px; align-items:center }
 button, input, a { font:inherit; color:#dbeaff }
 button { background:transparent; border:0; padding:6px 0; cursor:pointer; text-align:left }
-nav button, a { background:#30415d; padding:6px 13px; border-radius:20px; text-decoration:none; display:inline-block }
-nav button[aria-pressed=true] { background:#adceff; color:#10223c }
+a { background:#30415d; padding:6px 13px; border-radius:20px; text-decoration:none; display:inline-block }
 button:hover, a:hover { text-decoration:underline }
 .route { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); gap:18px; margin:22px 0 }
 .route div { display:flex; flex-direction:column; align-items:flex-start; gap:6px }

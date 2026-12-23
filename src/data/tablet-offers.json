@@ -1,0 +1,564 @@
+{
+  "league": "Conquerors of Wraeclast",
+  "date": "23.12.2026",
+  "rates": {
+    "divine": 1,
+    "exalted": 298.4,
+    "chaos": 25.7
+  },
+  "offers": [
+    {
+      "item": "Delirium Tablet",
+      "ru": "плитка делириума",
+      "mods": [
+        {
+          "id": 1276056105,
+          "min": 0,
+          "label": "Золото на карте",
+          "roll": "25–35%",
+          "EN": "gold found",
+          "RU": "карте золота"
+        },
+        {
+          "id": 3836551197,
+          "min": 0,
+          "label": "Размер стопок осколков Симулякра",
+          "roll": "15–30%",
+          "EN": "simulacrum",
+          "RU": "симулякра"
+        }
+      ],
+      "total": 2397,
+      "prices": [
+        {
+          "amount": 14,
+          "currency": "chaos"
+        },
+        {
+          "amount": 14,
+          "currency": "chaos"
+        },
+        {
+          "amount": 15,
+          "currency": "chaos"
+        },
+        {
+          "amount": 15,
+          "currency": "chaos"
+        },
+        {
+          "amount": 15,
+          "currency": "chaos"
+        }
+      ]
+    },
+    {
+      "item": "Overseer Tablet",
+      "ru": "плитка смотрителя",
+      "mods": [
+        {
+          "id": 3119172063,
+          "min": 0,
+          "label": "Количество предметов с боссов",
+          "roll": "13–20%",
+          "EN": "quantity of it",
+          "RU": "чества пре"
+        },
+        {
+          "id": 4255069232,
+          "min": 0,
+          "label": "Редкость предметов с боссов",
+          "roll": "35–60%",
+          "EN": "rarity of it",
+          "RU": "кости пре"
+        }
+      ],
+      "total": 3753,
+      "prices": [
+        {
+          "amount": 5,
+          "currency": "chaos"
+        },
+        {
+          "amount": 6,
+          "currency": "chaos"
+        },
+        {
+          "amount": 7,
+          "currency": "chaos"
+        },
+        {
+          "amount": 90,
+          "currency": "exalted"
+        },
+        {
+          "amount": 9,
+          "currency": "chaos"
+        }
+      ]
+    },
+    {
+      "item": "Ritual Tablet",
+      "ru": "плитка ритуала",
+      "mods": [
+        {
+          "id": 4219853180,
+          "min": 0,
+          "label": "Шанс получить предзнаменования",
+          "roll": "35–70%",
+          "EN": "be omens",
+          "RU": "предзнамен"
+        },
+        {
+          "id": 937291386,
+          "min": 0,
+          "label": "Шанс бесплатного обновления",
+          "roll": "3–6%",
+          "EN": "no tribute",
+          "RU": "не стоить дани"
+        }
+      ],
+      "total": 1655,
+      "prices": [
+        {
+          "amount": 7,
+          "currency": "chaos"
+        },
+        {
+          "amount": 7,
+          "currency": "chaos"
+        },
+        {
+          "amount": 7,
+          "currency": "chaos"
+        },
+        {
+          "amount": 7,
+          "currency": "chaos"
+        },
+        {
+          "amount": 80,
+          "currency": "exalted"
+        }
+      ]
+    },
+    {
+      "item": "Breach Tablet",
+      "ru": "плитка разлома",
+      "mods": [
+        {
+          "id": 472809816,
+          "min": 0,
+          "label": "Количество даров утробы",
+          "roll": "30–60%",
+          "EN": "of wombgifts",
+          "RU": "даров утробы"
+        },
+        {
+          "id": 2889272422,
+          "min": 0,
+          "label": "Шанс на дар уровнем выше",
+          "roll": "10–30%",
+          "EN": "level higher",
+          "RU": "уровень выше"
+        }
+      ],
+      "total": 2695,
+      "prices": [
+        {
+          "amount": 2,
+          "currency": "chaos"
+        },
+        {
+          "amount": 2,
+          "currency": "chaos"
+        },
+        {
+          "amount": 2,
+          "currency": "chaos"
+        },
+        {
+          "amount": 3,
+          "currency": "chaos"
+        },
+        {
+          "amount": 3,
+          "currency": "chaos"
+        }
+      ]
+    },
+    {
+      "item": "Abyss Tablet",
+      "ru": "плитка бездны",
+      "mods": [
+        {
+          "id": 1070816711,
+          "min": 0,
+          "label": "Дополнительная Бездна",
+          "roll": "1",
+          "EN": "an additional abyss",
+          "RU": "ную бездну"
+        },
+        {
+          "id": 243380454,
+          "min": 0,
+          "label": "Редкие монстры из Бездн",
+          "roll": "2–3",
+          "EN": "from abyss",
+          "RU": "из бездн"
+        }
+      ],
+      "total": 860,
+      "prices": [
+        {
+          "amount": 3,
+          "currency": "chaos"
+        },
+        {
+          "amount": 3,
+          "currency": "chaos"
+        },
+        {
+          "amount": 3,
+          "currency": "chaos"
+        },
+        {
+          "amount": 3,
+          "currency": "chaos"
+        },
+        {
+          "amount": 3,
+          "currency": "chaos"
+        }
+      ]
+    },
+    {
+      "item": "Expedition Tablet",
+      "ru": "плитка экспедиции",
+      "mods": [
+        {
+          "id": 1083387327,
+          "min": 0,
+          "label": "Количество журналов экспедиции",
+          "roll": "15–25%",
+          "EN": "logbooks",
+          "RU": "журналов"
+        },
+        {
+          "id": 1640965354,
+          "min": 0,
+          "label": "Рунические маркеры",
+          "roll": "15–25%",
+          "EN": "monster markers",
+          "RU": "меток с рунич"
+        }
+      ],
+      "total": 4300,
+      "prices": [
+        {
+          "amount": 3,
+          "currency": "exalted"
+        },
+        {
+          "amount": 3,
+          "currency": "exalted"
+        },
+        {
+          "amount": 3,
+          "currency": "exalted"
+        },
+        {
+          "amount": 3,
+          "currency": "exalted"
+        },
+        {
+          "amount": 3,
+          "currency": "exalted"
+        }
+      ]
+    },
+    {
+      "item": "Temple Tablet",
+      "ru": "плитка храма",
+      "mods": [
+        {
+          "id": 1940774881,
+          "min": 0,
+          "label": "Шанс дополнительного кристалла",
+          "roll": "5–10%",
+          "EN": "additional crystal",
+          "RU": "дополнительного криста"
+        }
+      ],
+      "total": 8118,
+      "prices": [
+        {
+          "amount": 1,
+          "currency": "chaos"
+        },
+        {
+          "amount": 5,
+          "currency": "chaos"
+        },
+        {
+          "amount": 5,
+          "currency": "chaos"
+        },
+        {
+          "amount": 5,
+          "currency": "chaos"
+        },
+        {
+          "amount": 7,
+          "currency": "chaos"
+        }
+      ]
+    },
+    {
+      "item": "Delirium Tablet",
+      "ru": "плитка делириума",
+      "mods": [
+        {
+          "id": 1276056105,
+          "min": 0,
+          "label": "Золото на карте",
+          "roll": "25–35%",
+          "EN": "gold found",
+          "RU": "карте золота"
+        },
+        {
+          "id": 2306002879,
+          "min": 0,
+          "label": "Редкость предметов на карте",
+          "roll": "8–12%",
+          "EN": "rarity of items",
+          "RU": "редкости нах"
+        }
+      ],
+      "total": 1160,
+      "prices": [
+        {
+          "amount": 15,
+          "currency": "chaos"
+        },
+        {
+          "amount": 18,
+          "currency": "chaos"
+        },
+        {
+          "amount": 18,
+          "currency": "chaos"
+        },
+        {
+          "amount": 19,
+          "currency": "chaos"
+        },
+        {
+          "amount": 19,
+          "currency": "chaos"
+        }
+      ]
+    },
+    {
+      "item": "Irradiated Tablet",
+      "ru": "зараж.нная плитка",
+      "mods": [
+        {
+          "id": 588512487,
+          "min": 0,
+          "label": "Случайное свойство карты",
+          "roll": "1",
+          "EN": "random modifier",
+          "RU": "случайн.*свойств"
+        }
+      ],
+      "total": 5482,
+      "prices": [
+        {
+          "amount": 30,
+          "currency": "chaos"
+        },
+        {
+          "amount": 30,
+          "currency": "chaos"
+        },
+        {
+          "amount": 30,
+          "currency": "chaos"
+        },
+        {
+          "amount": 30,
+          "currency": "chaos"
+        },
+        {
+          "amount": 32,
+          "currency": "chaos"
+        }
+      ]
+    },
+    {
+      "item": "Overseer Tablet",
+      "ru": "плитка смотрителя",
+      "mods": [
+        {
+          "id": 3119172063,
+          "min": 0,
+          "label": "Количество предметов с боссов",
+          "roll": "13–20%",
+          "EN": "quantity of it",
+          "RU": "чества пре"
+        }
+      ],
+      "total": 10000,
+      "prices": [
+        {
+          "amount": 8,
+          "currency": "exalted"
+        },
+        {
+          "amount": 8,
+          "currency": "exalted"
+        },
+        {
+          "amount": 9,
+          "currency": "exalted"
+        },
+        {
+          "amount": 9,
+          "currency": "exalted"
+        },
+        {
+          "amount": 9,
+          "currency": "exalted"
+        }
+      ]
+    },
+    {
+      "item": "Temple Tablet",
+      "ru": "плитка храма",
+      "mods": [
+        {
+          "id": 1940774881,
+          "min": 10,
+          "label": "Шанс дополнительного кристалла",
+          "roll": "10%",
+          "EN": "10%.*crystal",
+          "RU": "10%.*кристал"
+        }
+      ],
+      "total": 1013,
+      "prices": [
+        {
+          "amount": 12,
+          "currency": "chaos"
+        },
+        {
+          "amount": 15,
+          "currency": "chaos"
+        },
+        {
+          "amount": 300,
+          "currency": "exalted"
+        },
+        {
+          "amount": 28,
+          "currency": "chaos"
+        },
+        {
+          "amount": 30,
+          "currency": "chaos"
+        }
+      ]
+    },
+    {
+      "item": "Delirium Tablet",
+      "ru": "плитка делириума",
+      "mods": [
+        {
+          "id": 1276056105,
+          "min": 35,
+          "label": "Золото на карте",
+          "roll": "35%",
+          "EN": "35%.*gold",
+          "RU": "35%.*золота"
+        },
+        {
+          "id": 3836551197,
+          "min": 30,
+          "label": "Размер стопок осколков Симулякра",
+          "roll": "30%",
+          "EN": "30%.*simul",
+          "RU": "30%.*симуля"
+        }
+      ],
+      "total": 21,
+      "prices": [
+        {
+          "amount": 1,
+          "currency": "divine"
+        },
+        {
+          "amount": 33,
+          "currency": "chaos"
+        },
+        {
+          "amount": 40,
+          "currency": "chaos"
+        },
+        {
+          "amount": 2,
+          "currency": "divine"
+        },
+        {
+          "amount": 2,
+          "currency": "divine"
+        }
+      ]
+    },
+    {
+      "item": "Overseer Tablet",
+      "ru": "плитка смотрителя",
+      "mods": [
+        {
+          "id": 3119172063,
+          "min": 20,
+          "label": "Количество предметов с боссов",
+          "roll": "20%",
+          "EN": "20%.*quantity",
+          "RU": "20%.*колич"
+        },
+        {
+          "id": 4255069232,
+          "min": 60,
+          "label": "Редкость предметов с боссов",
+          "roll": "60%",
+          "EN": "60%.*rarity",
+          "RU": "60%.*редк"
+        }
+      ],
+      "total": 33,
+      "prices": [
+        {
+          "amount": 90,
+          "currency": "chaos"
+        },
+        {
+          "amount": 90,
+          "currency": "chaos"
+        },
+        {
+          "amount": 95,
+          "currency": "chaos"
+        },
+        {
+          "amount": 100,
+          "currency": "chaos"
+        },
+        {
+          "amount": 4,
+          "currency": "divine"
+        }
+      ]
+    }
+  ]
+}
