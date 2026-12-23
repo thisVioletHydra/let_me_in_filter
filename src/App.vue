@@ -223,7 +223,7 @@ const prices = useStudioPrices(files);
 const scene = useDropScene({ draft, library, market, source, convertPrice: prices.convertPrice, notify, pages });
 
 // Item names in any text (guides, item cards, rules) become icon chips that open the catalog.
-const itemNames = computed(() => new Set([...describedItems(), ...draft.value.rules.flatMap((rule) => tags(rule, 'BaseType'))]));
+const itemNames = computed(() => new Set(['Grip of Kulemak', ...describedItems(), ...draft.value.rules.flatMap((rule) => tags(rule, 'BaseType'))]));
 function openCatalogItem(name: string): void {
   browsing.value = true;
   catalog.value?.openItem(name);

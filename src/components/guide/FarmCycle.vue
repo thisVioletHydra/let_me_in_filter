@@ -24,7 +24,7 @@
       <h3>Торговля · {{ league }}</h3>
       <div class="group">
         <div v-for="item in plan.trade" :key="item.EN" class="row">
-          <h4><ShoppingBag />{{ purpose(item.EN) }}</h4>
+          <h4><ShoppingBag /><ItemText :text="purpose(item.EN)" /></h4>
           <div>
             <a class="buy" :href="search(item)" target="_blank" rel="noopener">
               <img v-if="spriteFor(item.EN)" :src="spriteFor(item.EN)" draggable="false" alt="">
@@ -37,7 +37,7 @@
           <h4><Layers />Свойство плитки</h4>
           <div>
             <a class="buy" :href="search(tablet, plan.modifier.id)" target="_blank" rel="noopener"><Layers />Найти со свойством<ArrowUpRight /></a>
-            <small>{{ plan.modifier[client] }}</small>
+            <small><ItemText :text="plan.modifier[client]" /></small>
           </div>
         </div>
         <details>
@@ -49,7 +49,7 @@
       </div>
       <h3>Настройка маршрута</h3>
       <div class="group">
-        <div class="row"><h4><Lightbulb />{{ localize(plan.note.heading) }}</h4><ItemText :text="localize(plan.note.text)" /></div>
+        <div class="row"><h4><Lightbulb /><ItemText :text="localize(plan.note.heading)" /></h4><ItemText :text="localize(plan.note.text)" /></div>
         <details v-if="plan.passives.length">
           <summary><Network />Пассивки Атласа <small>{{ client }}</small></summary>
           <p><ItemText text="Открой дерево Атласа и вставляй по одному названию в строку поиска." /></p>

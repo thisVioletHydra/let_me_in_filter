@@ -1,0 +1,213 @@
+{
+  "ru": {
+    "Abyss Tablet": {
+      "ru": "Табличка Бездны",
+      "kind": "Таблички предтеч",
+      "stats": [
+        "Добавляет Бездны на карту.",
+        "Ориентир цены без учёта модов: 0.18 div (снимок 22.12.2026), сверь на трейде."
+      ],
+      "hint": "Ставится в башню предтеч и действует на карты вокруг неё."
+    },
+    "Breach Tablet": {
+      "ru": "Табличка Разлома",
+      "kind": "Таблички предтеч",
+      "stats": [
+        "Добавляет на карту потусторонний Разлом.",
+        "Ориентир цены без учёта модов: 0.1 div (снимок 22.12.2026), сверь на трейде."
+      ],
+      "hint": "Ставится в башню предтеч и действует на карты вокруг неё."
+    },
+    "Delirium Tablet": {
+      "ru": "Табличка Делириума",
+      "kind": "Таблички предтеч",
+      "stats": [
+        "Добавляет на карту Зеркало Делириума.",
+        "Ориентир цены без учёта модов: 0.52 div (снимок 22.12.2026), сверь на трейде."
+      ],
+      "hint": "Ставится в башню предтеч и действует на карты вокруг неё."
+    },
+    "Expedition Tablet": {
+      "ru": "Табличка Экспедиции",
+      "kind": "Таблички предтеч",
+      "stats": [
+        "Добавляет на карту калгуурскую Экспедицию.",
+        "Ориентир цены без учёта модов: 0.01 div (снимок 22.12.2026), сверь на трейде."
+      ],
+      "hint": "Ставится в башню предтеч и действует на карты вокруг неё."
+    },
+    "Ritual Tablet": {
+      "ru": "Табличка Ритуала",
+      "kind": "Таблички предтеч",
+      "stats": [
+        "Добавляет на карту алтари Ритуала.",
+        "Ориентир цены без учёта модов: 0.26 div (снимок 22.12.2026), сверь на трейде."
+      ],
+      "hint": "Ставится в башню предтеч и действует на карты вокруг неё."
+    },
+    "Waystones": {
+      "ru": "Путевые камни",
+      "kind": "Путевые камни",
+      "stats": [
+        "Открывают карты Атласа.",
+        "Чем выше уровень камня, тем выше уровень зоны, сильнее монстры и лучше добыча.",
+        "Камень можно изменить модами: карта становится сложнее и выгоднее.",
+        "Общей рыночной цены нет: она зависит от уровня и модов."
+      ]
+    },
+    "Lavish Wombgift": {
+      "ru": "Дар чрева (Lavish Wombgift)",
+      "kind": "Дары чрева",
+      "stats": [
+        "Выращивается на Древе Генезиса в предмет валюты.",
+        "Падает с монстров в Разломах.",
+        "Рыночной цены в базе сайта нет."
+      ]
+    },
+    "Amanamu's Void Omens": {
+      "ru": "Предзнаменования Пустоты Аманаму",
+      "kind": "Предзнаменования",
+      "stats": [
+        "Это группа предметов, а не один предмет: так в заметке о патче названы предзнаменования Аманаму из Бездны. Точный состав группы не подтверждён.",
+        "Пример, Omen of the Liege: следующее осквернение оружия или украшения гарантирует случайный мод Аманаму.",
+        "Единой рыночной цены у группы нет."
+      ]
+    },
+    "Abyssal Omens": {
+      "ru": "Предзнаменования Бездны",
+      "kind": "Предзнаменования",
+      "stats": [
+        "Это группа предзнаменований для осквернения (Desecration), а не один предмет.",
+        "Omen of Sinistral / Dextral Necromancy: осквернение добавит только префиксы или только суффиксы.",
+        "Omen of Abyssal Echoes: при раскрытии осквернённых модов можно один раз перебросить варианты.",
+        "Omen of Light: следующая сфера отмены уберёт только осквернённые моды.",
+        "Единой рыночной цены у группы нет."
+      ]
+    },
+    "Inscribed Ultimatum": {
+      "ru": "Начертанный Ультиматум",
+      "kind": "Начертанные Ультиматумы",
+      "stats": [
+        "Пропуск в Испытание Хаоса."
+      ],
+      "hint": "Отнесите этот предмет в Храм Хаоса, чтобы принять участие в Испытании Хаоса."
+    },
+    "Temple Tablet": {
+      "ru": "Плитка Храма",
+      "kind": "Таблички предтеч",
+      "stats": [
+        "Добавляет на карту маяки ваал.",
+        "Ориентир цены без учёта модов: 0.05 div (снимок 22.12.2026), сверь на трейде."
+      ],
+      "hint": "Ставится в башню предтеч и действует на карты вокруг неё."
+    },
+    "Ancient Crisis Fragment": {
+      "ru": "Древний переломный фрагмент",
+      "kind": "Фрагменты",
+      "stats": [
+        "Резной кусок чего-то более древнего, чем сами ваал."
+      ],
+      "hint": "Можно поместить в дверь Горящего монолита."
+    },
+    "Faded Crisis Fragment": {
+      "ru": "Истёртый переломный фрагмент",
+      "kind": "Фрагменты",
+      "stats": [
+        "Переломный фрагмент того же набора, что и Ancient Crisis Fragment. Официальный текст этого предмета в источнике не приведён."
+      ]
+    },
+    "Weathered Crisis Fragment": {
+      "ru": "Выцветший переломный фрагмент",
+      "kind": "Фрагменты",
+      "stats": [
+        "Переломный фрагмент того же набора, что и Ancient Crisis Fragment. Официальный текст этого предмета в источнике не приведён."
+      ]
+    }
+  },
+  "en": {
+    "Abyss Tablet": {
+      "en": "Abyss Tablet",
+      "kind": "Precursor Tablet",
+      "stats": [
+        "Adds Abysses to a Map"
+      ]
+    },
+    "Breach Tablet": {
+      "en": "Breach Tablet",
+      "kind": "Precursor Tablet",
+      "stats": [
+        "Adds an Otherworldly Breach to a Map"
+      ]
+    },
+    "Delirium Tablet": {
+      "en": "Delirium Tablet",
+      "kind": "Precursor Tablet",
+      "stats": [
+        "Adds a Mirror of Delirium to a Map"
+      ]
+    },
+    "Expedition Tablet": {
+      "en": "Expedition Tablet",
+      "kind": "Precursor Tablet",
+      "stats": [
+        "Adds a Kalguuran Expedition to a Map"
+      ]
+    },
+    "Ritual Tablet": {
+      "en": "Ritual Tablet",
+      "kind": "Precursor Tablet",
+      "stats": [
+        "Adds Ritual Altars to a Map"
+      ]
+    },
+    "Waystones": {
+      "en": "Waystones",
+      "kind": "Waystone",
+      "stats": [
+        "Used to travel to Maps on the Atlas",
+        "Higher tiers open higher level areas with harder monsters and better drops"
+      ]
+    },
+    "Lavish Wombgift": {
+      "en": "Lavish Wombgift",
+      "kind": "Wombgift",
+      "stats": [
+        "Can grow into a Currency Item on the Genesis Tree"
+      ]
+    },
+    "Amanamu's Void Omens": {
+      "en": "Amanamu's Void Omens",
+      "kind": "Omen group",
+      "stats": [
+        "Omen of the Liege: your next Weapon or Jewellery Desecration attempt will guarantee a random Amanamu modifier"
+      ]
+    },
+    "Abyssal Omens": {
+      "en": "Abyssal Omens",
+      "kind": "Omen group",
+      "stats": [
+        "Desecration and Desecrated modifier omens: Necromancy, Abyssal Echoes, Light and others"
+      ]
+    },
+    "Temple Tablet": {
+      "en": "Temple Tablet",
+      "kind": "Precursor Tablet",
+      "stats": []
+    },
+    "Ancient Crisis Fragment": {
+      "en": "Ancient Crisis Fragment",
+      "kind": "Pinnacle Key",
+      "stats": []
+    },
+    "Faded Crisis Fragment": {
+      "en": "Faded Crisis Fragment",
+      "kind": "Pinnacle Key",
+      "stats": []
+    },
+    "Weathered Crisis Fragment": {
+      "en": "Weathered Crisis Fragment",
+      "kind": "Pinnacle Key",
+      "stats": []
+    }
+  }
+}

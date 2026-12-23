@@ -1,9 +1,10 @@
 import descriptions from '../../data/item-descriptions.ru.json';
+import reference from '../../data/reference-items.json';
 import aliases from '../../data/item-aliases.json';
 
 // Russian display names and everyday forms (lowercased) → English catalog name.
 const russianToEnglish = new Map<string, string>();
-for (const [english, info] of Object.entries(descriptions as Record<string, { ru?: string }>)) {
+for (const [english, info] of Object.entries({ ...reference.ru, ...descriptions } as Record<string, { ru?: string }>)) {
   if (info.ru)
     russianToEnglish.set(info.ru.toLowerCase(), english);
 }

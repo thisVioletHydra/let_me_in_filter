@@ -46,8 +46,8 @@
       </div>
       <h3>Устройство карт</h3>
       <div class="group">
-        <div class="row"><h4><Square />Большая ячейка</h4>Перетащи сюда один путевой камень доступного уровня.</div>
-        <div v-if="!city" class="row"><h4><Layers />Малая ячейка</h4>Положи {{ names.tablet }} рядом с камнем. Остальные ячейки оставь пустыми.</div>
+        <div class="row"><h4><Square />Большая ячейка</h4><ItemText text="Перетащи сюда один путевой камень доступного уровня." /></div>
+        <div v-if="!city" class="row"><h4><Layers />Малая ячейка</h4><ItemText :text="`Положи ${names.tablet} рядом с камнем. Остальные ячейки оставь пустыми.`" /></div>
         <details>
           <summary><Info />{{ city ? 'Какой камень выбрать для Атзири?' : 'Как открыть ячейки для плиток?' }}</summary>
           <p>Редкий камень с шестью свойствами открывает три ячейки. Для Атзири подойдёт T15, если ты уверенно проходишь карты этого уровня.</p>
@@ -71,7 +71,7 @@
       <div class="group">
         <details>
           <summary><Layers />Усиление плиток <small>7–10%</small></summary>
-          <p>После первого запуска попробуй редкий путевой камень 15-го уровня с шестью свойствами. Поставь по одной плитке в каждую из трёх ячеек. Для полного комплекта докупи две, если одна уже есть. Проверь суммарный бонус в машине перед запуском.</p>
+          <p><ItemText text="После первого запуска попробуй редкий путевой камень 15-го уровня с шестью свойствами. Поставь по одной плитке в каждую из трёх ячеек. Для полного комплекта докупи две, если одна уже есть. Проверь суммарный бонус в машине перед запуском." /></p>
           <a class="buy" :href="trade(7)" target="_blank" rel="noopener"><Layers />от 7% <ArrowUpRight /></a> <a class="buy" :href="trade(10)" target="_blank" rel="noopener"><Layers />10% <ArrowUpRight /></a>
           <p>Сравни две серии по пять карт. Цена одного применения равна цене плитки, делённой на число применений при покупке. Для каждой серии раздели стоимость израсходованных применений на число собранных зарядов. Если карты с восемью свойствами проходишь медленно, вернись к шести.</p>
         </details>
@@ -119,6 +119,7 @@ import { ArrowRight, ArrowUpRight, Calculator, Castle, ChevronRight, Copy, DoorO
 import { computed, ref, useTemplateRef } from 'vue';
 
 import CopyTerm from './CopyTerm.vue';
+import ItemText from '../shared/ItemText.vue';
 import GuideStages from './GuideStages.vue';
 
 const spending = defineModel<boolean>({ required: true });

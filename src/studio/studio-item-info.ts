@@ -2,6 +2,12 @@ import type { ItemDescription } from '#studio/studio-descriptions';
 
 import { shallowRef } from 'vue';
 
+// Reference-only cards for items guides mention but the market does not list; they never reach filter rules.
+import reference from '../data/reference-items.json';
+
+const extraRu: Record<string, ItemDescription> = reference.ru;
+const extraEn: Record<string, EnglishDescription> = reference.en;
+
 // Official Russian texts from poe2db (pnpm studio:descriptions), loaded as their own chunk after start-up.
 const byName = shallowRef<Record<string, ItemDescription | undefined>>({});
 
@@ -21,13 +27,16 @@ import('../data/item-descriptions.en.json').then((texts) => {
 
 // Leveled names such as "Thaumaturgic Flux (Level 20)" share their base page.
 export function itemInfo(name: string): ItemDescription | undefined {
-  return byName.value[name] ?? byName.value[name.replace(/ \(Level \d+\)$/u, '')];
+  const own = byName.value[name] ?? byName.value[name.replace(/ \(Level \d+\)$/u, '')];
+
+  // Some market items have a page with no text at all; the reference card fills the gap.
+  return own && (own.stats.length > 0 || own.hint) ? own : extraRu[name] ?? own;
 }
 
 export function itemInfoEn(name: string): EnglishDescription | undefined {
-  return byNameEn.value[name] ?? byNameEn.value[name.replace(/ \(Level \d+\)$/u, '')];
+  return byNameEn.value[name] ?? byNameEn.value[name.replace(/ \(Level \d+\)$/u, '')] ?? extraEn[name];
 }
 
 export function describedItems(): string[] {
-  return Object.keys(byName.value);
+  return [...new Set([...Object.keys(byName.value), ...Object.keys(extraRu)])];
 }

@@ -105,6 +105,7 @@
         <p v-for="line in current.enLines" :key="line" lang="en">{{ line }}</p>
         <p v-for="line in current.lines" :key="line" lang="ru" :class="{ hit: terms.length && line === matchingLine(current.lines, terms) }">{{ line }}</p>
       </div>
+      <p v-if="current.price === undefined">Рыночной цены в снимке нет.</p>
       <CatalogRules :rates="rates" :item="current" :rules="rules" :library="library" :market="market" @edit="emit('edit', $event)" />
       <template v-if="similar.length">
         <h3>Похожие предметы</h3>
@@ -357,6 +358,7 @@ function favorite(name: string): void {
 }
 
 function openItem(name: string): void {
+  if (name === 'Grip of Kulemak') return open('Кольцо Кулемака');
   const item = items.value.find((entry) => entry.name === name);
   if (item) { browse(item.group); reset(); query.value = item.name; choose(item); }
 }
