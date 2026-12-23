@@ -390,7 +390,7 @@ function navigate(event: KeyboardEvent): void {
   void nextTick(() => tiles.value?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' }));
 }
 
-defineExpose({ openItem, openCraft: () => open('Магические базы'), focus: () => {
+defineExpose({ openItem, openCraft: () => open('Магические базы'), openBases: () => open('Мои базы'), focus: () => {
   inspecting.value = false;
   void nextTick(() => {
     const view = areaView.value ?? chanceView.value ?? uniques.value;

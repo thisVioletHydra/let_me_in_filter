@@ -1,6 +1,7 @@
 import type { FilterDocument } from '../core/studio.ts';
 
-import { newBaseRule, saveBaseRules, withBaseRules } from '../../studio/base-rules.ts';
+import { newBaseRule, previewRules, saveBaseRules, withBaseRules } from '../../studio/base-rules.ts';
+import { previewDrop } from '../../studio/drop-preview.ts';
 import { parseFilter, writeFilter } from '../core/studio.ts';
 import { validateFilter } from '../validation/validate.ts';
 
@@ -29,4 +30,13 @@ await test('adds valid rules above the general equipment hiding', async () => {
   assert.equal(result.rules.length, draft.rules.length + 3);
   assert.match(output, /Show # Loot Studio my bases\nRarity Normal Magic Rare\nClass == "Boots"\nItemLevel >= 82\nItemLevel <= 90\nQuality >= 5\nSockets >= 1\nCorrupted False/u);
   assert.equal(writeFilter(withBaseRules(result)), output);
+});
+
+await test('the drop preview follows personal rules', async () => {
+  const draft = await published();
+  const boots = { base: 'Rough Greaves', itemClass: 'Boots', rarity: 'Normal' as const, itemLevel: 82, areaLevel: 80, stack: 1, gemLevel: 0, waystoneTier: 0, unidentifiedItemTier: 0, quality: 0, sockets: 0, identified: false };
+  saveBaseRules([]);
+  assert.match(previewDrop(previewRules(draft.rules), boots).rule.header, /^Hide/u);
+  saveBaseRules([newBaseRule(1)]);
+  assert.match(previewDrop(previewRules(draft.rules), boots).rule.header, /^Show/u);
 });

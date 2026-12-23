@@ -10,6 +10,7 @@ import { command, groupOf, marketGroup, rulePool, tags } from '#filter/core/stud
 import { findItemQuote } from '#market/economy';
 import { poolLabels } from '#market/tiers';
 import { previewDrop, previewSound } from '#studio/drop-preview';
+import { previewRules } from '../studio/base-rules.ts';
 import type { extractItem } from '../studio/extractor.ts';
 import { useGameAlert } from '../studio/studio-audio.ts';
 import { itemInfo } from '../studio/studio-item-info.ts';
@@ -82,8 +83,9 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
     unidentifiedItemTier: sample.unidentifiedItemTier === '' ? 0 : Number(sample.unidentifiedItemTier),
     waystoneTier: sample.waystoneTier === '' ? inferredWaystoneTier.value : Number(sample.waystoneTier),
   }));
+  const rules = computed(() => previewRules(draft.value.rules));
   function previewAt(areaLevel: number) {
-    return previewDrop(draft.value.rules, { ...dropInput.value, areaLevel });
+    return previewDrop(rules.value, { ...dropInput.value, areaLevel });
   }
 
   const verdict = computed(() => previewAt(sample.areaLevel));
@@ -163,9 +165,12 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
     if (rule === undefined || rule.id === 0 || Number.isNaN(rule.id))
       return 'Оформление по умолчанию';
 
+    const size = command(rule, 'SetFontSize') || '32';
+    if (rule.id < 0)
+      return `Своё правило или настройка сайта · шрифт ${size}`;
+
     const market = marketGroup(rule);
     const order = draft.value.rules.findIndex(({ id }) => id === rule.id) + 1;
-    const size = command(rule, 'SetFontSize') || '32';
     const reason = market
       ? `Цвет задаёт рыночный тир ${market.tier} в пуле «${poolLabels[market.pool] ?? market.pool}»`
       : `Палитра из правила «${ruleCategory(rule)}»`;
@@ -199,6 +204,7 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
 
   return {
     draft,
+    rules,
     previewAt,
     verdict,
     extracted,

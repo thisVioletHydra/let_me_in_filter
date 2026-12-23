@@ -1,7 +1,7 @@
 <template>
   <section v-if="hidden || selectedHide" class="why" :class="{ visible: !hidden }" :title="explanation" aria-live="polite">
     <strong>{{ headline }}</strong>
-    <span v-if="actual">правило №{{ index + 1 }}</span>
+    <span v-if="actual">{{ ruleNumber ? 'правило №' + ruleNumber : 'своя настройка' }}</span>
     <span v-for="note in notes" :key="note">{{ note }}</span>
     <span v-if="!testDrop && selected.id !== actual?.id" class="scene-note">на сцене №{{ selectedNumber }}{{ selected.enabled ? '' : ' · выкл.' }}</span>
   </section>
@@ -15,9 +15,9 @@ import { computed } from 'vue';
 import { command, conditions, tags } from '#filter/core/studio';
 
 const props = defineProps<{ scene: ReturnType<typeof useDropScene>, selected: Rule }>();
-const { draft, sceneName, verdict, sample, testDrop } = props.scene;
-const index = computed(() => draft.value.rules.findIndex((rule) => rule.id === verdict.value.rule.id));
-const actual = computed(() => draft.value.rules[index.value]);
+const { draft, rules, sceneName, verdict, sample, testDrop } = props.scene;
+const actual = computed(() => rules.value.find((rule) => rule.id === verdict.value.rule.id));
+const ruleNumber = computed(() => draft.value.rules.findIndex((rule) => rule.id === actual.value?.id) + 1);
 const selectedNumber = computed(() => draft.value.rules.indexOf(props.selected) + 1);
 const selectedHide = computed(() => props.selected.header.startsWith('Hide'));
 const hidden = computed(() => verdict.value.rule.header.startsWith('Hide'));

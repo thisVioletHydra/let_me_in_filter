@@ -7,7 +7,7 @@
     </label>
     <div class="result" :class="{ hiddenDrop: hidden }" aria-live="polite">
       <b>{{ hidden ? 'Скрыто' : 'Показано' }}</b>
-      <span>{{ matched ? 'Правило №' + (index + 1) : 'По умолчанию' }}</span>
+      <span>{{ !matched ? 'По умолчанию' : ruleNumber ? 'Правило №' + ruleNumber : 'Своя настройка' }}</span>
     </div>
     <p v-if="matched">
       {{ explanation }}
@@ -41,10 +41,12 @@ import { command, conditions, tags } from '#filter/core/studio';
 
 const emit = defineEmits<{ preview: [] }>();
 const props = defineProps<{ scene: ReturnType<typeof useDropScene>, selected: Rule }>();
-const { draft, sceneName, sample, testDrop, verdict } = props.scene;
-const index = computed(() => draft.value.rules.findIndex((rule) => rule.id === verdict.value.rule.id));
-const selectedIndex = computed(() => draft.value.rules.indexOf(props.selected));
-const matched = computed(() => draft.value.rules[index.value]);
+const { draft, rules, sceneName, sample, testDrop, verdict } = props.scene;
+const index = computed(() => rules.value.findIndex((rule) => rule.id === verdict.value.rule.id));
+const selectedIndex = computed(() => rules.value.findIndex((rule) => rule.id === props.selected.id));
+const matched = computed(() => rules.value[index.value]);
+// Editor numbering stays as in the rule list. Added rules have no number there.
+const ruleNumber = computed(() => draft.value.rules.findIndex((rule) => rule.id === matched.value?.id) + 1);
 const hidden = computed(() => verdict.value.rule.header.startsWith('Hide'));
 const explanation = computed(() => {
   const rule = matched.value;

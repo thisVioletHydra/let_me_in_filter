@@ -1,6 +1,7 @@
 import type { FilterDocument, Rule } from '../filter/core/studio.ts';
 
 import { ref } from 'vue';
+import { withChancePreset } from './chance-preset.ts';
 
 // A visitor's own show and hide rules for equipment. The key and the fields must survive site updates.
 const storageKey = 'loot.base-rules.v1';
@@ -120,6 +121,14 @@ function actionLines(rule: BaseRule): string[] {
 }
 
 const isEquipmentHide = (rule: Rule): boolean => rule.header.startsWith('Hide') && rule.lines.some((line) => line.startsWith('Class') && line.includes('"Body Armours"'));
+
+// What the downloaded file will check, for previews. Added rules get negative ids, which no editor rule has.
+export function previewRules(rules: Rule[]): Rule[] {
+  let added = 0;
+
+  return withBaseRules(withChancePreset({ preamble: [], rules })).rules
+    .map((rule) => rule.id === 0 ? { ...rule, id: --added } : rule);
+}
 
 // The rules go just above the general equipment hiding, so brighter highlights of valuable items still win.
 export function withBaseRules(draft: FilterDocument): FilterDocument {

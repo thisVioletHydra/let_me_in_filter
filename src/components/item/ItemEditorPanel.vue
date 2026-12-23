@@ -220,7 +220,7 @@ const zone = computed(() => {
     return 'нет совпадения';
 
   const ids = testDrop.value ? simulation.value?.overrides ?? [] : [selected.value?.id];
-  const limits = props.scene.draft.value.rules.filter((rule) => ids.includes(rule.id))
+  const limits = props.scene.rules.value.filter((rule) => ids.includes(rule.id))
     .flatMap(conditions)
     .filter((line) => /^\s*AreaLevel\b/u.test(line))
     .map((line) => line.trim().slice(9).trim());

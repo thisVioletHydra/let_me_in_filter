@@ -259,6 +259,14 @@ function confirmAction(text: string): Promise<boolean> {
 }
 
 function openMatchedRule(): void {
+  // Added rules are not in the editor list. The visitor's own ones are edited in their section.
+  if ((simulation.value?.rule.id ?? 0) < 0) {
+    browsing.value = true;
+    void nextTick(() => catalog.value?.openBases());
+
+    return;
+  }
+
   const rule = draft.value.rules.find((entry) => entry.id === simulation.value?.rule.id);
   if (rule === undefined)
     return;
