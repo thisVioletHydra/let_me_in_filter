@@ -1,7 +1,7 @@
 <template>
   <section class="uniques">
-    <header>
-      <div class="title">
+    <header class="page-body">
+      <div class="title page-head">
         <h1>{{ category || 'Уникальные' }}</h1><span aria-live="polite">{{ results.length }} из {{ catalog.length }}</span>
         <div class="tier-buttons" role="group" :aria-label="basis">
           <button v-for="tier in availableTiers" :key="tier" :aria-pressed="marketFilter === tier" @click="marketFilter = marketFilter === tier ? '' : tier">

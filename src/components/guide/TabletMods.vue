@@ -1,8 +1,8 @@
 <template>
   <section class="tablet-page" aria-labelledby="tablet-mods-title">
-    <div class="inner">
-      <header>
-        <div><small>PATH OF EXILE 2　/　{{ data.patch }}</small><h1 id="tablet-mods-title">Таблички</h1></div>
+    <div class="inner page-body">
+      <header class="page-head">
+        <div><h1 id="tablet-mods-title">Таблички</h1></div>
         <button class="back" @click="emit('back')">← Все предметы</button>
       </header>
 

@@ -1,8 +1,8 @@
 <template>
   <section class="farm-guides" ref="view">
-    <div class="inner" :class="{ reading: mechanic }">
-      <header>
-        <div><small>PATH OF EXILE 2　/　1.0</small><h1>{{ mechanic?.name ?? 'Стратегии фарма' }}</h1>
+    <div class="inner page-body" :class="{ reading: mechanic }">
+      <header class="page-head">
+        <div><h1>{{ mechanic?.name ?? 'Стратегии фарма' }}</h1>
           <span v-if="mechanic" class="status" :class="mechanic.status.value">{{ statusLabel[mechanic.status.value] }}</span>
           <p v-if="mechanic" class="status-note"><ItemText :text="mechanic.status.note" /> <span class="sources"><small>Проверено {{ mechanic.status.checked }}:</small> <a v-for="src in mechanic.status.sources" :key="src.url" :href="src.url" target="_blank" rel="noopener">{{ src.title }} · {{ src.date }}</a></span></p></div>
         <button class="back" @click="back">← {{ guide ? 'К маршрутам' : mechanic ? 'Все механики' : 'Все предметы' }}</button>

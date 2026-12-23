@@ -1,0 +1,40 @@
+/*
+ * One frame for every catalog section: same content start, same title, full width.
+ * A section marks its padded box with .page-body and its title row with .page-head.
+ * #app raises specificity above the sections' own scoped styles.
+ */
+#app .page-body {
+  max-width: none;
+  margin-inline: 0;
+  padding: 20px 24px;
+  scrollbar-gutter: stable;
+}
+/* The uniques title sits in a header above its own scrolling list. */
+#app .uniques > .page-body { padding-block-end: 10px; }
+#app .page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 12px;
+  min-height: 44px;
+  margin: 0 0 14px;
+}
+#app .page-head h1 {
+  margin: 6px 0 0;
+  padding: 0;
+  color: var(--text);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 32px;
+  letter-spacing: -.5px;
+}
+#app .collection > .page-head, #app .progression > .page-head { margin: 0; }
+/* The second sidebar of the magic bases and its content both live under the header. */
+#app .magic-bases, #app .magic-bases .content { scrollbar-gutter: stable; }
+
+@media (max-width: 800px) {
+  #app .page-body { padding: 12px; }
+  #app .page-head h1 { font-size: 22px; }
+  /* The section picker replaces the title on phones. */
+  #app .collection .page-head h1 { display: none; }
+}

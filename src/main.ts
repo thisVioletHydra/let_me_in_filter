@@ -5,6 +5,7 @@ import App from './App.vue';
 import '@fontsource-variable/manrope/index.css';
 import './styles/app.css';
 import './styles/midnight.css';
+import './styles/page.css';
 
 createApp(App).mount('#app');
 

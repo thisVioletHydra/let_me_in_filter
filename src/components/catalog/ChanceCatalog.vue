@@ -1,8 +1,7 @@
 <template>
   <section class="chance">
-    <div class="board">
-      <header>
-        <img :src="spriteFor('Orb of Chance')" alt="" draggable="false">
+    <div class="board page-body">
+      <header class="page-head">
         <h1>Сфера удачи</h1>
         <span v-if="orbPrice">Одна сфера ≈ <CatalogPrice compact :rates="rates" :divines="orbPrice" /></span>
         <button @click="emit('equipment')">Вся экипировка</button>

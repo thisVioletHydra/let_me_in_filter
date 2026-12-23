@@ -1,7 +1,7 @@
 <template>
   <section class="uniques uniques-loading" aria-busy="true" aria-live="polite">
-    <header>
-      <div class="title">
+    <header class="page-body">
+      <div class="title page-head">
         <h1>Уникальные</h1><span>Загрузка каталога…</span>
       </div>
     </header>

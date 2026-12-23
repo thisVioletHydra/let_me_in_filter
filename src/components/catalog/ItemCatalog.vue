@@ -43,8 +43,8 @@
     <BaseRules v-if="group === 'Мои базы'" @back="browse('Все предметы'); reset()" />
     <AreaProgression v-if="progression" ref="areaView" @bases="open('Мои базы')" :rules="rules" :sprite-for="spriteFor" @back="browse('Все предметы'); reset()" />
     <ChanceCatalog v-if="chance" ref="chanceView" :items="items" :rates="rates" :sprite-for="spriteFor" @equipment="equipment = true; reset()" @back="browse('Все предметы'); reset()" @edit="emit('edit', $event)" />
-    <section v-show="group !== 'Уникальные' && !chance && !magic && !progression && !kulemak && !diamond && group !== 'Стратегии фарма' && group !== 'Таблички' && group !== 'Diamond Jewels' && group !== 'Мои базы'" class="collection">
-      <div class="heading">
+    <section v-show="group !== 'Уникальные' && !chance && !magic && !progression && !kulemak && !diamond && group !== 'Стратегии фарма' && group !== 'Таблички' && group !== 'Diamond Jewels' && group !== 'Мои базы'" class="collection page-body">
+      <div class="heading page-head">
         <select v-model="group" aria-label="Категория" @change="browse(group)">
           <option>Уникальные</option><option>Магические базы</option><option>Diamond Jewels</option><option>Таблички</option><option>Мои базы</option><option>Стратегии фарма</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option value="Уровни карт">Что скрыто на картах</option>
           <option v-for="name in [...shortcuts.map(entry => entry.name), ...groups.keys()]" :key="name" :value="name">{{ name === 'Экипировка' ? 'Сфера удачи' : name }}</option>

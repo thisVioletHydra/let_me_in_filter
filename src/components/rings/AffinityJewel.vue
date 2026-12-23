@@ -1,8 +1,7 @@
 <template>
   <section class="diamond">
-    <div class="wrap">
-      <header>
-        <img :src="icon" alt="" draggable="false">
+    <div class="wrap page-body">
+      <header class="page-head">
         <div><h1>{{ jewelName }}</h1><span>Алмаз · не более одного · {{ selected.length }} из 3 свойств</span></div>
         <button @click="$emit('back')">← Все предметы</button>
       </header>
@@ -177,7 +176,6 @@ onBeforeUnmount(() => window.removeEventListener('paste', paste, true));
 .diamond { grid-area:2 / 2 / 3 / -1; overflow:auto; background:radial-gradient(ellipse at top left,#263253,transparent 60%),var(--well); color:var(--text); font-size:14px; line-height:1.5; container-type:inline-size }
 .wrap { max-width:1350px; margin:auto; padding:24px clamp(14px,3cqw,40px) }
 header,.import,.counter,footer { display:flex; gap:10px; align-items:center; flex-wrap:wrap }
-header img { width:60px; height:60px; object-fit:contain }
 header button { margin-left:auto }
 h1,h2,p,ol { margin:0 }
 h1 { font-size:clamp(20px,3cqw,28px); color:#ffce95 }

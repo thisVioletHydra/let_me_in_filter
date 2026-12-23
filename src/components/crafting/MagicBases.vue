@@ -1,14 +1,15 @@
 <template>
   <section class="magic-bases">
-    <CraftNavigator :current="current" :language="language" @choose="choose" />
-    <div class="content"><div class="inner">
-      <header>
-        <div><small>LOOT STUDIO　/　КРАФТ</small><h1>Магические базы</h1></div>
+    <CraftNavigator class="side-picker" :current="current" :language="language" @choose="choose" />
+    <div class="content"><div class="inner page-body">
+      <header class="page-head">
+        <div><h1>Магические базы</h1></div>
         <div class="tools">
           <button v-for="lang in languages" :key="lang" :aria-pressed="language === lang" @click="language = lang">{{ lang }}</button>
           <button @click="emit('back')">← Все предметы</button>
         </div>
       </header>
+      <CraftNavigator class="inline-picker" :current="current" :language="language" @choose="choose" />
       <details :open="opened">
         <summary><ClipboardPaste /> Проверить находку <ChevronDown /></summary>
         <textarea aria-label="Описание предмета" v-model="raw" rows="3" placeholder="Вставь описание из игры · Ctrl / ⌘ + V"></textarea>
@@ -455,14 +456,11 @@ output { position:sticky; bottom:15px; padding:12px; background:#d6ebff; color:#
 @media(max-width:800px) { .magic-bases { grid-area:2 / 1 } }
 /* Широкое окно: список баз становится второй боковой панелью на всю высоту. */
 @media(min-width:1280px) {
-  .magic-bases { display:contents }
-  .content { grid-area:2 / 3; overflow:auto; color:#eff4ff; line-height:1.5; font-size:15px }
+  .magic-bases { display:grid; grid-template-columns:244px minmax(0,1fr); grid-template-rows:minmax(0,1fr); overflow:hidden }
+  .content { grid-area:1 / 2; overflow:auto; color:#eff4ff; line-height:1.5; font-size:15px }
 }
+/* The picker is a column beside the content, or a select under the title on narrow screens. */
+@media(max-width:1279px) { .magic-bases .side-picker { display:none } .inner .inline-picker { padding:0; margin-bottom:6px } }
+@media(min-width:1280px) { .inner .inline-picker { display:none } }
 </style>
 
-<style>
-@media (min-width: 1280px) {
-  #app:has(.magic-bases):not(:has(.workspace)) { grid-template-columns: 208px 244px minmax(0, 1fr); }
-  #app:has(.magic-bases):not(:has(.workspace)) .topbar { grid-area: 1 / 3; }
-}
-</style>

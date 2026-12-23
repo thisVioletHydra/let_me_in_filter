@@ -1,6 +1,6 @@
 <template>
-  <section class="bases">
-    <header>
+  <section class="bases page-body">
+    <header class="page-head">
       <div>
         <h1>Мои базы</h1>
         <p>Свои правила для экипировки. Сохраняются в этом браузере сразу и попадают в скачанный .filter.</p>

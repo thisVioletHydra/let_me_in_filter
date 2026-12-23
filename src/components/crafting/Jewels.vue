@@ -1,7 +1,7 @@
 <template>
-  <section class="jewels" :class="jewel.id">
-    <header>
-      <div><small>LOOT STUDIO　/　КРАФТ</small><h1>Diamond Jewels</h1></div>
+  <section class="jewels page-body" :class="jewel.id">
+    <header class="page-head">
+      <div><h1>Diamond Jewels</h1></div>
       <div class="tools">
         <button v-for="lang in languages" :key="lang" :aria-pressed="language === lang" @click="language = lang">{{ lang }}</button>
         <button @click="emit('back')">← Все предметы</button>
@@ -162,7 +162,6 @@ function trade(rarity: 'magic' | 'rare'): string {
 .emerald { --gem:#4fc27f }
 .sapphire { --gem:#5b8dff }
 .diamond { --gem:#cdd9ee }
-.jewels > * { max-width:1200px; margin-inline:auto }
 header,.tools { display:flex; flex-wrap:wrap; gap:10px; align-items:center }
 header { justify-content:space-between }
 h1,h2,p { margin:0 }

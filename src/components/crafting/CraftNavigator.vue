@@ -52,7 +52,7 @@ function change(event: Event) {
 </script>
 
 <style scoped>
-nav { grid-area:1 / 2 / 3; min-height:0; overflow:auto; scrollbar-width:thin; padding:18px 10px; background:#111a2a; border-inline:1px solid #30415a; color:#eff4ff }
+nav { grid-area:1 / 1; min-height:0; overflow:auto; scrollbar-width:thin; padding:18px 10px; background:#111a2a; border-inline:1px solid #30415a; color:#eff4ff }
 label { display:none }
 h3,label span { color:#9bb0cb; font-size:12px; text-transform:uppercase; letter-spacing:.1em; margin:0 0 8px 9px }
 .group + .group { margin-top:20px }

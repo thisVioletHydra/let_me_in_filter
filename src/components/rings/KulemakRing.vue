@@ -1,7 +1,7 @@
 <template>
   <section class="kulemak">
-    <div class="main">
-      <header><h1>Кольцо Кулемака</h1><button @click="emit('back')">← Все предметы</button></header>
+    <div class="main page-body">
+      <header class="page-head"><h1>Кольцо Кулемака</h1><button @click="emit('back')">← Все предметы</button></header>
       <RingImport @import="loadRing" />
       <div class="bar">
         <button v-for="(title, i) in tabs" :key="title" :aria-pressed="tab === i" @click="tab = i">{{ title }}</button>

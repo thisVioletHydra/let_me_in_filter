@@ -1,6 +1,6 @@
 <template>
-  <section class="progression">
-    <header>
+  <section class="progression page-body">
+    <header class="page-head">
       <h1>Что скрыто на картах</h1>
       <button class="own-rules" @click="emit('bases')">⚙ Настроить свои правила</button>
       <button @click="emit('back')">← Все предметы</button>
