@@ -8,12 +8,33 @@
       </div>
     </header>
 
-    <nav class="segment" aria-label="Цвет самоцвета">
-      <button v-for="entry in jewels" :key="entry.id" :aria-pressed="jewel.id === entry.id" @click="color = entry.id">
-        <img :src="art(entry.base)" alt="" draggable="false">
-        <span>{{ language === 'EN' ? entry.base : entry.ru }}</span>
-      </button>
-    </nav>
+    <div class="picker">
+      <nav class="segment" aria-label="Цвет самоцвета">
+        <button v-for="entry in jewels" :key="entry.id" :aria-pressed="jewel.id === entry.id" @click="color = entry.id">
+          <img :src="art(entry.base)" alt="" draggable="false">
+          <span>{{ language === 'EN' ? entry.base : entry.ru }}</span>
+        </button>
+      </nav>
+      <button class="howto" :aria-expanded="howto" aria-controls="diamond-recipe" @click="howto = !howto">Как получить даймонд?</button>
+    </div>
+    <div v-if="howto" id="diamond-recipe" class="recipe">
+      <div class="flow">
+        <template v-for="(entry, index) in ingredients" :key="entry.id">
+          <span v-if="index" aria-hidden="true">+</span>
+          <figure>
+            <img :src="art(entry.base)" alt="" draggable="false">
+            <figcaption>{{ language === 'EN' ? entry.base : entry.ru }}</figcaption>
+          </figure>
+        </template>
+        <span aria-hidden="true">→</span>
+        <figure class="result">
+          <img :src="art(diamond.base)" alt="" draggable="false">
+          <figcaption>{{ language === 'EN' ? diamond.base : diamond.ru }}</figcaption>
+        </figure>
+      </div>
+      <p>Перекуй три разных цвета на Forgemaster's Bench (бывший Reforging Bench), и выйдет даймонд.</p>
+      <small>Все три одной редкости и без осквернения. Даймонд выпадает неопознанным, свойства исходных камней не переносятся, уровень предмета берётся самый низкий.</small>
+    </div>
 
     <div class="summary">
       <div class="hero">
@@ -86,6 +107,9 @@ const rows = computed(() => [
   { rarity: 'magic' as const, title: 'Магические', slots: '1 префикс + 1 суффикс', sieve: jewel.value.magic },
   { rarity: 'rare' as const, title: 'Редкие', slots: '2 префикса + 2 суффикса', sieve: jewel.value.rare },
 ]);
+const howto = ref(false);
+const ingredients = jewels.filter(entry => entry.id !== 'diamond');
+const diamond = jewels.find(entry => entry.id === 'diamond')!;
 const common: Liquid[] = [
   { name: 'Potent Liquid Ferocity', mod: ['(40–60)% increased Effect of Prefixes / Suffixes', '(40–60)% усиление префиксов или суффиксов'] },
   { name: 'Potent Liquid Contempt', mod: ['+1 Prefix or Suffix Modifier allowed', '+1 место под префикс или суффикс'] },
@@ -148,7 +172,18 @@ p { margin-block:6px; color:#93a1ba; font-size:14px }
 small { display:block; font-size:12.5px; color:#93a1ba }
 button { border:1px solid #2a364d; background:#1a2436; color:#dceaff; padding:7px 13px; border-radius:11px; font:inherit; font-size:14px; cursor:pointer }
 button:hover,button[aria-pressed=true] { background:#2b3a55 }
-.segment { display:flex; gap:4px; width:fit-content; max-width:100%; margin-block:22px 16px; margin-left:max(0px, calc((100% - 1200px) / 2)); padding:4px; background:#0e1624; border-radius:15px }
+.picker { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin-block:22px 16px }
+.howto,.howto:hover,.howto[aria-expanded=true] { padding:6px 0; border:0; border-radius:0; background:none; color:#9ccaff; border-bottom:1px dashed currentcolor }
+.howto:hover { color:white }
+.recipe { margin-bottom:16px; padding:16px 20px; background:#1a2436; border:1px solid #2a364d; border-radius:20px }
+.flow { display:flex; align-items:center; gap:clamp(6px,2cqw,18px); color:#93a1ba; font-size:20px }
+.flow figure { margin:0; text-align:center; min-width:0 }
+.flow img { width:min(64px,13cqw); aspect-ratio:1; object-fit:contain }
+.flow figcaption { font-size:12px; color:#93a1ba }
+.flow .result img { filter:drop-shadow(0 0 14px #cdd9ee99) }
+.flow .result figcaption { color:#fff }
+.recipe p { margin-block:10px 2px; color:#eff4ff; font-size:15px }
+.segment { display:flex; gap:4px; width:fit-content; max-width:100%; padding:4px; background:#0e1624; border-radius:15px }
 .segment button { display:flex; align-items:center; gap:8px; min-width:0; border-color:transparent; background:none; color:#93a1ba }
 .segment button[aria-pressed=true] { background:#27344c; color:white; box-shadow:0 1px 6px #0006 }
 .segment img { width:26px; height:26px; object-fit:contain }
@@ -170,7 +205,7 @@ button:hover,button[aria-pressed=true] { background:#2b3a55 }
 @container (max-width:520px) {
   .summary,.cards { grid-template-columns:minmax(0,1fr) }
   .summary > div:nth-child(n+2) { border-top:1px solid #2a364d; border-left:0 }
-  .segment { width:auto }
+  .segment { width:100% }
   .segment button { flex:1; flex-direction:column; gap:2px; padding:6px 2px; font-size:12px }
 }
 a { color:#9ccaff; font-size:14px; text-decoration:none }
