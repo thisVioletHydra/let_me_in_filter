@@ -24,7 +24,7 @@ const drop: Drop = {
 const profitable = ['Attuned Wand', 'Blacksteel Sabatons', 'Gemini Bow', 'Ornate Knife', 'Plate Piercer', 'Siphoning Wand'];
 
 for (const path of ['../data/originFilter.filter', '../../../pages-data/let_me_in.filter']) {
-  test('recipe and exceptional bases are highlighted without repainting rares in ' + path, async () => {
+  test('only priced recipe bases get the craft frame without repainting rares in ' + path, async () => {
     const { rules } = parseFilter(await fsPromises.readFile(new URL(path, import.meta.url), 'utf8'));
     const header = (change: Partial<Drop>) => previewDrop(rules, { ...drop, ...change }).rule.header;
 
@@ -34,10 +34,13 @@ for (const path of ['../data/originFilter.filter', '../../../pages-data/let_me_i
       .flatMap((rule) => tags(rule, 'BaseType'));
     assert.deepEqual([...new Set(highlighted)].sort(), profitable);
     assert.doesNotMatch(header({ base: 'Freebooter Cap', itemClass: 'Helmets', rarity: 'Magic', itemLevel: 81 }), /craft bases|Magic bases/iu);
-    assert.equal(header({ base: 'Iron Hat', itemClass: 'Helmets', sockets: 2 }), 'Show # Exceptional craft bases');
-    assert.equal(header({ base: 'Iron Hat', itemClass: 'Helmets', quality: 21 }), 'Show # Exceptional craft bases');
-    assert.notEqual(header({ base: 'Rusted Cuirass', itemClass: 'Body Armours', sockets: 2 }), 'Show # Exceptional craft bases');
+    assert.equal(header({ base: 'Iron Hat', itemClass: 'Helmets', sockets: 2 }), 'Show # Extra socket');
+
+    // The purple frame belongs to priced recipes only.
+    for (const rule of rules.filter((entry) => entry.lines.some((line) => line.includes('140 77 235')))) {
+      assert.match(rule.header, /Magic bases|White craft bases/u);
+    }
     assert.equal(header({ rarity: 'Rare', identified: false, unidentifiedItemTier: 5, sockets: 3, quality: 25 }), 'Show # Equipment tier 5');
-    assert.doesNotMatch(header({ rarity: 'Unique', sockets: 3, quality: 25 }), /craft bases/iu);
+    assert.doesNotMatch(header({ rarity: 'Unique', sockets: 3, quality: 25 }), /craft bases|Extra socket/iu);
   });
 }

@@ -2174,38 +2174,13 @@ SetBackgroundColor 45 35 49 244
 MinimapIcon 0 Purple Cross
 PlayEffect Purple Temp
 
-Show # Exceptional craft bases
+Show # Extra socket
 Rarity Normal Magic
 Class == "Boots" "Gloves" "Helmets" "Tower Shields" "Crest Shields" "Targes" "Bucklers" "Foci" "Wands" "Sceptres" "One Hand Maces" "One Hand Swords" "Daggers" "Spears"
 Sockets >= 2
 Corrupted False
-SetFontSize 45
-SetBorderColor 186 120 255 255
-SetBackgroundColor 45 35 49 244
-MinimapIcon 0 Purple Cross
-PlayEffect Purple Temp
-
-Show # Exceptional craft bases
-Rarity Normal Magic
-Class == "Body Armours" "Bows" "Crossbows" "Staves" "Quarterstaves" "Two Hand Maces" "Two Hand Swords" "Talismans"
-Sockets >= 3
-Corrupted False
-SetFontSize 45
-SetBorderColor 186 120 255 255
-SetBackgroundColor 45 35 49 244
-MinimapIcon 0 Purple Cross
-PlayEffect Purple Temp
-
-Show # Exceptional craft bases
-Rarity Normal Magic
-Class == "Body Armours" "Boots" "Bows" "Bucklers" "Crest Shields" "Crossbows" "Daggers" "Foci" "Gloves" "Helmets" "One Hand Maces" "One Hand Swords" "Quarterstaves" "Sceptres" "Spears" "Staves" "Talismans" "Targes" "Tower Shields" "Two Hand Maces" "Two Hand Swords" "Wands"
-Quality >= 21
-Corrupted False
-SetFontSize 45
-SetBorderColor 186 120 255 255
-SetBackgroundColor 45 35 49 244
-MinimapIcon 0 Purple Cross
-PlayEffect Purple Temp
+SetBorderColor 49 153 97 244
+SetFontSize 36
 
 Show # Magic bases | priority
 Rarity == Magic
@@ -2418,16 +2393,6 @@ Class == "Belts"
 BaseType == "Utility Belt"
 SetBorderColor 49 153 97 244
 SetFontSize 36
-
-Show
-Class == "Daggers" "Traps" "One Hand Swords" "Two Hand Swords" "Tower Shields" "Crest Shields" "Targes"
-Rarity Rare
-ItemLevel >= 82
-SetFontSize 36
-SetBorderColor 140 77 235 255
-SetBackgroundColor 45 35 49 244
-PlayEffect Blue Temp
-MinimapIcon 1 Blue Diamond
 
 Show
 Class == "Coin"
