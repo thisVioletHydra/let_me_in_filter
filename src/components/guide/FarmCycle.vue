@@ -3,9 +3,9 @@
     <GuideStages v-model="spending" v-model:client="client" start-label="Подготовка" end-label="Прохождение"
       :start="plan.start" :end="plan.end" :art="art" :title="spending ? 'Как получить награду' : 'Как подготовить запуск'" />
     <div class="flow">
-      <span><MapPinned />{{ plan.flow[0] }}</span><ChevronRight />
-      <span><img :src="base + icon + '.webp'" draggable="false" alt="">{{ plan.flow[1] }}</span><ChevronRight />
-      <span><Trophy />{{ plan.flow[2] }}</span>
+      <span><MapPinned /><ItemText :text="plan.flow[0]" /></span><ChevronRight />
+      <span><img :src="base + icon + '.webp'" draggable="false" alt=""><ItemText :text="plan.flow[1]" /></span><ChevronRight />
+      <span><Trophy /><ItemText :text="plan.flow[2]" /></span>
     </div>
     <div v-if="!spending">
       <h3>С чего начать</h3>
@@ -18,7 +18,7 @@
         </details>
         <details v-if="usesTablet">
           <summary><Layers />Куда поставить плитку</summary>
-          <p>В убежище открой устройство карт и выбери узел Атласа. Положи путевой камень в большую ячейку, плитку — в свободную малую. Если ячейки закрыты, камень с шестью свойствами откроет три. Проверь итоговые свойства перед запуском.</p>
+          <p><ItemText text="В убежище открой устройство карт и выбери узел Атласа. Положи путевой камень в большую ячейку, плитку — в свободную малую. Если ячейки закрыты, камень с шестью свойствами откроет три. Проверь итоговые свойства перед запуском." /></p>
         </details>
       </div>
       <h3>Торговля · {{ league }}</h3>
@@ -52,7 +52,7 @@
         <div class="row"><h4><Lightbulb />{{ localize(plan.note.heading) }}</h4><ItemText :text="localize(plan.note.text)" /></div>
         <details v-if="plan.passives.length">
           <summary><Network />Пассивки Атласа <small>{{ client }}</small></summary>
-          <p>Открой дерево Атласа и вставляй по одному названию в строку поиска.</p>
+          <p><ItemText text="Открой дерево Атласа и вставляй по одному названию в строку поиска." /></p>
           <CopyTerm v-for="node in plan.passives" :key="node.EN" label="Узел Атласа" :text="node[client]" />
         </details>
       </div>
