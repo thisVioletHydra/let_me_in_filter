@@ -6,6 +6,7 @@ const prices = new Map([
   ['Bloodvial of Eldra', 0.3817],
   ['Omen of Dextral Exaltation', 0.04361],
   ['Exalted Orb', 0.003201],
+  ['Regal Orb', 0.003625],
   ['Omen of Dextral Crystallisation', 0.2115],
   ['Essence of Hysteria', 0.7404],
   ['Greater Essence of Sorcery', 0.001604],

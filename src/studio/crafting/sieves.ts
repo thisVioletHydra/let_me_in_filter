@@ -115,11 +115,11 @@ export const sieves: Record<string, Sieve> = {
     ],
   },
   'whiteBoots': {
-    goal: 'префикс без жизни и скорости',
+    goal: 'префикс без скорости, лучше с жизнью',
     junk: 'ненужный суффикс',
     badge: 'заменим',
     cards: [
-      { kind: 'keep', title: 'Берём', why: 'Есть место под жизнь и скорость.', mods: [
+      { kind: 'keep', title: 'Берём', why: 'Есть место под скорость.', mods: [
         ['60% increased Armour', '60% увеличение брони', ''],
         ['38% reduced Chill Duration on you', '38% уменьшение длительности охлаждения на вас', 'swap'],
       ] },
