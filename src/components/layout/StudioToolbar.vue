@@ -45,9 +45,9 @@
     </dl>
     <div v-if="pages" class="user-settings" role="status">
       <span v-if="dirty" class="unsaved" title="Настройки сохранятся в этом браузере, когда скачаешь фильтр">● Не сохранено</span>
-      <span v-else-if="settings || baseRules.length" title="Настройки лежат в этом браузере">✓ Сохранено</span>
+      <span v-else-if="settings || baseRules.length || mapChanges.length" title="Настройки лежат в этом браузере">✓ Сохранено</span>
       <span v-else class="default" title="Ты пока ничего не менял. Изменения сохранятся в этом браузере">Стандартные настройки</span>
-      <button v-if="settings || baseRules.length" type="button" class="text-button" @click="resetSettings">
+      <button v-if="settings || baseRules.length || mapChanges.length" type="button" class="text-button" @click="resetSettings">
         Сбросить
       </button>
     </div>
@@ -75,6 +75,7 @@ import type { useStudioPrices } from '../../composables/use-studio-prices.ts';
 
 import { Download, ShieldCheck, Upload } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { mapChanges } from '../../studio/map-changes.ts';
 import { baseRules } from '../../studio/base-rules.ts';
 import { formatPrice, moneyIcons } from '../../composables/use-studio-prices.ts';
 

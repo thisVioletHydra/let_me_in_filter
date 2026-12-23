@@ -10,6 +10,7 @@ import { checkFilter } from '#filter/validation/validate';
 import { makeEconomy } from '#market/economy';
 import { readMarket } from '#market/snapshot';
 import { withBaseRules } from '../studio/base-rules.ts';
+import { withMapChanges } from '../studio/map-changes.ts';
 import { withChancePreset } from '../studio/chance-preset.ts';
 import { readLocalFilter, readPublishedFilter, writeLocalFilter } from '../studio/studio-files.ts';
 import { useMarketRefresh } from './use-market-refresh.ts';
@@ -43,7 +44,7 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
   const loading = ref(true);
   const saving = ref(false);
 
-  const source = computed(() => writeFilter(withBaseRules(withChancePreset(draft.value))));
+  const source = computed(() => writeFilter(withBaseRules(withMapChanges(withChancePreset(draft.value)))));
   const hasFilterImports = computed(() => /^\s*Import\s/mu.test(source.value));
   const syntaxIssues = computed(() => checkFilter(source.value));
   const syntaxErrors = computed(() => syntaxIssues.value.filter((issue) => issue.severity === 'error').length);

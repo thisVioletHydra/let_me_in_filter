@@ -28,7 +28,30 @@
         <strong v-if="visible.length">На всех уровнях</strong>
       </div>
       <label><Search :size="16" /><input ref="search" v-model="query" type="search" placeholder="Найти предмет или группу…" aria-label="Поиск по правилам скрытия" @keydown.esc="query = ''"></label>
-      <small>Учитываются включённые правила Hide с нижним порогом зоны. Более ранние правила показа имеют приоритет.</small>
+      <small>Нажми на предмет или группу, чтобы вернуть показ или выбрать свой уровень зоны. Это только твои настройки.</small>
+      <div v-if="mapChanges.length" class="mine">
+        <strong>Мои изменения</strong>
+        <span v-for="change in mapChanges" :key="change.kind + change.target + change.gemLevels">
+          <button @click="edit(change)">{{ change.label }} · {{ change.hideFrom ? 'скрывать с ' + change.hideFrom + ' ур.' : 'показывать всегда' }}</button>
+          <button :aria-label="'Отменить: ' + change.label" title="Отменить" @click="undo(change)">↺</button>
+        </span>
+      </div>
+      <form v-if="editing" class="editor" aria-label="Настройка показа" @submit.prevent="apply">
+        <strong>{{ editing.label }}</strong>
+        <div>
+          <button type="button" :aria-pressed="!editing.hideFrom" @click="editing.hideFrom = undefined">Показывать всегда</button>
+          <button type="button" :aria-pressed="Boolean(editing.hideFrom)" @click="editing.hideFrom ??= Math.min(level + 1, 84)">Скрывать с уровня зоны</button>
+        </div>
+        <div v-if="editing.hideFrom" class="slider">
+          <input v-model.number="editing.hideFrom" type="range" min="65" max="84" aria-label="Скрывать с уровня зоны">
+          <output>{{ editing.hideFrom }}</output>
+        </div>
+        <p>{{ editing.hideFrom ? 'Виден в зонах до ' + (editing.hideFrom - 1) + ' уровня включительно.' : 'Виден на любой карте.' }} {{ editing.kind === 'item' ? 'Остальные предметы группы не меняются, стопка любого размера.' : 'Меняется вся группа.' }}</p>
+        <div>
+          <button type="submit" class="primary">Применить</button>
+          <button type="button" @click="editing = undefined">Отмена</button>
+        </div>
+      </form>
     </div>
     <div ref="list" class="breakdown">
       <section v-for="block in blocks" :key="block.level">
@@ -37,15 +60,17 @@
           <div>
             <strong v-if="entry.tier" class="tier">{{ entry.tier }}</strong>
             <strong>{{ entry.label }}</strong>
-            <small>№{{ entry.rule.id }}</small>
+            <em v-if="isChanged(entry)" class="changed">изменено</em>
+            <small v-if="entry.rule.id > 0">№{{ entry.rule.id }}</small>
           </div>
           <p v-if="entry.extra">{{ entry.extra }}</p>
           <div v-if="entry.names.length" class="names">
-            <span v-for="name in entry.names" :key="name">
+            <button v-for="name in entry.names" :key="name" :title="`Настроить: ${name}`" @click="editItem(entry, name)">
               <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false">{{ name }}
-            </span>
+            </button>
           </div>
           <details v-if="!entry.names.length"><summary>Условия правила</summary><code>{{ entry.conditions.join(' · ') }}</code></details>
+          <button v-if="!entry.names.length" class="adjust" @click="editGroup(entry)">Вернуть или изменить уровень</button>
         </article>
       </section>
       <p v-if="!blocks.length">Нет подходящих правил для выбранного уровня.</p>
@@ -55,12 +80,15 @@
 
 <script setup lang="ts">
 import type { Rule } from '#filter/core/studio';
+import type { MapChange } from '../../studio/map-changes.ts';
 
 import { Search } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef } from 'vue';
 import { command, conditions, rulePool, tags } from '#filter/core/studio';
 import { poolLabels } from '#market/tiers';
 import { previewDrop } from '../../studio/drop-preview.ts';
+import { previewRules } from '../../studio/base-rules.ts';
+import { groupTarget, mapChanges, sameTarget, saveMapChanges, setMapChange } from '../../studio/map-changes.ts';
 
 const props = defineProps<{ rules: Rule[], spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ back: [], bases: [] }>();
@@ -74,7 +102,55 @@ function select(value: number): void {
   list.value?.scrollTo(0, 0);
 }
 
-const entries = computed(() => props.rules.flatMap((rule) => {
+const editing = ref<MapChange>();
+// The page shows the rules with the visitor's changes applied.
+const shownRules = computed(() => previewRules(props.rules));
+
+type Card = { rule: Rule, names: string[], label: string, extra: string, start: number };
+
+function gemLevels(entry: Card): number[] {
+  const found = /Уровень камня ([\d, ]+)/u.exec(entry.extra);
+
+  return found ? found[1].split(',').map(Number) : [];
+}
+
+function edit(change: MapChange): void {
+  editing.value = { ...change };
+}
+
+function editItem(entry: Card, name: string): void {
+  const levels = gemLevels(entry);
+  const label = levels.length ? `${name} (ур. камня ${levels.join(', ')})` : name;
+  const change: MapChange = { target: name, kind: 'item', hideFrom: undefined, gemLevels: levels, label };
+  editing.value = { ...(mapChanges.value.find((own) => sameTarget(own, change)) ?? change) };
+}
+
+function editGroup(entry: Card): void {
+  const label = [entry.label, entry.extra].filter(Boolean).join(', ');
+  // A group that was already changed keeps the conditions it was saved under.
+  const target = groupTarget(entry.rule);
+  editing.value = { ...(mapChanges.value.find((own) => own.kind === 'group' && own.target === target) ?? { target, kind: 'group', gemLevels: [], label }) };
+}
+
+function apply(): void {
+  if (editing.value)
+    setMapChange(editing.value);
+
+  editing.value = undefined;
+}
+
+function undo(change: MapChange): void {
+  saveMapChanges(mapChanges.value.filter((entry) => !sameTarget(entry, change)));
+  editing.value = undefined;
+}
+
+function isChanged(entry: Card): boolean {
+  return mapChanges.value.some((change) => change.kind === 'item'
+    ? entry.names.includes(change.target) && change.hideFrom === entry.start
+    : change.target === groupTarget(entry.rule));
+}
+
+const entries = computed(() => shownRules.value.flatMap((rule) => {
   if (!rule.enabled || !/^Hide\b/u.test(rule.header))
     return [];
 
@@ -171,7 +247,7 @@ const blocks = computed(() => {
     .map(([start, group]) => ({ level: start, entries: mergeGemLevels(group) }));
 });
 const visible = computed(() => ['Vaal Orb', 'Orb of Alchemy'].filter((base) => {
-  const rules = props.rules.filter((rule) => !command(rule, 'BaseType') || tags(rule, 'BaseType').includes(base));
+  const rules = shownRules.value.filter((rule) => !command(rule, 'BaseType') || tags(rule, 'BaseType').includes(base));
 
   return steps.value.every((step) => {
     const result = previewDrop(rules, {

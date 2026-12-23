@@ -2,6 +2,7 @@ import type { FilterDocument, Rule } from '../filter/core/studio.ts';
 
 import { ref } from 'vue';
 import { withChancePreset } from './chance-preset.ts';
+import { withMapChanges } from './map-changes.ts';
 
 // A visitor's own show and hide rules for equipment. The key and the fields must survive site updates.
 const storageKey = 'loot.base-rules.v1';
@@ -126,7 +127,7 @@ const isEquipmentHide = (rule: Rule): boolean => rule.header.startsWith('Hide') 
 export function previewRules(rules: Rule[]): Rule[] {
   let added = 0;
 
-  return withBaseRules(withChancePreset({ preamble: [], rules })).rules
+  return withBaseRules(withMapChanges(withChancePreset({ preamble: [], rules }))).rules
     .map((rule) => rule.id === 0 ? { ...rule, id: --added } : rule);
 }
 

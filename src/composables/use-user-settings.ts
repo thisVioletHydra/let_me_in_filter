@@ -4,6 +4,7 @@ import type { Notify } from './use-studio-document.ts';
 
 import { ref } from 'vue';
 import { writeFilter } from '#filter/core/studio';
+import { saveMapChanges } from '../studio/map-changes.ts';
 import { saveBaseRules } from '../studio/base-rules.ts';
 import { applySettings, clearSettings, diffSettings, readSettings, writeSettings } from '../studio/user-settings.ts';
 
@@ -68,6 +69,7 @@ export function useUserSettings({ draft, setDocument, markSaved, notify, confirm
 
     clearSettings();
     saveBaseRules([]);
+    saveMapChanges([]);
     settings.value = undefined;
     showPublished(published);
   }

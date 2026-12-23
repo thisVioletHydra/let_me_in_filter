@@ -14,7 +14,17 @@
       Пока своих правил нет, фильтр стандартный. Добавь правило, например «все белые сапоги от 82 уровня».
     </p>
 
-    <article v-for="rule in baseRules" :key="rule.id" :class="{ off: !rule.enabled }">
+    <article v-for="rule in baseRules" :key="rule.id" :class="{ off: !rule.enabled, folded: !opened.has(rule.id) }">
+      <div v-if="!opened.has(rule.id)" class="row top">
+        <label class="check" title="Включить или выключить"><input type="checkbox" :aria-label="`Включено: ${summary(rule)}`" :checked="rule.enabled" @change="patch(rule, { enabled: !rule.enabled })"></label>
+        <button type="button" class="line" title="Развернуть" @click="opened.add(rule.id)">
+          <i v-if="rule.action === 'Show'" :style="{ background: rule.color }"></i>{{ summary(rule) }} <span>▾</span>
+        </button>
+        <button class="text-button remove" @click="save(baseRules.filter((entry) => entry.id !== rule.id))">
+          Удалить
+        </button>
+      </div>
+      <template v-else>
       <div class="row top">
         <label class="check"><input type="checkbox" :checked="rule.enabled" @change="patch(rule, { enabled: !rule.enabled })"> Включено</label>
         <div class="chips" role="group" aria-label="Действие">
@@ -63,17 +73,28 @@
       <div class="ranges">
         <label v-for="range in ranges" :key="range.field">
           <span>{{ range.label }} <b>{{ rule[range.field] || 'любое' }}</b></span>
-          <input type="range" :min="range.min" :max="range.max" :value="rule[range.field]" @input="slide(rule, range.field, $event)">
+          <input type="range" :min="range.min" :max="range.max" :value="rule[range.field]" :style="{ '--fill': (rule[range.field] - range.min) / (range.max - range.min) * 100 + '%' }" @input="slide(rule, range.field, $event)">
         </label>
       </div>
 
       <div class="row">
         <label class="check"><input type="checkbox" :checked="rule.clean" @change="patch(rule, { clean: !rule.clean })"> Без осквернённых</label>
-        <label v-if="rule.action === 'Show'" class="check">Цвет рамки <input type="color" :value="rule.color" @input="slide(rule, 'color', $event)"></label>
+        <div v-if="rule.action === 'Show'" class="row colors" role="group" aria-label="Цвет рамки">
+          <span class="label">Цвет рамки</span>
+          <button v-for="color in swatches" :key="color" type="button" class="swatch" :style="{ background: color }" :aria-label="`Цвет ${color}`" :aria-pressed="rule.color === color" @click="patch(rule, { color })"></button>
+          <label class="swatch custom" :class="{ chosen: !swatches.includes(rule.color) }" :style="swatches.includes(rule.color) ? undefined : { background: rule.color }" title="Свой цвет">+<input type="color" aria-label="Свой цвет рамки" :value="rule.color" @input="slide(rule, 'color', $event)"></label>
+        </div>
       </div>
+      <div class="row end">
+        <small>Изменения уже сохранены</small>
+        <button type="button" class="button primary" @click="opened.delete(rule.id)">
+          Применить
+        </button>
+      </div>
+      </template>
     </article>
 
-    <button class="button primary add" @click="save([...baseRules, newBaseRule(Math.max(0, ...baseRules.map((rule) => rule.id)) + 1)])">
+    <button class="button primary add" @click="add">
       + Добавить правило
     </button>
     <p class="note">
@@ -85,6 +106,7 @@
 <script setup lang="ts">
 import type { BaseRule } from '../../studio/base-rules.ts';
 
+import { reactive } from 'vue';
 import { baseRules, gearClasses, newBaseRule, rarities, saveBaseRules } from '../../studio/base-rules.ts';
 
 const emit = defineEmits<{ back: [] }>();
@@ -95,6 +117,16 @@ const ranges = [
   { field: 'quality', label: 'Качество от', min: 0, max: 20 },
   { field: 'sockets', label: 'Гнёзд от', min: 0, max: 4 },
 ] as const;
+
+const swatches = ['#8fd3ff', '#79dbba', '#ffca8e', '#ff8fa3', '#c9a7ff', '#ffffff'];
+// Saved rules start folded. A new one opens for editing.
+const opened = reactive(new Set<number>());
+
+function add(): void {
+  const id = Math.max(0, ...baseRules.value.map((rule) => rule.id)) + 1;
+  save([...baseRules.value, newBaseRule(id)]);
+  opened.add(id);
+}
 
 function save(rules: BaseRule[]): void {
   saveBaseRules(rules);
@@ -147,12 +179,30 @@ function summary(rule: BaseRule): string {
 </script>
 
 <style scoped>
-.bases { grid-column: 2 / -1; overflow: auto; padding: 24px; display: flex; flex-direction: column; gap: 14px; min-inline-size: 0; }
+.bases { color-scheme: dark; grid-column: 2 / -1; overflow: auto; padding: 24px; display: flex; flex-direction: column; gap: 14px; min-inline-size: 0; }
 header { display: flex; justify-content: space-between; gap: 16px; align-items: start; }
 h1 { margin: 0 0 4px; }
 p { margin: 0; color: var(--muted); max-inline-size: 70ch; }
 article { display: flex; flex-direction: column; gap: 12px; flex-shrink: 0; max-inline-size: 860px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel-raised); }
-article.off > :not(.top) { opacity: 0.45; }
+article.off > :not(.top), article.off .line { opacity: 0.45; }
+article.folded { padding-block: 8px; }
+.line { flex: 1; min-inline-size: 0; display: flex; align-items: center; gap: 8px; padding: 4px 0; border: 0; background: transparent; color: var(--text); text-align: start; font-weight: 600; cursor: pointer; }
+.line i { flex: none; inline-size: 10px; block-size: 10px; border-radius: 50%; }
+.line span { color: var(--muted); }
+.end { justify-content: flex-end; }
+.end small { color: var(--muted); }
+input[type="checkbox"] { accent-color: var(--accent-solid); inline-size: 16px; block-size: 16px; }
+input[type="range"] { appearance: none; block-size: 22px; margin: 0; background: transparent; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { block-size: 6px; border-radius: 99px; background: linear-gradient(to right, var(--accent-solid) var(--fill), #1b2437 var(--fill)); }
+input[type="range"]::-webkit-slider-thumb { appearance: none; inline-size: 18px; block-size: 18px; margin-block-start: -6px; border: 3px solid var(--accent-solid); border-radius: 50%; background: white; }
+input[type="range"]::-moz-range-track { block-size: 6px; border-radius: 99px; background: #1b2437; }
+input[type="range"]::-moz-range-progress { block-size: 6px; border-radius: 99px; background: var(--accent-solid); }
+input[type="range"]::-moz-range-thumb { inline-size: 12px; block-size: 12px; border: 3px solid var(--accent-solid); border-radius: 50%; background: white; }
+.colors .label { inline-size: auto; }
+.swatch { position: relative; inline-size: 26px; block-size: 26px; padding: 0; border: 2px solid transparent; border-radius: 50%; cursor: pointer; }
+.swatch[aria-pressed="true"], .swatch.chosen { border-color: white; box-shadow: 0 0 0 2px var(--accent-solid); }
+.custom { display: grid; place-items: center; background: #1b2437; color: var(--muted); }
+.custom input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .label { inline-size: 72px; color: var(--muted); font-size: 13px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
