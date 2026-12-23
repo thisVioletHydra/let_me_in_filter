@@ -37,7 +37,7 @@ const items = [
 const groups = [
   { title: 'Броня', kinds: ['boots', 'gloves', 'helm'] },
   { title: 'Украшения', kinds: ['ring', 'amulet'] },
-  { title: 'Оружие', kinds: ['wand', 'staff', 'crossbow', 'bow', 'dagger'] },
+  { title: 'Оружие', kinds: ['wand', 'physWand', 'staff', 'crossbow', 'bow', 'dagger'] },
 ].map(group => ({ title: group.title, items: items.filter(item => group.kinds.includes(item.kind)) }));
 
 function name(item: typeof items[number]) {

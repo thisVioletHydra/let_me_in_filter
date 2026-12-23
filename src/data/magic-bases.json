@@ -174,6 +174,29 @@
     "offersEnd": 9
   },
   {
+    "base": "Dueling Wand",
+    "ru": "Дуэльный жезл",
+    "kind": "physWand",
+    "level": 75,
+    "mods": [
+      "Desolating"
+    ],
+    "stat": "1600707273",
+    "min": 4,
+    "target": "+4 к уровню всех умений физических чар",
+    "prices": "1 / 1 / 1 Exalted",
+    "offers": 890,
+    "tip": "Бери +4 в префиксе и слабый суффикс. Если скорость сотворения уже есть, сущность не подойдёт. Готовые синие пары с +4 и скоростью от 22% начинались с 22 Chaos.",
+    "priority": false,
+    "focus": true,
+    "finishStat": "2891184298",
+    "finishMin": 22,
+    "blood": 860496443,
+    "cost": 0.00337,
+    "finishPrice": "1 / 1 / 1 Divine",
+    "offersEnd": 65
+  },
+  {
     "base": "Gemini Bow",
     "ru": "Двойной лук",
     "kind": "bow",

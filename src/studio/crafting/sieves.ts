@@ -57,6 +57,23 @@ export const sieves: Record<string, Sieve> = {
       ] },
     ],
   },
+  'physWand': {
+    goal: '+4 к физическим чарам', junk: 'ненужный суффикс', badge: 'заменим',
+    cards: [
+      { kind: 'keep', title: 'Берём', why: 'Ровно то, что нужно.', mods: [
+        ['+4 to Level of all Physical Spell Skills', '+4 к уровню всех умений физических чар', 'good'],
+        ['+22 to Intelligence', '+22 к интеллекту', 'swap'],
+      ] },
+      { kind: 'trash', title: 'Мусорка', why: 'Уровней мало.', mods: [
+        ['+2 to Level of all Physical Spell Skills', '+2 к уровню всех умений физических чар', 'bad'],
+        ['+22 to Intelligence', '+22 к интеллекту', ''],
+      ] },
+      { kind: 'sell', title: 'Мимо рецепта: оценить', why: 'Скорость уже есть.', mods: [
+        ['+4 to Level of all Physical Spell Skills', '+4 к уровню всех умений физических чар', 'good'],
+        ['23% increased Cast Speed', '23% повышение скорости сотворения чар', 'keep'],
+      ] },
+    ],
+  },
   'dagger': {
     goal: '28% скорости атаки',
     junk: 'дешёвый префикс',

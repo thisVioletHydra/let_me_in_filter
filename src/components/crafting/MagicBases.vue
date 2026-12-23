@@ -262,6 +262,8 @@ const odds = computed(() => {
 
   if (active.value.kind === 'ring') return '1 из 5 на тип свойства. Для значения от 8% шанс ниже, введи свою оценку';
 
+  if (active.value.kind === 'physWand') return '1 из 3 на кровотечение после отбора';
+
   return active.value.kind === 'wand' ? '1 из 3 на триггер после отбора' : '1 из 4 на нужное свойство';
 });
 const initialChance = computed(() => {
