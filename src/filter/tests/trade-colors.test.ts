@@ -37,7 +37,8 @@ await test('the S series looks the same in every mechanic', () => {
   const border = (name: string) => command(rules.find((rule) => tags(rule, 'BaseType').includes(name))!, 'SetBorderColor');
   assert.equal(border('Divine Orb'), '255 44 0 255');
   assert.equal(border('Perfect Iron Rune'), '255 44 0 255');
-  assert.equal(border("Medved's Felling"), '0 92 255 255');
+  // Lineage gems are the exception: they wear their tooltip colours at every price.
+  assert.equal(border("Medved's Felling"), '116 201 190 255');
   assert.notEqual(border('Iron Rune'), '255 44 0 255');
 });
 

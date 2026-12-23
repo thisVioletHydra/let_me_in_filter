@@ -91,17 +91,24 @@ function currencyActions(tier: typeof tiers[number][0]): string[] {
   ];
 }
 
-// A lineage gem must not be missed at any price: cheap tiers keep their modest look but get a map icon and a quiet sound.
+// Every lineage gem wears the colours of its in-game tooltip; price shows in size, border, beam, sound and icon.
 function lineageActions(tier: typeof tiers[number][0]): string[] {
-  if (topTiers.has(tier))
-    return currencyActions(tier);
-
-  const actions = poolActions('LineageSupportGems', tier);
+  const rank = tiers.findIndex(([code]) => code === tier);
+  const level = topTiers.has(tier) ? 0 : rank <= 5 ? 1 : 2;
+  const { size, border, icon, sound } = [
+    { size: 45, border: '116 201 190', icon: '0 Cyan Star', sound: '6 100' },
+    { size: 40, border: '109 154 151', icon: '1 Cyan Diamond', sound: '2 100' },
+    { size: 36, border: '57 70 67', icon: '2 Cyan Diamond', sound: '2 55' },
+  ][level];
 
   return [
-    ...actions,
-    ...(actions.some((line) => line.startsWith('MinimapIcon ')) ? [] : ['MinimapIcon 2 Purple Circle']),
-    ...(actions.some((line) => line.startsWith('PlayAlertSound ')) ? [] : ['PlayAlertSound 2 55']),
+    `SetFontSize ${size}`,
+    'SetTextColor 116 201 190 255',
+    `SetBorderColor ${border} 255`,
+    'SetBackgroundColor 13 13 13 244',
+    `MinimapIcon ${icon}`,
+    ...(level < 2 ? [`PlayEffect Cyan${level === 1 ? ' Temp' : ''}`] : []),
+    `PlayAlertSound ${sound}`,
   ];
 }
 
@@ -117,12 +124,7 @@ function unpricedLineageRules(priced: Set<string>): string[] {
   return [[
     'Show # Lineage without price, check the market | LineageSupportGems',
     `BaseType == ${names.map((name) => `"${name}"`).join(' ')}`,
-    'SetFontSize 36',
-    'SetTextColor 255 255 255 255',
-    'SetBorderColor 255 255 255 255',
-    'SetBackgroundColor 35 16 58 244',
-    'MinimapIcon 1 White Circle',
-    'PlayAlertSound 2 55',
+    ...lineageActions('F'),
   ].join('\n')];
 }
 

@@ -1,5 +1,5 @@
 # let_me_in_filter | Path of Exile 2 1.0
-# League: Conquerors of Wraeclast | Market snapshot (UTC): 2026-12-18T19:22:32.252Z
+# League: Conquerors of Wraeclast | Market snapshot (UTC): 2026-12-23T16:51:55.654Z
 
 Show # Basic currency | Crafting
 Class == "Stackable Currency"
@@ -59,7 +59,7 @@ AreaLevel >= 71
 
 Show # Basic currency | Sockets
 Class == "Stackable Currency"
-BaseType == "Artificer's Orb" "Lesser Jeweller's Orb"
+BaseType == "Artificer's Orb" "Lesser Jeweller's Orb" "Greater Jeweller's Orb"
 AreaLevel < 71
 SetFontSize 36
 SetTextColor 34 23 14 255
@@ -68,7 +68,7 @@ SetBackgroundColor 217 171 105 244
 
 Hide # Progression: Basic currency | Sockets
 Class == "Stackable Currency"
-BaseType == "Artificer's Orb" "Lesser Jeweller's Orb"
+BaseType == "Artificer's Orb" "Lesser Jeweller's Orb" "Greater Jeweller's Orb"
 AreaLevel >= 71
 
 Show # Basic currency | Shards
@@ -87,7 +87,7 @@ AreaLevel >= 71
 
 Show # Basic currency | Vaal
 Class == "Stackable Currency"
-BaseType == "Vaal Arcanist's Infuser" "Vaal Siphoner"
+BaseType == "Vaal Arcanist's Infuser"
 AreaLevel < 71
 SetFontSize 36
 SetTextColor 34 23 14 255
@@ -96,7 +96,7 @@ SetBackgroundColor 217 171 105 244
 
 Hide # Progression: Basic currency | Vaal
 Class == "Stackable Currency"
-BaseType == "Vaal Arcanist's Infuser" "Vaal Siphoner"
+BaseType == "Vaal Arcanist's Infuser"
 AreaLevel >= 71
 
 Show # Basic currency | Currency
@@ -127,18 +127,18 @@ Class == "Stackable Currency"
 BaseType == "Glassblower's Bauble" "Blacksmith's Whetstone" "Armourer's Scrap"
 AreaLevel >= 76
 
-Show # Market tier SSS | Crafting
-BaseType == "Mark of Silas"
+Show # Market tier SS | Crafting
+BaseType == "Fracturing Orb" "Perfect Chaos Orb" "Perfect Exalted Orb"
 SetFontSize 36
-SetTextColor 255 0 255 255
-SetBorderColor 255 0 255 255
+SetTextColor 0 92 255 255
+SetBorderColor 0 92 255 255
 SetBackgroundColor 255 255 255 244
 PlayAlertSound 6 100
-PlayEffect Pink Temp
-MinimapIcon 0 Pink Star
+PlayEffect Blue Temp
+MinimapIcon 0 Blue Star
 
 Show # Market tier S | Crafting
-BaseType == "Architect's Orb" "Fracturing Orb" "Perfect Chaos Orb" "Perfect Exalted Orb"
+BaseType == "Architect's Orb" "Core Destabiliser"
 SetFontSize 36
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
@@ -148,7 +148,7 @@ PlayEffect Red Temp
 MinimapIcon 0 Red Star
 
 Show # Market tier A | Crafting
-BaseType == "Core Destabiliser" "Orb of Annulment"
+BaseType == "Orb of Annulment" "Perfect Orb of Augmentation"
 SetFontSize 36
 SetTextColor 255 255 255 255
 SetBorderColor 255 255 255 255
@@ -158,7 +158,7 @@ PlayEffect Red Temp
 MinimapIcon 0 Red Circle
 
 Show # Market tier B | Crafting
-BaseType == "Greater Chaos Orb" "Perfect Orb of Augmentation" "Perfect Regal Orb"
+BaseType == "Greater Chaos Orb"
 SetFontSize 36
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
@@ -168,7 +168,7 @@ PlayEffect Orange Temp
 MinimapIcon 1 Orange Circle
 
 Show # Market tier C | Crafting
-BaseType == "Perfect Orb of Transmutation"
+BaseType == "Perfect Orb of Transmutation" "Perfect Regal Orb"
 SetFontSize 36
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
@@ -187,20 +187,18 @@ PlayAlertSound 2 100
 PlayEffect Yellow Temp
 MinimapIcon 2 Yellow Circle
 
-Show # Market tier D | Crafting
+Show # Market tier E | Crafting
 BaseType == "Greater Regal Orb"
-AreaLevel < 80
+AreaLevel < 76
 SetFontSize 36
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
-SetBackgroundColor 240 180 25 244
-PlayAlertSound 2 100
-PlayEffect Yellow Temp
-MinimapIcon 2 Yellow Circle
+SetBackgroundColor 220 180 135 244
+MinimapIcon 2 White Circle
 
-Hide # Progression: Market tier D | Crafting
+Hide # Progression: Market tier E | Crafting
 BaseType == "Greater Regal Orb"
-AreaLevel >= 80
+AreaLevel >= 76
 
 Show # Market tier F | Crafting
 BaseType == "Orb of Alchemy"
@@ -229,25 +227,25 @@ PlayAlertSound 6 100
 PlayEffect Red Temp
 MinimapIcon 0 Red Star
 
-Show # Market tier C
+Show # Market tier D
 BaseType == "Chaos Orb"
 SetFontSize 36
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
-SetBackgroundColor 240 150 25 244
+SetBackgroundColor 240 180 25 244
 PlayAlertSound 2 100
 PlayEffect Yellow Temp
 MinimapIcon 2 Yellow Circle
 
-Show # Market tier C | Quality
+Show # Market tier B | Quality
 BaseType == "Ancient Infuser"
 SetFontSize 36
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
-SetBackgroundColor 240 150 25 244
+SetBackgroundColor 240 90 35 244
 PlayAlertSound 2 100
-PlayEffect Yellow Temp
-MinimapIcon 2 Yellow Circle
+PlayEffect Orange Temp
+MinimapIcon 1 Orange Circle
 
 Show # Market tier D | Quality
 BaseType == "Gemcutter's Prism"
@@ -274,8 +272,8 @@ PlayAlertSound 6 100
 PlayEffect Red Temp
 MinimapIcon 0 Red Star
 
-Show # Market tier D | Sockets
-BaseType == "Greater Jeweller's Orb"
+Show # Market tier D | Shards
+BaseType == "Transmutation Shard"
 AreaLevel < 80
 SetFontSize 36
 SetTextColor 0 0 0 255
@@ -285,22 +283,9 @@ PlayAlertSound 2 100
 PlayEffect Yellow Temp
 MinimapIcon 2 Yellow Circle
 
-Hide # Progression: Market tier D | Sockets
-BaseType == "Greater Jeweller's Orb"
+Hide # Progression: Market tier D | Shards
+BaseType == "Transmutation Shard"
 AreaLevel >= 80
-
-Show # Market tier E | Shards
-BaseType == "Transmutation Shard"
-AreaLevel < 76
-SetFontSize 36
-SetTextColor 0 0 0 255
-SetBorderColor 0 0 0 255
-SetBackgroundColor 220 180 135 244
-MinimapIcon 2 White Circle
-
-Hide # Progression: Market tier E | Shards
-BaseType == "Transmutation Shard"
-AreaLevel >= 76
 
 Show # Market tier S | Vaal
 BaseType == "Crystallised Corruption" "Vaal Blacksmith's Infuser" "Vaal Catalysing Infuser" "Vaal Cultivation Orb"
@@ -323,7 +308,7 @@ PlayEffect Red Temp
 MinimapIcon 0 Red Circle
 
 Show # Market tier B | Vaal
-BaseType == "Kopec's Orb of Sacrifice" "Vaal Armourer's Infuser"
+BaseType == "Vaal Armourer's Infuser"
 SetFontSize 36
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
@@ -332,18 +317,18 @@ PlayAlertSound 2 100
 PlayEffect Orange Temp
 MinimapIcon 1 Orange Circle
 
-Show # Market tier D | Vaal
-BaseType == "Vaal Orb" "Yaomac's Orb of Sacrifice"
+Show # Market tier C | Vaal
+BaseType == "Kopec's Orb of Sacrifice"
 SetFontSize 36
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
-SetBackgroundColor 240 180 25 244
+SetBackgroundColor 240 150 25 244
 PlayAlertSound 2 100
 PlayEffect Yellow Temp
 MinimapIcon 2 Yellow Circle
 
 Show # Market tier D | Vaal
-BaseType == "Yugul's Orb of Sacrifice"
+BaseType == "Vaal Siphoner" "Yaomac's Orb of Sacrifice"
 AreaLevel < 80
 SetFontSize 36
 SetTextColor 0 0 0 255
@@ -354,18 +339,28 @@ PlayEffect Yellow Temp
 MinimapIcon 2 Yellow Circle
 
 Hide # Progression: Market tier D | Vaal
-BaseType == "Yugul's Orb of Sacrifice"
+BaseType == "Vaal Siphoner" "Yaomac's Orb of Sacrifice"
 AreaLevel >= 80
 
-Show # Market tier A | Keys
+Show # Market tier D | Vaal
+BaseType == "Vaal Orb" "Yugul's Orb of Sacrifice"
+SetFontSize 36
+SetTextColor 0 0 0 255
+SetBorderColor 0 0 0 255
+SetBackgroundColor 240 180 25 244
+PlayAlertSound 2 100
+PlayEffect Yellow Temp
+MinimapIcon 2 Yellow Circle
+
+Show # Market tier B | Keys
 BaseType == "Cryptic Key"
 SetFontSize 36
-SetTextColor 255 255 255 255
-SetBorderColor 255 255 255 255
-SetBackgroundColor 240 80 35 244
-PlayAlertSound 1 100
-PlayEffect Red Temp
-MinimapIcon 0 Red Circle
+SetTextColor 0 0 0 255
+SetBorderColor 0 0 0 255
+SetBackgroundColor 240 90 35 244
+PlayAlertSound 2 100
+PlayEffect Orange Temp
+MinimapIcon 1 Orange Circle
 
 Show # Market tier SSS | Fragments
 BaseType == "Azmeri Reliquary Key" "Tangmazu's Reliquary Key" "The Trialmaster's Reliquary Key" "Zarokh's Reliquary Key: Against the Darkness"
@@ -388,27 +383,27 @@ PlayEffect Blue Temp
 MinimapIcon 0 Blue Star
 
 Show # Market tier SS | Fragments
+BaseType == "Ancient Crisis Fragment" "Faded Crisis Fragment" "Origin Core" "Weathered Crisis Fragment"
+SetFontSize 36
+SetTextColor 0 92 255 255
+SetBorderColor 0 92 255 255
+SetBackgroundColor 255 255 255 244
+PlayAlertSound 6 100
+PlayEffect Blue Temp
+MinimapIcon 0 Blue Star
+
+Show # Market tier SS | Fragments
+BaseType == "Olroth's Reliquary Key" "The Arbiter's Reliquary Key" "Xesht's Reliquary Key"
+SetFontSize 36
+SetTextColor 0 92 255 255
+SetBorderColor 0 92 255 255
+SetBackgroundColor 255 255 255 244
+PlayAlertSound 6 100
+PlayEffect Blue Temp
+MinimapIcon 0 Blue Star
+
+Show # Market tier SS | Fragments
 BaseType == "Sevira's Second Signet" "Sevira's Third Signet"
-SetFontSize 36
-SetTextColor 0 92 255 255
-SetBorderColor 0 92 255 255
-SetBackgroundColor 255 255 255 244
-PlayAlertSound 6 100
-PlayEffect Blue Temp
-MinimapIcon 0 Blue Star
-
-Show # Market tier SS | Fragments
-BaseType == "Origin Core"
-SetFontSize 36
-SetTextColor 0 92 255 255
-SetBorderColor 0 92 255 255
-SetBackgroundColor 255 255 255 244
-PlayAlertSound 6 100
-PlayEffect Blue Temp
-MinimapIcon 0 Blue Star
-
-Show # Market tier SS | Fragments
-BaseType == "The Arbiter's Reliquary Key" "Xesht's Reliquary Key"
 SetFontSize 36
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
@@ -428,7 +423,7 @@ PlayEffect Red Temp
 MinimapIcon 0 Red Star
 
 Show # Market tier S | Fragments
-BaseType == "Ancient Crisis Fragment" "Faded Crisis Fragment" "Origin Cradle" "Origin Spark" "Weathered Crisis Fragment"
+BaseType == "Origin Cradle" "Origin Spark"
 SetFontSize 36
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
@@ -438,7 +433,7 @@ PlayEffect Red Temp
 MinimapIcon 0 Red Star
 
 Show # Market tier S | Fragments
-BaseType == "Olroth's Reliquary Key" "Ritualistic Reliquary Key"
+BaseType == "Ritualistic Reliquary Key"
 SetFontSize 36
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
@@ -467,19 +462,22 @@ MinimapIcon 1 Grey Hexagon
 PlayEffect Grey Temp
 PlayAlertSound 2 85
 
-Show # Market tier D | Fragments
-BaseType == "Call of the Shadows"
-SetFontSize 36
-SetTextColor 255 225 175 255
-SetBorderColor 161 125 72 255
-SetBackgroundColor 72 48 23 244
-
-Show # Market tier D | Fragments
+Show # Market tier B | Fragments
 BaseType == "The Triskelion Reforged"
 SetFontSize 36
-SetTextColor 188 219 255 255
-SetBorderColor 82 116 161 255
-SetBackgroundColor 23 40 71 244
+SetTextColor 204 228 255 255
+SetBorderColor 103 143 192 255
+SetBackgroundColor 33 52 86 244
+MinimapIcon 2 Blue Square
+PlayAlertSound 2 55
+
+Show # Market tier C | Fragments
+BaseType == "Shattered Triskelion"
+SetFontSize 36
+SetTextColor 196 224 255 255
+SetBorderColor 92 129 177 255
+SetBackgroundColor 28 46 78 244
+MinimapIcon 2 Blue Square
 
 Show # Market tier D | Fragments
 BaseType == "Twilight Reliquary Key"
@@ -488,19 +486,19 @@ SetTextColor 255 236 184 255
 SetBorderColor 156 133 80 255
 SetBackgroundColor 61 46 24 244
 
-Show # Market tier E | Fragments
-BaseType == "Shattered Triskelion"
-SetFontSize 36
-SetTextColor 180 215 255 255
-SetBorderColor 72 103 145 255
-SetBackgroundColor 18 33 63 244
-
-Show # Market tier E | Fragments
+Show # Market tier D | Fragments
 BaseType == "Simulacrum Splinter"
 SetFontSize 36
-SetTextColor 235 222 191 255
-SetBorderColor 121 109 84 255
-SetBackgroundColor 43 37 27 244
+SetTextColor 237 225 198 255
+SetBorderColor 136 123 95 255
+SetBackgroundColor 50 43 32 244
+
+Show # Market tier E | Fragments
+BaseType == "Call of the Shadows"
+SetFontSize 36
+SetTextColor 255 221 166 255
+SetBorderColor 146 111 63 255
+SetBackgroundColor 64 41 19 244
 
 Show # Market tier SSS | Abyss
 BaseType == "Tecrod's Gaze"
@@ -513,7 +511,7 @@ PlayEffect Pink Temp
 MinimapIcon 0 Pink Star
 
 Show # Market tier SS | Abyss
-BaseType == "Amanamu's Gaze" "Ancient Jawbone"
+BaseType == "Amanamu's Gaze" "Ancient Collarbone" "Ancient Jawbone" "Ulaman's Gaze"
 SetFontSize 36
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
@@ -523,7 +521,7 @@ PlayEffect Blue Temp
 MinimapIcon 0 Blue Star
 
 Show # Market tier S | Abyss
-BaseType == "Altered Collarbone" "Ancient Collarbone" "Ancient Rib" "Kurgal's Gaze" "Ulaman's Gaze"
+BaseType == "Altered Collarbone" "Ancient Rib" "Kurgal's Gaze"
 SetFontSize 36
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
@@ -552,18 +550,30 @@ MinimapIcon 2 Green Hexagon
 PlayAlertSound 2 55
 
 Show # Market tier D | Abyss
-BaseType == "Gnawed Collarbone" "Preserved Rib"
+BaseType == "Gnawed Collarbone"
 SetFontSize 36
 SetTextColor 202 243 164 255
 SetBorderColor 98 142 61 255
 SetBackgroundColor 33 53 19 244
 
 Show # Market tier E | Abyss
-BaseType == "Gnawed Jawbone" "Gnawed Rib" "Preserved Jawbone"
+BaseType == "Gnawed Jawbone" "Gnawed Rib" "Preserved Rib"
 SetFontSize 36
 SetTextColor 195 241 153 255
 SetBorderColor 87 126 54 255
 SetBackgroundColor 27 45 15 244
+
+Show # Market tier E | Abyss
+BaseType == "Preserved Jawbone"
+AreaLevel < 76
+SetFontSize 36
+SetTextColor 195 241 153 255
+SetBorderColor 87 126 54 255
+SetBackgroundColor 27 45 15 244
+
+Hide # Progression: Market tier E | Abyss
+BaseType == "Preserved Jawbone"
+AreaLevel >= 76
 
 Show # Market tier SS | SkillGems
 BaseType "Uncut Skill Gem"
@@ -595,7 +605,7 @@ SetTextColor 78 222 235 255
 SetBorderColor 91 204 225 255
 SetBackgroundColor 6 13 22 248
 
-Show # Market tier B | SkillGems
+Show # Market tier A | SkillGems
 BaseType "Uncut Skill Gem"
 GemLevel == 8
 SetFontSize 36
@@ -603,7 +613,15 @@ SetTextColor 78 222 235 255
 SetBorderColor 91 204 225 255
 SetBackgroundColor 6 13 22 248
 
-Show # Market tier C | SkillGems
+Show # Market tier A | SkillGems
+BaseType "Uncut Skill Gem"
+GemLevel == 1
+SetFontSize 36
+SetTextColor 78 222 235 255
+SetBorderColor 91 204 225 255
+SetBackgroundColor 6 13 22 248
+
+Show # Market tier B | SkillGems
 BaseType "Uncut Skill Gem"
 GemLevel == 5
 SetFontSize 36
@@ -613,24 +631,15 @@ SetBackgroundColor 6 13 22 248
 
 Show # Market tier C | SkillGems
 BaseType "Uncut Skill Gem"
+GemLevel == 10
+SetFontSize 36
+SetTextColor 78 222 235 255
+SetBorderColor 91 204 225 255
+SetBackgroundColor 6 13 22 248
+
+Show # Market tier C | SkillGems
+BaseType "Uncut Skill Gem"
 GemLevel == 11
-SetFontSize 36
-SetTextColor 78 222 235 255
-SetBorderColor 91 204 225 255
-SetBackgroundColor 6 13 22 248
-
-Show # Market tier C | SkillGems
-BaseType "Uncut Skill Gem"
-GemLevel == 16
-SetFontSize 36
-SetTextColor 78 222 235 255
-SetBorderColor 91 204 225 255
-SetBackgroundColor 6 13 22 248
-MinimapIcon 2 Cyan Triangle
-
-Show # Market tier C | SkillGems
-BaseType "Uncut Skill Gem"
-GemLevel == 1
 SetFontSize 36
 SetTextColor 78 222 235 255
 SetBorderColor 91 204 225 255
@@ -654,6 +663,20 @@ SetBackgroundColor 6 13 22 248
 
 Show # Market tier D | SkillGems
 BaseType "Uncut Skill Gem"
+GemLevel == 12
+AreaLevel < 80
+SetFontSize 36
+SetTextColor 78 222 235 255
+SetBorderColor 91 204 225 255
+SetBackgroundColor 6 13 22 248
+
+Hide # Progression: Market tier D | SkillGems
+BaseType "Uncut Skill Gem"
+GemLevel == 12
+AreaLevel >= 80
+
+Show # Market tier D | SkillGems
+BaseType "Uncut Skill Gem"
 GemLevel == 15
 AreaLevel < 80
 SetFontSize 36
@@ -669,17 +692,16 @@ AreaLevel >= 80
 
 Show # Market tier D | SkillGems
 BaseType "Uncut Skill Gem"
-GemLevel == 17
+GemLevel == 6
 AreaLevel < 80
 SetFontSize 36
 SetTextColor 78 222 235 255
 SetBorderColor 91 204 225 255
 SetBackgroundColor 6 13 22 248
-MinimapIcon 2 Cyan Triangle
 
 Hide # Progression: Market tier D | SkillGems
 BaseType "Uncut Skill Gem"
-GemLevel == 17
+GemLevel == 6
 AreaLevel >= 80
 
 Show # Market tier D | SkillGems
@@ -698,7 +720,7 @@ AreaLevel >= 80
 
 Show # Market tier D | SkillGems
 BaseType "Uncut Skill Gem"
-GemLevel == 10
+GemLevel == 13
 AreaLevel < 80
 SetFontSize 36
 SetTextColor 78 222 235 255
@@ -707,7 +729,22 @@ SetBackgroundColor 6 13 22 248
 
 Hide # Progression: Market tier D | SkillGems
 BaseType "Uncut Skill Gem"
-GemLevel == 10
+GemLevel == 13
+AreaLevel >= 80
+
+Show # Market tier D | SkillGems
+BaseType "Uncut Skill Gem"
+GemLevel == 16
+AreaLevel < 80
+SetFontSize 36
+SetTextColor 78 222 235 255
+SetBorderColor 91 204 225 255
+SetBackgroundColor 6 13 22 248
+MinimapIcon 2 Cyan Triangle
+
+Hide # Progression: Market tier D | SkillGems
+BaseType "Uncut Skill Gem"
+GemLevel == 16
 AreaLevel >= 80
 
 Show # Market tier D | SkillGems
@@ -726,20 +763,6 @@ AreaLevel >= 80
 
 Show # Market tier E | SkillGems
 BaseType "Uncut Skill Gem"
-GemLevel == 12
-AreaLevel < 76
-SetFontSize 36
-SetTextColor 78 222 235 255
-SetBorderColor 91 204 225 255
-SetBackgroundColor 6 13 22 248
-
-Hide # Progression: Market tier E | SkillGems
-BaseType "Uncut Skill Gem"
-GemLevel == 12
-AreaLevel >= 76
-
-Show # Market tier E | SkillGems
-BaseType "Uncut Skill Gem"
 GemLevel == 14
 AreaLevel < 76
 SetFontSize 36
@@ -755,30 +778,17 @@ AreaLevel >= 76
 
 Show # Market tier E | SkillGems
 BaseType "Uncut Skill Gem"
-GemLevel == 6
+GemLevel == 17
 AreaLevel < 76
 SetFontSize 36
 SetTextColor 78 222 235 255
 SetBorderColor 91 204 225 255
 SetBackgroundColor 6 13 22 248
+MinimapIcon 2 Cyan Triangle
 
 Hide # Progression: Market tier E | SkillGems
 BaseType "Uncut Skill Gem"
-GemLevel == 6
-AreaLevel >= 76
-
-Show # Market tier E | SkillGems
-BaseType "Uncut Skill Gem"
-GemLevel == 13
-AreaLevel < 76
-SetFontSize 36
-SetTextColor 78 222 235 255
-SetBorderColor 91 204 225 255
-SetBackgroundColor 6 13 22 248
-
-Hide # Progression: Market tier E | SkillGems
-BaseType "Uncut Skill Gem"
-GemLevel == 13
+GemLevel == 17
 AreaLevel >= 76
 
 Show # Market tier E | SkillGems
@@ -818,12 +828,46 @@ PlayAlertSound 6 100
 PlayEffect Red Temp
 MinimapIcon 0 Red Star
 
-Show # Market tier B | SpiritGems
+Show # Market tier A | SpiritGems
 BaseType "Uncut Spirit Gem"
 GemLevel == 15
 SetFontSize 36
-MinimapIcon 2 Blue Triangle
-PlayAlertSound 2 55
+MinimapIcon 1 Blue Triangle
+PlayEffect Blue Temp
+PlayAlertSound 2 85
+SetTextColor 78 222 235 255
+SetBorderColor 91 204 225 255
+SetBackgroundColor 6 13 22 248
+
+Show # Market tier A | SpiritGems
+BaseType "Uncut Spirit Gem"
+GemLevel == 14
+SetFontSize 36
+MinimapIcon 1 Blue Triangle
+PlayEffect Blue Temp
+PlayAlertSound 2 85
+SetTextColor 78 222 235 255
+SetBorderColor 91 204 225 255
+SetBackgroundColor 6 13 22 248
+
+Show # Market tier A | SpiritGems
+BaseType "Uncut Spirit Gem"
+GemLevel == 16
+SetFontSize 36
+MinimapIcon 1 Blue Triangle
+PlayEffect Blue Temp
+PlayAlertSound 2 85
+SetTextColor 78 222 235 255
+SetBorderColor 91 204 225 255
+SetBackgroundColor 6 13 22 248
+
+Show # Market tier A | SpiritGems
+BaseType "Uncut Spirit Gem"
+GemLevel == 9
+SetFontSize 36
+MinimapIcon 1 Blue Triangle
+PlayEffect Blue Temp
+PlayAlertSound 2 85
 SetTextColor 78 222 235 255
 SetBorderColor 91 204 225 255
 SetBackgroundColor 6 13 22 248
@@ -841,36 +885,6 @@ SetBackgroundColor 6 13 22 248
 Show # Market tier B | SpiritGems
 BaseType "Uncut Spirit Gem"
 GemLevel == 4
-SetFontSize 36
-MinimapIcon 2 Blue Triangle
-PlayAlertSound 2 55
-SetTextColor 78 222 235 255
-SetBorderColor 91 204 225 255
-SetBackgroundColor 6 13 22 248
-
-Show # Market tier B | SpiritGems
-BaseType "Uncut Spirit Gem"
-GemLevel == 14
-SetFontSize 36
-MinimapIcon 2 Blue Triangle
-PlayAlertSound 2 55
-SetTextColor 78 222 235 255
-SetBorderColor 91 204 225 255
-SetBackgroundColor 6 13 22 248
-
-Show # Market tier B | SpiritGems
-BaseType "Uncut Spirit Gem"
-GemLevel == 16
-SetFontSize 36
-MinimapIcon 2 Blue Triangle
-PlayAlertSound 2 55
-SetTextColor 78 222 235 255
-SetBorderColor 91 204 225 255
-SetBackgroundColor 6 13 22 248
-
-Show # Market tier B | SpiritGems
-BaseType "Uncut Spirit Gem"
-GemLevel == 9
 SetFontSize 36
 MinimapIcon 2 Blue Triangle
 PlayAlertSound 2 55
@@ -897,7 +911,15 @@ SetBackgroundColor 6 13 22 248
 
 Show # Market tier D | SpiritGems
 BaseType "Uncut Spirit Gem"
-GemLevel == 10
+GemLevel == 5
+SetFontSize 36
+SetTextColor 78 222 235 255
+SetBorderColor 91 204 225 255
+SetBackgroundColor 6 13 22 248
+
+Show # Market tier D | SpiritGems
+BaseType "Uncut Spirit Gem"
+GemLevel == 13
 AreaLevel < 80
 SetFontSize 36
 SetTextColor 78 222 235 255
@@ -906,7 +928,7 @@ SetBackgroundColor 6 13 22 248
 
 Hide # Progression: Market tier D | SpiritGems
 BaseType "Uncut Spirit Gem"
-GemLevel == 10
+GemLevel == 13
 AreaLevel >= 80
 
 Show # Market tier D | SpiritGems
@@ -928,20 +950,6 @@ SetBackgroundColor 6 13 22 248
 Show # Market tier E | SpiritGems
 BaseType "Uncut Spirit Gem"
 GemLevel == 12
-AreaLevel < 76
-SetFontSize 36
-SetTextColor 78 222 235 255
-SetBorderColor 91 204 225 255
-SetBackgroundColor 6 13 22 248
-
-Hide # Progression: Market tier E | SpiritGems
-BaseType "Uncut Spirit Gem"
-GemLevel == 12
-AreaLevel >= 76
-
-Show # Market tier E | SpiritGems
-BaseType "Uncut Spirit Gem"
-GemLevel == 5
 SetFontSize 36
 SetTextColor 78 222 235 255
 SetBorderColor 91 204 225 255
@@ -963,7 +971,7 @@ AreaLevel >= 76
 
 Show # Market tier E | SpiritGems
 BaseType "Uncut Spirit Gem"
-GemLevel == 13
+GemLevel == 10
 SetFontSize 36
 SetTextColor 78 222 235 255
 SetBorderColor 91 204 225 255
@@ -1025,92 +1033,94 @@ GemLevel == 1
 AreaLevel >= 71
 
 Show # Market tier SSS | LineageSupportGems
-BaseType == "Atalui's Bloodletting" "Atziri's Communion" "Dialla's Desire" "Esh's Radiance" "Her Declaration" "Khatal's Rejuvenation" "Rakiata's Flow" "Rigwald's Ferocity" "Seraph's Heart" "Silas' Hunger" "Tul's Stillness" "Uhtred's Exodus" "Uul-Netol's Embrace" "Vorana's Siege" "Xoph's Pyre"
-SetFontSize 36
-SetTextColor 255 0 255 255
-SetBorderColor 255 0 255 255
-SetBackgroundColor 255 255 255 244
+BaseType == "Atalui's Bloodletting" "Atziri's Communion" "Dialla's Desire" "Esh's Radiance" "Her Declaration" "Khatal's Rejuvenation" "Rakiata's Flow" "Rigwald's Ferocity" "Seraph's Heart" "Silas' Hunger" "Tul's Stillness" "Uhtred's Augury" "Uhtred's Exodus" "Uul-Netol's Embrace" "Vorana's Siege" "Xoph's Pyre"
+SetFontSize 45
+SetTextColor 116 201 190 255
+SetBorderColor 116 201 190 255
+SetBackgroundColor 13 13 13 244
+MinimapIcon 0 Cyan Star
+PlayEffect Cyan
 PlayAlertSound 6 100
-PlayEffect Pink Temp
-MinimapIcon 0 Pink Star
 
 Show # Market tier SS | LineageSupportGems
-BaseType == "Breachlord's Amalgam" "Breachlord's Rift" "Medved's Felling" "Sevira's Devotion" "Uhtred's Augury" "Uhtred's Omen" "Zerphi's Infamy"
-SetFontSize 36
-SetTextColor 0 92 255 255
-SetBorderColor 0 92 255 255
-SetBackgroundColor 255 255 255 244
+BaseType == "Breachlord's Rift" "Medved's Felling" "Sevira's Devotion" "Uhtred's Omen" "Zerphi's Infamy"
+SetFontSize 45
+SetTextColor 116 201 190 255
+SetBorderColor 116 201 190 255
+SetBackgroundColor 13 13 13 244
+MinimapIcon 0 Cyan Star
+PlayEffect Cyan
 PlayAlertSound 6 100
-PlayEffect Blue Temp
-MinimapIcon 0 Blue Star
 
 Show # Market tier S | LineageSupportGems
-BaseType == "Arbiter's Ignition" "Garukhan's Resolve" "Greatwolf's Bane" "Hyrri's Draw" "Lundara's Gale" "Mórrigan's Insight"
-SetFontSize 36
-SetTextColor 255 44 0 255
-SetBorderColor 255 44 0 255
-SetBackgroundColor 255 255 255 244
+BaseType == "Amanamu's Tithe" "Arbiter's Ignition" "Breachlord's Amalgam" "Esh's Prowess" "Garukhan's Resolve" "Hyrri's Draw" "Lundara's Gale" "Mórrigan's Insight" "Xibaqua's Rending"
+SetFontSize 45
+SetTextColor 116 201 190 255
+SetBorderColor 116 201 190 255
+SetBackgroundColor 13 13 13 244
+MinimapIcon 0 Cyan Star
+PlayEffect Cyan
 PlayAlertSound 6 100
-PlayEffect Red Temp
-MinimapIcon 0 Red Star
 
 Show # Market tier A | LineageSupportGems
-BaseType == "Doedre's Undoing" "Esh's Prowess" "Ixchel's Torment" "Kaom's Madness" "Meginord's Pride" "Sione's Temper" "Styrn's Ferocity" "Uhtred's Constellation"
-SetFontSize 36
-SetTextColor 233 205 255 255
-SetBorderColor 160 101 208 255
-SetBackgroundColor 66 37 95 244
-MinimapIcon 1 Purple Circle
-PlayEffect Purple Temp
-PlayAlertSound 2 85
+BaseType == "Atziri's Allure" "Doedre's Undoing" "Greatwolf's Bane" "Trickster's Shard"
+SetFontSize 40
+SetTextColor 116 201 190 255
+SetBorderColor 109 154 151 255
+SetBackgroundColor 13 13 13 244
+MinimapIcon 1 Cyan Diamond
+PlayEffect Cyan Temp
+PlayAlertSound 2 100
 
 Show # Market tier B | LineageSupportGems
-BaseType == "Ahn's Citadel" "Amanamu's Tithe" "Dominus' Grasp" "Tecrod's Revenge" "Trickster's Shard" "Zarokh's Refrain"
-SetFontSize 36
-SetTextColor 229 196 255 255
-SetBorderColor 147 92 193 255
-SetBackgroundColor 60 33 88 244
-MinimapIcon 2 Purple Circle
-PlayAlertSound 2 55
+BaseType == "Ixchel's Torment" "Kaom's Madness" "Meginord's Pride" "Sione's Temper" "Styrn's Ferocity" "Tangmazu's Thurible" "Uhtred's Constellation" "Uhtred's Rite"
+SetFontSize 40
+SetTextColor 116 201 190 255
+SetBorderColor 109 154 151 255
+SetBackgroundColor 13 13 13 244
+MinimapIcon 1 Cyan Diamond
+PlayEffect Cyan Temp
+PlayAlertSound 2 100
 
 Show # Market tier C | LineageSupportGems
-BaseType == "Arbiter's Reach" "Darktongue's Reproach" "Hayoxi's Fulmination" "Sevira's Malice" "Tangmazu's Thurible" "Uhtred's Rite" "Uruk's Smelting"
-SetFontSize 36
-SetTextColor 225 187 255 255
-SetBorderColor 134 83 177 255
-SetBackgroundColor 53 28 80 244
-MinimapIcon 2 Purple Circle
-PlayAlertSound 2 55
+BaseType == "Ahn's Citadel" "Arbiter's Reach" "Dominus' Grasp" "Olroth's Hubris" "Tecrod's Revenge" "Zarokh's Refrain"
+SetFontSize 40
+SetTextColor 116 201 190 255
+SetBorderColor 109 154 151 255
+SetBackgroundColor 13 13 13 244
+MinimapIcon 1 Cyan Diamond
+PlayEffect Cyan Temp
+PlayAlertSound 2 100
 
 Show # Market tier D | LineageSupportGems
-BaseType == "Atziri's Allure" "Atziri's Impatience" "Daresso's Passion" "Olroth's Hubris" "Solerai's Spite" "Tasalio's Rhythm" "Zarokh's Revolt"
+BaseType == "Ailith's Chimes" "Atziri's Impatience" "Cirel's Cultivation" "Einhar's Beastrite" "Hayoxi's Fulmination" "Kalisa's Crescendo" "Morgana's Tempest" "Ngamahu's Fire" "Olroth's Conviction" "Solerai's Spite" "Styrn's Mountain" "Tul's Avalanche" "Uruk's Smelting" "Zarokh's Revolt"
 SetFontSize 36
-SetTextColor 221 178 255 255
-SetBorderColor 122 75 162 255
-SetBackgroundColor 47 24 73 244
-MinimapIcon 2 Purple Circle
+SetTextColor 116 201 190 255
+SetBorderColor 57 70 67 255
+SetBackgroundColor 13 13 13 244
+MinimapIcon 2 Cyan Diamond
 PlayAlertSound 2 55
 
 Show # Market tier E | LineageSupportGems
-BaseType == "Ailith's Chimes" "Arakaali's Lust" "Einhar's Beastrite" "Eonyr's Thunder" "Kalisa's Crescendo" "Morgana's Tempest" "Oisín's Oath" "Olroth's Conviction" "Paquate's Pact" "Prototype Seventeen" "Ratha's Assault" "Romira's Requital" "Styrn's Mountain" "Tul's Avalanche"
+BaseType == "Daresso's Passion" "Darktongue's Reproach" "Eonyr's Thunder" "Kulemak's Dominion" "Paquate's Pact" "Prototype Seventeen" "Romira's Requital" "Sevira's Malice" "Tasalio's Rhythm"
 SetFontSize 36
-SetTextColor 217 168 255 255
-SetBorderColor 109 66 146 255
-SetBackgroundColor 41 20 65 244
-MinimapIcon 2 Purple Circle
+SetTextColor 116 201 190 255
+SetBorderColor 57 70 67 255
+SetBackgroundColor 13 13 13 244
+MinimapIcon 2 Cyan Diamond
 PlayAlertSound 2 55
 
 Show # Market tier F | LineageSupportGems
-BaseType == "Arjun's Medal" "Bhatair's Vengeance" "Cirel's Cultivation" "Guatelitzi's Ablation" "Helbrym's Hide" "Kulemak's Dominion" "Kurgal's Leash" "Ngamahu's Fire" "Tacati's Ire" "Tawhoa's Tending" "Varashta's Blessing" "Vilenta's Propulsion" "Viridi's Lead" "Vruun's Aftermath" "Vruun's Inevitability" "Xibaqua's Rending"
+BaseType == "Arakaali's Lust" "Arjun's Medal" "Bhatair's Vengeance" "Guatelitzi's Ablation" "Helbrym's Hide" "Kurgal's Leash" "Oisín's Oath" "Ratha's Assault" "Tacati's Ire" "Tawhoa's Tending" "Varashta's Blessing" "Vilenta's Propulsion" "Viridi's Lead" "Vruun's Aftermath" "Vruun's Inevitability"
 SetFontSize 36
-SetTextColor 213 159 255 255
-SetBorderColor 96 57 131 255
-SetBackgroundColor 35 16 58 244
-MinimapIcon 2 Purple Circle
+SetTextColor 116 201 190 255
+SetBorderColor 57 70 67 255
+SetBackgroundColor 13 13 13 244
+MinimapIcon 2 Cyan Diamond
 PlayAlertSound 2 55
 
 Show # Market tier S | Essences
-BaseType == "Essence of Hysteria"
+BaseType == "Essence of Horror" "Essence of Hysteria"
 SetFontSize 36
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
@@ -1120,7 +1130,7 @@ PlayEffect Red Temp
 MinimapIcon 0 Red Star
 
 Show # Market tier A | Essences
-BaseType == "Essence of Abrasion" "Essence of Horror" "Essence of Insanity" "Essence of Opulence" "Essence of the Breach" "Greater Essence of Opulence" "Lesser Essence of Abrasion" "Perfect Essence of Battle"
+BaseType == "Essence of Abrasion" "Essence of Delirium" "Essence of Insanity" "Essence of Opulence" "Essence of the Abyss" "Essence of the Body" "Essence of the Breach" "Greater Essence of Haste" "Greater Essence of Opulence" "Lesser Essence of Abrasion" "Lesser Essence of Opulence" "Perfect Essence of Battle" "Perfect Essence of Enhancement" "Perfect Essence of Haste"
 SetFontSize 36
 SetTextColor 200 222 255 255
 SetBorderColor 90 136 211 255
@@ -1130,7 +1140,7 @@ PlayEffect Blue Temp
 PlayAlertSound 2 85
 
 Show # Market tier B | Essences
-BaseType == "Essence of Delirium" "Essence of Grounding" "Essence of Haste" "Essence of Insulation" "Essence of Seeking" "Essence of the Abyss" "Essence of the Body" "Greater Essence of Haste" "Greater Essence of Ruin" "Lesser Essence of Haste" "Perfect Essence of Enhancement" "Perfect Essence of Haste"
+BaseType == "Essence of Enhancement" "Essence of Haste" "Essence of Ruin" "Essence of Sorcery" "Greater Essence of Ruin" "Lesser Essence of Haste" "Perfect Essence of Command" "Perfect Essence of Grounding" "Perfect Essence of Opulence"
 SetFontSize 36
 SetTextColor 190 215 255 255
 SetBorderColor 82 125 196 255
@@ -1139,7 +1149,7 @@ MinimapIcon 2 Blue Diamond
 PlayAlertSound 2 55
 
 Show # Market tier C | Essences
-BaseType == "Essence of Command" "Essence of Ice" "Essence of Ruin" "Essence of Sorcery" "Essence of Thawing" "Essence of the Infinite" "Greater Essence of Abrasion" "Greater Essence of Grounding" "Greater Essence of Insulation" "Greater Essence of Thawing" "Lesser Essence of Command" "Lesser Essence of Opulence" "Lesser Essence of Seeking" "Lesser Essence of Sorcery" "Lesser Essence of the Infinite" "Perfect Essence of Abrasion" "Perfect Essence of Command" "Perfect Essence of Flames" "Perfect Essence of Seeking" "Perfect Essence of the Mind"
+BaseType == "Essence of Command" "Essence of Grounding" "Essence of Ice" "Essence of Insulation" "Essence of Thawing" "Greater Essence of Abrasion" "Greater Essence of Command" "Lesser Essence of Ruin" "Perfect Essence of Abrasion" "Perfect Essence of Electricity" "Perfect Essence of Flames" "Perfect Essence of Ice" "Perfect Essence of Ruin" "Perfect Essence of Seeking" "Perfect Essence of the Infinite" "Perfect Essence of the Mind"
 SetFontSize 36
 SetTextColor 179 209 255 255
 SetBorderColor 75 113 181 255
@@ -1147,7 +1157,7 @@ SetBackgroundColor 27 44 89 244
 MinimapIcon 2 Blue Diamond
 
 Show # Market tier D | Essences
-BaseType == "Essence of Alacrity" "Essence of Electricity" "Essence of Enhancement" "Greater Essence of Battle" "Greater Essence of Command" "Greater Essence of Seeking" "Greater Essence of the Infinite" "Lesser Essence of Flames" "Lesser Essence of Grounding" "Lesser Essence of the Body" "Perfect Essence of Electricity" "Perfect Essence of Grounding" "Perfect Essence of Ice" "Perfect Essence of Opulence" "Perfect Essence of Ruin" "Perfect Essence of Sorcery" "Perfect Essence of the Infinite"
+BaseType == "Essence of Electricity" "Essence of Flames" "Essence of Seeking" "Essence of the Infinite" "Greater Essence of Grounding" "Greater Essence of Insulation" "Greater Essence of Thawing" "Lesser Essence of Alacrity" "Lesser Essence of Command" "Lesser Essence of Electricity" "Lesser Essence of Grounding" "Lesser Essence of Seeking" "Lesser Essence of Sorcery" "Lesser Essence of the Body" "Lesser Essence of the Infinite" "Perfect Essence of Alacrity" "Perfect Essence of Sorcery" "Perfect Essence of Thawing"
 AreaLevel < 80
 SetFontSize 36
 SetTextColor 169 203 255 255
@@ -1155,11 +1165,11 @@ SetBorderColor 67 102 167 255
 SetBackgroundColor 23 39 82 244
 
 Hide # Progression: Market tier D | Essences
-BaseType == "Essence of Alacrity" "Essence of Electricity" "Essence of Enhancement" "Greater Essence of Battle" "Greater Essence of Command" "Greater Essence of Seeking" "Greater Essence of the Infinite" "Lesser Essence of Flames" "Lesser Essence of Grounding" "Lesser Essence of the Body" "Perfect Essence of Electricity" "Perfect Essence of Grounding" "Perfect Essence of Ice" "Perfect Essence of Opulence" "Perfect Essence of Ruin" "Perfect Essence of Sorcery" "Perfect Essence of the Infinite"
+BaseType == "Essence of Electricity" "Essence of Flames" "Essence of Seeking" "Essence of the Infinite" "Greater Essence of Grounding" "Greater Essence of Insulation" "Greater Essence of Thawing" "Lesser Essence of Alacrity" "Lesser Essence of Command" "Lesser Essence of Electricity" "Lesser Essence of Grounding" "Lesser Essence of Seeking" "Lesser Essence of Sorcery" "Lesser Essence of the Body" "Lesser Essence of the Infinite" "Perfect Essence of Alacrity" "Perfect Essence of Sorcery" "Perfect Essence of Thawing"
 AreaLevel >= 80
 
 Show # Market tier E | Essences
-BaseType == "Essence of Battle" "Essence of the Mind" "Greater Essence of Alacrity" "Greater Essence of Electricity" "Greater Essence of Enhancement" "Greater Essence of Flames" "Greater Essence of Ice" "Greater Essence of Sorcery" "Greater Essence of the Body" "Lesser Essence of Alacrity" "Lesser Essence of Battle" "Lesser Essence of Electricity" "Lesser Essence of Enhancement" "Lesser Essence of Ice" "Lesser Essence of Insulation" "Lesser Essence of Ruin" "Lesser Essence of Thawing" "Lesser Essence of the Mind" "Perfect Essence of Alacrity" "Perfect Essence of Insulation"
+BaseType == "Essence of Alacrity" "Essence of Battle" "Essence of the Mind" "Greater Essence of Alacrity" "Greater Essence of Enhancement" "Greater Essence of Flames" "Greater Essence of Seeking" "Greater Essence of Sorcery" "Greater Essence of the Body" "Greater Essence of the Infinite" "Lesser Essence of Battle" "Lesser Essence of Enhancement" "Lesser Essence of Flames" "Lesser Essence of Ice" "Lesser Essence of Insulation" "Lesser Essence of Thawing" "Lesser Essence of the Mind" "Perfect Essence of Insulation" "Perfect Essence of the Body"
 AreaLevel < 76
 SetFontSize 36
 SetTextColor 159 197 255 255
@@ -1167,23 +1177,11 @@ SetBorderColor 60 91 152 255
 SetBackgroundColor 20 33 75 244
 
 Hide # Progression: Market tier E | Essences
-BaseType == "Essence of Battle" "Essence of the Mind" "Greater Essence of Alacrity" "Greater Essence of Electricity" "Greater Essence of Enhancement" "Greater Essence of Flames" "Greater Essence of Ice" "Greater Essence of Sorcery" "Greater Essence of the Body" "Lesser Essence of Alacrity" "Lesser Essence of Battle" "Lesser Essence of Electricity" "Lesser Essence of Enhancement" "Lesser Essence of Ice" "Lesser Essence of Insulation" "Lesser Essence of Ruin" "Lesser Essence of Thawing" "Lesser Essence of the Mind" "Perfect Essence of Alacrity" "Perfect Essence of Insulation"
-AreaLevel >= 76
-
-Show # Market tier E | Essences
-BaseType == "Perfect Essence of Thawing" "Perfect Essence of the Body"
-AreaLevel < 76
-SetFontSize 36
-SetTextColor 159 197 255 255
-SetBorderColor 60 91 152 255
-SetBackgroundColor 20 33 75 244
-
-Hide # Progression: Market tier E | Essences
-BaseType == "Perfect Essence of Thawing" "Perfect Essence of the Body"
+BaseType == "Essence of Alacrity" "Essence of Battle" "Essence of the Mind" "Greater Essence of Alacrity" "Greater Essence of Enhancement" "Greater Essence of Flames" "Greater Essence of Seeking" "Greater Essence of Sorcery" "Greater Essence of the Body" "Greater Essence of the Infinite" "Lesser Essence of Battle" "Lesser Essence of Enhancement" "Lesser Essence of Flames" "Lesser Essence of Ice" "Lesser Essence of Insulation" "Lesser Essence of Thawing" "Lesser Essence of the Mind" "Perfect Essence of Insulation" "Perfect Essence of the Body"
 AreaLevel >= 76
 
 Show # Market tier F | Essences
-BaseType == "Essence of Flames" "Greater Essence of the Mind"
+BaseType == "Greater Essence of Battle" "Greater Essence of Electricity" "Greater Essence of Ice" "Greater Essence of the Mind"
 AreaLevel < 71
 SetFontSize 36
 SetTextColor 149 191 255 255
@@ -1191,7 +1189,7 @@ SetBorderColor 52 80 137 255
 SetBackgroundColor 16 28 68 244
 
 Hide # Progression: Market tier F | Essences
-BaseType == "Essence of Flames" "Greater Essence of the Mind"
+BaseType == "Greater Essence of Battle" "Greater Essence of Electricity" "Greater Essence of Ice" "Greater Essence of the Mind"
 AreaLevel >= 71
 
 Show # Market tier SSS | SoulCores
@@ -1205,7 +1203,7 @@ PlayEffect Pink Temp
 MinimapIcon 0 Pink Star
 
 Show # Market tier SS | SoulCores
-BaseType == "Jiquani's Soul Core of Radiance" "Jiquani's Soul Core of Severing" "Opiloti's Soul Core of Assault" "Quipolatl's Thesis"
+BaseType == "Jiquani's Soul Core of Quaking" "Jiquani's Soul Core of Radiance" "Jiquani's Soul Core of Severing" "Opiloti's Soul Core of Assault" "Quipolatl's Thesis" "Soul Core of Azcapa" "Tzamoto's Soul Core of Ferocity"
 SetFontSize 36
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
@@ -1215,7 +1213,7 @@ PlayEffect Blue Temp
 MinimapIcon 0 Blue Star
 
 Show # Market tier S | SoulCores
-BaseType == "Jiquani's Soul Core of Abundance" "Jiquani's Soul Core of Malediction" "Jiquani's Soul Core of Quaking" "Soul Core of Azcapa" "Soul Core of Quipolatl" "Tzamoto's Soul Core of Ferocity" "Xopec's Soul Core of Power"
+BaseType == "Atziri's Soul Core of Vitality" "Citaqualotl's Thesis" "Jiquani's Soul Core of Malediction" "Soul Core of Jiquani"
 SetFontSize 36
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
@@ -1225,7 +1223,7 @@ PlayEffect Red Temp
 MinimapIcon 0 Red Star
 
 Show # Market tier A | SoulCores
-BaseType == "Citaqualotl's Thesis" "Jiquani's Soul Core of Squalls" "Soul Core of Jiquani" "Soul Core of Tacati"
+BaseType == "Atziri's Soul Core of Alacrity" "Atziri's Soul Core of Devotion" "Jiquani's Soul Core of Squalls" "Quipolatl's Soul Core of Flow" "Soul Core of Quipolatl" "Soul Core of Tacati"
 SetFontSize 36
 SetTextColor 255 193 190 255
 SetBorderColor 208 75 71 255
@@ -1235,7 +1233,7 @@ PlayEffect Red Temp
 PlayAlertSound 2 85
 
 Show # Market tier B | SoulCores
-BaseType == "Atziri's Soul Core of Alacrity" "Atziri's Soul Core of Vitality" "Jiquani's Soul Core of Munitions" "Jiquani's Soul Core of Rippling" "Soul Core of Citaqualotl" "Soul Core of Puhuarte"
+BaseType == "Jiquani's Soul Core of Abundance" "Jiquani's Soul Core of Munitions" "Jiquani's Soul Core of Rippling" "Soul Core of Citaqualotl" "Soul Core of Puhuarte" "Soul Core of Zantipi" "Xopec's Soul Core of Power"
 SetFontSize 36
 SetTextColor 255 182 178 255
 SetBorderColor 193 68 65 255
@@ -1244,7 +1242,7 @@ MinimapIcon 2 Red Hexagon
 PlayAlertSound 2 55
 
 Show # Market tier C | SoulCores
-BaseType == "Atziri's Soul Core of Devotion" "Estazunti's Soul Core of Convalescence" "Guatelitzi's Soul Core of Endurance" "Jiquani's Soul Core of Snares" "Jiquani's Soul Core of Thundering" "Quipolatl's Soul Core of Flow"
+BaseType == "Atziri's Soul Core of Inoculation" "Guatelitzi's Soul Core of Endurance" "Jiquani's Soul Core of Automation" "Jiquani's Soul Core of Rallying" "Jiquani's Soul Core of Snares" "Jiquani's Soul Core of Thundering" "Soul Core of Atmohua" "Soul Core of Cholotl" "Soul Core of Opiloti" "Soul Core of Ticaba" "Soul Core of Topotante" "Soul Core of Tzamoto" "Soul Core of Xopec" "Soul Core of Zalatl" "Tacati's Soul Core of Affliction"
 SetFontSize 36
 SetTextColor 255 170 166 255
 SetBorderColor 177 61 59 255
@@ -1252,33 +1250,31 @@ SetBackgroundColor 80 18 22 244
 MinimapIcon 2 Red Hexagon
 
 Show # Market tier D | SoulCores
-BaseType == "Atziri's Soul Core of Inoculation" "Citaqualotl's Soul Core of Foulness" "Hayoxi's Soul Core of Heatproofing" "Jiquani's Soul Core of Rallying" "Soul Core of Atmohua" "Soul Core of Cholotl" "Soul Core of Opiloti" "Soul Core of Ticaba" "Soul Core of Topotante" "Soul Core of Tzamoto" "Soul Core of Xopec" "Soul Core of Zalatl" "Soul Core of Zantipi" "Tacati's Soul Core of Affliction" "Topotante's Soul Core of Dampening"
+BaseType == "Atmohua's Soul Core of Retreat" "Estazunti's Soul Core of Convalescence" "Hayoxi's Soul Core of Heatproofing" "Jiquani's Soul Core of Targeting" "Topotante's Soul Core of Dampening" "Uromoti's Soul Core of Attenuation"
 SetFontSize 36
 SetTextColor 255 159 154 255
 SetBorderColor 162 54 53 255
 SetBackgroundColor 73 15 20 244
 
 Show # Market tier E | SoulCores
-BaseType == "Atmohua's Soul Core of Retreat" "Cholotl's Soul Core of War" "Jiquani's Soul Core of Targeting" "Uromoti's Soul Core of Attenuation" "Xipocado's Soul Core of Dominion" "Zalatl's Soul Core of Insulation"
+BaseType == "Cholotl's Soul Core of War" "Citaqualotl's Soul Core of Foulness" "Xipocado's Soul Core of Dominion" "Zalatl's Soul Core of Insulation"
 SetFontSize 36
 SetTextColor 255 147 142 255
 SetBorderColor 146 47 47 255
 SetBackgroundColor 65 11 17 244
 
-Show # Market tier E | SoulCores
-BaseType == "Jiquani's Soul Core of Automation"
-AreaLevel < 76
+Show # Market tier SSS | Idols
+BaseType == "Carved Majesty"
 SetFontSize 36
-SetTextColor 255 147 142 255
-SetBorderColor 146 47 47 255
-SetBackgroundColor 65 11 17 244
-
-Hide # Progression: Market tier E | SoulCores
-BaseType == "Jiquani's Soul Core of Automation"
-AreaLevel >= 76
+SetTextColor 255 0 255 255
+SetBorderColor 255 0 255 255
+SetBackgroundColor 255 255 255 244
+PlayAlertSound 6 100
+PlayEffect Pink Temp
+MinimapIcon 0 Pink Star
 
 Show # Market tier SS | Idols
-BaseType == "Carved Majesty" "Idol of Sirrius"
+BaseType == "Idol of Sirrius"
 SetFontSize 36
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
@@ -1288,7 +1284,7 @@ PlayEffect Blue Temp
 MinimapIcon 0 Blue Star
 
 Show # Market tier S | Idols
-BaseType == "Carved Cunning" "Idol of Eeshta" "Idol of Ralakesh" "Rabbit Idol"
+BaseType == "Carved Cunning" "Carved Tenacity" "Idol of Eeshta" "Idol of Ralakesh" "Rabbit Idol"
 SetFontSize 36
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
@@ -1298,7 +1294,7 @@ PlayEffect Red Temp
 MinimapIcon 0 Red Star
 
 Show # Market tier A | Idols
-BaseType == "Carved Mischief" "Carved Tenacity" "Idol of Maxarius"
+BaseType == "Carved Mischief" "Idol of Maxarius"
 SetFontSize 36
 SetTextColor 232 214 255 255
 SetBorderColor 158 119 208 255
@@ -1308,7 +1304,7 @@ PlayEffect Purple Temp
 PlayAlertSound 2 85
 
 Show # Market tier B | Idols
-BaseType == "Idol of Egrin" "Idol of Kraityn" "Idol of Thruldana" "Primate Idol"
+BaseType == "Idol of Egrin" "Idol of Greust" "Idol of the Sycophant"
 SetFontSize 36
 SetTextColor 228 207 255 255
 SetBorderColor 145 108 193 255
@@ -1317,7 +1313,7 @@ MinimapIcon 2 Purple Pentagon
 PlayAlertSound 2 55
 
 Show # Market tier C | Idols
-BaseType == "Hawk Idol" "Idol of Alira" "Idol of the Martyr" "Ox Idol"
+BaseType == "Hawk Idol" "Idol of Kraityn" "Idol of Thruldana" "Ox Idol" "Primate Idol"
 SetFontSize 36
 SetTextColor 224 199 255 255
 SetBorderColor 132 98 177 255
@@ -1325,21 +1321,26 @@ SetBackgroundColor 52 33 80 244
 MinimapIcon 2 Purple Pentagon
 
 Show # Market tier D | Idols
-BaseType == "Idol of Greust" "Idol of Grold" "Idol of Oak" "Idol of the Pharisee" "Idol of the Sycophant" "Panther Idol"
+BaseType == "Bear Idol"
+AreaLevel < 80
+SetFontSize 36
+SetTextColor 219 191 255 255
+SetBorderColor 119 88 162 255
+SetBackgroundColor 46 28 73 244
+
+Hide # Progression: Market tier D | Idols
+BaseType == "Bear Idol"
+AreaLevel >= 80
+
+Show # Market tier D | Idols
+BaseType == "Idol of Alira" "Idol of Grold" "Idol of the Martyr" "Panther Idol"
 SetFontSize 36
 SetTextColor 219 191 255 255
 SetBorderColor 119 88 162 255
 SetBackgroundColor 46 28 73 244
 
 Show # Market tier E | Idols
-BaseType == "Bear Idol" "Boar Idol" "Idol of Silk" "Idol of Yeena" "Snake Idol" "Stoat Idol"
-SetFontSize 36
-SetTextColor 215 184 255 255
-SetBorderColor 107 77 146 255
-SetBackgroundColor 40 23 65 244
-
-Show # Market tier E | Idols
-BaseType == "Owl Idol" "Wolf Idol"
+BaseType == "Boar Idol" "Idol of Yeena" "Idol of the Pharisee" "Wolf Idol"
 AreaLevel < 76
 SetFontSize 36
 SetTextColor 215 184 255 255
@@ -1347,8 +1348,15 @@ SetBorderColor 107 77 146 255
 SetBackgroundColor 40 23 65 244
 
 Hide # Progression: Market tier E | Idols
-BaseType == "Owl Idol" "Wolf Idol"
+BaseType == "Boar Idol" "Idol of Yeena" "Idol of the Pharisee" "Wolf Idol"
 AreaLevel >= 76
+
+Show # Market tier E | Idols
+BaseType == "Idol of Oak" "Idol of Silk" "Owl Idol" "Snake Idol" "Stoat Idol"
+SetFontSize 36
+SetTextColor 215 184 255 255
+SetBorderColor 107 77 146 255
+SetBackgroundColor 40 23 65 244
 
 Show # Market tier F | Idols
 BaseType == "Cat Idol" "Stag Idol"
@@ -1373,7 +1381,7 @@ PlayEffect Pink Temp
 MinimapIcon 0 Pink Star
 
 Show # Market tier SS | Runes
-BaseType == "Emergent Possibility"
+BaseType == "Emergent Possibility" "Emergent Protection"
 SetFontSize 36
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
@@ -1393,7 +1401,7 @@ PlayEffect Blue Temp
 MinimapIcon 0 Blue Star
 
 Show # Market tier S | Runes
-BaseType == "Astrid's Creativity" "Emergent Protection" "Perfect Adept Rune" "Perfect Body Rune" "Perfect Charging Rune" "Perfect Desert Rune" "Perfect Glacial Rune" "Perfect Inspiration Rune" "Perfect Iron Rune" "Perfect Mind Rune" "Perfect Rebirth Rune" "Perfect Resolve Rune" "Perfect Robust Rune" "Perfect Stone Rune" "Perfect Storm Rune" "Perfect Ward Rune"
+BaseType == "Astrid's Creativity" "Masterwork Rune" "Perfect Adept Rune" "Perfect Body Rune" "Perfect Charging Rune" "Perfect Desert Rune" "Perfect Glacial Rune" "Perfect Inspiration Rune" "Perfect Iron Rune" "Perfect Mind Rune" "Perfect Rebirth Rune" "Perfect Resolve Rune" "Perfect Robust Rune" "Perfect Stone Rune" "Perfect Storm Rune" "Perfect Ward Rune" "Serle's Triumph"
 SetFontSize 36
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
@@ -1413,7 +1421,7 @@ PlayEffect Red Temp
 MinimapIcon 0 Red Star
 
 Show # Market tier A | Runes
-BaseType == "Cadigan's Epiphany" "Emergent Instinct" "Katla's Gloom" "Kolr's Hunt" "Masterwork Rune" "Medved's Tending" "Serle's Triumph" "Uhtred's Sidereus" "Vorana's Carnage"
+BaseType == "Betrayal of Aldur" "Cadigan's Epiphany" "Katla's Gloom" "Kolr's Hunt" "Medved's Tending" "Uhtred's Sidereus" "Vorana's Carnage"
 SetFontSize 36
 SetTextColor 212 232 255 255
 SetBorderColor 113 156 208 255
@@ -1433,7 +1441,7 @@ PlayEffect Purple Temp
 PlayAlertSound 2 85
 
 Show # Market tier A | Runes
-BaseType == "Greater Rune of Nobility" "Greater Rune of Tithing" "Rune of Foundations" "Rune of Reach" "Rune of Renown"
+BaseType == "Greater Rune of Nobility" "Greater Rune of Tithing" "Rune of Foundations" "Rune of Renown"
 SetFontSize 36
 SetTextColor 219 221 255 255
 SetBorderColor 129 134 209 255
@@ -1443,7 +1451,7 @@ PlayEffect Purple Temp
 PlayAlertSound 2 85
 
 Show # Market tier B | Runes
-BaseType == "Courtesan Mannan's Rune of Cruelty" "Craiceann's Rune of Warding" "Farrul's Rune of the Hunt" "Fenumus' Rune of Agony" "Fenumus' Rune of Draining" "Saqawal's Rune of the Sky" "The Greatwolf's Rune of Claws"
+BaseType == "Craiceann's Rune of Warding" "Fenumus' Rune of Agony" "Saqawal's Rune of Memory" "Saqawal's Rune of the Sky" "The Greatwolf's Rune of Willpower"
 SetFontSize 36
 SetTextColor 231 208 255 255
 SetBorderColor 150 110 199 255
@@ -1452,7 +1460,7 @@ MinimapIcon 2 Purple Pentagon
 PlayAlertSound 2 55
 
 Show # Market tier B | Runes
-BaseType == "Iron Rune"
+BaseType == "Emergent Instinct" "Iron Rune" "Lesser Body Rune" "Lesser Robust Rune"
 SetFontSize 36
 SetTextColor 204 228 255 255
 SetBorderColor 103 143 192 255
@@ -1461,7 +1469,7 @@ MinimapIcon 2 Blue Pentagon
 PlayAlertSound 2 55
 
 Show # Market tier B | Runes
-BaseType == "Rune of Liberation"
+BaseType == "Rune of Liberation" "Rune of Reach" "Rune of the Blossom" "Rune of the Hunt"
 SetFontSize 36
 SetTextColor 213 215 255 255
 SetBorderColor 118 122 194 255
@@ -1470,7 +1478,7 @@ MinimapIcon 2 Purple Pentagon
 PlayAlertSound 2 55
 
 Show # Market tier C | Runes
-BaseType == "Ancient Rune of Dueling" "Ancient Rune of Extraction" "Ancient Rune of Retaliation" "Rune of Accumulation" "Rune of Vitality" "Rune of the Blossom"
+BaseType == "Ancient Rune of Control" "Ancient Rune of Shattering" "Rune of Accumulation" "Rune of Vital Flame"
 SetFontSize 36
 SetTextColor 206 209 255 255
 SetBorderColor 107 111 179 255
@@ -1478,7 +1486,7 @@ SetBackgroundColor 37 38 83 244
 MinimapIcon 2 Purple Pentagon
 
 Show # Market tier C | Runes
-BaseType == "Betrayal of Aldur" "Glacial Rune" "Greater Iron Rune" "Lesser Body Rune" "Lesser Iron Rune" "Lesser Robust Rune" "Passion of Aldur" "Robust Rune" "Storm Rune" "Ward Rune" "Warding Rune of Bodyguards" "Warding Rune of Equinox" "Warding Rune of Heart" "Warding Rune of Nourishment" "Warding Rune of Reinforcement"
+BaseType == "Body Rune" "Glacial Rune" "Greater Robust Rune" "Lesser Adept Rune" "Lesser Glacial Rune" "Lesser Iron Rune" "Lesser Resolve Rune" "Resolve Rune" "Robust Rune" "Storm Rune" "Thrud's Might" "Warding Rune of Disintegration" "Warding Rune of Heart"
 SetFontSize 36
 SetTextColor 196 224 255 255
 SetBorderColor 92 129 177 255
@@ -1486,7 +1494,7 @@ SetBackgroundColor 28 46 78 244
 MinimapIcon 2 Blue Pentagon
 
 Show # Market tier C | Runes
-BaseType == "Fenumus' Rune of Spinning" "Saqawal's Rune of Erosion" "Thane Grannell's Rune of Mastery" "The Greatwolf's Rune of Willpower"
+BaseType == "Courtesan Mannan's Rune of Cruelty" "Farrul's Rune of the Hunt" "Fenumus' Rune of Draining" "Fenumus' Rune of Spinning" "Saqawal's Rune of Erosion" "The Greatwolf's Rune of Claws"
 SetFontSize 36
 SetTextColor 227 201 255 255
 SetBorderColor 137 99 185 255
@@ -1494,7 +1502,7 @@ SetBackgroundColor 56 32 96 244
 MinimapIcon 2 Purple Pentagon
 
 Show # Market tier D | Runes
-BaseType == "Adept Rune" "Greater Body Rune" "Greater Resolve Rune" "Greater Robust Rune" "Greater Ward Rune" "Ire of Aldur" "Lesser Adept Rune" "Lesser Resolve Rune" "Lesser Storm Rune" "Lesser Ward Rune" "Thrud's Might" "Warding Rune of Annihilation" "Warding Rune of Armature" "Warding Rune of Disintegration" "Warding Rune of Salvaging" "Warding Rune of Stability"
+BaseType == "Adept Rune" "Desert Rune" "Greater Charging Rune" "Greater Iron Rune" "Greater Ward Rune" "Inspiration Rune" "Lesser Storm Rune" "Lesser Ward Rune" "Passion of Aldur" "Rebirth Rune" "Ward Rune" "Warding Rune of Bodyguards" "Warding Rune of Equinox" "Warding Rune of Nourishment" "Warding Rune of Reinforcement"
 AreaLevel < 80
 SetFontSize 36
 SetTextColor 188 219 255 255
@@ -1502,11 +1510,11 @@ SetBorderColor 82 116 161 255
 SetBackgroundColor 23 40 71 244
 
 Hide # Progression: Market tier D | Runes
-BaseType == "Adept Rune" "Greater Body Rune" "Greater Resolve Rune" "Greater Robust Rune" "Greater Ward Rune" "Ire of Aldur" "Lesser Adept Rune" "Lesser Resolve Rune" "Lesser Storm Rune" "Lesser Ward Rune" "Thrud's Might" "Warding Rune of Annihilation" "Warding Rune of Armature" "Warding Rune of Disintegration" "Warding Rune of Salvaging" "Warding Rune of Stability"
+BaseType == "Adept Rune" "Desert Rune" "Greater Charging Rune" "Greater Iron Rune" "Greater Ward Rune" "Inspiration Rune" "Lesser Storm Rune" "Lesser Ward Rune" "Passion of Aldur" "Rebirth Rune" "Ward Rune" "Warding Rune of Bodyguards" "Warding Rune of Equinox" "Warding Rune of Nourishment" "Warding Rune of Reinforcement"
 AreaLevel >= 80
 
 Show # Market tier D | Runes
-BaseType == "Ancient Rune of Detonation" "Ancient Rune of Discovery" "Ancient Rune of Shattering" "Ancient Rune of Splinters" "Ancient Rune of Witchcraft" "Ancient Rune of the Horde" "Ancient Rune of the Titan" "Rune of Consistency" "Rune of Culmination" "Rune of the Hunt" "Rune of the Prism"
+BaseType == "Ancient Rune of Dueling" "Ancient Rune of Extraction" "Ancient Rune of Retaliation" "Ancient Rune of Splinters" "Ancient Rune of Witchcraft" "Rune of Confrontation" "Rune of Culmination" "Rune of Vitality" "Rune of the Prism"
 AreaLevel < 80
 SetFontSize 36
 SetTextColor 199 202 255 255
@@ -1514,11 +1522,11 @@ SetBorderColor 96 99 163 255
 SetBackgroundColor 32 33 76 244
 
 Hide # Progression: Market tier D | Runes
-BaseType == "Ancient Rune of Detonation" "Ancient Rune of Discovery" "Ancient Rune of Shattering" "Ancient Rune of Splinters" "Ancient Rune of Witchcraft" "Ancient Rune of the Horde" "Ancient Rune of the Titan" "Rune of Consistency" "Rune of Culmination" "Rune of the Hunt" "Rune of the Prism"
+BaseType == "Ancient Rune of Dueling" "Ancient Rune of Extraction" "Ancient Rune of Retaliation" "Ancient Rune of Splinters" "Ancient Rune of Witchcraft" "Rune of Confrontation" "Rune of Culmination" "Rune of Vitality" "Rune of the Prism"
 AreaLevel >= 80
 
 Show # Market tier D | Runes
-BaseType == "Saqawal's Rune of Memory"
+BaseType == "Thane Grannell's Rune of Mastery"
 AreaLevel < 80
 SetFontSize 36
 SetTextColor 223 193 255 255
@@ -1526,11 +1534,11 @@ SetBorderColor 124 89 170 255
 SetBackgroundColor 49 27 89 244
 
 Hide # Progression: Market tier D | Runes
-BaseType == "Saqawal's Rune of Memory"
+BaseType == "Thane Grannell's Rune of Mastery"
 AreaLevel >= 80
 
 Show # Market tier E | Runes
-BaseType == "Ancient Rune of Animosity" "Ancient Rune of Blades" "Ancient Rune of Decay" "Ancient Rune of Mechanism" "Rune of Confrontation" "Rune of Vital Flame"
+BaseType == "Ancient Rune of Discovery" "Ancient Rune of Mechanism" "Ancient Rune of the Horde" "Rune of Consistency"
 AreaLevel < 76
 SetFontSize 36
 SetTextColor 193 196 255 255
@@ -1538,11 +1546,11 @@ SetBorderColor 85 88 148 255
 SetBackgroundColor 26 27 68 244
 
 Hide # Progression: Market tier E | Runes
-BaseType == "Ancient Rune of Animosity" "Ancient Rune of Blades" "Ancient Rune of Decay" "Ancient Rune of Mechanism" "Rune of Confrontation" "Rune of Vital Flame"
+BaseType == "Ancient Rune of Discovery" "Ancient Rune of Mechanism" "Ancient Rune of the Horde" "Rune of Consistency"
 AreaLevel >= 76
 
 Show # Market tier E | Runes
-BaseType == "Body Rune" "Breath of Aldur" "Desert Rune" "Greater Adept Rune" "Greater Charging Rune" "Greater Desert Rune" "Greater Rebirth Rune" "Greater Storm Rune" "Inspiration Rune" "Lesser Glacial Rune" "Lesser Rebirth Rune" "Mind Rune" "Rebirth Rune" "Resolve Rune" "Stone Rune" "Warding Rune of Courage" "Warding Rune of Desperation" "Warding Rune of Glancing" "Warding Rune of Hollowing" "Warding Rune of Obsession"
+BaseType == "Breath of Aldur" "Greater Adept Rune" "Greater Body Rune" "Greater Rebirth Rune" "Greater Resolve Rune" "Ire of Aldur" "Lesser Desert Rune" "Warding Rune of Annihilation" "Warding Rune of Armature" "Warding Rune of Salvaging"
 AreaLevel < 76
 SetFontSize 36
 SetTextColor 180 215 255 255
@@ -1550,19 +1558,7 @@ SetBorderColor 72 103 145 255
 SetBackgroundColor 18 33 63 244
 
 Hide # Progression: Market tier E | Runes
-BaseType == "Body Rune" "Breath of Aldur" "Desert Rune" "Greater Adept Rune" "Greater Charging Rune" "Greater Desert Rune" "Greater Rebirth Rune" "Greater Storm Rune" "Inspiration Rune" "Lesser Glacial Rune" "Lesser Rebirth Rune" "Mind Rune" "Rebirth Rune" "Resolve Rune" "Stone Rune" "Warding Rune of Courage" "Warding Rune of Desperation" "Warding Rune of Glancing" "Warding Rune of Hollowing" "Warding Rune of Obsession"
-AreaLevel >= 76
-
-Show # Market tier E | Runes
-BaseType == "Warding Rune of Protection"
-AreaLevel < 76
-SetFontSize 36
-SetTextColor 180 215 255 255
-SetBorderColor 72 103 145 255
-SetBackgroundColor 18 33 63 244
-
-Hide # Progression: Market tier E | Runes
-BaseType == "Warding Rune of Protection"
+BaseType == "Breath of Aldur" "Greater Adept Rune" "Greater Body Rune" "Greater Rebirth Rune" "Greater Resolve Rune" "Ire of Aldur" "Lesser Desert Rune" "Warding Rune of Annihilation" "Warding Rune of Armature" "Warding Rune of Salvaging"
 AreaLevel >= 76
 
 Show # Market tier E | Runes
@@ -1578,7 +1574,7 @@ BaseType == "Craiceann's Rune of Recovery" "Farrul's Rune of Grace" "Lady Hestra
 AreaLevel >= 76
 
 Show # Market tier F | Runes
-BaseType == "Ancient Rune of Control" "Ancient Rune of Prowess"
+BaseType == "Ancient Rune of Animosity" "Ancient Rune of Blades" "Ancient Rune of Decay" "Ancient Rune of Detonation" "Ancient Rune of Prowess" "Ancient Rune of the Titan"
 AreaLevel < 71
 SetFontSize 36
 SetTextColor 186 190 255 255
@@ -1586,11 +1582,11 @@ SetBorderColor 74 76 133 255
 SetBackgroundColor 21 22 61 244
 
 Hide # Progression: Market tier F | Runes
-BaseType == "Ancient Rune of Control" "Ancient Rune of Prowess"
+BaseType == "Ancient Rune of Animosity" "Ancient Rune of Blades" "Ancient Rune of Decay" "Ancient Rune of Detonation" "Ancient Rune of Prowess" "Ancient Rune of the Titan"
 AreaLevel >= 71
 
 Show # Market tier F | Runes
-BaseType == "Greater Glacial Rune" "Greater Inspiration Rune" "Greater Mind Rune" "Greater Stone Rune" "Lesser Desert Rune" "Lesser Inspiration Rune" "Lesser Mind Rune" "Lesser Stone Rune" "Warding Rune of Symbiosis"
+BaseType == "Charging Rune" "Greater Desert Rune" "Greater Glacial Rune" "Greater Inspiration Rune" "Greater Mind Rune" "Greater Stone Rune" "Greater Storm Rune" "Lesser Inspiration Rune" "Lesser Mind Rune" "Lesser Rebirth Rune" "Lesser Stone Rune" "Mind Rune" "Stone Rune" "Warding Rune of Courage" "Warding Rune of Desperation" "Warding Rune of Glancing" "Warding Rune of Hollowing" "Warding Rune of Obsession" "Warding Rune of Protection" "Warding Rune of Stability"
 AreaLevel < 71
 SetFontSize 36
 SetTextColor 172 211 255 255
@@ -1598,11 +1594,33 @@ SetBorderColor 61 90 130 255
 SetBackgroundColor 13 27 56 244
 
 Hide # Progression: Market tier F | Runes
-BaseType == "Greater Glacial Rune" "Greater Inspiration Rune" "Greater Mind Rune" "Greater Stone Rune" "Lesser Desert Rune" "Lesser Inspiration Rune" "Lesser Mind Rune" "Lesser Stone Rune" "Warding Rune of Symbiosis"
+BaseType == "Charging Rune" "Greater Desert Rune" "Greater Glacial Rune" "Greater Inspiration Rune" "Greater Mind Rune" "Greater Stone Rune" "Greater Storm Rune" "Lesser Inspiration Rune" "Lesser Mind Rune" "Lesser Rebirth Rune" "Lesser Stone Rune" "Mind Rune" "Stone Rune" "Warding Rune of Courage" "Warding Rune of Desperation" "Warding Rune of Glancing" "Warding Rune of Hollowing" "Warding Rune of Obsession" "Warding Rune of Protection" "Warding Rune of Stability"
 AreaLevel >= 71
 
+Show # Market tier F | Runes
+BaseType == "Warding Rune of Symbiosis"
+AreaLevel < 71
+SetFontSize 36
+SetTextColor 172 211 255 255
+SetBorderColor 61 90 130 255
+SetBackgroundColor 13 27 56 244
+
+Hide # Progression: Market tier F | Runes
+BaseType == "Warding Rune of Symbiosis"
+AreaLevel >= 71
+
+Show # Market tier SSS | Ritual
+BaseType == "Omen of Light" "Omen of the Hunt"
+SetFontSize 36
+SetTextColor 255 0 255 255
+SetBorderColor 255 0 255 255
+SetBackgroundColor 255 255 255 244
+PlayAlertSound 6 100
+PlayEffect Pink Temp
+MinimapIcon 0 Pink Star
+
 Show # Market tier SS | Ritual
-BaseType == "Omen of Abyssal Echoes" "Omen of Chance" "Omen of Dextral Annulment" "Omen of Dextral Erasure" "Omen of Light" "Omen of Sinistral Annulment" "Omen of Sinistral Erasure" "Omen of Whittling"
+BaseType == "Omen of Abyssal Echoes" "Omen of Chance" "Omen of Dextral Annulment" "Omen of Dextral Erasure" "Omen of Sinistral Annulment" "Omen of Sinistral Erasure" "Omen of Whittling"
 SetFontSize 36
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
@@ -1631,8 +1649,18 @@ MinimapIcon 1 Red Circle
 PlayEffect Red Temp
 PlayAlertSound 2 85
 
+Show # Market tier A | Ritual
+BaseType == "Medved's Saga" "Olroth's Saga"
+SetFontSize 36
+SetTextColor 212 232 255 255
+SetBorderColor 113 156 208 255
+SetBackgroundColor 38 59 93 244
+MinimapIcon 1 Blue Square
+PlayEffect Blue Temp
+PlayAlertSound 2 85
+
 Show # Market tier B | Ritual
-BaseType == "Omen of Amelioration" "Omen of Sinistral Crystallisation" "Omen of the Blessed"
+BaseType == "Omen of Dextral Necromancy" "Omen of Reinforcements" "Omen of Sinistral Crystallisation" "Omen of the Blessed"
 SetFontSize 36
 SetTextColor 255 209 202 255
 SetBorderColor 196 112 104 255
@@ -1640,32 +1668,31 @@ SetBackgroundColor 95 41 44 244
 MinimapIcon 2 Red Circle
 PlayAlertSound 2 55
 
-Show # Market tier B | Ritual
-BaseType == "Medved's Saga" "Olroth's Saga" "Vorana's Saga"
-SetFontSize 36
-SetTextColor 204 228 255 255
-SetBorderColor 103 143 192 255
-SetBackgroundColor 33 52 86 244
-MinimapIcon 2 Blue Square
-PlayAlertSound 2 55
-
 Show # Market tier C | Ritual
-BaseType == "Omen of Catalysing Exaltation" "Omen of Dextral Necromancy" "Omen of Putrefaction"
+BaseType == "Omen of Amelioration" "Omen of Catalysing Exaltation"
 SetFontSize 36
 SetTextColor 255 201 194 255
 SetBorderColor 181 102 96 255
 SetBackgroundColor 88 36 40 244
 MinimapIcon 2 Red Circle
 
+Show # Market tier C | Ritual
+BaseType == "Vorana's Saga"
+SetFontSize 36
+SetTextColor 196 224 255 255
+SetBorderColor 92 129 177 255
+SetBackgroundColor 28 46 78 244
+MinimapIcon 2 Blue Square
+
 Show # Market tier D | Ritual
-BaseType == "Omen of Dextral Exaltation" "Omen of Sinistral Exaltation" "Omen of the Blackblooded"
+BaseType == "Omen of Dextral Exaltation" "Omen of Putrefaction" "Omen of Sinistral Exaltation" "Omen of the Ancients" "Omen of the Blackblooded"
 SetFontSize 36
 SetTextColor 255 194 185 255
 SetBorderColor 166 91 87 255
 SetBackgroundColor 81 31 35 244
 
 Show # Market tier E | Ritual
-BaseType == "Omen of Bartering" "Omen of Greater Exaltation" "Omen of Resurgence" "Omen of the Ancients"
+BaseType == "Omen of Bartering" "Omen of Greater Exaltation" "Omen of Resurgence"
 SetFontSize 36
 SetTextColor 255 187 177 255
 SetBorderColor 151 81 78 255
@@ -1683,18 +1710,18 @@ Hide # Progression: Market tier F | Ritual
 BaseType == "Omen of Gambling" "Omen of Refreshment" "Omen of the Liege" "Omen of the Sovereign"
 AreaLevel >= 71
 
-Show # Market tier SS | Expedition
+Show # Market tier SSS | Expedition
 BaseType == "Perfect Flux"
 SetFontSize 36
-SetTextColor 0 92 255 255
-SetBorderColor 0 92 255 255
+SetTextColor 255 0 255 255
+SetBorderColor 255 0 255 255
 SetBackgroundColor 255 255 255 244
 PlayAlertSound 6 100
-PlayEffect Blue Temp
-MinimapIcon 0 Blue Star
+PlayEffect Pink Temp
+MinimapIcon 0 Pink Star
 
 Show # Market tier B | Expedition
-BaseType == "Expedition Logbook" "Void Flux"
+BaseType == "Void Flux"
 SetFontSize 36
 SetTextColor 204 228 255 255
 SetBorderColor 103 143 192 255
@@ -1703,7 +1730,7 @@ MinimapIcon 2 Blue Square
 PlayAlertSound 2 55
 
 Show # Market tier C | Expedition
-BaseType == "Blazing Flux" "Chilling Flux" "Crackling Flux" "Thaumaturgic Flux (Level 20)"
+BaseType == "Blazing Flux" "Chilling Flux" "Crackling Flux" "Expedition Logbook" "Thaumaturgic Flux (Level 20)"
 SetFontSize 36
 SetTextColor 196 224 255 255
 SetBorderColor 92 129 177 255
@@ -1718,7 +1745,7 @@ SetBorderColor 72 103 145 255
 SetBackgroundColor 18 33 63 244
 
 Show # Market tier F | Expedition
-BaseType == "Thaumaturgic Flux (Level 16)" "Thaumaturgic Flux (Level 17)" "Thaumaturgic Flux (Level 18)" "Thaumaturgic Flux (Level 19)"
+BaseType == "Thaumaturgic Flux (Level 16)" "Thaumaturgic Flux (Level 17)" "Thaumaturgic Flux (Level 19)"
 AreaLevel < 71
 SetFontSize 36
 SetTextColor 172 211 255 255
@@ -1726,11 +1753,18 @@ SetBorderColor 61 90 130 255
 SetBackgroundColor 13 27 56 244
 
 Hide # Progression: Market tier F | Expedition
-BaseType == "Thaumaturgic Flux (Level 16)" "Thaumaturgic Flux (Level 17)" "Thaumaturgic Flux (Level 18)" "Thaumaturgic Flux (Level 19)"
+BaseType == "Thaumaturgic Flux (Level 16)" "Thaumaturgic Flux (Level 17)" "Thaumaturgic Flux (Level 19)"
 AreaLevel >= 71
 
+Show # Market tier F | Expedition
+BaseType == "Thaumaturgic Flux (Level 18)"
+SetFontSize 36
+SetTextColor 172 211 255 255
+SetBorderColor 61 90 130 255
+SetBackgroundColor 13 27 56 244
+
 Show # Market tier SS | Delirium
-BaseType == "Concentrated Liquid Isolation" "Concentrated Liquid Suffering"
+BaseType == "Concentrated Liquid Isolation" "Potent Liquid Ferocity"
 SetFontSize 36
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
@@ -1740,7 +1774,7 @@ PlayEffect Blue Temp
 MinimapIcon 0 Blue Star
 
 Show # Market tier S | Delirium
-BaseType == "Concentrated Liquid Fear" "Potent Liquid Ferocity"
+BaseType == "Concentrated Liquid Fear" "Concentrated Liquid Suffering"
 SetFontSize 36
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
@@ -1750,7 +1784,7 @@ PlayEffect Red Temp
 MinimapIcon 0 Red Star
 
 Show # Market tier A | Delirium
-BaseType == "Ancient Concentrated Liquid Isolation" "Ancient Concentrated Liquid Suffering" "Liquid Despair" "Potent Liquid Contempt"
+BaseType == "Ancient Concentrated Liquid Isolation" "Liquid Despair"
 SetFontSize 36
 SetTextColor 216 239 251 255
 SetBorderColor 123 172 200 255
@@ -1760,7 +1794,7 @@ PlayEffect Blue Temp
 PlayAlertSound 2 85
 
 Show # Market tier B | Delirium
-BaseType == "Liquid Disgust" "Potent Liquid Melancholy"
+BaseType == "Ancient Concentrated Liquid Suffering" "Ancient Potent Liquid Contempt" "Potent Liquid Contempt"
 SetFontSize 36
 SetTextColor 209 236 250 255
 SetBorderColor 112 158 185 255
@@ -1769,7 +1803,7 @@ MinimapIcon 2 Blue Moon
 PlayAlertSound 2 55
 
 Show # Market tier C | Delirium
-BaseType == "Ancient Concentrated Liquid Fear" "Ancient Liquid Despair" "Ancient Potent Liquid Contempt"
+BaseType == "Ancient Concentrated Liquid Fear" "Ancient Liquid Despair" "Liquid Disgust" "Potent Liquid Melancholy"
 SetFontSize 36
 SetTextColor 202 233 250 255
 SetBorderColor 101 144 171 255
@@ -1777,33 +1811,21 @@ SetBackgroundColor 33 59 77 244
 MinimapIcon 2 Blue Moon
 
 Show # Market tier D | Delirium
-BaseType == "Ancient Potent Liquid Ferocity" "Ancient Potent Liquid Melancholy" "Liquid Envy" "Liquid Paranoia"
+BaseType == "Ancient Potent Liquid Ferocity" "Ancient Potent Liquid Melancholy" "Liquid Paranoia"
 SetFontSize 36
 SetTextColor 195 230 249 255
 SetBorderColor 90 131 156 255
 SetBackgroundColor 28 52 70 244
 
 Show # Market tier E | Delirium
-BaseType == "Ancient Diluted Liquid Greed" "Ancient Liquid Disgust" "Ancient Liquid Paranoia" "Diluted Liquid Greed"
+BaseType == "Ancient Liquid Disgust" "Ancient Liquid Paranoia" "Liquid Envy"
 SetFontSize 36
 SetTextColor 187 227 248 255
 SetBorderColor 79 117 141 255
 SetBackgroundColor 23 46 63 244
-
-Show # Market tier E | Delirium
-BaseType == "Ancient Liquid Envy"
-AreaLevel < 76
-SetFontSize 36
-SetTextColor 187 227 248 255
-SetBorderColor 79 117 141 255
-SetBackgroundColor 23 46 63 244
-
-Hide # Progression: Market tier E | Delirium
-BaseType == "Ancient Liquid Envy"
-AreaLevel >= 76
 
 Show # Market tier F | Delirium
-BaseType == "Ancient Diluted Liquid Guilt" "Ancient Diluted Liquid Ire" "Diluted Liquid Guilt" "Diluted Liquid Ire"
+BaseType == "Ancient Diluted Liquid Greed" "Ancient Diluted Liquid Guilt" "Ancient Diluted Liquid Ire" "Diluted Liquid Greed" "Diluted Liquid Guilt" "Diluted Liquid Ire"
 AreaLevel < 71
 SetFontSize 36
 SetTextColor 180 224 248 255
@@ -1811,11 +1833,18 @@ SetBorderColor 69 103 126 255
 SetBackgroundColor 18 39 56 244
 
 Hide # Progression: Market tier F | Delirium
-BaseType == "Ancient Diluted Liquid Guilt" "Ancient Diluted Liquid Ire" "Diluted Liquid Guilt" "Diluted Liquid Ire"
+BaseType == "Ancient Diluted Liquid Greed" "Ancient Diluted Liquid Guilt" "Ancient Diluted Liquid Ire" "Diluted Liquid Greed" "Diluted Liquid Guilt" "Diluted Liquid Ire"
 AreaLevel >= 71
 
+Show # Market tier F | Delirium
+BaseType == "Ancient Liquid Envy"
+SetFontSize 36
+SetTextColor 180 224 248 255
+SetBorderColor 69 103 126 255
+SetBackgroundColor 18 39 56 244
+
 Show # Market tier S | Breach
-BaseType == "Breachstone"
+BaseType == "Breachstone" "Refined Necrotic Catalyst"
 SetFontSize 36
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
@@ -1825,7 +1854,7 @@ PlayEffect Red Temp
 MinimapIcon 0 Red Star
 
 Show # Market tier A | Breach
-BaseType == "Reaver Catalyst" "Refined Necrotic Catalyst" "Refined Tul's Catalyst" "Refined Xoph's Catalyst"
+BaseType == "Reaver Catalyst" "Refined Reaver Catalyst" "Refined Xoph's Catalyst"
 SetFontSize 36
 SetTextColor 255 217 234 255
 SetBorderColor 210 125 166 255
@@ -1835,7 +1864,7 @@ PlayEffect Pink Temp
 PlayAlertSound 2 85
 
 Show # Market tier B | Breach
-BaseType == "Refined Esh's Catalyst" "Refined Reaver Catalyst" "Sibilant Catalyst"
+BaseType == "Refined Chayula's Catalyst" "Refined Esh's Catalyst" "Refined Sibilant Catalyst" "Refined Tul's Catalyst" "Sibilant Catalyst"
 SetFontSize 36
 SetTextColor 255 210 231 255
 SetBorderColor 195 115 154 255
@@ -1844,7 +1873,7 @@ MinimapIcon 2 Pink Cross
 PlayAlertSound 2 55
 
 Show # Market tier C | Breach
-BaseType == "Esh's Catalyst" "Refined Carapace Catalyst" "Refined Chayula's Catalyst" "Refined Sibilant Catalyst" "Skittering Catalyst" "Xoph's Catalyst"
+BaseType == "Esh's Catalyst" "Refined Carapace Catalyst" "Tul's Catalyst" "Xoph's Catalyst"
 SetFontSize 36
 SetTextColor 255 203 227 255
 SetBorderColor 180 104 143 255
@@ -1852,21 +1881,21 @@ SetBackgroundColor 85 36 68 244
 MinimapIcon 2 Pink Cross
 
 Show # Market tier D | Breach
-BaseType == "Chayula's Catalyst" "Tul's Catalyst"
+BaseType == "Chayula's Catalyst" "Flesh Catalyst" "Necrotic Catalyst" "Refined Skittering Catalyst" "Skittering Catalyst"
 SetFontSize 36
 SetTextColor 255 196 223 255
 SetBorderColor 165 93 131 255
 SetBackgroundColor 78 30 62 244
 
 Show # Market tier E | Breach
-BaseType == "Adaptive Catalyst" "Flesh Catalyst" "Necrotic Catalyst" "Uul-Netol's Catalyst"
+BaseType == "Adaptive Catalyst" "Carapace Catalyst" "Neural Catalyst" "Refined Flesh Catalyst" "Refined Neural Catalyst" "Refined Uul-Netol's Catalyst" "Uul-Netol's Catalyst"
 SetFontSize 36
 SetTextColor 255 189 219 255
 SetBorderColor 150 82 119 255
 SetBackgroundColor 71 25 57 244
 
 Show # Market tier E | Breach
-BaseType == "Carapace Catalyst" "Neural Catalyst" "Refined Flesh Catalyst" "Refined Neural Catalyst" "Refined Skittering Catalyst" "Refined Uul-Netol's Catalyst"
+BaseType == "Refined Adaptive Catalyst"
 AreaLevel < 76
 SetFontSize 36
 SetTextColor 255 189 219 255
@@ -1874,11 +1903,11 @@ SetBorderColor 150 82 119 255
 SetBackgroundColor 71 25 57 244
 
 Hide # Progression: Market tier E | Breach
-BaseType == "Carapace Catalyst" "Neural Catalyst" "Refined Flesh Catalyst" "Refined Neural Catalyst" "Refined Skittering Catalyst" "Refined Uul-Netol's Catalyst"
+BaseType == "Refined Adaptive Catalyst"
 AreaLevel >= 76
 
 Show # Market tier F | Breach
-BaseType == "Breach Splinter" "Refined Adaptive Catalyst"
+BaseType == "Breach Splinter"
 AreaLevel < 71
 SetFontSize 36
 SetTextColor 255 182 215 255
@@ -1886,7 +1915,7 @@ SetBorderColor 135 71 107 255
 SetBackgroundColor 64 20 51 244
 
 Hide # Progression: Market tier F | Breach
-BaseType == "Breach Splinter" "Refined Adaptive Catalyst"
+BaseType == "Breach Splinter"
 AreaLevel >= 71
 
 Show # Market tier A | Verisium
@@ -1936,7 +1965,7 @@ AreaLevel >= 80
 
 Show # Market tier E | Verisium
 BaseType == "Verisium"
-StackSize >= 5
+StackSize >= 6
 AreaLevel < 76
 SetFontSize 36
 SetTextColor 150 208 255 255
@@ -1946,11 +1975,11 @@ MinimapIcon 2 Blue Kite
 
 Hide # Progression: Market tier E | Verisium
 BaseType == "Verisium"
-StackSize >= 5
+StackSize >= 6
 AreaLevel >= 76
 
 Show # Market tier A | Verisium
-BaseType == "Celestial Alloy" "Expansive Alloy" "Liquid Verisium" "Mystic Alloy" "Olroth's Crest of the Sun" "Prismatic Alloy" "Protective Alloy" "Revered Starlit Ore" "Sovereign Alloy" "The Runebinder's Alloy" "The Runefather's Alloy" "Transcendent Alloy" "Veridical Starlit Ore" "Warding Starlit Ore"
+BaseType == "Adaptive Alloy" "Celestial Alloy" "Cyclonic Alloy" "Expansive Alloy" "Liquid Verisium" "Mystic Alloy" "Olroth's Crest of the Sun" "Prismatic Alloy" "Protective Alloy" "Revered Starlit Ore" "Runic Alloy" "Sovereign Alloy" "Swift Alloy" "The Runebinder's Alloy" "The Runefather's Alloy" "Transcendent Alloy" "Uhtred's Crest of the Chalice" "Veridical Starlit Ore" "Warding Starlit Ore"
 SetFontSize 36
 SetTextColor 195 228 255 255
 SetBorderColor 87 163 226 255
@@ -1960,7 +1989,7 @@ PlayEffect Blue Temp
 PlayAlertSound 2 85
 
 Show # Market tier B | Verisium
-BaseType == "Adaptive Alloy" "Cyclonic Alloy" "Runic Alloy" "Swift Alloy" "Uhtred's Crest of the Chalice" "Venerable Starlit Ore"
+BaseType == "Exceptional Verisium" "Venerable Starlit Ore"
 SetFontSize 36
 SetTextColor 184 223 255 255
 SetBorderColor 83 156 217 255
@@ -1969,25 +1998,12 @@ MinimapIcon 2 Blue Kite
 PlayAlertSound 2 55
 
 Show # Market tier C | Verisium
-BaseType == "Exceptional Verisium"
+BaseType == "Vorana's Crest of the Scythe"
 SetFontSize 36
 SetTextColor 172 218 255 255
 SetBorderColor 78 148 207 255
 SetBackgroundColor 18 45 77 244
 MinimapIcon 2 Blue Kite
-
-Show # Market tier D | Verisium
-BaseType == "Vorana's Crest of the Scythe"
-AreaLevel < 80
-SetFontSize 36
-SetTextColor 161 213 255 255
-SetBorderColor 74 141 198 255
-SetBackgroundColor 15 39 69 244
-MinimapIcon 2 Blue Kite
-
-Hide # Progression: Market tier D | Verisium
-BaseType == "Vorana's Crest of the Scythe"
-AreaLevel >= 80
 
 Show # Market tier E | Verisium
 BaseType == "Medved's Crest of the Circle"
@@ -2036,7 +2052,7 @@ PlayEffect Blue Temp
 MinimapIcon 0 Blue Star
 
 Show # Market tier S | Forgemarks
-BaseType == "Bloodvial of Komaki" "Bloodvial of Sevira"
+BaseType == "Bloodvial of Eldra" "Bloodvial of Komaki"
 SetFontSize 36
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
@@ -2056,7 +2072,7 @@ PlayEffect Red Temp
 MinimapIcon 0 Red Star
 
 Show # Market tier S | Forgemarks
-BaseType == "Incurable Hide" "Sanguine Iron"
+BaseType == "Sanguine Iron"
 SetFontSize 36
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
@@ -2066,11 +2082,21 @@ PlayEffect Red Temp
 MinimapIcon 0 Red Star
 
 Show # Market tier A | Forgemarks
-BaseType == "Bloodvial of Eldra"
+BaseType == "Bloodvial of Sevira"
 SetFontSize 36
 SetTextColor 255 202 196 255
 SetBorderColor 228 103 92 255
 SetBackgroundColor 95 13 22 244
+MinimapIcon 1 Red Diamond
+PlayEffect Red Temp
+PlayAlertSound 2 85
+
+Show # Market tier A | Forgemarks
+BaseType == "Incurable Hide"
+SetFontSize 36
+SetTextColor 255 214 201 255
+SetBorderColor 210 119 92 255
+SetBackgroundColor 99 43 35 244
 MinimapIcon 1 Red Diamond
 PlayEffect Red Temp
 PlayAlertSound 2 85
@@ -2084,21 +2110,20 @@ SetBackgroundColor 89 12 21 244
 MinimapIcon 2 Red Diamond
 PlayAlertSound 2 55
 
-Show # Market tier C | Forgemarks
+Show # Market tier D | Forgemarks
 BaseType == "Bloodvial of Rithva"
 SetFontSize 36
-SetTextColor 255 182 175 255
-SetBorderColor 210 92 84 255
-SetBackgroundColor 84 12 21 244
-MinimapIcon 2 Red Diamond
+SetTextColor 255 172 164 255
+SetBorderColor 201 87 79 255
+SetBackgroundColor 78 11 20 244
 
 Show # Lineage without price, check the market | LineageSupportGems
 BaseType == "Brutus' Brain" "Catha's Brilliance" "Innocence's Ambition" "Sin's Lament"
 SetFontSize 36
-SetTextColor 255 255 255 255
-SetBorderColor 255 255 255 255
-SetBackgroundColor 35 16 58 244
-MinimapIcon 1 White Circle
+SetTextColor 116 201 190 255
+SetBorderColor 57 70 67 255
+SetBackgroundColor 13 13 13 244
+MinimapIcon 2 Cyan Diamond
 PlayAlertSound 2 55
 
 # Static fallback for Path of Exile 2 1.0
