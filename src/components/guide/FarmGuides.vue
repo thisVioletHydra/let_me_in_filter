@@ -126,13 +126,13 @@ watch(route, () => { spending.value = false; });
 const count = strategies.reduce((total, m) => total + m.guides.length, 0);
 const statusLabel: Record<string, string> = { works: 'Работает в 1.0', nerfed: 'Урезана в 1.0', unknown: 'Нет подтверждений' };
 const front = new Map(Object.entries({
-  expedition: 'pop/expedition', ritual: 'king', conquer: 'pop/conquer', rune: 'pop/rune',
+  expedition: 'pop/expedition', ritual: 'king', conquer: 'pop/conquer', rune: 'pop/rune', abyss: 'pop/abyss', wild: 'pop/wild',
   chaos: 'pop/chaos', trial: 'pop/trial', shrine: 'pop/shrine',
 }));
 // Figures on a transparent background stick out above their gallery card.
-const popping = new Set(['expedition', 'ritual', 'breach', 'conquer', 'rune', 'chaos', 'trial', 'shrine']);
+const popping = new Set(['abyss', 'wild', 'expedition', 'ritual', 'breach', 'conquer', 'rune', 'chaos', 'trial', 'shrine']);
 // Small pictures: shown whole at their own size instead of being stretched like scene art.
-const icons = new Set(['box', 'breach', 'circle', 'delirium', 'rogue', 'wild', 'wisp']);
+const icons = new Set(['box', 'breach', 'circle', 'delirium', 'rogue', 'wisp']);
 const thumbnails = new Map(Object.entries({ craft: 'corruption_chamber', vault: 'vault', rush: 'cinematic', rooms: 'armoury' }));
 const mechanic = computed(() => strategies.find(m => m.id === route.value.split('/')[0]));
 function guideId(item: { title: string, routeId?: number }, index: number) {
