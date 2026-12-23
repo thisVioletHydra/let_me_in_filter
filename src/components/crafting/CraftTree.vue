@@ -135,7 +135,7 @@ function money(divines: number): string {
   if (divines >= 0.5 || !exalted)
     return `≈ ${divines.toLocaleString('ru', { maximumFractionDigits: 3 })} Div`;
 
-  return `≈ ${(divines / exalted).toLocaleString('ru', { maximumFractionDigits: 0 })} Ex`;
+  return `≈ ${(divines / exalted).toLocaleString('ru', { maximumFractionDigits: divines < exalted ? 1 : 0 })} Ex`;
 }
 
 function open(node: Node, total: number | undefined): void {
