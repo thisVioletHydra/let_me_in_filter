@@ -18,12 +18,12 @@ ItemLevel >= 80
 Corrupted False
 Identified True
 HasExplicitMod >=1 "of Celebration"
-SetFontSize 43
-SetTextColor 255 235 175 255
-SetBorderColor 255 188 72 255
-SetBackgroundColor 64 32 5 245
-MinimapIcon 1 Yellow Star
-PlayEffect Yellow Temp
+SetFontSize 45
+SetTextColor 4 32 36 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 72 224 204 255
+MinimapIcon 0 Cyan Cross
+PlayEffect Cyan Temp
 
 Show # Magic bases | affix
 Rarity == Magic
@@ -32,12 +32,12 @@ ItemLevel >= 80
 Corrupted False
 Identified True
 HasExplicitMod >=1 "Tyrannical" "Merciless" "of Acclaim" "of Amanamu"
-SetFontSize 43
-SetTextColor 255 235 175 255
-SetBorderColor 255 188 72 255
-SetBackgroundColor 64 32 5 245
-MinimapIcon 1 Yellow Star
-PlayEffect Yellow Temp
+SetFontSize 45
+SetTextColor 4 32 36 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 72 224 204 255
+MinimapIcon 0 Cyan Cross
+PlayEffect Cyan Temp
 
 Show # Magic bases | affix
 Rarity == Magic
@@ -46,12 +46,12 @@ ItemLevel >= 82
 Corrupted False
 Identified True
 HasExplicitMod >=1 "Hellion's"
-SetFontSize 43
-SetTextColor 255 235 175 255
-SetBorderColor 255 188 72 255
-SetBackgroundColor 64 32 5 245
-MinimapIcon 1 Yellow Star
-PlayEffect Yellow Temp
+SetFontSize 45
+SetTextColor 4 32 36 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 72 224 204 255
+MinimapIcon 0 Cyan Cross
+PlayEffect Cyan Temp
 
 Show # Magic bases | affix
 Rarity == Magic
@@ -60,12 +60,12 @@ ItemLevel >= 80
 Corrupted False
 Identified True
 HasExplicitMod >=1 "Unassailable"
-SetFontSize 43
-SetTextColor 255 235 175 255
-SetBorderColor 255 188 72 255
-SetBackgroundColor 64 32 5 245
-MinimapIcon 1 Yellow Star
-PlayEffect Yellow Temp
+SetFontSize 45
+SetTextColor 4 32 36 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 72 224 204 255
+MinimapIcon 0 Cyan Cross
+PlayEffect Cyan Temp
 
 Show # Magic bases | affix
 Rarity == Magic
@@ -74,12 +74,12 @@ ItemLevel >= 80
 Corrupted False
 Identified True
 HasExplicitMod >=1 "Sorceror's"
-SetFontSize 43
-SetTextColor 255 235 175 255
-SetBorderColor 255 188 72 255
-SetBackgroundColor 64 32 5 245
-MinimapIcon 1 Yellow Star
-PlayEffect Yellow Temp
+SetFontSize 45
+SetTextColor 4 32 36 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 72 224 204 255
+MinimapIcon 0 Cyan Cross
+PlayEffect Cyan Temp
 
 Show # Magic bases | affix
 Rarity == Magic
@@ -88,12 +88,12 @@ ItemLevel >= 80
 Corrupted False
 Identified True
 HasExplicitMod >=1 "Thunderous"
-SetFontSize 43
-SetTextColor 255 235 175 255
-SetBorderColor 255 188 72 255
-SetBackgroundColor 64 32 5 245
-MinimapIcon 1 Yellow Star
-PlayEffect Yellow Temp
+SetFontSize 45
+SetTextColor 4 32 36 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 72 224 204 255
+MinimapIcon 0 Cyan Cross
+PlayEffect Cyan Temp
 
 Show # Magic bases | affix
 Rarity == Magic
@@ -102,43 +102,81 @@ ItemLevel >= 80
 Corrupted False
 Identified True
 HasExplicitMod >=1 "of Archaeology"
-SetFontSize 43
-SetTextColor 255 235 175 255
-SetBorderColor 255 188 72 255
-SetBackgroundColor 64 32 5 245
-MinimapIcon 1 Yellow Star
-PlayEffect Yellow Temp
+SetFontSize 45
+SetTextColor 4 32 36 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 72 224 204 255
+MinimapIcon 0 Cyan Cross
+PlayEffect Cyan Temp
+
+Show # Exceptional craft bases
+Rarity Normal Magic
+Class == "Boots" "Gloves" "Helmets" "Tower Shields" "Crest Shields" "Targes" "Bucklers" "Foci" "Wands" "Sceptres" "One Hand Maces" "One Hand Swords" "Daggers" "Spears"
+Sockets >= 2
+Corrupted False
+SetFontSize 45
+SetTextColor 4 32 36 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 72 224 204 255
+MinimapIcon 0 Cyan Cross
+PlayEffect Cyan Temp
+
+Show # Exceptional craft bases
+Rarity Normal Magic
+Class == "Body Armours" "Bows" "Crossbows" "Staves" "Quarterstaves" "Two Hand Maces" "Two Hand Swords" "Talismans"
+Sockets >= 3
+Corrupted False
+SetFontSize 45
+SetTextColor 4 32 36 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 72 224 204 255
+MinimapIcon 0 Cyan Cross
+PlayEffect Cyan Temp
+
+Show # Exceptional craft bases
+Rarity Normal Magic
+Class == "Body Armours" "Boots" "Bows" "Bucklers" "Crest Shields" "Crossbows" "Daggers" "Foci" "Gloves" "Helmets" "One Hand Maces" "One Hand Swords" "Quarterstaves" "Sceptres" "Spears" "Staves" "Talismans" "Targes" "Tower Shields" "Two Hand Maces" "Two Hand Swords" "Wands"
+Quality >= 21
+Corrupted False
+SetFontSize 45
+SetTextColor 4 32 36 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 72 224 204 255
+MinimapIcon 0 Cyan Cross
+PlayEffect Cyan Temp
 
 Show # Magic bases | priority
 Rarity == Magic
 BaseType == "Ornate Knife" "Gemini Bow" "Plate Piercer" "Attuned Wand" "Siphoning Wand"
 ItemLevel >= 80
 Corrupted False
-SetFontSize 38
-SetTextColor 206 247 255 255
-SetBorderColor 80 218 255 255
-SetBackgroundColor 8 39 61 240
-MinimapIcon 2 Cyan Diamond
+SetFontSize 40
+SetTextColor 4 32 36 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 72 224 204 255
+MinimapIcon 1 Cyan Cross
 
 Show # Magic bases | check
 Rarity == Magic
 BaseType == "Elaborate Sandals" "Blacksteel Sabatons" "Dragonscale Boots"
 ItemLevel >= 82
 Corrupted False
-SetFontSize 33
-SetTextColor 217 210 255 255
-SetBorderColor 167 142 246 255
-SetBackgroundColor 33 25 57 228
+SetFontSize 40
+SetTextColor 4 32 36 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 72 224 204 255
+MinimapIcon 1 Cyan Cross
 
 Show # Magic bases | check
 Rarity == Magic
 BaseType == "Ancestral Tiara" "Gold Ring" "Gemini Crossbow" "Chiming Staff"
 ItemLevel >= 80
 Corrupted False
-SetFontSize 33
-SetTextColor 217 210 255 255
-SetBorderColor 167 142 246 255
-SetBackgroundColor 33 25 57 228
+SetFontSize 40
+SetTextColor 4 32 36 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 72 224 204 255
+MinimapIcon 1 Cyan Cross
 
 Show # Equipment tier 5
 Rarity == Rare
@@ -184,22 +222,55 @@ Rarity == Normal
 BaseType == "Blacksteel Sabatons"
 ItemLevel >= 82
 Corrupted False
-SetFontSize 35
-SetTextColor 235 242 255 255
-SetBorderColor 210 225 245 255
-SetBackgroundColor 24 36 55 230
-MinimapIcon 2 White Diamond
+SetFontSize 40
+SetTextColor 4 32 36 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 72 224 204 255
+MinimapIcon 1 Cyan Cross
 
 Show # White craft bases
 Rarity == Normal
 BaseType == "Attuned Wand" "Siphoning Wand" "Gemini Crossbow" "Chiming Staff"
 ItemLevel >= 80
 Corrupted False
-SetFontSize 35
-SetTextColor 235 242 255 255
-SetBorderColor 210 225 245 255
-SetBackgroundColor 24 36 55 230
-MinimapIcon 2 White Diamond
+SetFontSize 40
+SetTextColor 4 32 36 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 72 224 204 255
+MinimapIcon 1 Cyan Cross
+
+Show # Craft bases 1.0
+Rarity Normal Magic
+BaseType == "Tasalian Greaves" "Drakeskin Boots" "Sekhema Sandals" "Blacksteel Sabatons" "Cryptic Leggings" "Daggerfoot Shoes"
+ItemLevel >= 82
+Corrupted False
+SetFontSize 40
+SetTextColor 4 32 36 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 72 224 204 255
+MinimapIcon 1 Cyan Cross
+
+Show # Craft bases 1.0
+Rarity Normal Magic
+BaseType == "Warlord Cuirass" "Corsair Coat" "Feathered Raiment" "Thane Mail" "Seastorm Mantle" "Austere Garb" "Imperial Greathelm" "Freebooter Cap" "Ancestral Tiara" "Gladiatorial Helm" "Cryptic Crown" "Grinning Mask" "Massive Mitts" "Polished Bracers" "Sirenscale Gloves" "Blacksteel Gauntlets" "Adherent Cuffs" "Secured Wraps" "Tawhoan Tower Shield" "Desert Buckler" "Golden Targe" "Blacksteel Crest Shield" "Tasalian Focus"
+ItemLevel >= 80
+Corrupted False
+SetFontSize 40
+SetTextColor 4 32 36 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 72 224 204 255
+MinimapIcon 1 Cyan Cross
+
+Show # Craft bases 1.0
+Rarity Normal Magic
+BaseType == "Fanatic Bow" "Obliterator Bow" "Gemini Bow" "Siege Crossbow" "Elegant Crossbow" "Gemini Crossbow" "Grand Spear" "Akoyan Spear" "Flying Spear" "Fortified Hammer" "Akoyan Club" "Strife Pick" "Ruination Maul" "Fanatic Greathammer" "Tawhoan Greatclub" "Aegis Quarterstaff" "Bolting Quarterstaff" "Dreaming Quarterstaff" "Dueling Wand" "Chronal Sceptre"
+ItemLevel >= 80
+Corrupted False
+SetFontSize 40
+SetTextColor 4 32 36 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 72 224 204 255
+MinimapIcon 1 Cyan Cross
 
 Hide # Loot Studio chance preset
 Rarity == Normal
