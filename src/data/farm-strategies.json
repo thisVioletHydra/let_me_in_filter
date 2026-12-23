@@ -167,7 +167,19 @@
         "routeId": 6,
         "summary": "Сначала выбери, что хочешь повторно осквернить. Для экипировки строй алтарь, для камня или уникального предмета развивай связку тауматурга с жертвенной палатой."
       }
-    ]
+    ],
+    "status": {
+      "value": "unknown",
+      "note": "Патч 1.0 не меняет Храм Ваал в доступной части патчноута. Подтверждений нет.",
+      "checked": "23.12.2026",
+      "sources": [
+        {
+          "title": "Patch notes 1.0.0 (exilesbase)",
+          "url": "https://exilesbase.com/poe2/patch-notes/1.0.0",
+          "date": "1.0.0"
+        }
+      ]
+    }
   },
   {
     "id": "delirium",
@@ -323,7 +335,24 @@
           ]
         }
       }
-    ]
+    ],
+    "status": {
+      "value": "works",
+      "note": "Цены держатся: Simulacrum около 8.87 Div. Патч меняет только то, что Splinters не копятся до конца Delirium.",
+      "checked": "23.12.2026",
+      "sources": [
+        {
+          "title": "Farming in Patch 1.0: price data (rankedboost)",
+          "url": "https://rankedboost.com/path-of-exile-2/farming/",
+          "date": "21.12.2026"
+        },
+        {
+          "title": "Patch notes 1.0.0 (exilesbase)",
+          "url": "https://exilesbase.com/poe2/patch-notes/1.0.0",
+          "date": "1.0.0"
+        }
+      ]
+    }
   },
   {
     "id": "expedition",
@@ -479,7 +508,24 @@
           ]
         }
       }
-    ]
+    ],
+    "status": {
+      "value": "works",
+      "note": "Изменений в 1.0 по Expedition не найдено. Цены растут: Uhtred's Saga +150% за неделю.",
+      "checked": "23.12.2026",
+      "sources": [
+        {
+          "title": "Farming in Patch 1.0: price data (rankedboost)",
+          "url": "https://rankedboost.com/path-of-exile-2/farming/",
+          "date": "21.12.2026"
+        },
+        {
+          "title": "Patch notes 1.0.0 (exilesbase)",
+          "url": "https://exilesbase.com/poe2/patch-notes/1.0.0",
+          "date": "1.0.0"
+        }
+      ]
+    }
   },
   {
     "id": "abyss",
@@ -631,7 +677,24 @@
           ]
         }
       }
-    ]
+    ],
+    "status": {
+      "value": "nerfed",
+      "note": "Работает, но урезан: Amanamu's Void Omens больше не гарантированы, Abyssal Omens падают реже.",
+      "checked": "23.12.2026",
+      "sources": [
+        {
+          "title": "Farming in Patch 1.0: price data (rankedboost)",
+          "url": "https://rankedboost.com/path-of-exile-2/farming/",
+          "date": "21.12.2026"
+        },
+        {
+          "title": "Patch notes 1.0.0 (exilesbase)",
+          "url": "https://exilesbase.com/poe2/patch-notes/1.0.0",
+          "date": "1.0.0"
+        }
+      ]
+    }
   },
   {
     "id": "ritual",
@@ -791,7 +854,24 @@
           ]
         }
       }
-    ]
+    ],
+    "status": {
+      "value": "nerfed",
+      "note": "Частично убран: четыре омена Chaotic (Rarity, Quantity, Monsters, Effectiveness) больше не выпадают.",
+      "checked": "23.12.2026",
+      "sources": [
+        {
+          "title": "PoE2 currency farming methods that still pay in 1.0 (frostyboost)",
+          "url": "https://frostyboost.com/blog/guides/poe-2-currency-farming-guide",
+          "date": "18.12.2026"
+        },
+        {
+          "title": "Farming in Patch 1.0: price data (rankedboost)",
+          "url": "https://rankedboost.com/path-of-exile-2/farming/",
+          "date": "21.12.2026"
+        }
+      ]
+    }
   },
   {
     "id": "breach",
@@ -954,7 +1034,24 @@
           ]
         }
       }
-    ]
+    ],
+    "status": {
+      "value": "works",
+      "note": "Breachstone около 0.66 Div, цена растёт. Патч меняет амулеты Lament/Portent/Absent/Corona, на фарм это почти не влияет.",
+      "checked": "23.12.2026",
+      "sources": [
+        {
+          "title": "Farming in Patch 1.0: price data (rankedboost)",
+          "url": "https://rankedboost.com/path-of-exile-2/farming/",
+          "date": "21.12.2026"
+        },
+        {
+          "title": "Patch notes 1.0.0 (exilesbase)",
+          "url": "https://exilesbase.com/poe2/patch-notes/1.0.0",
+          "date": "1.0.0"
+        }
+      ]
+    }
   },
   {
     "id": "conquer",
@@ -1025,7 +1122,24 @@
           ]
         }
       }
-    ]
+    ],
+    "status": {
+      "value": "works",
+      "note": "Новый контент 1.0: замки с казной, золото и War Spoils. По гайду ещё окупаются.",
+      "checked": "23.12.2026",
+      "sources": [
+        {
+          "title": "PoE2 currency farming methods that still pay in 1.0 (frostyboost)",
+          "url": "https://frostyboost.com/blog/guides/poe-2-currency-farming-guide",
+          "date": "18.12.2026"
+        },
+        {
+          "title": "Patch notes 1.0.0 (exilesbase)",
+          "url": "https://exilesbase.com/poe2/patch-notes/1.0.0",
+          "date": "1.0.0"
+        }
+      ]
+    }
   },
   {
     "id": "rune",
@@ -1113,7 +1227,19 @@
           ]
         }
       }
-    ]
+    ],
+    "status": {
+      "value": "unknown",
+      "note": "Патч 1.0 урезал эффект руны Runeseeker's Call (200% → 100%), но это не фарм. Подтверждений по самому фарму нет.",
+      "checked": "23.12.2026",
+      "sources": [
+        {
+          "title": "Patch notes 1.0.0 (exilesbase)",
+          "url": "https://exilesbase.com/poe2/patch-notes/1.0.0",
+          "date": "1.0.0"
+        }
+      ]
+    }
   },
   {
     "id": "wild",
@@ -1195,7 +1321,13 @@
           ]
         }
       }
-    ]
+    ],
+    "status": {
+      "value": "unknown",
+      "note": "Подтверждений нет.",
+      "checked": "23.12.2026",
+      "sources": []
+    }
   },
   {
     "id": "chaos",
@@ -1280,7 +1412,19 @@
           ]
         }
       }
-    ]
+    ],
+    "status": {
+      "value": "unknown",
+      "note": "Патч 1.0 по Trial of Chaos не найден. Подтверждений нет.",
+      "checked": "23.12.2026",
+      "sources": [
+        {
+          "title": "Patch notes 1.0.0 (exilesbase)",
+          "url": "https://exilesbase.com/poe2/patch-notes/1.0.0",
+          "date": "1.0.0"
+        }
+      ]
+    }
   },
   {
     "id": "trial",
@@ -1353,7 +1497,19 @@
           ]
         }
       }
-    ]
+    ],
+    "status": {
+      "value": "nerfed",
+      "note": "Урон по Ward теперь снимает Honour: Sekhemas стал рискованнее.",
+      "checked": "23.12.2026",
+      "sources": [
+        {
+          "title": "Patch notes 1.0.0 (exilesbase)",
+          "url": "https://exilesbase.com/poe2/patch-notes/1.0.0",
+          "date": "1.0.0"
+        }
+      ]
+    }
   },
   {
     "id": "boss",
@@ -1448,7 +1604,24 @@
           ]
         }
       }
-    ]
+    ],
+    "status": {
+      "value": "nerfed",
+      "note": "Фрагменты Crisis и Origin перестали масштабироваться от модификатора Tablet. Цена фрагмента около 2.50 Div, сам фарм работает.",
+      "checked": "23.12.2026",
+      "sources": [
+        {
+          "title": "Farming in Patch 1.0: price data (rankedboost)",
+          "url": "https://rankedboost.com/path-of-exile-2/farming/",
+          "date": "21.12.2026"
+        },
+        {
+          "title": "PoE2 currency farming methods that still pay in 1.0 (frostyboost)",
+          "url": "https://frostyboost.com/blog/guides/poe-2-currency-farming-guide",
+          "date": "18.12.2026"
+        }
+      ]
+    }
   },
   {
     "id": "corruption",
@@ -1528,7 +1701,13 @@
           ]
         }
       }
-    ]
+    ],
+    "status": {
+      "value": "unknown",
+      "note": "Подтверждений нет.",
+      "checked": "23.12.2026",
+      "sources": []
+    }
   },
   {
     "id": "essence",
@@ -1614,7 +1793,24 @@
           ]
         }
       }
-    ]
+    ],
+    "status": {
+      "value": "works",
+      "note": "Сущности работают и дорожают: Lesser Essence of Ruin около 54.8 Div, Essence of the Breach получил +20% к качеству.",
+      "checked": "23.12.2026",
+      "sources": [
+        {
+          "title": "Farming in Patch 1.0: price data (rankedboost)",
+          "url": "https://rankedboost.com/path-of-exile-2/farming/",
+          "date": "21.12.2026"
+        },
+        {
+          "title": "Patch notes 1.0.0 (exilesbase)",
+          "url": "https://exilesbase.com/poe2/patch-notes/1.0.0",
+          "date": "1.0.0"
+        }
+      ]
+    }
   },
   {
     "id": "box",
@@ -1696,7 +1892,13 @@
           ]
         }
       }
-    ]
+    ],
+    "status": {
+      "value": "unknown",
+      "note": "Подтверждений нет.",
+      "checked": "23.12.2026",
+      "sources": []
+    }
   },
   {
     "id": "circle",
@@ -1771,7 +1973,13 @@
           ]
         }
       }
-    ]
+    ],
+    "status": {
+      "value": "unknown",
+      "note": "Подтверждений нет.",
+      "checked": "23.12.2026",
+      "sources": []
+    }
   },
   {
     "id": "shrine",
@@ -1850,7 +2058,13 @@
           ]
         }
       }
-    ]
+    ],
+    "status": {
+      "value": "unknown",
+      "note": "Подтверждений нет.",
+      "checked": "23.12.2026",
+      "sources": []
+    }
   },
   {
     "id": "wisp",
@@ -1933,7 +2147,13 @@
           ]
         }
       }
-    ]
+    ],
+    "status": {
+      "value": "unknown",
+      "note": "Подтверждений нет.",
+      "checked": "23.12.2026",
+      "sources": []
+    }
   },
   {
     "id": "rogue",
@@ -2012,6 +2232,12 @@
           ]
         }
       }
-    ]
+    ],
+    "status": {
+      "value": "unknown",
+      "note": "Подтверждений нет.",
+      "checked": "23.12.2026",
+      "sources": []
+    }
   }
 ]

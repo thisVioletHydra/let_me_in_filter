@@ -2,7 +2,9 @@
   <section class="farm-guides" ref="view">
     <div class="inner">
       <header>
-        <div><small>PATH OF EXILE 2　/　1.0</small><h1>{{ mechanic?.name ?? 'Стратегии фарма' }}</h1></div>
+        <div><small>PATH OF EXILE 2　/　1.0</small><h1>{{ mechanic?.name ?? 'Стратегии фарма' }}</h1>
+          <span v-if="mechanic" class="status" :class="mechanic.status.value">{{ statusLabel[mechanic.status.value] }}</span>
+          <p v-if="mechanic" class="status-note">{{ mechanic.status.note }} <small>Проверено {{ mechanic.status.checked }}:</small> <a v-for="src in mechanic.status.sources" :key="src.url" :href="src.url" target="_blank" rel="noopener">{{ src.title }} · {{ src.date }}</a></p></div>
         <button class="back" @click="back">← {{ guide ? 'К маршрутам' : mechanic ? 'Все механики' : 'Все предметы' }}</button>
       </header>
       <template v-if="!mechanic">
@@ -19,6 +21,7 @@
             <span class="info">
               <span class="count">{{ m.guides.length }} {{ m.guides.length === 1 ? 'маршрут' : m.guides.length < 5 ? 'маршрута' : 'маршрутов' }} <ChevronRight :size="14" /></span>
               <strong>{{ m.name }}</strong>
+              <span class="status" :class="m.status.value" :title="m.status.note">{{ statusLabel[m.status.value] }}</span>
               <FarmRating :difficulty="m.guides[0].difficulty" :budget="m.guides[0].budget" />
             </span>
           </button>
@@ -121,6 +124,7 @@ watch(client, (language) => localStorage.setItem('temple-client', language));
 watch(route, () => { spending.value = false; });
 
 const count = strategies.reduce((total, m) => total + m.guides.length, 0);
+const statusLabel: Record<string, string> = { works: 'Работает в 1.0', nerfed: 'Урезана в 1.0', unknown: 'Нет подтверждений' };
 const front = new Map(Object.entries({ ritual: 'king', chaos: 'exile', rogue: 'conquer' }));
 const thumbnails = new Map(Object.entries({ craft: 'corruption_chamber', vault: 'vault', rush: 'cinematic', rooms: 'armoury' }));
 const mechanic = computed(() => strategies.find(m => m.id === route.value.split('/')[0]));
@@ -168,4 +172,10 @@ function back(): void {
   route.value = guide.value ? mechanic.value.id : '';
 }
 </script>
-<style scoped src="../../styles/farm.css"></style>
+<style scoped src="../../styles/farm.css">.status { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; vertical-align: middle; }
+.status.works { background: #1f4d2b; color: #9fe8b0; }
+.status.nerfed { background: #5a3a14; color: #ffc97a; }
+.status.unknown { background: #33303d; color: #b9b3c4; }
+.status-note { margin: 6px 0 0; font-size: 13px; color: #d7cfe0; }
+.status-note a { color: #ffb86b; margin-right: 10px; }
+</style>
