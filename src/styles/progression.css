@@ -48,3 +48,4 @@ summary { cursor: pointer; }
 .tier-list { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
 .tier-list button { color: #ffd2a3; background: #41322b; padding: 5px 9px; }
 .tier-list button:hover { background: #634433; }
+.progression header .own-rules { margin-inline-start: auto; margin-inline-end: 8px; background: var(--accent-solid); color: white; }

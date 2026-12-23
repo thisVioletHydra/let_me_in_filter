@@ -5,7 +5,7 @@ import { craftGroup, readCraftHash, readHashView, viewHash } from '../studio/cat
 import { unslug } from '../studio/slug.ts';
 import { readStudioState, writeStudioState } from './use-studio-state.ts';
 
-const fixedSections = ['Все предметы', 'Избранное', 'Недавние', 'Уникальные', craftGroup, 'Diamond Jewels', 'Таблички', 'Стратегии фарма', 'Кольцо Кулемака', 'Алмаз суверена', 'Уровни карт', 'Крафт-дерево'];
+const fixedSections = ['Все предметы', 'Избранное', 'Недавние', 'Уникальные', craftGroup, 'Diamond Jewels', 'Таблички', 'Стратегии фарма', 'Кольцо Кулемака', 'Алмаз суверена', 'Уровни карт', 'Мои базы', 'Крафт-дерево'];
 
 // The section lives in the address hash (#group=…&category=…) so links and Back work.
 // Without a hash, the last saved section is used. Names in links are written in Latin letters.

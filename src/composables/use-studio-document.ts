@@ -9,6 +9,7 @@ import { conditions, parseFilter, writeFilter } from '#filter/core/studio';
 import { checkFilter } from '#filter/validation/validate';
 import { makeEconomy } from '#market/economy';
 import { readMarket } from '#market/snapshot';
+import { withBaseRules } from '../studio/base-rules.ts';
 import { withChancePreset } from '../studio/chance-preset.ts';
 import { readLocalFilter, readPublishedFilter, writeLocalFilter } from '../studio/studio-files.ts';
 import { useMarketRefresh } from './use-market-refresh.ts';
@@ -27,7 +28,9 @@ type StudioDocumentOptions = {
 export function useStudioDocument({ draft, library, notify, confirmAction, pages }: StudioDocumentOptions) {
   const { example, selected, selectRule, setDocument, visibleRules } = library;
 
-  const savedSource = ref(writeFilter(withChancePreset(draft.value)));
+  // Personal base rules save themselves, so they never count as unsaved edits of the draft.
+  const edited = computed(() => writeFilter(withChancePreset(draft.value)));
+  const savedSource = ref(edited.value);
   const revision = ref<string | null>(null);
   const gameFile = ref('');
   const market = ref<Market>();
@@ -40,16 +43,16 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
   const loading = ref(true);
   const saving = ref(false);
 
-  const source = computed(() => writeFilter(withChancePreset(draft.value)));
+  const source = computed(() => writeFilter(withBaseRules(withChancePreset(draft.value))));
   const hasFilterImports = computed(() => /^\s*Import\s/mu.test(source.value));
   const syntaxIssues = computed(() => checkFilter(source.value));
   const syntaxErrors = computed(() => syntaxIssues.value.filter((issue) => issue.severity === 'error').length);
   const syntaxWarnings = computed(() => syntaxIssues.value.length - syntaxErrors.value);
-  const dirty = computed(() => source.value !== savedSource.value);
+  const dirty = computed(() => edited.value !== savedSource.value);
   const userSettings = useUserSettings({
     draft,
     setDocument,
-    markSaved: () => { savedSource.value = source.value; },
+    markSaved: () => { savedSource.value = edited.value; },
     notify,
     confirmAction,
     pages,
@@ -99,7 +102,7 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
           selectRule(nextRule, matching ? currentName : '');
       }
 
-      savedSource.value = source.value;
+      savedSource.value = edited.value;
       revision.value = data.revision;
       gameFile.value = data.file;
       const previousLeague = market.value?.league;
@@ -178,7 +181,7 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
     saving.value = true;
     try {
       revision.value = await writeLocalFilter({ source: text, revision: revision.value });
-      savedSource.value = text;
+      savedSource.value = edited.value;
       notify('success', 'Записано в папку игры. Обнови фильтр в PoE 2.');
     } catch (failure) {
       notify('error', failure instanceof Error ? failure.message : 'Не удалось сохранить.');

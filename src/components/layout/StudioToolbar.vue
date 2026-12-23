@@ -43,10 +43,11 @@
         <dd><time :datetime="market.fetchedAt">{{ marketTime }}</time></dd>
       </div>
     </dl>
-    <div v-if="pages && (settings || dirty)" class="user-settings" role="status">
+    <div v-if="pages" class="user-settings" role="status">
       <span v-if="dirty" class="unsaved" title="Настройки сохранятся в этом браузере, когда скачаешь фильтр">● Не сохранено</span>
-      <span v-else-if="settings" :title="`Настройки лежат в этом браузере с ${new Date(settings.savedAt).toLocaleString('ru-RU')}`">✓ Сохранено</span>
-      <button v-if="settings" type="button" class="text-button" @click="resetSettings">
+      <span v-else-if="settings || baseRules.length" title="Настройки лежат в этом браузере">✓ Сохранено</span>
+      <span v-else class="default" title="Ты пока ничего не менял. Изменения сохранятся в этом браузере">Стандартные настройки</span>
+      <button v-if="settings || baseRules.length" type="button" class="text-button" @click="resetSettings">
         Сбросить
       </button>
     </div>
@@ -74,6 +75,7 @@ import type { useStudioPrices } from '../../composables/use-studio-prices.ts';
 
 import { Download, ShieldCheck, Upload } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { baseRules } from '../../studio/base-rules.ts';
 import { formatPrice, moneyIcons } from '../../composables/use-studio-prices.ts';
 
 import initialBuildHash from 'virtual:studio-build';
@@ -147,6 +149,7 @@ import.meta.hot?.on('studio:build', (hash: unknown) => {
 <style scoped>
 .user-settings { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; font-size: 12px; color: #79dbba; white-space: nowrap; }
 .user-settings .unsaved { color: #ffca8e; }
+.user-settings .default { color: var(--muted); }
 .user-settings + .top-actions { margin-inline-start: 0; }
 .topbar .market-rates .snapshot {
   display: grid;

@@ -2,6 +2,7 @@
   <section class="progression">
     <header>
       <h1>Что скрыто на картах</h1>
+      <button class="own-rules" @click="emit('bases')">⚙ Настроить свои правила</button>
       <button @click="emit('back')">← Все предметы</button>
     </header>
     <div class="plot">
@@ -62,7 +63,7 @@ import { poolLabels } from '#market/tiers';
 import { previewDrop } from '../../studio/drop-preview.ts';
 
 const props = defineProps<{ rules: Rule[], spriteFor: (name: string) => string | undefined }>();
-const emit = defineEmits<{ back: [] }>();
+const emit = defineEmits<{ back: [], bases: [] }>();
 const level = ref(79);
 const query = ref('');
 const search = useTemplateRef<HTMLInputElement>('search');
