@@ -241,8 +241,8 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
       selectRule(rule);
   }
 
-  function setDocument(text: string): void {
-    const next = parseFilter(text);
+  function setDocument(source: string | FilterDocument): void {
+    const next = typeof source === 'string' ? parseFilter(source) : source;
     draft.value = next;
     activeGroup.value = 'Все правила';
     status.value = 'show';

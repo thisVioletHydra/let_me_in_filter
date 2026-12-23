@@ -43,6 +43,13 @@
         <dd><time :datetime="market.fetchedAt">{{ marketTime }}</time></dd>
       </div>
     </dl>
+    <div v-if="pages && (settings || dirty)" class="user-settings" role="status">
+      <span v-if="dirty" class="unsaved" title="Настройки сохранятся в этом браузере, когда скачаешь фильтр">● Не сохранено</span>
+      <span v-else-if="settings" :title="`Настройки лежат в этом браузере с ${new Date(settings.savedAt).toLocaleString('ru-RU')}`">✓ Сохранено</span>
+      <button v-if="settings" type="button" class="text-button" @click="resetSettings">
+        Сбросить
+      </button>
+    </div>
     <div class="top-actions">
       <input ref="fileInput" type="file" accept=".filter,text/plain" hidden @change="importFilter">
       <button class="button subtle icon-action" title="Импорт" aria-label="Импорт" @click="fileInput?.click()">
@@ -88,6 +95,9 @@ const {
   save,
   importFilter,
   exportFilter,
+  dirty,
+  settings,
+  resetSettings,
 } = props.files;
 
 const { nextRun, pending, progress, remaining } = props.files.refresh;
@@ -135,6 +145,9 @@ import.meta.hot?.on('studio:build', (hash: unknown) => {
 </script>
 
 <style scoped>
+.user-settings { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; font-size: 12px; color: #79dbba; white-space: nowrap; }
+.user-settings .unsaved { color: #ffca8e; }
+.user-settings + .top-actions { margin-inline-start: 0; }
 .topbar .market-rates .snapshot {
   display: grid;
   gap: 2px;

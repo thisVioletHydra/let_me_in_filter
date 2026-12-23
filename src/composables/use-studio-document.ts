@@ -12,6 +12,7 @@ import { readMarket } from '#market/snapshot';
 import { withChancePreset } from '../studio/chance-preset.ts';
 import { readLocalFilter, readPublishedFilter, writeLocalFilter } from '../studio/studio-files.ts';
 import { useMarketRefresh } from './use-market-refresh.ts';
+import { useUserSettings } from './use-user-settings.ts';
 
 export type Notify = (kind: 'success' | 'error' | 'warning', text: string, report?: boolean) => void;
 
@@ -45,6 +46,15 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
   const syntaxErrors = computed(() => syntaxIssues.value.filter((issue) => issue.severity === 'error').length);
   const syntaxWarnings = computed(() => syntaxIssues.value.length - syntaxErrors.value);
   const dirty = computed(() => source.value !== savedSource.value);
+  const userSettings = useUserSettings({
+    draft,
+    setDocument,
+    markSaved: () => { savedSource.value = source.value; },
+    notify,
+    confirmAction,
+    pages,
+  });
+  const { showPublished } = userSettings;
 
   async function load(mode: 'manual' | 'initial' | 'auto' = 'manual'): Promise<void> {
     const automatic = mode === 'auto';
@@ -114,10 +124,8 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
   async function loadPublishedFilter(): Promise<void> {
     try {
       const { source: text, market: snapshot } = await readPublishedFilter();
-      if (dirty.value === false) {
-        setDocument(text);
-        savedSource.value = source.value;
-      }
+      if (dirty.value === false)
+        showPublished(text);
 
       market.value = snapshot;
       if (economy.value)
@@ -143,8 +151,7 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
       if (dirty.value || market.value?.fetchedAt !== snapshot.fetchedAt)
         return;
 
-      setDocument(text);
-      savedSource.value = source.value;
+      showPublished(text);
     } catch {
       notify('warning', 'Не удалось обновить опубликованный фильтр в соответствии с новыми ценами.');
     }
@@ -189,6 +196,7 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
     link.href = url;
     link.download = 'let_me_in.filter';
     link.click();
+    userSettings.remember(dirty.value);
     notify('success', 'Фильтр подготовлен к скачиванию.');
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
@@ -211,6 +219,7 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
       }
 
       setDocument(text);
+      userSettings.markImported();
       if (preflight())
         notify('success', `Открыт ${file.name}.`);
     } catch {
@@ -262,5 +271,7 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
     save,
     importFilter,
     exportFilter,
+    settings: userSettings.settings,
+    resetSettings: userSettings.resetSettings,
   };
 }
