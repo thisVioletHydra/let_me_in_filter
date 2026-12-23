@@ -124,9 +124,9 @@ watch(route, () => { spending.value = false; });
 
 const count = strategies.reduce((total, m) => total + m.guides.length, 0);
 const statusLabel: Record<string, string> = { works: 'Работает в 1.0', nerfed: 'Урезана в 1.0', unknown: 'Нет подтверждений' };
-const front = new Map(Object.entries({ ritual: 'king', chaos: 'exile', rogue: 'conquer', conquer: 'siege' }));
+const front = new Map(Object.entries({ ritual: 'king', conquer: 'siege' }));
 // Small item pictures: shown whole at their own size instead of being stretched like scene art.
-const icons = new Set(['abyss', 'box', 'breach', 'circle', 'corruption', 'delirium', 'rune', 'shrine', 'siege', 'wild', 'wisp']);
+const icons = new Set(['abyss', 'box', 'breach', 'chaos', 'circle', 'corruption', 'essence', 'rogue', 'rune', 'shrine', 'siege', 'trial', 'wild', 'wisp', 'delirium']);
 const thumbnails = new Map(Object.entries({ craft: 'corruption_chamber', vault: 'vault', rush: 'cinematic', rooms: 'armoury' }));
 const mechanic = computed(() => strategies.find(m => m.id === route.value.split('/')[0]));
 function guideId(item: { title: string, routeId?: number }, index: number) {

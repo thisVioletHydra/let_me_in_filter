@@ -71,3 +71,4 @@ p,.credits { font-size:12px; color:var(--muted) }
 .tile .about { display:block; font-size:12.5px; line-height:1.35; color:#c9d3ea; margin:2px 0 6px }
 .tile .info .status { margin:0 0 10px }
 .actor.chaos { object-position:center top }
+.actor.icon, .hero img.icon { border-radius:18px }
