@@ -55,8 +55,11 @@ summary { cursor: pointer; }
 .mine { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
 .mine span { display: flex; gap: 2px; }
 .mine span button { background: #193837; color: #b7f0d9; padding: 5px 9px; }
-.editor { position: fixed; z-index: 40; inset-inline-end: 24px; inset-block-end: 24px; inline-size: min(380px, calc(100vw - 48px)); display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--accent); border-radius: 14px; background: var(--panel-raised); box-shadow: 0 14px 40px rgb(0 0 0 / 50%); color-scheme: dark; }
+.editor { position: fixed; z-index: 40; inset-inline-end: 24px; inset-block-end: 84px; inline-size: min(380px, calc(100vw - 48px)); display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--accent); border-radius: 14px; background: var(--panel-raised); box-shadow: 0 14px 40px rgb(0 0 0 / 50%); color-scheme: dark; }
 .editor > div { display: flex; flex-wrap: wrap; gap: 8px; }
 .editor button[aria-pressed=true], .editor .primary { background: var(--accent-solid); color: white; }
 .editor .slider { align-items: center; flex-wrap: nowrap; }
 .editor input { accent-color: var(--accent-solid); }
+.category { padding: 2px 8px; margin-inline-start: -8px; background: transparent; font-weight: 700; }
+.category:hover { border-color: var(--accent); }
+.no-tier { font-size: 11px; color: var(--muted); border: 1px dashed var(--line-hover); border-radius: 99px; padding: 0 8px; }

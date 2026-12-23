@@ -21,7 +21,7 @@
       <p>{{ changeText }}</p>
       <div v-if="activeTiers.length" class="tier-list">
         <span>Частично скрыты</span>
-        <button v-for="tier in activeTiers" :key="tier.name" @click="select(tier.start)">{{ tier.name }} · с {{ tier.start }} ур.</button>
+        <button v-for="tier in activeTiers" :key="tier.name" :title="`Настроить весь тир ${tier.name}`" @click="editTier(tier.name)">{{ tier.name }} · с {{ tier.start }} ур. ⚙</button>
       </div>
       <div class="pinned">
         <span v-for="name in visible" :key="name"><img :src="spriteFor(name)" draggable="false" alt="">{{ name }}</span>
@@ -31,6 +31,7 @@
       <small>Нажми на предмет или группу, чтобы вернуть показ или выбрать свой уровень зоны. Это только твои настройки.</small>
       <div v-if="mapChanges.length" class="mine">
         <strong>Мои изменения</strong>
+        <small v-if="mapChanges.length > 1">Предмет сильнее группы, группа сильнее тира.</small>
         <span v-for="change in mapChanges" :key="change.kind + change.target + change.gemLevels">
           <button @click="edit(change)">{{ change.label }} · {{ change.hideFrom ? 'скрывать с ' + change.hideFrom + ' ур.' : 'показывать всегда' }}</button>
           <button :aria-label="'Отменить: ' + change.label" title="Отменить" @click="undo(change)">↺</button>
@@ -46,7 +47,7 @@
           <input v-model.number="editing.hideFrom" type="range" min="65" max="84" aria-label="Скрывать с уровня зоны">
           <output>{{ editing.hideFrom }}</output>
         </div>
-        <p>{{ editing.hideFrom ? 'Виден в зонах до ' + (editing.hideFrom - 1) + ' уровня включительно.' : 'Виден на любой карте.' }} {{ editing.kind === 'item' ? 'Остальные предметы группы не меняются, стопка любого размера.' : 'Меняется вся группа.' }}</p>
+        <p>{{ editing.hideFrom ? 'Видно в зонах до ' + (editing.hideFrom - 1) + ' уровня включительно.' : 'Видно на любой карте.' }} {{ scopeNote }}</p>
         <div>
           <button type="submit" class="primary">Применить</button>
           <button type="button" @click="editing = undefined">Отмена</button>
@@ -59,7 +60,9 @@
         <article v-for="entry in block.entries" :key="entry.rule.id">
           <div>
             <strong v-if="entry.tier" class="tier">{{ entry.tier }}</strong>
-            <strong>{{ entry.label }}</strong>
+            <button v-if="entry.pool" class="category" :title="`Настроить всю группу «${entry.label}»`" @click="editPool(entry)">{{ entry.label }} ⚙</button>
+            <strong v-else>{{ entry.label }}</strong>
+            <span v-if="entry.pool && !entry.tier" class="no-tier" title="Фиксированный порог, в тиры F, E, D не входит">вне тиров</span>
             <em v-if="isChanged(entry)" class="changed">изменено</em>
             <small v-if="entry.rule.id > 0">№{{ entry.rule.id }}</small>
           </div>
@@ -132,6 +135,34 @@ function editGroup(entry: Card): void {
   editing.value = { ...(mapChanges.value.find((own) => own.kind === 'group' && own.target === target) ?? { target, kind: 'group', gemLevels: [], label }) };
 }
 
+function editWide(kind: 'pool' | 'tier', target: string, label: string): void {
+  const change: MapChange = { target, kind, hideFrom: undefined, gemLevels: [], label };
+  editing.value = { ...(mapChanges.value.find((own) => sameTarget(own, change)) ?? change) };
+}
+
+function editTier(tier: string): void {
+  editWide('tier', tier, `Весь тир ${tier}`);
+}
+
+function editPool(entry: Card & { pool?: string }): void {
+  editWide('pool', entry.pool ?? '', `Вся группа «${entry.label}»`);
+}
+
+const scopeNote = computed(() => {
+  const change = editing.value;
+  if (change === undefined)
+    return '';
+
+  if (change.kind === 'item')
+    return 'Остальные предметы группы не меняются.';
+
+  const spared = change.hideFrom && change.kind !== 'group' ? ' Тиры S и дороже не скрываются.' : '';
+  if (change.kind === 'tier')
+    return `Считается по текущей цене: предмет, попавший в тир ${change.target}, тоже подчинится. Exalted Orb и другая базовая валюта «вне тиров» сюда не входят.${spared}`;
+
+  return `Меняется вся группа, во всех тирах.${spared}`;
+});
+
 function apply(): void {
   if (editing.value)
     setMapChange(editing.value);
@@ -145,9 +176,8 @@ function undo(change: MapChange): void {
 }
 
 function isChanged(entry: Card): boolean {
-  return mapChanges.value.some((change) => change.kind === 'item'
-    ? entry.names.includes(change.target) && change.hideFrom === entry.start
-    : change.target === groupTarget(entry.rule));
+  // Only the added or rewritten rules count: untouched rules keep their numbers and their thresholds.
+  return entry.rule.id <= 0 || mapChanges.value.some((change) => change.kind === 'group' && change.target === groupTarget(entry.rule));
 }
 
 const entries = computed(() => shownRules.value.flatMap((rule) => {
@@ -176,7 +206,7 @@ const entries = computed(() => shownRules.value.flatMap((rule) => {
   const label = pool ? poolLabels[pool] ?? pool : waystone ? 'Путевые камни' : gear ? 'Экипировка' : classes.join(', ') || 'Предметы';
   const text = [label, tier, extra, ...lines].join(' ').toLowerCase();
 
-  return [{ start, names, tier, label, extra, text, conditions: lines, rule }];
+  return [{ start, names, tier, pool, label, extra, text, conditions: lines, rule }];
 }));
 
 const steps = computed(() => Array.from({ length: 16 }, (_, index) => {

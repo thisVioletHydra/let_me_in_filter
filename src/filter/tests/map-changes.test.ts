@@ -41,3 +41,19 @@ await test('changes a group that lists no items', () => {
   saveMapChanges([{ target: groupTarget(rule), kind: 'group', gemLevels: [], label: '' }]);
   assert.equal(withMapChanges(parseFilter(source)).rules.length, 2);
 });
+
+await test('a whole tier or group follows the price tiers, and an item choice wins', () => {
+  saveMapChanges([{ target: 'E', kind: 'tier', gemLevels: [], label: '' }]);
+  assert.equal(hidden('Exalted Orb', 80), false);
+  assert.equal(hidden('Other', 80), false);
+  saveMapChanges([
+    { target: 'E', kind: 'tier', gemLevels: [], label: '' },
+    { target: 'Other', kind: 'item', hideFrom: 70, gemLevels: [], label: '' },
+  ]);
+  assert.equal(hidden('Exalted Orb', 80), false);
+  assert.equal(hidden('Other', 70), true);
+  assert.equal(hidden('Other', 69), false);
+  saveMapChanges([{ target: 'Currency', kind: 'pool', hideFrom: 68, gemLevels: [], label: '' }]);
+  assert.equal(hidden('Other', 68), true);
+  assert.equal(validateFilter(writeFilter(withMapChanges(parseFilter(source)))), undefined);
+});
