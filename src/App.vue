@@ -311,6 +311,20 @@ function showIssue(block: number): void {
   #app .topbar { flex-wrap: wrap; }
   #app .market-rates { display: flex; flex-basis: 100%; justify-content: space-evenly; }
 }
+@media (min-width: 801px) {
+  #app:not(:has(.workspace)) .market-rates > div:not(.snapshot) { display: flex; align-items: center; gap: 4px; }
+}
+@media (min-width: 1131px) and (max-width: 1360px) {
+  #app:not(:has(.workspace)) .market-rates { gap: 14px; }
+}
+@media (min-width: 801px) and (max-width: 1130px) {
+  #app:not(:has(.workspace)) .market-rates { justify-content: center; gap: 32px; }
+}
+/* The catalog header has no search field, so it still fits in one row here. The local mode has one more button and keeps two. */
+@media (min-width: 1061px) and (max-width: 1130px) {
+  #app:not(:has(.workspace)) .topbar:has(.button.primary[aria-label="Скачать .filter"]) { flex-wrap: nowrap; gap: 12px; padding-inline: 16px; }
+  #app:not(:has(.workspace)) .topbar:has(.button.primary[aria-label="Скачать .filter"]) .market-rates { order: 0; flex-basis: auto; gap: 14px; padding-top: 0; margin-inline: auto; }
+}
 .sidebar .section-head { padding-inline: 0; gap: 4px; }
 @media (max-width: 1130px) {
   #app:has(.workspace) { --nav: 294px; }
