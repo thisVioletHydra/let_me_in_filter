@@ -42,8 +42,8 @@ const faces = computed(() => shapes[kind]);
 
 <style scoped>
 svg { width:44px; height:44px; flex:none; fill:none; stroke-linejoin:round }
-.grid { stroke:#e6e9ee; stroke-width:1 }
+.grid { stroke:#2c3a52; stroke-width:1 }
 .dash { stroke-dasharray:2 2 }
-.face { fill:#fff; stroke:#4a5366; stroke-width:1.4 }
-.orbit { stroke:#8a93a5; stroke-width:1; stroke-dasharray:2 2 }
+.face { fill:#1b293d; stroke:#a9bcda; stroke-width:1.4 }
+.orbit { stroke:#7f93b3; stroke-width:1; stroke-dasharray:2 2 }
 </style>

@@ -21,33 +21,27 @@
         <CraftNavigator :current="current" :language="language" @choose="choose" />
         <div class="guide" ref="guide">
           <small>{{ displayName }} · ilvl {{ itemLevel }}+</small>
+          <template v-if="special">
+            <h2>{{ special.title }}</h2>
+            <p>{{ special.note }}</p>
+            <CraftTree :key="current" :root="special.root" :language="language" :market="market" :sprite-for="spriteFor" />
+          </template>
+          <template v-else>
           <h2>{{ routes.length > 1 ? 'Выбор стратегии' : 'Стратегия' }}</h2>
           <nav class="routes" aria-label="Стратегии для выбранной базы">
             <button v-for="route in routes" :key="route.id" :aria-pressed="mode === route.id" @click="mode = route.id">
               <small>{{ route.label }}</small><strong>{{ route.goal }}</strong>
             </button>
           </nav>
+          <CraftTree v-if="tree" :key="current + mode" :root="tree" :language="language" :market="market" :sprite-for="spriteFor" />
           <EssenceCrafts v-if="direct" :key="current" :found="current" :league="league" :language="language" :snapshot="snapshot" :sprite-for="spriteFor" @copy="copy" />
           <template v-else-if="mode !== 'sell'">
-            <div class="shortcuts">
-              <button @click="steps?.focus({ preventScroll: true }); steps?.scrollIntoView()">К шагам крафта ↓</button>
-              <button @click="openCalculator">Расчёт прибыли ↓</button>
-            </div>
             <article v-if="recipe" :key="current + mode">
               <div class="heading">
                 <h2>{{ recipe.title }}</h2>
                 <button @click="copy(title(active))"><Copy />{{ title(active) }}</button>
               </div>
               <p>{{ recipe.result }}</p>
-              <div class="sequence" aria-label="Последовательность крафта">
-                <template v-for="(item, index) in sequence" :key="index">
-                  <ChevronRight v-if="index" aria-hidden="true" />
-                  <button v-if="item" :title="local(item, language)" @click="copy(local(item, language))">
-                    <img draggable="false" :src="spriteFor(item)" :alt="local(item, language)">
-                  </button>
-                  <Scan v-else-if="white && index === 1" aria-label="Проверка" /><Hammer v-else aria-label="Перековка" />
-                </template>
-              </div>
               <CraftMarket :base="active" :league="league" :language="language" :white="white"
                 :snapshot="snapshot" :budget="budget" :success-cost="successCost" />
               <p class="risk">{{ recipe.outcomes }}</p>
@@ -57,13 +51,11 @@
 
               </details>
               <aside><AlertTriangle /><div><b>До крафта</b><p>{{ recipe.warning }}</p></div></aside>
-              <div ref="steps" tabindex="-1" class="steps">
               <CraftSieve v-if="sieveName" :name="sieveName" :language="language" />
-              <CraftSteps :sieve-first="recipe === crafts.whiteBoots ? 'whiteBoots' : undefined" :steps="recipe.steps" :language="language" :snapshot="snapshot" :sprite-for="spriteFor"
-                :success-from="recipe === crafts.whiteBoots ? 3 : undefined" @copy="copy" />
-              </div>
+              <CraftSieve v-if="recipe === crafts.white" name="white" :language="language" />
+              <CraftSieve v-if="recipe === crafts.whiteBoots" name="whiteBoots" :language="language" />
               <button class="trigger" @click="copy(trigger)"><Star />{{ trigger }} <Copy /></button>
-              <details class="calculator" ref="calculator"><summary>Расчёт прибыли <ChevronDown /></summary>
+              <details class="calculator"><summary>Расчёт прибыли <ChevronDown /></summary>
               <CraftProfit :key="[active.base, white, snapshot].join()" :white="white" :odds="odds"
                 :initial-base="snapshot ? (white ? active.whiteCost : active.cost) : undefined"
                 :initial-sale="snapshot ? floor(active) : undefined"
@@ -87,6 +79,7 @@
             <strong v-if="snapshot">{{ base.prices }}</strong><ArrowUpRight />
           </a>
         </section>
+          </template>
           <button class="back" @click="guide?.scrollIntoView()">↑ К выбору стратегии</button>
           <details><summary>Обозначения лут-фильтра <ChevronDown /></summary>
       <div class="legend">
@@ -104,27 +97,32 @@
 </template>
 
 <script setup lang="ts">
+import type { Market } from '#market/snapshot';
+import type { CraftNode } from '../../data/craft-trees.ts';
+
 import { extractItem } from '#studio/extractor';
-import { AlertTriangle, ArrowUpRight, ChevronDown, ChevronRight, ClipboardPaste, Copy, Diamond, Hammer, Scan, Star } from 'lucide-vue-next';
+import { AlertTriangle, ArrowUpRight, ChevronDown, ClipboardPaste, Copy, Diamond, Scan, Star } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
+import { craftTrees } from '../../data/craft-trees.ts';
+import { recipeTree } from '../../studio/crafting/recipe-tree.ts';
+import { sieves } from '../../studio/crafting/sieves.ts';
 import { targets } from '../../studio/crafting/targets.ts';
 import { pendingCraft } from '../../studio/crafting/pending.ts';
 import { craftTrade, supportsWhite } from '../../studio/crafting/trade.ts';
 import { parts, price, stepCost } from '../../studio/crafting/materials.ts';
-import { local } from './material-name.ts';
 import { essenceCrafts } from '../../studio/crafting/essences.ts';
 
 import CraftNavigator from './CraftNavigator.vue';
 import EssenceCrafts from './EssenceCrafts.vue';
 import CraftMarket from './CraftMarket.vue';
 import CraftProfit from './CraftProfit.vue';
-import CraftSteps from './CraftSteps.vue';
+import CraftTree from './CraftTree.vue';
 import CraftSieve from './CraftSieve.vue';
 import crafts from '../../data/magic-crafts.json';
 import bases from '../../data/magic-bases.json';
 
 const snapshotLeague = 'Conquerors of Wraeclast';
-const { league = snapshotLeague } = defineProps<{ league?: string, spriteFor: (name: string) => string | undefined }>();
+const { league = snapshotLeague } = defineProps<{ league?: string, market: Market | undefined, spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ back: [] }>();
 const snapshot = computed(() => league === snapshotLeague);
 const languages = ['EN', 'RU'] as const;
@@ -132,18 +130,6 @@ const language = ref<typeof languages[number]>('EN');
 type Base = typeof bases[number];
 type Mode = 'blue' | 'white' | 'direct' | 'sell';
 const guide = ref<HTMLElement>();
-const steps = ref<HTMLElement>();
-const calculator = ref<HTMLDetailsElement>();
-
-function openCalculator() {
-  const panel = calculator.value;
-
-  if (panel) {
-    panel.open = true;
-    panel.querySelector('summary')?.focus({ preventScroll: true });
-    panel.scrollIntoView();
-  }
-}
 
 const mode = ref<Mode>('blue');
 const direct = computed(() => mode.value === 'direct');
@@ -162,12 +148,18 @@ const resale = [
   { ...bases.find(base => base.kind === 'bow')!, stat: '1509134228', min: 160, target: 'От 160% физического урона', prices: '6 / 7 / 7 Divine' },
   ...bases.filter(base => !base.focus),
 ];
-const parsed = computed(() => extractItem(raw.value, [...bases, ...targets].flatMap(base => [base.base, base.ru])));
+const crossbow = { base: 'Elegant Crossbow', ru: 'Изящный самострел', level: 75 };
+const special = computed(() => current.value === crossbow.base ? craftTrees[0] : undefined);
+const parsed = computed(() => extractItem(raw.value, [...bases, ...targets, crossbow].flatMap(base => [base.base, base.ru])));
 const target = computed(() => targets.find(row => row.base === parsed.value?.base || row.ru === parsed.value?.base));
 const match = computed(() => bases.find(base => base.base === parsed.value?.base || base.ru === parsed.value?.base));
 const active = computed(() => bases.find(row => row.base === current.value) ?? bases[0]);
 const single = computed(() => targets.find(row => row.base === current.value) ?? essenceCrafts.find(row => row.name === current.value));
-const item = computed(() => targets.find(row => row.base === current.value) ?? active.value);
+const item = computed(() => {
+  if (special.value) return crossbow;
+
+  return targets.find(row => row.base === current.value) ?? active.value;
+});
 const displayName = computed(() => language.value === 'EN' ? item.value.base : item.value.ru);
 const itemLevel = computed(() => item.value.level);
 const routes = computed(() => {
@@ -221,6 +213,45 @@ function floor(base: Base) {
   return Number.isFinite(amount) && label?.endsWith('Divine') ? amount : undefined;
 }
 
+// Дерево для выбранной стратегии: у «одной сущности» он из двух шагов, у остальных из рецепта.
+const tree = computed<CraftNode | undefined>(() => {
+  if (mode.value === 'sell') return undefined;
+
+  const start: CraftNode = {
+    id: 'base',
+    use: [],
+    art: 'magic-bases/' + current.value.replaceAll(' ', '_') + '.webp',
+    title: displayName.value,
+    result: white.value ? 'Белая основа' : 'Синяя основа',
+    details: [recipe.value.warning],
+  };
+
+  if (direct.value) {
+    const row = single.value;
+    if (row === undefined) return undefined;
+
+    const essence = row.essence;
+    const added = row.added[language.value];
+
+    return {
+      ...start,
+      find: [row.input],
+      details: ['Нужен опознанный магический предмет без осквернения. Сущность сохранит исходные свойства.'],
+      branches: [{ when: 'Шаг 1', node: {
+        id: 'essence',
+        use: [essence],
+        result: 'Станет редким, добавится гарантированное свойство.',
+        details: ['ПКМ по сущности, потом ЛКМ по синей основе. Применяется один раз.'],
+        branches: [{ when: 'Всегда', node: { id: 'done', use: [], title: 'Готово', result: added, tone: 'good', details: ['Сравни цену с лотами с такими же свойствами.'] } }],
+      } }],
+    };
+  }
+
+  const goal = sieves[sieveName.value]?.goal;
+
+  return recipeTree(recipe.value, goal ? { ...start, find: [{ EN: goal, RU: goal }] } : start, recipe.value === crafts.whiteBoots ? 3 : undefined);
+});
+
 const sequence = computed(() => recipe.value?.steps.flatMap(([item]) => parts(item)) ?? []);
 const odds = computed(() => {
   if (active.value.compOnly) return '1 из 3 на свойство метки. Шанс нужного урона отдельно не оценён';
@@ -256,7 +287,7 @@ watch(pendingCraft, (text) => {
 
 function selectBase(name: string, normal: boolean) {
   current.value = name;
-  mode.value = normal && routes.value.some(route => route.id === 'white') ? 'white' : routes.value[0].id;
+  mode.value = normal && routes.value.some(route => route.id === 'white') ? 'white' : routes.value[0]?.id ?? 'blue';
 }
 
 function choose(name: string) {
@@ -385,11 +416,7 @@ article,.resale { margin-top:24px }
 .routes button { display:grid; align-content:start; text-align:left; padding:14px; gap:5px; line-height:1.35 }
 .routes button[aria-pressed=true] { background:#263d5a; border-color:#8fc3ff; box-shadow:inset 0 -3px #8fc3ff }
 .routes button[aria-pressed=true] small { color:#bdddff }
-.shortcuts { display:flex; flex-wrap:wrap; gap:8px 20px; margin-top:-10px }
-.shortcuts button,.back { background:none; border:0; padding:4px 0; color:#a6d2ff }
-.shortcuts button:hover,.back:hover { text-decoration:underline }
 .back { margin-top:22px }
-.steps,.calculator { scroll-margin-top:20px }
 .calculator { border-block:1px solid #334157; padding:16px 0 }
 .calculator summary { font-weight:600; font-size:16px }
 @container(max-width:900px) {
@@ -397,10 +424,6 @@ article,.resale { margin-top:24px }
   .guide { scroll-margin-top:110px }
   .routes button { padding:10px 12px }
 }
-.sequence { display:flex; flex-wrap:wrap; gap:clamp(3px,1.2cqw,14px); align-items:center; margin-top:15px; color:#91aaca }
-.sequence button { padding:4px }
-.sequence img { width:clamp(30px,6cqw,44px); aspect-ratio:1; object-fit:contain }
-.sequence svg:last-child { width:24px; height:24px; color:#ffce93 }
 aside { background:#312b2a; padding:15px 20px; border-radius:12px; color:#ffca85; align-items:flex-start; margin:20px 0 28px }
 aside svg { margin-top:4px }
 aside p { color:#e3d3c3; max-width:96ch }

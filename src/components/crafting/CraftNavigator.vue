@@ -31,6 +31,7 @@ const { language } = defineProps<{ current: string, language: ClientLanguage }>(
 const emit = defineEmits<{ choose: [name: string] }>();
 const items = [
   ...bases.map(item => ({ ...item, hint: item.focus ? item.target : 'Продажа базы' })),
+  { base: 'Elegant Crossbow', ru: 'Изящный самострел', kind: 'crossbow', level: 75, hint: 'Дерево: скорость атаки и физический урон' },
   ...targets.filter(row => !bases.some(item => item.base === row.base)).map(item => ({ ...item, hint: item.input.RU })),
 ];
 const groups = [
