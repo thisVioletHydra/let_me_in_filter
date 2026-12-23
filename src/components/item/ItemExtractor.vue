@@ -25,6 +25,7 @@ import { nextTick, onMounted, onUnmounted, ref } from 'vue';
 import { extractItem } from '../../studio/extractor.ts';
 
 const props = defineProps<{ rules: Rule[], library: ReturnType<typeof useRuleLibrary>, scene: ReturnType<typeof useDropScene> }>();
+const emit = defineEmits<{ shown: [] }>();
 const dialog = ref<HTMLDialogElement>();
 const error = ref('');
 
@@ -49,6 +50,8 @@ function inspect(text: string) {
   }
 
   scene.extracted.value = item.title || item.base;
+  scene.pasted.value = item;
+  emit('shown');
   library.mobilePane.value = 'editor';
   if (dialog.value?.open)
     dialog.value.close();
@@ -70,7 +73,7 @@ function paste(event: ClipboardEvent) {
   if (event.defaultPrevented)
     return;
 
-  if (document.querySelector('dialog[open]') || (event.target instanceof Element && event.target.closest('textarea, input:not([type=search]), [contenteditable]')))
+  if (document.querySelector('dialog[open]') || (event.target instanceof Element && event.target.closest('textarea, [contenteditable]')))
     return;
 
   const text = event.clipboardData?.getData('text/plain') ?? '';

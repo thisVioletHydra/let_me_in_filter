@@ -1,13 +1,7 @@
 <template>
   <section class="editor workspace-pane" tabindex="0" aria-label="Карточка предмета">
     <div v-if="selected" class="preview card">
-      <div v-if="testDrop && extracted" class="parsed" role="status">
-        <strong>{{ extracted }}</strong>
-        <span>{{ sample.itemClass === 'Stackable Currency' ? 'Валюта' : [sample.itemClass, sample.rarity].filter(Boolean).join(' · ') }} · {{ sample.itemLevel ? 'iLvl ' + sample.itemLevel : 'iLvl неизвестен' }} · ×{{ sample.stack }}</span>
-        <span v-if="sample.unidentifiedItemTier">Тир предмета {{ sample.unidentifiedItemTier }}</span>
-        <span v-if="!simulation?.rule.id">Совпадений нет. Показан стандартный вид.</span>
-        <span>Зона для проверки задаётся вручную. Недостающие параметры приблизительны.</span>
-      </div>
+      <PastedItem v-if="testDrop && extracted && pasted" :item="pasted" :rule="simulation?.rule" :priced="Boolean(price)" :league="market?.league" @craft="emit('craft')" />
       <div class="item-overview">
         <div class="item-overview-main">
           <p class="item-category">
@@ -147,6 +141,7 @@ import { formatPrice, moneyIcons, priceParts } from '../../composables/use-studi
 
 import ItemInsights from './ItemInsights.vue';
 import ItemLore from './ItemLore.vue';
+import PastedItem from './PastedItem.vue';
 import ItemStrip from './ItemStrip.vue';
 import PriceNeighbours from './PriceNeighbours.vue';
 import VisibilityReason from './VisibilityReason.vue';
@@ -160,7 +155,7 @@ const props = defineProps<{
   rules: Rule[],
 }>();
 
-const emit = defineEmits<{ splitItem: [], openMatchedRule: [] }>();
+const emit = defineEmits<{ splitItem: [], openMatchedRule: [], craft: [] }>();
 const tab = defineModel<'items' | 'code'>('tab', { required: true });
 
 const {
@@ -185,6 +180,7 @@ const {
 
 const {
   extracted,
+  pasted,
   testDrop,
   testName,
   beamReplay,

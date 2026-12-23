@@ -8,7 +8,7 @@
           <button @click="emit('back')">← Все предметы</button>
         </div>
       </header>
-      <details>
+      <details :open="opened">
         <summary><ClipboardPaste /> Проверить находку <ChevronDown /></summary>
         <textarea aria-label="Описание предмета" v-model="raw" rows="3" placeholder="Вставь описание из игры · Ctrl / ⌘ + V"></textarea>
         <div class="tools">
@@ -108,6 +108,7 @@ import { extractItem } from '#studio/extractor';
 import { AlertTriangle, ArrowUpRight, ChevronDown, ChevronRight, ClipboardPaste, Copy, Diamond, Hammer, Scan, Star } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { targets } from '../../studio/crafting/targets.ts';
+import { pendingCraft } from '../../studio/crafting/pending.ts';
 import { craftTrade, supportsWhite } from '../../studio/crafting/trade.ts';
 import { parts, price, stepCost } from '../../studio/crafting/materials.ts';
 import { local } from './material-name.ts';
@@ -150,7 +151,8 @@ const white = computed(() => mode.value === 'white');
 const current = ref(bases[0].base);
 const copied = ref('');
 const copyError = ref('');
-const raw = ref('');
+const opened = pendingCraft.value !== '';
+const raw = ref(pendingCraft.value);
 const example = `Item Class: Wands
 Rarity: Magic
 Sorceror's Attuned Wand of the Fox
@@ -245,7 +247,12 @@ watch(parsed, result => {
   const base = match.value ?? target.value;
 
   if (base) selectBase(base.base, result?.sample.rarity === 'Normal');
-});
+}, { immediate: true });
+// A later paste can arrive while the page is already open.
+watch(pendingCraft, (text) => {
+  if (text) raw.value = text;
+  pendingCraft.value = '';
+}, { immediate: true });
 
 function selectBase(name: string, normal: boolean) {
   current.value = name;

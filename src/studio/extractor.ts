@@ -47,6 +47,27 @@ const rarities = new Map([
   ['уникальное', 'Unique'],
 ]);
 
+export type ItemLine = { text: string, tier: string | undefined };
+
+// Properties, level and modifiers as the player reads them: no separators, requirements or roll ranges.
+function describeItem(lines: string[]): ItemLine[] {
+  const result: ItemLine[] = [];
+  let tier: string | undefined;
+  for (const line of lines) {
+    if (line.startsWith('{')) {
+      tier = /\((?:Tier|Уровень|Тир|Ранг): (\d+)\)/iu.exec(line)?.[1];
+      continue;
+    }
+
+    if (/^-{4,}$/u.test(line))
+      tier = undefined;
+    else if (line && !/^(?:Requires|Требуется|Требования|Item Level|Уровень предмета)/iu.test(line))
+      result.push({ text: line.replace(/(\d)\([\d.+-]+\)/gu, '$1'), tier });
+  }
+
+  return result.slice(0, 20);
+}
+
 export function extractItem(text: string, bases: string[]) {
   const lines = text.replace(/\r/gu, '').split('\n').map((line) => line.trim());
   const index = lines.findIndex((line) => /^(?:Rarity|Редкость):/iu.test(line));
@@ -73,7 +94,10 @@ export function extractItem(text: string, bases: string[]) {
   const itemLevel = numeric(/^(?:Item Level|Уровень предмета):/iu);
 
   return {
+    text,
     base,
+    name: header.length > 1 ? header[0] + ' · ' + base : raw,
+    lines: describeItem(lines.slice(end + 1)),
     title: header.length > 1 ? header[0] : '',
     sample: {
       itemClass: classes.get(kind.toLowerCase()) ?? (kind || classes.get(rarity.toLowerCase()) || ''),

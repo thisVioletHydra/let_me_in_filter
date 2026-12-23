@@ -5,11 +5,12 @@ import type { Drop } from '#studio/drop-preview';
 import type { useRuleLibrary } from './use-rule-library.ts';
 import type { Notify } from './use-studio-document.ts';
 
-import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue';
 import { command, groupOf, marketGroup, rulePool, tags } from '#filter/core/studio';
 import { findItemQuote } from '#market/economy';
 import { poolLabels } from '#market/tiers';
 import { previewDrop, previewSound } from '#studio/drop-preview';
+import type { extractItem } from '../studio/extractor.ts';
 import { useGameAlert } from '../studio/studio-audio.ts';
 import { itemInfo } from '../studio/studio-item-info.ts';
 import { groundSprite, minimapSizes, namedColor, labelStyle } from '../studio/studio-look.ts';
@@ -40,6 +41,7 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
   const testDrop = ref(false);
   const testName = ref('');
   const extracted = ref('');
+  const pasted = shallowRef<ReturnType<typeof extractItem>>();
   watch(library.navigation, () => {
     if (extracted.value)
       testDrop.value = false;
@@ -200,6 +202,7 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
     previewAt,
     verdict,
     extracted,
+    pasted,
     testDrop,
     testName,
     beamReplay,

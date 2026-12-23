@@ -36,3 +36,9 @@ test('search preserves Russian matches and recovers English keyboard input', () 
   assert.equal(parseLookup('Вшмшту Щки', rules).name, 'divine orb');
   assert.equal(parseLookup('Божественная сфера', rules).name, 'divine orb');
 });
+
+test('pasted item keeps its name and readable lines', () => {
+  const item = extractItem('Item Class: Crossbows\nRarity: Magic\nElegant Crossbow of Acclaim\n--------\nItem Level: 81\n--------\n{ Suffix Modifier "of Acclaim" (Tier: 1) — Attack, Speed }\n18(17-19)% increased Attack Speed', ['Elegant Crossbow']);
+  assert.equal(item?.name, 'Elegant Crossbow of Acclaim');
+  assert.deepEqual(item?.lines.at(-1), { text: '18% increased Attack Speed', tier: '1' });
+});

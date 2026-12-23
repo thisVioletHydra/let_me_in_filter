@@ -18,7 +18,7 @@
       <kbd v-if="!query">/</kbd>
       <small v-else aria-live="polite">{{ resultPosition }}</small>
     </label>
-    <ItemExtractor :library="library" :scene="scene" :rules="draft.rules" />
+    <ItemExtractor :library="library" :scene="scene" :rules="draft.rules" @shown="browsing = false" />
   </StudioToolbar>
   <p v-if="browsing && !catalogReady" class="catalog-loading">Загрузка каталога…</p>
   <ItemCatalog v-if="catalogReady" v-show="browsing" ref="catalog" :rates="economy?.rates" :market="market" :rules="draft.rules" :library="library" :sprite-for="scene.spriteFor" @edit="editItem" />
@@ -56,6 +56,7 @@
       :rules="draft.rules"
       @split-item="actions.splitItem"
       @open-matched-rule="openMatchedRule"
+      @craft="openCraft"
     />
     <RuleInspector :scene="scene" v-model:inspector="inspector" :actions="actions" :library="library" :rule-count="draft.rules.length" />
   </main>
@@ -80,7 +81,7 @@ import type { FilterDocument } from '#filter/core/studio';
 
 import { parseFilter, tags } from '#filter/core/studio';
 import { Search } from 'lucide-vue-next';
-import { computed, onBeforeUnmount, onMounted, provide, ref, useTemplateRef, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, useTemplateRef, watch } from 'vue';
 import { useDropScene } from './composables/use-drop-scene.ts';
 import { useRuleActions } from './composables/use-rule-actions.ts';
 import { useRuleLibrary } from './composables/use-rule-library.ts';
@@ -242,6 +243,11 @@ function editItem(item: TierItem): void {
   query.value = item.name;
   library.pickItem(item);
   browsing.value = false;
+}
+
+function openCraft(): void {
+  browsing.value = true;
+  void nextTick(() => catalog.value?.openCraft());
 }
 
 function notify(kind: 'success' | 'error' | 'warning', text: string, report?: boolean): void {

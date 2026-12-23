@@ -608,9 +608,7 @@ dialog::backdrop { background: #070910ad; }
   .library-results { border-inline-start: 1px solid var(--line); padding-inline-start: 10px; }
 }
 
-.parsed, .facts { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; }
-.parsed { padding: 9px 12px; color: var(--success); background: #19332f; overflow-wrap: anywhere; }
-.parsed span:last-child { color: #bccfc9; font-size: 11px; }
+.facts { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; }
 .facts { grid-column: 1 / -1; color: var(--muted); margin-top: 4px; }
 .facts strong { padding: 3px 7px; background: var(--accent-wash); color: var(--accent); border-radius: 5px; }
 .item-rule { block-size: auto; flex-wrap: wrap; }
