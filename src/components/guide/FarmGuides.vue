@@ -16,8 +16,8 @@
         </div>
         <div class="gallery">
           <button v-for="m in sorted" :key="m.id" class="tile" :style="{ '--tone': m.color }" @click="route = m.id">
-            <img class="scene" :class="{ icon: icons.has(m.art) }" :src="art(m.art)" alt="" draggable="false">
-            <img v-if="m.actor !== false" class="actor" :class="[m.id, { icon: icons.has(front.get(m.id) ?? m.id) }]" :src="art(front.get(m.id) ?? m.id)" alt="" draggable="false">
+            <img class="scene" :class="{ icon: icons.has(m.art), soft: m.id === 'rune' || m.id === 'trial' || m.id === 'shrine' }" :src="art(m.art)" alt="" draggable="false">
+            <img v-if="m.actor !== false" class="actor" :class="popping.has(m.id) ? ['pop', m.id] : [m.id, { icon: icons.has(m.id) }]" :src="art(front.get(m.id) ?? m.id)" alt="" draggable="false">
             <span class="info">
               <span class="count">{{ m.guides.length }} {{ m.guides.length === 1 ? 'маршрут' : m.guides.length < 5 ? 'маршрута' : 'маршрутов' }} <ChevronRight :size="14" /></span>
               <strong>{{ m.name }}</strong>
@@ -124,9 +124,14 @@ watch(route, () => { spending.value = false; });
 
 const count = strategies.reduce((total, m) => total + m.guides.length, 0);
 const statusLabel: Record<string, string> = { works: 'Работает в 1.0', nerfed: 'Урезана в 1.0', unknown: 'Нет подтверждений' };
-const front = new Map(Object.entries({ ritual: 'king', conquer: 'siege' }));
-// Small item pictures: shown whole at their own size instead of being stretched like scene art.
-const icons = new Set(['abyss', 'box', 'breach', 'chaos', 'circle', 'corruption', 'essence', 'rogue', 'rune', 'shrine', 'siege', 'trial', 'wild', 'wisp', 'delirium']);
+const front = new Map(Object.entries({
+  vaal: 'pop/vaal', expedition: 'pop/expedition', ritual: 'king', conquer: 'pop/conquer', rune: 'pop/rune',
+  chaos: 'pop/chaos', trial: 'pop/trial', shrine: 'pop/shrine',
+}));
+// Figures on a transparent background stick out above their gallery card.
+const popping = new Set(['vaal', 'expedition', 'ritual', 'breach', 'conquer', 'rune', 'chaos', 'trial', 'shrine']);
+// Small pictures: shown whole at their own size instead of being stretched like scene art.
+const icons = new Set(['box', 'breach', 'circle', 'delirium', 'rogue', 'wild', 'wisp']);
 const thumbnails = new Map(Object.entries({ craft: 'corruption_chamber', vault: 'vault', rush: 'cinematic', rooms: 'armoury' }));
 const mechanic = computed(() => strategies.find(m => m.id === route.value.split('/')[0]));
 function guideId(item: { title: string, routeId?: number }, index: number) {
