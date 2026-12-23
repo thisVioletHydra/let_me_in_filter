@@ -1,108 +1,192 @@
 {
   "updated": "2026-12-23",
-  "note": "Порядок модов — приоритет для фарма, а не официальный рейтинг. Диапазоны первого тира по патчу 1.0 (гайд обновлён 23.12.2026). Полный патчноут 1.0 сверен по неофициальной копии poe2way (включая хотфиксы до 1.0.0c), изменение по Waystone подтверждают ещё две копии. Официальная страница патчноута не отдала текст. Обсуждения на Reddit не проверены. Свежих цен на отдельные моды я не нашёл.",
-  "sources": [
+  "patch": "1.0 · Conquerors of Wraeclast",
+  "note": "Цены по типам — снимок poe.ninja от 22.12.2026, меняются почасово. Ранг модов — моя оценка для фарма.",
+  "types": [
     {
-      "title": "Rankedboost · Tower Tablets (патч 1.0, обновлено 12.12.2026)",
-      "url": "https://rankedboost.com/path-of-exile-2/crafting/tower-tablets/"
+      "item": "Overseer Tablet",
+      "name": "Табличка Надзирателя",
+      "divine": 1.0,
+      "mechanic": null,
+      "use": "Усиливает босса карты. Нет стратегии в каталоге."
     },
     {
-      "title": "poe.ninja · Precursor Tablets, Conquerors of Wraeclast",
-      "url": "https://outof.games/realms/poe2/economy/precursor-tablets/"
+      "item": "Delirium Tablet",
+      "name": "Табличка Делириума",
+      "divine": 0.52,
+      "mechanic": "delirium",
+      "use": "Добавляет Зеркало Делириума на карту."
+    },
+    {
+      "item": "Ritual Tablet",
+      "name": "Табличка Ритуала",
+      "divine": 0.26,
+      "mechanic": "ritual",
+      "use": "Добавляет алтари ритуала на карту."
+    },
+    {
+      "item": "Abyss Tablet",
+      "name": "Табличка Бездны",
+      "divine": 0.18,
+      "mechanic": "abyss",
+      "use": "Добавляет Бездны на карту."
+    },
+    {
+      "item": "Irradiated Tablet",
+      "name": "Облучённая табличка",
+      "divine": 0.16,
+      "mechanic": null,
+      "use": "Добавляет облучение. Нет стратегии в каталоге."
+    },
+    {
+      "item": "Breach Tablet",
+      "name": "Табличка Разлома",
+      "divine": 0.1,
+      "mechanic": "breach",
+      "use": "Добавляет Разлом на карту."
+    },
+    {
+      "item": "Temple Tablet",
+      "name": "Табличка Храма",
+      "divine": 0.05,
+      "mechanic": "vaal",
+      "use": "Добавляет маяки Ваал на карту."
+    },
+    {
+      "item": "Expedition Tablet",
+      "name": "Табличка Экспедиции",
+      "divine": 0.01,
+      "mechanic": "expedition",
+      "use": "Добавляет экспедицию Калгуури на карту. С 1.0.0c командиры дают Verisium Alloy с карт при этой табличке."
     }
   ],
   "prefixes": [
     {
       "name": "Золото с карт",
       "roll": "+25–35%",
-      "why": "Прямо увеличивает доход с каждой карты."
+      "rank": 1,
+      "why": "Прямо растёт доход с каждой карты.",
+      "fits": [
+        "Delirium Tablet",
+        "Abyss Tablet",
+        "Ritual Tablet"
+      ]
     },
     {
       "name": "Редкие сундуки",
       "roll": "+2–3",
-      "why": "Дополнительная добыча без лишнего времени."
+      "rank": 2,
+      "why": "Дополнительная добыча без лишнего времени.",
+      "fits": [
+        "Temple Tablet",
+        "Breach Tablet"
+      ]
     },
     {
       "name": "Редкие монстры",
       "roll": "+25–35%",
-      "why": "Больше редких монстров для фарма и предметов."
+      "rank": 3,
+      "why": "Больше редких монстров для фарма и предметов.",
+      "fits": [
+        "Abyss Tablet",
+        "Expedition Tablet"
+      ]
     },
     {
       "name": "Редкость предметов на карте",
       "roll": "+8–12%",
-      "why": "Чаще выпадают более дорогие предметы."
+      "rank": 4,
+      "why": "Чаще выпадают более дорогие предметы.",
+      "fits": [
+        "Delirium Tablet"
+      ]
     },
     {
       "name": "Размер стаи",
       "roll": "+5–7%",
-      "why": "Больше врагов за раз, удобно для фарма волн."
+      "rank": 5,
+      "why": "Больше врагов за раз, удобно для фарма волн.",
+      "fits": [
+        "Ritual Tablet"
+      ]
     }
   ],
   "suffixes": [
     {
       "name": "Шанс на сущности",
       "roll": "+70–100%",
-      "why": "Сущности дают заметную часть дохода."
+      "rank": 1,
+      "why": "Сущности дают заметную часть дохода.",
+      "fits": [
+        "Temple Tablet",
+        "Breach Tablet"
+      ]
     },
     {
       "name": "Шанс на сундуки с силой",
       "roll": "+70–100%",
-      "why": "Сундуки дают предметы и валюту."
+      "rank": 2,
+      "why": "Сундуки дают предметы и валюту.",
+      "fits": [
+        "Delirium Tablet",
+        "Abyss Tablet"
+      ]
     },
     {
       "name": "Шанс на Азмерийских духов",
       "roll": "+70–100%",
-      "why": "Духи открывают отдельные награды стратегий."
+      "rank": 3,
+      "why": "Духи открывают отдельные награды стратегий.",
+      "fits": [
+        "Expedition Tablet"
+      ]
     },
     {
       "name": "Шанс на святилища",
       "roll": "+70–100%",
-      "why": "Святилища дают усиления и награды."
+      "rank": 4,
+      "why": "Святилища дают усиления и награды.",
+      "fits": [
+        "Ritual Tablet"
+      ]
     },
     {
       "name": "Количество Waystone",
       "roll": "+30–40%",
-      "why": "Больше Waystone — больше карт на следующий запуск. В 1.0 не растёт шанс выпадения осколков кризиса, Origin Cradle и Origin Spark. На сами Waystone эффект остаётся."
+      "rank": 5,
+      "why": "Больше Waystone — больше карт на следующий запуск. В 1.0 не растёт шанс выпадения осколков кризиса, Origin Cradle и Origin Spark. На сами Waystone эффект остаётся.",
+      "fits": [
+        "Overseer Tablet"
+      ]
     },
     {
       "name": "Дополнительные случайные модификаторы карты",
       "roll": "+1",
-      "why": "Повышает сложность и награды. Источники расходятся: один пишет 1–2, другой 1."
+      "rank": 6,
+      "why": "Повышает сложность и награды. Источники расходятся: один пишет 1–2, другой 1.",
+      "fits": [
+        "Overseer Tablet",
+        "Irradiated Tablet"
+      ]
     }
   ],
-  "typePricesNote": "Цены по типам табличек, лига Conquerors of Wraeclast, снимок 22.12.2026 (обновляются почасово на источнике). Ориентир, сверь на трейде.",
-  "typePrices": [
+  "sources": [
     {
-      "name": "Табличка Надзирателя (Overseer)",
-      "divine": 1.0
+      "title": "Rankedboost · Tower Tablets (патч 1.0, обновлено 12.12.2026)",
+      "url": "https://rankedboost.com/path-of-exile-2/crafting/tower-tablets/"
     },
     {
-      "name": "Табличка Делириума",
-      "divine": 0.52
+      "title": "poe.ninja · Precursor Tablets, Conquerors of Wraeclast (снимок 22.12.2026)",
+      "url": "https://outof.games/realms/poe2/economy/precursor-tablets/"
     },
     {
-      "name": "Табличка Ритуала",
-      "divine": 0.26
+      "title": "Патчноут 1.0 · poe2way (неофициальная копия)",
+      "url": "https://www.poe2way.com/patch-notes/1.0.0/en"
     },
     {
-      "name": "Табличка Бездны",
-      "divine": 0.18
-    },
-    {
-      "name": "Облучённая табличка",
-      "divine": 0.16
-    },
-    {
-      "name": "Табличка Разлома",
-      "divine": 0.1
-    },
-    {
-      "name": "Табличка Храма",
-      "divine": 0.05
-    },
-    {
-      "name": "Табличка Экспедиции",
-      "divine": 0.01
+      "title": "Патчноут 1.0 · guidesofexile (неофициальная копия)",
+      "url": "https://guidesofexile.com/poe2/patch-notes-1-0"
     }
-  ]
+  ],
+  "unverified": "Не проверено: официальный патчноут 1.0 (страница не отдала текст), обсуждения на Reddit, точные английские тексты модов для поиска на трейде и свежие цены по отдельным модам. Связь модов с типами табличек — моя оценка, а не правило игры."
 }
