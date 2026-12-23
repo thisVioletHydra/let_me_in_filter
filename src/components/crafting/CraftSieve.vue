@@ -19,15 +19,16 @@
 </template>
 
 <script setup lang="ts">
+import type { Sieve } from '../../studio/crafting/sieves.ts';
 import type { ClientLanguage } from '../../studio/crafting/trade.ts';
 
 import { Check, Coins, Trash2 } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { sieves } from '../../studio/crafting/sieves.ts';
 
-const { name } = defineProps<{ name: string, note?: string, language: ClientLanguage }>();
+const { name = '', data } = defineProps<{ name?: string, data?: Sieve, note?: string, language: ClientLanguage }>();
 const icons = { keep: Check, trash: Trash2, sell: Coins };
-const sieve = computed(() => sieves[name]);
+const sieve = computed(() => data ?? sieves[name]);
 </script>
 
 <style scoped>

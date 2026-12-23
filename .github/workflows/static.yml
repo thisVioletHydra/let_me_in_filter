@@ -67,6 +67,7 @@ jobs:
           cp -R public/unique-icons dist/unique-icons
           cp -R public/farm-guides dist/farm-guides
           cp -R public/magic-bases dist/magic-bases
+          cp -R public/jewels dist/jewels
           cp src/data/uniques.json dist/uniques.json
       - name: Setup Pages
         uses: actions/configure-pages@v5
