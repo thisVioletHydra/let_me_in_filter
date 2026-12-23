@@ -25,8 +25,20 @@ const kinds: Record<string, string> = {
   Валюта: 'Currency',
 };
 
+// Reference cards without a filter rule still belong to a section, not to «Прочее».
+const homes: Record<string, string> = {
+  'Таблички предтеч': 'Карты и ключи',
+  'Путевые камни': 'Карты и ключи',
+  'Начертанные Ультиматумы': 'Карты и ключи',
+  'Дары чрева': 'Механики и награды',
+};
+
 function category(rules: Rule[], info?: ItemDescription) {
   const kind = info?.kind?.split(',')[0] ?? '';
+  const home = rules.length ? undefined : homes[kind];
+  if (home)
+    return { group: home, category: kind };
+
   const pool = rules.map(rulePool).find(Boolean) ?? kinds[kind];
   if (pool)
     return { group: sections.get(pool) ?? 'Прочее', category: poolLabels[pool] ?? pool };

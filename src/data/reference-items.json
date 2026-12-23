@@ -122,6 +122,24 @@
       "stats": [
         "Переломный фрагмент того же набора, что и Ancient Crisis Fragment. Официальный текст этого предмета в источнике не приведён."
       ]
+    },
+    "Overseer Tablet": {
+      "ru": "Табличка Надзирателя",
+      "kind": "Таблички предтеч",
+      "stats": [
+        "Усиливает босса карты.",
+        "Ориентир цены без учёта модов: 1 div (снимок 22.12.2026), сверь на трейде."
+      ],
+      "hint": "Ставится в башню предтеч и действует на карты вокруг неё."
+    },
+    "Irradiated Tablet": {
+      "ru": "Облучённая табличка",
+      "kind": "Таблички предтеч",
+      "stats": [
+        "Облучает карту.",
+        "Ориентир цены без учёта модов: 0.16 div (снимок 22.12.2026), сверь на трейде."
+      ],
+      "hint": "Ставится в башню предтеч и действует на карты вокруг неё."
     }
   },
   "en": {
@@ -208,6 +226,20 @@
       "en": "Weathered Crisis Fragment",
       "kind": "Pinnacle Key",
       "stats": []
+    },
+    "Overseer Tablet": {
+      "en": "Overseer Tablet",
+      "kind": "Precursor Tablet",
+      "stats": [
+        "Empowers the Map Boss of a Map"
+      ]
+    },
+    "Irradiated Tablet": {
+      "en": "Irradiated Tablet",
+      "kind": "Precursor Tablet",
+      "stats": [
+        "Adds Irradiated to a Map"
+      ]
     }
   }
 }
