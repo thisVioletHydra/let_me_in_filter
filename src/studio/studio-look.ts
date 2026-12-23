@@ -43,10 +43,24 @@ export const colorFields = [
   { key: 'SetBackgroundColor', title: 'Фон', defaults: '28 26 20 244' },
 ];
 
+// Without SetTextColor the game keeps the item's rarity colour; show the lowest rarity the rule matches.
+const rarityColors = new Map([
+  ['Normal', '200 200 200 255'],
+  ['Magic', '136 136 255 255'],
+  ['Rare', '255 255 119 255'],
+]);
+
+function rarityColor(rule: Rule): string | undefined {
+  const [first = ''] = command(rule, 'Rarity').replace(/^[=<>!]+\s*/u, '').split(/\s+/u);
+
+  return rarityColors.get(first);
+}
+
 export function rgb(rule: Rule, key: string): number[] {
   const field = colorFields.find((entry) => entry.key === key);
   const configured = command(rule, key);
-  const value = configured === '' ? (field?.defaults ?? '255 255 255 255') : configured;
+  const fallback = key === 'SetTextColor' ? rarityColor(rule) ?? field?.defaults : field?.defaults;
+  const value = configured === '' ? (fallback ?? '255 255 255 255') : configured;
   const [red = 255, green = 255, blue = 255, alpha = 255] = value.split(/\s+/u).map(Number);
 
   return [red, green, blue, alpha].map((channel) => Number.isFinite(channel) ? Math.max(0, Math.min(255, channel)) : 255);
