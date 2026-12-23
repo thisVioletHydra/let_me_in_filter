@@ -12,7 +12,7 @@
         <div class="tb-top">
           <img :src="type.icon" alt="" draggable="false">
           <div>
-            <h3>{{ type.name }}</h3>
+            <h3><ItemText v-if="referenced.has(type.item)" :text="'[[' + type.name + ']]'" /><template v-else>{{ type.name }}</template></h3>
             <p>{{ type.use }}</p>
           </div>
         </div>
@@ -95,12 +95,14 @@ import type { ExchangeRates } from '#market/economy';
 import { computed, ref } from 'vue';
 
 import data from '../../data/tablet-mods.json';
+import ItemText from '../shared/ItemText.vue';
 import strategies from '../../data/farm-strategies.json';
 
 const props = defineProps<{ rates?: ExchangeRates }>();
 const emit = defineEmits<{ back: [], strategy: [id: string] }>();
 
 const base = import.meta.env.BASE_URL;
+const referenced = new Set(['Abyss Tablet', 'Breach Tablet', 'Delirium Tablet', 'Expedition Tablet', 'Ritual Tablet', 'Temple Tablet']);
 const tabletArt = (name: string) => base + 'unique-icons/2DItems_Currency_PrecursorTablets_PrecursorTablet' + name + '.webp';
 const icons: Record<string, string> = {
   'Overseer Tablet': tabletArt('OverseerUnique1'),
@@ -169,6 +171,8 @@ const linked = computed(() => data.types.filter(t => t.mechanic).map(type => {
 .tb-top img { width: 56px; height: 56px; flex: none; object-fit: contain; }
 .tb-top img[src*="farm-guides"] { object-fit: cover; border-radius: 10px; }
 .tb-top h3 { margin: 0; }
+.tb-top h3 :deep(.item-ref) { margin: 0; padding: 0; border: 0; background: none; color: inherit; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.tb-top h3 :deep(.item-ref img) { display: none; }
 .tb-card p { color: #c8d0e4; font-size: 13px; margin-top: 4px !important; }
 .tb-price { display: flex; justify-content: space-between; align-items: baseline; }
 .tb-price strong { font-size: 20px; color: #ffd27a; }
