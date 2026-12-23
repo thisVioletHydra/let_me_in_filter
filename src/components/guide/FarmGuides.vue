@@ -1,10 +1,10 @@
 <template>
   <section class="farm-guides" ref="view">
-    <div class="inner">
+    <div class="inner" :class="{ reading: mechanic }">
       <header>
         <div><small>PATH OF EXILE 2　/　1.0</small><h1>{{ mechanic?.name ?? 'Стратегии фарма' }}</h1>
           <span v-if="mechanic" class="status" :class="mechanic.status.value">{{ statusLabel[mechanic.status.value] }}</span>
-          <p v-if="mechanic" class="status-note"><ItemText :text="mechanic.status.note" /> <small>Проверено {{ mechanic.status.checked }}:</small> <a v-for="src in mechanic.status.sources" :key="src.url" :href="src.url" target="_blank" rel="noopener">{{ src.title }} · {{ src.date }}</a></p></div>
+          <p v-if="mechanic" class="status-note"><ItemText :text="mechanic.status.note" /> <span class="sources"><small>Проверено {{ mechanic.status.checked }}:</small> <a v-for="src in mechanic.status.sources" :key="src.url" :href="src.url" target="_blank" rel="noopener">{{ src.title }} · {{ src.date }}</a></span></p></div>
         <button class="back" @click="back">← {{ guide ? 'К маршрутам' : mechanic ? 'Все механики' : 'Все предметы' }}</button>
       </header>
       <template v-if="!mechanic">
@@ -16,11 +16,12 @@
         </div>
         <div class="gallery">
           <button v-for="m in sorted" :key="m.id" class="tile" :style="{ '--tone': m.color }" @click="route = m.id">
-            <img class="scene" :src="art(m.art)" alt="" draggable="false">
-            <img v-if="m.actor !== false" class="actor" :class="m.id" :src="art(front.get(m.id) ?? m.id)" alt="" draggable="false">
+            <img class="scene" :class="{ icon: icons.has(m.art) }" :src="art(m.art)" alt="" draggable="false">
+            <img v-if="m.actor !== false" class="actor" :class="[m.id, { icon: icons.has(front.get(m.id) ?? m.id) }]" :src="art(front.get(m.id) ?? m.id)" alt="" draggable="false">
             <span class="info">
               <span class="count">{{ m.guides.length }} {{ m.guides.length === 1 ? 'маршрут' : m.guides.length < 5 ? 'маршрута' : 'маршрутов' }} <ChevronRight :size="14" /></span>
               <strong>{{ m.name }}</strong>
+              <span class="about">{{ m.about }}</span>
               <span class="status" :class="m.status.value" :title="m.status.note">{{ statusLabel[m.status.value] }}</span>
               <FarmRating :difficulty="m.guides[0].difficulty" :budget="m.guides[0].budget" />
             </span>
@@ -30,7 +31,7 @@
       </template>
       <div v-else class="reader" :style="{ '--tone': mechanic.color }">
         <div class="hero">
-          <img :src="art(mechanic.art)" alt="" draggable="false">
+          <img :class="{ icon: icons.has(mechanic.art) }" :src="art(mechanic.art)" alt="" draggable="false">
           <div><small>{{ guide ? 'МАРШРУТ · ' + routeNumber : 'ВЫБОР МАРШРУТА' }}</small>
             <h2>{{ guide?.title ?? mechanic.guides[0].goal }}</h2>
             <template v-if="guide">
@@ -123,7 +124,9 @@ watch(route, () => { spending.value = false; });
 
 const count = strategies.reduce((total, m) => total + m.guides.length, 0);
 const statusLabel: Record<string, string> = { works: 'Работает в 1.0', nerfed: 'Урезана в 1.0', unknown: 'Нет подтверждений' };
-const front = new Map(Object.entries({ ritual: 'king', chaos: 'exile', rogue: 'conquer' }));
+const front = new Map(Object.entries({ ritual: 'king', chaos: 'exile', rogue: 'conquer', conquer: 'siege' }));
+// Small item pictures: shown whole at their own size instead of being stretched like scene art.
+const icons = new Set(['abyss', 'box', 'breach', 'circle', 'corruption', 'delirium', 'rune', 'shrine', 'siege', 'wild', 'wisp']);
 const thumbnails = new Map(Object.entries({ craft: 'corruption_chamber', vault: 'vault', rush: 'cinematic', rooms: 'armoury' }));
 const mechanic = computed(() => strategies.find(m => m.id === route.value.split('/')[0]));
 function guideId(item: { title: string, routeId?: number }, index: number) {
@@ -170,10 +173,4 @@ function back(): void {
   route.value = guide.value ? mechanic.value.id : '';
 }
 </script>
-<style scoped src="../../styles/farm.css">.status { display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; vertical-align: middle; }
-.status.works { background: #1f4d2b; color: #9fe8b0; }
-.status.nerfed { background: #5a3a14; color: #ffc97a; }
-.status.unknown { background: #33303d; color: #b9b3c4; }
-.status-note { margin: 6px 0 0; font-size: 13px; color: #d7cfe0; }
-.status-note a { color: #ffb86b; margin-right: 10px; }
-</style>
+<style scoped src="../../styles/farm.css"></style>

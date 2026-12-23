@@ -142,7 +142,7 @@ function search(item?: Term, stat?: string): string {
 
 <style scoped src="./planner.css"></style>
 <style scoped>
-.flow img { width:66px; height:46px; object-fit:cover; border-radius:10px; box-shadow:0 0 0 1px #ffffff1c }
+.flow img { width:66px; height:46px; object-fit:contain; border-radius:10px; box-shadow:0 0 0 1px #ffffff1c }
 .flow > span { min-width:0; padding:0 3px; font-size:clamp(13px,1.5cqw,16px) }
 .flow > span > svg { height:36px }
 .buy { max-width:100%; text-align:left }

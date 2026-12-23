@@ -28,7 +28,7 @@ const parts = computed(() => {
 </script>
 
 <style scoped>
-.item-ref { display: inline-flex; align-items: center; gap: 6px; margin: 1px 2px; padding: 1px 10px 1px 4px; border-radius: 999px; border: 1px solid #ffb86b66; background: #3a2a1c; color: #ffe0b9; font: inherit; cursor: pointer; }
-.item-ref img { width: 22px; height: 22px; object-fit: contain; }
+.item-ref { display: inline-flex; align-items: center; gap: .3em; vertical-align: middle; height: 1.55em; margin: 0 .1em; padding: 0 .55em 0 .25em; border-radius: 999px; border: 1px solid #ffb86b66; background: #3a2a1c; color: #ffe0b9; font: inherit; line-height: 1; white-space: nowrap; cursor: pointer; }
+.item-ref img { width: 1.3em; height: 1.3em; object-fit: contain; }
 .item-ref:hover { background: #5a3d22; border-color: #ffb86b; }
 </style>

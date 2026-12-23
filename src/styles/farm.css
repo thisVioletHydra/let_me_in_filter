@@ -54,3 +54,20 @@ p,.credits { font-size:12px; color:var(--muted) }
 .strategy-summary > span { flex:none; display:grid; place-items:center; width:28px; height:28px; border-radius:50%; background:#ffcb85; color:#322315; font-size:19px; font-weight:800 }
 .strategy-summary strong { color:#ffcf93; font-size:16px }
 .strategy-summary p { margin-top:8px; font-size:15px; line-height:1.65; max-width:76ch; text-wrap:pretty }
+
+.status { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:700; vertical-align:middle }
+.status.works { background:#1f4d2b; color:#9fe8b0 }
+.status.nerfed { background:#5a3a14; color:#ffc97a }
+.status.unknown { background:#33303d; color:#b9b3c4 }
+.tile .info .status { align-self:flex-start }
+.status-note { margin:8px 0 0; font-size:13px; line-height:1.9; color:#d7cfe0 }
+.status-note .sources { display:flex; flex-wrap:wrap; gap:2px 14px; line-height:1.5 }
+.status-note a { color:#ffb86b }
+.inner.reading { max-width:1060px }
+.inner.reading .reader { margin-block:20px }
+.scene.icon { display:none }
+.hero img.icon { inset:auto 28px auto auto; top:50%; translate:0 -50%; width:120px; height:120px; object-fit:contain; z-index:-1 }
+.actor.icon { height:70%; top:15%; width:36%; left:5%; object-fit:contain; object-position:center; mask-image:none }
+.tile .about { display:block; font-size:12.5px; line-height:1.35; color:#c9d3ea; margin:2px 0 6px }
+.tile .info .status { margin:0 0 10px }
+.actor.chaos { object-position:center top }
