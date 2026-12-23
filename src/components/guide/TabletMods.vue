@@ -75,7 +75,6 @@ import { computed, ref } from 'vue';
 
 import data from '../../data/tablet-mods.json';
 import strategies from '../../data/farm-strategies.json';
-import { displayPrice } from '#market/economy';
 
 const props = defineProps<{ rates?: ExchangeRates }>();
 const emit = defineEmits<{ back: [], strategy: [id: string] }>();
@@ -95,11 +94,9 @@ const icons: Record<string, string> = {
 const statusLabels: Record<string, string> = { works: 'Работает в 1.0', nerfed: 'Урезано в 1.0', unknown: 'Не подтверждено' };
 
 const types = computed(() => data.types.map(type => {
-  const shown = displayPrice(type.divine, props.rates);
-  const inOther = shown !== undefined && shown.unit !== 'Divine';
-  const unit = shown?.unit === 'Exalted' ? 'Ex' : shown?.unit === 'Chaos' ? 'Chaos' : 'Div';
-  const amount = shown ? (inOther && shown.amount >= 10 ? Math.round(shown.amount).toString() : shown.amount.toFixed(inOther ? 1 : 2)) : type.divine.toFixed(2);
-  return { ...type, icon: icons[type.item], price: amount + ' ' + unit, divNote: inOther ? '≈ ' + type.divine + ' Div' : '' };
+  const exalted = type.divine < 1 ? props.rates?.Exalted : undefined;
+  const price = exalted ? Math.round(type.divine / exalted) + ' Ex' : type.divine.toFixed(2) + ' Div';
+  return { ...type, icon: icons[type.item], price, divNote: exalted ? '≈ ' + type.divine + ' Div' : '' };
 }));
 
 const copied = ref('');
