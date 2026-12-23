@@ -1,5 +1,6 @@
 <template>
   <section class="targets">
+    <CraftSieve :name="'target-' + active.kind" :language="language" />
     <div class="route">
       <div>
         <small>01　Синяя · ilvl {{ active.level }}+</small>
@@ -44,6 +45,8 @@ import { computed, ref, watch } from 'vue';
 import { margin, targets } from '../../studio/crafting/targets.ts';
 import { craftTrade } from '../../studio/crafting/trade.ts';
 import { local } from './material-name.ts';
+
+import CraftSieve from './CraftSieve.vue';
 
 const { language, league, active } = defineProps<{
   active: typeof targets[number]

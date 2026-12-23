@@ -14,6 +14,7 @@
         </button>
         <strong v-if="snapshot" :class="{ skip: row.delta <= 0 }">{{ row.delta > 0 ? 'Разница +' + chaos(row.delta) : 'Разница ' + chaos(row.delta) }}</strong>
       </header>
+      <CraftSieve :name="row.name === 'Chiming Staff' ? 'essence-staff' : 'essence-wand'" :language="language" />
       <div class="steps">
         <div>
           <small>01　На синей базе</small>
@@ -54,6 +55,7 @@ import { essenceCrafts } from '../../studio/crafting/essences.ts';
 import { craftTrade } from '../../studio/crafting/trade.ts';
 import { local } from './material-name.ts';
 
+import CraftSieve from './CraftSieve.vue';
 import CraftTargets from './CraftTargets.vue';
 
 const { language, found } = defineProps<{

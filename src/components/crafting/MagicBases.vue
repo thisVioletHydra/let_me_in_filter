@@ -58,7 +58,8 @@
               </details>
               <aside><AlertTriangle /><div><b>До крафта</b><p>{{ recipe.warning }}</p></div></aside>
               <div ref="steps" tabindex="-1" class="steps">
-              <CraftSteps :steps="recipe.steps" :language="language" :snapshot="snapshot" :sprite-for="spriteFor"
+              <CraftSieve v-if="sieveName" :name="sieveName" :language="language" />
+              <CraftSteps :sieve-first="recipe === crafts.whiteBoots ? 'whiteBoots' : undefined" :steps="recipe.steps" :language="language" :snapshot="snapshot" :sprite-for="spriteFor"
                 :success-from="recipe === crafts.whiteBoots ? 3 : undefined" @copy="copy" />
               </div>
               <button class="trigger" @click="copy(trigger)"><Star />{{ trigger }} <Copy /></button>
@@ -80,6 +81,7 @@
         <section v-else class="resale">
           <h3>Продажа исходной базы</h3>
           <p>Магический предмет может стоить дороже редкого с теми же свойствами.</p>
+          <CraftSieve v-if="current === 'Gemini Bow' || current === 'Ancestral Tiara'" :name="current === 'Gemini Bow' ? 'sell-bow' : 'sell-helm'" :language="language" />
           <a v-for="base in resale.filter(row => row.base === current)" :key="base.base" :href="craftTrade(base, league, language, false)" target="_blank" rel="noopener">
             <img :src="art(base)" draggable="false" alt=""><span>{{ title(base) }} · {{ base.level }}+<small>{{ base.target }}</small></span>
             <strong v-if="snapshot">{{ base.prices }}</strong><ArrowUpRight />
@@ -116,6 +118,7 @@ import EssenceCrafts from './EssenceCrafts.vue';
 import CraftMarket from './CraftMarket.vue';
 import CraftProfit from './CraftProfit.vue';
 import CraftSteps from './CraftSteps.vue';
+import CraftSieve from './CraftSieve.vue';
 import crafts from '../../data/magic-crafts.json';
 import bases from '../../data/magic-bases.json';
 
@@ -198,6 +201,13 @@ const recipe = computed(() => {
   }
 
   return crafts[active.value.kind as keyof typeof crafts];
+});
+
+// белый жезл и белая обувь отбираются внутри шагов
+const sieveName = computed(() => {
+  if (recipe.value === crafts.white || recipe.value === crafts.whiteBoots) return '';
+
+  return active.value.kind;
 });
 
 function floor(base: Base) {

@@ -11,7 +11,9 @@
       <div v-else-if="index === 1" class="material"><Scan />Отбор</div>
       <div v-else class="material"><Hammer />{{ language === 'EN' ? 'Reforging Bench' : 'Верстак для перековки' }}</div>
       <div><small v-if="index === successFrom" class="gate">ТОЛЬКО ЕСЛИ ВЫПАЛО IMMUNE TO CHILL</small><strong>{{ label }}</strong><p v-if="label !== 'Отбор жезлов'">{{ hint }}</p></div>
-      <WandSieve v-if="label === 'Отбор жезлов'" class="wide" :language="language" />
+      <CraftSieve v-if="label === 'Отбор жезлов'" class="wide" name="white" :language="language"
+        note="Зажми Alt, чтобы отличить суффиксы. Мусор продай или отложи. Запиши, сколько жезлов прошло." />
+      <CraftSieve v-if="index === 0 && sieveFirst" class="wide" :name="sieveFirst" :language="language" />
     </li>
   </ol>
 </template>
@@ -23,7 +25,7 @@ import { Copy, Hammer, Scan } from 'lucide-vue-next';
 import { div, parts, price } from '../../studio/crafting/materials.ts';
 import { local as translate } from './material-name.ts';
 
-import WandSieve from './WandSieve.vue';
+import CraftSieve from './CraftSieve.vue';
 
 const props = defineProps<{
   steps: string[][]
@@ -31,6 +33,7 @@ const props = defineProps<{
   snapshot: boolean
   spriteFor: (name: string) => string | undefined
   successFrom?: number
+  sieveFirst?: string
 }>();
 const emit = defineEmits<{ copy: [text: string] }>();
 
