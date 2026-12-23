@@ -170,13 +170,23 @@
     ],
     "status": {
       "value": "unknown",
-      "note": "Патч 1.0 не меняет Храм Ваал в доступной части патчноута. Подтверждений нет.",
+      "note": "Храм Ваал: в двух копиях патчноута нет изменений по самому храму. Подтверждений по фарму нет.",
       "checked": "23.12.2026",
       "sources": [
         {
           "title": "Patch notes 1.0.0 (exilesbase)",
           "url": "https://exilesbase.com/poe2/patch-notes/1.0.0",
           "date": "1.0.0"
+        },
+        {
+          "title": "Patch notes 1.0.0 (poe2way)",
+          "url": "https://www.poe2way.com/patch-notes/1.0.0/en",
+          "date": "1.0.0c"
+        },
+        {
+          "title": "Patch notes 1.0 (guidesofexile)",
+          "url": "https://guidesofexile.com/poe2/patch-notes-1-0",
+          "date": "1.0.0c"
         }
       ]
     }
@@ -511,13 +521,23 @@
     ],
     "status": {
       "value": "works",
-      "note": "Изменений в 1.0 по Expedition не найдено. Цены растут: Uhtred's Saga +150% за неделю.",
+      "note": "Работает и получил бафф в 1.0.0c: командиры дают Verisium Alloy с карт при Expedition Tablet. Цены растут: Uhtred's Saga +150% за неделю.",
       "checked": "23.12.2026",
       "sources": [
         {
           "title": "Farming in Patch 1.0: price data (rankedboost)",
           "url": "https://rankedboost.com/path-of-exile-2/farming/",
           "date": "21.12.2026"
+        },
+        {
+          "title": "Patch notes 1.0.0 (poe2way)",
+          "url": "https://www.poe2way.com/patch-notes/1.0.0/en",
+          "date": "1.0.0c"
+        },
+        {
+          "title": "Patch notes 1.0 (guidesofexile)",
+          "url": "https://guidesofexile.com/poe2/patch-notes-1-0",
+          "date": "1.0.0c"
         },
         {
           "title": "Patch notes 1.0.0 (exilesbase)",
@@ -1037,13 +1057,23 @@
     ],
     "status": {
       "value": "works",
-      "note": "Breachstone около 0.66 Div, цена растёт. Патч меняет амулеты Lament/Portent/Absent/Corona, на фарм это почти не влияет.",
+      "note": "Работает и получил бафф: нестабильные Breach спавнятся вместе с ульями. Breachstone около 0.66 Div, цена растёт.",
       "checked": "23.12.2026",
       "sources": [
         {
           "title": "Farming in Patch 1.0: price data (rankedboost)",
           "url": "https://rankedboost.com/path-of-exile-2/farming/",
           "date": "21.12.2026"
+        },
+        {
+          "title": "Patch notes 1.0.0 (poe2way)",
+          "url": "https://www.poe2way.com/patch-notes/1.0.0/en",
+          "date": "1.0.0c"
+        },
+        {
+          "title": "Patch notes 1.0 (guidesofexile)",
+          "url": "https://guidesofexile.com/poe2/patch-notes-1-0",
+          "date": "1.0.0c"
         },
         {
           "title": "Patch notes 1.0.0 (exilesbase)",
@@ -1125,7 +1155,7 @@
     ],
     "status": {
       "value": "works",
-      "note": "Новый контент 1.0: замки с казной, золото и War Spoils. По гайду ещё окупаются.",
+      "note": "Работает и усилен в 1.0.0c: цена найма войск в эндгейме снижена вдвое, в конце каждой миссии появляется тайник с золотом, снабжение выдаётся всем до 5 акта. По гайду ещё окупаются.",
       "checked": "23.12.2026",
       "sources": [
         {
@@ -1134,9 +1164,14 @@
           "date": "18.12.2026"
         },
         {
-          "title": "Patch notes 1.0.0 (exilesbase)",
-          "url": "https://exilesbase.com/poe2/patch-notes/1.0.0",
-          "date": "1.0.0"
+          "title": "Patch notes 1.0.0 (poe2way)",
+          "url": "https://www.poe2way.com/patch-notes/1.0.0/en",
+          "date": "1.0.0c"
+        },
+        {
+          "title": "Patch notes 1.0 (guidesofexile)",
+          "url": "https://guidesofexile.com/poe2/patch-notes-1-0",
+          "date": "1.0.0c"
         }
       ]
     }
@@ -1324,9 +1359,20 @@
     ],
     "status": {
       "value": "unknown",
-      "note": "Подтверждений нет.",
+      "note": "Диколесье: в патчноуте только фикс бага с застреванием. Подтверждений по фарму нет.",
       "checked": "23.12.2026",
-      "sources": []
+      "sources": [
+        {
+          "title": "Patch notes 1.0.0 (poe2way)",
+          "url": "https://www.poe2way.com/patch-notes/1.0.0/en",
+          "date": "1.0.0c"
+        },
+        {
+          "title": "Patch notes 1.0 (guidesofexile)",
+          "url": "https://guidesofexile.com/poe2/patch-notes-1-0",
+          "date": "1.0.0c"
+        }
+      ]
     }
   },
   {
@@ -1415,13 +1461,18 @@
     ],
     "status": {
       "value": "unknown",
-      "note": "Патч 1.0 по Trial of Chaos не найден. Подтверждений нет.",
+      "note": "Trial of Chaos: в двух копиях патчноута только фикс бага с остановкой времени у Trialmaster. Подтверждений по фарму нет.",
       "checked": "23.12.2026",
       "sources": [
         {
-          "title": "Patch notes 1.0.0 (exilesbase)",
-          "url": "https://exilesbase.com/poe2/patch-notes/1.0.0",
-          "date": "1.0.0"
+          "title": "Patch notes 1.0.0 (poe2way)",
+          "url": "https://www.poe2way.com/patch-notes/1.0.0/en",
+          "date": "1.0.0c"
+        },
+        {
+          "title": "Patch notes 1.0 (guidesofexile)",
+          "url": "https://guidesofexile.com/poe2/patch-notes-1-0",
+          "date": "1.0.0c"
         }
       ]
     }
@@ -1704,9 +1755,20 @@
     ],
     "status": {
       "value": "unknown",
-      "note": "Подтверждений нет.",
+      "note": "Скверна: в патчноуте точечные изменения уникалок (Headhunter, Strugglescream), на фарм это не влияет. Подтверждений нет.",
       "checked": "23.12.2026",
-      "sources": []
+      "sources": [
+        {
+          "title": "Patch notes 1.0.0 (poe2way)",
+          "url": "https://www.poe2way.com/patch-notes/1.0.0/en",
+          "date": "1.0.0c"
+        },
+        {
+          "title": "Patch notes 1.0 (guidesofexile)",
+          "url": "https://guidesofexile.com/poe2/patch-notes-1-0",
+          "date": "1.0.0c"
+        }
+      ]
     }
   },
   {
@@ -1796,13 +1858,18 @@
     ],
     "status": {
       "value": "works",
-      "note": "Сущности работают и дорожают: Lesser Essence of Ruin около 54.8 Div, Essence of the Breach получил +20% к качеству.",
+      "note": "Работает, цены растут: Lesser Essence of Ruin около 54.8 Div. В 1.0 только фиксы багов, один бафф по качеству Essence of the Breach (+20%).",
       "checked": "23.12.2026",
       "sources": [
         {
           "title": "Farming in Patch 1.0: price data (rankedboost)",
           "url": "https://rankedboost.com/path-of-exile-2/farming/",
           "date": "21.12.2026"
+        },
+        {
+          "title": "Patch notes 1.0.0 (poe2way)",
+          "url": "https://www.poe2way.com/patch-notes/1.0.0/en",
+          "date": "1.0.0c"
         },
         {
           "title": "Patch notes 1.0.0 (exilesbase)",
@@ -1895,9 +1962,20 @@
     ],
     "status": {
       "value": "unknown",
-      "note": "Подтверждений нет.",
+      "note": "Ларцы: в патчноуте только фикс бага со стартом Sevira's Reliquary. В двух копиях патчноута 1.0 изменений нет. Подтверждений по фарму нет.",
       "checked": "23.12.2026",
-      "sources": []
+      "sources": [
+        {
+          "title": "Patch notes 1.0.0 (poe2way)",
+          "url": "https://www.poe2way.com/patch-notes/1.0.0/en",
+          "date": "1.0.0c"
+        },
+        {
+          "title": "Patch notes 1.0 (guidesofexile)",
+          "url": "https://guidesofexile.com/poe2/patch-notes-1-0",
+          "date": "1.0.0c"
+        }
+      ]
     }
   },
   {
@@ -1976,9 +2054,20 @@
     ],
     "status": {
       "value": "unknown",
-      "note": "Подтверждений нет.",
+      "note": "В двух копиях патчноута 1.0 изменений нет. Подтверждений по фарму нет.",
       "checked": "23.12.2026",
-      "sources": []
+      "sources": [
+        {
+          "title": "Patch notes 1.0.0 (poe2way)",
+          "url": "https://www.poe2way.com/patch-notes/1.0.0/en",
+          "date": "1.0.0c"
+        },
+        {
+          "title": "Patch notes 1.0 (guidesofexile)",
+          "url": "https://guidesofexile.com/poe2/patch-notes-1-0",
+          "date": "1.0.0c"
+        }
+      ]
     }
   },
   {
@@ -2061,9 +2150,20 @@
     ],
     "status": {
       "value": "unknown",
-      "note": "Подтверждений нет.",
+      "note": "В двух копиях патчноута 1.0 изменений нет. Подтверждений по фарму нет.",
       "checked": "23.12.2026",
-      "sources": []
+      "sources": [
+        {
+          "title": "Patch notes 1.0.0 (poe2way)",
+          "url": "https://www.poe2way.com/patch-notes/1.0.0/en",
+          "date": "1.0.0c"
+        },
+        {
+          "title": "Patch notes 1.0 (guidesofexile)",
+          "url": "https://guidesofexile.com/poe2/patch-notes-1-0",
+          "date": "1.0.0c"
+        }
+      ]
     }
   },
   {
@@ -2150,9 +2250,20 @@
     ],
     "status": {
       "value": "unknown",
-      "note": "Подтверждений нет.",
+      "note": "Азмери: беги, призванные механикой духов, больше не сталкиваются с игроком. Фарма это не меняет. Подтверждений нет.",
       "checked": "23.12.2026",
-      "sources": []
+      "sources": [
+        {
+          "title": "Patch notes 1.0.0 (poe2way)",
+          "url": "https://www.poe2way.com/patch-notes/1.0.0/en",
+          "date": "1.0.0c"
+        },
+        {
+          "title": "Patch notes 1.0 (guidesofexile)",
+          "url": "https://guidesofexile.com/poe2/patch-notes-1-0",
+          "date": "1.0.0c"
+        }
+      ]
     }
   },
   {
@@ -2235,9 +2346,20 @@
     ],
     "status": {
       "value": "unknown",
-      "note": "Подтверждений нет.",
+      "note": "В двух копиях патчноута 1.0 изменений нет. Подтверждений по фарму нет.",
       "checked": "23.12.2026",
-      "sources": []
+      "sources": [
+        {
+          "title": "Patch notes 1.0.0 (poe2way)",
+          "url": "https://www.poe2way.com/patch-notes/1.0.0/en",
+          "date": "1.0.0c"
+        },
+        {
+          "title": "Patch notes 1.0 (guidesofexile)",
+          "url": "https://guidesofexile.com/poe2/patch-notes-1-0",
+          "date": "1.0.0c"
+        }
+      ]
     }
   }
 ]
