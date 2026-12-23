@@ -114,7 +114,7 @@ function lineageActions(tier: typeof tiers[number][0]): string[] {
 
 // Lineage gems known to poe2-base-types.json that the market may not quote. A class condition cannot
 // tell them from ordinary supports, so they are listed by name.
-const lineageExtras = ['Brutus\' Brain', 'Catha\'s Brilliance', 'Innocence\'s Ambition', 'Sin\'s Lament'];
+const lineageExtras = ['Catha\'s Brilliance', 'Innocence\'s Ambition', 'Sin\'s Lament'];
 
 function unpricedLineageRules(priced: Set<string>): string[] {
   const names = lineageExtras.filter((name) => !priced.has(name));

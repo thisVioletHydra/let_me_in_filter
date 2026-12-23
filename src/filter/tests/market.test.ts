@@ -1,5 +1,5 @@
 import { displayPrice } from '#market/economy';
-import { exchangeQuotes, readMarket } from '#market/snapshot';
+import { exchangeQuotes, keepMissing, readMarket } from '#market/snapshot';
 import { renderFilter } from '../render/render.ts';
 
 import assert from 'node:assert/strict';
@@ -82,4 +82,12 @@ test('catalog chooses currency before rounding at Chaos and Divine boundaries', 
   assert.equal(displayPrice(0.99999, rates)?.unit, 'Chaos');
   assert.deepEqual(displayPrice(1, rates), { amount: 1, unit: 'Divine' });
   assert.equal(displayPrice(undefined, rates), undefined);
+});
+
+test('an item missing from today\'s market keeps its last known price', () => {
+  const previous = { league: 'A', fetchedAt: '2026-12-18T00:00:00Z', quotes: [{ name: 'Mark of Silas', category: 'Currency', divines: 400 }] };
+  const today = { league: 'A', fetchedAt: '2026-12-19T00:00:00Z', quotes: [{ name: 'Divine Orb', category: 'Currency', divines: 1 }] };
+
+  assert.deepEqual(keepMissing(today, previous).quotes.map(({ name }) => name), ['Divine Orb', 'Mark of Silas']);
+  assert.equal(keepMissing({ ...today, league: 'B' }, previous).quotes.length, 1);
 });

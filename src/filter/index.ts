@@ -1,4 +1,4 @@
-import { fetchMarket, readMarket } from '#market/snapshot';
+import { fetchMarket, keepMissing, readMarket } from '#market/snapshot';
 import { renderFilter } from './render/render.ts';
 import { validateFilter } from './validation/validate.ts';
 
@@ -17,6 +17,14 @@ async function writeAtomic(file: string, content: string): Promise<void> {
   } finally {
     await fsPromises.rm(temporary, { force: true });
   }
+}
+
+// Fresh quotes, backed by the committed snapshot for items missing from today's market.
+async function fetchPublished(league?: string) {
+  const published = new URL('../../pages-data/market.json', import.meta.url);
+  const [market, previous] = await Promise.all([fetchMarket(league), fsPromises.readFile(published, 'utf8')]);
+
+  return keepMissing(market, readMarket(JSON.parse(previous)));
 }
 
 async function main(): Promise<void> {
@@ -49,7 +57,7 @@ async function main(): Promise<void> {
 
   const start = performance.now();
   const [market, fallback] = await Promise.all([
-    source === undefined ? fetchMarket(values.league) : fsPromises.readFile(source, 'utf8').then((data) => readMarket(JSON.parse(data))),
+    source === undefined ? fetchPublished(values.league) : fsPromises.readFile(source, 'utf8').then((data) => readMarket(JSON.parse(data))),
     fsPromises.readFile(new URL('./data/originFilter.filter', import.meta.url), 'utf8'),
   ]);
   const renderStart = performance.now();

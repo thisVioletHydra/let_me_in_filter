@@ -155,6 +155,17 @@ export async function fetchMarket(
   return { league, fetchedAt: new Date().toISOString(), quotes, referenceCurrency };
 }
 
+// poe.ninja drops an item nobody traded lately; it keeps its last known price instead of falling out of the tiers.
+export function keepMissing(market: Market, previous: Market): Market {
+  if (market.league !== previous.league)
+    return market;
+
+  const key = ({ category, name: item, gemLevel }: Quote) => JSON.stringify([category, item, gemLevel]);
+  const present = new Set(market.quotes.map(key));
+
+  return { ...market, quotes: [...market.quotes, ...previous.quotes.filter((quote) => !present.has(key(quote)))] };
+}
+
 export function readMarket(value: unknown): Market {
   if (record(value) === false || name(value.league) === false || typeof value.fetchedAt !== 'string')
     throw new Error('Invalid market snapshot');

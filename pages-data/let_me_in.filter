@@ -1,5 +1,5 @@
 # let_me_in_filter | Path of Exile 2 1.0
-# League: Conquerors of Wraeclast | Market snapshot (UTC): 2026-12-23T16:51:55.654Z
+# League: Conquerors of Wraeclast | Market snapshot (UTC): 2026-12-23T16:52:56.667Z
 
 Show # Basic currency | Crafting
 Class == "Stackable Currency"
@@ -126,6 +126,16 @@ Hide # Progression: Basic currency | Quality
 Class == "Stackable Currency"
 BaseType == "Glassblower's Bauble" "Blacksmith's Whetstone" "Armourer's Scrap"
 AreaLevel >= 76
+
+Show # Market tier SSS | Crafting
+BaseType == "Mark of Silas"
+SetFontSize 36
+SetTextColor 255 0 255 255
+SetBorderColor 255 0 255 255
+SetBackgroundColor 255 255 255 244
+PlayAlertSound 6 100
+PlayEffect Pink Temp
+MinimapIcon 0 Pink Star
 
 Show # Market tier SS | Crafting
 BaseType == "Fracturing Orb" "Perfect Chaos Orb" "Perfect Exalted Orb"
@@ -2118,7 +2128,7 @@ SetBorderColor 201 87 79 255
 SetBackgroundColor 78 11 20 244
 
 Show # Lineage without price, check the market | LineageSupportGems
-BaseType == "Brutus' Brain" "Catha's Brilliance" "Innocence's Ambition" "Sin's Lament"
+BaseType == "Catha's Brilliance" "Innocence's Ambition" "Sin's Lament"
 SetFontSize 36
 SetTextColor 116 201 190 255
 SetBorderColor 57 70 67 255
