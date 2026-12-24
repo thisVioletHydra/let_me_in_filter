@@ -139,7 +139,7 @@ body {
   min-height: 100vh;
   box-sizing: border-box;
   padding: 8px 22px 16px;
-  background: radial-gradient(120% 70% at 50% 18%, #17294a, #0a1020 55%, var(--night));
+  background: radial-gradient(120% 70% at 50% 24%, #0c1426, #070b16 55%, var(--night));
 }
 .checker p { margin: 8px 0; }
 
@@ -159,10 +159,17 @@ body {
   to { transform: translate(14%, -8%) scale(1.15) rotate(8deg); opacity: 1; }
 }
 
-.tome { display: block; width: 100%; max-width: 290px; margin: 0 auto; filter: drop-shadow(0 12px 22px rgb(0 0 0 / 70%)); }
-.tome .eyes { animation: breathe 3.2s ease-in-out infinite alternate; }
-.tome .sparks { animation: breathe 2.3s ease-in-out infinite alternate-reverse; }
-@keyframes breathe { from { opacity: 0.45; } to { opacity: 1; } }
+/* The painting has a near-black backdrop: fade its edges into the window. */
+.tome { width: 100%; max-width: 330px; margin: -8px auto -18px; animation: hover 6s ease-in-out infinite alternate; }
+.tome img {
+  display: block;
+  width: 100%;
+  height: auto;
+  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent), linear-gradient(transparent, #000 10%, #000 88%, transparent);
+  mask-composite: intersect;
+}
+@keyframes hover { from { translate: 0 -3px; } to { translate: 0 4px; } }
+.idle .tome { animation-play-state: paused; }
 
 h1 {
   margin: 0;
