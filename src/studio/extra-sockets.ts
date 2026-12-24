@@ -20,8 +20,9 @@ function minimum(rule: Rule): number {
 // Everything on the page is read from the filter rules themselves, so it cannot drift from what the game shows.
 export function extraSockets(rules: Rule[]) {
   const own = rules.filter((rule) => rule.header.startsWith(header));
-  const jackpot = own.filter((rule) => rule.header === `${header} | SSS`);
-  const bases = own.filter((rule) => rule.header === `${header} | S`);
+  // Rules that name classes are the over-the-limit ones, rules that name bases are ranked by price.
+  const jackpot = own.filter((rule) => tags(rule, 'Class').length > 0);
+  const priced = (tier: string) => own.find((rule) => rule.header === `${header} | ${tier}` && tags(rule, 'BaseType').length > 0);
 
   // One row per socket limit. A jackpot is one socket above what a drop can have.
   const limits = jackpot.map((rule) => ({
@@ -34,9 +35,9 @@ export function extraSockets(rules: Rule[]) {
   return {
     limits,
     jackpot: jackpot[0],
-    top: bases[0],
+    tiers: { SSS: priced('SSS'), SS: priced('SS'), S: priced('S') },
     extra: own.find((rule) => rule.header === header),
-    level: Number(command(bases[0] ?? { header: '', lines: [] } as unknown as Rule, 'ItemLevel').replace(/\D/gu, '')),
+    level: Number(command(priced('S') ?? { header: '', lines: [] } as unknown as Rule, 'ItemLevel').replace(/\D/gu, '')),
   };
 }
 

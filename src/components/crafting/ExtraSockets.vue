@@ -6,10 +6,10 @@
     </header>
     <p>Белые и синие с лишней дыркой, ilvl {{ data.level }}+, без проклятия: {{ kept }} баз, которые стоит поднять. Сверху самое дорогое. Нажми на цену, откроется такой же поиск на трейде.</p>
     <div class="cards">
-      <article v-for="card in cards" :key="card.name" :class="{ jackpot: card.top >= jackpot }">
+      <article v-for="card in cards" :key="card.name">
         <div class="tile"><img :src="card.icon" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false"></div>
         <div class="body">
-          <p class="chips"><span class="chip">{{ card.category }}</span><span v-if="card.top >= jackpot" class="hot">от 10 div</span></p>
+          <p class="chips"><span class="chip">{{ card.category }}</span></p>
           <h2>{{ card.name }}</h2>
           <p class="facts">
             <span v-if="card.note"><Shield :size="14" />{{ card.note }}</span>
@@ -19,7 +19,7 @@
         <div class="prices">
           <template v-for="entry in rarities" :key="entry.id">
             <a v-if="card.price[entry.id].chaos >= floor" :class="['price', entry.id]" :aria-label="`${card.name}, ${entry.title}: ${money(card.price[entry.id])}, открыть на трейде`" :href="socketTrade(card.name, entry.id, card.sockets, data.level, league)" target="_blank" rel="noopener">
-              <span>{{ entry.title }}</span><b>{{ money(card.price[entry.id]) }}</b><ArrowUpRight :size="15" />
+              <span>{{ entry.title }}</span><i v-if="tier(card.price[entry.id])" :class="['tier', tier(card.price[entry.id])]">{{ tier(card.price[entry.id]) }}</i><b>{{ money(card.price[entry.id]) }}</b><ArrowUpRight :size="15" />
             </a>
             <span v-else class="price none"><span>{{ entry.title }}</span><b>—</b></span>
           </template>
@@ -79,8 +79,12 @@ const checked = new Date(prices.checked).toLocaleDateString('ru-RU', { day: 'num
 const money = (price: Price) => `${price.amount} ${price.currency}`;
 const best = (name: string) => Math.max(byName[name].normal.chaos, byName[name].magic.chaos);
 
-// From ten divines a find is marked as the big one.
-const jackpot = 10 * prices.chaosPerDivine - 1;
+// The price tiers of the whole filter; only the S floor is higher here, one divine.
+const tier = (price: Price) => {
+  const divines = price.chaos / prices.chaosPerDivine + 0.002;
+
+  return divines >= 11 ? 'SSS' : divines >= 2.2 ? 'SS' : divines >= 1 ? 'S' : '';
+};
 // One flat list, the most expensive base first: the question is what to pick up.
 const cards = catalog.flatMap((group) => (group.bases as { name: string, note?: string, icon: string }[])
   .filter((base) => best(base.name) >= floor)
@@ -92,9 +96,11 @@ const dropped = names.filter((name) => best(name) < floor);
 const kept = total - dropped.length;
 
 const looks = computed(() => [
-  { rule: data.value.jackpot, sample: 'Archon Crown', title: 'SSS: дырок как после удачного проклятия', note: 'Колонка «С проклятием»: любая вещь, обычная, синяя или редкая.' },
-  { rule: data.value.top, sample: 'Ancestral Tiara', title: 'S: вариант из списка ниже от 1 div', note: 'Белая и синяя считаются отдельно.' },
-  { rule: data.value.extra, sample: 'Warlord Cuirass', title: 'Зелёная рамка: вариант из списка дешевле 1 div', note: 'Чего в списке нет, идёт по обычным правилам фильтра.' },
+  { rule: data.value.jackpot, sample: 'Archon Crown', title: 'SSS: дырок как после удачного проклятия', note: 'Колонка «С проклятием» в таблице: любая вещь, даже редкая.' },
+  { rule: data.value.tiers.SSS, sample: 'Ancestral Tiara', title: 'SSS: от 11 div', note: 'Вариант из списка выше. Белая и синяя считаются отдельно.' },
+  { rule: data.value.tiers.SS, sample: 'Sirenscale Gloves', title: 'SS: от 2.2 div', note: 'Вариант из списка выше.' },
+  { rule: data.value.tiers.S, sample: 'Imperial Greathelm', title: 'S: от 1 div', note: 'Вариант из списка выше.' },
+  { rule: data.value.extra, sample: 'Warlord Cuirass', title: 'Зелёная рамка: дешевле 1 div', note: 'Чего в списке нет, идёт по обычным правилам фильтра.' },
 ].flatMap(({ rule, ...look }) => rule ? [{ ...look, style: labelStyle(rule) }] : []));
 </script>
 
@@ -107,23 +113,25 @@ p { color:#93a1ba; font-size:14px }
 small { display:block; font-size:12.5px; color:#93a1ba }
 button { border:1px solid #2a364d; background:#1a2436; color:#dceaff; padding:7px 13px; border-radius:11px; font:inherit; font-size:14px; cursor:pointer }
 ul { list-style:none; margin:0; padding:0 }
-.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr)); gap:12px; margin-block:16px 10px }
+.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr)); gap:12px; margin-block:16px 10px }
 article { display:grid; grid-template-columns:72px minmax(0,1fr); align-content:space-between; gap:10px 12px; align-items:center; padding:12px; background:#1a2436; border:1px solid #2a364d; border-radius:20px }
-article.jackpot { border-color:#8a6d35 }
 .tile { display:grid; place-items:center; background:#0f1726; border-radius:14px; align-self:stretch; min-height:92px }
 .tile img { width:56px; height:72px; object-fit:contain }
 .body { min-width:0 }
 .chips { display:flex; gap:8px; align-items:center; margin-bottom:6px }
-.chip,.hot { padding:2px 9px; border-radius:7px; font-size:12px; font-weight:600 }
+.chip { padding:2px 9px; border-radius:7px; font-size:12px; font-weight:600 }
 .chip { color:#a9c6ff; background:#26365a }
-.hot { color:#ffd58a; background:#43351a }
 .facts { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-size:13px }
 .facts span { display:inline-flex; align-items:center; gap:5px }
-.prices { grid-column:1 / -1; display:grid; grid-template-columns:1fr 1fr; gap:8px }
-.price { display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:10px; background:#141d2e; font-size:13px; white-space:nowrap; text-decoration:none }
+.prices { grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px }
+.price { display:flex; align-items:center; gap:5px; min-width:0; padding:6px 8px; border-radius:10px; background:#141d2e; font-size:13px; white-space:nowrap; text-decoration:none }
 .price b { margin-left:auto; font-size:16px; font-weight:600; font-variant-numeric:tabular-nums }
 .price.normal { color:#e6e4de }
 .price.magic { color:#a3a8ff }
+.tier { padding:0 5px; border-radius:5px; background:#f4f4f4; font-size:11px; font-style:normal; font-weight:800 }
+.tier.SSS { color:#d400d4 }
+.tier.SS { color:#005cff }
+.tier.S { color:#e62800 }
 .price svg { opacity:.45 }
 a.price:hover { background:#27344c }
 a.price:hover svg { opacity:1 }

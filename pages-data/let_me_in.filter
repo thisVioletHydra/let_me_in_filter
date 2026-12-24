@@ -2189,9 +2189,65 @@ PlayAlertSound 6 100
 PlayEffect Pink Temp
 MinimapIcon 0 Pink Star
 
+Show # Extra socket | SSS
+Rarity Normal
+BaseType == "Ancestral Tiara"
+ItemLevel >= 80
+Sockets >= 2
+Corrupted False
+SetFontSize 45
+SetTextColor 255 0 255 255
+SetBorderColor 255 0 255 255
+SetBackgroundColor 255 255 255 244
+PlayAlertSound 6 100
+PlayEffect Pink Temp
+MinimapIcon 0 Pink Star
+
+Show # Extra socket | SSS
+Rarity Magic
+BaseType == "Ancestral Tiara" "Massive Mitts" "Secured Wraps"
+ItemLevel >= 80
+Sockets >= 2
+Corrupted False
+SetFontSize 45
+SetTextColor 255 0 255 255
+SetBorderColor 255 0 255 255
+SetBackgroundColor 255 255 255 244
+PlayAlertSound 6 100
+PlayEffect Pink Temp
+MinimapIcon 0 Pink Star
+
+Show # Extra socket | SS
+Rarity Normal
+BaseType == "Massive Mitts" "Sirenscale Gloves" "Secured Wraps" "Tasalian Focus"
+ItemLevel >= 80
+Sockets >= 2
+Corrupted False
+SetFontSize 45
+SetTextColor 0 92 255 255
+SetBorderColor 0 92 255 255
+SetBackgroundColor 255 255 255 244
+PlayAlertSound 6 100
+PlayEffect Blue Temp
+MinimapIcon 0 Blue Star
+
+Show # Extra socket | SS
+Rarity Magic
+BaseType == "Imperial Greathelm" "Polished Bracers" "Sirenscale Gloves" "Sekhema Sandals"
+ItemLevel >= 80
+Sockets >= 2
+Corrupted False
+SetFontSize 45
+SetTextColor 0 92 255 255
+SetBorderColor 0 92 255 255
+SetBackgroundColor 255 255 255 244
+PlayAlertSound 6 100
+PlayEffect Blue Temp
+MinimapIcon 0 Blue Star
+
 Show # Extra socket | S
 Rarity Normal
-BaseType == "Imperial Greathelm" "Ancestral Tiara" "Massive Mitts" "Sirenscale Gloves" "Secured Wraps" "Tasalian Greaves" "Sekhema Sandals" "Tasalian Focus"
+BaseType == "Imperial Greathelm" "Tasalian Greaves" "Sekhema Sandals"
 ItemLevel >= 80
 Sockets >= 2
 Corrupted False
@@ -2205,7 +2261,7 @@ MinimapIcon 0 Red Star
 
 Show # Extra socket | S
 Rarity Magic
-BaseType == "Imperial Greathelm" "Ancestral Tiara" "Massive Mitts" "Polished Bracers" "Sirenscale Gloves" "Blacksteel Gauntlets" "Adherent Cuffs" "Secured Wraps" "Tasalian Greaves" "Sekhema Sandals" "Tawhoan Tower Shield" "Tasalian Focus"
+BaseType == "Blacksteel Gauntlets" "Adherent Cuffs" "Tasalian Greaves" "Tawhoan Tower Shield" "Tasalian Focus"
 ItemLevel >= 80
 Sockets >= 2
 Corrupted False

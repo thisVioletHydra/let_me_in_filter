@@ -29,10 +29,12 @@ for (const path of ['../data/originFilter.filter', '../../../pages-data/let_me_i
     const header = (change: Partial<Drop>) => previewDrop(rules, { ...drop, ...change }).rule.header;
 
     assert.equal(header({ sockets: 3, rarity: 'Rare' }), 'Show # Extra socket | SSS');
-    assert.equal(header({ base: 'Ancestral Tiara' }), 'Show # Extra socket | S');
+    assert.equal(header({ base: 'Ancestral Tiara' }), 'Show # Extra socket | SSS');
+    assert.equal(header({ base: 'Sirenscale Gloves', itemClass: 'Gloves' }), 'Show # Extra socket | SS');
     assert.doesNotMatch(header({}), /Extra socket/u);
     assert.doesNotMatch(header({ base: 'Ancestral Tiara', rarity: 'Rare' }), /Extra socket/u);
-    assert.equal(header({ base: 'Imperial Greathelm', rarity: 'Magic', itemLevel: 80 }), 'Show # Extra socket | S');
+    assert.equal(header({ base: 'Imperial Greathelm', itemLevel: 80 }), 'Show # Extra socket | S');
+    assert.equal(header({ base: 'Imperial Greathelm', rarity: 'Magic', itemLevel: 80 }), 'Show # Extra socket | SS');
     assert.doesNotMatch(header({ base: 'Freebooter Cap' }), /Extra socket/u);
     // Feathered Raiment: the white one is too cheap, the magic one still counts.
     const raiment = { base: 'Feathered Raiment', itemClass: 'Body Armours', sockets: 3 };
@@ -53,13 +55,18 @@ for (const path of ['../data/originFilter.filter', '../../../pages-data/let_me_i
   });
 }
 
-test('the filter highlights exactly the variants the site page prices', async () => {
+test('every priced variant wears the tier of its price', async () => {
   const { rules } = parseFilter(await fsPromises.readFile(new URL('../data/originFilter.filter', import.meta.url), 'utf8'));
   for (const [rarity, word] of [['normal', 'Normal'], ['magic', 'Magic']] as const) {
-    const listed = rules.filter((rule) => rule.header.startsWith('Show # Extra socket') && !rule.header.endsWith('SSS') && rule.lines.some((line) => line.trim() === `Rarity ${word}`))
-      .flatMap((rule) => tags(rule, 'BaseType'));
-    const valuable = Object.entries(prices.bases).filter(([, price]) => price[rarity].chaos >= 10).map(([name]) => name);
-    assert.deepEqual(listed.sort(), valuable.sort());
+    const listed = rules.filter((rule) => rule.header.startsWith('Show # Extra socket') && rule.lines.some((line) => line.trim() === `Rarity ${word}`))
+      .flatMap((rule) => tags(rule, 'BaseType').map((name) => `${name}: ${rule.header.split(' | ')[1] ?? 'green'}`));
+    const expected = Object.entries(prices.bases).flatMap(([name, price]) => {
+      const divines = price[rarity].chaos / prices.chaosPerDivine + 0.002;
+      const tier = divines >= 11 ? 'SSS' : divines >= 2.2 ? 'SS' : divines >= 1 ? 'S' : 'green';
+
+      return price[rarity].chaos >= 10 ? [`${name}: ${tier}`] : [];
+    });
+    assert.deepEqual(listed.sort(), expected.sort());
   }
 
   assert.deepEqual(extraSockets(rules).limits.map(({ orb, drop, vaal }) => [orb, drop, vaal]), [[1, 2, 3], [2, 3, 4]]);
