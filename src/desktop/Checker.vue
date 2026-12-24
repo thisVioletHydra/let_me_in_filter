@@ -269,11 +269,11 @@ header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .corner.saved .icon { animation: glint 0.9s ease-out; }
 @keyframes glint { 30% { color: var(--frost); filter: drop-shadow(0 0 10px var(--frost)); scale: 1.25; } }
 /* Corner buttons are bare glyphs: no plate, no ring. State shows through the glyph itself. */
-.checker .corner .icon { background: none; border: 0; box-shadow: none; }
-.checker .corner .icon:hover, .checker .corner.open .icon { color: var(--frost); filter: drop-shadow(0 0 8px var(--frost)); }
-.checker .corner.late .icon { color: var(--steel); opacity: 0.65; }
-.checker[data-scan='pressed'] .state, .checker[data-scan='found'] .state { color: var(--frost); filter: drop-shadow(0 0 10px var(--frost)); }
-.checker[data-scan='failed'] .state { color: #ff7a8a; filter: drop-shadow(0 0 10px #ff7a8a); }
+.checker .corner .icon { background: none; border: 0; box-shadow: none; color: var(--steel); opacity: 0.55; transition: opacity 0.15s, color 0.15s, scale 0.08s; }
+.checker .corner .icon:hover, .checker .corner.open .icon { opacity: 1; color: var(--frost); filter: drop-shadow(0 0 8px var(--frost)); }
+.checker .corner.late .icon { opacity: 0.3; }
+.checker[data-scan='pressed'] .state, .checker[data-scan='found'] .state { opacity: 1; color: var(--frost); filter: drop-shadow(0 0 10px var(--frost)); }
+.checker[data-scan='failed'] .state { opacity: 1; color: #ff7a8a; filter: drop-shadow(0 0 10px #ff7a8a); }
 @keyframes saved { 30% { border-color: var(--frost); box-shadow: 0 0 22px var(--frost); background: #123049; } }
 .ripple { position: fixed; z-index: 9; width: 16px; height: 16px; margin: -8px; border: 2px solid #7fe3ff; border-radius: 50%; pointer-events: none; animation: ripple 0.45s ease-out forwards; }
 @keyframes ripple { to { transform: scale(4.5); opacity: 0; } }
