@@ -42,7 +42,7 @@
     <TabletMods v-if="group === 'Таблички'" @back="browse('Все предметы'); reset()" @strategy="(id) => { open('Стратегии фарма'); category = id; }" />
     <MagicBases v-if="magic" :market="market" :sprite-for="spriteFor" :league="market?.league" @back="browse('Все предметы'); reset()" />
     <Jewels v-if="group === 'Diamond Jewels'" v-model="category" :market="market" :sprite-for="spriteFor" :league="market?.league" @back="browse('Все предметы'); reset()" />
-    <ExtraSockets v-if="sockets" :rules="rules" :sprite-for="spriteFor" @back="browse('Все предметы'); reset()" />
+    <ExtraSockets v-if="sockets" :league="market?.league" :rules="rules" :sprite-for="spriteFor" @back="browse('Все предметы'); reset()" />
     <AreaProgression v-if="progression" ref="areaView" :rules="rules" :sprite-for="spriteFor" @back="browse('Все предметы'); reset()" />
     <ChanceCatalog v-if="chance" ref="chanceView" :items="items" :rates="rates" :sprite-for="spriteFor" @equipment="equipment = true; reset()" @back="browse('Все предметы'); reset()" @edit="emit('edit', $event)" />
     <section v-show="group !== 'Уникальные' && !chance && !magic && !sockets && !progression && !kulemak && !diamond && group !== 'Стратегии фарма' && group !== 'Таблички' && group !== 'Diamond Jewels'" class="collection page-body">

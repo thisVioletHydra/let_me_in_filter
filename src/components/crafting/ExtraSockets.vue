@@ -27,6 +27,7 @@
 
     <h2>Топ-базы поимённо: {{ data.bases.size }}</h2>
     <p>Белая или синяя, уровень предмета от {{ data.level }}, без проклятия. Рядом число дырок, с которого включается стиль S.</p>
+    <p>Цену смотри по ссылкам «белые» и «синие»: это готовый поиск на трейде по этой базе с таким же числом дырок и уровнем. На трейде кликни по цене любого лота, чтобы дешёвые встали сверху. Это цены продавцов, а не продажи.</p>
     <div class="groups">
       <article v-for="group in groups" :key="group.title">
         <h3>{{ group.title }}</h3>
@@ -35,6 +36,7 @@
             <img v-if="spriteFor(base.name)" :src="spriteFor(base.name)" alt="" draggable="false">
             <span><b>{{ base.name }}</b><small v-if="base.note">{{ base.note }}</small></span>
             <strong>{{ data.bases.get(base.name) }}+</strong>
+            <a v-for="entry in rarities" :key="entry.id" :href="socketTrade(base.name, entry.id, data.bases.get(base.name)!, data.level, league)" target="_blank" rel="noopener">{{ entry.title }} ↗</a>
           </li>
         </ul>
       </article>
@@ -48,11 +50,12 @@ import type { Rule } from '#filter/core/studio';
 
 import { computed } from 'vue';
 import catalog from '../../data/socket-bases.json';
-import { extraSockets } from '../../studio/extra-sockets.ts';
+import { extraSockets, socketTrade } from '../../studio/extra-sockets.ts';
 import { labelStyle } from '../../studio/studio-look.ts';
 
-const { rules } = defineProps<{ rules: Rule[], spriteFor: (name: string) => string | undefined }>();
+const { rules, league = 'Conquerors of Wraeclast' } = defineProps<{ league?: string, rules: Rule[], spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ back: [] }>();
+const rarities = [{ id: 'normal', title: 'белые' }, { id: 'magic', title: 'синие' }] as const;
 const data = computed(() => extraSockets(rules));
 
 // A base added to the filter but not described here still shows up, under «Другие».
@@ -68,7 +71,7 @@ const groups = computed(() => {
 const looks = computed(() => [
   { rule: data.value.jackpot, sample: 'Archon Crown', title: 'SSS: дырок как после удачного проклятия', note: 'Колонка «С проклятием»: любая вещь, обычная, синяя или редкая.' },
   { rule: data.value.top, sample: 'Ancestral Tiara', title: 'S: топ-база с дыркой сверх сферы', note: 'Только базы из списка ниже.' },
-  { rule: data.value.extra, sample: 'Iron Hat', title: 'Зелёная рамка и значок на карте', note: 'Остальные белые и синие вещи с дыркой сверх сферы без проклятия. Редкие не подсвечиваются.' },
+  { rule: data.value.extra, sample: 'Iron Hat', title: 'Зелёная рамка и значок на карте', note: 'Остальные белые и синие вещи с дыркой сверх сферы, уровень предмета от 80, без проклятия. Редкие не подсвечиваются.' },
 ].flatMap(({ rule, ...look }) => rule ? [{ ...look, style: labelStyle(rule) }] : []));
 </script>
 
@@ -89,11 +92,12 @@ ul { list-style:none; margin:0; padding:0 }
 .looks { display:grid; gap:10px }
 .looks li { display:flex; align-items:center; gap:16px }
 .label { flex:none; width:250px; line-height:1.3; white-space:nowrap; padding:6px 10px; border:2px solid; text-align:center }
-.groups { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; margin-block:14px 20px }
+.groups { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr)); gap:14px; margin-block:14px 20px }
 article { padding:14px 16px; background:#1a2436; border:1px solid #2a364d; border-radius:14px }
 article li { display:flex; align-items:center; gap:10px; min-height:44px }
 article img { width:36px; height:36px; object-fit:contain }
 article span { flex:1; min-width:0 }
+article a { font-size:12.5px; color:#9ccaff; white-space:nowrap }
 article b { font-weight:500 }
 @media (max-width:800px) { .sockets { grid-area:2 / 1 } }
 @container (max-width:520px) {

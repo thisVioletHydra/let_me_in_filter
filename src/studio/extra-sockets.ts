@@ -41,3 +41,20 @@ export function extraSockets(rules: Rule[]) {
     level: Number(command(bases[0] ?? { header: '', lines: [] } as unknown as Rule, 'ItemLevel').replace(/\D/gu, '')),
   };
 }
+
+// A ready trade search for one base. The trade site has no «normal or magic» option, so each rarity gets its own link.
+export function socketTrade(base: string, rarity: 'normal' | 'magic', sockets: number, level: number, league: string): string {
+  const query = {
+    type: base,
+    status: { option: 'securable' },
+    stats: [{ type: 'and', filters: [] }],
+    filters: {
+      type_filters: { filters: { rarity: { option: rarity }, ilvl: { min: level } } },
+      equipment_filters: { filters: { rune_sockets: { min: sockets } } },
+      misc_filters: { filters: { corrupted: { option: 'false' }, mirrored: { option: 'false' } } },
+    },
+  };
+
+  return 'https://www.pathofexile.com/trade2/search/poe2/' + encodeURIComponent(league)
+    + '?q=' + encodeURIComponent(JSON.stringify({ query, sort: { price: 'asc' } }));
+}

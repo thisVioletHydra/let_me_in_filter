@@ -2192,7 +2192,7 @@ MinimapIcon 0 Pink Star
 Show # Extra socket | S
 Rarity Normal Magic
 BaseType == "Imperial Greathelm" "Freebooter Cap" "Ancestral Tiara" "Gladiatorial Helm" "Cryptic Crown" "Grinning Mask" "Massive Mitts" "Polished Bracers" "Sirenscale Gloves" "Blacksteel Gauntlets" "Adherent Cuffs" "Secured Wraps" "Tasalian Greaves" "Drakeskin Boots" "Sekhema Sandals" "Blacksteel Sabatons" "Cryptic Leggings" "Daggerfoot Shoes" "Tawhoan Tower Shield" "Blacksteel Crest Shield" "Golden Targe" "Desert Buckler" "Tasalian Focus" "Attuned Wand" "Siphoning Wand" "Ornate Knife" "Plate Piercer" "Grand Spear" "Flying Spear" "Akoyan Spear" "Fortified Hammer" "Strife Pick" "Akoyan Club"
-ItemLevel >= 79
+ItemLevel >= 80
 Sockets >= 2
 Corrupted False
 SetFontSize 45
@@ -2206,7 +2206,7 @@ MinimapIcon 0 Red Star
 Show # Extra socket | S
 Rarity Normal Magic
 BaseType == "Warlord Cuirass" "Corsair Coat" "Feathered Raiment" "Thane Mail" "Seastorm Mantle" "Austere Garb" "Fanatic Bow" "Gemini Bow" "Obliterator Bow" "Siege Crossbow" "Extravagant Crossbow" "Gemini Crossbow" "Elegant Crossbow" "Aegis Quarterstaff" "Bolting Quarterstaff" "Dreaming Quarterstaff" "Ruination Maul" "Fanatic Greathammer" "Tawhoan Greatclub" "Maji Talisman" "Fungal Talisman" "Jade Talisman"
-ItemLevel >= 79
+ItemLevel >= 80
 Sockets >= 3
 Corrupted False
 SetFontSize 45
@@ -2220,6 +2220,7 @@ MinimapIcon 0 Red Star
 Show # Extra socket
 Rarity Normal Magic
 Class == "Boots" "Gloves" "Helmets" "Tower Shields" "Crest Shields" "Targes" "Bucklers" "Foci" "Wands" "Sceptres" "One Hand Maces" "One Hand Swords" "Daggers" "Spears"
+ItemLevel >= 80
 Sockets >= 2
 Corrupted False
 SetBorderColor 49 153 97 244
@@ -2229,6 +2230,7 @@ MinimapIcon 2 Green Diamond
 Show # Extra socket
 Rarity Normal Magic
 Class == "Body Armours" "Bows" "Crossbows" "Quarterstaves" "Staves" "Two Hand Maces" "Two Hand Swords" "Talismans"
+ItemLevel >= 80
 Sockets >= 3
 Corrupted False
 SetBorderColor 49 153 97 244

@@ -35,6 +35,9 @@ for (const path of ['../data/originFilter.filter', '../../../pages-data/let_me_i
     assert.equal(header({ base: 'Imperial Greathelm', rarity: 'Magic', itemLevel: 80 }), 'Show # Extra socket | S');
     assert.doesNotMatch(header({ base: 'Ancestral Tiara', sockets: 1 }), /Extra socket/u);
 
+    assert.doesNotMatch(header({ base: 'Ancestral Tiara', itemLevel: 79 }), /Extra socket/u);
+    assert.equal(header({ sockets: 3, itemLevel: 40 }), 'Show # Extra socket | SSS');
+
     const body = { base: 'Feathered Raiment', itemClass: 'Body Armours' };
     assert.doesNotMatch(header(body), /Extra socket/u);
     assert.equal(header({ ...body, sockets: 3 }), 'Show # Extra socket | S');
