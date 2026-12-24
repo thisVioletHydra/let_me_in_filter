@@ -17,6 +17,10 @@
         <small>Дорогие под чары: скорость чар + урон, щит или крит</small>
         <RegexField :value="query.spell" />
       </div>
+      <div>
+        <small>Ходовые пары без скорости: щит, мана или стихии + крит или урон с маны</small>
+        <RegexField :value="query.meta" />
+      </div>
       <p>Вставляй по очереди в поиск тайника. Камни сначала опознай, EN/RU должен совпадать с языком игры. Строки узкие и показывают кандидатов, а не цену: перед продажей сделай прайс-чек. Пара «урон от чар + скорость чар» проверена 24 декабря: с восстановлением маны за убийство просят от 3–4 Chaos.</p>
     </div>
 
@@ -233,6 +237,7 @@ button { border:1px solid #2a364d; background:#1a2436; color:#dceaff; padding:7p
 button:hover,button[aria-pressed=true] { background:#2b3a55 }
 .stash { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px; margin-top:20px }
 .stash > div { display:flex; flex-direction:column; justify-content:space-between; gap:4px; min-width:0 }
+.stash > div:nth-of-type(3) { grid-column:1 / -1 }
 .stash p { grid-column:1 / -1; margin:0; font-size:13px }
 @container (max-width:700px) { .stash { grid-template-columns:minmax(0,1fr) } }
 .market { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px; margin-top:16px }

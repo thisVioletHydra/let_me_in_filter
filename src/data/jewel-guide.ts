@@ -39,6 +39,9 @@ const trap: Mod = ['(9–12)% increased Trap Damage', '(9–12)% увеличе�
 const freezeThreshold: Mod = ['(20–30)% increased Freeze Threshold', '(20–30)% увеличение порога заморозки'];
 const chill: Mod = ['(16–24)% increased Chill Duration on Enemies', '(16–24)% увеличение длительности охлаждения на врагах'];
 
+const elemental: Mod = ['(8–12)% increased Elemental Damage', '(8–12)% увеличение урона от стихий'];
+const manaOnKill: Mod = ['Recover (1–2)% of maximum Mana on Kill', 'Восстанавливает (1–2)% маны при убийстве'];
+
 const good = (mod: Mod) => [...mod, 'good'];
 const bad = (mod: Mod) => [...mod, 'bad'];
 const plain = (mod: Mod) => [...mod, ''];
@@ -77,6 +80,7 @@ export const jewels: JewelGuide[] = [
     who: 'Красный. Ближний бой, огонь, физический урон.',
     magic: sieve('урон под билд + бонус крита', [
       card('keep', 'Берём', 'Префикс урона и крит. Это пара под Regal.', [good(attackDamage), good(crit)]),
+      card('keep', 'Берём', 'Оба свойства часто стоят у топов на poe.ninja.', [good(elemental), good(crit)]),
       card('keep', 'Берём', 'Физика и свирепость для воина.', [good(physical), good(rage)]),
       card('sell', 'Одно хорошее: докрутить', 'Добавь Augmentation, если слот пустой. Иначе продай дёшево.', [good(maces), plain(warcrySpeed)]),
       card('trash', 'Мусорка', 'Ни урона, ни крита.', [bad(knockback), bad(sandDisk)]),
@@ -103,6 +107,7 @@ export const jewels: JewelGuide[] = [
     magic: sieve('скорость атаки или крит + урон', [
       card('keep', 'Берём', 'Самая нужная пара для атак.', [good(projectile), good(attackSpeed)]),
       card('keep', 'Берём', 'Урон по боссам и крит.', [good(rares), good(crit)]),
+      card('keep', 'Берём', 'Оба свойства часто стоят у топов на poe.ninja.', [good(elemental), good(attackSpeed)]),
       card('sell', 'Один суффикс: не выбрасывать', 'Цена зависит от второго свойства. Сначала прайс-чек.', [plain(accuracy), good(attackSpeed)]),
       card('trash', 'Мусорка', 'Флаконы и парирование.', [bad(flaskCharges), bad(stunThreshold)]),
     ]),
@@ -126,6 +131,7 @@ export const jewels: JewelGuide[] = [
     who: 'Синий. Чары, холод, хаос, щит, приспешники.',
     magic: sieve('скорость чар или крит + урон чар', [
       card('keep', 'Берём', 'Главная пара кастера.', [good(spell), good(castSpeed)]),
+      card('keep', 'Берём', 'Оба свойства часто стоят у топов на poe.ninja.', [good(shield), good(manaOnKill)]),
       card('keep', 'Приспешники', 'Урон и скорость миньонов.', [good(minion), good(minionSpeed)]),
       card('sell', 'Один суффикс: не выбрасывать', 'Цена зависит от второго свойства. Сначала прайс-чек.', [plain(trap), good(castSpeed)]),
       card('trash', 'Дёшево: около 1 Ex', 'Прайс-чек 24 декабря: сильный суффикс при слабом префиксе почти ничего не стоит.', [bad(maxCold), bad(triggered)]),
@@ -153,6 +159,7 @@ export const jewels: JewelGuide[] = [
     magic: sieve('два свойства под один билд', [
       card('keep', 'Атака', 'Из изумруда и рубина.', [good(attackDamage), good(attackSpeed)]),
       card('keep', 'Чары', 'Из сапфира.', [good(spell), good(castSpeed)]),
+      card('keep', 'Берём', 'Оба свойства часто стоят у топов на poe.ninja.', [good(shield), good(crit)]),
       card('sell', 'Редкая смесь', 'Оба суффикса сильные, оцени на трейде.', [good(crit), good(attackSpeed)]),
       card('trash', 'Мусорка', 'Половина для воина, половина для мага.', [bad(maces), bad(castSpeed)]),
     ]),
