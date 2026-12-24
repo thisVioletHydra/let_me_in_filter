@@ -4,23 +4,26 @@
       <h1>Лишние дырки</h1>
       <button @click="emit('back')">← Все предметы</button>
     </header>
-    <p>Белые и синие с лишней дыркой, ilvl {{ data.level }}+, без проклятия: {{ kept }} баз, которые стоит поднять. Нажми на цену, откроется такой же поиск на трейде.</p>
-    <div class="list">
-      <article v-for="group in groups" :key="group.title">
-        <div class="columns"><h2>{{ group.title }}</h2><span class="white" aria-hidden="true">белая</span><span class="blue" aria-hidden="true">синяя</span></div>
-        <ul>
-          <li v-for="base in group.bases" :key="base.name">
-            <img :src="base.icon" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false">
-            <span class="name">
-              <b>{{ base.name }}</b>
-              <small><template v-if="base.note">{{ base.note }} · </template>дырок от {{ group.sockets }}</small>
-            </span>
-            <template v-for="entry in rarities" :key="entry.id">
-              <a v-if="base.price[entry.id].chaos >= floor" :class="['price', entry.id]" :aria-label="`${base.name}, ${entry.title}: ${money(base.price[entry.id])}`" :href="socketTrade(base.name, entry.id, group.sockets, data.level, league)" target="_blank" rel="noopener">{{ money(base.price[entry.id]) }}</a>
-              <span v-else class="price none">—</span>
-            </template>
-          </li>
-        </ul>
+    <p>Белые и синие с лишней дыркой, ilvl {{ data.level }}+, без проклятия: {{ kept }} баз, которые стоит поднять. Сверху самое дорогое. Нажми на цену, откроется такой же поиск на трейде.</p>
+    <div class="cards">
+      <article v-for="card in cards" :key="card.name" :class="{ jackpot: card.top >= jackpot }">
+        <div class="tile"><img :src="card.icon" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false"></div>
+        <div class="body">
+          <p class="chips"><span class="chip">{{ card.category }}</span><span v-if="card.top >= jackpot" class="hot">от 10 div</span></p>
+          <h2>{{ card.name }}</h2>
+          <p class="facts">
+            <span v-if="card.note"><Shield :size="14" />{{ card.note }}</span>
+            <span><CircleDot :size="14" />дырок от {{ card.sockets }}</span>
+          </p>
+        </div>
+        <div class="prices">
+          <template v-for="entry in rarities" :key="entry.id">
+            <a v-if="card.price[entry.id].chaos >= floor" :class="['price', entry.id]" :aria-label="`${card.name}, ${entry.title}: ${money(card.price[entry.id])}, открыть на трейде`" :href="socketTrade(card.name, entry.id, card.sockets, data.level, league)" target="_blank" rel="noopener">
+              <span>{{ entry.title }}</span><b>{{ money(card.price[entry.id]) }}</b><ArrowUpRight :size="15" />
+            </a>
+            <span v-else class="price none"><span>{{ entry.title }}</span><b>—</b></span>
+          </template>
+        </div>
       </article>
     </div>
     <p class="note">Цены сняты {{ checked }} ({{ prices.league }}), 1 div тогда стоил около {{ Math.round(prices.chaosPerDivine) }} chaos. Это третий по дешевизне лот продавцов, а не продажи. Варианты дешевле {{ floor }} chaos убраны.</p>
@@ -55,6 +58,7 @@
 <script setup lang="ts">
 import type { Rule } from '#filter/core/studio';
 
+import { ArrowUpRight, CircleDot, Shield } from 'lucide-vue-next';
 import { computed } from 'vue';
 import catalog from '../../data/socket-bases.json';
 import prices from '../../data/socket-prices.json';
@@ -75,16 +79,13 @@ const checked = new Date(prices.checked).toLocaleDateString('ru-RU', { day: 'num
 const money = (price: Price) => `${price.amount} ${price.currency}`;
 const best = (name: string) => Math.max(byName[name].normal.chaos, byName[name].magic.chaos);
 
-const groups = catalog.map((group) => ({
-  title: group.title,
-  sockets: group.sockets,
-  bases: (group.bases as { name: string, note?: string, icon: string }[])
-    .filter((base) => best(base.name) >= floor)
-    .sort((a, b) => best(b.name) - best(a.name))
-    .map((base) => ({ ...base, price: byName[base.name] })),
-})).filter((group) => group.bases.length > 0)
-  // The category with the most expensive find comes first.
-  .sort((a, b) => best(b.bases[0].name) - best(a.bases[0].name));
+// From ten divines a find is marked as the big one.
+const jackpot = 10 * prices.chaosPerDivine - 1;
+// One flat list, the most expensive base first: the question is what to pick up.
+const cards = catalog.flatMap((group) => (group.bases as { name: string, note?: string, icon: string }[])
+  .filter((base) => best(base.name) >= floor)
+  .map((base) => ({ ...base, category: group.title, sockets: group.sockets, price: byName[base.name], top: best(base.name) })))
+  .sort((a, b) => b.top - a.top);
 const names = catalog.flatMap((group) => group.bases.map((base) => base.name));
 const total = names.length;
 const dropped = names.filter((name) => best(name) < floor);
@@ -101,26 +102,31 @@ const looks = computed(() => [
 .sockets { grid-area:2 / 2 / 3 / -1; min-width:0; overflow:auto; container-type:inline-size; color:#eff4ff; background:#131c2c; line-height:1.5; font-size:15px }
 .page-head { justify-content:space-between }
 h1,h2,p { margin:0 }
-h2 { font-size:16px; font-weight:600 }
+h2 { font-size:19px; font-weight:600; line-height:1.25 }
 p { color:#93a1ba; font-size:14px }
 small { display:block; font-size:12.5px; color:#93a1ba }
 button { border:1px solid #2a364d; background:#1a2436; color:#dceaff; padding:7px 13px; border-radius:11px; font:inherit; font-size:14px; cursor:pointer }
 ul { list-style:none; margin:0; padding:0 }
-/* Two columns of categories on a wide screen, one on a narrow one, with no holes between them. */
-.list { columns:2 430px; column-gap:14px; margin-block:14px 6px }
-article { break-inside:avoid; margin-bottom:14px; padding:10px 14px 4px; background:#1a2436; border:1px solid #2a364d; border-radius:14px }
-.columns { display:flex; align-items:center; gap:8px; padding-bottom:8px; font-size:13px }
-.columns h2 { flex:1 }
-.columns span { width:92px; text-align:center }
-.list li { display:flex; align-items:center; gap:8px; padding:7px 0; border-top:1px solid #2a364d }
-.list img { flex:none; width:40px; height:40px; object-fit:contain }
-.name { flex:1; min-width:0 }
-.list b { display:block; font-weight:600; line-height:1.3 }
-.price { flex:none; width:92px; padding:7px 0; text-align:center; font-size:17px; font-weight:700; white-space:nowrap; border:1px solid currentcolor; border-radius:8px }
-a.price:hover { background:#2b3a55 }
-.white,.price.normal { color:#e6e6e6 }
-.blue,.price.magic { color:#8f8fff }
-.price.none { border-color:transparent; color:#5b6880 }
+.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(500px,100%),1fr)); gap:12px; margin-block:16px 10px }
+article { display:grid; grid-template-columns:84px minmax(0,1fr) 172px; gap:10px 14px; align-items:center; padding:12px; background:#1a2436; border:1px solid #2a364d; border-radius:20px }
+article.jackpot { border-color:#8a6d35 }
+.tile { display:grid; place-items:center; background:#0f1726; border-radius:14px; align-self:stretch; min-height:92px }
+.tile img { width:66px; height:84px; object-fit:contain }
+.body { min-width:0 }
+.chips { display:flex; gap:8px; align-items:center; margin-bottom:6px }
+.chip,.hot { padding:2px 9px; border-radius:7px; font-size:12px; font-weight:600 }
+.chip { color:#a9c6ff; background:#26365a }
+.hot { color:#ffd58a; background:#43351a }
+.facts { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-size:13px }
+.facts span { display:inline-flex; align-items:center; gap:5px }
+.prices { display:grid; gap:8px }
+.price { display:flex; align-items:center; gap:8px; padding:7px 14px; border-radius:999px; font-size:13px; white-space:nowrap; text-decoration:none }
+.price b { margin-left:auto; font-size:18px; font-variant-numeric:tabular-nums }
+.price.normal { color:#14171d; background:#e4e2dc }
+.price.magic { color:#fff; background:#4a4fc4 }
+a.price:hover { filter:brightness(1.12) }
+.price.none { color:#5b6880; border:1px dashed #2a364d }
+.price.none b { margin-right:23px }
 .note { margin-bottom:16px; font-size:13px }
 details { margin-bottom:10px }
 summary { cursor:pointer; margin-bottom:8px }
@@ -133,12 +139,15 @@ thead th { color:#93a1ba; font-size:13px }
 td { text-align:center; font-size:20px; width:13% }
 @media (max-width:800px) { .sockets { grid-area:2 / 1 } }
 @container (max-width:520px) {
-  .list { columns:1 }
-  article { padding-inline:10px }
-  .list li,.columns { gap:5px }
-  .list img { width:28px; height:28px }
-  .list b { font-size:13.5px }
-  .price,.columns span { width:68px; font-size:13px }
+  .prices { grid-column:1 / -1; grid-template-columns:1fr 1fr; padding-top:10px; border-top:1px solid #2a364d }
+  article { grid-template-columns:64px minmax(0,1fr); padding:10px; border-radius:16px }
+  .tile { min-height:72px }
+  .tile img { width:52px; height:70px }
+  h2 { font-size:16px }
+  .price { gap:5px; padding:8px 10px }
+  .price b { font-size:15px }
+  .price svg { display:none }
+  .price.none b { margin-right:0 }
   th,td { padding:8px 6px; font-size:13px }
   .looks li { flex-direction:column; align-items:flex-start; gap:4px }
 }
