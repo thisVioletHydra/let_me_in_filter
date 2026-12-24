@@ -31,13 +31,20 @@ pub fn enabled() -> bool {
 pub fn status() -> String {
     STATUS.lock().unwrap().clone()
 }
+/// Tells the window what the hotkey is doing, so every press gets a visible answer.
+fn signal(app: &tauri::AppHandle, stage: &str) {
+    use tauri::Emitter;
+    let _ = app.emit("scan", stage);
+}
 pub fn start(app: tauri::AppHandle) {
+    signal(&app, "pressed");
     std::thread::spawn(move || {
         let Ok(_guard) = BUSY.try_lock() else { return };
         let start = std::time::Instant::now();
         match platform::capture() {
             Err(e) => {
                 report(e);
+                signal(&app, "failed");
                 let _ =
                     app.run_on_main_thread(|| platform::show(0, platform::badge("См. статус цен")));
             }
@@ -64,6 +71,7 @@ pub fn start(app: tauri::AppHandle) {
                     elapsed,
                     frame.lines.len()
                 ));
+                signal(&app, if rows == "[]" { "failed" } else { "found" });
                 let rows = if rows == "[]" {
                     platform::badge(if note.contains("не найден") {
                         "Меню не найдено"
