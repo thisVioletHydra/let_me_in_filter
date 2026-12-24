@@ -1,6 +1,6 @@
 export const currencyLabels: Record<string, string> = {
   Currency: 'Обмен и редкости',
-  Crafting: 'Крафт и модификаторы',
+  Crafting: 'Сферы крафта',
   Quality: 'Качество',
   Sockets: 'Гнёзда и самоцветы',
   Vaal: 'Ваал и жертвоприношения',
@@ -28,4 +28,15 @@ export function currencyPool(name: string): string {
     return 'Currency';
 
   return 'Crafting';
+}
+
+const craftFamilies = ['Transmutation', 'Augmentation', 'Alchemy', 'Regal', 'Exalted', 'Chaos', 'Annulment', 'Chance', 'Fracturing'];
+const craftGrades = ['Greater ', 'Perfect '];
+
+// Puts the plain, Greater and Perfect orbs of one kind side by side.
+export function craftRank(name: string): number {
+  const family = craftFamilies.findIndex((word) => name.includes(word));
+  const grade = craftGrades.findIndex((prefix) => name.startsWith(prefix)) + 1;
+
+  return (family === -1 ? craftFamilies.length : family) * (craftGrades.length + 1) + grade;
 }

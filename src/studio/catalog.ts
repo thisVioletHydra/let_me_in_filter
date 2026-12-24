@@ -4,6 +4,7 @@ import type { Market } from '#market/snapshot';
 
 import { findItemQuote } from '#market/economy';
 import { command, groupOf, rulePool, tags } from '#filter/core/studio';
+import { currencyPool } from '#market/currency';
 import { poolLabels } from '#market/tiers';
 import { librarySections } from './library-sections.ts';
 import { describedItems, itemInfo, itemInfoEn } from './studio-item-info.ts';
@@ -33,7 +34,21 @@ const homes: Record<string, string> = {
   'Дары чрева': 'Механики и награды',
 };
 
-function category(rules: Rule[], info?: ItemDescription) {
+// Items the filter styles without a market quote still have an obvious home.
+function currencyHome(name: string) {
+  if (name === 'Gold' || name.endsWith(' Feather'))
+    return { group: 'Прочее', category: 'Прочее' };
+
+  let pool = currencyPool(name);
+  if (name.startsWith('Omen of '))
+    pool = 'Ritual';
+  else if (name.includes('Essence of '))
+    pool = 'Essences';
+
+  return { group: sections.get(pool) ?? 'Прочее', category: poolLabels[pool] ?? pool };
+}
+
+function category(name: string, rules: Rule[], info?: ItemDescription) {
   const kind = info?.kind?.split(',')[0] ?? '';
   const home = rules.length ? undefined : homes[kind];
   if (home)
@@ -46,7 +61,7 @@ function category(rules: Rule[], info?: ItemDescription) {
   const group = rules.length ? groupOf(rules[0]) : 'Прочее';
 
   if (group === 'Currency & Crafting')
-    return { group: 'Валюта', category: 'Крафт и модификаторы' };
+    return currencyHome(name);
 
   return { group, category: kind || group };
 }
@@ -62,6 +77,13 @@ export function catalogItems(rules: Rule[]) {
     }
   }
 
+  // A rule without «==» may hold a piece of a name («Essence of») as a catch-all: that is not an item.
+  for (const [name, entries] of byName) {
+    const partial = entries.every((rule) => !command(rule, 'BaseType').startsWith('=='));
+    if (partial && [...byName.keys()].some((other) => other !== name && other.includes(name)))
+      byName.delete(name);
+  }
+
   for (const name of describedItems()) {
     if (!byName.has(name))
       byName.set(name, []);
@@ -70,7 +92,7 @@ export function catalogItems(rules: Rule[]) {
   return Array.from(byName, ([name, entries]) => {
     const info = itemInfo(name);
     // The chance preset hides plain bases so the Orb of Chance can pick them; it is not a category of its own.
-    const { group, category: label } = category(entries.filter((rule) => rule.header !== chancePresetHeader), info);
+    const { group, category: label } = category(name, entries.filter((rule) => rule.header !== chancePresetHeader), info);
     const lines = [...info?.stats ?? [], info?.hint ?? ''].filter((line) => line && !line.startsWith('Категория:'));
     const en = itemInfoEn(name);
     const enLines = [...en?.stats ?? [], en?.hint ?? ''].filter((line) => line && !line.startsWith('Category:'));

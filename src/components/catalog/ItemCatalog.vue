@@ -135,6 +135,7 @@ import type { CatalogItem } from '../../studio/catalog.ts';
 import { BellPlus, ChartNoAxesColumnIncreasing, ChevronLeft, Clock3, Diamond, Flame, Gem, Layers, LayoutGrid, List, Search, Shield, Star, WandSparkles } from 'lucide-vue-next';
 import { defineAsyncComponent, computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { marketGroup } from '#filter/core/studio';
+import { craftRank, currencyLabels } from '#market/currency';
 import { useCatalogHistory } from '../../composables/use-catalog-history.ts';
 import { catalogGroups, comparePrices, tiers, tierRank, catalogPrice, catalogItems, gemLevel, matchingLine, searchTerms } from '../../studio/catalog.ts';
 import { vCatalogIcon } from '../../studio/catalog-icon.ts';
@@ -296,6 +297,8 @@ const results = computed(() => {
     return matches.sort((a, b) => comparePrices(a.price, b.price, order.value === 'desc'));
 
   matches.sort((a, b) => tierRank(a.tier) - tierRank(b.tier));
+  if (category.value === currencyLabels.Crafting)
+    matches.sort((a, b) => craftRank(a.name) - craftRank(b.name));
 
   if (terms.value.length === 0)
     return matches;
