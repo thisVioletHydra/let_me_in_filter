@@ -141,3 +141,26 @@ nodeTest('a second click on the open subcategory keeps it, the breadcrumb opens 
   assert.equal(await page.locator('.detail h1 [lang=en]').textContent(), 'Greater Chaos Orb');
   await page.close();
 });
+
+nodeTest('moving through the menu clears the search', async () => {
+  const page = await browser.newPage({ viewport: { width: 1728, height: 950 } });
+  await page.goto(server.resolvedUrls!.local[0]);
+  const menu = (name: string) => page.locator('.shelf > button', { hasText: name });
+  const search = page.locator('.lookup input');
+  await menu('Все предметы').click();
+  await search.fill('chaos');
+  await menu('Валюта').click();
+  assert.equal(await search.inputValue(), '');
+  await search.fill('chaos');
+  await page.locator('.shelf .subgroups button', { hasText: 'Обмен и редкости' }).click();
+  assert.equal(await search.inputValue(), '');
+
+  await menu('Уникальные').click();
+  const uniques = page.getByLabel('Поиск уникальных предметов');
+  await uniques.fill('belt');
+  await menu('Все предметы').click();
+  await menu('Уникальные').click();
+  await uniques.waitFor();
+  assert.equal(await uniques.inputValue(), '');
+  await page.close();
+});

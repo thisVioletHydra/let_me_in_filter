@@ -142,6 +142,7 @@ import { prefetchSections } from './prefetch-sections.ts';
 import { followUrl } from '../../studio/public-links.ts';
 import { paint, rgb } from '../../studio/studio-look.ts';
 
+import { readStudioState, writeStudioState } from '../../composables/use-studio-state.ts';
 import { useCatalogView } from '../../composables/use-catalog-view.ts';
 import CatalogPrice from './CatalogPrice.vue';
 import CatalogRules from './CatalogRules.vue';
@@ -328,7 +329,7 @@ function openCategory(label: string): void {
   if (category.value === label)
     return;
 
-  category.value = label; effect.value = '';
+  category.value = label; effect.value = ''; query.value = '';
 }
 
 // The breadcrumb of the item card opens the list the item belongs to and keeps the card on it.
@@ -354,7 +355,9 @@ function open(name: string): void { if (group.value !== name) browse(name); }
 
 function browse(name: string): void {
   equipment.value = false; group.value = name;
-  category.value = ''; effect.value = '';
+  category.value = ''; effect.value = ''; query.value = '';
+  // The uniques view keeps its search over a reload; moving there through the menu starts clean.
+  if (name === 'Уникальные') writeStudioState({ uniqueView: { ...readStudioState().uniqueView, query: '' } });
 }
 
 function reset(): void {
