@@ -142,7 +142,7 @@ MinimapIcon 0 Red Star
 
 Show # Market tier SSS | Crafting
 BaseType == "Mark of Silas"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 0 255 255
 SetBorderColor 255 0 255 255
 SetBackgroundColor 255 255 255 244
@@ -152,7 +152,7 @@ MinimapIcon 0 Pink Star
 
 Show # Market tier SS | Crafting
 BaseType == "Fracturing Orb" "Perfect Chaos Orb" "Perfect Exalted Orb"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
 SetBackgroundColor 255 255 255 244
@@ -162,7 +162,7 @@ MinimapIcon 0 Blue Star
 
 Show # Market tier S | Crafting
 BaseType == "Architect's Orb" "Core Destabiliser"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -225,7 +225,7 @@ AreaLevel >= 76
 
 Show # Market tier SSS
 BaseType == "Hinekora's Lock" "Mirror of Kalandra"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 0 255 255
 SetBorderColor 255 0 255 255
 SetBackgroundColor 255 255 255 244
@@ -235,7 +235,7 @@ MinimapIcon 0 Pink Star
 
 Show # Market tier S
 BaseType == "Divine Orb"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -280,7 +280,7 @@ AreaLevel >= 80
 
 Show # Market tier S | Sockets
 BaseType == "Orb of Extraction" "Perfect Jeweller's Orb"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -303,7 +303,7 @@ AreaLevel >= 76
 
 Show # Market tier S | Vaal
 BaseType == "Kamasa's Orb of Sacrifice" "Vaal Blacksmith's Infuser" "Vaal Catalysing Infuser" "Vaal Cultivation Orb"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -358,7 +358,7 @@ MinimapIcon 0 Red Circle
 
 Show # Market tier SSS | Fragments
 BaseType == "Azmeri Reliquary Key" "Tangmazu's Reliquary Key" "Zarokh's Reliquary Key: Against the Darkness"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 0 255 255
 SetBorderColor 255 0 255 255
 SetBackgroundColor 255 255 255 244
@@ -368,7 +368,7 @@ MinimapIcon 0 Pink Star
 
 Show # Market tier SS | Fragments
 BaseType == "Breachlord Sac" "Kulemak's Invitation" "Raven's Reflection" "Simulacrum"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
 SetBackgroundColor 255 255 255 244
@@ -378,7 +378,7 @@ MinimapIcon 0 Blue Star
 
 Show # Market tier SS | Fragments
 BaseType == "Ancient Crisis Fragment" "Faded Crisis Fragment" "Weathered Crisis Fragment"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
 SetBackgroundColor 255 255 255 244
@@ -388,7 +388,7 @@ MinimapIcon 0 Blue Star
 
 Show # Market tier SS | Fragments
 BaseType == "Sevira's First Signet" "Sevira's Second Signet" "Sevira's Third Signet"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
 SetBackgroundColor 255 255 255 244
@@ -398,7 +398,7 @@ MinimapIcon 0 Blue Star
 
 Show # Market tier SS | Fragments
 BaseType == "The Arbiter's Reliquary Key" "The Trialmaster's Reliquary Key" "Xesht's Reliquary Key"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
 SetBackgroundColor 255 255 255 244
@@ -408,7 +408,7 @@ MinimapIcon 0 Blue Star
 
 Show # Market tier S | Fragments
 BaseType == "An Audience with the King" "Head of the King"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -418,7 +418,7 @@ MinimapIcon 0 Red Star
 
 Show # Market tier S | Fragments
 BaseType == "Olroth's Reliquary Key" "Ritualistic Reliquary Key"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -428,7 +428,7 @@ MinimapIcon 0 Red Star
 
 Show # Market tier S | Fragments
 BaseType == "Origin Core" "Origin Spark"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -496,7 +496,7 @@ SetBackgroundColor 64 41 19 244
 
 Show # Market tier SSS | Abyss
 BaseType == "Tecrod's Gaze" "Ulaman's Gaze"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 0 255 255
 SetBorderColor 255 0 255 255
 SetBackgroundColor 255 255 255 244
@@ -506,7 +506,7 @@ MinimapIcon 0 Pink Star
 
 Show # Market tier SS | Abyss
 BaseType == "Amanamu's Gaze" "Ancient Collarbone" "Ancient Jawbone" "Ancient Rib"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
 SetBackgroundColor 255 255 255 244
@@ -516,7 +516,7 @@ MinimapIcon 0 Blue Star
 
 Show # Market tier S | Abyss
 BaseType == "Altered Collarbone" "Kurgal's Gaze"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -567,7 +567,7 @@ SetBackgroundColor 22 38 12 244
 Show # Market tier SS | SkillGems
 BaseType "Uncut Skill Gem"
 GemLevel == 20
-SetFontSize 36
+SetFontSize 45
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
 SetBackgroundColor 255 255 255 244
@@ -798,7 +798,7 @@ AreaLevel >= 71
 Show # Market tier SS | SpiritGems
 BaseType "Uncut Spirit Gem"
 GemLevel == 20
-SetFontSize 36
+SetFontSize 45
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
 SetBackgroundColor 255 255 255 244
@@ -809,7 +809,7 @@ MinimapIcon 0 Blue Star
 Show # Market tier S | SpiritGems
 BaseType "Uncut Spirit Gem"
 GemLevel == 8
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -1012,32 +1012,32 @@ AreaLevel >= 71
 Show # Market tier SSS | LineageSupportGems
 BaseType == "Atalui's Bloodletting" "Atziri's Communion" "Dialla's Desire" "Esh's Radiance" "Her Declaration" "Khatal's Rejuvenation" "Rakiata's Flow" "Rigwald's Ferocity" "Seraph's Heart" "Silas' Hunger" "Tul's Stillness" "Uhtred's Augury" "Uhtred's Exodus" "Uul-Netol's Embrace" "Vorana's Siege" "Xoph's Pyre"
 SetFontSize 45
-SetTextColor 116 201 190 255
-SetBorderColor 116 201 190 255
-SetBackgroundColor 13 13 13 244
-MinimapIcon 0 Cyan Star
-PlayEffect Cyan
+SetTextColor 255 0 255 255
+SetBorderColor 255 0 255 255
+SetBackgroundColor 255 255 255 244
 PlayAlertSound 6 100
+PlayEffect Pink Temp
+MinimapIcon 0 Pink Star
 
 Show # Market tier SS | LineageSupportGems
 BaseType == "Amanamu's Tithe" "Breachlord's Rift" "Lundara's Gale" "Medved's Felling" "Mórrigan's Insight" "Sevira's Devotion" "Uhtred's Omen" "Zerphi's Infamy"
 SetFontSize 45
-SetTextColor 116 201 190 255
-SetBorderColor 116 201 190 255
-SetBackgroundColor 13 13 13 244
-MinimapIcon 0 Cyan Star
-PlayEffect Cyan
+SetTextColor 0 92 255 255
+SetBorderColor 0 92 255 255
+SetBackgroundColor 255 255 255 244
 PlayAlertSound 6 100
+PlayEffect Blue Temp
+MinimapIcon 0 Blue Star
 
 Show # Market tier S | LineageSupportGems
 BaseType == "Breachlord's Amalgam" "Esh's Prowess" "Garukhan's Resolve" "Greatwolf's Bane" "Hyrri's Draw"
 SetFontSize 45
-SetTextColor 116 201 190 255
-SetBorderColor 116 201 190 255
-SetBackgroundColor 13 13 13 244
-MinimapIcon 0 Cyan Star
-PlayEffect Cyan
+SetTextColor 255 44 0 255
+SetBorderColor 255 44 0 255
+SetBackgroundColor 255 255 255 244
 PlayAlertSound 6 100
+PlayEffect Red Temp
+MinimapIcon 0 Red Star
 
 Show # Market tier A | LineageSupportGems
 BaseType == "Arbiter's Ignition" "Arbiter's Reach" "Doedre's Undoing"
@@ -1098,7 +1098,7 @@ PlayAlertSound 2 55
 
 Show # Market tier SS | Essences
 BaseType == "Bloodbound Essence"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
 SetBackgroundColor 255 255 255 244
@@ -1108,7 +1108,7 @@ MinimapIcon 0 Blue Star
 
 Show # Market tier S | Essences
 BaseType == "Essence of Horror" "Essence of Hysteria" "Essence of the Sanguar"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -1181,7 +1181,7 @@ MinimapIcon 0 Blue Star
 
 Show # Market tier SSS | SoulCores
 BaseType == "Guatelitzi's Thesis" "Jiquani's Thesis" "Raven-Touched Shard"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 0 255 255
 SetBorderColor 255 0 255 255
 SetBackgroundColor 255 255 255 244
@@ -1191,7 +1191,7 @@ MinimapIcon 0 Pink Star
 
 Show # Market tier SS | SoulCores
 BaseType == "Jiquani's Soul Core of Quaking" "Jiquani's Soul Core of Radiance" "Jiquani's Soul Core of Severing" "Opiloti's Soul Core of Assault" "Quipolatl's Thesis" "Soul Core of Azcapa" "Tzamoto's Soul Core of Ferocity"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
 SetBackgroundColor 255 255 255 244
@@ -1201,7 +1201,7 @@ MinimapIcon 0 Blue Star
 
 Show # Market tier S | SoulCores
 BaseType == "Atziri's Soul Core of Devotion" "Atziri's Soul Core of Vitality" "Jiquani's Soul Core of Malediction" "Quipolatl's Soul Core of Flow" "Soul Core of Jiquani"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -1252,7 +1252,7 @@ SetBackgroundColor 65 11 17 244
 
 Show # Market tier SSS | Idols
 BaseType == "Bat Idol" "Carved Majesty"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 0 255 255
 SetBorderColor 255 0 255 255
 SetBackgroundColor 255 255 255 244
@@ -1262,7 +1262,7 @@ MinimapIcon 0 Pink Star
 
 Show # Market tier SS | Idols
 BaseType == "Carved Tenacity" "Idol of Ralakesh"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
 SetBackgroundColor 255 255 255 244
@@ -1272,7 +1272,7 @@ MinimapIcon 0 Blue Star
 
 Show # Market tier S | Idols
 BaseType == "Carved Cunning" "Idol of Greust" "Idol of Sirrius"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -1354,7 +1354,7 @@ SetBackgroundColor 34 18 58 244
 
 Show # Market tier SSS | Runes
 BaseType == "Aldur's Legacy" "Emergent Protection" "Emergent Vigour"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 0 255 255
 SetBorderColor 255 0 255 255
 SetBackgroundColor 255 255 255 244
@@ -1364,7 +1364,7 @@ MinimapIcon 0 Pink Star
 
 Show # Market tier SS | Runes
 BaseType == "Emergent Possibility"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
 SetBackgroundColor 255 255 255 244
@@ -1374,7 +1374,7 @@ MinimapIcon 0 Blue Star
 
 Show # Market tier SS | Runes
 BaseType == "Greater Rune of Alacrity"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
 SetBackgroundColor 255 255 255 244
@@ -1384,7 +1384,7 @@ MinimapIcon 0 Blue Star
 
 Show # Market tier S | Runes
 BaseType == "Astrid's Creativity" "Cadigan's Epiphany" "Kolr's Hunt" "Masterwork Rune" "Perfect Adept Rune" "Perfect Body Rune" "Perfect Charging Rune" "Perfect Desert Rune" "Perfect Glacial Rune" "Perfect Inspiration Rune" "Perfect Iron Rune" "Perfect Mind Rune" "Perfect Rebirth Rune" "Perfect Resolve Rune" "Perfect Robust Rune" "Perfect Stone Rune" "Perfect Storm Rune" "Perfect Ward Rune" "Serle's Triumph"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -1394,7 +1394,7 @@ MinimapIcon 0 Red Star
 
 Show # Market tier S | Runes
 BaseType == "Greater Rune of Leadership"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -1605,7 +1605,7 @@ AreaLevel >= 71
 
 Show # Market tier SSS | Ritual
 BaseType == "Omen of Light" "Omen of Secret Compartments" "Omen of the Hunt"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 0 255 255
 SetBorderColor 255 0 255 255
 SetBackgroundColor 255 255 255 244
@@ -1615,7 +1615,7 @@ MinimapIcon 0 Pink Star
 
 Show # Market tier SS | Ritual
 BaseType == "Omen of Abyssal Echoes" "Omen of Chance" "Omen of Dextral Annulment" "Omen of Dextral Erasure" "Omen of Reinforcements" "Omen of Sinistral Annulment" "Omen of Sinistral Erasure" "Omen of Whittling"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
 SetBackgroundColor 255 255 255 244
@@ -1625,7 +1625,7 @@ MinimapIcon 0 Blue Star
 
 Show # Market tier S | Ritual
 BaseType == "Uhtred's Saga"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -1706,7 +1706,7 @@ AreaLevel >= 71
 
 Show # Market tier SSS | Expedition
 BaseType == "Perfect Flux"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 0 255 255
 SetBorderColor 255 0 255 255
 SetBackgroundColor 255 255 255 244
@@ -1752,7 +1752,7 @@ AreaLevel >= 71
 
 Show # Market tier SS | Delirium
 BaseType == "Concentrated Liquid Isolation" "Concentrated Liquid Suffering"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
 SetBackgroundColor 255 255 255 244
@@ -1762,7 +1762,7 @@ MinimapIcon 0 Blue Star
 
 Show # Market tier S | Delirium
 BaseType == "Ancient Potent Liquid Contempt" "Concentrated Liquid Fear" "Potent Liquid Ferocity"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -1830,7 +1830,7 @@ AreaLevel >= 71
 
 Show # Market tier S | Breach
 BaseType == "Breachstone" "Refined Necrotic Catalyst"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -1953,7 +1953,7 @@ AreaLevel >= 76
 
 Show # Market tier S | Verisium
 BaseType == "Celestial Alloy"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -2016,7 +2016,7 @@ AreaLevel >= 71
 
 Show # Market tier SS | Forgemarks
 BaseType == "Eternal Gold"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
 SetBackgroundColor 255 255 255 244
@@ -2026,7 +2026,7 @@ MinimapIcon 0 Blue Star
 
 Show # Market tier SS | Forgemarks
 BaseType == "Sovereign Iron" "Undying Hide"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 0 92 255 255
 SetBorderColor 0 92 255 255
 SetBackgroundColor 255 255 255 244
@@ -2036,7 +2036,7 @@ MinimapIcon 0 Blue Star
 
 Show # Market tier S | Forgemarks
 BaseType == "Bloodvial of Eldra" "Bloodvial of Komaki"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -2046,7 +2046,7 @@ MinimapIcon 0 Red Star
 
 Show # Market tier S | Forgemarks
 BaseType == "Auric Gold"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244
@@ -2056,7 +2056,7 @@ MinimapIcon 0 Red Star
 
 Show # Market tier S | Forgemarks
 BaseType == "Sanguine Iron"
-SetFontSize 36
+SetFontSize 45
 SetTextColor 255 44 0 255
 SetBorderColor 255 44 0 255
 SetBackgroundColor 255 255 255 244

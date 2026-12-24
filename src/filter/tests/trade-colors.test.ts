@@ -37,8 +37,14 @@ await test('the S series looks the same in every mechanic', () => {
   const border = (name: string) => command(rules.find((rule) => tags(rule, 'BaseType').includes(name))!, 'SetBorderColor');
   assert.equal(border('Divine Orb'), '255 44 0 255');
   assert.equal(border('Perfect Iron Rune'), '255 44 0 255');
-  // Lineage gems are the exception: they wear their tooltip colours at every price.
-  assert.equal(border("Medved's Felling"), '116 201 190 255');
+  // No exceptions: every rule of an S-series tier carries exactly the same actions, whatever it matches.
+  assert.equal(border("Medved's Felling"), '0 92 255 255');
+  for (const tier of ['SSS', 'SS', 'S']) {
+    const looks = rules.filter((rule) => rule.header.startsWith(`Show # Market tier ${tier} `) || rule.header === `Show # Market tier ${tier}`)
+      .map((rule) => rule.lines.filter((line) => /^\s*(?:Set|Play|Minimap)/u.test(line)).join('\n'));
+    assert.ok(new Set(looks).size <= 1, `tier ${tier} looks differently between rules`);
+    assert.ok(looks.every((look) => look.includes('SetFontSize 45')), `tier ${tier} must use size 45`);
+  }
   assert.notEqual(border('Iron Rune'), '255 44 0 255');
 });
 
