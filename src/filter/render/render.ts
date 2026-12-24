@@ -6,6 +6,7 @@ import { styleForgemarks } from './forgemarks.ts';
 import { currencyLabels, currencyPool } from '#market/currency';
 import { marketPools, pooledTier, tiers } from '#market/tiers';
 import { poolActions, skillGemActions, styleFamily, uncutGemColors } from './pool-style.ts';
+import { followUrl, siteUrl } from '../../studio/public-links.ts';
 
 const iconSize = { Large: 0, Normal: 1, Small: 2 } as const;
 
@@ -151,6 +152,8 @@ export function renderFilter(market: Market, fallback: string): { filter: string
   const header = [
     '# let_me_in_filter | Path of Exile 2 1.0',
     `# League: ${market.league} | Market snapshot (UTC): ${market.fetchedAt}`,
+    `# Site: ${siteUrl}`,
+    `# Follow in game: ${followUrl}`,
   ].join('\n');
   const lowCurrency = [...pools].filter(([pool]) => Object.hasOwn(currencyLabels, pool))
     .flatMap(([, currency]) => currency.quotes

@@ -1,5 +1,7 @@
 # Let Me In Filter
 
+**Сайт:** https://thisviolethydra.github.io/let_me_in_filter/ · **Подписаться в игре:** https://pathofexile2.com/item-filter/3r6EYvIX
+
 Генератор лут-фильтра для Path of Exile 2 1.0. По умолчанию берёт текущую торговую лигу из poe.ninja и записывает `generated/let_me_in.filter`.
 
 Требуются Node.js 26+ и pnpm. Для генератора достаточно стандартной библиотеки Node.js.
