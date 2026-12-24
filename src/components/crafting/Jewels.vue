@@ -20,6 +20,14 @@
       <p>Вставляй по очереди в поиск тайника. Камни сначала опознай, EN/RU должен совпадать с языком игры. Строки узкие и показывают кандидатов, а не цену: перед продажей сделай прайс-чек. Пара «урон от чар + скорость чар» проверена 24 декабря: с восстановлением маны за убийство просят от 3–4 Chaos.</p>
     </div>
 
+    <div class="market">
+      <a v-for="entry in marketLinks" :key="entry.rarity" :href="marketSearch(entry)" target="_blank" rel="noopener">
+        <strong>{{ entry.title }} на трейде ↗</strong>
+        <small>все камни · {{ entry.note }}</small>
+      </a>
+      <p>Свежие лоты за 3 дня, дорогие сверху, потолок отсекает скам-ценники. Это цены продавцов, а не продажи.</p>
+    </div>
+
     <div class="picker">
       <nav class="segment" aria-label="Цвет самоцвета">
         <button v-for="entry in jewels" :key="entry.id" :aria-pressed="jewel.id === entry.id" @click="color = entry.id">
@@ -156,6 +164,28 @@ function money(name: string): string {
   return '≈ ' + Math.round(value / exalted).toLocaleString('ru') + ' Ex';
 }
 
+// Вилка в эквиваленте Exalted: снизу отсекается мусор, сверху ценники, по которым не покупают.
+const marketLinks = [
+  { rarity: 'magic', title: 'Магические', note: 'от 30 до 1500 Ex', min: 30, max: 1500 },
+  { rarity: 'rare', title: 'Редкие', note: 'от 100 до 6000 Ex', min: 100, max: 6000 },
+] as const;
+
+function marketSearch({ rarity, min, max }: typeof marketLinks[number]): string {
+  return search({
+    status: { option: 'securable' },
+    filters: {
+      type_filters: { filters: { category: { option: 'jewel' }, rarity: { option: rarity } } },
+      misc_filters: { filters: { corrupted: { option: 'false' } } },
+      trade_filters: { filters: { price: { min, max }, indexed: { option: '3days' } } },
+    },
+  }, 'desc');
+}
+
+function search(query: object, price: 'asc' | 'desc'): string {
+  return 'https://' + (language.value === 'EN' ? 'www' : 'ru') + '.pathofexile.com/trade2/search/poe2/'
+    + encodeURIComponent(league) + '?q=' + encodeURIComponent(JSON.stringify({ query, sort: { price } }));
+}
+
 function trade(rarity: 'magic' | 'rare'): string {
   const query = {
     type: language.value === 'EN' ? jewel.value.base : jewel.value.ru,
@@ -166,8 +196,7 @@ function trade(rarity: 'magic' | 'rare'): string {
     },
   };
 
-  return 'https://' + (language.value === 'EN' ? 'www' : 'ru') + '.pathofexile.com/trade2/search/poe2/'
-    + encodeURIComponent(league) + '?q=' + encodeURIComponent(JSON.stringify({ query, sort: { price: 'asc' } }));
+  return search(query, 'asc');
 }
 </script>
 
@@ -190,6 +219,12 @@ button:hover,button[aria-pressed=true] { background:#2b3a55 }
 .stash > div { display:flex; flex-direction:column; justify-content:space-between; gap:4px; min-width:0 }
 .stash p { grid-column:1 / -1; margin:0; font-size:13px }
 @container (max-width:700px) { .stash { grid-template-columns:minmax(0,1fr) } }
+.market { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px; margin-top:16px }
+.market a { display:block; padding:12px 16px; background:#1a2436; border:1px solid #2a364d; border-radius:14px }
+.market a:hover { background:#2b3a55 }
+.market strong { display:block; font-weight:600 }
+.market p { grid-column:1 / -1; margin:0; font-size:13px }
+@container (max-width:520px) { .market { grid-template-columns:minmax(0,1fr) } }
 .picker { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin-block:22px 16px }
 .howto,.howto:hover,.howto[aria-expanded=true] { padding:6px 0; border:0; border-radius:0; background:none; color:#9ccaff; border-bottom:1px dashed currentcolor }
 .howto:hover { color:white }
