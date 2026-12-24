@@ -68,7 +68,7 @@ const groups = computed(() => {
 const looks = computed(() => [
   { rule: data.value.jackpot, sample: 'Archon Crown', title: 'SSS: дырок как после удачного проклятия', note: 'Колонка «С проклятием»: любая вещь, обычная, синяя или редкая.' },
   { rule: data.value.top, sample: 'Ancestral Tiara', title: 'S: топ-база с дыркой сверх сферы', note: 'Только базы из списка ниже.' },
-  { rule: data.value.extra, sample: 'Iron Hat', title: 'Зелёная рамка и значок на карте', note: 'Остальные вещи с дыркой сверх сферы без проклятия, редкие тоже.' },
+  { rule: data.value.extra, sample: 'Iron Hat', title: 'Зелёная рамка и значок на карте', note: 'Остальные белые и синие вещи с дыркой сверх сферы без проклятия. Редкие не подсвечиваются.' },
 ].flatMap(({ rule, ...look }) => rule ? [{ ...look, style: labelStyle(rule) }] : []));
 </script>
 

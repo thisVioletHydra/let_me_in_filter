@@ -2306,24 +2306,6 @@ SetBorderColor 140 77 235 255
 SetBackgroundColor 45 35 49 244
 MinimapIcon 1 Purple Cross
 
-Show # Extra socket | rare
-Rarity Rare
-Class == "Boots" "Gloves" "Helmets" "Tower Shields" "Crest Shields" "Targes" "Bucklers" "Foci" "Wands" "Sceptres" "One Hand Maces" "One Hand Swords" "Daggers" "Spears"
-Sockets >= 2
-Corrupted False
-SetBorderColor 49 153 97 244
-SetFontSize 40
-MinimapIcon 2 Green Diamond
-
-Show # Extra socket | rare
-Rarity Rare
-Class == "Body Armours" "Bows" "Crossbows" "Quarterstaves" "Staves" "Two Hand Maces" "Two Hand Swords" "Talismans"
-Sockets >= 3
-Corrupted False
-SetBorderColor 49 153 97 244
-SetFontSize 40
-MinimapIcon 2 Green Diamond
-
 Hide # Loot Studio chance preset
 Rarity == Normal
 BaseType == "Utility Belt" "Silver Charm" "Leather Vest" "Gargantuan Mana Flask" "Commander Sword" "Giant Maul" "Primed Quiver" "Morning Star" "Bloodstone Amulet" "Conqueror Plate" "Plumed Cap" "Stellar Amulet" "Gold Ring" "Sapphire Ring" "Attuned Wand" "Siphoning Wand"
