@@ -34,7 +34,7 @@ for (const path of ['../data/originFilter.filter', '../../../pages-data/let_me_i
       .flatMap((rule) => tags(rule, 'BaseType'));
     assert.deepEqual([...new Set(highlighted)].sort(), profitable);
     assert.doesNotMatch(header({ base: 'Freebooter Cap', itemClass: 'Helmets', rarity: 'Magic', itemLevel: 81 }), /craft bases|Magic bases/iu);
-    assert.equal(header({ base: 'Iron Hat', itemClass: 'Helmets', sockets: 2 }), 'Show # Extra socket');
+    assert.doesNotMatch(header({ base: 'Iron Hat', itemClass: 'Helmets', sockets: 2 }), /Extra socket/u);
 
     // The purple frame belongs to priced recipes only.
     for (const rule of rules.filter((entry) => entry.lines.some((line) => line.includes('140 77 235')))) {

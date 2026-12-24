@@ -130,8 +130,8 @@ PlayEffect Red Temp
 MinimapIcon 0 Red Star
 
 Show # Extra socket
-Rarity Normal Magic
-Class == "Boots" "Gloves" "Helmets" "Tower Shields" "Crest Shields" "Targes" "Bucklers" "Foci" "Wands" "Sceptres" "One Hand Maces" "One Hand Swords" "Daggers" "Spears"
+Rarity Normal
+BaseType == "Polished Bracers" "Blacksteel Gauntlets" "Tawhoan Tower Shield"
 ItemLevel >= 80
 Sockets >= 2
 Corrupted False
@@ -140,8 +140,18 @@ SetFontSize 40
 MinimapIcon 2 Green Diamond
 
 Show # Extra socket
-Rarity Normal Magic
-Class == "Body Armours" "Bows" "Crossbows" "Quarterstaves" "Staves" "Two Hand Maces" "Two Hand Swords" "Talismans"
+Rarity Normal
+BaseType == "Warlord Cuirass"
+ItemLevel >= 80
+Sockets >= 3
+Corrupted False
+SetBorderColor 49 153 97 244
+SetFontSize 40
+MinimapIcon 2 Green Diamond
+
+Show # Extra socket
+Rarity Magic
+BaseType == "Feathered Raiment"
 ItemLevel >= 80
 Sockets >= 3
 Corrupted False

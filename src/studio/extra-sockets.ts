@@ -22,13 +22,12 @@ export function extraSockets(rules: Rule[]) {
   const own = rules.filter((rule) => rule.header.startsWith(header));
   const jackpot = own.filter((rule) => rule.header === `${header} | SSS`);
   const bases = own.filter((rule) => rule.header === `${header} | S`);
-  const extra = own.filter((rule) => rule.header === header);
 
-  // One row per socket limit: the orb gives one less than a drop can have.
-  const limits = extra.map((rule) => ({
-    orb: minimum(rule) - 1,
-    drop: minimum(rule),
-    vaal: minimum(jackpot.find((entry) => tags(entry, 'Class')[0] === tags(rule, 'Class')[0]) ?? rule),
+  // One row per socket limit. A jackpot is one socket above what a drop can have.
+  const limits = jackpot.map((rule) => ({
+    orb: minimum(rule) - 2,
+    drop: minimum(rule) - 1,
+    vaal: minimum(rule),
     classes: tags(rule, 'Class').map((name) => ({ name, ru: classNames[name] ?? name })),
   }));
 
@@ -36,7 +35,7 @@ export function extraSockets(rules: Rule[]) {
     limits,
     jackpot: jackpot[0],
     top: bases[0],
-    extra: extra[0],
+    extra: own.find((rule) => rule.header === header),
     level: Number(command(bases[0] ?? { header: '', lines: [] } as unknown as Rule, 'ItemLevel').replace(/\D/gu, '')),
   };
 }
