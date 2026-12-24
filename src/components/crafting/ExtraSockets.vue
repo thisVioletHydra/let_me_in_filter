@@ -142,7 +142,7 @@ details { margin-bottom:10px }
 summary { cursor:pointer; margin-bottom:8px }
 .looks { display:grid; gap:10px }
 .looks li { display:flex; align-items:center; gap:16px }
-.label { flex:none; width:250px; line-height:1.3; white-space:nowrap; padding:6px 10px; border:2px solid; text-align:center }
+.label { flex:none; width:280px; line-height:1.3; white-space:nowrap; padding:6px 10px; border:2px solid; text-align:center }
 table { width:100%; border-collapse:collapse; background:#1a2436 }
 th,td { padding:10px 14px; border:1px solid #2a364d; text-align:left; font-weight:400 }
 thead th { color:#93a1ba; font-size:13px }
