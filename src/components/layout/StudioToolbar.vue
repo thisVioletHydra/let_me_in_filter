@@ -43,10 +43,9 @@
         <dd><time :datetime="market.fetchedAt">{{ marketTime }}</time></dd>
       </div>
     </dl>
-    <div v-if="pages" class="user-settings" role="status">
+    <div v-if="pages && (dirty || settings || baseRules.length || mapChanges.length)" class="user-settings" role="status">
       <span v-if="dirty" class="unsaved" title="Настройки сохранятся в этом браузере, когда скачаешь фильтр">● Не сохранено</span>
-      <span v-else-if="settings || baseRules.length || mapChanges.length" title="Настройки лежат в этом браузере">✓ Сохранено</span>
-      <span v-else class="default" title="Ты пока ничего не менял. Изменения сохранятся в этом браузере">Стандартные настройки</span>
+      <span v-else title="Настройки лежат в этом браузере">✓ Сохранено</span>
       <button v-if="settings || baseRules.length || mapChanges.length" type="button" class="text-button" @click="resetSettings">
         Сбросить всё
       </button>
@@ -65,6 +64,9 @@
       <button class="button" :class="{ primary: !connected }" aria-label="Скачать .filter" @click="exportFilter">
         <Download :size="17" /><span>{{ connected ? 'Экспорт' : 'Скачать .filter' }}</span>
       </button>
+      <a class="button follow-link" :href="followUrl" target="_blank" rel="noopener" title="Фильтр на сайте GGG: нажми Follow, и обновления придут в игру сами">
+        <BellPlus :size="17" /><span>Follow</span>
+      </a>
       <button v-if="connected" class="button primary" :disabled="saving || loading" @click="save">
         {{ saving ? 'Записываю…' : 'Сохранить в игру' }}
       </button>
@@ -76,12 +78,13 @@
 import type { useStudioDocument } from '../../composables/use-studio-document.ts';
 import type { useStudioPrices } from '../../composables/use-studio-prices.ts';
 
-import { ClipboardCopy, Download, ShieldCheck, Upload } from 'lucide-vue-next';
+import { BellPlus, ClipboardCopy, Download, ShieldCheck, Upload } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { mapChanges } from '../../studio/map-changes.ts';
 import { baseRules } from '../../studio/base-rules.ts';
 import { formatPrice, moneyIcons } from '../../composables/use-studio-prices.ts';
 
+import { followUrl } from '../../studio/public-links.ts';
 import initialBuildHash from 'virtual:studio-build';
 
 const props = defineProps<{
@@ -152,9 +155,12 @@ import.meta.hot?.on('studio:build', (hash: unknown) => {
 </script>
 
 <style scoped>
+/* The label stays on narrow screens, where other buttons turn into icons. */
+.topbar .follow-link span { display: inline; }
+.follow-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text); text-decoration: none; white-space: nowrap; }
+.follow-link:hover { background: #465571; color: white; }
 .user-settings { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; font-size: 12px; color: #79dbba; white-space: nowrap; }
 .user-settings .unsaved { color: #ffca8e; }
-.user-settings .default { color: var(--muted); }
 .user-settings + .top-actions { margin-inline-start: 0; }
 .topbar .market-rates .snapshot {
   display: grid;

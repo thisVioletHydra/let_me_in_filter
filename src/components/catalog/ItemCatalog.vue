@@ -6,7 +6,7 @@
         <a :href="`https://github.com/thisVioletHydra/let_me_in_filter/commit/${commit.hash}`" target="_blank" rel="noopener" title="Последнее обновление сайта">{{ commit.hash }}</a>
         · <time :datetime="commit.date">{{ updatedAt }}</time>
       </p>
-      <a class="follow" :href="followUrl" target="_blank" rel="noopener" title="Фильтр на сайте GGG: нажми Follow, и обновления придут в игру сами"><BellPlus :size="17" /> Подписаться в игре</a>
+      <a class="follow" :href="followUrl" target="_blank" rel="noopener" title="Фильтр на сайте GGG: нажми Follow, и обновления придут в игру сами"><BellPlus :size="17" /> Follow</a>
       <button v-for="entry in shortcuts" :key="entry.name" :aria-pressed="group === entry.name" @click="open(entry.name)">
         <component :is="entry.icon" :size="17" />{{ entry.name }}<small>{{ entry.count }}</small>
       </button>
@@ -58,7 +58,6 @@
           <button aria-label="Список" :aria-pressed="list" @click="list = true"><List :size="19" /></button>
         </div>
       </div>
-      <a class="follow narrow" :href="followUrl" target="_blank" rel="noopener"><BellPlus :size="17" /> Подписаться в игре</a>
       <label class="lookup">
         <Search :size="19" />
         <input ref="field" v-model="query" type="search" placeholder="Название, эффект или число…" aria-label="Поиск по каталогу" aria-keyshortcuts="/" @keydown="navigate">
