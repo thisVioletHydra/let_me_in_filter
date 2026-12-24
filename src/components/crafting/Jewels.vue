@@ -25,7 +25,7 @@
         <strong>{{ entry.title }} на трейде ↗</strong>
         <small>все камни · {{ entry.note }}</small>
       </a>
-      <p>Свежие лоты за 3 дня, дорогие сверху, потолок отсекает скам-ценники. Это цены продавцов, а не продажи.</p>
+      <p>Свежие лоты за 3 дня, дешёвые сверху; клик по цене лота переворачивает порядок. Это цены продавцов, а не продажи: у потолка много неходового.</p>
     </div>
 
     <div class="picker">
@@ -178,10 +178,10 @@ function marketSearch({ rarity, min, max }: typeof marketLinks[number]): string 
       misc_filters: { filters: { corrupted: { option: 'false' } } },
       trade_filters: { filters: { price: { min, max }, indexed: { option: '3days' } } },
     },
-  }, 'desc');
+  }, 'asc');
 }
 
-function search(query: object, price: 'asc' | 'desc'): string {
+function search(query: object, price: 'asc'): string {
   return 'https://' + (language.value === 'EN' ? 'www' : 'ru') + '.pathofexile.com/trade2/search/poe2/'
     + encodeURIComponent(league) + '?q=' + encodeURIComponent(JSON.stringify({ query, sort: { price } }));
 }
