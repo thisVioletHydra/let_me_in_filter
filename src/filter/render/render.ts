@@ -5,7 +5,7 @@ import { listExchange } from '#filter/render/tier-list';
 import { styleForgemarks } from './forgemarks.ts';
 import { currencyLabels, currencyPool } from '#market/currency';
 import { marketPools, pooledTier, tiers } from '#market/tiers';
-import { poolActions, skillGemActions, styleFamily, uncutGemColors } from './pool-style.ts';
+import { essenceActions, poolActions, rareEssences, skillGemActions, styleFamily, uncutGemColors } from './pool-style.ts';
 import { followUrl, siteUrl } from '../../studio/public-links.ts';
 
 const iconSize = { Large: 0, Normal: 1, Small: 2 } as const;
@@ -171,7 +171,7 @@ export function renderFilter(market: Market, fallback: string): { filter: string
     // Preserve market cutoffs shared with Studio, excluding unsupported names only from the filter.
     const quotes = poolQuotes.filter(({ name }) => acceptsExactBase(name, pool));
     items += quotes.length;
-    const groups = new Map<string, { names: string[], family: string, tier: typeof tiers[number][0], skill: boolean, uncut: boolean, level?: number, hideAt?: number }>();
+    const groups = new Map<string, { names: string[], family: string, tier: typeof tiers[number][0], skill: boolean, uncut: boolean, rare: boolean, level?: number, hideAt?: number }>();
     const verisium = pool === 'Verisium' ? quotes.find(({ name }) => name === 'Verisium') : undefined;
     if (verisium) {
       const stacks = new Set<number>();
@@ -199,12 +199,14 @@ export function renderFilter(market: Market, fallback: string): { filter: string
       const tier = pooledTier(divines, cutoffs);
       const keepGem = pool === 'LineageSupportGems'
         || (gemLevel !== undefined && (gemLevel >= 19 || (pool === 'SupportGems' && gemLevel >= 4)));
-      const hideAt = keepGem || alwaysVisible.has(name) ? undefined : hideFrom(tier, divines);
+      const essence = pool === 'Essences';
+      const rare = essence && (rareEssences.has(name) || topTiers.has(tier));
+      const hideAt = keepGem || essence || alwaysVisible.has(name) ? undefined : hideFrom(tier, divines);
       const skill = name === 'Uncut Skill Gem';
       const uncut = /^Uncut (?:Skill|Spirit|Support) Gem$/u.test(name);
       const family = styleFamily(pool, name);
-      const key = JSON.stringify([family, tier, gemLevel, hideAt, skill, uncut]);
-      const group = groups.get(key) ?? { names: [], family, tier, skill, uncut, level: gemLevel, hideAt };
+      const key = JSON.stringify([family, tier, gemLevel, hideAt, skill, uncut, rare]);
+      const group = groups.get(key) ?? { names: [], family, tier, skill, uncut, rare, level: gemLevel, hideAt };
       group.names.push(name);
       groups.set(key, group);
     }
@@ -218,7 +220,8 @@ export function renderFilter(market: Market, fallback: string): { filter: string
 
         const top = topTiers.has(tier);
         const regular = top || Object.hasOwn(currencyLabels, pool) ? currencyActions(tier) : poolActions(group.family, tier);
-        const actions = pool === 'LineageSupportGems' ? lineageActions(tier) : regular;
+        const own = pool === 'LineageSupportGems' ? lineageActions(tier) : regular;
+        const actions = pool === 'Essences' ? essenceActions(group.rare) : own;
         const names = group.names.sort();
 
         for (let start = 0; start < names.length; start += 20) {
@@ -226,7 +229,7 @@ export function renderFilter(market: Market, fallback: string): { filter: string
           blocks.push(...displayRules(`Show # Market tier ${tier}${suffix}`, [
             `BaseType${group.uncut ? '' : ' =='} ${tokens.join(' ')}`,
             ...(group.level === undefined ? [] : [`GemLevel == ${group.level}`]),
-          ], top || pool === 'LineageSupportGems' ? actions : group.skill ? skillGemActions(group.level ?? 0) : group.uncut ? [...actions.filter((line) => !/^Set(?:Text|Border|Background)Color /u.test(line)), ...uncutGemColors] : actions, group.hideAt));
+          ], top || pool === 'LineageSupportGems' || pool === 'Essences' ? actions : group.skill ? skillGemActions(group.level ?? 0) : group.uncut ? [...actions.filter((line) => !/^Set(?:Text|Border|Background)Color /u.test(line)), ...uncutGemColors] : actions, group.hideAt));
         }
       }
     }

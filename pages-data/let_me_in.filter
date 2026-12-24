@@ -1128,76 +1128,83 @@ PlayAlertSound 2 55
 
 Show # Market tier S | Essences
 BaseType == "Essence of Horror" "Essence of Hysteria"
-SetFontSize 36
-SetTextColor 255 44 0 255
-SetBorderColor 255 44 0 255
-SetBackgroundColor 255 255 255 244
-PlayAlertSound 6 100
-PlayEffect Red Temp
+SetFontSize 45
+SetTextColor 139 0 0 255
+SetBorderColor 230 217 232 255
+SetBackgroundColor 255 170 240 244
+PlayEffect Red
 MinimapIcon 0 Red Star
+PlayAlertSound 3 300
 
 Show # Market tier A | Essences
-BaseType == "Essence of Abrasion" "Essence of Delirium" "Essence of Insanity" "Essence of Opulence" "Essence of the Abyss" "Essence of the Body" "Essence of the Breach" "Greater Essence of Haste" "Greater Essence of Opulence" "Lesser Essence of Abrasion" "Lesser Essence of Opulence" "Perfect Essence of Battle" "Perfect Essence of Enhancement" "Perfect Essence of Haste"
-SetFontSize 36
-SetTextColor 200 222 255 255
-SetBorderColor 90 136 211 255
-SetBackgroundColor 34 54 103 244
-MinimapIcon 1 Blue Diamond
-PlayEffect Blue Temp
-PlayAlertSound 2 85
+BaseType == "Essence of Delirium" "Essence of Insanity"
+SetFontSize 45
+SetTextColor 139 0 0 255
+SetBorderColor 230 217 232 255
+SetBackgroundColor 255 170 240 244
+PlayEffect Red
+MinimapIcon 0 Red Star
+PlayAlertSound 3 300
+
+Show # Market tier A | Essences
+BaseType == "Essence of Abrasion" "Essence of Opulence" "Essence of the Abyss" "Essence of the Body" "Essence of the Breach" "Greater Essence of Haste" "Greater Essence of Opulence" "Lesser Essence of Abrasion" "Lesser Essence of Opulence" "Perfect Essence of Battle" "Perfect Essence of Enhancement" "Perfect Essence of Haste"
+SetFontSize 45
+SetTextColor 0 5 161 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 160 202 255 244
+PlayEffect Red
+MinimapIcon 0 Red Star
+PlayAlertSound 3 300
 
 Show # Market tier B | Essences
 BaseType == "Essence of Enhancement" "Essence of Haste" "Essence of Ruin" "Essence of Sorcery" "Greater Essence of Ruin" "Lesser Essence of Haste" "Perfect Essence of Command" "Perfect Essence of Grounding" "Perfect Essence of Opulence"
-SetFontSize 36
-SetTextColor 190 215 255 255
-SetBorderColor 82 125 196 255
-SetBackgroundColor 31 49 96 244
-MinimapIcon 2 Blue Diamond
-PlayAlertSound 2 55
+SetFontSize 45
+SetTextColor 0 5 161 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 160 202 255 244
+PlayEffect Red
+MinimapIcon 0 Red Star
+PlayAlertSound 3 300
 
 Show # Market tier C | Essences
 BaseType == "Essence of Command" "Essence of Grounding" "Essence of Ice" "Essence of Insulation" "Essence of Thawing" "Greater Essence of Abrasion" "Greater Essence of Command" "Lesser Essence of Ruin" "Perfect Essence of Abrasion" "Perfect Essence of Electricity" "Perfect Essence of Flames" "Perfect Essence of Ice" "Perfect Essence of Ruin" "Perfect Essence of Seeking" "Perfect Essence of the Infinite" "Perfect Essence of the Mind"
-SetFontSize 36
-SetTextColor 179 209 255 255
-SetBorderColor 75 113 181 255
-SetBackgroundColor 27 44 89 244
-MinimapIcon 2 Blue Diamond
+SetFontSize 45
+SetTextColor 0 5 161 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 160 202 255 244
+PlayEffect Red
+MinimapIcon 0 Red Star
+PlayAlertSound 3 300
 
 Show # Market tier D | Essences
 BaseType == "Essence of Electricity" "Essence of Flames" "Essence of Seeking" "Essence of the Infinite" "Greater Essence of Grounding" "Greater Essence of Insulation" "Greater Essence of Thawing" "Lesser Essence of Alacrity" "Lesser Essence of Command" "Lesser Essence of Electricity" "Lesser Essence of Grounding" "Lesser Essence of Seeking" "Lesser Essence of Sorcery" "Lesser Essence of the Body" "Lesser Essence of the Infinite" "Perfect Essence of Alacrity" "Perfect Essence of Sorcery" "Perfect Essence of Thawing"
-AreaLevel < 80
-SetFontSize 36
-SetTextColor 169 203 255 255
-SetBorderColor 67 102 167 255
-SetBackgroundColor 23 39 82 244
-
-Hide # Progression: Market tier D | Essences
-BaseType == "Essence of Electricity" "Essence of Flames" "Essence of Seeking" "Essence of the Infinite" "Greater Essence of Grounding" "Greater Essence of Insulation" "Greater Essence of Thawing" "Lesser Essence of Alacrity" "Lesser Essence of Command" "Lesser Essence of Electricity" "Lesser Essence of Grounding" "Lesser Essence of Seeking" "Lesser Essence of Sorcery" "Lesser Essence of the Body" "Lesser Essence of the Infinite" "Perfect Essence of Alacrity" "Perfect Essence of Sorcery" "Perfect Essence of Thawing"
-AreaLevel >= 80
+SetFontSize 45
+SetTextColor 0 5 161 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 160 202 255 244
+PlayEffect Red
+MinimapIcon 0 Red Star
+PlayAlertSound 3 300
 
 Show # Market tier E | Essences
 BaseType == "Essence of Alacrity" "Essence of Battle" "Essence of the Mind" "Greater Essence of Alacrity" "Greater Essence of Enhancement" "Greater Essence of Flames" "Greater Essence of Seeking" "Greater Essence of Sorcery" "Greater Essence of the Body" "Greater Essence of the Infinite" "Lesser Essence of Battle" "Lesser Essence of Enhancement" "Lesser Essence of Flames" "Lesser Essence of Ice" "Lesser Essence of Insulation" "Lesser Essence of Thawing" "Lesser Essence of the Mind" "Perfect Essence of Insulation" "Perfect Essence of the Body"
-AreaLevel < 76
-SetFontSize 36
-SetTextColor 159 197 255 255
-SetBorderColor 60 91 152 255
-SetBackgroundColor 20 33 75 244
-
-Hide # Progression: Market tier E | Essences
-BaseType == "Essence of Alacrity" "Essence of Battle" "Essence of the Mind" "Greater Essence of Alacrity" "Greater Essence of Enhancement" "Greater Essence of Flames" "Greater Essence of Seeking" "Greater Essence of Sorcery" "Greater Essence of the Body" "Greater Essence of the Infinite" "Lesser Essence of Battle" "Lesser Essence of Enhancement" "Lesser Essence of Flames" "Lesser Essence of Ice" "Lesser Essence of Insulation" "Lesser Essence of Thawing" "Lesser Essence of the Mind" "Perfect Essence of Insulation" "Perfect Essence of the Body"
-AreaLevel >= 76
+SetFontSize 45
+SetTextColor 0 5 161 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 160 202 255 244
+PlayEffect Red
+MinimapIcon 0 Red Star
+PlayAlertSound 3 300
 
 Show # Market tier F | Essences
 BaseType == "Greater Essence of Battle" "Greater Essence of Electricity" "Greater Essence of Ice" "Greater Essence of the Mind"
-AreaLevel < 71
-SetFontSize 36
-SetTextColor 149 191 255 255
-SetBorderColor 52 80 137 255
-SetBackgroundColor 16 28 68 244
-
-Hide # Progression: Market tier F | Essences
-BaseType == "Greater Essence of Battle" "Greater Essence of Electricity" "Greater Essence of Ice" "Greater Essence of the Mind"
-AreaLevel >= 71
+SetFontSize 45
+SetTextColor 0 5 161 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 160 202 255 244
+PlayEffect Red
+MinimapIcon 0 Red Star
+PlayAlertSound 3 300
 
 Show # Market tier SSS | SoulCores
 BaseType == "Guatelitzi's Thesis" "Jiquani's Thesis" "Raven-Touched Shard"
@@ -2679,24 +2686,24 @@ PlayAlertSound 5 100
 SetFontSize 36
 
 Show
-BaseType "Greater Essence of"
-SetFontSize 36
+BaseType == "Essence of Delirium" "Essence of Horror" "Essence of Hysteria" "Essence of Insanity"
+SetFontSize 45
+SetTextColor 139 0 0 255
+SetBorderColor 230 217 232 255
+SetBackgroundColor 255 170 240 244
+PlayEffect Red
+MinimapIcon 0 Red Star
+PlayAlertSound 3 300
+
+Show
+BaseType "Essence of"
+SetFontSize 45
 SetTextColor 0 5 161 255
 SetBorderColor 255 255 255 255
 SetBackgroundColor 160 202 255 244
 PlayEffect Red
-MinimapIcon 1 Red Cross
-PlayAlertSound 3 100
-
-Show
-BaseType "Essence of"
-SetFontSize 36
-SetTextColor 0 5 161 255
-SetBorderColor 255 255 255 255
-SetBackgroundColor 132 186 255 244
-PlayEffect Orange
-MinimapIcon 1 Orange Cross
-PlayAlertSound 16 100
+MinimapIcon 0 Red Star
+PlayAlertSound 3 300
 
 Show
 Class "Tablet"

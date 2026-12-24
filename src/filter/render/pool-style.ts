@@ -120,6 +120,21 @@ export function poolActions(pool: string, tier: MarketTier): string[] {
   ];
 }
 
+// Essences wear one look at any price; the rare corrupted ones (and anything S tier or better) turn pink.
+export const rareEssences = new Set(['Essence of Delirium', 'Essence of Horror', 'Essence of Hysteria', 'Essence of Insanity']);
+
+export function essenceActions(rare: boolean): string[] {
+  return [
+    'SetFontSize 45',
+    `SetTextColor ${rare ? '139 0 0' : '0 5 161'} 255`,
+    `SetBorderColor ${rare ? '230 217 232' : '255 255 255'} 255`,
+    `SetBackgroundColor ${rare ? '255 170 240' : '160 202 255'} 244`,
+    'PlayEffect Red',
+    'MinimapIcon 0 Red Star',
+    'PlayAlertSound 3 300',
+  ];
+}
+
 export function skillGemActions(level: number): string[] {
   if (level >= 20) {
     return [
