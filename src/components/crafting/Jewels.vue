@@ -25,7 +25,7 @@
         <strong>{{ entry.title }} на трейде ↗</strong>
         <small>все камни · {{ entry.note }}</small>
       </a>
-      <p>Свежие лоты за 3 дня, дешёвые сверху; клик по цене лота переворачивает порядок. Это цены продавцов, а не продажи: у потолка много неходового.</p>
+      <p>Моды взяты с самоцветов персонажей на poe.ninja: крит, энергощит, стихийный урон, скорость атаки, мана за убийство и урон по типу. Топы носят редкие и уникальные, магические почти не берут. Свежие лоты за 3 дня, дешёвые сверху. Клик по цене лота переворачивает порядок. Это цены продавцов, а не продажи.</p>
     </div>
 
     <div class="picker">
@@ -164,19 +164,35 @@ function money(name: string): string {
   return '≈ ' + Math.round(value / exalted).toLocaleString('ru') + ' Ex';
 }
 
-// Вилка в эквиваленте Exalted: снизу отсекается мусор, сверху ценники, по которым не покупают.
+// Моды с самоцветов персонажей из poe.ninja: 100 верхних по уровню и 35 с магическими, 24 декабря.
+// Одна группа Count: у магических любые 2 из списка, у редких любые 3. Сумму с весами не берём, она пропускает камень с одним высоким свойством.
+// Нижняя цена в эквиваленте Exalted.
 const marketLinks = [
-  { rarity: 'magic', title: 'Магические', note: 'от 30 до 1500 Ex', min: 30, max: 1500 },
-  { rarity: 'rare', title: 'Редкие', note: 'от 100 до 6000 Ex', min: 100, max: 6000 },
+  { rarity: 'magic', title: 'Магические', note: '2 ходовых свойства · от 30 Ex', min: 30, count: 2 },
+  { rarity: 'rare', title: 'Редкие', note: '3 ходовых свойства и больше · от 100 Ex', min: 100, count: 3 },
 ] as const;
+const tradeStats = [
+  '3556824919', // бонус крита
+  '2482852589', // максимум энергощита
+  '3141070085', // стихийный урон
+  '681332047', // скорость атаки
+  '1030153674', // мана за убийство
+  '1604736568', // мана за убийство, второй id с тем же текстом
+  '2843214518', // урон атак
+  '2974417149', // урон чар
+  '1839076647', // урон снарядов
+  '4188894176', // урон луков
+  '1852872083', // урон по редким и уникальным
+];
 
-function marketSearch({ rarity, min, max }: typeof marketLinks[number]): string {
+function marketSearch({ rarity, min, count }: typeof marketLinks[number]): string {
   return search({
     status: { option: 'securable' },
+    stats: [{ type: 'count', value: { min: count }, filters: tradeStats.map(id => ({ id: 'explicit.stat_' + id })) }],
     filters: {
       type_filters: { filters: { category: { option: 'jewel' }, rarity: { option: rarity } } },
       misc_filters: { filters: { corrupted: { option: 'false' } } },
-      trade_filters: { filters: { price: { min, max }, indexed: { option: '3days' } } },
+      trade_filters: { filters: { price: { min }, indexed: { option: '3days' } } },
     },
   }, 'asc');
 }
