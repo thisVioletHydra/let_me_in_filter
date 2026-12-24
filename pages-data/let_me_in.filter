@@ -1122,8 +1122,8 @@ SetFontSize 45
 SetTextColor 0 5 161 255
 SetBorderColor 255 255 255 255
 SetBackgroundColor 160 202 255 244
-PlayEffect Red
-MinimapIcon 0 Red Star
+PlayEffect Blue
+MinimapIcon 0 Blue Star
 
 Show # Market tier B | Essences
 BaseType == "Essence of Command" "Essence of Haste" "Essence of Sorcery" "Essence of the Body" "Greater Essence of Haste" "Greater Essence of Ruin" "Lesser Essence of Opulence" "Perfect Essence of Command" "Perfect Essence of Enhancement" "Perfect Essence of Grounding" "Perfect Essence of Opulence"
@@ -1131,8 +1131,8 @@ SetFontSize 45
 SetTextColor 0 5 161 255
 SetBorderColor 255 255 255 255
 SetBackgroundColor 160 202 255 244
-PlayEffect Red
-MinimapIcon 0 Red Star
+PlayEffect Blue
+MinimapIcon 0 Blue Star
 
 Show # Market tier C | Essences
 BaseType == "Essence of Enhancement" "Essence of Grounding" "Essence of Ruin" "Essence of Seeking" "Essence of Thawing" "Essence of the Infinite" "Lesser Essence of Alacrity" "Lesser Essence of Command" "Lesser Essence of Electricity" "Lesser Essence of Haste" "Lesser Essence of Ruin" "Lesser Essence of the Body" "Perfect Essence of Abrasion" "Perfect Essence of Electricity" "Perfect Essence of the Infinite" "Perfect Essence of the Mind"
@@ -1140,8 +1140,8 @@ SetFontSize 45
 SetTextColor 0 5 161 255
 SetBorderColor 255 255 255 255
 SetBackgroundColor 160 202 255 244
-PlayEffect Red
-MinimapIcon 0 Red Star
+PlayEffect Blue
+MinimapIcon 0 Blue Star
 
 Show # Market tier D | Essences
 BaseType == "Essence of Alacrity" "Essence of Flames" "Essence of Ice" "Essence of Insulation" "Greater Essence of Abrasion" "Greater Essence of Command" "Greater Essence of Grounding" "Greater Essence of Insulation" "Greater Essence of Thawing" "Lesser Essence of Battle" "Lesser Essence of Grounding" "Lesser Essence of Ice" "Lesser Essence of Sorcery" "Lesser Essence of Thawing" "Lesser Essence of the Infinite" "Perfect Essence of Alacrity" "Perfect Essence of Flames" "Perfect Essence of Ice" "Perfect Essence of Ruin" "Perfect Essence of Seeking"
@@ -1149,8 +1149,8 @@ SetFontSize 45
 SetTextColor 0 5 161 255
 SetBorderColor 255 255 255 255
 SetBackgroundColor 160 202 255 244
-PlayEffect Red
-MinimapIcon 0 Red Star
+PlayEffect Blue
+MinimapIcon 0 Blue Star
 
 Show # Market tier D | Essences
 BaseType == "Perfect Essence of Sorcery"
@@ -1158,8 +1158,8 @@ SetFontSize 45
 SetTextColor 0 5 161 255
 SetBorderColor 255 255 255 255
 SetBackgroundColor 160 202 255 244
-PlayEffect Red
-MinimapIcon 0 Red Star
+PlayEffect Blue
+MinimapIcon 0 Blue Star
 
 Show # Market tier E | Essences
 BaseType == "Essence of Electricity" "Essence of the Mind" "Greater Essence of Alacrity" "Greater Essence of Electricity" "Greater Essence of Enhancement" "Greater Essence of Seeking" "Greater Essence of Sorcery" "Greater Essence of the Infinite" "Lesser Essence of Enhancement" "Lesser Essence of Flames" "Lesser Essence of Insulation" "Lesser Essence of Seeking" "Perfect Essence of Insulation" "Perfect Essence of Thawing" "Perfect Essence of the Body"
@@ -1167,8 +1167,8 @@ SetFontSize 45
 SetTextColor 0 5 161 255
 SetBorderColor 255 255 255 255
 SetBackgroundColor 160 202 255 244
-PlayEffect Red
-MinimapIcon 0 Red Star
+PlayEffect Blue
+MinimapIcon 0 Blue Star
 
 Show # Market tier F | Essences
 BaseType == "Greater Essence of Battle" "Greater Essence of Flames" "Greater Essence of Ice" "Greater Essence of the Body" "Greater Essence of the Mind" "Lesser Essence of the Mind"
@@ -1176,8 +1176,8 @@ SetFontSize 45
 SetTextColor 0 5 161 255
 SetBorderColor 255 255 255 255
 SetBackgroundColor 160 202 255 244
-PlayEffect Red
-MinimapIcon 0 Red Star
+PlayEffect Blue
+MinimapIcon 0 Blue Star
 
 Show # Market tier SSS | SoulCores
 BaseType == "Guatelitzi's Thesis" "Jiquani's Thesis" "Raven-Touched Shard"
@@ -2651,8 +2651,8 @@ SetFontSize 36
 SetTextColor 0 5 161 255
 SetBorderColor 255 255 255 255
 SetBackgroundColor 160 202 255 244
-PlayEffect Red
-MinimapIcon 1 Red Cross
+PlayEffect Blue
+MinimapIcon 1 Blue Cross
 
 Show
 BaseType "Essence of"
@@ -2660,8 +2660,8 @@ SetFontSize 36
 SetTextColor 0 5 161 255
 SetBorderColor 255 255 255 255
 SetBackgroundColor 132 186 255 244
-PlayEffect Orange
-MinimapIcon 1 Orange Cross
+PlayEffect Blue
+MinimapIcon 1 Blue Cross
 
 Show
 Class "Tablet"

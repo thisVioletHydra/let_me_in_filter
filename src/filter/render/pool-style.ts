@@ -138,8 +138,8 @@ export const essenceActions = [
   'SetTextColor 0 5 161 255',
   'SetBorderColor 255 255 255 255',
   'SetBackgroundColor 160 202 255 244',
-  'PlayEffect Red',
-  'MinimapIcon 0 Red Star',
+  'PlayEffect Blue',
+  'MinimapIcon 0 Blue Star',
 ];
 
 export const corruptedEssenceActions = [
