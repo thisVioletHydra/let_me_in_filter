@@ -75,7 +75,7 @@ export function catalogItems(rules: Rule[]) {
     const en = itemInfoEn(name);
     const enLines = [...en?.stats ?? [], en?.hint ?? ''].filter((line) => line && !line.startsWith('Category:'));
     const title = [name, info?.ru].join(' ').toLowerCase();
-    const text = [title, group, label, info?.kind, ...lines].join(' ').toLowerCase();
+    const text = [title, group, label, info?.kind, ...lines, en?.kind, ...enLines].join(' ').toLowerCase();
 
     return { name, rules: entries, info, en, group, label, lines, enLines, title, text };
   });
@@ -84,10 +84,7 @@ export function catalogItems(rules: Rule[]) {
 export type CatalogItem = ReturnType<typeof catalogItems>[number];
 
 const synonyms: Record<string, string> = {
-  gem: 'камни',
   цепь: 'цеп',
-  chain: 'цеп',
-  projectile: 'снаряд',
   снаряды: 'снаряд',
   крит: 'критич',
   огонь: 'огн',

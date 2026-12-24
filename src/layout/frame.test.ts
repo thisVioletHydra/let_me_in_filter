@@ -120,3 +120,24 @@ for (const width of [1728, 1280, 1024, 390]) {
     await page.close();
   });
 }
+
+// This broke once: a second click on the open menu entry dropped the choice and showed the whole group.
+nodeTest('a second click on the open subcategory keeps it, the breadcrumb opens it', async () => {
+  const page = await browser.newPage({ viewport: { width: 1728, height: 950 } });
+  await page.goto(server.resolvedUrls!.local[0]);
+  await page.locator('.shelf > button', { hasText: 'Валюта' }).click();
+  const entry = page.locator('.shelf .subgroups button', { hasText: 'Обмен и редкости' });
+  await entry.click();
+  const address = page.url();
+  await entry.click();
+  assert.equal(await entry.getAttribute('aria-pressed'), 'true');
+  assert.equal(page.url(), address);
+
+  await page.locator('.shelf > button', { hasText: 'Все предметы' }).click();
+  await page.locator('.lookup input').fill('greater chaos orb');
+  await page.locator('.tiles button', { hasText: 'Greater Chaos Orb' }).click();
+  await page.locator('.detail .crumbs a').last().click();
+  await page.waitForURL(address);
+  assert.equal(await page.locator('.detail h1 [lang=en]').textContent(), 'Greater Chaos Orb');
+  await page.close();
+});

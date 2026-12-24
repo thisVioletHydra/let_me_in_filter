@@ -27,7 +27,7 @@
           {{ name === 'Экипировка' ? 'Сфера удачи' : name }}<small v-if="name !== 'Экипировка'">{{ entries.count }}</small>
         </button>
         <div v-if="group === name && folded !== name && entries.labels.size > 1" class="subgroups">
-          <button v-for="label in entries.labels" :key="label" :aria-pressed="category === label" @click="category = category === label ? '' : label; effect = ''">{{ label }}</button>
+          <button v-for="label in entries.labels" :key="label" :aria-pressed="category === label" @click="openCategory(label)">{{ label }}</button>
         </div>
       </template>
     </nav>
@@ -80,7 +80,7 @@
         <button v-for="item in results" :key="item.name" :aria-pressed="current?.name === item.name" @click="choose(item)">
           <img draggable="false" v-if="spriteFor(item.name)" v-catalog-icon="spriteFor(item.name)" :data-src="spriteFor(item.name)" width="54" height="54" alt=""><Gem v-else :size="28" />
           <span><b>{{ item.name }}</b><small>{{ item.info?.ru || item.label }}<template v-if="item.level"> · ур. {{ item.level }}</template></small>
-            <em v-if="terms.length">{{ matchingLine(item.lines, terms) }}</em>
+            <em v-if="terms.length">{{ matchingLine([...item.lines, ...item.enLines], terms) }}</em>
           </span>
           <CatalogPrice compact class="tile-quote" :divines="item.price" :rates="rates" />
           <Star v-if="favorites.includes(item.name)" class="star" :size="14" fill="currentColor" />
@@ -95,7 +95,7 @@
     <aside v-if="group !== 'Стратегии фарма' && group !== 'Таблички' && group !== 'Diamond Jewels' && current && !chance && !magic && !progression && !kulemak && !diamond" class="detail" :key="current.name">
       <div class="heading">
         <button class="back" @click="inspecting = false"><ChevronLeft :size="18" /> Назад</button>
-        <small>{{ current.group }} {{ current.group === current.label ? '' : ' / ' + current.label }}</small>
+        <ItemCrumbs :group="current.group" :label="current.label" @open="openCrumb(current, $event)" />
         <button class="favorite" aria-label="В избранное" :aria-pressed="favorites.includes(current.name)" @click="favorite(current.name)"><Star :size="19" /></button>
       </div>
       <img draggable="false" v-if="spriteFor(current.name)" class="portrait" :src="spriteFor(current.name)" alt="">
@@ -146,6 +146,7 @@ import { paint, rgb } from '../../studio/studio-look.ts';
 import { useCatalogView } from '../../composables/use-catalog-view.ts';
 import CatalogPrice from './CatalogPrice.vue';
 import CatalogRules from './CatalogRules.vue';
+import ItemCrumbs from './ItemCrumbs.vue';
 import UniquesError from './UniquesError.vue';
 import UniquesLoading from './UniquesLoading.vue';
 
@@ -320,6 +321,25 @@ watch([query, group, category, effect, tier, status, order], () => {
   inspecting.value = false;
   selected.value = '';
 });
+
+// A second click on the open subcategory keeps it: only another button changes the view.
+function openCategory(label: string): void {
+  if (category.value === label)
+    return;
+
+  category.value = label; effect.value = '';
+}
+
+// The breadcrumb of the item card opens the list the item belongs to and keeps the card on it.
+async function openCrumb(item: CatalogItem, label: string): Promise<void> {
+  const card = inspecting.value;
+  browse(item.group); reset(); folded.value = '';
+  equipment.value = item.group === 'Экипировка';
+  category.value = (groups.value.get(item.group)?.labels.size ?? 0) > 1 ? label : '';
+  // The view watcher clears the choice, so the item is chosen again after it.
+  await nextTick();
+  selected.value = item.name; inspecting.value = card;
+}
 
 // A second click on the open section folds its subcategories; another click opens them again.
 function toggleGroup(name: string): void {
