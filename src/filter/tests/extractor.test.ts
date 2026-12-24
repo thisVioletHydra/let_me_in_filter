@@ -42,3 +42,36 @@ test('pasted item keeps its name and readable lines', () => {
   assert.equal(item?.name, 'Elegant Crossbow of Acclaim');
   assert.deepEqual(item?.lines.at(-1), { text: '18% increased Attack Speed', tier: '1' });
 });
+
+const bow = `Класс предмета: Луки
+Редкость: Волшебный
+Двойной лук
+--------
+Физический урон: 39-72
+--------
+Уровень предмета: 81
+--------
+{ Собственное свойство — Атака }
+Атаки луком с +50% превосходящим шансом могут выпустить дополнительный снаряд
+--------
+Неопознано (2 уровень)`;
+
+test('Russian unidentified magic bow matches the same rules as in the game', () => {
+  const item = extractItem(bow, []);
+  assert.equal(item?.base, 'Gemini Bow');
+  assert.equal(item?.localBase, 'Двойной лук');
+  assert.equal(item?.sample.itemClass, 'Bows');
+  assert.equal(item?.sample.rarity, 'Magic');
+  assert.equal(item?.sample.unidentifiedItemTier, 2);
+  assert.equal(item?.sample.identified, false);
+  const { rules } = parseFilter('Hide\nRarity Magic\nClass == "Bows"\nBaseType == "Gemini Bow"\nIdentified False\nUnidentifiedItemTier < 3');
+  assert.equal(previewDrop(rules, { ...item.sample, base: item.base, areaLevel: 80 }).rule.id, 1);
+});
+
+test('Russian affixes, sockets and corruption', () => {
+  const item = extractItem('Класс предмета: Луки\nРедкость: Волшебный\nПылающий двойной лук мастерства\n--------\nГнёзда: S S\n--------\nОсквернено', []);
+  assert.equal(item?.base, 'Gemini Bow');
+  assert.equal(item?.localBase, 'двойной лук');
+  assert.equal(item?.sample.sockets, 2);
+  assert.equal(item?.sample.corrupted, true);
+});

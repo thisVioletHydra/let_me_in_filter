@@ -60,13 +60,13 @@ const trade = computed(() => {
     return '';
 
   const query = {
-    type: item.base,
+    type: item.localBase,
     name: item.sample.rarity === 'Unique' && item.title ? item.title : undefined,
     status: { option: 'securable' },
     stats: [{ type: 'and', filters: [] }],
     filters: { type_filters: { filters: { rarity: { option: item.sample.rarity.toLowerCase() } } } },
   };
-  const host = /[а-яё]/iu.test(item.base) ? 'ru' : 'www';
+  const host = /[а-яё]/iu.test(item.localBase) ? 'ru' : 'www';
 
   return 'https://' + host + '.pathofexile.com/trade2/search/poe2/' + encodeURIComponent(league)
     + '?q=' + encodeURIComponent(JSON.stringify({ query, sort: { price: 'asc' } }));

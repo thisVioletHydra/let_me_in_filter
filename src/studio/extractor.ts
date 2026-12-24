@@ -1,5 +1,7 @@
 import type { Rule } from '#filter/core/studio';
 
+import russian from '../data/base-names.ru.json';
+
 const aliases = new Map([
   ['сфера хаоса', 'Chaos Orb'],
   ['орб хаоса', 'Chaos Orb'],
@@ -18,7 +20,10 @@ function itemAlias(name: string) {
   return aliases.get(name.trim().toLowerCase()) ?? name.trim();
 }
 
+const russianBases = new Map(Object.entries(russian.bases));
 const classes = new Map([
+  ...Object.entries(russian.classes),
+  ['таблички', 'Tablet'],
   ['валюта', 'Stackable Currency'],
   ['накапливаемая валюта', 'Stackable Currency'],
   ['currency', 'Stackable Currency'],
@@ -34,6 +39,9 @@ const classes = new Map([
 ]);
 const rarities = new Map([
   ['обычный', 'Normal'],
+  ['волшебный', 'Magic'],
+  ['волшебная', 'Magic'],
+  ['волшебное', 'Magic'],
   ['магический', 'Magic'],
   ['редкий', 'Rare'],
   ['уникальный', 'Unique'],
@@ -46,6 +54,18 @@ const rarities = new Map([
   ['редкое', 'Rare'],
   ['уникальное', 'Unique'],
 ]);
+
+// The longest base name inside a magic or superior item's name, between word boundaries.
+function containedBase(name: string, bases: Iterable<string>) {
+  const padded = ' ' + name + ' ';
+  let found: string | undefined;
+  for (const entry of bases) {
+    if (padded.includes(' ' + entry.toLowerCase() + ' ') && entry.length > (found?.length ?? 0))
+      found = entry;
+  }
+
+  return found;
+}
 
 export type ItemLine = { text: string, tier: string | undefined };
 
@@ -87,16 +107,23 @@ export function extractItem(text: string, bases: string[]) {
   const normalized = rarities.get(rarity.toLowerCase()) ?? rarity;
   const name = itemAlias(raw);
   const lower = name.toLowerCase();
-  const base = bases.find((entry) => entry.toLowerCase() === lower)
-    ?? (normalized === 'Magic' ? bases.filter((entry) => (' ' + lower + ' ').includes(' ' + entry.toLowerCase() + ' ')).sort((a, b) => b.length - a.length)[0] : undefined)
+  const affixed = normalized === 'Magic' || normalized === 'Normal';
+  // The filter is written in English, so a Russian client's base name is translated first.
+  const localBase = russianBases.has(lower) ? lower : affixed ? containedBase(lower, russianBases.keys()) : undefined;
+  const base = russianBases.get(localBase ?? '')
+    ?? bases.find((entry) => entry.toLowerCase() === lower)
+    ?? (affixed ? containedBase(lower, bases) : undefined)
     ?? name;
-  const tier = numeric(/^(?:Item Tier|Tier|Тир предмета|Ранг предмета):/iu);
+  const unidentified = lines.map((line) => /^(?:Unidentified|Неопознан[а-яё]*)(?: \((?:Tier )?(\d+)(?: уровень)?\))?$/iu.exec(line)).find(Boolean);
+  const tier = numeric(/^(?:Item Tier|Tier|Тир предмета|Ранг предмета):/iu) || Number(unidentified?.[1] ?? 0);
   const itemLevel = numeric(/^(?:Item Level|Уровень предмета):/iu);
 
   return {
     text,
     base,
-    name: header.length > 1 ? header[0] + ' · ' + base : raw,
+    // The base as the client wrote it, for searching the trade site in the same language.
+    localBase: localBase ? name.slice(lower.indexOf(localBase), lower.indexOf(localBase) + localBase.length) : base,
+    name: header.length > 1 ? header[0] + ' · ' + raw : raw,
     lines: describeItem(lines.slice(end + 1)),
     title: header.length > 1 ? header[0] : '',
     sample: {
@@ -109,9 +136,9 @@ export function extractItem(text: string, bases: string[]) {
       gemLevel: numeric(/^(?:Gem Level|Уровень камня):/iu) || (/gem|камень/iu.test(base) ? numeric(/^(?:Level|Уровень):/iu) : 0),
       waystoneTier: numeric(/^(?:Waystone Tier|Map Tier|Уровень путевого камня):/iu) || Number(/\(Tier (\d+)\)/iu.exec(base)?.[1] ?? 0),
       unidentifiedItemTier: tier,
-      corrupted: lines.some((line) => /^(?:Corrupted|Осквернен[а-яё]*|Осквернён[а-яё]*)$/iu.test(line)),
+      corrupted: lines.some((line) => /^(?:Corrupted|Осквернен[а-яё]*|Осквернён[а-яё]*|Осквернено)$/iu.test(line)),
       magicName: normalized === 'Magic' ? raw : undefined,
-      identified: !lines.some((line) => /^(?:Unidentified|Неопознан[а-яё]*)$/iu.test(line)),
+      identified: !unidentified,
     },
   };
 }

@@ -23,6 +23,7 @@
     "check:types": "vue-tsc --noEmit",
     "check:unused": "pnpm dlx knip@5",
     "lint": "oxlint .",
+    "studio:base-names": "tsx src/studio/studio-base-names.ts",
     "studio:descriptions": "tsx src/studio/studio-descriptions.ts",
     "test:layout": "tsx --test src/layout/*.test.ts"
   },
