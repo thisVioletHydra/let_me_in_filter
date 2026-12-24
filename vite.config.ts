@@ -18,6 +18,17 @@ export default defineConfig(({ mode }): UserConfig => {
     };
   }
 
+  // The Mac app is only the Expedition price checker, not the whole studio.
+  if (mode === 'desktop') {
+    return {
+      root: 'desktop',
+      publicDir: false,
+      plugins: [vue()],
+      build: { outDir: '../dist-desktop', emptyOutDir: true },
+      server: { host: '127.0.0.1', port: 5174, strictPort: true },
+    };
+  }
+
   const { LOOT_STUDIO_FILE: gameFile } = loadEnv(mode, process.cwd(), 'LOOT_STUDIO_FILE');
 
   return {

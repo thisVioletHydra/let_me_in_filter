@@ -1,5 +1,8 @@
 # Loot Studio Desktop
 
+Приложение для Mac — только чекер цен Expedition (`desktop/`, `src/desktop/`).
+Редактор фильтра живёт на сайте и в приложение не входит.
+
 Аудит 28cfd25. Vue 3, Vite 8, pnpm 12.29.0. Сохраняем App.vue, генератор фильтра,
 режим pages и формат котировок src/market/snapshot.ts. studioLocal работает только
 в dev. GitHub Actions static.yml публикует сайт. Базовые build, lint, check:types
@@ -23,11 +26,11 @@
 
 Из корня worktree выполните `pnpm install --frozen-lockfile`, затем `pnpm desktop`
 для разработки или `pnpm desktop:build --debug --bundles app` для локального .app.
-Нужны Xcode, Rust и macOS 14+. Для сайта остаются `pnpm studio` и `pnpm build`.
-Глобальный shortcut выключен до явного включения. Откройте Expedition, проверьте
+Нужны Xcode, Rust и macOS 14+. Приложение собирается из Vite-режима `desktop`. Для сайта остаются `pnpm studio` и `pnpm build`.
+Глобальный shortcut выключен до явного включения. Запустите приложение, проверьте
 лигу, нажмите «Включить цены». В английском клиенте откройте Runeshape Combinations,
 нажмите ⌥ Option + E (физическая клавиша У). При необходимости разрешите запись экрана для Loot Studio
-и перезапустите приложение. Для проверки статуса снова откройте Expedition.
+и перезапустите приложение. Статус виден в окне приложения.
 
 - Собран и запущен debug .app 49.24 MiB. В простое через 35 с процесс
   показывал 0.0% CPU и 101632 KiB RSS без дочерних WebKit. Нагрузка OCR не измерена.

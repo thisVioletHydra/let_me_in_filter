@@ -1,6 +1,5 @@
 <template>
   <StudioToolbar :files="files" :prices="prices" @validate="validationDialog?.open()">
-    <DesktopPanel v-if="isTauri()" />
     <button class="button mode-switch" @click="browsing = !browsing">
       {{ browsing ? 'Редактор правил' : '← Каталог' }}
     </button>
@@ -79,7 +78,6 @@
 import type { TierItem } from './market/price-tiers.ts';
 import type { FilterDocument } from '#filter/core/studio';
 
-import { isTauri } from '@tauri-apps/api/core';
 import { parseFilter, tags } from '#filter/core/studio';
 import { Search } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, provide, ref, useTemplateRef, watch } from 'vue';
@@ -92,7 +90,6 @@ import { useStudioPrices } from './composables/use-studio-prices.ts';
 import { itemContextKey } from './components/shared/item-context.ts';
 import { describedItems } from './studio/studio-item-info.ts';
 
-import DesktopPanel from './components/DesktopPanel.vue';
 import ConfirmDialog from './components/layout/ConfirmDialog.vue';
 import ItemExtractor from './components/item/ItemExtractor.vue';
 import ItemCatalog from './components/catalog/ItemCatalog.vue';
