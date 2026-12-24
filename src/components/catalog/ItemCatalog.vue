@@ -17,14 +17,18 @@
       <button :aria-pressed="group === 'Diamond Jewels'" @click="open('Diamond Jewels')"><Diamond :size="18" /> Diamond Jewels</button>
       <button :aria-pressed="group === 'Таблички'" @click="open('Таблички')"><Layers :size="18" /> Таблички</button>
       <button :aria-pressed="progression" @click="open('Уровни карт')"><ChartNoAxesColumnIncreasing :size="18" /> Что скрыто на картах</button>
+      <button :aria-pressed="group === 'Экипировка'" @click="open('Экипировка')"><img v-if="spriteFor('Orb of Chance')" :src="spriteFor('Orb of Chance')" alt="" draggable="false"><Gem v-else :size="18" />Сфера удачи</button>
+      <div v-if="group === 'Экипировка' && equipment" class="subgroups">
+        <button v-for="label in groups.get(group)?.labels" :key="label" :aria-pressed="category === label" @click="openCategory(label)">{{ label }}</button>
+      </div>
       <button :aria-pressed="kulemak" @click="open('Кольцо Кулемака')"><img :src="ringIcon" alt="" draggable="false">Кольцо Кулемака</button>
       <button :aria-pressed="diamond" @click="open('Алмаз суверена')"><img :src="diamondIcon" alt="" draggable="false">Алмаз суверена</button>
       <button :aria-pressed="group === 'Стратегии фарма'" @click="open('Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
       <h3>Категории</h3>
-      <template v-for="[name, entries] in groups" :key="name">
+      <template v-for="[name, entries] in categories" :key="name">
         <button :aria-pressed="group === name" @click="toggleGroup(name)">
-          <img draggable="false" v-if="spriteFor(name === 'Экипировка' ? 'Orb of Chance' : entries.icon)" :src="spriteFor(name === 'Экипировка' ? 'Orb of Chance' : entries.icon)" alt=""><Gem v-else :size="18" />
-          {{ name === 'Экипировка' ? 'Сфера удачи' : name }}<small v-if="name !== 'Экипировка'">{{ entries.count }}</small>
+          <img draggable="false" v-if="spriteFor(entries.icon)" :src="spriteFor(entries.icon)" alt=""><Gem v-else :size="18" />
+          {{ name }}<small>{{ entries.count }}</small>
         </button>
         <div v-if="group === name && folded !== name && entries.labels.size > 1" class="subgroups">
           <button v-for="label in entries.labels" :key="label" :aria-pressed="category === label" @click="openCategory(label)">{{ label }}</button>
@@ -43,8 +47,8 @@
     <section v-show="group !== 'Уникальные' && !chance && !magic && !progression && !kulemak && !diamond && group !== 'Стратегии фарма' && group !== 'Таблички' && group !== 'Diamond Jewels'" class="collection page-body">
       <div class="heading page-head">
         <select v-model="group" aria-label="Категория" @change="browse(group)">
-          <option>Уникальные</option><option>Магические базы</option><option>Diamond Jewels</option><option>Таблички</option><option>Стратегии фарма</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option value="Уровни карт">Что скрыто на картах</option>
-          <option v-for="name in [...shortcuts.map(entry => entry.name), ...groups.keys()]" :key="name" :value="name">{{ name === 'Экипировка' ? 'Сфера удачи' : name }}</option>
+          <option>Уникальные</option><option>Магические базы</option><option>Diamond Jewels</option><option>Таблички</option><option>Стратегии фарма</option><option value="Экипировка">Сфера удачи</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option value="Уровни карт">Что скрыто на картах</option>
+          <option v-for="name in [...shortcuts.map(entry => entry.name), ...categories.map(([key]) => key)]" :key="name" :value="name">{{ name }}</option>
         </select>
         <h1>{{ category || group }}</h1><small aria-live="polite">{{ results.length }}</small>
         <div class="views">
@@ -235,6 +239,8 @@ const items = computed(() => catalogItems(props.rules).map((item) => {
 }));
 const groups = computed(() => catalogGroups(items.value));
 const { group, category, folded } = useCatalogView(groups);
+// «Сфера удачи» stands in the menu next to the other crafting goals, not among the item categories.
+const categories = computed(() => [...groups.value].filter(([name]) => name !== 'Экипировка'));
 const shortcuts = computed(() => [
   { name: 'Все предметы', icon: LayoutGrid, count: items.value.length },
   { name: 'Избранное', icon: Star, count: favorites.value.length },
