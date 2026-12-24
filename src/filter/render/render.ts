@@ -10,6 +10,8 @@ import { followUrl, siteUrl } from '../../studio/public-links.ts';
 
 const iconSize = { Large: 0, Normal: 1, Small: 2 } as const;
 
+// Vaal Orb keeps its own fixed look from originFilter, so no market rule may claim it first.
+const fixedStyle = new Set(['Vaal Orb']);
 const alwaysVisible = new Set(['Vaal Orb', 'Orb of Alchemy', 'Exalted Orb']);
 // Picked up from the ground for maps at any level, so they wear the current colours of Chaos Orb.
 const mapCurrency = ['Exalted Orb', 'Orb of Alchemy'];
@@ -189,6 +191,9 @@ export function renderFilter(market: Market, fallback: string): { filter: string
 
     for (const { name, gemLevel, divines } of quotes) {
       if (Object.hasOwn(currencyLabels, pool) && levelingNames.has(name))
+        continue;
+
+      if (fixedStyle.has(name))
         continue;
 
       const tier = pooledTier(divines, cutoffs);

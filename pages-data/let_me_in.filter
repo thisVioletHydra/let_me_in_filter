@@ -350,7 +350,7 @@ BaseType == "Vaal Siphoner" "Yaomac's Orb of Sacrifice"
 AreaLevel >= 80
 
 Show # Market tier D | Vaal
-BaseType == "Vaal Orb" "Yugul's Orb of Sacrifice"
+BaseType == "Yugul's Orb of Sacrifice"
 SetFontSize 36
 SetTextColor 0 0 0 255
 SetBorderColor 0 0 0 255
@@ -2759,19 +2759,19 @@ SetBorderColor 0 0 0 255
 SetBackgroundColor 197 28 33 244
 SetFontSize 36
 BaseType == "Vaal Orb"
-PlayAlertSound 2 100
-MinimapIcon 2 Red Circle
-PlayEffect White
-
-Show
-BaseType == "Inscribed Ultimatum"
-SetTextColor 0 0 0 255
-SetBorderColor 0 0 0 255
-SetBackgroundColor 197 28 33 244
-SetFontSize 36
 PlayAlertSound 11 100
 MinimapIcon 2 Red Pentagon
 PlayEffect Red
+
+Show
+BaseType == "Inscribed Ultimatum"
+SetTextColor 248 255 162 255
+SetBorderColor 250 255 111 255
+SetBackgroundColor 77 94 51 244
+SetFontSize 36
+PlayAlertSound 11 100
+MinimapIcon 1 White Pentagon
+PlayEffect White
 
 Show
 Class == "Stackable Currency"
