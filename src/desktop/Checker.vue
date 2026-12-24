@@ -182,15 +182,15 @@ body {
 /* The painting takes whatever height is left, so the window never scrolls. */
 header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .relic { flex: 1; min-height: 0; }
-.tome { height: 100%; display: flex; justify-content: center; animation: hover 6s ease-in-out infinite alternate; }
-/* The painting has a near-black backdrop: fade its edges into the window. */
+.tome { position: relative; height: 100%; animation: hover 6s ease-in-out infinite alternate; }
+/* Cut-out art: fit it inside whatever box is left without ever stretching it. */
 .tome img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
-  width: auto;
-  max-width: 100%;
-  aspect-ratio: 1;
-  mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent), linear-gradient(transparent, #000 10%, #000 88%, transparent);
-  mask-composite: intersect;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 24px rgb(0 0 0 / 65%));
 }
 @keyframes hover { from { translate: 0 -3px; } to { translate: 0 4px; } }
 .idle .tome { animation-play-state: paused; }
