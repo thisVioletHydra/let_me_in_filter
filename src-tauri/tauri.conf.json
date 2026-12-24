@@ -1,8 +1,9 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "Loot Studio",
+  "productName": "Экспедиция",
+  "mainBinaryName": "expedition",
   "version": "1.0.3",
-  "identifier": "dev.thisviolethydra.lootstudio",
+  "identifier": "dev.thisviolethydra.expedition",
   "build": {
     "frontendDist": "../dist-desktop",
     "devUrl": "http://127.0.0.1:5174",
@@ -13,9 +14,9 @@
     "macOSPrivateApi": true,
     "windows": [
       {
-        "title": "Loot Studio · Expedition",
-        "width": 460,
-        "height": 640,
+        "title": "Экспедиция",
+        "width": 380,
+        "height": 300,
         "resizable": true,
         "fullscreen": false
       }

@@ -30,12 +30,9 @@ fn main() {
     let builder = builder.invoke_handler(tauri::generate_handler![
         diagnostics,
         engine::select_league,
-        platform::permission,
-        platform::preview
+        platform::permission
     ]);
     #[cfg(not(target_os = "macos"))]
     let builder = builder.invoke_handler(tauri::generate_handler![diagnostics]);
-    builder
-        .run(tauri::generate_context!())
-        .expect("Loot Studio");
+    builder.run(tauri::generate_context!()).expect("Expedition");
 }

@@ -56,10 +56,6 @@ pub fn permission() {
             .status();
     }
 }
-#[tauri::command]
-pub fn preview() {
-    show(0, badge("Тест · Оверлей виден"))
-}
 pub fn badge(text: &str) -> String {
     serde_json::json!([{"text":text,"x":0.38,"y":0.12,"best":true}]).to_string()
 }
