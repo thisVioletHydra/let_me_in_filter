@@ -5,7 +5,7 @@ import { listExchange } from '#filter/render/tier-list';
 import { styleForgemarks } from './forgemarks.ts';
 import { currencyLabels, currencyPool } from '#market/currency';
 import { marketPools, pooledTier, tiers } from '#market/tiers';
-import { essenceActions, poolActions, rareEssences, skillGemActions, styleFamily, uncutGemColors } from './pool-style.ts';
+import { corruptedEssenceActions, corruptedEssences, poolActions, skillGemActions, styleFamily, uncutGemColors } from './pool-style.ts';
 import { followUrl, siteUrl } from '../../studio/public-links.ts';
 
 const iconSize = { Large: 0, Normal: 1, Small: 2 } as const;
@@ -136,6 +136,19 @@ function lineageActions(tier: typeof tiers[number][0]): string[] {
 // tell them from ordinary supports, so they are listed by name.
 const lineageExtras = ['Catha\'s Brilliance', 'Innocence\'s Ambition', 'Sin\'s Lament'];
 
+function corruptedEssenceRule(market: Market): string {
+  const cutoffs = marketPools(market.quotes).get('Essences')?.cutoffs ?? [];
+  const expensive = new Set(market.quotes
+    .filter(({ divines }) => topTiers.has(pooledTier(divines, cutoffs)))
+    .map(({ name }) => name));
+
+  return [
+    'Show # Corrupted essences | Essences',
+    `BaseType == ${corruptedEssences.filter((name) => !expensive.has(name)).map((name) => `"${name}"`).join(' ')}`,
+    ...corruptedEssenceActions,
+  ].join('\n');
+}
+
 function unpricedLineageRules(priced: Set<string>): string[] {
   const names = lineageExtras.filter((name) => !priced.has(name));
   if (names.length === 0)
@@ -171,7 +184,7 @@ export function renderFilter(market: Market, fallback: string): { filter: string
     // Preserve market cutoffs shared with Studio, excluding unsupported names only from the filter.
     const quotes = poolQuotes.filter(({ name }) => acceptsExactBase(name, pool));
     items += quotes.length;
-    const groups = new Map<string, { names: string[], family: string, tier: typeof tiers[number][0], skill: boolean, uncut: boolean, rare: boolean, level?: number, hideAt?: number }>();
+    const groups = new Map<string, { names: string[], family: string, tier: typeof tiers[number][0], skill: boolean, uncut: boolean, level?: number, hideAt?: number }>();
     const verisium = pool === 'Verisium' ? quotes.find(({ name }) => name === 'Verisium') : undefined;
     if (verisium) {
       const stacks = new Set<number>();
@@ -193,20 +206,19 @@ export function renderFilter(market: Market, fallback: string): { filter: string
       if (Object.hasOwn(currencyLabels, pool) && levelingNames.has(name))
         continue;
 
-      if (fixedStyle.has(name))
+      const tier = pooledTier(divines, cutoffs);
+      // A Divine-class price outranks every fixed look.
+      if (!topTiers.has(tier) && (fixedStyle.has(name) || corruptedEssences.includes(name)))
         continue;
 
-      const tier = pooledTier(divines, cutoffs);
       const keepGem = pool === 'LineageSupportGems'
         || (gemLevel !== undefined && (gemLevel >= 19 || (pool === 'SupportGems' && gemLevel >= 4)));
-      const essence = pool === 'Essences';
-      const rare = essence && (rareEssences.has(name) || topTiers.has(tier));
-      const hideAt = keepGem || essence || alwaysVisible.has(name) ? undefined : hideFrom(tier, divines);
+      const hideAt = keepGem || alwaysVisible.has(name) ? undefined : hideFrom(tier, divines);
       const skill = name === 'Uncut Skill Gem';
       const uncut = /^Uncut (?:Skill|Spirit|Support) Gem$/u.test(name);
       const family = styleFamily(pool, name);
-      const key = JSON.stringify([family, tier, gemLevel, hideAt, skill, uncut, rare]);
-      const group = groups.get(key) ?? { names: [], family, tier, skill, uncut, rare, level: gemLevel, hideAt };
+      const key = JSON.stringify([family, tier, gemLevel, hideAt, skill, uncut]);
+      const group = groups.get(key) ?? { names: [], family, tier, skill, uncut, level: gemLevel, hideAt };
       group.names.push(name);
       groups.set(key, group);
     }
@@ -221,7 +233,8 @@ export function renderFilter(market: Market, fallback: string): { filter: string
         const top = topTiers.has(tier);
         const regular = top || Object.hasOwn(currencyLabels, pool) ? currencyActions(tier) : poolActions(group.family, tier);
         const own = pool === 'LineageSupportGems' ? lineageActions(tier) : regular;
-        const actions = pool === 'Essences' ? essenceActions(group.rare) : own;
+        // Below the S series essences keep the game's own drop sound.
+        const actions = pool === 'Essences' && !top ? own.filter((line) => !line.startsWith('PlayAlertSound')) : own;
         const names = group.names.sort();
 
         for (let start = 0; start < names.length; start += 20) {
@@ -229,7 +242,7 @@ export function renderFilter(market: Market, fallback: string): { filter: string
           blocks.push(...displayRules(`Show # Market tier ${tier}${suffix}`, [
             `BaseType${group.uncut ? '' : ' =='} ${tokens.join(' ')}`,
             ...(group.level === undefined ? [] : [`GemLevel == ${group.level}`]),
-          ], top || pool === 'LineageSupportGems' || pool === 'Essences' ? actions : group.skill ? skillGemActions(group.level ?? 0) : group.uncut ? [...actions.filter((line) => !/^Set(?:Text|Border|Background)Color /u.test(line)), ...uncutGemColors] : actions, group.hideAt));
+          ], top || pool === 'LineageSupportGems' ? actions : group.skill ? skillGemActions(group.level ?? 0) : group.uncut ? [...actions.filter((line) => !/^Set(?:Text|Border|Background)Color /u.test(line)), ...uncutGemColors] : actions, group.hideAt));
         }
       }
     }
@@ -237,5 +250,5 @@ export function renderFilter(market: Market, fallback: string): { filter: string
 
   blocks.push(...unpricedLineageRules(new Set(market.quotes.map(({ name }) => name))));
 
-  return { filter: styleForgemarks([header, ...mapCurrencyRules(pools), ...levelingCurrencyRules(lowCurrency), ...blocks, fallback.trim(), ''].join('\n\n')), items };
+  return { filter: styleForgemarks([header, ...mapCurrencyRules(pools), ...levelingCurrencyRules(lowCurrency), corruptedEssenceRule(market), ...blocks, fallback.trim(), ''].join('\n\n')), items };
 }

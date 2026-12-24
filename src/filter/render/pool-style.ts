@@ -120,20 +120,26 @@ export function poolActions(pool: string, tier: MarketTier): string[] {
   ];
 }
 
-// Essences wear one look at any price; the rare corrupted ones (and anything S tier or better) turn pink.
-export const rareEssences = new Set(['Essence of Delirium', 'Essence of Horror', 'Essence of Hysteria', 'Essence of Insanity']);
+// The game's Corrupted Essences are pink, unless priced into the S series, which outranks every family look.
+export const corruptedEssences = [
+  'Essence of Delirium',
+  'Essence of Horror',
+  'Essence of Hysteria',
+  'Essence of Insanity',
+  'Essence of the Abyss',
+  'Essence of the Breach',
+  'Essence of the Sanguar',
+  'Bloodbound Essence',
+];
 
-export function essenceActions(rare: boolean): string[] {
-  return [
-    'SetFontSize 45',
-    `SetTextColor ${rare ? '139 0 0' : '0 5 161'} 255`,
-    `SetBorderColor ${rare ? '230 217 232' : '255 255 255'} 255`,
-    `SetBackgroundColor ${rare ? '255 170 240' : '160 202 255'} 244`,
-    'PlayEffect Red',
-    'MinimapIcon 0 Red Star',
-    'PlayAlertSound 3 300',
-  ];
-}
+export const corruptedEssenceActions = [
+  'SetFontSize 45',
+  'SetTextColor 139 0 0 255',
+  'SetBorderColor 230 217 232 255',
+  'SetBackgroundColor 255 170 240 244',
+  'PlayEffect Red',
+  'MinimapIcon 0 Red Star',
+];
 
 export function skillGemActions(level: number): string[] {
   if (level >= 20) {

@@ -544,24 +544,22 @@ PlayAlertSound 5 100
 SetFontSize 36
 
 Show
-BaseType == "Essence of Delirium" "Essence of Horror" "Essence of Hysteria" "Essence of Insanity"
-SetFontSize 45
-SetTextColor 139 0 0 255
-SetBorderColor 230 217 232 255
-SetBackgroundColor 255 170 240 244
-PlayEffect Red
-MinimapIcon 0 Red Star
-PlayAlertSound 3 300
-
-Show
-BaseType "Essence of"
-SetFontSize 45
+BaseType "Greater Essence of"
+SetFontSize 36
 SetTextColor 0 5 161 255
 SetBorderColor 255 255 255 255
 SetBackgroundColor 160 202 255 244
 PlayEffect Red
-MinimapIcon 0 Red Star
-PlayAlertSound 3 300
+MinimapIcon 1 Red Cross
+
+Show
+BaseType "Essence of"
+SetFontSize 36
+SetTextColor 0 5 161 255
+SetBorderColor 255 255 255 255
+SetBackgroundColor 132 186 255 244
+PlayEffect Orange
+MinimapIcon 1 Orange Cross
 
 Show
 Class "Tablet"
