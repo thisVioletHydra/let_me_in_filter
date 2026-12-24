@@ -8,6 +8,18 @@
       </div>
     </header>
 
+    <div class="stash">
+      <div>
+        <small>Поиск по вкладке · префикс и суффикс из «Берём»</small>
+        <RegexField :value="query.pair" />
+      </div>
+      <div>
+        <small>Шире: хоть один сильный суффикс, оценить глазами</small>
+        <RegexField :value="query.suffix" />
+      </div>
+      <p>Вставь в поиск тайника: подсветятся кандидаты всех камней, остальные гаснут. Камни сначала опознай. Язык кнопками EN/RU должен совпадать с языком игры. Подсветка не цена: проверь на трейде, свойства могут быть под разные билды.</p>
+    </div>
+
     <div class="picker">
       <nav class="segment" aria-label="Цвет самоцвета">
         <button v-for="entry in jewels" :key="entry.id" :aria-pressed="jewel.id === entry.id" @click="color = entry.id">
@@ -91,9 +103,11 @@ import type { Liquid } from '../../data/jewel-guide.ts';
 
 import { computed, ref } from 'vue';
 import { jewels, jewelTree } from '../../data/jewel-guide.ts';
+import { jewelRegex } from '../../studio/jewel-regex.ts';
 import { local } from './material-name.ts';
 
 import JewelCard from './JewelCard.vue';
+import RegexField from '../shared/RegexField.vue';
 import CraftTree from './CraftTree.vue';
 
 const { market, league = 'Conquerors of Wraeclast' } = defineProps<{ league?: string, market: Market | undefined, spriteFor: (name: string) => string | undefined }>();
@@ -107,6 +121,7 @@ const rows = computed(() => [
   { rarity: 'magic' as const, title: 'Магические', slots: '1 префикс + 1 суффикс', sieve: jewel.value.magic },
   { rarity: 'rare' as const, title: 'Редкие', slots: '2 префикса + 2 суффикса', sieve: jewel.value.rare },
 ]);
+const query = computed(() => jewelRegex(language.value));
 const howto = ref(false);
 const ingredients = jewels.filter(entry => entry.id !== 'diamond');
 const diamond = jewels.find(entry => entry.id === 'diamond')!;
@@ -171,6 +186,10 @@ p { margin-block:6px; color:#93a1ba; font-size:14px }
 small { display:block; font-size:12.5px; color:#93a1ba }
 button { border:1px solid #2a364d; background:#1a2436; color:#dceaff; padding:7px 13px; border-radius:11px; font:inherit; font-size:14px; cursor:pointer }
 button:hover,button[aria-pressed=true] { background:#2b3a55 }
+.stash { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px; margin-top:20px }
+.stash > div { display:flex; flex-direction:column; justify-content:space-between; gap:4px; min-width:0 }
+.stash p { grid-column:1 / -1; margin:0; font-size:13px }
+@container (max-width:700px) { .stash { grid-template-columns:minmax(0,1fr) } }
 .picker { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin-block:22px 16px }
 .howto,.howto:hover,.howto[aria-expanded=true] { padding:6px 0; border:0; border-radius:0; background:none; color:#9ccaff; border-bottom:1px dashed currentcolor }
 .howto:hover { color:white }
