@@ -222,7 +222,6 @@ header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .left .tip { left: 0; }
 .right .tip { right: 0; }
 .corner:hover .tip, .corner:focus-within .tip, .corner.open .tip { visibility: visible; opacity: 1; }
-.corner.late .icon { color: var(--steel); border-style: dashed; }
 .checker kbd {
   padding: 4px 14px;
   font: 18px 'Alegreya SC', serif;
@@ -259,16 +258,22 @@ header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 @keyframes reading { from { filter: brightness(1); scale: 1; } to { filter: brightness(1.7) drop-shadow(0 0 18px var(--frost)); scale: 1.04; } }
 [data-scan='found'] .relic { animation: found 0.9s ease-out; }
 @keyframes found { 25% { filter: brightness(2.2) drop-shadow(0 0 34px var(--frost)); scale: 1.12; } }
-[data-scan='pressed'] .state { color: var(--frost); box-shadow: 0 0 18px var(--frost); }
-[data-scan='found'] .state { color: var(--frost); box-shadow: 0 0 24px var(--frost); }
 [data-scan='failed'] .relic, [data-scan='failed'] .action { animation: shake 0.45s; }
-[data-scan='failed'] .state, [data-scan='failed'] .bottom.right .tip { border-color: #ff7a8a; color: #ffb0ba; }
+[data-scan='failed'] .bottom.right .tip { border-color: #ff7a8a; color: #ffb0ba; }
 @keyframes shake { 20%, 60% { translate: -9px 0; } 40%, 80% { translate: 9px 0; } }
 
 .checker button { transition: scale 0.08s, filter 0.15s; }
 .checker button:hover, .checker input:hover { filter: brightness(1.35); border-color: var(--frost); }
 .checker button:active { scale: 0.94; }
-.corner.saved .icon, .corner.saved input { animation: saved 0.9s ease-out; }
+.corner.saved input { animation: saved 0.9s ease-out; }
+.corner.saved .icon { animation: glint 0.9s ease-out; }
+@keyframes glint { 30% { color: var(--frost); filter: drop-shadow(0 0 10px var(--frost)); scale: 1.25; } }
+/* Corner buttons are bare glyphs: no plate, no ring. State shows through the glyph itself. */
+.checker .corner .icon { background: none; border: 0; box-shadow: none; }
+.checker .corner .icon:hover, .checker .corner.open .icon { color: var(--frost); filter: drop-shadow(0 0 8px var(--frost)); }
+.checker .corner.late .icon { color: var(--steel); opacity: 0.65; }
+.checker[data-scan='pressed'] .state, .checker[data-scan='found'] .state { color: var(--frost); filter: drop-shadow(0 0 10px var(--frost)); }
+.checker[data-scan='failed'] .state { color: #ff7a8a; filter: drop-shadow(0 0 10px #ff7a8a); }
 @keyframes saved { 30% { border-color: var(--frost); box-shadow: 0 0 22px var(--frost); background: #123049; } }
 .ripple { position: fixed; z-index: 9; width: 16px; height: 16px; margin: -8px; border: 2px solid #7fe3ff; border-radius: 50%; pointer-events: none; animation: ripple 0.45s ease-out forwards; }
 @keyframes ripple { to { transform: scale(4.5); opacity: 0; } }
