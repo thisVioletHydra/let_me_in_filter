@@ -1,5 +1,7 @@
 import type { Drop } from '../../studio/drop-preview.ts';
 
+import catalog from '../../data/socket-bases.json' with { type: 'json' };
+import { extraSockets } from '../../studio/extra-sockets.ts';
 import { previewDrop } from '../../studio/drop-preview.ts';
 import { parseFilter } from '../core/studio.ts';
 
@@ -38,3 +40,9 @@ for (const path of ['../data/originFilter.filter', '../../../pages-data/let_me_i
     assert.equal(header({ ...body, sockets: 4 }), 'Show # Extra socket | SSS');
   });
 }
+
+test('the site page lists exactly the bases of the filter', async () => {
+  const data = extraSockets(parseFilter(await fsPromises.readFile(new URL('../data/originFilter.filter', import.meta.url), 'utf8')).rules);
+  assert.deepEqual(catalog.flatMap((group) => group.bases.map((base) => base.name)).sort(), [...data.bases.keys()].sort());
+  assert.deepEqual(data.limits.map(({ orb, drop, vaal }) => [orb, drop, vaal]), [[1, 2, 3], [2, 3, 4]]);
+});

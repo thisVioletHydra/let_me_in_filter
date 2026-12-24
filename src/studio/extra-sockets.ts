@@ -1,0 +1,43 @@
+import type { Rule } from '#filter/core/studio';
+
+import { command, tags } from '#filter/core/studio';
+
+const header = 'Show # Extra socket';
+
+// Russian names of the item classes the «Extra socket» rules list.
+const classNames: Record<string, string> = {
+  'Helmets': 'Шлемы', 'Body Armours': 'Нательные доспехи', 'Gloves': 'Перчатки', 'Boots': 'Ботинки',
+  'Tower Shields': 'Башенные щиты', 'Crest Shields': 'Гербовые щиты', 'Targes': 'Тарчи', 'Bucklers': 'Баклеры', 'Foci': 'Фокусы',
+  'Wands': 'Жезлы', 'Sceptres': 'Скипетры', 'Staves': 'Посохи', 'Quarterstaves': 'Боевые посохи',
+  'One Hand Maces': 'Одноручные булавы', 'Two Hand Maces': 'Двуручные булавы', 'One Hand Swords': 'Одноручные мечи', 'Two Hand Swords': 'Двуручные мечи',
+  'Daggers': 'Кинжалы', 'Spears': 'Копья', 'Bows': 'Луки', 'Crossbows': 'Самострелы', 'Talismans': 'Талисманы',
+};
+
+function minimum(rule: Rule): number {
+  return Number(command(rule, 'Sockets').replace(/\D/gu, ''));
+}
+
+// Everything on the page is read from the filter rules themselves, so it cannot drift from what the game shows.
+export function extraSockets(rules: Rule[]) {
+  const own = rules.filter((rule) => rule.header.startsWith(header));
+  const jackpot = own.filter((rule) => rule.header === `${header} | SSS`);
+  const bases = own.filter((rule) => rule.header === `${header} | S`);
+  const extra = own.filter((rule) => rule.header === header);
+
+  // One row per socket limit: the orb gives one less than a drop can have.
+  const limits = extra.map((rule) => ({
+    orb: minimum(rule) - 1,
+    drop: minimum(rule),
+    vaal: minimum(jackpot.find((entry) => tags(entry, 'Class')[0] === tags(rule, 'Class')[0]) ?? rule),
+    classes: tags(rule, 'Class').map((name) => ({ name, ru: classNames[name] ?? name })),
+  }));
+
+  return {
+    limits,
+    jackpot: jackpot[0],
+    top: bases[0],
+    extra: extra[0],
+    bases: new Map(bases.flatMap((rule) => tags(rule, 'BaseType').map((name) => [name, minimum(rule)] as const))),
+    level: Number(command(bases[0] ?? { header: '', lines: [] } as unknown as Rule, 'ItemLevel').replace(/\D/gu, '')),
+  };
+}
