@@ -679,6 +679,17 @@
     "hint": "Open a Reliquary portal by using this item at The Reliquary Vault. Can only be used once.",
     "flavour": "They knew the truth, but had no choice\nGenerations hence, perhaps, one day,\nthere would be a chance"
   },
+  "Bat Idol": {
+    "en": "Bat Idol",
+    "kind": "Idol",
+    "requires": "Requires: Level 50",
+    "stats": [
+      "Limited to: 1",
+      "Boots: Drop Blood Ground while moving, dealing 25% of your\nmaximum Life per second as Physical Damage",
+      "Sceptres: Minions Leech 8% of Physical Attack Damage as Life"
+    ],
+    "hint": "Place into an empty Augment Socket in a Weapon or Armour to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
   "Bear Idol": {
     "en": "Bear Idol",
     "kind": "Idol",
@@ -725,6 +736,14 @@
       "Transforms a random Cold or Lightning Resistance modifier on an item to\nan equivalent Fire Resistance modifier"
     ],
     "hint": "Shift click to unstack."
+  },
+  "Bloodbound Essence": {
+    "en": "Bloodbound Essence",
+    "kind": "Stackable Currency",
+    "stats": [
+      "Removes a random modifier and augments a Rare Martial Weapon with a\nnew guaranteed modifier",
+      "Martial Weapon: Critical Hits with this weapon inflicts Corrupted Blood on\nHit equal to (21—27)% of Damage Dealt"
+    ]
   },
   "Bloodvial of Eldra": {
     "en": "Bloodvial of Eldra",
@@ -943,6 +962,15 @@
       "Removes a random modifier and augments a Rare item with a new random modifier"
     ],
     "hint": "Shift click to unstack."
+  },
+  "Charging Rune": {
+    "en": "Charging Rune",
+    "kind": "Rune",
+    "requires": "Requires: Level 15",
+    "stats": [
+      "Armour: 12% increased Runic Ward Regeneration Rate"
+    ],
+    "hint": "Place into an empty Augment Socket in a Weapon or Armour to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
   },
   "Chayula's Catalyst": {
     "en": "Chayula's Catalyst",
@@ -1678,6 +1706,14 @@
     ],
     "hint": "Shift click to unstack."
   },
+  "Essence of the Sanguar": {
+    "en": "Essence of the Sanguar",
+    "kind": "Stackable Currency",
+    "stats": [
+      "Removes a random modifier and augments a Rare Caster Weapon with a\nnew guaranteed modifier",
+      "Staff or Wand: Empowered Spells inflict Corrupted Blood on\nHit equal to (20—30)% of Damage Dealt"
+    ]
+  },
   "Estazunti's Soul Core of Convalescence": {
     "en": "Estazunti's Soul Core of Convalescence",
     "kind": "Soul Core",
@@ -1804,6 +1840,16 @@
       "Adds quality that enhances Life modifiers on a ring or amulet\nReplaces other quality types"
     ],
     "hint": "Shift click to unstack."
+  },
+  "Fox Idol": {
+    "en": "Fox Idol",
+    "kind": "Idol",
+    "stats": [
+      "Limited to: 1",
+      "Body Armours: Other Idols socketed in this item gain the benefits of their Bonded modifiers, display additional socketable mods for idols [1]",
+      "Sceptres: 50% increased Presence Area of Effect"
+    ],
+    "hint": "Place into an empty Augment Socket in a Body Armour or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
   },
   "Fracturing Orb": {
     "en": "Fracturing Orb",
@@ -2503,6 +2549,17 @@
     ],
     "hint": "Place into an empty Augment Socket in a Helmet or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
   },
+  "Idol of Eramir": {
+    "en": "Idol of Eramir",
+    "kind": "Idol",
+    "requires": "Requires: Level 50",
+    "stats": [
+      "Limited to: 1",
+      "Body Armours: Skills have 10% chance to not remove Charges but still count as consuming them",
+      "Sceptres: Allies in your Presence share Charges with you"
+    ],
+    "hint": "Place into an empty Augment Socket in a Body Armour or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
   "Idol of Greust": {
     "en": "Idol of Greust",
     "kind": "Idol",
@@ -2655,6 +2712,20 @@
       "Applies a Greater Forgemark in place of a modifier of your choice\non an Armour or Belt"
     ],
     "hint": "Shift click to unstack."
+  },
+  "Innocence's Ambition": {
+    "en": "Innocence's Ambition",
+    "kind": "Lineage, Projectile, Fire",
+    "requires": "Support Requirements: +5 Str",
+    "stats": [
+      "Category: Innocence's Ambition",
+      "Supports Projectiles Skills. Initial Projectiles created by Supported Skills will always Pierce Ignited targets, but Supported Skills cannot inflict Ignite themselves.",
+      "Supported Skills cannot Ignite",
+      "Projectiles from Supported Skills deal 20 to 30 added Fire Damage if they Pierce an Ignited enemy",
+      "Projectiles from Supported Skills Pierce Ignited enemies an additional time"
+    ],
+    "hint": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
+    "flavour": "His brother burned in the flames of zealotry,\nand from that raging fire, they ascended."
   },
   "Inspiration Rune": {
     "en": "Inspiration Rune",
@@ -3369,6 +3440,14 @@
     "hint": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
     "flavour": "Lundara rode, swift as a storm, racing the night.\nShe charged toward the furious sun, her\nanguished cries sweeping the desert clean."
   },
+  "Mark of Silas": {
+    "en": "Mark of Silas",
+    "kind": "Stackable Currency",
+    "stats": [
+      "Apply a Bloodmoon to a Castle, draining the garrison power over time"
+    ],
+    "flavour": "A captured command from Lord Silas to rouse the crimson tides."
+  },
   "Masterwork Rune": {
     "en": "Masterwork Rune",
     "kind": "Rune",
@@ -3708,6 +3787,13 @@
     ],
     "hint": "Shift click to unstack."
   },
+  "Omen of Reinforcements": {
+    "en": "Omen of Reinforcements",
+    "kind": "Omen",
+    "stats": [
+      "While this item is active in your inventory the next\nRogue Exile you encounter will summon an ally"
+    ]
+  },
   "Omen of Resurgence": {
     "en": "Omen of Resurgence",
     "kind": "Omen",
@@ -3723,6 +3809,13 @@
       "While this item is active in your inventory your next\nDivine Orb used on a Rare item will Sanctify it"
     ],
     "hint": "Shift click to unstack."
+  },
+  "Omen of Secret Compartments": {
+    "en": "Omen of Secret Compartments",
+    "kind": "Omen",
+    "stats": [
+      "While this item is active in your inventory the next\nStrongbox you click on will be reopenable"
+    ]
   },
   "Omen of Sinistral Annulment": {
     "en": "Omen of Sinistral Annulment",
@@ -3787,6 +3880,13 @@
       "While this item is active in your inventory your next\nDivine Orb will only reroll Implicit Modifiers"
     ],
     "hint": "Shift click to unstack."
+  },
+  "Omen of the Hunt": {
+    "en": "Omen of the Hunt",
+    "kind": "Omen",
+    "stats": [
+      "While this item is active in your inventory the next\nPossessed monster you kill will Release and manifest all Azmeri Spirits"
+    ]
   },
   "Omen of the Liege": {
     "en": "Omen of the Liege",
@@ -4887,6 +4987,27 @@
     ],
     "hint": "Shift click to unstack."
   },
+  "Sanguar Oil": {
+    "en": "Sanguar Oil",
+    "kind": "Stackable Currency",
+    "stats": [
+      "Apply an Upgrading Forgemark to a modifier of your choice on an Amulet or Ring, allowing you to upgrade the tier of the modifier at the Reforging Bench"
+    ]
+  },
+  "Sanguar Resin": {
+    "en": "Sanguar Resin",
+    "kind": "Stackable Currency",
+    "stats": [
+      "Apply an Upgrading Forgemark to a modifier of your choice on a Weapon or Quiver, allowing you to upgrade the tier of the modifier at the Reforging Bench"
+    ]
+  },
+  "Sanguar Thread": {
+    "en": "Sanguar Thread",
+    "kind": "Stackable Currency",
+    "stats": [
+      "Apply an Upgrading Forgemark to a modifier of your choice on an Armour or Belt, allowing you to upgrade the tier of the modifier at the Reforging Bench"
+    ]
+  },
   "Sanguine Iron": {
     "en": "Sanguine Iron",
     "kind": "Stackable Currency",
@@ -5072,6 +5193,20 @@
     "stats": [],
     "hint": "Combine 300 Splinters to create a Simulacrum.\nShift click to unstack."
   },
+  "Sin's Lament": {
+    "en": "Sin's Lament",
+    "kind": "Lineage, Projectile, Cold",
+    "requires": "Requires: Level 65",
+    "stats": [
+      "Category: Sin's Lament",
+      "Supports Skills which can fire Projectiles. Projectiles from Supported Skills always Fork when the initial Projectile Hits a Frozen target, but Supported Skills cannot build up Freeze themselves.",
+      "Projectiles from Supported Skills Fork after hitting a Frozen enemy",
+      "Projectiles from Supported Skills deal 40 to 60 added Cold Damage after Forking",
+      "Supported Skills cannot cause Freeze buildup"
+    ],
+    "hint": "Place into a Skill's Support Gem socket in the Skills Panel to apply its effects to that Skill. You cannot have multiple Support Gems of the same Category socketed within one Skill.",
+    "flavour": "His ashes blanketed the sky. The earth ran cold.\nMoulded was he to his brother's shadow."
+  },
   "Sione's Temper": {
     "en": "Sione's Temper",
     "kind": "Lineage, Spell, Projectile",
@@ -5233,6 +5368,16 @@
       "Helmets: +2% to Maximum Cold Resistance"
     ],
     "hint": "Place into an empty Augment Socket in a Weapon or a Helmet to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Soul Core of Vizoma": {
+    "en": "Soul Core of Vizoma",
+    "kind": "Soul Core",
+    "stats": [
+      "Limited to: 1",
+      "Martial Weapon: +150 to Accuracy Rating",
+      "Wand or Staff: 20% increased Critical Hit Chance for Spells"
+    ],
+    "hint": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
   },
   "Soul Core of Xopec": {
     "en": "Soul Core of Xopec",
