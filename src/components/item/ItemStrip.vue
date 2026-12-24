@@ -9,7 +9,7 @@
         :key="name"
         type="button"
         class="strip-item"
-        :class="{ active: name === current }"
+        :class="{ active: name === current, bare: !spriteFor(name) }"
         :aria-pressed="name === current"
         :title="name"
         @click="emit('choose', name)"
@@ -137,6 +137,8 @@ watch(() => [props.names, props.current] as const, async () => {
 .strip-item:hover { border-color: var(--line-hover); color: var(--text); }
 .strip-item.active { border-color: var(--accent); background: var(--accent-wash); color: white; }
 .strip-item img { inline-size: 30px; block-size: 30px; object-fit: contain; filter: drop-shadow(0 2px 2px #08090db0); }
+.strip-item.bare { block-size: 34px; }
+.strip-track:has(img) .strip-item.bare { block-size: 64px; }
 .strip-item span { inline-size: 100%; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .strip-arrow { position: absolute; inset-block: 0; z-index: 1; display: grid; place-items: center; inline-size: 30px; padding: 0; border: 0; color: white; }
 .strip-arrow.back { inset-inline-start: 0; background: linear-gradient(to right, var(--panel) 55%, transparent); justify-items: start; }
