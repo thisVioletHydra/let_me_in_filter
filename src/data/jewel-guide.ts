@@ -34,6 +34,7 @@ const minion: Mod = ['Minions deal (8–12)% increased Damage', 'Приспеш�
 const castSpeed: Mod = ['(2–4)% increased Cast Speed', '(2–4)% повышение скорости сотворения чар'];
 const minionSpeed: Mod = ['Minions have (2–4)% increased Attack and Cast Speed', 'Приспешники имеют (2–4)% повышение скорости атаки и сотворения чар'];
 const maxCold: Mod = ['+1% to Maximum Cold Resistance', '+1% к максимальному сопротивлению холоду'];
+const triggered: Mod = ['Triggered Spells deal (12–16)% increased Spell Damage', 'Срабатывающие чары наносят увеличенный на (12–16)% урон от чар'];
 const trap: Mod = ['(9–12)% increased Trap Damage', '(9–12)% увеличение урона от ловушек'];
 const freezeThreshold: Mod = ['(20–30)% increased Freeze Threshold', '(20–30)% увеличение порога заморозки'];
 const chill: Mod = ['(16–24)% increased Chill Duration on Enemies', '(16–24)% увеличение длительности охлаждения на врагах'];
@@ -82,7 +83,7 @@ export const jewels: JewelGuide[] = [
     ]),
     rare: sieve('2 префикса урона + 2 полезных суффикса', [
       card('keep', 'Топ', 'Всё работает на один билд.', [good(melee), good(physical), good(crit), good(rage)]),
-      card('keep', 'Берём', 'Огонь и защита.', [good(fire), good(attackDamage), good(crit), good(maxFire)]),
+      card('sell', 'Огонь и защита: прайс-чек', 'Максимум сопротивления сам по себе цены не даёт.', [good(fire), good(attackDamage), good(crit), good(maxFire)]),
       card('sell', 'Середняк', 'Два совпадения уже продаются.', [good(maces), good(crit), plain(warcrySpeed), swap(knockback)]),
       card('trash', 'Мусорка', 'Свойства под разные билды.', [bad(knockback), bad(sandDisk), bad(warcrySpeed), plain(fire)]),
     ]),
@@ -102,7 +103,7 @@ export const jewels: JewelGuide[] = [
     magic: sieve('скорость атаки или крит + урон', [
       card('keep', 'Берём', 'Самая нужная пара для атак.', [good(projectile), good(attackSpeed)]),
       card('keep', 'Берём', 'Урон по боссам и крит.', [good(rares), good(crit)]),
-      card('sell', 'Один суффикс: не выбрасывать', 'Скорость атаки или передвижения уже стоит денег.', [plain(accuracy), good(attackSpeed)]),
+      card('sell', 'Один суффикс: не выбрасывать', 'Цена зависит от второго свойства. Сначала прайс-чек.', [plain(accuracy), good(attackSpeed)]),
       card('trash', 'Мусорка', 'Флаконы и парирование.', [bad(flaskCharges), bad(stunThreshold)]),
     ]),
     rare: sieve('скорость атаки + крит + 2 префикса урона', [
@@ -126,12 +127,13 @@ export const jewels: JewelGuide[] = [
     magic: sieve('скорость чар или крит + урон чар', [
       card('keep', 'Берём', 'Главная пара кастера.', [good(spell), good(castSpeed)]),
       card('keep', 'Приспешники', 'Урон и скорость миньонов.', [good(minion), good(minionSpeed)]),
-      card('sell', 'Один суффикс: не выбрасывать', 'Скорость чар сама по себе ценна.', [plain(trap), good(castSpeed)]),
+      card('sell', 'Один суффикс: не выбрасывать', 'Цена зависит от второго свойства. Сначала прайс-чек.', [plain(trap), good(castSpeed)]),
+      card('trash', 'Дёшево: около 1 Ex', 'Прайс-чек 24 декабря: сильный суффикс при слабом префиксе почти ничего не стоит.', [bad(maxCold), bad(triggered)]),
       card('trash', 'Мусорка', 'Заморозка и охлаждение.', [bad(freezeThreshold), bad(chill)]),
     ]),
     rare: sieve('урон чар + щит, скорость чар + крит', [
       card('keep', 'Топ', 'Полный кастер.', [good(spell), good(shield), good(castSpeed), good(crit)]),
-      card('keep', 'Стихия или хаос', 'Два префикса одного урона.', [good(spell), good(cold), good(castSpeed), good(maxCold)]),
+      card('sell', 'Стихия или хаос: прайс-чек', 'Максимум сопротивления сам по себе цены не даёт.', [good(spell), good(cold), good(castSpeed), good(maxCold)]),
       card('sell', 'Середняк', 'Два совпадения уже продаются.', [good(chaos), good(castSpeed), plain(chill), swap(trap)]),
       card('trash', 'Мусорка', 'Свойства под разные билды.', [bad(freezeThreshold), bad(chill), bad(trap), plain(cold)]),
     ]),

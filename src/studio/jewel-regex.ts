@@ -1,22 +1,27 @@
 import type { ClientLanguage } from './crafting/trade.ts';
 
-// Куски строк свойств из карточек «Берём». Короткие, потому что поиск в игре вмещает 250 символов.
-const prefixes = {
-  EN: ['k dam', 'ee dam', 'bal ph', 'fire dam', 'tile dam', 'nd uni', 'e with bow', 'quiv', 'spell dam', 'inions deal', 'ed maximum en', 'cold dam'],
-  RU: ['а от атак', 'на в бли', 'ьного физ', 'от огня', 'на снаряд', 'уникальным', 'урона лук', 'колчан', 'от чар', 'ки имеют.+ие урона', 'ние максимума эн', 'от холода'],
+// Узкий отбор: скорость атаки или чар плюс второе свойство того же билда.
+// Последняя группа оставляет только самоцветы, чтобы не светились кольца и амулеты.
+// Все куски короткие, потому что поиск в игре вмещает 250 символов.
+const terms = {
+  EN: {
+    attack: ['ed attack sp', 'ge bonus|k dam|tile dam|e with bow|nd uni'],
+    spell: ['ed cast sp', 'ge bonus|ed spell dam|cold dam|chaos dam|ed maximum en'],
+    jewel: 'jewel',
+  },
+  RU: {
+    attack: ['сти атаки', 'к критическому ур|а от атак|на снаряд|урона лук|уникальным'],
+    spell: ['сти сотв', 'к критическому ур|от чар|от холода|урона хаосом|ние максимума эн'],
+    jewel: 'самоцвет',
+  },
 };
 
-const suffixes = {
-  EN: ['ge bonus', 'rage on m', 'ed attack sp', 'ed cast sp', 'and cast', 'vement sp', 'mum fire r', 'mum cold r'],
-  RU: ['к критическому ур', 'при нанес', 'сти атаки', 'сти сотв', 'сти передв', 'ому сопротивлению [ох]'],
-};
-
-export function jewelRegex(language: ClientLanguage): { pair: string, suffix: string } {
-  const prefix = prefixes[language].join('|');
-  const suffix = suffixes[language].join('|');
+export function jewelRegex(language: ClientLanguage): { attack: string, spell: string } {
+  const { attack, spell, jewel } = terms[language];
+  const query = (groups: string[]) => [...groups, jewel].map(group => '"' + group + '"').join(' ');
 
   return {
-    pair: '"' + prefix + '" "' + suffix + '"',
-    suffix: '"' + suffix + '"',
+    attack: query(attack),
+    spell: query(spell),
   };
 }
