@@ -63,7 +63,10 @@ function category(name: string, rules: Rule[], info?: ItemDescription) {
   if (group === 'Currency & Crafting')
     return currencyHome(name);
 
-  return { group, category: kind || group };
+  // Relics and the Djinn Barya have no kind of their own: do not repeat the section name under itself.
+  const rest = group === 'Карты и ключи' ? 'Реликвии и Барья' : group;
+
+  return { group, category: kind || rest };
 }
 
 export function catalogItems(rules: Rule[]) {
