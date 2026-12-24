@@ -41,9 +41,11 @@ function readSkipped(): string[] | undefined {
   return undefined;
 }
 
+// Bases without a market listing stay hidden until the visitor decides otherwise.
+const defaultSkipped = recipes.filter(({ base, names }) => !names.some((name) => chanceStatus(base, name) === 'listed')).map(({ base }) => base);
 const saved = readSkipped();
 let customised = saved !== undefined;
-const skipped = ref(saved ?? recipes.filter(({ base, names }) => !names.some((name) => chanceStatus(base, name) === 'listed')).map(({ base }) => base));
+const skipped = ref(saved ?? defaultSkipped);
 
 export function selectedBases(): string[] {
   return recipes.map(({ base }) => base).filter((base) => !skipped.value.includes(base));
@@ -56,8 +58,9 @@ export function saveBases(selected: string[]): void {
   skipped.value = next;
 }
 
-export function withChancePreset(draft: FilterDocument): FilterDocument {
-  const hidden = skipped.value;
+// `shared` ignores this browser's choice: the result is meant for other players.
+export function withChancePreset(draft: FilterDocument, shared = false): FilterDocument {
+  const hidden = shared ? defaultSkipped : skipped.value;
   if (!draft.rules.some(({ header }) => header === 'Show # Orb of Chance base'))
     return draft;
 
@@ -65,7 +68,7 @@ export function withChancePreset(draft: FilterDocument): FilterDocument {
   if (hidden.length) {
     // Explicit user exclusions take precedence over default white crafting highlights.
     const index = rules.findIndex(({ header }) => header === 'Show # Orb of Chance base'
-      || (customised && header === 'Show # White craft bases'));
+      || (!shared && customised && header === 'Show # White craft bases'));
     rules.splice(index, 0, {
       id: 0,
       enabled: true,

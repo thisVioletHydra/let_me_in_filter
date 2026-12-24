@@ -59,6 +59,9 @@
       <button class="button icon-action" title="Проверить синтаксис" aria-label="Проверить синтаксис" aria-haspopup="dialog" @click="emit('validate')">
         <ShieldCheck :size="18" />
       </button>
+      <button v-if="pages" class="button icon-action" title="Скопировать для GGG" aria-label="Скопировать для GGG" @click="copyForGgg">
+        <ClipboardCopy :size="18" />
+      </button>
       <button class="button" :class="{ primary: !connected }" aria-label="Скачать .filter" @click="exportFilter">
         <Download :size="17" /><span>{{ connected ? 'Экспорт' : 'Скачать .filter' }}</span>
       </button>
@@ -73,7 +76,7 @@
 import type { useStudioDocument } from '../../composables/use-studio-document.ts';
 import type { useStudioPrices } from '../../composables/use-studio-prices.ts';
 
-import { Download, ShieldCheck, Upload } from 'lucide-vue-next';
+import { ClipboardCopy, Download, ShieldCheck, Upload } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { mapChanges } from '../../studio/map-changes.ts';
 import { baseRules } from '../../studio/base-rules.ts';
@@ -98,6 +101,7 @@ const {
   save,
   importFilter,
   exportFilter,
+  copyForGgg,
   dirty,
   settings,
   resetSettings,

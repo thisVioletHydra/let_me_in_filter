@@ -333,6 +333,10 @@ function showIssue(block: number): void {
   #app:not(:has(.workspace)) .topbar:has(.button.primary[aria-label="Скачать .filter"]) { flex-wrap: nowrap; gap: 12px; padding-inline: 16px; }
   #app:not(:has(.workspace)) .topbar:has(.button.primary[aria-label="Скачать .filter"]) .market-rates { order: 0; flex-basis: auto; gap: 14px; padding-top: 0; margin-inline: auto; }
 }
+/* Tighter gaps keep the header with the copy button in one row. */
+@media (min-width: 1131px) and (max-width: 1500px) {
+  #app:not(:has(.workspace)) .topbar { column-gap: 12px; }
+}
 .sidebar .section-head { padding-inline: 0; gap: 4px; }
 @media (max-width: 1130px) {
   #app:has(.workspace) { --nav: 294px; }

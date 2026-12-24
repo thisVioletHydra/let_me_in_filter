@@ -205,6 +205,24 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  // The public filter on pathofexile.com is shared, so it takes the fresh publication without personal rules.
+  async function copyForGgg(): Promise<void> {
+    const text = readPublishedFilter().then(({ source: published }) => {
+      const shared = writeFilter(withChancePreset(parseFilter(published), true));
+      if (checkFilter(shared).some((issue) => issue.severity === 'error'))
+        throw new Error('invalid filter');
+      return new Blob([shared], { type: 'text/plain' });
+    });
+
+    try {
+      // Safari only allows the write inside the click, so the clipboard gets a promise.
+      await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text })]);
+      notify('success', 'Общий фильтр со свежими ценами скопирован, без твоих личных настроек. Вставь его на сайте GGG.');
+    } catch {
+      notify('error', 'Не удалось скопировать фильтр. Обнови страницу и попробуй ещё раз.');
+    }
+  }
+
   async function importFilter(event: Event): Promise<void> {
     if (!(event.target instanceof HTMLInputElement))
       return;
@@ -275,6 +293,7 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
     save,
     importFilter,
     exportFilter,
+    copyForGgg,
     settings: userSettings.settings,
     resetSettings: userSettings.resetSettings,
   };
