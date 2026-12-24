@@ -26,7 +26,8 @@
     "lint": "oxlint .",
     "studio:descriptions": "tsx src/studio/studio-descriptions.ts",
     "desktop": "tauri dev",
-    "desktop:build": "tauri build"
+    "desktop:build": "tauri build",
+    "desktop:install": "sh sh/install-expedition.sh"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.2.8",

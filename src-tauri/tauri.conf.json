@@ -15,8 +15,10 @@
     "windows": [
       {
         "title": "Экспедиция",
-        "width": 380,
-        "height": 300,
+        "width": 400,
+        "height": 610,
+        "theme": "Dark",
+        "backgroundColor": "#05070d",
         "resizable": true,
         "fullscreen": false
       }

@@ -1,6 +1,6 @@
 import { createApp } from 'vue';
 
-import Checker from './Checker.vue';
+import Checker from '../src/desktop/Checker.vue';
 
 import '@fontsource-variable/manrope/index.css';
 

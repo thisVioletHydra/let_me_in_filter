@@ -80,8 +80,8 @@ public func presentRows(_ id: UInt32, _ json: UnsafePointer<CChar>) {
     label.textColor = .white
     label.frame.size = NSSize(width: 160, height: 24)
     label.wantsLayer = true
-    label.layer?.backgroundColor = NSColor.black.withAlphaComponent(0.85).cgColor
-    label.layer?.borderColor = NSColor.systemYellow.cgColor
+    label.layer?.backgroundColor = NSColor(red: 0.04, green: 0.06, blue: 0.11, alpha: 0.92).cgColor
+    label.layer?.borderColor = NSColor(red: 0.5, green: 0.89, blue: 1, alpha: 1).cgColor
     label.layer?.borderWidth = row.best ? 2 : 0
     window.contentView?.addSubview(label)
   }
@@ -99,7 +99,7 @@ private struct Row: Decodable {
 
 @_cdecl("scan_game")
 public func scanGame() -> UnsafeMutablePointer<CChar>? {
-  guard CGPreflightScreenCaptureAccess() || CGRequestScreenCaptureAccess() else {
+  guard CGPreflightScreenCaptureAccess() else {
     return strdup("Нет разрешения на запись экрана")
   }
   guard let (id, _, _) = game() else { return strdup("Path of Exile 2 вне фокуса") }

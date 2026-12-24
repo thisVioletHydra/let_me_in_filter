@@ -22,6 +22,11 @@
 5. Проверить Windows Graphics Capture, DPI и MSI.
 6. Проверить X11 и портал PipeWire на Wayland, упаковку и CI.
 
+## Установка на этот Mac
+
+`pnpm desktop:install` собирает «Экспедицию», подписывает сертификатом Apple Development этого Mac
+и ставит в `~/Applications`. С одним сертификатом разрешение на запись экрана переживает пересборки.
+
 ## Проверенный срез macOS 27.2 (Apple Silicon)
 
 Из корня worktree выполните `pnpm install --frozen-lockfile`, затем `pnpm desktop`
