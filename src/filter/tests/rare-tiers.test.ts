@@ -44,4 +44,20 @@ for (const path of ['../data/originFilter.filter', '../../../pages-data/let_me_i
     assert.equal(shown({ base: 'Ruby', itemClass: 'Jewels' }), true);
     assert.equal(shown({ rarity: 'Unique', identified: false }), true);
   });
+
+  test('maps hide unidentified magic gear below tier 3: ' + path, async () => {
+    const { rules } = parseFilter(await fsPromises.readFile(new URL(path, import.meta.url), 'utf8'));
+    const shown = (part: Partial<Drop>): boolean => previewDrop(rules, { ...drop, rarity: 'Magic', ...part }).rule.header.startsWith('Show');
+    // The bow from the report: a craft base of level 81 with tier 2.
+    const bow = { base: 'Gemini Bow', itemClass: 'Bows', itemLevel: 81, unidentifiedItemTier: 2 };
+
+    assert.equal(shown(bow), false);
+    assert.equal(shown({ ...bow, quality: 20 }), false);
+    assert.equal(shown({ ...bow, unidentifiedItemTier: 3 }), true);
+    assert.equal(shown({ itemLevel: 84, unidentifiedItemTier: 1 }), false);
+    assert.equal(shown({ base: 'Ancestral Tiara', sockets: 2, unidentifiedItemTier: 1 }), true);
+    assert.equal(shown({ base: 'Ruby', itemClass: 'Jewels' }), true);
+    assert.equal(shown({ base: 'Ultimate Life Flask', itemClass: 'Life Flasks', quality: 10 }), true);
+    assert.equal(shown({ rarity: 'Normal', base: 'Blacksteel Sabatons', itemClass: 'Boots' }), true);
+  });
 }

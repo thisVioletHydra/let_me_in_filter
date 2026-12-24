@@ -39,7 +39,13 @@ for (const path of ['../data/originFilter.filter', '../../../pages-data/let_me_i
         assert.doesNotMatch(header({}), /Magic bases/u, base.base);
       }
       else {
-        assert.match(header({}), /Magic bases \| (?:priority|check)$/u, base.base);
+        for (const unidentifiedItemTier of [3, 5])
+          assert.match(header({ unidentifiedItemTier }), /Magic bases \| (?:priority|check)$/u, base.base);
+
+        assert.match(header({ areaLevel: 64 }), /Magic bases \| (?:priority|check)$/u, base.base);
+
+        for (const unidentifiedItemTier of [0, 1, 2])
+          assert.match(header({ unidentifiedItemTier }), /^Hide/u, base.base);
       }
 
       for (const mod of base.mods) {

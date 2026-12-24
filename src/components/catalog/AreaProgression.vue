@@ -172,7 +172,7 @@ const entries = computed(() => shownRules.value.flatMap((rule: ChangedRule) => {
   const classes = tags(rule, 'Class');
   const waystone = command(rule, 'WaystoneTier');
   const gear = command(rule, 'Rarity') === 'Normal Magic';
-  const rare = command(rule, 'Rarity') === '== Rare' && classes.length > 0;
+  const rare = ['== Rare', '== Magic'].includes(command(rule, 'Rarity')) && classes.length > 0;
   const lines = conditions(rule);
   const extra = lines.filter((line) => !/^\s*(AreaLevel|Class|BaseType)\b/u.test(line))
     .join(' · ')
@@ -182,6 +182,8 @@ const entries = computed(() => shownRules.value.flatMap((rule: ChangedRule) => {
     .replace('Rarity Normal Magic', 'Обычные и волшебные')
     .replace('Rarity == Rare', 'Редкие ниже T3 и без тира')
     .replace('Sockets <= 2', 'до 2 гнёзд')
+    .replace('Rarity == Magic', 'Неопознанные волшебные')
+    .replace('Identified False · UnidentifiedItemTier <= 2', 'ниже T3 и без тира')
     .replace('WaystoneTier', 'Тир камня');
   const label = pool ? poolLabels[pool] ?? pool : waystone ? 'Путевые камни' : gear || rare ? 'Экипировка' : classes.join(', ') || 'Предметы';
   const text = [label, tier, extra, ...lines].join(' ').toLowerCase();
