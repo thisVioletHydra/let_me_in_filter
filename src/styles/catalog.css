@@ -30,8 +30,6 @@ h3 { margin: 25px 10px 10px; font-size: 12px; color: var(--quiet); }
 .shelf .version { margin: -14px 0 14px; padding-left: 45px; font: 6px ui-monospace, monospace; color: var(--quiet); opacity: .55; white-space: nowrap; }
 .shelf .version a { color: inherit; }
 .shelf .version a:hover { color: var(--text); }
-.follow { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; margin-bottom: 10px; border: 1px solid var(--line-hover); border-radius: 8px; color: var(--text); font-weight: 650; text-decoration: none; }
-.follow:hover { background: var(--panel-raised); }
 .shelf button { width: 100%; margin-bottom: 4px; min-height: 41px; font-weight: 650; }
 .shelf small, .favorite, .views { margin-left: auto; }
 .shelf img, .related img { width: 24px; height: 24px; object-fit: contain; }

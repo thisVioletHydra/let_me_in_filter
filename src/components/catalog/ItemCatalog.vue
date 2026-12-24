@@ -6,7 +6,6 @@
         <a :href="`https://github.com/thisVioletHydra/let_me_in_filter/commit/${commit.hash}`" target="_blank" rel="noopener" title="Последнее обновление сайта">{{ commit.hash }}</a>
         · <time :datetime="commit.date">{{ updatedAt }}</time>
       </p>
-      <a class="follow" :href="followUrl" target="_blank" rel="noopener" title="Фильтр на сайте GGG: нажми Follow, и обновления придут в игру сами"><BellPlus :size="17" /> Follow</a>
       <button v-for="entry in shortcuts" :key="entry.name" :aria-pressed="group === entry.name" @click="open(entry.name)">
         <component :is="entry.icon" :size="17" />{{ entry.name }}<small>{{ entry.count }}</small>
       </button>
@@ -135,7 +134,7 @@ import type { TierItem } from '../../market/price-tiers.ts';
 import type { useRuleLibrary } from '../../composables/use-rule-library.ts';
 import type { CatalogItem } from '../../studio/catalog.ts';
 
-import { BellPlus, ChartNoAxesColumnIncreasing, ChevronLeft, Clock3, Diamond, Flame, Gem, Layers, LayoutGrid, List, Search, Shield, Star, WandSparkles } from 'lucide-vue-next';
+import { ChartNoAxesColumnIncreasing, ChevronLeft, Clock3, Diamond, Flame, Gem, Layers, LayoutGrid, List, Search, Shield, Star, WandSparkles } from 'lucide-vue-next';
 import { defineAsyncComponent, computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { marketGroup } from '#filter/core/studio';
 import { useCatalogHistory } from '../../composables/use-catalog-history.ts';
@@ -143,7 +142,6 @@ import { catalogGroups, comparePrices, tiers, tierRank, catalogPrice, catalogIte
 import { vCatalogIcon } from '../../studio/catalog-icon.ts';
 import { parseLookup } from '../../studio/extractor.ts';
 import { prefetchSections } from './prefetch-sections.ts';
-import { followUrl } from '../../studio/public-links.ts';
 import { paint, rgb } from '../../studio/studio-look.ts';
 
 import { readStudioState, writeStudioState } from '../../composables/use-studio-state.ts';
