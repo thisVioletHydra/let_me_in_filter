@@ -134,7 +134,7 @@ export const corruptedEssences = [
 
 // Ordinary essences share one blue look at any price below the S series.
 export const essenceActions = [
-  'SetFontSize 45',
+  'SetFontSize 36',
   'SetTextColor 0 5 161 255',
   'SetBorderColor 255 255 255 255',
   'SetBackgroundColor 160 202 255 244',
@@ -143,7 +143,7 @@ export const essenceActions = [
 ];
 
 export const corruptedEssenceActions = [
-  'SetFontSize 45',
+  'SetFontSize 36',
   'SetTextColor 139 0 0 255',
   'SetBorderColor 230 217 232 255',
   'SetBackgroundColor 255 170 240 244',
