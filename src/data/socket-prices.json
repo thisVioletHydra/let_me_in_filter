@@ -1,0 +1,777 @@
+{
+ "checked": "2026-12-24",
+ "league": "Conquerors of Wraeclast",
+ "chaosPerDivine": 23.6,
+ "bases": {
+  "Imperial Greathelm": {
+   "normal": {
+    "amount": 1,
+    "currency": "div",
+    "chaos": 23.6,
+    "lots": 260
+   },
+   "magic": {
+    "amount": 4,
+    "currency": "div",
+    "chaos": 94.3,
+    "lots": 83
+   }
+  },
+  "Freebooter Cap": {
+   "normal": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 472
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 128
+   }
+  },
+  "Ancestral Tiara": {
+   "normal": {
+    "amount": 14,
+    "currency": "div",
+    "chaos": 330.0,
+    "lots": 204
+   },
+   "magic": {
+    "amount": 20,
+    "currency": "div",
+    "chaos": 471.4,
+    "lots": 77
+   }
+  },
+  "Gladiatorial Helm": {
+   "normal": {
+    "amount": 2,
+    "currency": "chaos",
+    "chaos": 2.0,
+    "lots": 461
+   },
+   "magic": {
+    "amount": 40,
+    "currency": "ex",
+    "chaos": 3.2,
+    "lots": 99
+   }
+  },
+  "Cryptic Crown": {
+   "normal": {
+    "amount": 2,
+    "currency": "ex",
+    "chaos": 0.2,
+    "lots": 703
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 138
+   }
+  },
+  "Grinning Mask": {
+   "normal": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 431
+   },
+   "magic": {
+    "amount": 2,
+    "currency": "chaos",
+    "chaos": 2.0,
+    "lots": 72
+   }
+  },
+  "Tawhoan Tower Shield": {
+   "normal": {
+    "amount": 10,
+    "currency": "chaos",
+    "chaos": 10.0,
+    "lots": 252
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "div",
+    "chaos": 23.6,
+    "lots": 32
+   }
+  },
+  "Blacksteel Crest Shield": {
+   "normal": {
+    "amount": 1,
+    "currency": "ex",
+    "chaos": 0.1,
+    "lots": 378
+   },
+   "magic": {
+    "amount": 10,
+    "currency": "ex",
+    "chaos": 0.8,
+    "lots": 53
+   }
+  },
+  "Golden Targe": {
+   "normal": {
+    "amount": 1,
+    "currency": "ex",
+    "chaos": 0.1,
+    "lots": 339
+   },
+   "magic": {
+    "amount": 10,
+    "currency": "ex",
+    "chaos": 0.8,
+    "lots": 49
+   }
+  },
+  "Desert Buckler": {
+   "normal": {
+    "amount": 1,
+    "currency": "vaal",
+    "chaos": 0.4,
+    "lots": 280
+   },
+   "magic": {
+    "amount": 5,
+    "currency": "ex",
+    "chaos": 0.4,
+    "lots": 53
+   }
+  },
+  "Tasalian Focus": {
+   "normal": {
+    "amount": 54,
+    "currency": "chaos",
+    "chaos": 54.0,
+    "lots": 169
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "div",
+    "chaos": 23.6,
+    "lots": 82
+   }
+  },
+  "Warlord Cuirass": {
+   "normal": {
+    "amount": 16,
+    "currency": "chaos",
+    "chaos": 16.0,
+    "lots": 460
+   },
+   "magic": {
+    "amount": 2,
+    "currency": "div",
+    "chaos": 47.1,
+    "lots": 91
+   }
+  },
+  "Corsair Coat": {
+   "normal": {
+    "amount": 7,
+    "currency": "ex",
+    "chaos": 0.6,
+    "lots": 727
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 136
+   }
+  },
+  "Feathered Raiment": {
+   "normal": {
+    "amount": 2,
+    "currency": "chaos",
+    "chaos": 2.0,
+    "lots": 385
+   },
+   "magic": {
+    "amount": 12,
+    "currency": "chaos",
+    "chaos": 12.0,
+    "lots": 66
+   }
+  },
+  "Thane Mail": {
+   "normal": {
+    "amount": 3,
+    "currency": "ex",
+    "chaos": 0.2,
+    "lots": 652
+   },
+   "magic": {
+    "amount": 7,
+    "currency": "ex",
+    "chaos": 0.6,
+    "lots": 143
+   }
+  },
+  "Seastorm Mantle": {
+   "normal": {
+    "amount": 3,
+    "currency": "ex",
+    "chaos": 0.2,
+    "lots": 533
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 94
+   }
+  },
+  "Austere Garb": {
+   "normal": {
+    "amount": 3,
+    "currency": "ex",
+    "chaos": 0.2,
+    "lots": 626
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 84
+   }
+  },
+  "Massive Mitts": {
+   "normal": {
+    "amount": 8,
+    "currency": "div",
+    "chaos": 188.5,
+    "lots": 154
+   },
+   "magic": {
+    "amount": 12,
+    "currency": "div",
+    "chaos": 282.8,
+    "lots": 66
+   }
+  },
+  "Polished Bracers": {
+   "normal": {
+    "amount": 15,
+    "currency": "chaos",
+    "chaos": 15.0,
+    "lots": 260
+   },
+   "magic": {
+    "amount": 3,
+    "currency": "div",
+    "chaos": 70.7,
+    "lots": 108
+   }
+  },
+  "Sirenscale Gloves": {
+   "normal": {
+    "amount": 10,
+    "currency": "div",
+    "chaos": 235.7,
+    "lots": 191
+   },
+   "magic": {
+    "amount": 3,
+    "currency": "div",
+    "chaos": 70.7,
+    "lots": 29
+   }
+  },
+  "Blacksteel Gauntlets": {
+   "normal": {
+    "amount": 17,
+    "currency": "chaos",
+    "chaos": 17.0,
+    "lots": 316
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "div",
+    "chaos": 23.6,
+    "lots": 131
+   }
+  },
+  "Adherent Cuffs": {
+   "normal": {
+    "amount": 5,
+    "currency": "chaos",
+    "chaos": 5.0,
+    "lots": 309
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "div",
+    "chaos": 23.6,
+    "lots": 80
+   }
+  },
+  "Secured Wraps": {
+   "normal": {
+    "amount": 10,
+    "currency": "div",
+    "chaos": 235.7,
+    "lots": 179
+   },
+   "magic": {
+    "amount": 29,
+    "currency": "div",
+    "chaos": 683.5,
+    "lots": 23
+   }
+  },
+  "Tasalian Greaves": {
+   "normal": {
+    "amount": 27,
+    "currency": "chaos",
+    "chaos": 27.0,
+    "lots": 219
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "div",
+    "chaos": 23.6,
+    "lots": 53
+   }
+  },
+  "Drakeskin Boots": {
+   "normal": {
+    "amount": 2,
+    "currency": "chaos",
+    "chaos": 2.0,
+    "lots": 416
+   },
+   "magic": {
+    "amount": 5,
+    "currency": "chaos",
+    "chaos": 5.0,
+    "lots": 116
+   }
+  },
+  "Sekhema Sandals": {
+   "normal": {
+    "amount": 45,
+    "currency": "chaos",
+    "chaos": 45.0,
+    "lots": 302
+   },
+   "magic": {
+    "amount": 4,
+    "currency": "div",
+    "chaos": 94.3,
+    "lots": 60
+   }
+  },
+  "Blacksteel Sabatons": {
+   "normal": {
+    "amount": 4,
+    "currency": "chaos",
+    "chaos": 4.0,
+    "lots": 313
+   },
+   "magic": {
+    "amount": 3,
+    "currency": "chaos",
+    "chaos": 3.0,
+    "lots": 98
+   }
+  },
+  "Cryptic Leggings": {
+   "normal": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 357
+   },
+   "magic": {
+    "amount": 5,
+    "currency": "chaos",
+    "chaos": 5.0,
+    "lots": 89
+   }
+  },
+  "Daggerfoot Shoes": {
+   "normal": {
+    "amount": 4,
+    "currency": "chaos",
+    "chaos": 4.0,
+    "lots": 391
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 226
+   }
+  },
+  "Attuned Wand": {
+   "normal": {
+    "amount": 8,
+    "currency": "chaos",
+    "chaos": 8.0,
+    "lots": 342
+   },
+   "magic": {
+    "amount": 2,
+    "currency": "chaos",
+    "chaos": 2.0,
+    "lots": 145
+   }
+  },
+  "Siphoning Wand": {
+   "normal": {
+    "amount": 6,
+    "currency": "chaos",
+    "chaos": 6.0,
+    "lots": 368
+   },
+   "magic": {
+    "amount": 2,
+    "currency": "chaos",
+    "chaos": 2.0,
+    "lots": 223
+   }
+  },
+  "Ornate Knife": {
+   "normal": {
+    "amount": 7,
+    "currency": "chaos",
+    "chaos": 7.0,
+    "lots": 372
+   },
+   "magic": {
+    "amount": 3,
+    "currency": "chaos",
+    "chaos": 3.0,
+    "lots": 210
+   }
+  },
+  "Plate Piercer": {
+   "normal": {
+    "amount": 7,
+    "currency": "chaos",
+    "chaos": 7.0,
+    "lots": 473
+   },
+   "magic": {
+    "amount": 100,
+    "currency": "ex",
+    "chaos": 8.0,
+    "lots": 187
+   }
+  },
+  "Grand Spear": {
+   "normal": {
+    "amount": 2,
+    "currency": "ex",
+    "chaos": 0.2,
+    "lots": 574
+   },
+   "magic": {
+    "amount": 8,
+    "currency": "ex",
+    "chaos": 0.6,
+    "lots": 123
+   }
+  },
+  "Flying Spear": {
+   "normal": {
+    "amount": 1,
+    "currency": "ex",
+    "chaos": 0.1,
+    "lots": 832
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 145
+   }
+  },
+  "Akoyan Spear": {
+   "normal": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 599
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 159
+   }
+  },
+  "Fortified Hammer": {
+   "normal": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 297
+   },
+   "magic": {
+    "amount": 3,
+    "currency": "chaos",
+    "chaos": 3.0,
+    "lots": 83
+   }
+  },
+  "Strife Pick": {
+   "normal": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 377
+   },
+   "magic": {
+    "amount": 3,
+    "currency": "chaos",
+    "chaos": 3.0,
+    "lots": 65
+   }
+  },
+  "Akoyan Club": {
+   "normal": {
+    "amount": 10,
+    "currency": "ex",
+    "chaos": 0.8,
+    "lots": 320
+   },
+   "magic": {
+    "amount": 3,
+    "currency": "chaos",
+    "chaos": 3.0,
+    "lots": 49
+   }
+  },
+  "Fanatic Bow": {
+   "normal": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 515
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 150
+   }
+  },
+  "Gemini Bow": {
+   "normal": {
+    "amount": 8,
+    "currency": "ex",
+    "chaos": 0.6,
+    "lots": 585
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 255
+   }
+  },
+  "Obliterator Bow": {
+   "normal": {
+    "amount": 2,
+    "currency": "chaos",
+    "chaos": 2.0,
+    "lots": 535
+   },
+   "magic": {
+    "amount": 3,
+    "currency": "chaos",
+    "chaos": 3.0,
+    "lots": 285
+   }
+  },
+  "Siege Crossbow": {
+   "normal": {
+    "amount": 4,
+    "currency": "ex",
+    "chaos": 0.3,
+    "lots": 733
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 240
+   }
+  },
+  "Extravagant Crossbow": {
+   "normal": {
+    "amount": 7,
+    "currency": "chaos",
+    "chaos": 7.0,
+    "lots": 503
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 351
+   }
+  },
+  "Gemini Crossbow": {
+   "normal": {
+    "amount": 3,
+    "currency": "ex",
+    "chaos": 0.2,
+    "lots": 682
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 163
+   }
+  },
+  "Elegant Crossbow": {
+   "normal": {
+    "amount": 3,
+    "currency": "ex",
+    "chaos": 0.2,
+    "lots": 540
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 127
+   }
+  },
+  "Aegis Quarterstaff": {
+   "normal": {
+    "amount": 2,
+    "currency": "ex",
+    "chaos": 0.2,
+    "lots": 545
+   },
+   "magic": {
+    "amount": 5,
+    "currency": "ex",
+    "chaos": 0.4,
+    "lots": 130
+   }
+  },
+  "Bolting Quarterstaff": {
+   "normal": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 291
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "div",
+    "chaos": 23.6,
+    "lots": 82
+   }
+  },
+  "Dreaming Quarterstaff": {
+   "normal": {
+    "amount": 2,
+    "currency": "chaos",
+    "chaos": 2.0,
+    "lots": 434
+   },
+   "magic": {
+    "amount": 2,
+    "currency": "chaos",
+    "chaos": 2.0,
+    "lots": 114
+   }
+  },
+  "Ruination Maul": {
+   "normal": {
+    "amount": 3,
+    "currency": "ex",
+    "chaos": 0.2,
+    "lots": 614
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 106
+   }
+  },
+  "Fanatic Greathammer": {
+   "normal": {
+    "amount": 2,
+    "currency": "ex",
+    "chaos": 0.2,
+    "lots": 542
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 141
+   }
+  },
+  "Tawhoan Greatclub": {
+   "normal": {
+    "amount": 3,
+    "currency": "ex",
+    "chaos": 0.2,
+    "lots": 486
+   },
+   "magic": {
+    "amount": 10,
+    "currency": "ex",
+    "chaos": 0.8,
+    "lots": 123
+   }
+  },
+  "Maji Talisman": {
+   "normal": {
+    "amount": 2,
+    "currency": "ex",
+    "chaos": 0.2,
+    "lots": 919
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 277
+   }
+  },
+  "Fungal Talisman": {
+   "normal": {
+    "amount": 2,
+    "currency": "ex",
+    "chaos": 0.2,
+    "lots": 549
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 96
+   }
+  },
+  "Jade Talisman": {
+   "normal": {
+    "amount": 1,
+    "currency": "ex",
+    "chaos": 0.1,
+    "lots": 844
+   },
+   "magic": {
+    "amount": 1,
+    "currency": "chaos",
+    "chaos": 1.0,
+    "lots": 153
+   }
+  }
+ }
+}

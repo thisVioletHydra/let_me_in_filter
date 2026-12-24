@@ -88,8 +88,8 @@ PlayEffect Pink Temp
 MinimapIcon 0 Pink Star
 
 Show # Extra socket | S
-Rarity Normal Magic
-BaseType == "Imperial Greathelm" "Freebooter Cap" "Ancestral Tiara" "Gladiatorial Helm" "Cryptic Crown" "Grinning Mask" "Massive Mitts" "Polished Bracers" "Sirenscale Gloves" "Blacksteel Gauntlets" "Adherent Cuffs" "Secured Wraps" "Tasalian Greaves" "Drakeskin Boots" "Sekhema Sandals" "Blacksteel Sabatons" "Cryptic Leggings" "Daggerfoot Shoes" "Tawhoan Tower Shield" "Blacksteel Crest Shield" "Golden Targe" "Desert Buckler" "Tasalian Focus" "Attuned Wand" "Siphoning Wand" "Ornate Knife" "Plate Piercer" "Grand Spear" "Flying Spear" "Akoyan Spear" "Fortified Hammer" "Strife Pick" "Akoyan Club"
+Rarity Normal
+BaseType == "Imperial Greathelm" "Ancestral Tiara" "Massive Mitts" "Sirenscale Gloves" "Secured Wraps" "Tasalian Greaves" "Sekhema Sandals" "Tasalian Focus"
 ItemLevel >= 80
 Sockets >= 2
 Corrupted False
@@ -102,8 +102,22 @@ PlayEffect Red Temp
 MinimapIcon 0 Red Star
 
 Show # Extra socket | S
-Rarity Normal Magic
-BaseType == "Warlord Cuirass" "Corsair Coat" "Feathered Raiment" "Thane Mail" "Seastorm Mantle" "Austere Garb" "Fanatic Bow" "Gemini Bow" "Obliterator Bow" "Siege Crossbow" "Extravagant Crossbow" "Gemini Crossbow" "Elegant Crossbow" "Aegis Quarterstaff" "Bolting Quarterstaff" "Dreaming Quarterstaff" "Ruination Maul" "Fanatic Greathammer" "Tawhoan Greatclub" "Maji Talisman" "Fungal Talisman" "Jade Talisman"
+Rarity Magic
+BaseType == "Imperial Greathelm" "Ancestral Tiara" "Massive Mitts" "Polished Bracers" "Sirenscale Gloves" "Blacksteel Gauntlets" "Adherent Cuffs" "Secured Wraps" "Tasalian Greaves" "Sekhema Sandals" "Tawhoan Tower Shield" "Tasalian Focus"
+ItemLevel >= 80
+Sockets >= 2
+Corrupted False
+SetFontSize 45
+SetTextColor 255 44 0 255
+SetBorderColor 255 44 0 255
+SetBackgroundColor 255 255 255 244
+PlayAlertSound 6 100
+PlayEffect Red Temp
+MinimapIcon 0 Red Star
+
+Show # Extra socket | S
+Rarity Magic
+BaseType == "Warlord Cuirass" "Bolting Quarterstaff"
 ItemLevel >= 80
 Sockets >= 3
 Corrupted False

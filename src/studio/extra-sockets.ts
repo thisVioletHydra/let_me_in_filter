@@ -37,7 +37,6 @@ export function extraSockets(rules: Rule[]) {
     jackpot: jackpot[0],
     top: bases[0],
     extra: extra[0],
-    bases: new Map(bases.flatMap((rule) => tags(rule, 'BaseType').map((name) => [name, minimum(rule)] as const))),
     level: Number(command(bases[0] ?? { header: '', lines: [] } as unknown as Rule, 'ItemLevel').replace(/\D/gu, '')),
   };
 }

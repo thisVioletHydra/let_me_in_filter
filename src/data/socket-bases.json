@@ -4,233 +4,297 @@
     "bases": [
       {
         "name": "Imperial Greathelm",
-        "note": "броня"
+        "note": "броня",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetStr07.webp"
       },
       {
         "name": "Freebooter Cap",
-        "note": "уклонение"
+        "note": "уклонение",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetDex07.webp"
       },
       {
         "name": "Ancestral Tiara",
-        "note": "энергощит"
+        "note": "энергощит",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetInt08.webp"
       },
       {
         "name": "Gladiatorial Helm",
-        "note": "броня и уклонение"
+        "note": "броня и уклонение",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetStrDex06.webp"
       },
       {
         "name": "Cryptic Crown",
-        "note": "броня и энергощит"
+        "note": "броня и энергощит",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetIntStr06.webp"
       },
       {
         "name": "Grinning Mask",
-        "note": "уклонение и энергощит"
+        "note": "уклонение и энергощит",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Helmets/Basetypes/HelmetDexInt06.webp"
       }
-    ]
+    ],
+    "sockets": 2
   },
   {
     "title": "Нательные доспехи",
     "bases": [
       {
         "name": "Warlord Cuirass",
-        "note": "броня"
+        "note": "броня",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStr10.webp"
       },
       {
         "name": "Corsair Coat",
-        "note": "уклонение"
+        "note": "уклонение",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDex10.webp"
       },
       {
         "name": "Feathered Raiment",
-        "note": "энергощит"
+        "note": "энергощит",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyInt10.webp"
       },
       {
         "name": "Thane Mail",
-        "note": "броня и уклонение"
+        "note": "броня и уклонение",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyStrDex08.webp"
       },
       {
         "name": "Seastorm Mantle",
-        "note": "броня и энергощит"
+        "note": "броня и энергощит",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyIntStr08.webp"
       },
       {
         "name": "Austere Garb",
-        "note": "уклонение и энергощит"
+        "note": "уклонение и энергощит",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/BodyArmours/Basetypes/BodyDexInt08.webp"
       }
-    ]
+    ],
+    "sockets": 3
   },
   {
     "title": "Перчатки",
     "bases": [
       {
         "name": "Massive Mitts",
-        "note": "броня"
+        "note": "броня",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesStr06.webp"
       },
       {
         "name": "Polished Bracers",
-        "note": "уклонение"
+        "note": "уклонение",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesDex06.webp"
       },
       {
         "name": "Sirenscale Gloves",
-        "note": "энергощит"
+        "note": "энергощит",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesInt06.webp"
       },
       {
         "name": "Blacksteel Gauntlets",
-        "note": "броня и уклонение"
+        "note": "броня и уклонение",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesStrDex04.webp"
       },
       {
         "name": "Adherent Cuffs",
-        "note": "броня и энергощит"
+        "note": "броня и энергощит",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesIntStr04.webp"
       },
       {
         "name": "Secured Wraps",
-        "note": "уклонение и энергощит"
+        "note": "уклонение и энергощит",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Gloves/Basetypes/GlovesDexInt04.webp"
       }
-    ]
+    ],
+    "sockets": 2
   },
   {
     "title": "Ботинки",
     "bases": [
       {
         "name": "Tasalian Greaves",
-        "note": "броня"
+        "note": "броня",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStr06.webp"
       },
       {
         "name": "Drakeskin Boots",
-        "note": "уклонение"
+        "note": "уклонение",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDex06.webp"
       },
       {
         "name": "Sekhema Sandals",
-        "note": "энергощит"
+        "note": "энергощит",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsInt06.webp"
       },
       {
         "name": "Blacksteel Sabatons",
-        "note": "броня и уклонение"
+        "note": "броня и уклонение",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsStrDex04.webp"
       },
       {
         "name": "Cryptic Leggings",
-        "note": "броня и энергощит"
+        "note": "броня и энергощит",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsIntStr04.webp"
       },
       {
         "name": "Daggerfoot Shoes",
-        "note": "уклонение и энергощит"
+        "note": "уклонение и энергощит",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Armours/Boots/Basetypes/BootsDexInt04.webp"
       }
-    ]
+    ],
+    "sockets": 2
   },
   {
     "title": "Щиты и фокусы",
     "bases": [
       {
-        "name": "Tawhoan Tower Shield"
+        "name": "Tawhoan Tower Shield",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Tower10.webp"
       },
       {
-        "name": "Blacksteel Crest Shield"
+        "name": "Blacksteel Crest Shield",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Crest07.webp"
       },
       {
-        "name": "Golden Targe"
+        "name": "Golden Targe",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Shield10.webp"
       },
       {
-        "name": "Desert Buckler"
+        "name": "Desert Buckler",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Shields/Buckler09.webp"
       },
       {
-        "name": "Tasalian Focus"
+        "name": "Tasalian Focus",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Foci/Basetypes/Focus10.webp"
       }
-    ]
+    ],
+    "sockets": 2
   },
   {
     "title": "Жезлы и кинжалы",
     "bases": [
       {
-        "name": "Attuned Wand"
+        "name": "Attuned Wand",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Wands/Basetypes/Wand03.webp"
       },
       {
-        "name": "Siphoning Wand"
+        "name": "Siphoning Wand",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Wands/Basetypes/Wand04.webp"
       },
       {
-        "name": "Ornate Knife"
+        "name": "Ornate Knife",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Basetypes/Dagger06.webp"
       },
       {
-        "name": "Plate Piercer"
+        "name": "Plate Piercer",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/Daggers/Basetypes/Dagger09.webp"
       }
-    ]
+    ],
+    "sockets": 2
   },
   {
     "title": "Копья и одноручные булавы",
     "bases": [
       {
-        "name": "Grand Spear"
+        "name": "Grand Spear",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear08.webp"
       },
       {
-        "name": "Flying Spear"
+        "name": "Flying Spear",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear05.webp"
       },
       {
-        "name": "Akoyan Spear"
+        "name": "Akoyan Spear",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandSpears/1HSpear10.webp"
       },
       {
-        "name": "Fortified Hammer"
+        "name": "Fortified Hammer",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace08.webp"
       },
       {
-        "name": "Strife Pick"
+        "name": "Strife Pick",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace05.webp"
       },
       {
-        "name": "Akoyan Club"
+        "name": "Akoyan Club",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/OneHandWeapons/OneHandMaces/Basetypes/1HMace10.webp"
       }
-    ]
+    ],
+    "sockets": 2
   },
   {
     "title": "Луки и самострелы",
     "bases": [
       {
-        "name": "Fanatic Bow"
+        "name": "Fanatic Bow",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/Bow07.webp"
       },
       {
-        "name": "Gemini Bow"
+        "name": "Gemini Bow",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/Bow06.webp"
       },
       {
-        "name": "Obliterator Bow"
+        "name": "Obliterator Bow",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Bows/Basetypes/Bow09.webp"
       },
       {
-        "name": "Siege Crossbow"
+        "name": "Siege Crossbow",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow07.webp"
       },
       {
-        "name": "Extravagant Crossbow"
+        "name": "Extravagant Crossbow",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow13.webp"
       },
       {
-        "name": "Gemini Crossbow"
+        "name": "Gemini Crossbow",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow05.webp"
       },
       {
-        "name": "Elegant Crossbow"
+        "name": "Elegant Crossbow",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/Crossbows/2HCrossbow10.webp"
       }
-    ]
+    ],
+    "sockets": 3
   },
   {
     "title": "Боевые посохи, двуручные булавы, талисманы",
     "bases": [
       {
-        "name": "Aegis Quarterstaff"
+        "name": "Aegis Quarterstaff",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff08.webp"
       },
       {
-        "name": "Bolting Quarterstaff"
+        "name": "Bolting Quarterstaff",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff04.webp"
       },
       {
-        "name": "Dreaming Quarterstaff"
+        "name": "Dreaming Quarterstaff",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/WarStaves/Warstaff10.webp"
       },
       {
-        "name": "Ruination Maul"
+        "name": "Ruination Maul",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace08.webp"
       },
       {
-        "name": "Fanatic Greathammer"
+        "name": "Fanatic Greathammer",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace05.webp"
       },
       {
-        "name": "Tawhoan Greatclub"
+        "name": "Tawhoan Greatclub",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Weapons/TwoHandWeapons/TwoHandMaces/Basetypes/2HMace10.webp"
       },
       {
-        "name": "Maji Talisman"
+        "name": "Maji Talisman",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Talismans/RabidTalisman.webp"
       },
       {
-        "name": "Fungal Talisman"
+        "name": "Fungal Talisman",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Talismans/FrenziedTalisman.webp"
       },
       {
-        "name": "Jade Talisman"
+        "name": "Jade Talisman",
+        "icon": "https://cdn.poe2db.tw/image/Art/2DItems/Offhand/Talismans/LumberingTalisman.webp"
       }
-    ]
+    ],
+    "sockets": 3
   }
 ]
