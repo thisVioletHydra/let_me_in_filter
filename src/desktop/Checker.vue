@@ -126,7 +126,7 @@ async function apply(): Promise<void> {
 }
 body {
   margin: 0;
-  overflow-x: hidden;
+  overflow: hidden;
   background: var(--night);
   color: #cfd9e8;
   font: 14px/1.45 'Manrope Variable', system-ui, sans-serif;
@@ -136,7 +136,10 @@ body {
 .checker {
   position: relative;
   isolation: isolate;
-  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
   box-sizing: border-box;
   padding: 8px 22px 16px;
   background: radial-gradient(120% 70% at 50% 24%, #0c1426, #070b16 55%, var(--night));
@@ -159,12 +162,16 @@ body {
   to { transform: translate(14%, -8%) scale(1.15) rotate(8deg); opacity: 1; }
 }
 
+/* The painting takes whatever height is left, so the window never scrolls. */
+header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.relic { flex: 1; min-height: 0; }
+.tome { height: 100%; display: flex; justify-content: center; animation: hover 6s ease-in-out infinite alternate; }
 /* The painting has a near-black backdrop: fade its edges into the window. */
-.tome { width: 100%; max-width: 330px; margin: -8px auto -18px; animation: hover 6s ease-in-out infinite alternate; }
 .tome img {
-  display: block;
-  width: 100%;
-  height: auto;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 1;
   mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent), linear-gradient(transparent, #000 10%, #000 88%, transparent);
   mask-composite: intersect;
 }
