@@ -49,8 +49,7 @@
         <h1>{{ category || group }}</h1><small aria-live="polite">{{ results.length }}</small>
         <div class="views">
           <button v-if="equipment && group === 'Экипировка'" @click="equipment = false">Сфера удачи</button>
-          <select v-model="order" aria-label="Сортировка по цене">
-            <option value="default">По умолчанию</option>
+          <select v-if="group !== 'Недавние'" v-model="order" aria-label="Сортировка по цене">
             <option value="desc">Сначала дорогие</option>
             <option value="asc">Сначала дешёвые</option>
           </select>
@@ -135,7 +134,6 @@ import type { CatalogItem } from '../../studio/catalog.ts';
 import { BellPlus, ChartNoAxesColumnIncreasing, ChevronLeft, Clock3, Diamond, Flame, Gem, Layers, LayoutGrid, List, Search, Shield, Star, WandSparkles } from 'lucide-vue-next';
 import { defineAsyncComponent, computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { marketGroup } from '#filter/core/studio';
-import { craftRank, currencyLabels } from '#market/currency';
 import { useCatalogHistory } from '../../composables/use-catalog-history.ts';
 import { catalogGroups, comparePrices, tiers, tierRank, catalogPrice, catalogItems, gemLevel, matchingLine, searchTerms } from '../../studio/catalog.ts';
 import { vCatalogIcon } from '../../studio/catalog-icon.ts';
@@ -216,7 +214,7 @@ const chance = computed(() => group.value === 'Экипировка' && !equipme
 const effect = ref('');
 const status = ref('');
 const tier = ref('');
-const order = ref<'default' | 'desc' | 'asc'>('default');
+const order = ref<'desc' | 'asc'>('desc');
 const list = ref(false);
 const inspecting = ref(false);
 const selected = ref('');
@@ -293,12 +291,12 @@ const results = computed(() => {
     return rules.length ? [{ ...item, rules, price: catalogPrice(item, props.market, rules[0]), level: gemLevel(rules[0]) }] : [];
   });
 
-  if (order.value !== 'default')
-    return matches.sort((a, b) => comparePrices(a.price, b.price, order.value === 'desc'));
+  // History keeps its own order: the latest item first.
+  if (group.value === 'Недавние')
+    return matches;
 
-  matches.sort((a, b) => tierRank(a.tier) - tierRank(b.tier));
-  if (category.value === currencyLabels.Crafting)
-    matches.sort((a, b) => craftRank(a.name) - craftRank(b.name));
+  // Items without a price go last, by market tier among themselves.
+  matches.sort((a, b) => comparePrices(a.price, b.price, order.value === 'desc') || tierRank(a.tier) - tierRank(b.tier));
 
   if (terms.value.length === 0)
     return matches;

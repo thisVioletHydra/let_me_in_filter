@@ -139,7 +139,7 @@ const basis = ref<typeof bases[number]>(bases.find((name) => name === savedView.
 const marketTiers = ['T0', 'T1', 'T2', 'T3', 'T4', 'T5'];
 const availableTiers = computed(() => basis.value === 'Тир по рынку' ? marketTiers : ['T0', 'T0–T1', 'T1', 'Mythic', 'T5']);
 const marketFilter = ref(savedView.basis === basis.value ? savedView.marketFilter ?? '' : '');
-const sortMode = ref<typeof modes[number]>(modes.find((name) => name === savedView.sortMode) ?? 'По тиру');
+const sortMode = ref<typeof modes[number]>(modes.find((name) => name === savedView.sortMode) ?? 'Сначала дорогие');
 const query = ref(savedView.query ?? '');
 const category = ref(savedView.category ?? '');
 
