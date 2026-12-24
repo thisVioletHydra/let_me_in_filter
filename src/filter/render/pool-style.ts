@@ -132,6 +132,16 @@ export const corruptedEssences = [
   'Bloodbound Essence',
 ];
 
+// Ordinary essences share one blue look at any price below the S series.
+export const essenceActions = [
+  'SetFontSize 45',
+  'SetTextColor 0 5 161 255',
+  'SetBorderColor 255 255 255 255',
+  'SetBackgroundColor 160 202 255 244',
+  'PlayEffect Red',
+  'MinimapIcon 0 Red Star',
+];
+
 export const corruptedEssenceActions = [
   'SetFontSize 45',
   'SetTextColor 139 0 0 255',
