@@ -1,5 +1,5 @@
 <template>
-  <main class="checker" :data-scan="scan" @pointerdown="ripple">
+  <main class="checker" :data-scan="scan" @pointerdown="press">
     <div class="smoke" aria-hidden="true"><i></i><i></i><i></i></div>
 
     <header class="relic">
@@ -12,32 +12,24 @@
       <p v-else :key="presses" class="keys" :class="{ hit: presses }"><kbd>⌥ Option</kbd><span>+</span><kbd>E</kbd></p>
     </section>
 
-    <div class="corner top left" :class="{ open: opened === 'help' }">
-      <button class="icon" aria-label="Как пользоваться" @click="toggle('help')"><CircleHelp :size="20" /></button>
-      <div class="tip">
-        <template v-if="info.supported && !info.allowed">Включите «Экспедиция» в записи экрана и перезапустите программу.</template>
-        <template v-else>Откройте <b>Runeshape Combinations</b> и нажмите ⌥ Option + E.</template>
+    <div ref="menu" class="menu" :class="{ open: opened, late: !info.snapshot || age > 30 }" @keydown.esc="opened = false">
+      <button class="burger" aria-label="Меню" :aria-expanded="opened" @click="opened = !opened"><Menu :size="20" /></button>
+      <div class="sheet" :class="{ shown: opened || scan === 'failed' || error }">
+        <template v-if="opened">
+          <p class="row">
+            <CircleHelp :size="16" />
+            <span v-if="info.supported && !info.allowed">Включите «Экспедиция» в записи экрана и перезапустите программу.</span>
+            <span v-else>Откройте <b>Runeshape Combinations</b> и нажмите ⌥ Option + E.</span>
+          </p>
+          <label class="row" :class="{ saved }"><Shield :size="16" /><input v-model="league" aria-label="Лига" @change="apply" @keydown.enter="apply"></label>
+          <p class="row">
+            <Coins :size="16" />
+            <span v-if="info.snapshot">Прайс {{ age }} мин назад<template v-if="age > 30"> · задерживается</template></span>
+            <span v-else>Ожидаем прайс…</span>
+          </p>
+        </template>
+        <p class="row state" role="status"><Eye :size="16" /><span>{{ error || info.message || 'Жду нажатия.' }}</span></p>
       </div>
-    </div>
-
-    <div class="corner top right" :class="{ open: opened === 'league', saved }">
-      <button class="icon" aria-label="Лига" @click="toggle('league')"><Shield :size="20" /></button>
-      <div class="tip">
-        <label>Лига <input v-model="league" @change="apply" @keydown.enter="apply"></label>
-      </div>
-    </div>
-
-    <div class="corner bottom left" :class="{ open: opened === 'price', late: !info.snapshot || age > 30 }">
-      <button class="icon" aria-label="Прайс" @click="toggle('price')"><Coins :size="20" /></button>
-      <div class="tip">
-        <template v-if="info.snapshot">Прайс {{ age }} мин назад<template v-if="age > 30"> · задерживается</template></template>
-        <template v-else>Ожидаем прайс…</template>
-      </div>
-    </div>
-
-    <div class="corner bottom right" :class="{ open: opened === 'status' || scan === 'failed' || error }">
-      <button class="icon state" aria-label="Статус" @click="toggle('status')"><Eye :size="20" /></button>
-      <div class="tip" role="status">{{ error || info.message || 'Жду нажатия.' }}</div>
     </div>
   </main>
 </template>
@@ -45,7 +37,7 @@
 <script setup lang="ts">
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import { CircleHelp, Coins, Eye, Shield } from 'lucide-vue-next';
+import { CircleHelp, Coins, Eye, Menu, Shield } from 'lucide-vue-next';
 import { onMounted, onUnmounted, ref } from 'vue';
 
 import TomeArt from './TomeArt.vue';
@@ -59,10 +51,15 @@ let timer: number | undefined;
 const scan = ref<'rest' | 'pressed' | 'found' | 'failed'>('rest');
 const presses = ref(0);
 const saved = ref(false);
-const opened = ref('');
+const opened = ref(false);
+const menu = ref<HTMLElement>();
 
-function toggle(name: string): void {
-  opened.value = opened.value === name ? '' : name;
+// Every click answers with a ring; a click outside the menu also closes it.
+function press(event: PointerEvent): void {
+  if (!menu.value?.contains(event.target as Node))
+    opened.value = false;
+
+  ripple(event);
 }
 let calm: number | undefined;
 let unlisten: (() => void) | undefined;
@@ -198,30 +195,13 @@ header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .action { display: flex; justify-content: center; padding: 6px 0 34px; }
 .keys { display: flex; justify-content: center; align-items: center; gap: 10px; }
 
-.corner { position: absolute; z-index: 2; }
-.corner.top { top: 10px; }
-.corner.bottom { bottom: 10px; }
-.corner.left { left: 10px; }
-.corner.right { right: 10px; }
-.checker .icon { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border-radius: 50%; color: var(--steel-light); }
-.tip {
-  position: absolute;
-  width: max-content;
-  max-width: 270px;
-  padding: 10px 12px;
-  text-align: left;
-  background: rgb(9 13 23 / 96%);
-  border: 1px solid var(--steel);
-  border-radius: 6px;
-  visibility: hidden;
-  opacity: 0;
-  transition: opacity 0.15s, visibility 0.15s;
-}
-.top .tip { top: 46px; }
-.bottom .tip { bottom: 46px; }
-.left .tip { left: 0; }
-.right .tip { right: 0; }
-.corner:hover .tip, .corner:focus-within .tip, .corner.open .tip { visibility: visible; opacity: 1; }
+.menu { position: absolute; z-index: 2; top: 10px; right: 10px; }
+.checker .menu .burger { display: grid; place-items: center; width: 34px; height: 34px; margin-left: auto; padding: 0; background: none; border: 0; color: var(--steel); opacity: 0.35; transition: opacity 0.15s, color 0.15s, scale 0.08s; }
+.checker .menu .burger:hover, .checker .menu.open .burger { opacity: 1; color: var(--steel-light); }
+.sheet { position: absolute; top: 40px; right: 0; width: 280px; box-sizing: border-box; padding: 4px 12px; text-align: left; background: rgb(9 13 23 / 96%); border: 1px solid #334460; border-radius: 8px; visibility: hidden; opacity: 0; transition: opacity 0.15s, visibility 0.15s; }
+.sheet.shown { visibility: visible; opacity: 1; }
+.checker .row { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
+.row svg { flex: none; color: var(--steel); }
 .checker kbd {
   padding: 4px 14px;
   font: 18px 'Alegreya SC', serif;
@@ -232,8 +212,7 @@ header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   box-shadow: 0 3px 0 #0b101c, 0 0 14px rgb(80 170 255 / 35%);
 }
 .checker b { color: var(--frost); }
-.checker label { display: flex; align-items: center; gap: 8px; color: var(--steel); }
-.checker input { width: 200px; }
+.checker input { flex: 1; min-width: 0; }
 .checker input, .checker button {
   font: inherit;
   color: #eaf2ff;
@@ -259,22 +238,15 @@ header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 [data-scan='found'] .relic { animation: found 0.9s ease-out; }
 @keyframes found { 25% { filter: brightness(2.2) drop-shadow(0 0 34px var(--frost)); scale: 1.12; } }
 [data-scan='failed'] .relic, [data-scan='failed'] .action { animation: shake 0.45s; }
-[data-scan='failed'] .bottom.right .tip { border-color: #ff7a8a; color: #ffb0ba; }
+[data-scan='failed'] .sheet { border-color: #ff7a8a; color: #ffb0ba; }
+.checker[data-scan='pressed'] .burger, .checker[data-scan='found'] .burger { opacity: 1; color: var(--frost); }
+.checker[data-scan='failed'] .burger { opacity: 1; color: #ff7a8a; }
 @keyframes shake { 20%, 60% { translate: -9px 0; } 40%, 80% { translate: 9px 0; } }
 
 .checker button { transition: scale 0.08s, filter 0.15s; }
 .checker button:hover, .checker input:hover { filter: brightness(1.35); border-color: var(--frost); }
 .checker button:active { scale: 0.94; }
-.corner.saved input { animation: saved 0.9s ease-out; }
-.corner.saved .icon { animation: glint 0.9s ease-out; }
-@keyframes glint { 30% { color: var(--frost); filter: drop-shadow(0 0 10px var(--frost)); scale: 1.25; } }
-/* Corner buttons are bare glyphs: no plate, no ring. State shows through the glyph itself. */
-.checker .corner .icon { background: none; border: 0; box-shadow: none; color: var(--steel); opacity: 0.55; transition: opacity 0.15s, color 0.15s, scale 0.08s; }
-.checker .corner .icon:hover, .checker .corner.open .icon { opacity: 1; color: var(--frost); filter: drop-shadow(0 0 8px var(--frost)); }
-.checker .corner.late .icon { opacity: 0.3; }
-.checker[data-scan='pressed'] .state, .checker[data-scan='found'] .state { opacity: 1; color: var(--frost); filter: drop-shadow(0 0 10px var(--frost)); }
-.checker[data-scan='failed'] .state { opacity: 1; color: #ff7a8a; filter: drop-shadow(0 0 10px #ff7a8a); }
-@keyframes saved { 30% { border-color: var(--frost); box-shadow: 0 0 22px var(--frost); background: #123049; } }
+.checker .row.saved input { animation: saved 0.9s ease-out; }
 .ripple { position: fixed; z-index: 9; width: 16px; height: 16px; margin: -8px; border: 2px solid #7fe3ff; border-radius: 50%; pointer-events: none; animation: ripple 0.45s ease-out forwards; }
 @keyframes ripple { to { transform: scale(4.5); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .checker *, .ripple { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; } }
