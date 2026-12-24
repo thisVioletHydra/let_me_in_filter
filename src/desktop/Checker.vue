@@ -2,38 +2,50 @@
   <main class="checker" :data-scan="scan" @pointerdown="ripple">
     <div class="smoke" aria-hidden="true"><i></i><i></i><i></i></div>
 
-    <header>
-      <div class="relic">
-        <TomeArt />
-        <span :key="presses" class="wave" :class="{ run: presses }" aria-hidden="true"></span>
-      </div>
-      <h1>Экспедиция</h1>
-      <p class="subtitle">Цены рун поверх игры</p>
+    <header class="relic">
+      <TomeArt />
+      <span :key="presses" class="wave" :class="{ run: presses }" aria-hidden="true"></span>
     </header>
 
-    <section class="plate">
-      <template v-if="info.supported && !info.allowed">
-        <p>Включите «Экспедиция» в записи экрана и перезапустите программу.</p>
-        <button @click="invoke('permission')">Открыть настройки Mac</button>
-      </template>
-      <template v-else>
-        <p :key="presses" class="keys" :class="{ hit: presses }"><kbd>⌥ Option</kbd><span>+</span><kbd>E</kbd></p>
-        <p>Откройте <b>Runeshape Combinations</b> и нажмите клавиши.</p>
-        <label :class="{ saved }">Лига <input v-model="league" @change="apply" @keydown.enter="apply"></label>
-        <p v-if="info.snapshot" class="price" :class="{ late: age > 30 }">
-          Прайс {{ age }} мин назад<template v-if="age > 30"> · задерживается</template>
-        </p>
-        <p v-else class="price late">Ожидаем прайс…</p>
-      </template>
+    <section class="action">
+      <button v-if="info.supported && !info.allowed" @click="invoke('permission')">Разрешить запись экрана</button>
+      <p v-else :key="presses" class="keys" :class="{ hit: presses }"><kbd>⌥ Option</kbd><span>+</span><kbd>E</kbd></p>
     </section>
 
-    <p class="status" role="status">{{ error || info.message }}</p>
+    <div class="corner top left" :class="{ open: opened === 'help' }">
+      <button class="icon" aria-label="Как пользоваться" @click="toggle('help')"><CircleHelp :size="20" /></button>
+      <div class="tip">
+        <template v-if="info.supported && !info.allowed">Включите «Экспедиция» в записи экрана и перезапустите программу.</template>
+        <template v-else>Откройте <b>Runeshape Combinations</b> и нажмите ⌥ Option + E.</template>
+      </div>
+    </div>
+
+    <div class="corner top right" :class="{ open: opened === 'league', saved }">
+      <button class="icon" aria-label="Лига" @click="toggle('league')"><Shield :size="20" /></button>
+      <div class="tip">
+        <label>Лига <input v-model="league" @change="apply" @keydown.enter="apply"></label>
+      </div>
+    </div>
+
+    <div class="corner bottom left" :class="{ open: opened === 'price', late: !info.snapshot || age > 30 }">
+      <button class="icon" aria-label="Прайс" @click="toggle('price')"><Coins :size="20" /></button>
+      <div class="tip">
+        <template v-if="info.snapshot">Прайс {{ age }} мин назад<template v-if="age > 30"> · задерживается</template></template>
+        <template v-else>Ожидаем прайс…</template>
+      </div>
+    </div>
+
+    <div class="corner bottom right" :class="{ open: opened === 'status' || scan === 'failed' || error }">
+      <button class="icon state" aria-label="Статус" @click="toggle('status')"><Eye :size="20" /></button>
+      <div class="tip" role="status">{{ error || info.message || 'Жду нажатия.' }}</div>
+    </div>
   </main>
 </template>
 
 <script setup lang="ts">
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
+import { CircleHelp, Coins, Eye, Shield } from 'lucide-vue-next';
 import { onMounted, onUnmounted, ref } from 'vue';
 
 import TomeArt from './TomeArt.vue';
@@ -47,6 +59,11 @@ let timer: number | undefined;
 const scan = ref<'rest' | 'pressed' | 'found' | 'failed'>('rest');
 const presses = ref(0);
 const saved = ref(false);
+const opened = ref('');
+
+function toggle(name: string): void {
+  opened.value = opened.value === name ? '' : name;
+}
 let calm: number | undefined;
 let unlisten: (() => void) | undefined;
 
@@ -178,34 +195,34 @@ header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 @keyframes hover { from { translate: 0 -3px; } to { translate: 0 4px; } }
 .idle .tome { animation-play-state: paused; }
 
-h1 {
-  margin: 0;
-  font: 34px/1.1 'Alegreya SC', serif;
-  letter-spacing: 0.08em;
-  color: var(--steel-light);
-  text-shadow: 0 0 18px rgb(80 170 255 / 65%), 0 2px 0 #000;
-}
-.checker .subtitle { margin: 2px 0 14px; color: var(--steel); letter-spacing: 0.18em; text-transform: uppercase; font-size: 11px; }
-
-.plate {
-  position: relative;
-  padding: 14px 16px;
-  background: linear-gradient(160deg, rgb(30 41 62 / 92%), rgb(9 13 23 / 94%));
-  border: 1px solid var(--steel);
-  box-shadow: inset 0 1px 0 rgb(195 211 230 / 35%), inset 0 0 0 4px var(--night), inset 0 0 0 5px #334460, 0 10px 30px rgb(0 0 0 / 60%);
-}
-.plate::before, .plate::after {
-  content: '';
-  position: absolute;
-  width: 20px;
-  height: 20px;
-  background: linear-gradient(135deg, var(--steel-light), #52668a 55%, #243049);
-  clip-path: polygon(0 0, 100% 0, 35% 35%, 0 100%);
-}
-.plate::before { top: -3px; left: -3px; }
-.plate::after { bottom: -3px; right: -3px; rotate: 180deg; }
-
+.action { display: flex; justify-content: center; padding: 6px 0 34px; }
 .keys { display: flex; justify-content: center; align-items: center; gap: 10px; }
+
+.corner { position: absolute; z-index: 2; }
+.corner.top { top: 10px; }
+.corner.bottom { bottom: 10px; }
+.corner.left { left: 10px; }
+.corner.right { right: 10px; }
+.checker .icon { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; border-radius: 50%; color: var(--steel-light); }
+.tip {
+  position: absolute;
+  width: max-content;
+  max-width: 270px;
+  padding: 10px 12px;
+  text-align: left;
+  background: rgb(9 13 23 / 96%);
+  border: 1px solid var(--steel);
+  border-radius: 6px;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.15s, visibility 0.15s;
+}
+.top .tip { top: 46px; }
+.bottom .tip { bottom: 46px; }
+.left .tip { left: 0; }
+.right .tip { right: 0; }
+.corner:hover .tip, .corner:focus-within .tip, .corner.open .tip { visibility: visible; opacity: 1; }
+.corner.late .icon { color: var(--steel); border-style: dashed; }
 .checker kbd {
   padding: 4px 14px;
   font: 18px 'Alegreya SC', serif;
@@ -216,8 +233,8 @@ h1 {
   box-shadow: 0 3px 0 #0b101c, 0 0 14px rgb(80 170 255 / 35%);
 }
 .checker b { color: var(--frost); }
-.checker label { display: flex; align-items: center; gap: 8px; margin-top: 12px; color: var(--steel); }
-.checker input { flex: 1; min-width: 0; }
+.checker label { display: flex; align-items: center; gap: 8px; color: var(--steel); }
+.checker input { width: 200px; }
 .checker input, .checker button {
   font: inherit;
   color: #eaf2ff;
@@ -229,10 +246,6 @@ h1 {
 }
 .checker button { cursor: pointer; background: linear-gradient(#3d5075, #1a2439); border-color: var(--steel-light); }
 .checker input:focus-visible, .checker button:focus-visible { outline: 2px solid var(--frost); outline-offset: 2px; }
-.checker .price { color: var(--frost); margin-bottom: 0; }
-.checker .price.late { color: var(--steel); }
-.checker .status { color: var(--steel); font-size: 12px; min-height: 1.45em; }
-
 /* The window sits behind the game most of the time: do not animate there. */
 .idle .smoke i { animation-play-state: paused; }
 
@@ -244,18 +257,18 @@ h1 {
 @keyframes press { 30% { translate: 0 4px; box-shadow: 0 0 0 #0b101c, 0 0 34px var(--frost); background: #7fb8e8; color: #03101d; } }
 [data-scan='pressed'] .relic { animation: reading 0.6s ease-in-out infinite alternate; }
 @keyframes reading { from { filter: brightness(1); scale: 1; } to { filter: brightness(1.7) drop-shadow(0 0 18px var(--frost)); scale: 1.04; } }
-[data-scan='pressed'] .plate { border-color: var(--frost); }
 [data-scan='found'] .relic { animation: found 0.9s ease-out; }
 @keyframes found { 25% { filter: brightness(2.2) drop-shadow(0 0 34px var(--frost)); scale: 1.12; } }
-[data-scan='found'] .plate { border-color: var(--frost); box-shadow: 0 0 28px rgb(127 227 255 / 70%), inset 0 0 20px rgb(127 227 255 / 30%); }
-[data-scan='failed'] .relic, [data-scan='failed'] .plate { animation: shake 0.45s; }
-[data-scan='failed'] .plate, [data-scan='failed'] .status { border-color: #ff7a8a; color: #ffb0ba; }
+[data-scan='pressed'] .state { color: var(--frost); box-shadow: 0 0 18px var(--frost); }
+[data-scan='found'] .state { color: var(--frost); box-shadow: 0 0 24px var(--frost); }
+[data-scan='failed'] .relic, [data-scan='failed'] .action { animation: shake 0.45s; }
+[data-scan='failed'] .state, [data-scan='failed'] .bottom.right .tip { border-color: #ff7a8a; color: #ffb0ba; }
 @keyframes shake { 20%, 60% { translate: -9px 0; } 40%, 80% { translate: 9px 0; } }
 
 .checker button { transition: scale 0.08s, filter 0.15s; }
 .checker button:hover, .checker input:hover { filter: brightness(1.35); border-color: var(--frost); }
 .checker button:active { scale: 0.94; }
-.checker label.saved input { animation: saved 0.9s ease-out; }
+.corner.saved .icon, .corner.saved input { animation: saved 0.9s ease-out; }
 @keyframes saved { 30% { border-color: var(--frost); box-shadow: 0 0 22px var(--frost); background: #123049; } }
 .ripple { position: fixed; z-index: 9; width: 16px; height: 16px; margin: -8px; border: 2px solid #7fe3ff; border-radius: 50%; pointer-events: none; animation: ripple 0.45s ease-out forwards; }
 @keyframes ripple { to { transform: scale(4.5); opacity: 0; } }
