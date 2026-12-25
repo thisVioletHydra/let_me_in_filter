@@ -269,7 +269,17 @@ function toggleGroup(name: string): void {
   folded.value = folded.value === name ? '' : name;
 }
 
-function open(name: string): void { if (group.value !== name) browse(name); }
+// A second click on «Стратегии фарма» leads from an open strategy back to the top of the list.
+function open(name: string): void {
+  if (group.value !== name)
+    return browse(name);
+
+  if (name !== 'Стратегии фарма')
+    return;
+
+  category.value = '';
+  document.querySelector('.farm-guides')?.scrollTo(0, 0);
+}
 
 function openMetric(name: string, label?: string): void {
   browse(name);

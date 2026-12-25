@@ -170,3 +170,18 @@ nodeTest('moving through the menu clears the search', async () => {
   assert.equal(await uniques.inputValue(), '');
   await page.close();
 });
+
+nodeTest('a second click on the farm strategies returns to their list', async () => {
+  const page = await browser.newPage({ viewport: { width: 1728, height: 950 } });
+  await page.goto(server.resolvedUrls!.local[0]);
+  const menu = page.locator('.shelf > button', { hasText: 'Стратегии фарма' });
+  await menu.click();
+  await page.locator('.farm-guides .tile').first().click();
+  await page.locator('.farm-guides .reader').waitFor();
+  await menu.click();
+  await page.locator('.farm-guides .gallery').waitFor();
+  await page.locator('.farm-guides').evaluate((view) => view.scrollTo(0, 9999));
+  await menu.click();
+  assert.equal(await page.locator('.farm-guides').evaluate((view) => view.scrollTop), 0);
+  await page.close();
+});
