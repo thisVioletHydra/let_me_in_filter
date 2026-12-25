@@ -46,6 +46,6 @@ test('chance evidence matches exact bases and distinguishes disputed targets', a
   assert.equal(chanceStatus('Heavy Belt', 'Headhunter'), 'listed');
   assert.equal(chanceStatus('Runemastered Heavy Belt', 'Headhunter'), 'unknown');
   assert.equal(chanceStatus('Silver Charm', 'The Fall of the Axe'), 'conflict');
-  assert.equal(chanceStatus('Bloodstone Amulet', 'Yoke of Suffering'), 'conflict');
+  assert.equal(chanceStatus('Bloodstone Amulet', 'Yoke of Suffering'), 'negative');
   assert.equal(chanceStatus('Gargantuan Mana Flask', "Lavianga's Spirits"), 'conflict');
 });
