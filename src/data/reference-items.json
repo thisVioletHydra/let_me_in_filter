@@ -165,6 +165,37 @@
         "divines": 0.16,
         "date": "22.12.2026"
       }
+    },
+    "Sacred Bloom": {
+      "ru": "Священное соцветие",
+      "kind": "Соцветие",
+      "stats": [
+        "Добавляет Диколесье на карту и все связанные с ней карты."
+      ]
+    },
+    "Omen of Chaotic Rarity": {
+      "ru": "Предзнаменование хаотичной редкости",
+      "kind": "Предзнаменование",
+      "stats": [],
+      "hint": "В патче 1.0 больше не выпадает."
+    },
+    "Omen of Chaotic Quantity": {
+      "ru": "Предзнаменование хаотичного количества",
+      "kind": "Предзнаменование",
+      "stats": [],
+      "hint": "В патче 1.0 больше не выпадает."
+    },
+    "Omen of Chaotic Monsters": {
+      "ru": "Предзнаменование хаотичных монстров",
+      "kind": "Предзнаменование",
+      "stats": [],
+      "hint": "В патче 1.0 больше не выпадает."
+    },
+    "Omen of Chaotic Effectiveness": {
+      "ru": "Предзнаменование хаотичной эффективности",
+      "kind": "Предзнаменование",
+      "stats": [],
+      "hint": "В патче 1.0 больше не выпадает."
     }
   },
   "en": {
@@ -266,6 +297,31 @@
       "stats": [
         "Adds Irradiated to a Map"
       ]
+    },
+    "Sacred Bloom": {
+      "en": "Sacred Bloom",
+      "kind": "Lifeforce",
+      "stats": []
+    },
+    "Omen of Chaotic Rarity": {
+      "en": "Omen of Chaotic Rarity",
+      "kind": "Omen",
+      "stats": []
+    },
+    "Omen of Chaotic Quantity": {
+      "en": "Omen of Chaotic Quantity",
+      "kind": "Omen",
+      "stats": []
+    },
+    "Omen of Chaotic Monsters": {
+      "en": "Omen of Chaotic Monsters",
+      "kind": "Omen",
+      "stats": []
+    },
+    "Omen of Chaotic Effectiveness": {
+      "en": "Omen of Chaotic Effectiveness",
+      "kind": "Omen",
+      "stats": []
     }
   }
 }
