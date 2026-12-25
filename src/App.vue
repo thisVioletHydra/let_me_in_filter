@@ -93,6 +93,7 @@ import { useStudioPrices } from './composables/use-studio-prices.ts';
 
 import ConfirmDialog from './components/layout/ConfirmDialog.vue';
 import { itemContextKey } from './components/shared/item-context.ts';
+import { uniqueChips } from './components/shared/unique-chips.ts';
 import { describedItems } from './studio/studio-item-info.ts';
 import ItemExtractor from './components/item/ItemExtractor.vue';
 import ItemCatalog from './components/catalog/ItemCatalog.vue';
@@ -226,12 +227,20 @@ const prices = useStudioPrices(files);
 const scene = useDropScene({ draft, library, market, source, convertPrice: prices.convertPrice, notify, pages });
 
 // Item names in any text (guides, item cards, rules) become icon chips that open the catalog.
-const itemNames = computed(() => new Set(['Grip of Kulemak', ...describedItems(), ...draft.value.rules.flatMap((rule) => tags(rule, 'BaseType'))]));
+const itemNames = computed(() => new Set(['Grip of Kulemak', ...uniqueChips.keys(), ...describedItems(), ...draft.value.rules.flatMap((rule) => tags(rule, 'BaseType'))]));
 function openCatalogItem(name: string): void {
   browsing.value = true;
+
+  const unique = uniqueChips.get(name);
+  if (unique) {
+    window.location.hash = unique.hash;
+
+    return;
+  }
+
   catalog.value?.openItem(name);
 }
-provide(itemContextKey, { get known() { return itemNames.value; }, spriteFor: (name: string) => scene.spriteFor(name), open: openCatalogItem });
+provide(itemContextKey, { get known() { return itemNames.value; }, spriteFor: (name: string) => uniqueChips.get(name)?.icon ?? scene.spriteFor(name), open: openCatalogItem });
 const { sceneName, simulation, testName } = scene;
 const actions = useRuleActions({ draft, library, notify, confirmAction });
 

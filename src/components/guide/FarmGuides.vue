@@ -4,7 +4,7 @@
       <header class="page-head">
         <div><h1>{{ mechanic?.name ?? 'Стратегии фарма' }}</h1>
           <span v-if="mechanic" class="status" :class="mechanic.verdict.value">{{ verdictLabel[mechanic.verdict.value] }}</span>
-          <p v-if="mechanic" class="status-note"><strong>{{ mechanic.verdict.note }}</strong> <ItemText :text="mechanic.status.note" /> <span class="sources"><small>Источники:</small> <a v-for="src in mechanic.status.sources" :key="src.url" :href="src.url" target="_blank" rel="noopener">{{ src.title }}</a></span></p></div>
+          <p v-if="mechanic" class="status-note"><strong><ItemText :text="mechanic.verdict.note" /></strong> <ItemText :text="mechanic.status.note" /> <span class="sources"><small>Источники:</small> <a v-for="src in mechanic.status.sources" :key="src.url" :href="src.url" target="_blank" rel="noopener">{{ src.title }}</a></span></p></div>
         <button class="back" @click="back">← {{ guide ? 'К маршрутам' : mechanic ? 'Все механики' : 'Все предметы' }}</button>
       </header>
       <template v-if="!mechanic">
@@ -22,8 +22,8 @@
             <span class="info">
               <span class="count">{{ m.guides.length }} {{ m.guides.length === 1 ? 'маршрут' : m.guides.length < 5 ? 'маршрута' : 'маршрутов' }} <ChevronRight :size="14" /></span>
               <strong>{{ m.name }}</strong>
-              <span class="about">{{ m.about }}</span>
-              <span class="income" :class="incomeTone(m.guides[0])" :title="incomeOf(m.guides[0])?.note">{{ incomeOf(m.guides[0])?.text ?? 'Заработок: нет замеров' }}</span>
+              <span class="about"><ItemText :text="m.about" passive /></span>
+              <span class="income" :class="incomeTone(m.guides[0])" :title="incomeOf(m.guides[0])?.note"><IncomeText :text="incomeOf(m.guides[0])?.text" :icon="spriteFor('Divine Orb')" /></span>
               <span class="status" :class="m.verdict.value" :title="m.verdict.note">{{ verdictLabel[m.verdict.value] }}</span>
               <FarmRating :difficulty="m.guides[0].difficulty" :budget="m.guides[0].budget" />
             </span>
@@ -35,11 +35,11 @@
         <div class="hero">
           <img :class="{ icon: icons.has(mechanic.art) }" :src="art(mechanic.art)" alt="" draggable="false">
           <div><small>{{ guide ? 'МАРШРУТ · ' + routeNumber : 'ВЫБОР МАРШРУТА' }}</small>
-            <h2>{{ guide?.title ?? mechanic.guides[0].goal }}</h2>
+            <h2><ItemText :text="guide?.title ?? mechanic.guides[0].goal" /></h2>
             <template v-if="guide">
               <ItemText :text="localized(guide.goal)" v-bind="links" />
               <p class="income-line">
-                <span class="income" :class="incomeTone(guide)">{{ incomeOf(guide)?.text ?? 'Заработок: нет замеров' }}</span>
+                <span class="income" :class="incomeTone(guide)"><IncomeText :text="incomeOf(guide)?.text" :icon="spriteFor('Divine Orb')" /></span>
                 <a v-if="incomeOf(guide)" :href="incomeOf(guide)?.url" target="_blank" rel="noopener">{{ incomeOf(guide)?.note }} · {{ incomeOf(guide)?.date }} ↗</a>
               </p>
               <FarmRating :difficulty="guide.difficulty" :budget="guide.budget" />
@@ -49,7 +49,7 @@
         <template v-if="!guide">
           <button class="choice" v-for="(option,i) in mechanic.guides" :key="option.title" @click="route = mechanic.id + '/' + guideId(option, i)">
             <img :src="art(thumbnails.get(option.plan) ?? front.get(mechanic.id) ?? mechanic.id)" alt="" draggable="false">
-            <span><strong>{{ option.title }}</strong>{{ option.goal }}<span class="income" :class="incomeTone(option)">{{ incomeOf(option)?.text ?? 'Заработок: нет замеров' }}</span></span>
+            <span><strong><ItemText :text="option.title" passive /></strong><ItemText :text="option.goal" passive /><span class="income" :class="incomeTone(option)"><IncomeText :text="incomeOf(option)?.text" :icon="spriteFor('Divine Orb')" /></span></span>
             <FarmRating :difficulty="option.difficulty" :budget="option.budget" /><ChevronRight />
           </button>
         </template>
@@ -103,6 +103,7 @@ import Callout from './Callout.vue';
 import CrystalPlanner from './CrystalPlanner.vue';
 import FarmCycle from './FarmCycle.vue';
 import FarmRating from './FarmRating.vue';
+import IncomeText from './IncomeText.vue';
 import ItemText from '../shared/ItemText.vue';
 import ListCard from './ListCard.vue';
 import RunBudget from './RunBudget.vue';

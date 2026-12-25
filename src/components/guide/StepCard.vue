@@ -1,7 +1,7 @@
 <template>
   <li class="step-card">
     <span class="step-no" aria-hidden="true">{{ number }}</span>
-    <h3 v-if="typeof step !== 'string'">{{ step.heading }}</h3>
+    <h3 v-if="typeof step !== 'string'"><ItemText :text="step.heading" /></h3>
     <p><ItemText :text="typeof step === 'string' ? step : step.text" /></p>
   </li>
 </template>
