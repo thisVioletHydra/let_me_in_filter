@@ -175,6 +175,11 @@
       "checked": "23.12.2026",
       "sources": [
         {
+          "title": "Отчёт про длинный храм (ExilesBase)",
+          "url": "https://exilesbase.com/blog/poe2-farming-strategies-1-0",
+          "date": "25.12.2026"
+        },
+        {
           "title": "Tier list со ссылками на видео (kami-labs)",
           "url": "https://kami-labs.fr/en/path-of-exile-2/meilleurs-farms-de-poe2-tier-list-1-0/",
           "date": "24.12"
@@ -199,7 +204,7 @@
     "verdict": {
       "value": "disputed",
       "checked": "25.12.2026",
-      "note": "Один автор обещает 30–40 в час, другие ставят храм низко для новых игроков. Замеров нет."
+      "note": "Есть отчёт о 8–10 Divine за десятиминутный забег по длинному храму, но это один игрок, который строил его 26 часов. Замеров нет."
     }
   },
   {
@@ -413,7 +418,7 @@
           },
           {
             "heading": "Подготовь карту",
-            "text": "Путевой камень 15 тира на 8 свойств, выбирай эффективность монстров и редкость предметов. Хозяин Атласа: Doryani (Evolutionary Pressure, Improved Calibration, Volatile Connection, Stitch the Flesh)."
+            "text": "Путевой камень 15 тира на 8 свойств, выбирай эффективность монстров и редкость предметов. Хозяин Атласа: Doryani (Evolutionary Pressure, Improved Calibration, Volatile Connection, Stitch the Flesh). Дерево экспедиции по Fubgun: Double or Nothing (Double), Calculated Investment (Quantity), Steady Development (Remnants), Expanding Territory (Remnants)."
           },
           {
             "heading": "Открой острова журналом",
@@ -421,7 +426,7 @@
           },
           {
             "heading": "Перекручивай бедные останки",
-            "text": "У рунного останка сначала смотри гнёзда. Если их только три, перекрути за Liquid Verisium (около 0,05 Divine Orb)."
+            "text": "Руны с останков копятся на следующих монстрах. Руну Opulent бери пораньше. Останки с пятью рунами и меньше без ценных фиолетовых перекручивай за Liquid Verisium (около 0,05 Divine Orb), цепь заканчивай на останках с семью и больше."
           },
           {
             "heading": "Взрывай и собирай",
@@ -598,6 +603,11 @@
           "title": "Farming in Patch 1.0: price data (rankedboost)",
           "url": "https://rankedboost.com/path-of-exile-2/farming/",
           "date": "21.12.2026"
+        },
+        {
+          "title": "Разбор фарма Fubgun (Exile Codex)",
+          "url": "https://exile.codex-wiki.com/guides/how-i-farmed-over-1-000-divines-full-expedition-juicing/",
+          "date": "21.12.2026"
         }
       ]
     },
@@ -671,6 +681,78 @@
           "note": {
             "heading": "Откуда деньги",
             "text": "Divine Orb 43% дохода, Omen of Light 24%, Heart of the Well 18%."
+          },
+          "passives": [],
+          "trade": [
+            {
+              "EN": "Abyss Tablet",
+              "RU": "Плитка Бездны"
+            }
+          ],
+          "modifier": null,
+          "terms": [
+            {
+              "EN": "Abyssal Depths",
+              "RU": "Глубины Бездны"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Дешёвая бездна с Amanamu",
+        "difficulty": 3,
+        "budget": 1,
+        "goal": "Приглашения Кулемака и знамения почти без вложений",
+        "fit": "Небольшой кошелёк: хватает дешёвых скрижалей и обычных камней.",
+        "avoid": "Если не хочешь продавать вещи поштучно.",
+        "cost": [],
+        "steps": [
+          {
+            "heading": "Поставь три скрижали",
+            "text": "Три Abyss Tablet, подойдут дешёвые (около 2 Chaos Orb). На глубины влияет число скрижалей, а не их свойства."
+          },
+          {
+            "heading": "Бери обычные камни",
+            "text": "Свойства путевого камня переносятся в глубины, поэтому без опасных для тебя сочетаний."
+          },
+          {
+            "heading": "Иди вниз",
+            "text": "Закрывай трещины и проходи глубины. За 20 карт у автора было 12 спусков."
+          },
+          {
+            "heading": "Продавай",
+            "text": "Приглашения Кулемака и знамения продавай, не копи под босса."
+          }
+        ],
+        "trap": "Замер 20 карт (MisoxShiru), около 10 карт в час, 2,1 Divine Orb прибыли на карту.",
+        "tip": "Главный доход это Kulemak’s Invitation, 44% стоимости.",
+        "db": "",
+        "wiki": "",
+        "video": "3OgR3Zv0zYw",
+        "plan": "",
+        "example": "Omen of Light",
+        "summary": "Три дешёвые скрижали бездны и продажа всего ценного.",
+        "income": {
+          "divh": 21,
+          "text": "≈ 21 Div/час",
+          "note": "Замер на 20 картах",
+          "url": "https://farmofexile.com/poe2/article/amanamu-abyss-farming-for-omens-and-invitations",
+          "date": "25.12"
+        },
+        "preparation": {
+          "start": "Купить скрижали",
+          "end": "Пройти глубины",
+          "flow": [
+            "Скрижали",
+            "Трещины",
+            "Глубины"
+          ],
+          "source": "Abyss Tablet берутся на торговле.",
+          "check": "Камень без опасных сочетаний.",
+          "repeat": "Выстави приглашения и знамения на продажу.",
+          "note": {
+            "heading": "Откуда деньги",
+            "text": "Kulemak’s Invitation, Omen of Light, Omen of Abyssal Echoes и Heart of the Well."
           },
           "passives": [],
           "trade": [
@@ -937,6 +1019,84 @@
           "note": {
             "heading": "Откуда деньги",
             "text": "Omen of Whittling даёт около 28% дохода, дальше Omen of Sinistral Annulment и Omen of Dextral Annulment."
+          },
+          "passives": [],
+          "trade": [
+            {
+              "EN": "An Audience with the King",
+              "RU": "Встреча с Хозяином"
+            },
+            {
+              "EN": "Ritual Tablet",
+              "RU": "Плитка Ритуала"
+            }
+          ],
+          "modifier": null,
+          "terms": [
+            {
+              "EN": "Ritual",
+              "RU": "Ритуал"
+            }
+          ]
+        }
+      },
+      {
+        "title": "Ритуал в городах",
+        "difficulty": 4,
+        "budget": 3,
+        "goal": "Фиолетовые знамения из алтарей на цепочке по городским картам",
+        "fit": "Сильный билд для осквернённых карт 15 тира.",
+        "avoid": "Бюджет впритык: дорогая Ritual Tablet стоит около 6 Divine Orb.",
+        "cost": [
+          "An Audience with the King"
+        ],
+        "steps": [
+          {
+            "heading": "Собери комплект",
+            "text": "Head of the King и четыре скрижали: Freedom of Faith, одна Ritual Tablet с дополнительным обновлением (дорогая, в бюджете можно без неё) и две с дешёвыми обновлением и отсрочкой."
+          },
+          {
+            "heading": "Настрой Атлас",
+            "text": "Дерево ритуала: Traveller’s Woe, Invigorated Sacrifices, Mysterious Rites и дополнительная карта Rite of the Nameless. Хозяин Jado. History of Precursors Cartography даёт лишнюю скрижаль в городах."
+          },
+          {
+            "heading": "Запусти цепочку",
+            "text": "Камни 15 тира на 6 свойств, осквернённые, с размером пачек. Голову ставь на городскую карту. Босса карты убей внутри первого ритуала."
+          },
+          {
+            "heading": "Выкупай",
+            "text": "Дорогие знамения и уникальные откладывай, остальное выкупай. Дань растёт примерно с 12 500 до 35 000."
+          }
+        ],
+        "trap": "Замер всего 6 карт (FGKorbyn21): 1,4 Divine Orb расхода и 3,8 прибыли на карту.",
+        "tip": "Держи в запасе около 2000 дани на случай очень дорогой вещи.",
+        "db": "",
+        "wiki": "",
+        "video": "F_ETkg22j1g",
+        "plan": "",
+        "example": "Omen of Whittling",
+        "summary": "Городская цепочка с головой Короля и тремя-четырьмя скрижалями.",
+        "income": {
+          "divh": 31,
+          "text": "≈ 31 Div/час",
+          "note": "Замер всего на 6 картах",
+          "url": "https://farmofexile.com/poe2/article/ritual-farming-in-cities",
+          "date": "25.12"
+        },
+        "preparation": {
+          "start": "Купить голову и скрижали",
+          "end": "Пройти цепочку",
+          "flow": [
+            "Голова Короля",
+            "Города",
+            "Знамения"
+          ],
+          "source": "An Audience with the King и Ritual Tablet берутся на торговле.",
+          "check": "Убери из камней свойства, которые ломают твой билд.",
+          "repeat": "Продай знамения и проверь цены перед следующей цепочкой.",
+          "note": {
+            "heading": "Откуда деньги",
+            "text": "Omen of Whittling 25% дохода, Omen of Dextral Erasure 14%, Divine Orb 10%."
           },
           "passives": [],
           "trade": [
