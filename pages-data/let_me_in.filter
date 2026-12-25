@@ -2550,7 +2550,8 @@ SetFontSize 36
 SetBorderColor 249 53 97 255
 SetBackgroundColor 0 0 0 244
 
-Show
+Show # White Utility Belt for Orb of Chance
+Rarity == Normal
 Class == "Belts"
 BaseType == "Utility Belt"
 SetBorderColor 49 153 97 244
@@ -3128,6 +3129,13 @@ Hide # Unidentified magic equipment below tier 3
 Rarity == Magic
 Identified False
 UnidentifiedItemTier <= 2
+Class == "Rings" "Amulets" "Belts" "Boots" "Gloves" "Helmets" "Body Armours" "Tower Shields" "Crest Shields" "Targes" "Bucklers" "Quivers" "Bows" "Crossbows" "Foci" "Quarterstaves" "Staves" "One Hand Maces" "Two Hand Maces" "Wands" "Sceptres" "One Hand Swords" "Two Hand Swords" "Daggers" "Traps" "Spears" "Talismans"
+Sockets <= 2
+AreaLevel >= 65
+
+Hide # Identified magic equipment
+Rarity == Magic
+Identified True
 Class == "Rings" "Amulets" "Belts" "Boots" "Gloves" "Helmets" "Body Armours" "Tower Shields" "Crest Shields" "Targes" "Bucklers" "Quivers" "Bows" "Crossbows" "Foci" "Quarterstaves" "Staves" "One Hand Maces" "Two Hand Maces" "Wands" "Sceptres" "One Hand Swords" "Two Hand Swords" "Daggers" "Traps" "Spears" "Talismans"
 Sockets <= 2
 AreaLevel >= 65

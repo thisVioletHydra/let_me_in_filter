@@ -40,7 +40,8 @@ for (const path of ['../../filter/data/originFilter.filter', '../../../pages-dat
     assert.equal(shown({ base: 'Rusted Cuirass', itemClass: 'Body Armours', sockets: 3 }), true);
     assert.equal(shown({ base: 'Twisted Amulet', itemClass: 'Amulets', unidentifiedItemTier: 1 }), true);
     assert.equal(shown({ base: 'Breach Ring', itemClass: 'Rings' }), true);
-    assert.equal(shown({ base: 'Utility Belt', itemClass: 'Belts' }), true);
+    assert.equal(shown({ base: 'Utility Belt', itemClass: 'Belts' }), false);
+    assert.equal(shown({ base: 'Utility Belt', itemClass: 'Belts', rarity: 'Normal' }), true);
     assert.equal(shown({ base: 'Ruby', itemClass: 'Jewels' }), true);
     assert.equal(shown({ rarity: 'Unique', identified: false }), true);
   });
@@ -52,6 +53,13 @@ for (const path of ['../../filter/data/originFilter.filter', '../../../pages-dat
     const bow = { base: 'Gemini Bow', itemClass: 'Bows', itemLevel: 81, unidentifiedItemTier: 2 };
 
     assert.equal(shown(bow), false);
+    // The belt from the report: identified, with a cheap mod. Only the white one is a chance base.
+    const belt = { base: 'Utility Belt', itemClass: 'Belts', itemLevel: 81, identified: true };
+
+    assert.equal(shown(belt), false);
+    assert.equal(shown({ ...belt, itemLevel: 84 }), false);
+    assert.equal(shown({ ...belt, rarity: 'Normal' }), true);
+    assert.equal(shown({ base: 'Breach Ring', itemClass: 'Rings', identified: true }), true);
     assert.equal(shown({ ...bow, quality: 20 }), false);
     assert.equal(shown({ ...bow, unidentifiedItemTier: 3 }), true);
     assert.equal(shown({ itemLevel: 84, unidentifiedItemTier: 1 }), false);
