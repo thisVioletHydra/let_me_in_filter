@@ -116,8 +116,8 @@ em { color: #d3dcff; font-style: normal; line-height: 1.55; }
   .tiles:not(.rows) { grid-template-columns: repeat(auto-fill,minmax(128px,1fr)); }
 }
 
-.shelf hr { flex-shrink: 0; margin: 12px 4px; border: 0; border-top: 1px solid var(--line); }
-.shelf .unique-link { color: #ffc792; margin-top: 12px; background: #352c30; }
+.shelf hr { flex-shrink: 0; margin: 6px 4px 10px; border: 0; border-top: 1px solid var(--line); }
+.shelf .unique-link { color: #ffc792; background: #352c30; }
 .shelf .unique-link:is(:hover,[aria-pressed=true]) { background: #64422f; color: #ffe0b9; }
 
 .tiles .tile-quote { margin-top: auto; color: #ffda9c; }

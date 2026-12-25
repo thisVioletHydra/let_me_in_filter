@@ -9,6 +9,7 @@
       <button v-for="entry in shortcuts" :key="entry.name" :aria-pressed="group === entry.name" @click="open(entry.name)">
         <component :is="entry.icon" :size="17" />{{ entry.name }}<small>{{ entry.count }}</small>
       </button>
+      <hr>
       <button class="unique-link" :aria-pressed="group === 'Уникальные'" @click="open('Уникальные')">
         <Shield :size="18" /> Уникальные
       </button>
@@ -17,13 +18,16 @@
       <button :aria-pressed="group === 'Таблички'" @click="open('Таблички')"><Layers :size="18" /> Таблички</button>
       <button :aria-pressed="sockets" @click="open('Лишние дырки')"><CircleDot :size="18" /> Лишние дырки</button>
       <button :aria-pressed="progression" @click="open('Уровни карт')"><ChartNoAxesColumnIncreasing :size="18" /> Что скрыто на картах</button>
+      <hr>
       <button :aria-pressed="group === 'Экипировка'" @click="open('Экипировка')"><img v-if="spriteFor('Orb of Chance')" :src="spriteFor('Orb of Chance')" alt="" draggable="false"><Gem v-else :size="18" />Сфера удачи</button>
       <div v-if="group === 'Экипировка' && equipment" class="subgroups">
         <button v-for="label in groups.get(group)?.labels" :key="label" :aria-pressed="category === label" @click="openCategory(label)">{{ label }}</button>
       </div>
       <button :aria-pressed="kulemak" @click="open('Кольцо Кулемака')"><img :src="ringIcon" alt="" draggable="false">Кольцо Кулемака</button>
       <button :aria-pressed="diamond" @click="open('Алмаз суверена')"><img :src="diamondIcon" alt="" draggable="false">Алмаз суверена</button>
+      <hr>
       <button :aria-pressed="group === 'Стратегии фарма'" @click="open('Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
+      <hr>
       <h3>Категории</h3>
       <template v-for="[name, entries] in categories" :key="name">
         <button :aria-pressed="group === name" @click="toggleGroup(name)">
