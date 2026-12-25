@@ -56,7 +56,8 @@ const open = reactive(new Set<string>());
 const translated = reactive<Record<string, string>>({});
 
 function toggle(name: string) {
-  if (!open.delete(name)) open.add(name);
+  if (open.has(name)) open.delete(name);
+  else open.add(name);
 }
 
 function hidden(card: typeof cards[number]) {
