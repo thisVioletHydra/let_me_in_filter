@@ -51,7 +51,8 @@ async function visit(browser: Browser): Promise<string[]> {
     }
 
     current = 'редактор';
-    await page.getByRole('button', { name: 'Редактор' }).click();
+    await page.getByRole('button', { name: 'Меню', exact: true }).click();
+    await page.getByRole('button', { name: 'Редактор-конструктор' }).click();
     await page.locator('main.workspace').waitFor({ timeout: 15_000 });
   } catch (error) {
     problems.push(`${current}: ${error instanceof Error ? error.message.split('\n')[0] : String(error)}`);
