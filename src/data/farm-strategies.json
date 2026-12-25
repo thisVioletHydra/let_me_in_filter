@@ -54,7 +54,15 @@
         "master": {
           "talents": [],
           "note": "Советов по мастеру под этот маршрут не нашли."
-        }
+        },
+        "tablets": [
+          {
+            "type": "Temple Tablet",
+            "count": 3,
+            "mods": []
+          }
+        ],
+        "switches": {}
       },
       {
         "title": "Золотая кузница · III и IV",
@@ -98,7 +106,20 @@
         "master": {
           "talents": [],
           "note": "Советов по мастеру под этот маршрут не нашли."
-        }
+        },
+        "tablets": [
+          {
+            "type": "Temple Tablet",
+            "count": 1,
+            "mods": [
+              {
+                "en": "chance to gain an additional Crystal from Vaal Beacons",
+                "ru": "Шанс на лишний кристалл с маяка"
+              }
+            ]
+          }
+        ],
+        "switches": {}
       },
       {
         "plan": "vault",
@@ -142,7 +163,9 @@
         "master": {
           "talents": [],
           "note": "Советов по мастеру под этот маршрут не нашли."
-        }
+        },
+        "tablets": [],
+        "switches": {}
       },
       {
         "title": "Двойное осквернение · три станка",
@@ -182,7 +205,9 @@
         "master": {
           "talents": [],
           "note": "Советов по мастеру под этот маршрут не нашли."
-        }
+        },
+        "tablets": [],
+        "switches": {}
       }
     ],
     "status": {
@@ -331,7 +356,20 @@
           {
             "name": "Is this about me... or you?"
           }
-        ]
+        ],
+        "tablets": [
+          {
+            "type": "Delirium Tablet",
+            "count": 1,
+            "mods": [
+              {
+                "en": "increased Stack size of Simulacrum Splinters",
+                "ru": "Больше осколков симулякра в стопке"
+              }
+            ]
+          }
+        ],
+        "switches": {}
       },
       {
         "title": "Семь волн симулякра",
@@ -412,7 +450,9 @@
           {
             "name": "You can't just wake up from this one."
           }
-        ]
+        ],
+        "tablets": [],
+        "switches": {}
       },
       {
         "title": "Быстрый Делириум (Fubgun)",
@@ -493,26 +533,24 @@
             "url": "https://exilesbase.com/poe2/atlas/fubgun-delirium-rush-yhoZoN6dEI"
           }
         },
-        "nodes": [
+        "nodes": [],
+        "tablets": [
           {
-            "name": "Recurring Nightmares"
-          },
-          {
-            "name": "The Chosen Path"
-          },
-          {
-            "name": "The Journey Ahead"
-          },
-          {
-            "name": "Mountain Mastery"
-          },
-          {
-            "name": "Overlord's Domain"
-          },
-          {
-            "name": "Overlord's Influence"
+            "type": "Delirium Tablet",
+            "count": 3,
+            "mods": [
+              {
+                "en": "increased Stack size of Simulacrum Splinters",
+                "ru": "Больше осколков симулякра в стопке"
+              }
+            ]
           }
-        ]
+        ],
+        "switches": {
+          "Recurring Nightmares": 1,
+          "The Chosen Path": 1,
+          "The Journey Ahead": 2
+        }
       }
     ],
     "status": {
@@ -725,25 +763,35 @@
         },
         "nodes": [
           {
-            "name": "Double or Nothing",
-            "pick": "Double"
-          },
-          {
-            "name": "Calculated Investment",
-            "pick": "Quantity"
-          },
-          {
-            "name": "Steady Development",
-            "pick": "Remnants"
-          },
-          {
-            "name": "Expanding Territory",
-            "pick": "Remnants"
-          },
-          {
             "name": "The Quest Continues"
           }
-        ]
+        ],
+        "tablets": [
+          {
+            "type": "Irradiated Tablet",
+            "count": 3,
+            "mods": [
+              {
+                "en": "Map has 1 additional random Modifier",
+                "ru": "На карте на 1 случайное свойство больше"
+              },
+              {
+                "en": "increased Rarity of Items found in Map",
+                "ru": "Больше редкости предметов на карте"
+              }
+            ],
+            "stats": [
+              588512487,
+              2306002879
+            ]
+          }
+        ],
+        "switches": {
+          "Double or Nothing": 0,
+          "Calculated Investment": 2,
+          "Steady Development": 0,
+          "Expanding Territory": 0
+        }
       },
       {
         "title": "Сундуки без скрижалей",
@@ -847,28 +895,19 @@
         },
         "nodes": [
           {
-            "name": "Double or Nothing",
-            "pick": "Nothing"
-          },
-          {
-            "name": "Strategic Advantage",
-            "pick": "Speed"
-          },
-          {
-            "name": "Steady Development",
-            "pick": "Explosive"
-          },
-          {
-            "name": "Expanding Territory",
-            "pick": "Expeditions"
-          },
-          {
             "name": "Sown Seeds"
           },
           {
             "name": "The Quest Continues"
           }
-        ]
+        ],
+        "tablets": null,
+        "switches": {
+          "Double or Nothing": 1,
+          "Strategic Advantage": 0,
+          "Steady Development": 1,
+          "Expanding Territory": 1
+        }
       },
       {
         "title": "Цепочка останков (Fubgun)",
@@ -979,32 +1018,34 @@
         },
         "nodes": [
           {
-            "name": "Double or Nothing",
-            "pick": "Double"
-          },
-          {
-            "name": "Calculated Investment",
-            "pick": "Quantity"
-          },
-          {
-            "name": "Steady Development",
-            "pick": "Remnants"
-          },
-          {
-            "name": "Expanding Territory",
-            "pick": "Remnants"
-          },
-          {
-            "name": "Cultivate the Sea",
-            "pick": "Forest"
-          },
-          {
             "name": "The Quest Continues"
           },
           {
             "name": "Gaining Traction"
           }
-        ]
+        ],
+        "tablets": [
+          {
+            "type": "Irradiated Tablet",
+            "count": 3,
+            "mods": [
+              {
+                "en": "Map has 1 additional random Modifier",
+                "ru": "На карте на 1 случайное свойство больше"
+              }
+            ],
+            "stats": [
+              588512487
+            ]
+          }
+        ],
+        "switches": {
+          "Double or Nothing": 0,
+          "Calculated Investment": 2,
+          "Steady Development": 0,
+          "Expanding Territory": 0,
+          "Cultivate the Sea": 3
+        }
       }
     ],
     "status": {
@@ -1167,12 +1208,19 @@
             "url": "https://farmofexile.com/poe2/article/abyss-city-farm-with-ulaman"
           }
         },
-        "nodes": [
+        "nodes": [],
+        "tablets": [
           {
-            "name": "Balance of Power",
-            "pick": "Ulaman"
+            "type": "Abyss Tablet",
+            "count": 3,
+            "mods": []
           }
-        ]
+        ],
+        "switches": {
+          "Balance of Power": 2,
+          "Vile Treasures": 1,
+          "Lord of the Pit": 1
+        }
       },
       {
         "title": "Дешёвая бездна с Amanamu",
@@ -1258,6 +1306,16 @@
             "title": "Guides Factory",
             "url": "https://guides-factory.com/guides/poe2-abyss-farming-guide"
           }
+        },
+        "tablets": [
+          {
+            "type": "Abyss Tablet",
+            "count": 3,
+            "mods": []
+          }
+        ],
+        "switches": {
+          "Balance of Power": 0
         }
       },
       {
@@ -1341,7 +1399,20 @@
           {
             "name": "Close to the Surface"
           }
-        ]
+        ],
+        "tablets": [
+          {
+            "type": "Abyss Tablet",
+            "count": 3,
+            "mods": [
+              {
+                "en": "increased chance to lead to an Abyssal Depths",
+                "ru": "Чаще выход в глубины бездны"
+              }
+            ]
+          }
+        ],
+        "switches": {}
       },
       {
         "title": "Кулемак на четыре свойства",
@@ -1428,7 +1499,9 @@
           {
             "name": "From Below"
           }
-        ]
+        ],
+        "tablets": [],
+        "switches": {}
       }
     ],
     "status": {
@@ -1627,7 +1700,29 @@
             "name": "Spreading Darkness",
             "pick": "Tainted"
           }
-        ]
+        ],
+        "tablets": [
+          {
+            "type": "Ritual Tablet",
+            "count": 1,
+            "mods": [],
+            "name": "Freedom of Faith"
+          },
+          {
+            "type": "Ritual Tablet",
+            "count": 2,
+            "mods": [
+              {
+                "en": "Deferring Favours costs less Tribute",
+                "ru": "Откладывать дары дешевле"
+              }
+            ]
+          }
+        ],
+        "switches": {
+          "Invigorated Sacrifices": 1,
+          "Traveller's Woe": 2
+        }
       },
       {
         "title": "Ритуал в городах",
@@ -1748,15 +1843,30 @@
         },
         "nodes": [
           {
-            "name": "Traveller's Woe"
-          },
-          {
-            "name": "Invigorated Sacrifices"
-          },
-          {
             "name": "Mysterious Rites"
           }
-        ]
+        ],
+        "tablets": [
+          {
+            "type": "Ritual Tablet",
+            "count": 1,
+            "mods": [],
+            "name": "Freedom of Faith"
+          },
+          {
+            "type": "Ritual Tablet",
+            "count": 2,
+            "mods": [
+              {
+                "en": "Rerolling Favours costs less Tribute",
+                "ru": "Перебирать дары дешевле"
+              }
+            ]
+          }
+        ],
+        "switches": {
+          "Traveller's Woe": 2
+        }
       },
       {
         "title": "Дань и отсрочка покупки",
@@ -1842,7 +1952,20 @@
           {
             "name": "Patient Devotion"
           }
-        ]
+        ],
+        "tablets": [
+          {
+            "type": "Ritual Tablet",
+            "count": 1,
+            "mods": [
+              {
+                "en": "Ritual Altars allow rerolling Favours an additional time",
+                "ru": "Ещё один переброс даров"
+              }
+            ]
+          }
+        ],
+        "switches": {}
       },
       {
         "title": "Хозяин в Туманах",
@@ -1933,7 +2056,9 @@
           {
             "name": "Royal Tithe"
           }
-        ]
+        ],
+        "tablets": [],
+        "switches": {}
       }
     ],
     "status": {
@@ -2076,7 +2201,33 @@
           {
             "name": "Moment of Risk"
           }
-        ]
+        ],
+        "tablets": [
+          {
+            "type": "Breach Tablet",
+            "count": 1,
+            "mods": [
+              {
+                "en": "increased Quantity of Hiveblood",
+                "ru": "Больше крови улья"
+              }
+            ]
+          },
+          {
+            "type": "Breach Tablet",
+            "count": 2,
+            "mods": [
+              {
+                "en": "increased Quantity of Wombgifts",
+                "ru": "Больше даров утробы"
+              }
+            ]
+          }
+        ],
+        "switches": {
+          "Breeding Program": 0,
+          "Sole Purpose": 1
+        }
       },
       {
         "title": "Гонка к Ксешту",
@@ -2158,7 +2309,9 @@
             "title": "ConquestCapped",
             "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
           }
-        }
+        },
+        "tablets": [],
+        "switches": {}
       }
     ],
     "status": {
@@ -2297,7 +2450,36 @@
           "note": "Цифры одного автора (Kowa): 12 карт меньше чем за час, около 21 Divine",
           "url": "https://poexile.com/news/2026-12-16-kowa-conquerors-farm/",
           "date": "19.12"
-        }
+        },
+        "tablets": [
+          {
+            "type": "Expedition Tablet",
+            "count": 1,
+            "mods": [
+              {
+                "en": "increased Gold found",
+                "ru": "Больше золота"
+              }
+            ],
+            "stats": [
+              1276056105
+            ]
+          },
+          {
+            "type": "Irradiated Tablet",
+            "count": 2,
+            "mods": [
+              {
+                "en": "increased Gold found",
+                "ru": "Больше золота"
+              }
+            ],
+            "stats": [
+              1276056105
+            ]
+          }
+        ],
+        "switches": {}
       }
     ],
     "status": {
@@ -2450,7 +2632,20 @@
           {
             "name": "Feeling Lucky?"
           }
-        ]
+        ],
+        "tablets": [
+          {
+            "type": "Expedition Tablet",
+            "count": 3,
+            "mods": [
+              {
+                "en": "chance to contain an additional Verisium Remnant",
+                "ru": "Шанс на ещё один останок веризия"
+              }
+            ]
+          }
+        ],
+        "switches": {}
       }
     ],
     "status": {
@@ -2574,7 +2769,9 @@
           {
             "name": "Between Two Worlds"
           }
-        ]
+        ],
+        "tablets": [],
+        "switches": {}
       }
     ],
     "status": {
@@ -2698,7 +2895,9 @@
         "master": {
           "talents": [],
           "note": "Мастер не важен: испытание идёт не на карте Атласа."
-        }
+        },
+        "tablets": null,
+        "switches": {}
       }
     ],
     "status": {
@@ -2810,7 +3009,9 @@
         "master": {
           "talents": [],
           "note": "Мастер не важен: испытание идёт не на карте Атласа."
-        }
+        },
+        "tablets": null,
+        "switches": {}
       }
     ],
     "status": {
@@ -2962,7 +3163,9 @@
             "title": "ConquestCapped",
             "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
           }
-        }
+        },
+        "tablets": [],
+        "switches": {}
       }
     ],
     "status": {
@@ -3083,7 +3286,20 @@
           {
             "name": "Healing the Land"
           }
-        ]
+        ],
+        "tablets": [
+          {
+            "type": "Irradiated Tablet",
+            "count": 3,
+            "mods": [
+              {
+                "en": "chance to contain a Summoning Circle",
+                "ru": "Шанс на круг призыва"
+              }
+            ]
+          }
+        ],
+        "switches": {}
       }
     ],
     "status": {
@@ -3218,7 +3434,23 @@
           {
             "name": "Edict's Aftermath"
           }
-        ]
+        ],
+        "tablets": [
+          {
+            "type": "Irradiated Tablet",
+            "count": 1,
+            "mods": [
+              {
+                "en": "Map has increased chance to contain Essences",
+                "ru": "На карте с увеличенным на шансом можно встретить Сущности"
+              }
+            ],
+            "stats": [
+              1825943485
+            ]
+          }
+        ],
+        "switches": {}
       }
     ],
     "status": {
@@ -3351,7 +3583,23 @@
           {
             "name": "Mountain Adept"
           }
-        ]
+        ],
+        "tablets": [
+          {
+            "type": "Irradiated Tablet",
+            "count": 1,
+            "mods": [
+              {
+                "en": "Map contains # additional Strongboxes",
+                "ru": "На карте можно встретить дополнительных ларцов: #"
+              }
+            ],
+            "stats": [
+              3240183538
+            ]
+          }
+        ],
+        "switches": {}
       }
     ],
     "status": {
@@ -3462,7 +3710,23 @@
           {
             "name": "Lord of the Runes"
           }
-        ]
+        ],
+        "tablets": [
+          {
+            "type": "Irradiated Tablet",
+            "count": 1,
+            "mods": [
+              {
+                "en": "Map has increased chance to contain a Summoning Circle",
+                "ru": "На карте с увеличенным на шансом можно встретить ритуальный круг"
+              }
+            ],
+            "stats": [
+              267210597
+            ]
+          }
+        ],
+        "switches": {}
       }
     ],
     "status": {
@@ -3580,7 +3844,23 @@
           {
             "name": "Water Adept"
           }
-        ]
+        ],
+        "tablets": [
+          {
+            "type": "Irradiated Tablet",
+            "count": 1,
+            "mods": [
+              {
+                "en": "Map has increased chance to contain Shrines",
+                "ru": "На карте с увеличенным на шансом можно встретить алтари"
+              }
+            ],
+            "stats": [
+              689816330
+            ]
+          }
+        ],
+        "switches": {}
       }
     ],
     "status": {
@@ -3708,7 +3988,23 @@
           {
             "name": "Light of the Draíocht"
           }
-        ]
+        ],
+        "tablets": [
+          {
+            "type": "Irradiated Tablet",
+            "count": 1,
+            "mods": [
+              {
+                "en": "Map has increased chance to contain Azmeri Spirits",
+                "ru": "На карте с увеличенным на шансом можно встретить духов азмири"
+              }
+            ],
+            "stats": [
+              3815617979
+            ]
+          }
+        ],
+        "switches": {}
       }
     ],
     "status": {
@@ -3831,7 +4127,25 @@
           {
             "name": "Uncommon Alliances"
           }
-        ]
+        ],
+        "tablets": [
+          {
+            "type": "Irradiated Tablet",
+            "count": 1,
+            "mods": [
+              {
+                "en": "Map has increased chance to contain Rogue Exiles",
+                "ru": "На карте с увеличенным на шансом можно встретить бродячих изгнанников"
+              }
+            ],
+            "stats": [
+              1352729973
+            ]
+          }
+        ],
+        "switches": {
+          "The Chosen Path": 3
+        }
       }
     ],
     "status": {

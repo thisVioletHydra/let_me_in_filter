@@ -71,7 +71,14 @@
         <template v-else>
           <ConquerGuide v-if="mechanic.id === 'conquer'" :sprite-for="spriteFor" :league="market?.league" />
           <template v-else>
-          <AtlasNodes v-if="'nodes' in guide && guide.nodes" :key="route" :nodes="guide.nodes" :client="client" />
+          <div v-if="guide.tablets !== null" class="builds" :key="'builds' + route">
+            <SwitchGrid title="Атлас: переключаемые ноды" tree="atlas" :picks="picks" />
+            <div>
+              <SwitchGrid v-if="leagueTrees.has(mechanic.id)" :title="mechanic.name + ': переключаемые ноды'" :tree="leagueTrees.get(mechanic.id) ?? ''" :picks="picks" />
+              <TabletSlots :tablets="guide.tablets" :sprite-for="spriteFor" :league="market?.league" />
+            </div>
+          </div>
+          <AtlasNodes v-if="'nodes' in guide && guide.nodes?.length" :key="route" :nodes="guide.nodes" :client="client" />
           <CrystalPlanner v-if="mechanic.id === 'vaal'" v-model:client="client" part="run" :rush="guide.plan === 'rush'" :league="market?.league" />
           <FarmCycle v-else-if="preparation" :key="route" v-model:client="client" :skip="covered"
             :plan="preparation" :localize="localized" :mechanic="mechanic.id" :league="market?.league" :sprite-for="spriteFor" />
@@ -133,6 +140,8 @@ import ItemText from '../shared/ItemText.vue';
 import ListCard from './ListCard.vue';
 import RunBudget from './RunBudget.vue';
 import StepCard from './StepCard.vue';
+import SwitchGrid from './SwitchGrid.vue';
+import TabletSlots from './TabletSlots.vue';
 import TempleCombos from './TempleCombos.vue';
 import TradeButtons from './TradeButtons.vue';
 import TemplePlan from './TemplePlan.vue';
@@ -192,6 +201,9 @@ const routeNumber = computed(() => {
   return (index ?? -1) + 1;
 });
 const guide = computed(() => mechanic.value?.guides[routeNumber.value - 1]);
+const picks = computed(() => (guide.value?.switches ?? {}) as Record<string, number>);
+const leagueTrees = new Map(Object.entries({ breach: 'breach', ritual: 'ritual', delirium: 'delirium', abyss: 'abyss', expedition: 'expedition', rune: 'expedition', vaal: 'vaal' }));
+
 const preparation = computed(() => guide.value && 'preparation' in guide.value ? guide.value.preparation : undefined);
 
 const sustain = computed(() => mechanic.value && 'sustain' in mechanic.value ? mechanic.value.sustain : undefined);

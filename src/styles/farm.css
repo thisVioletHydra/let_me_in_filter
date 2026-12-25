@@ -93,3 +93,5 @@ p { font-size:12px; color:var(--muted) }
 .hero-wrap { position:relative }
 .hero-wrap > .hero-ring { position:absolute; top:12px; left:12px; z-index:4 }
 .tile .corner { align-self:flex-end }
+.builds { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr)); gap:12px; align-items:start; margin-block:12px }
+.builds > div { display:grid; gap:12px }

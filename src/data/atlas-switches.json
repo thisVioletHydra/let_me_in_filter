@@ -1,0 +1,982 @@
+[
+  {
+    "name": "Balance of Power",
+    "ru": "Баланс сил",
+    "icon": "AbyssNotable1",
+    "tree": "abyss",
+    "variants": [
+      {
+        "en": "Amanamu",
+        "ru": "Аманаму"
+      },
+      {
+        "en": "Kurgal",
+        "ru": "Кургал"
+      },
+      {
+        "en": "Ulaman",
+        "ru": "Уламан"
+      },
+      {
+        "en": "Any Faction",
+        "ru": "Любая фракция"
+      }
+    ]
+  },
+  {
+    "name": "Lord of the Pit",
+    "ru": "Повелитель Ямы",
+    "icon": "AbyssMonstersSpawn",
+    "tree": "abyss",
+    "variants": [
+      {
+        "en": "Abyss Pits are scattered throughout Areas with Abysses",
+        "ru": "Провалы Бездны разбросаны по областям с Безднами"
+      },
+      {
+        "en": "Abyssal Monsters have 10% increased Effectiveness for each closed Pit, up to 100%",
+        "ru": "Монстры Бездны имеют 10% увеличение эффективности за каждый закрытый провал, вплоть до 100%"
+      },
+      {
+        "en": "Abysses have a 20% chance to contain an additional Abyss",
+        "ru": "Бездны с 20% шансом могут содержать дополнительную Бездну"
+      }
+    ]
+  },
+  {
+    "name": "Vile Treasures",
+    "ru": "Нечистые сокровища",
+    "icon": "AbyssNotable3",
+    "tree": "abyss",
+    "variants": [
+      {
+        "en": "Abyssal Eyes",
+        "ru": "Глаза Бездны"
+      },
+      {
+        "en": "Omens",
+        "ru": "Предзнаменования"
+      },
+      {
+        "en": "Lineage Supports",
+        "ru": "Династические камни поддержки"
+      }
+    ]
+  },
+  {
+    "name": "Blood on the Stones",
+    "ru": "Кровь на камнях",
+    "icon": "StoneCircles",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "Summoning Circle Bosses are Powerful",
+        "ru": "Боссы круга призыва становятся могучими"
+      },
+      {
+        "en": "Summoning Circle Runes are guarded by 2 Packs of Random Monsters",
+        "ru": "Руны круга призыва охраняются 2 группами случайных монстров"
+      }
+    ]
+  },
+  {
+    "name": "Corrupted Lattices",
+    "ru": "Освернённая решётка",
+    "icon": "EssenceNode1",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "Corrupting Essences cannot immediately release the Monster and will always change their Essences",
+        "ru": "Осквернение Сущностей не освобождает монстра и всегда меняет их Сущности"
+      },
+      {
+        "en": "Monsters Released from Corrupted Essences have 25% chance to be Duplicated",
+        "ru": "Освобождаемые из оскверненных Сущностей монстры с 25% шансом могут быть продублированы"
+      },
+      {
+        "en": "Corrupting Essences Corrupts them an additional time",
+        "ru": "Осквернение Сущностей оскверняет их еще раз"
+      },
+      {
+        "en": "When Corrupting Essences would release Rare Monsters they are instead immediately killed",
+        "ru": "Если осквернение Сущностей должно было привести к освобождению редких монстров, то вместо этого они мгновенно убиваются"
+      }
+    ]
+  },
+  {
+    "name": "Craftsman's Creed",
+    "ru": "Кредо ремесленника",
+    "icon": "StrongboxNotable1",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "Strength",
+        "ru": "Сила"
+      },
+      {
+        "en": "Dexterity",
+        "ru": "Ловкость"
+      },
+      {
+        "en": "Intelligence",
+        "ru": "Интеллект"
+      },
+      {
+        "en": "No additional Prefix Modifiers",
+        "ru": "Без дополнительных свойств-префиксов"
+      }
+    ]
+  },
+  {
+    "name": "Crystalline Patterns",
+    "ru": "Кристальные узоры",
+    "icon": "EssenceNode1",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "Greater Essence of Battle and Perfect Essence of Battle",
+        "ru": "Большая сущность битвы и Совершенная сущность битвы"
+      },
+      {
+        "en": "Greater Essence of Sorcery and Perfect Essence of Sorcery",
+        "ru": "Большая сущность колдовства и Совершенная сущность колдовства"
+      },
+      {
+        "en": "Greater/Perfect Essence of Haste and Greater/Perfect Essence of Alacrity",
+        "ru": "Большая/Совершенная сущность спешки и Большая/Совершенная сущность живости"
+      },
+      {
+        "en": "Greater Essence of the Infinite and Perfect Essence of the Infinite",
+        "ru": "Большая сущность бесконечности и Совершенная сущность бесконечности"
+      },
+      {
+        "en": "Greater Essence of Seeking and Perfect Essence of Seeking",
+        "ru": "Большая сущность искания и Совершенная сущность искания"
+      },
+      {
+        "en": "Greater Essence of Opulence and Perfect Essence of Opulence",
+        "ru": "Большая сущность изобилия и Совершенная сущность изобилия"
+      },
+      {
+        "en": "Greater Essence of Command and Perfect Essence of Command",
+        "ru": "Большая сущность повеления и Совершенная сущность повеления"
+      }
+    ]
+  },
+  {
+    "name": "Desert Mastery",
+    "ru": "Знание пустыни",
+    "icon": "DesertBiome",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "20% chance base Regal Orbs drop as Alchemy Orbs",
+        "ru": "20% шанс выпадения базовых сфер царя в виде сфер алхимии"
+      },
+      {
+        "en": "20% chance Alchemy Orbs drop as base Regal Orbs",
+        "ru": "20% шанс выпадения сфер алхимии в виде базовых сфер царя"
+      },
+      {
+        "en": "10% increased Effectiveness of Monsters",
+        "ru": "10% увеличение эффективности монстров"
+      }
+    ]
+  },
+  {
+    "name": "Divined Blessing",
+    "ru": "Божественное благословение",
+    "icon": "ShrinesNode",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "15% increased Rarity of Items Dropped by Shrine Worshippers; Seeking Shrines",
+        "ru": "15% увеличение редкости предметов, выпадающих из поклоняющихся алтарю монстров; Алтари поисков"
+      },
+      {
+        "en": "15% increased Experience from Shrine Worshippers; Enlightening Shrines",
+        "ru": "15% увеличение опыта, получаемого с поклоняющихся алтарю монстров; Алтари просвещения"
+      },
+      {
+        "en": "Hits against Shrine Worshippers Gain 15% of Damage as Extra Chaos Damage; Gloom Shrines",
+        "ru": "Удары по поклоняющимся алтарю наносят 15% от урона в виде дополнительного урона хаосом; Алтари мрака"
+      }
+    ]
+  },
+  {
+    "name": "Essence Dowsing",
+    "ru": "Сущностное лозоходство",
+    "icon": "EssenceNode1",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "Greater Essence of the Body and Perfect Essence of the Body",
+        "ru": "Большая сущность тела и Совершенная сущность тела"
+      },
+      {
+        "en": "Greater Essence of the Mind and Perfect Essence of the Mind",
+        "ru": "Большая сущность разума и Совершенная сущность разума"
+      },
+      {
+        "en": "Greater Essence of Enhancement and Perfect Essence of Enhancement",
+        "ru": "Большая сущность улучшения и Совершенная сущность улучшения"
+      },
+      {
+        "en": "Greater Essence of Abrasion and Perfect Essence of Abrasion",
+        "ru": "Большая сущность разрушения и Совершенная сущность разрушения"
+      },
+      {
+        "en": "Greater/Perfect Essence of Flames and Greater/Perfect Essence of Insulation",
+        "ru": "Большая/Совершенная сущность пламени и Большая/Совершенная сущность изоляции"
+      },
+      {
+        "en": "Greater/Perfect Essence of Ice and Greater/Perfect Essence of Thawing",
+        "ru": "Большая/Совершенная сущность льда и Большая/Совершенная сущность таяния"
+      },
+      {
+        "en": "Greater/Perfect Essence of Electricity and Greater/Perfect Essence of Grounding",
+        "ru": "Большая/Совершенная сущность электричества и Большая/Совершенная сущность заземления"
+      },
+      {
+        "en": "Greater Essence of Ruin and Perfect Essence of Ruin",
+        "ru": "Большая сущность гибели и Совершенная сущность гибели"
+      }
+    ]
+  },
+  {
+    "name": "Evolving Throngs",
+    "ru": "Эволюционирующие толпы",
+    "icon": "ItemQuantityandRarity",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "Magic Monster Packs have 25% chance to have an additional Modifier",
+        "ru": "Группы волшебных монстров с 25% шансом могут обладать дополнительным свойством"
+      },
+      {
+        "en": "30% increased Magic Pack Size",
+        "ru": "30% увеличение размера волшебной группы"
+      }
+    ]
+  },
+  {
+    "name": "Fabled Showdown",
+    "ru": "Былинное столкновение",
+    "icon": "ShrinesNode",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "25% chance Shrine Buffs are reapplied when entering the Boss arena",
+        "ru": "Положительные эффекты алтарей с 25% шансом могут примениться заново при заходе на арену с боссом"
+      },
+      {
+        "en": "25% chance Shrine Buffs are instead applied to the Boss when activated, granting an additional reward",
+        "ru": "Положительный эффекты алтарей с 25% шансом вместо этого применяются к боссу при активации, даруя дополнительную награду"
+      }
+    ]
+  },
+  {
+    "name": "Forest Mastery",
+    "ru": "Знание леса",
+    "icon": "ForestBiome",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "60% increased chance to find Uncut Gems",
+        "ru": "60% увеличение шанса нахождения неограненных камней"
+      },
+      {
+        "en": "60% increased chance to find Lineage Supports",
+        "ru": "60% увеличение шанса нахождения династических камней поддержки"
+      },
+      {
+        "en": "18% increased Rare Monsters",
+        "ru": "18% увеличение количества редких монстров"
+      }
+    ]
+  },
+  {
+    "name": "Gift of the Cleansed",
+    "ru": "Дар очищенных",
+    "icon": "ModifierTier",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "100% increased chance of Shrines; 50% increased Effect of Buffs granted by Shrines; 25% chance for Shrines to have an additional Effect",
+        "ru": "100% увеличение шанса появления алтарей; 50% усиление положительных эффектов, даруемых алтарями; Алтари с 25% шансом могут обладать дополнительным эффектов"
+      },
+      {
+        "en": "100% increased chance of Summoning Circles; Summoning Circle Bosses have 25% chance to have an additional Monster Modifier; Summoning Circle Bosses with additional Monster Modifiers have a 5% chance todrop a Fracturing Orb",
+        "ru": "100% увеличение шанса появления кругов призыва; Боссы круга призыва с 25% шансом могут обладать дополнительным свойством монстров; Из боссов круга призыва с дополнительными свойствами монстровс 5% шансом может выпасть раскалывающая сфера"
+      },
+      {
+        "en": "100% increased chance of Azmeri Spirits; 100% increased chance for Azmeri Spirits to be Sacred Spirits; 50% increased Azmeri Spirit empowerment when defeating Spirit-Influenced Monsters",
+        "ru": "100% увеличение шанса появления духов азмири; Духи азмири с увеличенным на 100% шансом могут оказаться священными духами; 50% увеличение усиления духа азмири при победе над монстрами под воздействием духа"
+      }
+    ]
+  },
+  {
+    "name": "Grass Mastery",
+    "ru": "Знание трав",
+    "icon": "GrassBiome",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "12% chance Basic Currencies are upgraded to Greater Currencies",
+        "ru": "12% шанс улучшить базовую валюту до большой"
+      },
+      {
+        "en": "6% chance Greater Currencies are upgraded to Perfect Currencies",
+        "ru": "6% шанс улучшить большую валюту до совершенной"
+      },
+      {
+        "en": "20% increased Effectiveness of Monsters",
+        "ru": "20% увеличение эффективности монстров"
+      }
+    ]
+  },
+  {
+    "name": "Heart of Corruption",
+    "ru": "Сердце Порчи",
+    "icon": "Blood2",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "100% increased chance of Rogue Exiles; Rogue Exiles are Corrupted",
+        "ru": "100% увеличение шанса встретить бродячих изгнанников; Бродячие изгнанники оскверняются"
+      },
+      {
+        "en": "100% increased chance of Essences; Essence Monsters in Corruption Areas have an additional Essence",
+        "ru": "100% увеличение шанса появления Сущностей; Монстры Сущности в областях с Порчей обладают дополнительной Сущностью"
+      },
+      {
+        "en": "100% increased chance of Strongboxes; Strongboxes are Rare, Corrupted and have maximum Modifiers; Strongboxes have 2% increased Item Quantity per Modifier",
+        "ru": "100% увеличение шанса появления ларцов; Ларцы являются как минимум редкими, оскверненными и обладают максимальным количеством свойств; 2% увеличение количества предметов в ларцах за каждое свойство на них"
+      }
+    ]
+  },
+  {
+    "name": "History of the Ezomytes",
+    "ru": "История эзомитов",
+    "icon": "CityBiome",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "Grass",
+        "ru": "Трава"
+      },
+      {
+        "en": "Swamp",
+        "ru": "Болото"
+      }
+    ]
+  },
+  {
+    "name": "History of the Faridun",
+    "ru": "История фаридунцев",
+    "icon": "CityBiome",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "Desert",
+        "ru": "Пустыня"
+      },
+      {
+        "en": "Mountain",
+        "ru": "Гора"
+      }
+    ]
+  },
+  {
+    "name": "History of the Precursors",
+    "ru": "История Предтеч",
+    "icon": "CityBiome",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "An additional Tablet may be used; 25% reduced effect of Explicit Modifiers on Tablets",
+        "ru": "Можно использовать дополнительную плитку; 25% ослабление эффекта добавленных свойств плиток на ваших картах"
+      },
+      {
+        "en": "Defeat 5 Powerful Map Bosses to cause the Citadel Boss to reach their Pinnacle of Power",
+        "ru": "Победите 5 могучих боссов карты и заставьте босса цитадели достичь Вершины могущества"
+      },
+      {
+        "en": "Every second map completed gathers a Fragment of Precursor Power within the CitadelDefeating Citadel Bosses adds a League or Content modifier to a surrounding non-City Area for each Fragment of Precursor Power gathered",
+        "ru": "Every second map completed gathers a Fragment of Precursor Power within the CitadelDefeating Citadel Bosses adds a League or Content modifier to a surrounding non-City Area for each Fragment of Precursor Power gathered"
+      }
+    ]
+  },
+  {
+    "name": "History of the Vaal",
+    "ru": "История ваал",
+    "icon": "CityBiome",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "Forest",
+        "ru": "Лес"
+      },
+      {
+        "en": "Water",
+        "ru": "Вода"
+      }
+    ]
+  },
+  {
+    "name": "Legendary Duels",
+    "ru": "Легендарные дуэли",
+    "icon": "AnarchyNotable3",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "Weapons",
+        "ru": "Оружие"
+      },
+      {
+        "en": "Armour",
+        "ru": "Броня"
+      },
+      {
+        "en": "Jewellery",
+        "ru": "Бижутерия"
+      }
+    ]
+  },
+  {
+    "name": "Mountain Mastery",
+    "ru": "Знание гор",
+    "icon": "MountainBiome",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "60% increased Quantity of Tablets found",
+        "ru": "60% увеличение количества находимых плиток"
+      },
+      {
+        "en": "60% increased Quantity of Runes found",
+        "ru": "60% увеличение количества находимых рун"
+      },
+      {
+        "en": "8% increased Rarity of Items found",
+        "ru": "8% увеличение редкости находимых предметов"
+      }
+    ]
+  },
+  {
+    "name": "Nemesis Rising",
+    "ru": "Явление немезиды",
+    "icon": "RareMonstersnode",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "25% increased Effectiveness of Rare Monsters in your Maps",
+        "ru": "25% увеличение эффективности редких монстров на ваших картах"
+      },
+      {
+        "en": "Rare Monsters have 50% increased chance of Monster Modifiers",
+        "ru": "Редкие монстры с увеличенным на 50% шансом могут обладать свойствами"
+      },
+      {
+        "en": "Rare Monster Packs in your Maps have a 75% increased chance to have an Additional Rare Monster",
+        "ru": "В группах с редким монстром на ваших картах с увеличенным на 75% шансом может оказаться дополнительный редкий монстр"
+      },
+      {
+        "en": "15% increased Rarity of Items Dropped by Rare Monsters",
+        "ru": "15% увеличение редкости предметов, выпадающих из редких монстров"
+      }
+    ]
+  },
+  {
+    "name": "On the Wind",
+    "ru": "На ветру",
+    "icon": "AzmeriSpiritsNode",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "Azmeri Spirits have 50% increased Movement Speed",
+        "ru": "50% повышение скорости передвижения духов азмири"
+      },
+      {
+        "en": "Azmeri Spirits no longer dematerialise when there are no players nearby",
+        "ru": "Духи азмири больше не пропадают, когда рядом нет игроков"
+      }
+    ]
+  },
+  {
+    "name": "Overlord's Domain",
+    "ru": "Владения Повелителя",
+    "icon": "BossNotableGrantMoreExperience",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "1 additional Essences",
+        "ru": "Дополнительных Сущностей: 1"
+      },
+      {
+        "en": "A Summoning Circle Reactivation Runes",
+        "ru": "Круг призываРун реактивации: "
+      },
+      {
+        "en": "1 additional Rogue Exiles",
+        "ru": "Дополнительных бродячих изгнанников: 1"
+      }
+    ]
+  },
+  {
+    "name": "Overlord's Influence",
+    "ru": "Влияние Повелителя",
+    "icon": "BossNotableDropMoreItems",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "1 additional Strongboxes",
+        "ru": "Дополнительных ларцов: 1"
+      },
+      {
+        "en": "1 additional Shrines",
+        "ru": "Дополнительных алтарей: 1"
+      },
+      {
+        "en": "1 additional Azmeri Spirits",
+        "ru": "Дополнительных духов азмири: 1"
+      }
+    ]
+  },
+  {
+    "name": "Sacred Sap",
+    "ru": "Священные соки",
+    "icon": "AzmeriSpiritsNode",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "25% increased chance for Azmeri Spirits in your Maps to be Sacred Spirits",
+        "ru": "Духи азмири на ваших картах с увеличенным на 25% шансом будут священными духами"
+      },
+      {
+        "en": "Monsters Possessed by Sacred Spirits have 20% reduced chance to Release Spirits on death; When a Monster is Possessed by a Sacred Spirit it is also Possessed by another random Spirit",
+        "ru": "Одержимые священными духами монстры с уменьшенным на 20% шансом могут выпустить духов при смерти; Когда монстр становится одержимым священным духом, он также становится одержимым другим случайным духом"
+      },
+      {
+        "en": "50% increased Azmeri Spirit empowerment when defeating Spirit-Influenced Monsters",
+        "ru": "50% увеличение усиления духов азмири при убийстве монстров под воздействием духа"
+      }
+    ]
+  },
+  {
+    "name": "Swamp Mastery",
+    "ru": "Знание болот",
+    "icon": "SwampBiome",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "30% chance Chaos Orbs drop as Exalted Orbs",
+        "ru": "30% шанс выпадения сфер хаоса в виде сфер возвышения"
+      },
+      {
+        "en": "15% chance Exalted Orbs drop as Chaos Orbs",
+        "ru": "15% шанс выпадения сфер возвышения в виде сфер хаоса"
+      },
+      {
+        "en": "8% increased Pack Size",
+        "ru": "8% увеличение размера групп монстров"
+      }
+    ]
+  },
+  {
+    "name": "The Chosen Path",
+    "ru": "Избранный путь",
+    "icon": "StreamOfConsciousnessKeystone",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "Strongboxes",
+        "ru": "Ларцы"
+      },
+      {
+        "en": "Shrines",
+        "ru": "Алтари"
+      },
+      {
+        "en": "Azmeri Spirits",
+        "ru": "Духи азмири"
+      },
+      {
+        "en": "Rogue Exiles",
+        "ru": "Бродячие изгнанники"
+      },
+      {
+        "en": "Essences",
+        "ru": "Сущности"
+      },
+      {
+        "en": "Summoning Circles",
+        "ru": "Круги призыва"
+      }
+    ]
+  },
+  {
+    "name": "The Journey Ahead",
+    "ru": "Путь впереди",
+    "icon": "RareMonstersnode",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "10% increased Pack Size",
+        "ru": "10% увеличение размера групп монстров"
+      },
+      {
+        "en": "25% increased Effectiveness of Monsters in your Maps",
+        "ru": "25% увеличение эффективности монстров на ваших картах"
+      },
+      {
+        "en": "15% increased Rarity of Items found",
+        "ru": "15% увеличение редкости находимых предметов"
+      }
+    ]
+  },
+  {
+    "name": "Unseen Rivers",
+    "ru": "Незримые реки",
+    "icon": "AzmeriSpiritsNode",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "Primal Spirits",
+        "ru": "Первобытные духи"
+      },
+      {
+        "en": "Wild Spirits",
+        "ru": "Дикие духи"
+      },
+      {
+        "en": "Vivid Spirits",
+        "ru": "Буйные духи"
+      }
+    ]
+  },
+  {
+    "name": "Water Mastery",
+    "ru": "Знание вод",
+    "icon": "WaterBiome",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "Chests contain 20% increased Currency",
+        "ru": "20% увеличение валюты в сундуках"
+      },
+      {
+        "en": "Chests contain 20% increased Jewellery",
+        "ru": "20% увеличение бижутерии в сундуках"
+      },
+      {
+        "en": "60% increased Gold found",
+        "ru": "60% увеличение количества находимого золота"
+      }
+    ]
+  },
+  {
+    "name": "Well-equipped Opponents",
+    "ru": "Хорошо снаряженные оппоненты",
+    "icon": "AnarchyNotable3",
+    "tree": "atlas",
+    "variants": [
+      {
+        "en": "Strength",
+        "ru": "Сила"
+      },
+      {
+        "en": "Dexterity",
+        "ru": "Ловкость"
+      },
+      {
+        "en": "Intelligence",
+        "ru": "Интеллект"
+      }
+    ]
+  },
+  {
+    "name": "Breeding Program",
+    "ru": "Программа разведения",
+    "icon": "BreachBossClaspedHands",
+    "tree": "breach",
+    "variants": [
+      {
+        "en": "Lavish Wombgifts",
+        "ru": "Обильные дары утробы"
+      },
+      {
+        "en": "Ornate Wombgifts",
+        "ru": "Украшенные дары утробы"
+      },
+      {
+        "en": "Banded Wombgifts",
+        "ru": "Обмотанные дары утробы"
+      },
+      {
+        "en": "Signet Wombgifts",
+        "ru": "Опечатанные дары утробы"
+      }
+    ]
+  },
+  {
+    "name": "Shape the Chains",
+    "ru": "Формирование цепей",
+    "icon": "MapsAdditionalBreaches",
+    "tree": "breach",
+    "variants": [
+      {
+        "en": "30% increased Effectiveness of Rare Breach Monsters",
+        "ru": "30% увеличение эффективности редких монстров Разлома"
+      },
+      {
+        "en": "Breaches have 20% reduced Pack Size; 20% increased Effectiveness of Breach Monsters",
+        "ru": "20% уменьшение размера групп монстров в Разломах; 20% увеличение эффективности монстров Разлома"
+      },
+      {
+        "en": "Breaches have 15% increased Pack Size",
+        "ru": "15% увеличение размера групп монстров в Разломах"
+      }
+    ]
+  },
+  {
+    "name": "Sole Purpose",
+    "ru": "Единственная цель",
+    "icon": "BreachNotable3",
+    "tree": "breach",
+    "variants": [
+      {
+        "en": "100% increased damage of skills created",
+        "ru": "100% увеличение урона создаваемых умений"
+      },
+      {
+        "en": "50% increased number of skills created",
+        "ru": "50% увеличение количества создаваемых умений"
+      }
+    ]
+  },
+  {
+    "name": "Tear Open the Rift",
+    "ru": "Разрыв в Разломе",
+    "icon": "BreachNotable4",
+    "tree": "breach",
+    "variants": [
+      {
+        "en": "Consume an additional Breachstone to add Modifiers to all revealed Maps",
+        "ru": "Поглощает дополнительный Камень Разлома для добавления свойств на все раскрытые карты"
+      },
+      {
+        "en": "Add a Modifier to one revealed Map",
+        "ru": "Добавляет свойство на одну раскрытую карту"
+      }
+    ]
+  },
+  {
+    "name": "Recurring Nightmares",
+    "ru": "Повторяющиеся кошмары",
+    "icon": "DeliriumNotable5",
+    "tree": "delirium",
+    "variants": [
+      {
+        "en": "Maps within the Delirium Fog have +30% additional Deliriousness",
+        "ru": "Карты внутри тумана Делириума имеют +30% дополнительной бредовости"
+      },
+      {
+        "en": "Delirium Fog spreads to +4 additional Maps",
+        "ru": "Туман Делириума  распространяется на +4 карт(-ы)"
+      }
+    ]
+  },
+  {
+    "name": "Calculated Investment",
+    "ru": "Расчётливые вложения",
+    "icon": "ExpeditionNotable4",
+    "tree": "expedition",
+    "variants": [
+      {
+        "en": "25% chance Verisium Remnants count as affected by a Power Rune",
+        "ru": "Веризиевые реликты с 25% шансом могут считаться находящимися под действием руны силы"
+      },
+      {
+        "en": "5% increased Experience from Monsters per Runic Modifier",
+        "ru": "5% увеличение получаемого опыта от монстров за каждое руническое свойство"
+      },
+      {
+        "en": "1% increased Quantity of Items dropped by Monsters per Runic Modifier",
+        "ru": "1% увеличение количества выпадающих из монстров предметов за каждое руническое свойство"
+      }
+    ]
+  },
+  {
+    "name": "Cultivate the Sea",
+    "ru": "Возделывание моря",
+    "icon": "ExpeditionNotable3",
+    "tree": "expedition",
+    "variants": [
+      {
+        "en": "Water",
+        "ru": "Вода"
+      },
+      {
+        "en": "Mountain",
+        "ru": "Горы"
+      },
+      {
+        "en": "Grass",
+        "ru": "Трава"
+      },
+      {
+        "en": "Forest",
+        "ru": "Лес"
+      },
+      {
+        "en": "Swamp",
+        "ru": "Болото"
+      },
+      {
+        "en": "Desert",
+        "ru": "Пустыня"
+      }
+    ]
+  },
+  {
+    "name": "Double or Nothing",
+    "ru": "Пан или пропал",
+    "icon": "ExpeditionNotable1",
+    "tree": "expedition",
+    "variants": [
+      {
+        "en": "25% chance to add an additional Runic Modifier",
+        "ru": "25% шанс добавления дополнительного рунического свойства"
+      },
+      {
+        "en": "Will not add Runic Modifiers",
+        "ru": "Рунические свойства не будут добавляться"
+      },
+      {
+        "en": "Adds a single Runic Modifier (no change)",
+        "ru": "Добавляет одно руническое свойство (без изменений)"
+      }
+    ]
+  },
+  {
+    "name": "Expanding Territory",
+    "ru": "Расширение территории",
+    "icon": "ExpeditionNotable3",
+    "tree": "expedition",
+    "variants": [
+      {
+        "en": "10% chance for an additional Verisium Remnant Encounter",
+        "ru": "10% шанс появления дополнительного веризиевого реликта"
+      },
+      {
+        "en": "25% increased chance of Expedition Encounters",
+        "ru": "25% увеличение шанса встретить экспедицию"
+      }
+    ]
+  },
+  {
+    "name": "Steady Development",
+    "ru": "Устойчивое развитие",
+    "icon": "ExtremeArchaeology",
+    "tree": "expedition",
+    "variants": [
+      {
+        "en": "Remnant",
+        "ru": "Реликт"
+      },
+      {
+        "en": "Explosive",
+        "ru": "Взрывчатка"
+      }
+    ]
+  },
+  {
+    "name": "Strategic Advantage",
+    "ru": "Стратегическое преимущество",
+    "icon": "ExpeditionNotable5",
+    "tree": "expedition",
+    "variants": [
+      {
+        "en": "Explosives only wait for 50% of Monsters to be slain before continuing",
+        "ru": "Заряды взрывчатки продолжают детонировать после убийства всего 50% монстров"
+      },
+      {
+        "en": "Runic Monsters spawn with an additional 20% of Life missing",
+        "ru": "Рунические монстры на ваших картах появляются с дополнительным уменьшением здоровья на 20%"
+      }
+    ]
+  },
+  {
+    "name": "Invigorated Sacrifices",
+    "ru": "Оживлённые жертвы",
+    "icon": "RitualNotable4",
+    "tree": "ritual",
+    "variants": [
+      {
+        "en": "Revived monsters from Rituals have 5% reduced penalty to Tribute granted",
+        "ru": "5% уменьшение штрафа к получаемой от воскресших в Ритуалах монстров дани"
+      },
+      {
+        "en": "Skills from Ritual Altars deal 50% increased Damage; Ritual Altars offer 10% increased number of Favours",
+        "ru": "Алтари Ритуала предлагают увеличенное на 10% количество наград; Навыки алтарей Ритуала наносят увеличенный на 50% урон"
+      },
+      {
+        "en": "Revived monsters from Rituals have 20% increased Toughnessand 10% increased Damage for each time they have been Revived; Revived monsters from Rituals have 50% reduced penalty to Tribute granted",
+        "ru": "Возрожденные Ритуалом монстры обладают увеличенной на 20% стойкостью и увеличенным на 10% уроном за каждый раз, когда они были возрождены; 50% уменьшение штрафа к получаемой от воскресших в Ритуалах монстров дани"
+      }
+    ]
+  },
+  {
+    "name": "Traveller's Woe",
+    "ru": "Напасти путника",
+    "icon": "RitualNotable2",
+    "tree": "ritual",
+    "variants": [
+      {
+        "en": "Contaminated",
+        "ru": "Зараженная"
+      },
+      {
+        "en": "Infested",
+        "ru": "Кишащая"
+      },
+      {
+        "en": "Tainted",
+        "ru": "Порочная"
+      },
+      {
+        "en": "Smothered",
+        "ru": "Удушливая"
+      },
+      {
+        "en": "Sapping",
+        "ru": "Осушающая"
+      }
+    ]
+  },
+  {
+    "name": "Atziri's Assets",
+    "ru": "Имущество Атзири",
+    "icon": "AlvaNotable3",
+    "tree": "vaal",
+    "variants": [
+      {
+        "en": "Vaal Unique Item",
+        "ru": "Уникальный предмет ваал"
+      },
+      {
+        "en": "Medallion",
+        "ru": "Медальон"
+      },
+      {
+        "en": "Temple Currency",
+        "ru": "Валюта храма"
+      },
+      {
+        "en": "20% chance of an extra Atziri Unique",
+        "ru": "20% шанс выпадения дополнительного уникального предмета Атзири"
+      }
+    ]
+  }
+]
