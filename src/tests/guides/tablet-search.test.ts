@@ -69,3 +69,7 @@ test('one stash query finds every ranked combination within 250 characters', () 
     }
   }
 });
+
+test('every ranked property has its English game wording', () => {
+  for (const mod of offers.flatMap(row => row.mods)) assert.match(mod.stat, /^[A-Za-z ]+$/u);
+});

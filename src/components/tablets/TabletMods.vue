@@ -14,12 +14,10 @@
         </div>
       </div>
       <RegexField class="universal" :value="universalTabletQuery(language)" />
-      <p class="meta">Одна строка для всех типов табличек. Поиск охватывает любые значения модов. Для точных процентов используй строку под связкой.</p>
       <h2 class="ranking">Топ связок по цене</h2>
       <TabletOffers :language="language" />
 
       <h2>Общие моды</h2>
-      <p class="meta">Выпадают на любой табличке. Кнопка рядом с английским описанием копирует текст для трейда.</p>
       <div class="columns">
         <div v-for="group in ranked" :key="group.title">
           <h3>{{ group.title }}</h3>
@@ -41,7 +39,6 @@
       </details>
 
       <h2>Особые суффиксы</h2>
-      <p class="meta">Выбери тип таблички, чтобы посмотреть его свойства.</p>
       <div class="tabs" role="group" aria-label="Тип таблички">
         <button v-for="item in ownTypes" :key="item" :aria-pressed="selected === item" @click="selected = item">{{ shortName(item) }}</button>
       </div>
@@ -53,7 +50,7 @@
       <div class="plans">
         <article v-for="m in linked" :key="m.id" class="plan">
           <div class="plan-head"><h3>{{ m.name }}</h3><span class="badge" :class="m.statusValue">{{ m.statusLabel }}</span></div>
-          <p>{{ m.take }}</p>
+          <p><template v-for="(mod, index) in m.take" :key="mod.en"><template v-if="index">, </template><ModTerm :en="statName(mod.en)" :ru="mod.name" /></template></p>
           <small>{{ m.statusText }}</small>
           <button class="link" @click="emit('strategy', m.id)">Маршруты →</button>
         </article>
@@ -73,9 +70,11 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { universalTabletQuery } from '../../studio/guides/tablet-offers.ts';
+import { statName } from './stat-name.ts';
 
 import strategies from '../../data/farm-strategies.json';
 import data from '../../data/tablet-mods.json';
+import ModTerm from '../shared/ModTerm.vue';
 import RegexField from '../shared/RegexField.vue';
 import TabletModRow from './TabletModRow.vue';
 import TabletOffers from './TabletOffers.vue';
@@ -98,7 +97,7 @@ async function copy(text: string): Promise<void> {
   copied.value = text;
 }
 
-const shortName = (item: string) => data.types.find(type => type.item === item)?.name.replace(/^Табличка | табличка$/u, '') ?? item;
+const shortName = (item: string) => item.replace(/ Tablet$/u, '');
 
 const linked = computed(() => data.types.filter(type => type.mechanic).map(type => {
   const mechanic = strategies.find(m => m.id === type.mechanic);
@@ -108,7 +107,7 @@ const linked = computed(() => data.types.filter(type => type.mechanic).map(type 
   return {
     id: type.mechanic as string,
     name: mechanic?.name ?? type.name,
-    take: mods.map(mod => mod.name.toLowerCase()).join(', '),
+    take: mods,
     statusValue: status?.value ?? 'unknown',
     statusLabel: statusLabels[status?.value ?? 'unknown'],
     statusText: status?.note ?? '',
@@ -118,21 +117,20 @@ const linked = computed(() => data.types.filter(type => type.mechanic).map(type 
 
 <style scoped>
 .tablet-page { grid-area: 2 / 2 / 3 / -1; overflow: auto; min-width: 0; min-height: 0; container-type: inline-size; color: var(--text); background: radial-gradient(ellipse at top left, #242d48, transparent 55%), var(--well); font-size: 14px; line-height: 1.55; }
-.inner { max-width: 1240px; margin: 0 auto; padding: 28px clamp(16px, 4cqw, 56px) 64px; }
+.inner { max-width: 1080px; margin: 0 auto; padding: 20px clamp(16px, 4cqw, 56px) 64px; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 h1, h2, h3, p, ul { margin: 0; }
-h1 { font-size: 28px; }
-h2 { margin: 56px 0 8px; font-size: 19px; }
+h1 { font-size: 22px; }
+h2 { margin: 32px 0 8px; font-size: 17px; }
 h3 { font-size: 15px; }
-.meta { margin: 8px 0 20px; color: #9aa5c0; font-size: 13px; }
 .back, .link, .tabs button { cursor: pointer; font: inherit; color: inherit; background: none; border: 1px solid #3a4560; border-radius: 999px; padding: 6px 16px; }
 .link:hover, .back:hover, .tabs button:hover { border-color: #8ab4f8; }
 .columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
 .columns h3 { margin-bottom: 8px; color: #9aa5c0; font-weight: 600; }
 .rows { list-style:none; padding:0 }
-.search-header { display:flex; align-items:center; flex-wrap:wrap; gap:12px; justify-content:space-between; margin:32px 0 8px }
+.search-header { display:flex; align-items:center; flex-wrap:wrap; gap:12px; justify-content:space-between; margin:16px 0 8px }
 .universal :deep(code) { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
-.ranking { margin-top:28px }
+.ranking { margin-top:20px }
 .search-header h2 { margin:0 }
 .search-header .tabs { align-items:center; color:#bac9e3 }
 .wide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
