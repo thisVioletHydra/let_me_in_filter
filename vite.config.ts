@@ -10,6 +10,7 @@ import vue from '@vitejs/plugin-vue';
 // The site is rebuilt every 30 minutes with new prices. Libraries and static game data
 // live in their own chunks, so a returning visitor keeps them cached between builds.
 const build: UserConfig['build'] = {
+  cssMinify: 'lightningcss',
   rolldownOptions: {
     output: {
       codeSplitting: {
@@ -22,6 +23,9 @@ const build: UserConfig['build'] = {
   },
 };
 
+// Lightning CSS (Rust) parses, prefixes and minifies every stylesheet instead of PostCSS.
+const css: UserConfig['css'] = { transformer: 'lightningcss' };
+
 export default defineConfig(({ mode }): UserConfig => {
   console.clear();
 
@@ -30,6 +34,7 @@ export default defineConfig(({ mode }): UserConfig => {
       base: '/let_me_in_filter/',
       publicDir: 'pages-data',
       build,
+      css,
       plugins: [vue(), studioBuild()],
     };
   }
@@ -38,6 +43,7 @@ export default defineConfig(({ mode }): UserConfig => {
 
   return {
     build,
+    css,
     plugins: [vue(), studioBuild(), studioLocal(gameFile)],
     server: {
       host: '127.0.0.1',
