@@ -99,8 +99,9 @@ li { display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:ce
 li svg { color:var(--accent) }
 li b { font-size:16px; white-space:nowrap }
 li span,p,small { color:var(--muted); font-size:12.5px; line-height:1.35 }
-footer { display:grid; justify-items:end; justify-content:space-between; gap:10px; margin-top:auto; padding-top:4px }
+footer { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; margin-top:auto; padding-top:4px }
 footer :deep(code) { font-size:12px }
+footer a { justify-self:end }
 a { color:var(--text); text-decoration:none; font-weight:600 }
 a:hover { text-decoration:underline }
 details { margin-top:28px; color:var(--muted) }

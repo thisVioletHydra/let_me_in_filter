@@ -7,19 +7,30 @@
           <h3 :data-peek="card.name" data-peek-unique><ModTerm :en="card.name" :ru="card.ru ?? card.name" /></h3>
           <small>{{ card.base.replace(' Tablet', '') }}<span v-if="card.uses" class="uses" title="Осталось зарядов"><Zap :size="12" aria-hidden="true" />{{ card.uses }}</span></small>
         </div>
-        <CatalogPrice class="price" :divines="card.divines" :rates="rates" />
+        <div class="side">
+          <CatalogPrice class="price" :divines="card.divines" :rates="rates" />
+          <a :href="trade(card.name, card.base)" target="_blank" rel="noopener">Трейд<TradeMark /></a>
+        </div>
       </header>
       <ul v-if="card.mods.length">
-        <li v-for="line in card.mods" :key="line.en">
+        <li v-for="line in open.has(card.name) ? card.mods : card.mods.slice(0, shown)" :key="line.en">
           <component :is="statIcon(line.en)" :size="16" aria-hidden="true" />
           <ModTerm :en="line.en" :ru="line.ru" />
         </li>
       </ul>
-      <div v-for="group in card.groups" :key="group.title" class="group">
-        <component :is="group.icon" :size="16" :aria-label="group.title" :title="group.title" />
-        <span v-for="chip in group.chips" :key="chip.en" class="chip"><ModTerm :en="chip.en" :ru="chip.ru" /></span>
-      </div>
-      <a :href="trade(card.name, card.base)" target="_blank" rel="noopener">Трейд<TradeMark /></a>
+      <template v-if="card.mods.length <= shown || open.has(card.name)">
+        <div v-for="group in card.groups" :key="group.title" class="group">
+          <component :is="group.icon" :size="16" :aria-label="group.title" />
+          <button v-for="chip in group.chips" :key="chip.en" class="chip" type="button" lang="en"
+            @pointerenter="translated[card.name] = chip.ru" @focus="translated[card.name] = chip.ru" @click="translated[card.name] = chip.ru">{{ chip.en }}</button>
+          <!-- The translation has its own line, so it never covers the neighbouring chips. -->
+          <p v-if="translated[card.name]" lang="ru" role="status">{{ translated[card.name] }}</p>
+        </div>
+      </template>
+      <button v-if="card.mods.length > shown" class="more" type="button" :aria-expanded="open.has(card.name)" @click="toggle(card.name)">
+        <component :is="open.has(card.name) ? ChevronUp : ChevronDown" :size="16" aria-hidden="true" />
+        {{ open.has(card.name) ? 'Свернуть' : 'Ещё ' + hidden(card) }}
+      </button>
     </article>
   </div>
 </template>
@@ -27,7 +38,8 @@
 <script setup lang="ts">
 import type { ExchangeRates } from '#market/economy';
 
-import { Mountain, Skull, Zap } from 'lucide-vue-next';
+import { ChevronDown, ChevronUp, Mountain, Skull, Zap } from 'lucide-vue-next';
+import { reactive } from 'vue';
 import { league, items } from '../../data/uniques.json';
 import { iconSources, nextIcon } from '../../studio/catalog/unique-art.ts';
 import CatalogPrice from '../catalog/CatalogPrice.vue';
@@ -37,6 +49,19 @@ import { uniquePeek } from '../shared/unique-peek.ts';
 import { statIcon } from './stat-icon.ts';
 
 defineProps<{ rates: ExchangeRates | undefined }>();
+
+// A long card shows its first lines only, the rest opens on a click.
+const shown = 3;
+const open = reactive(new Set<string>());
+const translated = reactive<Record<string, string>>({});
+
+function toggle(name: string) {
+  if (!open.delete(name)) open.add(name);
+}
+
+function hidden(card: typeof cards[number]) {
+  return card.mods.length - shown + card.groups.reduce((sum, group) => sum + group.chips.length, 0);
+}
 
 // Long families of near-identical lines become one row of chips.
 const families = [
@@ -77,7 +102,7 @@ function trade(name: string, type: string) {
 </script>
 
 <style scoped>
-.uniques-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 20px; }
+.uniques-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); align-items: start; gap: 20px; }
 article { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 20px; border-radius: 26px; background: var(--card); }
 header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
 /* The art is 108px at most, so 54px stays sharp on a retina screen. */
@@ -90,8 +115,12 @@ ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size
 li, .group { display: flex; gap: 10px; }
 li svg, .group svg { flex: none; margin-top: 2px; color: var(--accent); }
 .group { flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; }
-.chip { padding: 3px 10px; border-radius: 99px; background: #ffffff0f; }
-.chip :deep(.mod-term) { text-decoration: none; }
-a { display: flex; align-items: center; align-self: flex-end; margin-top: auto; color: var(--text); font-weight: 600; text-decoration: none; }
+.chip { padding: 3px 10px; border: 0; border-radius: 99px; background: #ffffff0f; color: inherit; font: inherit; cursor: help; }
+.chip:hover, .chip:focus-visible { background: var(--card-hover); }
+.group p { flex-basis: 100%; margin: 4px 0 0; color: var(--muted); }
+.side { display: grid; justify-items: end; gap: 2px; }
+.more { display: flex; align-items: center; gap: 6px; align-self: flex-start; padding: 5px 12px; border: 0; border-radius: 99px; background: #ffffff0f; color: var(--muted); font: inherit; font-size: 12.5px; cursor: pointer; }
+.more:hover { color: var(--text); }
+a { display: flex; align-items: center; color: var(--text); font-size: 13px; font-weight: 600; text-decoration: none; }
 a:hover { text-decoration: underline; }
 </style>
