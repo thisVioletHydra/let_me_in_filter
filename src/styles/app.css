@@ -68,6 +68,8 @@
   --accent-wash: #292541;
   --success: #85d9ba;
   --danger: #ffaeb6;
+  /* Links to the PoE trade site, see components/shared/TradeMark.vue. */
+  --trade: #ffc247;
   --radius: 13px;
   --header: 62px;
   font: 14px/1.45 system-ui, -apple-system, sans-serif;

@@ -67,9 +67,9 @@
                 :initial-materials="snapshot ? Number((budget - setupCost - successCost).toFixed(6)) : undefined" />
               </details>
               <div class="tools">
-                <a v-if="active.kind === 'boots'" href="https://www.youtube.com/watch?v=IA2DFEFVfP4" target="_blank" rel="noopener">Метки · Belton на YouTube <ArrowUpRight /></a>
-                <a :href="recipe.source" target="_blank" rel="noopener">{{ recipe.sourceName }} <ArrowUpRight /></a>
-                <a href="https://poe2crafting.com/guides/poe2-reforging-bench-forgemarks" target="_blank" rel="noopener">Метки и исходы <ArrowUpRight /></a>
+                <a v-if="active.kind === 'boots'" href="https://www.youtube.com/watch?v=IA2DFEFVfP4" target="_blank" rel="noopener">Метки · Belton на YouTube <ExternalLink /></a>
+                <a :href="recipe.source" target="_blank" rel="noopener">{{ recipe.sourceName }} <ExternalLink /></a>
+                <a href="https://poe2crafting.com/guides/poe2-reforging-bench-forgemarks" target="_blank" rel="noopener">Метки и исходы <ExternalLink /></a>
               </div>
             </article>
         </template>
@@ -103,7 +103,7 @@ import type { Market } from '#market/snapshot';
 import type { CraftNode } from '../../data/craft-trees.ts';
 
 import { extractItem } from '#studio/preview/extractor';
-import { AlertTriangle, ArrowUpRight, ChevronDown, ClipboardPaste, Copy, Diamond, Scan, Share2, Star } from 'lucide-vue-next';
+import { AlertTriangle, ChevronDown, ClipboardPaste, Copy, Diamond, ExternalLink, Scan, Share2, Star } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { craftTrees } from '../../data/craft-trees.ts';
 import { recipeTree } from '../../studio/crafting/recipe-tree.ts';
