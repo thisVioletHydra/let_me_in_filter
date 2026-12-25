@@ -49,7 +49,15 @@ const shown = computed(() => {
   return { name, unique: current.unique || ctx?.isUnique(name) === true };
 });
 
+// Plain equipment bases have no description page; their Russian names come from the game's base list.
+const baseNames = shallowRef(new Map<string, string>());
+
 watch(shown, (current) => {
+  if (current && itemInfo(current.name)?.ru === undefined && baseNames.value.size === 0)
+    void import('../../data/base-names.ru.json').then((loaded) => {
+      baseNames.value = new Map(Object.entries(loaded.default.bases).map(([ru, en]) => [en, ru.charAt(0).toUpperCase() + ru.slice(1)]));
+    }).catch(() => undefined);
+
   if (current?.unique && unique.value === undefined)
     void import('./unique-peek.ts').then((loaded) => {
       unique.value = loaded;
@@ -81,7 +89,7 @@ const content = computed(() => {
   // An item without stats still says how it is used.
   const usage = own.lines.length === 0 ? itemUsage({ info: itemInfo(name), en: itemInfoEn(name) }) : undefined;
   const lines = usage && shown.value.unique === false ? [usage] : own.lines;
-  const base = { ...own, name, icon: ('icon' in own ? own.icon : undefined) ?? ctx?.spriteFor(name) };
+  const base = { ...own, name, ru: own.ru ?? baseNames.value.get(name), icon: ('icon' in own ? own.icon : undefined) ?? ctx?.spriteFor(name) };
 
   // Jewels such as Heart of the Well list every roll they can get: three of them would say nothing about one item.
   if (lines.length > rollPool)
