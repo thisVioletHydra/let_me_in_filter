@@ -45,18 +45,18 @@
       <hr>
       <button :aria-pressed="metrics" @click="open('Метрики')"><Activity :size="18" /> Метрики</button>
     </nav>
-    <MetricsPage v-if="metrics" :market-fetched="market?.fetchedAt" :categories="categories.map(([name]) => name)" @back="browse('Все предметы'); reset()" @open="openMetric" />
-    <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" :rates="rates" @back="browse('Все предметы'); reset()" />
-    <KulemakRing v-if="kulemak" :icon="ringIcon" :rates="rates" @back="browse('Все предметы'); reset()" />
-    <AffinityJewel v-if="diamond" :icon="diamondIcon" :rates="rates" @back="browse('Все предметы'); reset()" />
-    <FarmGuides v-model="category" :market="market" :rates="rates" v-if="group === 'Стратегии фарма'" :known="new Set(items.map((item) => item.name))" :sprite-for="spriteFor" @back="browse('Все предметы'); reset()" @open="openItem" />
-    <TabletMods v-if="group === 'Таблички'" @back="browse('Все предметы'); reset()" @strategy="(id) => { open('Стратегии фарма'); category = id; }" />
-    <MagicBases v-if="magic" :market="market" :sprite-for="spriteFor" :league="market?.league" @back="browse('Все предметы'); reset()" />
-    <Jewels v-if="group === 'Diamond Jewels'" v-model="category" :market="market" :sprite-for="spriteFor" :league="market?.league" @back="browse('Все предметы'); reset()" />
-    <ExtraSockets v-if="sockets" :league="market?.league" :rules="rules" @back="browse('Все предметы'); reset()" />
-    <AreaProgression v-if="progression" ref="areaView" :rules="rules" :sprite-for="spriteFor" @back="browse('Все предметы'); reset()" />
-    <ChanceCatalog v-if="chance" ref="chanceView" :items="items" :rates="rates" :sprite-for="spriteFor" @equipment="equipment = true; reset()" @back="browse('Все предметы'); reset()" @edit="emit('edit', $event)" />
-    <section v-show="group !== 'Уникальные' && !chance && !magic && !sockets && !progression && !kulemak && !diamond && group !== 'Стратегии фарма' && group !== 'Таблички' && group !== 'Diamond Jewels' && !metrics" class="collection page-body">
+    <MetricsPage v-if="metrics" :market-fetched="market?.fetchedAt" :categories="categories.map(([name]) => name)" @back="backHome" @open="openMetric" />
+    <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" :rates="rates" @back="backHome" />
+    <KulemakRing v-if="kulemak" :icon="ringIcon" :rates="rates" @back="backHome" />
+    <AffinityJewel v-if="diamond" :icon="diamondIcon" :rates="rates" @back="backHome" />
+    <FarmGuides v-model="category" :market="market" :rates="rates" v-if="group === 'Стратегии фарма'" :known="knownNames" :sprite-for="spriteFor" @back="backHome" @open="openItem" />
+    <TabletMods v-if="group === 'Таблички'" @back="backHome" @strategy="(id) => { open('Стратегии фарма'); category = id; }" />
+    <MagicBases v-if="magic" :market="market" :sprite-for="spriteFor" :league="market?.league" @back="backHome" />
+    <Jewels v-if="group === 'Diamond Jewels'" v-model="category" :market="market" :sprite-for="spriteFor" :league="market?.league" @back="backHome" />
+    <ExtraSockets v-if="sockets" :league="market?.league" :rules="rules" @back="backHome" />
+    <AreaProgression v-if="progression" ref="areaView" :rules="rules" :sprite-for="spriteFor" @back="backHome" />
+    <ChanceCatalog v-if="chance" ref="chanceView" :items="items" :rates="rates" :sprite-for="spriteFor" @equipment="equipment = true; reset()" @back="backHome" @edit="emit('edit', $event)" />
+    <section v-show="!standalone" class="collection page-body">
       <div class="heading page-head">
         <select v-model="group" aria-label="Категория" @change="browse(group)">
           <option>Уникальные</option><option>Магические базы</option><option>Diamond Jewels</option><option>Лишние дырки</option><option>Таблички</option><option>Стратегии фарма</option><option value="Экипировка">Сфера удачи</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option value="Уровни карт">Что скрыто на картах</option><option>Метрики</option>
@@ -105,10 +105,10 @@
       </div>
       <div v-else class="empty">
         <h2>{{ group === 'Избранное' && !favorites.length ? 'Отметь предмет звёздочкой' : 'Нет подходящих предметов' }}</h2>
-        <button class="button" @click="browse('Все предметы'); reset()">Все предметы</button>
+        <button class="button" @click="backHome">Все предметы</button>
       </div>
     </section>
-    <aside v-if="!metrics && group !== 'Стратегии фарма' && group !== 'Таблички' && group !== 'Diamond Jewels' && current && !chance && !magic && !sockets && !progression && !kulemak && !diamond" class="detail" :key="current.name">
+    <aside v-if="!standalone && current" class="detail" :key="current.name">
       <button class="back" @click="inspecting = false"><ChevronLeft :size="18" /> Назад</button>
       <ItemDetail :item="current" :siblings="results" :hit="terms.length ? matchingLine(current.lines, terms) : ''" :favorite="favorites.includes(current.name)"
         :rates="rates" :market="market" :rules="rules" :library="library" :sprite-for="spriteFor"
@@ -208,6 +208,10 @@ const kulemak = computed(() => group.value === 'Кольцо Кулемака');
 const diamond = computed(() => group.value === 'Алмаз суверена');
 const metrics = computed(() => group.value === 'Метрики');
 const chance = computed(() => group.value === 'Экипировка' && !equipment.value);
+// These sections bring their own page; every other one is the shared tile list with a detail card.
+const ownPages = new Set(['Уникальные', 'Стратегии фарма', 'Таблички', 'Diamond Jewels']);
+const standalone = computed(() => ownPages.has(group.value) || chance.value || magic.value || sockets.value
+  || progression.value || kulemak.value || diamond.value || metrics.value);
 const effect = ref('');
 const status = ref('');
 const tier = ref('');
@@ -230,6 +234,7 @@ const items = computed(() => catalogItems(props.rules).map((item) => {
   return { ...item, price: catalogPrice(item, props.market), level: gemLevel(item.rules[0]), tier: rule && marketGroup(rule)?.tier, color: rule && tierColor(rule) };
 }));
 const groups = computed(() => catalogGroups(items.value));
+const knownNames = computed(() => new Set(items.value.map((item) => item.name)));
 const { group, category, folded } = useCatalogView(groups);
 // «Сфера удачи» stands in the menu next to the other crafting goals, not among the item categories.
 const categories = computed(() => [...groups.value].filter(([name]) => name !== 'Экипировка'));
@@ -353,6 +358,11 @@ function browse(name: string): void {
   category.value = ''; effect.value = ''; query.value = '';
   // The uniques view keeps its search over a reload; moving there through the menu starts clean.
   if (name === 'Уникальные') writeStudioState({ uniqueView: { ...readStudioState().uniqueView, query: '' } });
+}
+
+function backHome(): void {
+  browse('Все предметы');
+  reset();
 }
 
 function reset(): void {
