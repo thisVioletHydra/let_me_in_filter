@@ -1,12 +1,6 @@
 <template>
   <section class="offers">
     <div class="controls">
-      <div class="types" role="group" aria-label="Тип таблички">
-        <button :aria-pressed="item === ''" title="Все таблички" aria-label="Все таблички" @click="item = ''"><LayoutGrid :size="22" /></button>
-        <button v-for="type in data.types" :key="type.item" :aria-pressed="item === type.item" :title="type.item" :aria-label="type.item" @click="item = type.item">
-          <img :src="icon(type.item)" alt="" draggable="false">
-        </button>
-      </div>
       <div class="options">
         <div class="segment" role="group" aria-label="Число свойств">
           <button v-for="(label, n) in counts" :key="label" :aria-pressed="count === n" @click="count = n">{{ label }}</button>
@@ -14,7 +8,6 @@
         <button class="round" :title="'Цена ' + (descending ? '↓' : '↑')" aria-label="Порядок по цене" @click="descending = !descending">
           <component :is="descending ? ArrowDownWideNarrow : ArrowUpNarrowWide" :size="18" />
         </button>
-        <RegexField compact caption="Всё в тайнике" :value="universalTabletQuery()" />
       </div>
     </div>
     <div class="cards">
@@ -33,7 +26,7 @@
           </li>
         </ul>
         <footer>
-          <RegexField compact :value="stashQuery(row)" />
+          <RegexField :value="stashQuery(row)" />
           <a :href="row.url" target="_blank" rel="noopener">Трейд<TradeMark /></a>
         </footer>
       </article>
@@ -49,9 +42,9 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, Info, LayoutGrid } from 'lucide-vue-next';
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, Info } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-import { displayPrice, offers, stashQuery, universalTabletQuery } from '../../studio/guides/tablet-offers.ts';
+import { displayPrice, offers, stashQuery } from '../../studio/guides/tablet-offers.ts';
 
 import icons from '../../data/extra-icons.json';
 import data from '../../data/tablet-mods.json';
@@ -65,10 +58,10 @@ const names = new Map(data.types.map(type => [type.item, type.name]));
 const counts = ['Все', '1 мод', '2 мода'];
 const count = ref(0);
 const descending = ref(true);
-const item = ref('');
+const { item } = defineProps<{ item: string }>();
 const visible = computed(() => {
   const rows = offers.filter(row => (count.value === 0 || row.mods.length === count.value)
-    && (item.value === '' || item.value === row.item));
+    && (item === '' || item === row.item));
 
   return descending.value ? rows : rows.reverse();
 });
@@ -83,18 +76,16 @@ function icon(type: string) {
 </script>
 
 <style scoped>
-.controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; margin-bottom:28px }
-.types,.options,.segment { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+.controls { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:16px; margin-bottom:20px }
+.options,.segment { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
 button { font:inherit; color:inherit; background:var(--card); border:0; border-radius:999px; cursor:pointer }
 button:hover { background:var(--card-hover) }
 button[aria-pressed=true] { background:var(--accent); color:var(--canvas) }
-.types button { display:grid; place-items:center; width:52px; height:52px; border-radius:18px }
-.types img { width:30px; height:36px; object-fit:contain }
 .segment { gap:2px; padding:4px; border-radius:999px; background:var(--card) }
 .segment button { padding:6px 14px; background:none }
 .segment button[aria-pressed=true] { background:var(--accent) }
 .round { display:inline-grid; place-items:center; min-width:40px; height:40px; padding:0 10px }
-.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr)); gap:20px }
+.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:20px }
 article { min-width:0; display:flex; flex-direction:column; gap:14px; padding:22px; border-radius:26px; background:var(--card) }
 header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px }
 header img { width:64px; height:72px; object-fit:contain }
@@ -108,11 +99,11 @@ li { display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:ce
 li svg { color:var(--accent) }
 li b { font-size:16px; white-space:nowrap }
 li span,p,small { color:var(--muted); font-size:12.5px; line-height:1.35 }
-footer { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:auto; padding-top:4px }
-footer :deep(.compact button) { background:#ffffff0f; color:var(--text) }
+footer { display:grid; justify-items:end; justify-content:space-between; gap:10px; margin-top:auto; padding-top:4px }
+footer :deep(code) { font-size:12px }
 a { color:var(--text); text-decoration:none; font-weight:600 }
 a:hover { text-decoration:underline }
 details { margin-top:28px; color:var(--muted) }
 summary { display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-size:12.5px }
-@container (max-width:520px) { article { padding:16px } strong { font-size:22px } .types button { width:44px; height:44px; border-radius:14px } }
+@container (max-width:520px) { article { padding:16px } strong { font-size:22px } }
 </style>

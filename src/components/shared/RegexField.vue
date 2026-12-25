@@ -3,7 +3,6 @@
     <code v-if="!compact">{{ value }}</code>
     <button type="button" :title="label" :aria-label="label" @click="copy">
       <component :is="status === 'done' ? Check : status === 'error' ? AlertCircle : compact ? Search : Copy" :size="16" />
-      <b v-if="compact && caption">{{ caption }}</b>
     </button>
     <span role="status">{{ status === 'idle' ? '' : label }}</span>
   </div>
@@ -14,7 +13,7 @@ import { AlertCircle, Check, Copy, Search } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
 // Compact: only the button, for screens where the query itself is noise.
-const { value, compact, caption } = defineProps<{ value: string, compact?: boolean, caption?: string }>();
+const { value, compact } = defineProps<{ value: string, compact?: boolean }>();
 const status = ref<'idle' | 'done' | 'error'>('idle');
 const label = computed(() => {
   if (status.value === 'done') return 'Скопировано';
@@ -58,6 +57,5 @@ button:hover { background:#354e70; color:white }
 button:focus-visible { outline:2px solid #92c4ff }
 span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
 .compact { display:inline-flex; width:auto; padding:0; background:none; border:0 }
-.compact button { display:flex; align-items:center; justify-content:center; gap:8px; width:auto; min-width:40px; height:40px; padding:0 12px; border-radius:999px; font:600 13px inherit; font-family:inherit }
-.compact b { font-weight:600 }
+.compact button { display:flex; align-items:center; justify-content:center; width:auto; min-width:40px; height:40px; padding:0 12px; border-radius:999px; font:600 13px inherit; font-family:inherit }
 </style>

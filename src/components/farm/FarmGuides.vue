@@ -31,6 +31,7 @@
           </button>
         </div>
         <p>Шкалы показывают сложность и вложения для первого маршрута каждой механики. 1 — минимум, 5 — максимум.</p>
+        <TabletFarm />
       </template>
       <div v-else class="reader" :style="{ '--tone': mechanic.color }">
         <div class="hero-wrap">
@@ -142,6 +143,7 @@ import ListCard from './ListCard.vue';
 import RunBudget from './RunBudget.vue';
 import StepCard from './StepCard.vue';
 import SwitchGrid from './SwitchGrid.vue';
+import TabletFarm from './TabletFarm.vue';
 import TabletSlots from './TabletSlots.vue';
 import TempleCombos from './TempleCombos.vue';
 import TradeButtons from './TradeButtons.vue';

@@ -11,7 +11,7 @@
     <KulemakRing v-if="kulemak" :icon="ringIcon" :rates="rates" @back="backHome" />
     <AffinityJewel v-if="diamond" :rates="rates" @back="backHome" />
     <FarmGuides v-model="category" :market="market" :rates="rates" v-if="group === 'Стратегии фарма'" :known="knownNames" :sprite-for="spriteFor" @back="backHome" @open="openItem" />
-    <TabletMods v-if="group === 'Таблички'" @back="backHome" @strategy="(id) => { open('Стратегии фарма'); category = id; }" />
+    <TabletMods v-if="group === 'Таблички'" :rates="rates" @back="backHome" />
     <MagicBases v-if="magic" :market="market" :sprite-for="spriteFor" :league="market?.league" @back="backHome" />
     <Jewels v-if="group === 'Diamond Jewels'" v-model="category" :market="market" :sprite-for="spriteFor" :league="market?.league" @back="backHome" />
     <ExtraSockets v-if="sockets" :league="market?.league" :rules="rules" @back="backHome" />
