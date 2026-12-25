@@ -18,21 +18,32 @@
     </table>
     <div class="secret">
       <h3>Секрет: новые руки и ноги</h3>
-      <span class="room"><img :src="icon('Synthflesh Lab')" alt="" draggable="false"><ModTerm en="Synthflesh Lab" ru="Лаборатория синтеплоти" /></span>
-      <span aria-hidden="true">+</span>
-      <span class="room"><img :src="icon('Generator')" alt="" draggable="false"><ModTerm en="Generator" ru="Генератор" /></span>
-      <span aria-hidden="true">→</span>
-      <span class="room main"><img :src="icon('Flesh Surgeon')" alt="" draggable="false"><ModTerm en="Flesh Surgeon" ru="Хирург плоти" /><b>III</b> 1 конечность, <b>IV</b> 2 конечности</span>
-      <span aria-hidden="true">→</span>
-      <ModTerm en="Transcension Device" ru="Меняет одну руку или ногу и даёт ей новое свойство. Всего до четырёх." />
+      <div class="path">
+        <span class="room"><img :src="icon('Synthflesh Lab')" alt="" draggable="false"><ModTerm en="Synthflesh Lab" ru="Лаборатория синтеплоти" /></span>
+        <span aria-hidden="true">+</span>
+        <span class="room"><img :src="icon('Generator')" alt="" draggable="false"><ModTerm en="Generator" ru="Генератор" /></span>
+        <span aria-hidden="true">→</span>
+        <span class="room main"><img :src="icon('Flesh Surgeon')" alt="" draggable="false"><ModTerm en="Flesh Surgeon" ru="Хирург плоти" /><b>III</b></span>
+        <span aria-hidden="true">→</span>
+        <span class="room limbs"><Hand :size="26" /><ModTerm en="1 конечность" ru="Станок Transcension Device: меняет руку или ногу и даёт ей новое свойство. Всего заменить можно до четырёх." /></span>
+      </div>
+      <div class="path">
+        <span class="room main"><img :src="icon('Flesh Surgeon')" alt="" draggable="false"><ModTerm en="Flesh Surgeon" ru="Хирург плоти" /><b>III</b></span>
+        <span aria-hidden="true">+</span>
+        <span class="room"><img :src="icon('Level up medallion')" alt="" draggable="false"><ModTerm en="Quipolatl's Medallion" ru="Медальон: поднимает комнату на уровень. То же даёт узел атласа Transcendent Progress." /></span>
+        <span aria-hidden="true">→</span>
+        <span class="room main"><img :src="icon('Flesh Surgeon')" alt="" draggable="false"><ModTerm en="Flesh Surgeon" ru="Хирург плоти" /><b>IV</b></span>
+        <span aria-hidden="true">→</span>
+        <span class="room limbs"><Hand :size="26" /><Hand :size="26" /><ModTerm en="2 конечности" ru="Станок Transcension Device: меняет руку или ногу и даёт ей новое свойство. Всего заменить можно до четырёх." /></span>
+      </div>
       <p>Деньги не приносит, усиливает персонажа. Умер и воскрес: все замены пропали. <a href="https://poe2temple.blog/blog/poe2-limb-modification-guide/" target="_blank" rel="noopener">Свойства</a></p>
     </div>
-    <p>IV уровень (<ModTerm en="Transcendent Progress" ru="Узел дерева Атласа" /> или <ModTerm en="Quipolatl's Medallion" ru="Медальон: поднимает комнату на уровень" />): проценты выше, новых денежных наград не нашли.</p>
     <small>Цена не равна доходу: сколько штук падает за забег, никто не измерил. Комнаты: <a href="https://mobalytics.gg/poe-2/guides/vaal-temple" target="_blank" rel="noopener">Mobalytics</a>, <a href="https://odealo.com/articles/path-of-exile-2-temple-guide" target="_blank" rel="noopener">Odealo</a>, <a href="https://pathofexile2.th.gl/guides/all-atziris-temple-rooms" target="_blank" rel="noopener">TH.GL</a>, <a href="https://poe2db.tw/us/Atziri's_Communion" target="_blank" rel="noopener">PoE2DB</a>.</small>
   </section>
 </template>
 
 <script setup lang="ts">
+import { Hand } from 'lucide-vue-next';
 import { computed, inject } from 'vue';
 import combos from '../../data/temple-combos.json';
 
@@ -73,6 +84,8 @@ small { color: var(--muted); }
 .secret h3, .secret p { flex-basis: 100%; margin: 0; }
 .secret h3 { font-size: 14px; color: #ffd190; }
 .secret p { color: var(--muted); }
+.path { display: flex; flex-basis: 100%; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.limbs { color: #ffd190; }
 @media (max-width: 700px) {
   thead { display: none; }
   table, tbody, tr, td { display: block; }
