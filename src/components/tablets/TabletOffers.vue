@@ -88,7 +88,7 @@ button[aria-pressed=true] { background:var(--accent); color:var(--canvas) }
 .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr)); gap:20px }
 article { min-width:0; display:flex; flex-direction:column; gap:14px; padding:22px; border-radius:26px; background:var(--card) }
 header { display:flex; align-items:flex-start; justify-content:space-between; gap:12px }
-header img { width:64px; height:72px; object-fit:contain }
+header img { width:54px; height:54px; object-fit:contain }
 .price { display:grid; justify-items:end }
 strong { color:#ffd18b; font-size:28px; line-height:1.2; letter-spacing:-.5px; white-space:nowrap }
 h3 { margin:0; font-size:15px }

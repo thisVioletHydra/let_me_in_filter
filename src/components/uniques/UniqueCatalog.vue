@@ -110,7 +110,7 @@
 <script setup lang="ts">
 import type { ExchangeRates } from '#market/economy';
 
-import { iconPayload, localArt } from '../../studio/catalog/unique-art.ts';
+import { iconPayload, iconSources, nextIcon } from '../../studio/catalog/unique-art.ts';
 import { slug } from '../../studio/catalog/slug.ts';
 import { readItem, readView, router } from '../../router.ts';
 import { itemLink, viewPath } from '../../studio/catalog/catalog-route.ts';
@@ -219,30 +219,6 @@ function iconCells(icon: string): { w: number, h: number } {
   const { w, h } = iconPayload(icon);
 
   return { w: w ?? 1, h: h ?? 1 };
-}
-
-// Sources in order: the copy shipped with the site, PoE2DB's high-resolution art, then the poe.ninja icon.
-function iconSources(icon: string): string[] {
-  const { f } = iconPayload(icon);
-  if (f === undefined)
-    return [icon];
-
-  return [
-    localArt(f),
-    `https://cdn.poe2db.tw/image/Art/${f}.webp`,
-    icon,
-  ];
-}
-
-function nextIcon(event: Event, sources: string[]): void {
-  if (!(event.target instanceof HTMLImageElement))
-    return;
-
-  const step = Number(event.target.dataset.step ?? 0) + 1;
-  if (step < sources.length) {
-    event.target.dataset.step = String(step);
-    event.target.src = sources[step];
-  }
 }
 
 // Items are linked by name and base, because the numeric id changes with each snapshot.

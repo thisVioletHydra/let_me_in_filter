@@ -1,12 +1,13 @@
 import { createModTranslator } from '../../studio/catalog/unique-mods.ts';
 import { items } from '../../data/uniques.json';
 
+import tablets from '../../data/tablet-uniques-ru.json';
 import guides from '../../data/unique-guide.json';
 
 type Guide = { title?: string, base?: string, mods?: Record<string, string> };
 
 const byName = new Map<string, Guide>(Object.entries(guides));
-const translate = createModTranslator(byName.values());
+const translate = createModTranslator([...byName.values(), tablets]);
 
 // Text of a unique for the mini card. It needs the whole snapshot, so the card imports it on demand.
 export function uniquePeek(name: string) {
