@@ -1,5 +1,5 @@
 <template>
-  <ItemSidebar :name="{ en: item.name, ru: item.info?.ru }" :facts="itemFacts(item)" :lines="itemLines(item, hit)" :share-url="itemLink(item.name)">
+  <ItemSidebar :name="{ en: item.name, ru: item.info?.ru }" :facts="itemFacts(item)" :lines="itemLines(item, hit)" :usage="itemUsage(item)" :share-url="itemLink(item.name)">
     <template #crumbs><ItemCrumbs :group="item.group" :label="item.label" @open="emit('crumb', $event)" /></template>
     <template #actions>
       <button class="favorite" aria-label="В избранное" :aria-pressed="favorite" @click="emit('favorite')"><Star :size="19" /></button>
@@ -37,7 +37,7 @@ import { Star } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { itemLink } from '../../studio/catalog-hash.ts';
 import { catalogPrice, mechanics, searchTerms } from '../../studio/catalog.ts';
-import { itemFacts, itemLines } from '../../studio/item-card.ts';
+import { itemFacts, itemLines, itemUsage } from '../../studio/item-card.ts';
 
 import ItemSidebar from '../item/ItemSidebar.vue';
 import PriceLine from '../item/PriceLine.vue';

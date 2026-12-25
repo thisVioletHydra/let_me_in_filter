@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { alignLines, itemFacts, itemLines } from '../../studio/item-card.ts';
+import { alignLines, itemFacts, itemLines, itemUsage } from '../../studio/item-card.ts';
 
 const item = {
   name: 'Core',
@@ -15,7 +15,8 @@ const item = {
 
 test('the limit stands with the kind and does not shift the pairs', () => {
   assert.deepEqual(itemFacts(item).at(-1), { en: 'Limited to: 1', ru: 'Максимум: 1' });
-  assert.deepEqual(itemLines(item, '').map(({ en, ru }) => [en, ru]), [['Gloves: +40% of Armour', 'Перчатки: +40% брони'], ['Place it.', 'Вставьте.']]);
+  assert.deepEqual(itemLines(item, '').map(({ en, ru }) => [en, ru]), [['Gloves: +40% of Armour', 'Перчатки: +40% брони']]);
+  assert.deepEqual(itemUsage(item), { en: 'Place it.', ru: 'Вставьте.' });
 });
 
 test('a line without translation gets its own row', () => {

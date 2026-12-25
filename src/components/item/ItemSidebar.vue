@@ -15,7 +15,12 @@
     </section>
     <section>
       <h3>Что это · What it is</h3>
-      <p v-for="(row, index) in facts" :key="index" class="pair facts"><span lang="en">{{ row.en }}</span><span lang="ru">{{ row.ru }}</span></p>
+      <div class="about">
+        <div>
+          <p v-for="(row, index) in facts" :key="index" class="pair facts"><span lang="en">{{ row.en }}</span><span lang="ru">{{ row.ru }}</span></p>
+        </div>
+        <UsageTip v-if="usage" :key="name.en" :usage="usage" />
+      </div>
     </section>
     <section v-if="lines.length || $slots.about">
       <h3>Описание · Description</h3>
@@ -41,6 +46,7 @@
 import { computed } from 'vue';
 
 import ShareLink from './ShareLink.vue';
+import UsageTip from './UsageTip.vue';
 
 export type Pair = { en?: string, ru?: string, hit?: boolean };
 
@@ -48,6 +54,7 @@ const props = defineProps<{
   name: Pair,
   facts: Pair[],
   lines: Pair[],
+  usage?: Pair,
   shareUrl: string,
   // poe2db path when it differs from the English name.
   dbPath?: string,
@@ -72,6 +79,8 @@ section { display: grid; gap: 8px; border-block-start: 1px solid var(--line); pa
 h3 { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--quiet); }
 p { margin: 0; line-height: 1.55; color: var(--muted); }
 .line { color: #e1e8f9; font-size: 13.5px; }
+.about { position: relative; display: flex; gap: 8px; align-items: start; }
+.about > div:first-child { flex: 1; display: grid; gap: 8px; min-inline-size: 0; }
 .line.hit { color: #ffe0a8; }
 .links { display: flex; flex-wrap: wrap; gap: 14px; }
 a { color: var(--accent); }

@@ -102,13 +102,17 @@ export function itemFacts(item: CatalogItem & { level?: number }): Pair[] {
   return facts;
 }
 
-// Stats and the usage hint are paired apart, so a missing stat never pulls the hint out of its row.
+// How to use an item of this kind. It is the same for the whole group, so it stays out of the description.
+export function itemUsage(item: CatalogItem): Pair | undefined {
+  // Every stackable item repeats the unstack note; it says nothing about the item.
+  const hint = (value: string | undefined) => clean((value ?? '').replace('Shift click to unstack.', '')) || undefined;
+  const usage = { en: hint(item.en?.hint), ru: hint(item.info?.hint) };
+
+  return usage.en || usage.ru ? usage : undefined;
+}
+
 export function itemLines(item: CatalogItem, hit: string): Pair[] {
-  const hint = (value: string | undefined) => value ? [clean(value)] : [];
-  const rows = [
-    ...alignLines(description(item.en?.stats ?? []), description(item.info?.stats ?? [])),
-    ...alignLines(hint(item.en?.hint), hint(item.info?.hint)),
-  ];
+  const rows = alignLines(description(item.en?.stats ?? []), description(item.info?.stats ?? []));
 
   return rows.map((row) => ({ ...row, hit: hit !== '' && row.ru === clean(hit) }));
 }
