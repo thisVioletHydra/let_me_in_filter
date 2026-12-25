@@ -72,7 +72,7 @@ function commonPeek(name: string) {
     ru: info?.ru,
     kind: { en: en?.kind, ru: info?.kind },
     lines: itemLines({ info, en }, ''),
-    divines: ctx?.priceOf(name) ?? info?.estimate?.divines,
+    divines: ctx?.priceOf(name),
   };
 }
 

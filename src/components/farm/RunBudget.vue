@@ -35,10 +35,11 @@
 import type { ExchangeRates } from '#market/economy';
 import type { Market } from '../../market/snapshot.ts';
 
-import { computed, ref } from 'vue';
+import { computed, inject, ref } from 'vue';
 import { items } from '../../data/uniques.json';
 
 import CatalogPrice from '../catalog/CatalogPrice.vue';
+import { itemContextKey } from '../shared/item-context.ts';
 import ItemText from '../shared/ItemText.vue';
 
 const props = defineProps<{
@@ -50,7 +51,8 @@ const props = defineProps<{
   spriteFor: (name: string) => string | undefined,
 }>();
 const emit = defineEmits<{ open: [name: string] }>();
-const rows = computed(() => props.cost.map(name => ({ name, price: props.market?.quotes.find(q => q.name === name)?.divines })));
+const ctx = inject(itemContextKey, null);
+const rows = computed(() => props.cost.map(name => ({ name, price: ctx?.priceOf(name) })));
 const total = computed(() => rows.value.some(row => row.price === undefined) ? undefined : rows.value.reduce((sum, row) => sum + (row.price ?? 0), 0));
 const icons = new Map(Object.entries({
   "Atziri's Splendour": 'Armours_BodyArmours_Uniques_AtzirisSplendour',
@@ -71,7 +73,7 @@ const unique = computed(() => {
     url: '#' + new URLSearchParams({ group: 'unikalnye', item: item.name + ' ' + item.base }),
   };
 });
-const quote = computed(() => unique.value?.price ?? props.market?.quotes.find(item => item.name === props.example)?.divines);
+const quote = computed(() => unique.value?.price ?? ctx?.priceOf(props.example));
 const spent = ref(total.value);
 const loot = ref<number>();
 const minutes = ref<number>();

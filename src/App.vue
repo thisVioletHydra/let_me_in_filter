@@ -94,7 +94,7 @@ import { useStudioPrices } from './composables/use-studio-prices.ts';
 import { findItemQuote } from '#market/economy';
 import { itemContextKey } from './components/shared/item-context.ts';
 import { uniqueChips } from './components/shared/unique-chips.ts';
-import { describedItems } from './studio/catalog/studio-item-info.ts';
+import { describedItems, itemInfo } from './studio/catalog/studio-item-info.ts';
 
 import ConfirmDialog from './components/layout/ConfirmDialog.vue';
 import ItemPeek from './components/shared/ItemPeek.vue';
@@ -247,7 +247,9 @@ provide(itemContextKey, {
   get known() { return itemNames.value; },
   spriteFor: (name: string) => uniqueChips.get(name)?.icon ?? scene.spriteFor(name),
   open: openCatalogItem,
-  priceOf: (name: string) => market.value ? findItemQuote({ quotes: market.value.quotes, name, gemLevel: undefined })?.divines : undefined,
+  // One price for an item everywhere: the market quote, or else the dated estimate of its description.
+  priceOf: (name: string) => (market.value ? findItemQuote({ quotes: market.value.quotes, name, gemLevel: undefined })?.divines : undefined)
+    ?? itemInfo(name)?.estimate?.divines,
   isUnique: (name: string) => uniqueChips.has(name),
   get rates() { return economy.value?.rates; },
 });
