@@ -64,6 +64,7 @@
             <FarmRating :difficulty="option.difficulty" :budget="option.budget" /><ChevronRight />
           </button>
           <TempleCombos v-if="mechanic.id === 'vaal'" />
+          <AuthorRuns :mechanic="mechanic.id" />
         </template>
         <template v-else>
           <ConquerGuide v-if="mechanic.id === 'conquer'" :sprite-for="spriteFor" :league="market?.league" />
@@ -120,6 +121,7 @@ import CrystalPlanner from './CrystalPlanner.vue';
 import FarmCycle from './FarmCycle.vue';
 import FarmRating from './FarmRating.vue';
 import AtlasNodes from './AtlasNodes.vue';
+import AuthorRuns from './AuthorRuns.vue';
 import ConquerGuide from './ConquerGuide.vue';
 import IncomeText from './IncomeText.vue';
 import MasterCard from './MasterCard.vue';
