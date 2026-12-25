@@ -29,7 +29,7 @@
         </template>
         <template v-if="shown.use.length">
           <h4>Что кидаем и сколько стоит</h4>
-          <button v-for="name in shown.use" :key="name" class="copy" @click="copy(local(name, language))">
+          <button v-for="name in shown.use" :key="name" :data-peek="name" class="copy" @click="copy(local(name, language))">
             <img :src="spriteFor(name)" alt="" draggable="false">{{ local(name, language) }}
             <b>{{ quote(name) === undefined ? 'цены нет' : money(quote(name)!) }}</b>
           </button>

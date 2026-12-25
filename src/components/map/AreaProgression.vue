@@ -27,7 +27,7 @@
     <div class="summary">
       <h2>Зона {{ level }}{{ level === 80 ? '+' : '' }} · карта T{{ level - 64 }}</h2>
       <div class="pinned">
-        <span v-for="name in visible" :key="name"><img :src="spriteFor(name)" draggable="false" alt="">{{ name }}</span>
+        <span v-for="name in visible" :key="name" :data-peek="name"><img :src="spriteFor(name)" draggable="false" alt="">{{ name }}</span>
         <strong v-if="visible.length">На всех уровнях</strong>
       </div>
       <label><Search :size="16" /><input ref="search" v-model="query" type="search" placeholder="Найти предмет или группу…" aria-label="Поиск по правилам скрытия" @keydown.esc="query = ''"></label>
@@ -47,7 +47,7 @@
           </div>
           <p v-if="entry.extra">{{ entry.extra }}</p>
           <div v-if="entry.names.length" class="names">
-            <button v-for="name in entry.names" :key="name" :title="`Настроить: ${name}`" @click="editItem(entry, name)">
+            <button v-for="name in entry.names" :key="name" :data-peek="name" :aria-label="`Настроить: ${name}`" @click="editItem(entry, name)">
               <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false">{{ name }}
             </button>
           </div>

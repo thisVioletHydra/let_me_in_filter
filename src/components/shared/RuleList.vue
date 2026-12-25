@@ -26,7 +26,7 @@
           <span v-else class="handle"></span>
           <input v-if="row.enabled !== undefined" type="checkbox" :checked="row.enabled" :aria-label="`Включено: ${row.title}`" @change="emit('toggle', row.id)">
           <button type="button" class="main" :aria-expanded="openId === undefined ? undefined : openId === row.id" @click="emit('open', row.id)">
-            <img v-if="row.image" :src="row.image" alt="" draggable="false">
+            <img v-if="row.image" :data-peek="row.item" :src="row.image" alt="" draggable="false">
             <i v-else-if="row.color" :style="{ background: row.color }"></i>
             <b v-else-if="row.badge">{{ row.badge }}</b>
             <span><strong>{{ row.title }}</strong><small v-if="row.note">{{ row.note }}</small></span>
@@ -47,6 +47,8 @@ import { GripVertical, Trash2 } from 'lucide-vue-next';
 import { ref, useTemplateRef } from 'vue';
 
 export type RuleRow = {
+  // English name of the item the picture shows: it opens the mini card.
+  item?: string,
   id: string,
   title: string,
   note?: string,

@@ -75,7 +75,7 @@
     <h2>Жидкие эмоции: гарантированное свойство</h2>
     <p>Кидается на редкий самоцвет. Убирает случайное свойство и ставит своё, поэтому можно потерять и хорошее. Такое свойство на вещи может быть только одно.</p>
     <ul class="liquids">
-      <li v-for="liquid in [...jewel.liquids, ...common]" :key="liquid.name">
+      <li v-for="liquid in [...jewel.liquids, ...common]" :key="liquid.name" :data-peek="liquid.name">
         <img :src="spriteFor(liquid.name)" alt="" draggable="false">
         <span><b>{{ local(liquid.name, language) }}</b><small>{{ language === 'EN' ? liquid.mod[0] : liquid.mod[1] }}</small></span>
         <strong>{{ money(liquid.name) }}</strong>

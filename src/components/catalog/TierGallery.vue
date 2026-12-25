@@ -11,7 +11,7 @@
         type="button"
         class="gallery-tile"
         :style="{ '--edge': tile.edge }"
-        :title="`${tile.item.name} · ${tile.mechanic}`"
+        :data-peek="tile.item.name"
         @click="emit('choose', tile.item)"
       >
         <img draggable="false" v-if="spriteFor(tile.item.name)" :src="spriteFor(tile.item.name)" alt="" loading="lazy" decoding="async" width="44" height="44">

@@ -53,7 +53,7 @@
         <button v-if="tier || status || effect || query" class="clear" @click="reset">Сбросить</button>
       </div>
       <div v-if="results.length" ref="tiles" class="tiles" :class="{ rows: list || terms.length > 0 }">
-        <button v-for="item in results" :key="item.name" :aria-pressed="current?.name === item.name" @click="choose(item)">
+        <button v-for="item in results" :key="item.name" :data-peek="item.name" :aria-pressed="current?.name === item.name" @click="choose(item)">
           <img draggable="false" v-if="spriteFor(item.name)" v-catalog-icon="spriteFor(item.name)" :data-src="spriteFor(item.name)" width="54" height="54" alt=""><Gem v-else :size="28" />
           <span><b>{{ item.name }}</b><small>{{ item.info?.ru || item.label }}<template v-if="item.level"> · ур. {{ item.level }}</template></small>
             <em v-if="terms.length">{{ matchingLine([...item.lines, ...item.enLines], terms) }}</em>

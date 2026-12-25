@@ -22,7 +22,7 @@
         </div>
         <div>
           <small>02　Примени один раз <span v-if="snapshot">· ≈ {{ chaos(row.cost) }}</span></small>
-          <button @click="emit('copy', local(row.essence, language))">
+          <button @click="emit('copy', local(row.essence, language))" :data-peek="row.essence">
             <img draggable="false" :src="spriteFor(row.essence)" alt="">{{ local(row.essence, language) }} <Copy />
           </button>
         </div>

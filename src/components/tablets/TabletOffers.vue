@@ -13,7 +13,7 @@
     <p>Instant Buyout · {{ snapshot.league }} · {{ snapshot.date }}. Цена за одну табличку — медиана пяти первых объявлений. Поиск в тайнике требует все указанные свойства.</p>
     <article v-for="row in visible" :key="row.url">
       <div class="identity">
-        <img :src="icon(row.item)" alt="" draggable="false">
+        <img :src="icon(row.item)" :data-peek="names.get(row.item)" alt="" draggable="false">
         <div>
           <h3><ItemText :text="'[[' + names.get(row.item) + ']]'" /></h3>
           <small>{{ row.item }}</small>

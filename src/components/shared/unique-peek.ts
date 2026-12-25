@@ -18,6 +18,7 @@ export function uniquePeek(name: string) {
 
   return {
     ru: guide?.title,
+    icon: item.icon,
     kind: { en: item.base, ru: guide?.base },
     lines: item.mods.map((en) => ({ en, ru: translate(en, guide?.mods) })),
     divines: item.price > 0 ? item.price : undefined,

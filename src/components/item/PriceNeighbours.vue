@@ -5,7 +5,7 @@
       <span class="neighbours-note">соседи в пуле «{{ poolName }}»</span>
     </div>
     <ol>
-      <li v-for="row in rows" :key="row.key">
+      <li v-for="row in rows" :key="row.key" :data-peek="row.name">
         <button type="button" :class="{ current: row.current }" :disabled="row.target === undefined" @click="row.target && emit('choose', row.target)">
           <b class="neighbour-rank">№{{ row.rank }}</b>
           <img draggable="false" v-if="spriteFor(row.name)" :src="spriteFor(row.name)" alt="" width="20" height="20" loading="lazy">

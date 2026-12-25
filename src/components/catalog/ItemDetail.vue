@@ -16,7 +16,7 @@
       <template v-if="similar.length">
         <p class="related-title">Похожие предметы · Similar items</p>
         <div>
-          <button v-for="other in similar" :key="other.name" class="related" @click="emit('choose', other)">
+          <button v-for="other in similar" :key="other.name" :data-peek="other.name" class="related" @click="emit('choose', other)">
             <img v-if="spriteFor(other.name)" :src="spriteFor(other.name)" alt="" draggable="false">{{ other.name }}
           </button>
         </div>

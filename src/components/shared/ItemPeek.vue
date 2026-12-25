@@ -1,10 +1,10 @@
 <template>
   <div :id="peekId" ref="card" class="item-peek" role="tooltip" popover="manual">
-    <template v-if="peek && content">
+    <template v-if="content">
       <header>
-        <img v-if="ctx?.spriteFor(peek.name)" :src="ctx.spriteFor(peek.name)" alt="">
+        <img v-if="content.icon" :src="content.icon" alt="" referrerpolicy="no-referrer">
         <div>
-          <b lang="en">{{ peek.name }}</b>
+          <b lang="en">{{ content.name }}</b>
           <span v-if="content.ru" lang="ru">{{ content.ru }}</span>
           <small v-if="content.kind.en || content.kind.ru">{{ [content.kind.ru, content.kind.en].filter(Boolean).join(' · ') }}</small>
         </div>
@@ -23,11 +23,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
+import { computed, inject, nextTick, shallowRef, useTemplateRef, watch } from 'vue';
 import { itemLines, itemUsage } from '../../studio/catalog/item-card.ts';
 import { itemInfo, itemInfoEn } from '../../studio/catalog/studio-item-info.ts';
 import { itemContextKey } from './item-context.ts';
-import { hidePeek, peek, peekId } from './item-peek.ts';
+import { englishName } from './item-names.ts';
+import { peek, peekId } from './item-peek.ts';
+import { usePeekEvents } from './peek-events.ts';
 
 import CatalogPrice from '../catalog/CatalogPrice.vue';
 
@@ -37,8 +39,18 @@ const ctx = inject(itemContextKey, null);
 const card = useTemplateRef<HTMLElement>('card');
 const unique = shallowRef<typeof import('./unique-peek.ts')>();
 
-watch(peek, (current) => {
-  if (current && ctx?.isUnique(current.name) && unique.value === undefined)
+const shown = computed(() => {
+  const current = peek.value;
+  if (current === undefined)
+    return undefined;
+
+  const name = englishName(current.name, ctx?.known ?? new Set()) ?? current.name;
+
+  return { name, unique: current.unique || ctx?.isUnique(name) === true };
+});
+
+watch(shown, (current) => {
+  if (current?.unique && unique.value === undefined)
     void import('./unique-peek.ts').then((loaded) => {
       unique.value = loaded;
     }).catch(() => undefined);
@@ -58,25 +70,24 @@ function commonPeek(name: string) {
 
 // The same texts the item card of the catalog shows, cut down to a few lines.
 const content = computed(() => {
-  const name = peek.value?.name;
-  if (name === undefined)
+  if (shown.value === undefined)
     return undefined;
 
-  const info = itemInfo(name);
-  const en = itemInfoEn(name);
-  const own = ctx?.isUnique(name) ? unique.value?.uniquePeek(name) : commonPeek(name);
+  const { name } = shown.value;
+  const own = shown.value.unique ? unique.value?.uniquePeek(name) : commonPeek(name);
   if (own === undefined)
-    return { ru: undefined, kind: { en: undefined, ru: undefined }, lines: [], more: 0, divines: undefined };
+    return undefined;
 
   // An item without stats still says how it is used.
-  const usage = own.lines.length === 0 ? itemUsage({ info, en }) : undefined;
-  const lines = usage ? [usage] : own.lines;
+  const usage = own.lines.length === 0 ? itemUsage({ info: itemInfo(name), en: itemInfoEn(name) }) : undefined;
+  const lines = usage && shown.value.unique === false ? [usage] : own.lines;
+  const base = { ...own, name, icon: ('icon' in own ? own.icon : undefined) ?? ctx?.spriteFor(name) };
 
   // Jewels such as Heart of the Well list every roll they can get: three of them would say nothing about one item.
   if (lines.length > rollPool)
-    return { ...own, lines: [], more: lines.length };
+    return { ...base, lines: [], more: lines.length };
 
-  return { ...own, lines: lines.slice(0, shownLines), more: Math.max(0, lines.length - shownLines) };
+  return { ...base, lines: lines.slice(0, shownLines), more: Math.max(0, lines.length - shownLines) };
 });
 
 // Under the chip, or above it when there is no room below; never past the screen edges.
@@ -108,7 +119,8 @@ watch([peek, content], async () => {
   }
 
   await nextTick();
-  if (peek.value === undefined)
+  // Nothing to say about this name yet, or at all.
+  if (peek.value === undefined || content.value === undefined)
     return;
 
   // Reopening puts the card above a dialog that was opened after it.
@@ -117,37 +129,7 @@ watch([peek, content], async () => {
   place();
 });
 
-function onKey(event: KeyboardEvent): void {
-  if (event.key === 'Escape')
-    hidePeek();
-}
-
-function onPress(event: PointerEvent): void {
-  if (peek.value && event.target instanceof Node && !peek.value.anchor.contains(event.target))
-    hidePeek();
-}
-
-// Tabbing to a chip scrolls it into view: the card follows the focused chip and leaves with any other.
-function onScroll(): void {
-  const anchor = peek.value?.anchor;
-  if (anchor?.matches(':focus-visible'))
-    place();
-  else
-    hidePeek();
-}
-
-onMounted(() => {
-  window.addEventListener('scroll', onScroll, { capture: true, passive: true });
-  window.addEventListener('resize', hidePeek);
-  window.addEventListener('keydown', onKey);
-  window.addEventListener('pointerdown', onPress);
-});
-onBeforeUnmount(() => {
-  window.removeEventListener('scroll', onScroll, { capture: true });
-  window.removeEventListener('resize', hidePeek);
-  window.removeEventListener('keydown', onKey);
-  window.removeEventListener('pointerdown', onPress);
-});
+usePeekEvents(place);
 </script>
 
 <style scoped>
@@ -164,4 +146,9 @@ p { margin: 0; white-space: pre-line; }
 li p[lang=en]:only-child { color: var(--text); }
 .more { font-size: 11px; color: var(--muted); }
 .price { font-weight: 700; }
+</style>
+
+<style>
+/* A long press must open the card, not the text selection or the link menu of the phone. */
+@media (pointer: coarse) { [data-peek] { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; } }
 </style>

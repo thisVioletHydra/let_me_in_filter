@@ -7,7 +7,7 @@
     <p>Белые и синие с лишней дыркой, ilvl {{ data.level }}+, без проклятия: {{ kept }} баз, которые стоит поднять. Сверху самое дорогое. Нажми на цену, откроется такой же поиск на трейде.</p>
     <div class="cards">
       <article v-for="card in cards" :key="card.name">
-        <div class="tile"><img :src="card.icon" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false"></div>
+        <div class="tile" :data-peek="card.name"><img :src="card.icon" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false"></div>
         <div class="body">
           <p class="chips"><span class="chip">{{ card.category }}</span></p>
           <h2>{{ card.name }}</h2>

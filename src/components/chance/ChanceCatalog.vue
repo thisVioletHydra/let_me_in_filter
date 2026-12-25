@@ -22,14 +22,14 @@
         <div v-for="row in rows" :key="row.base" class="row" :class="{ active: row === current }">
           <div class="pick">
             <input v-model="bases" type="checkbox" :value="row.base" :aria-label="'Показывать ' + row.base">
-            <button class="base" @click="selected = row.targets[0].name">
+            <button class="base" :data-peek="row.base" @click="selected = row.targets[0].name">
               <img v-if="spriteFor(row.base)" :src="spriteFor(row.base)" draggable="false" alt="">
               <span>{{ row.base }}<small>{{ row.ru }}</small></span>
               <ArrowRight v-if="row.listed" :size="16" />
             </button>
           </div>
           <div class="targets">
-            <button v-for="target in row.targets" :key="target.name" :aria-pressed="target === chosen" @click="choose(target.name)">
+            <button v-for="target in row.targets" :key="target.name" :data-peek="target.name" data-peek-unique :aria-pressed="target === chosen" @click="choose(target.name)">
               <img v-if="target.icon" :src="target.icon" alt="" draggable="false" referrerpolicy="no-referrer">
               <span>{{ target.name }}<small v-if="target.status !== 'listed'" :class="{ gold: target.status === 'conflict' }">{{ evidence[target.status][0] }}</small><small v-if="target.price">≈ <CatalogPrice compact :rates="rates" :divines="target.price" /></small><small v-else>Нет цены</small></span>
             </button>
@@ -49,8 +49,8 @@
           <div class="stage"><span class="item-label white-base">{{ current.base }}</span></div>
           <p>Сфера применяется к белой базе.</p>
           <div v-if="chosen.status === 'listed'" class="recipe">
-            <img :src="spriteFor(current.base)" :alt="current.base" draggable="false">
-            + <img :src="spriteFor('Orb of Chance')" alt="Сфера удачи" draggable="false">
+            <img :src="spriteFor(current.base)" :data-peek="current.base" :alt="current.base" draggable="false">
+            + <img :src="spriteFor('Orb of Chance')" data-peek="Orb of Chance" alt="Сфера удачи" draggable="false">
             <ArrowRight :size="20" />
             <img v-if="chosen.icon" :src="chosen.icon" alt="" draggable="false" referrerpolicy="no-referrer">
           </div>

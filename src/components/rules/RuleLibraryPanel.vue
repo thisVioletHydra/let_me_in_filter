@@ -90,7 +90,7 @@
         <div v-if="tierItems" ref="list" class="rules-list">
           <button v-for="item in tierItems" :key="`${item.rule.id}:${item.name}`" class="rule-row" :class="{ chosen: item.rule.id === selectedId && item.name === itemName }" :aria-pressed="item.rule.id === selectedId && item.name === itemName" :title="item.name" @click="pickItem(item)">
             <Gem :size="17" :style="{ color: paint(rgb(item.rule, 'SetBorderColor')) }" />
-            <span><strong>{{ item.name }}</strong><small>{{ ruleSummary(item.rule) }}</small></span>
+            <span :data-peek="item.name"><strong>{{ item.name }}</strong><small>{{ ruleSummary(item.rule) }}</small></span>
             <span class="rule-meta">
               <b>#{{ rules.indexOf(item.rule) + 1 }}</b>
               <span :class="ruleStatus(item.rule)">{{ labels[ruleStatus(item.rule)] }}</span>

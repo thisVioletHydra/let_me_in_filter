@@ -64,7 +64,7 @@
     </div>
     <aside>
       <header><small>Моё кольцо · {{ chosen.length }}/4</small><button :disabled="!chosen.length" @click="clearRolls(); chosen = []">Очистить</button></header>
-      <img :src="icon" alt="" draggable="false">
+      <img :src="icon" data-peek="Grip of Kulemak" data-peek-unique alt="" draggable="false">
       <h2>Grip of Kulemak</h2>
       <p>Хватка Кулемака · Abyssal Signet</p>
       <p>Накладывает Истощение Бездны при попадании. Площадь присутствия и радиус света снижены на 20–30%.</p>

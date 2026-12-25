@@ -10,7 +10,7 @@
       </div>
       <div>
         <small>02　Расходник</small>
-        <button @click="emit('copy', material)">
+        <button @click="emit('copy', material)" :data-peek="active.essence">
           <img draggable="false" :src="spriteFor(active.essence)" alt="">{{ material }} <Copy />
         </button>
         <small>Проверь курс на бирже в игре</small>

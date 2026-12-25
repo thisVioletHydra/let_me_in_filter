@@ -245,6 +245,7 @@ const rows = computed<RuleRow[]>(() => [
     title: change.label,
     note: stateText(change.hideFrom),
     image: change.kind === 'item' ? props.spriteFor(change.target) : undefined,
+    item: change.kind === 'item' ? change.target : undefined,
     badge: change.kind === 'tier' ? change.target : change.kind === 'set' ? '★' : '◆',
     // A group without items never competes with another choice.
     fixed: change.kind === 'group' || mapChanges.value.filter((entry) => entry.kind !== 'group').length < 2,

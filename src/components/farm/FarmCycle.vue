@@ -26,7 +26,7 @@
         <div v-for="item in plan.trade" :key="item.EN" class="row">
           <h4><ShoppingBag /><ItemText :text="purpose(item.EN)" /></h4>
           <div>
-            <a class="buy" :href="search(item)" target="_blank" rel="noopener">
+            <a class="buy" :data-peek="item.EN" :href="search(item)" target="_blank" rel="noopener">
               <img v-if="spriteFor(item.EN)" :src="spriteFor(item.EN)" draggable="false" alt="">
               <Package v-else />{{ item[client] }}<ArrowUpRight />
             </a>

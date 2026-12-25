@@ -50,7 +50,7 @@
       </div>
     </header>
     <div ref="list" class="ranking">
-      <button v-for="item in results" :key="item.id" class="entry" :data-forge="item.forge" :aria-pressed="current === item" @click="choose(item)">
+      <button v-for="item in results" :key="item.id" :data-peek="item.name" data-peek-unique class="entry" :data-forge="item.forge" :aria-pressed="current === item" @click="choose(item)">
         <span v-if="tierOf(item) !== '?'" class="tier" :class="{ mythic: tierOf(item) === 'T0' }">≈{{ tierOf(item) }}</span>
         <img draggable="false" :src="item.sources[0]" loading="lazy" alt="" referrerpolicy="no-referrer" :style="{ '--w': item.cells.w, '--h': item.cells.h }" @error="nextIcon($event, item.sources)">
         <b>{{ item.name }}</b>

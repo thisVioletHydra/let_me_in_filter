@@ -11,7 +11,7 @@
         class="strip-item"
         :class="{ active: name === current, bare: !spriteFor(name) }"
         :aria-pressed="name === current"
-        :title="name"
+        :data-peek="name"
         @click="emit('choose', name)"
       >
         <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false" loading="lazy" decoding="async" width="30" height="30">

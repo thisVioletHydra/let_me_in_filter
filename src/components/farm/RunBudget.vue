@@ -17,7 +17,7 @@
     <small>Только расходники стратегии. Камень пути, дополнительные таблички и золото не включены.</small>
     <div class="loot" v-if="example">
       <span>Пример добычи</span>
-      <a v-if="unique" :href="unique.url" target="_blank" rel="noopener"><img :src="unique.icon" alt="" draggable="false">{{ example }} ↗</a>
+      <a v-if="unique" :data-peek="example" data-peek-unique :href="unique.url" target="_blank" rel="noopener"><img :src="unique.icon" alt="" draggable="false">{{ example }} ↗</a>
       <ItemText v-else :text="example" />
       <CatalogPrice v-if="quote" :divines="quote" :rates="rates" compact /><span v-else>нет цены</span>
       <small>За штуку · выпадение не гарантировано</small>

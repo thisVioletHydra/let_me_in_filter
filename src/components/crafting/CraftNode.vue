@@ -7,7 +7,7 @@
       </span>
       <span v-if="node.art" class="row art"><img :src="base + node.art" alt="" draggable="false"></span>
       <span v-if="node.use.length" class="row items">
-        <span><img v-for="name in node.use" :key="name" :src="spriteFor(name)" alt="" draggable="false"></span>
+        <span><img v-for="name in node.use" :key="name" :data-peek="name" :src="spriteFor(name)" alt="" draggable="false"></span>
         <b>{{ cost === undefined ? 'цены нет' : money(cost) }}</b>
       </span>
       <span v-if="node.result" class="row">{{ node.result }}</span>
