@@ -6,7 +6,7 @@ export function prefetchSections(): void {
     void import('../uniques/UniqueCatalog.vue');
     void import('../chance/ChanceCatalog.vue');
     void import('../map/AreaProgression.vue');
-    void import('../guide/FarmGuides.vue');
+    void import('../farm/FarmGuides.vue');
     void import('../rings/KulemakRing.vue');
   });
 }

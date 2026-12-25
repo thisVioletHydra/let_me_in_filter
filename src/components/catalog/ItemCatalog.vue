@@ -147,8 +147,8 @@ const diamondIcon = import.meta.env.BASE_URL + 'unique-icons/2DItems_Jewels_Uniq
 const AffinityJewel = defineAsyncComponent(() => import('../rings/AffinityJewel.vue'));
 const ringIcon = import.meta.env.BASE_URL + 'unique-icons/2DItems_Rings_Uniques_TokenOfPassage05.webp';
 const KulemakRing = defineAsyncComponent(() => import('../rings/KulemakRing.vue'));
-const FarmGuides = defineAsyncComponent(() => import('../guide/FarmGuides.vue'));
-const TabletMods = defineAsyncComponent(() => import('../guide/TabletMods.vue'));
+const FarmGuides = defineAsyncComponent(() => import('../farm/FarmGuides.vue'));
+const TabletMods = defineAsyncComponent(() => import('../tablets/TabletMods.vue'));
 const ChanceCatalog = defineAsyncComponent(() => import('../chance/ChanceCatalog.vue'));
 const chanceView = useTemplateRef<InstanceType<typeof ChanceCatalog>>('chanceView');
 const equipment = ref(false);
