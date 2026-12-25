@@ -3,8 +3,8 @@
     <div class="inner page-body" :class="{ reading: mechanic }">
       <header class="page-head">
         <div><h1>{{ mechanic?.name ?? 'Стратегии фарма' }}</h1>
-          <span v-if="mechanic" class="status" :class="mechanic.status.value">{{ statusLabel[mechanic.status.value] }}</span>
-          <p v-if="mechanic" class="status-note"><ItemText :text="mechanic.status.note" /> <span class="sources"><small>Проверено {{ mechanic.status.checked }}:</small> <a v-for="src in mechanic.status.sources" :key="src.url" :href="src.url" target="_blank" rel="noopener">{{ src.title }} · {{ src.date }}</a></span></p></div>
+          <span v-if="mechanic" class="status" :class="mechanic.verdict.value">{{ verdictLabel[mechanic.verdict.value] }}</span>
+          <p v-if="mechanic" class="status-note"><strong>{{ mechanic.verdict.note }}</strong> <ItemText :text="mechanic.status.note" /> <span class="sources"><small>Источники:</small> <a v-for="src in mechanic.status.sources" :key="src.url" :href="src.url" target="_blank" rel="noopener">{{ src.title }}</a></span></p></div>
         <button class="back" @click="back">← {{ guide ? 'К маршрутам' : mechanic ? 'Все механики' : 'Все предметы' }}</button>
       </header>
       <template v-if="!mechanic">
@@ -24,7 +24,7 @@
               <strong>{{ m.name }}</strong>
               <span class="about">{{ m.about }}</span>
               <span class="income" :class="incomeTone(m.guides[0])" :title="incomeOf(m.guides[0])?.note">{{ incomeOf(m.guides[0])?.text ?? 'Заработок: нет замеров' }}</span>
-              <span class="status" :class="m.status.value" :title="m.status.note">{{ statusLabel[m.status.value] }}</span>
+              <span class="status" :class="m.verdict.value" :title="m.verdict.note">{{ verdictLabel[m.verdict.value] }}</span>
               <FarmRating :difficulty="m.guides[0].difficulty" :budget="m.guides[0].budget" />
             </span>
           </button>
@@ -129,7 +129,7 @@ watch(client, (language) => localStorage.setItem('temple-client', language));
 watch(route, () => { spending.value = false; });
 
 const count = strategies.reduce((total, m) => total + m.guides.length, 0);
-const statusLabel: Record<string, string> = { works: 'Работает в 1.0', nerfed: 'Урезана в 1.0', unknown: 'Нет подтверждений' };
+const verdictLabel: Record<string, string> = { works: 'Работает', disputed: 'Спорно', fake: 'Пиздёж' };
 const front = new Map(Object.entries({
   expedition: 'pop/expedition', ritual: 'king', conquer: 'pop/conquer', rune: 'pop/rune', abyss: 'pop/abyss', wild: 'pop/wild',
   chaos: 'pop/chaos', trial: 'pop/trial', corruption: 'pop/corruption', essence: 'pop/essence-druse', box: 'pop/box', circle: 'pop/circle', shrine: 'pop/shrine', wisp: 'pop/wisp', rogue: 'pop/rogue-archer',

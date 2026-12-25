@@ -175,6 +175,11 @@
       "checked": "23.12.2026",
       "sources": [
         {
+          "title": "Tier list со ссылками на видео (kami-labs)",
+          "url": "https://kami-labs.fr/en/path-of-exile-2/meilleurs-farms-de-poe2-tier-list-1-0/",
+          "date": "24.12"
+        },
+        {
           "title": "Patch notes 1.0.0 (exilesbase)",
           "url": "https://exilesbase.com/poe2/patch-notes/1.0.0",
           "date": "1.0.0"
@@ -190,6 +195,11 @@
           "date": "1.0.0c"
         }
       ]
+    },
+    "verdict": {
+      "value": "disputed",
+      "checked": "25.12.2026",
+      "note": "Один автор обещает 30–40 в час, другие ставят храм низко для новых игроков. Замеров нет."
     }
   },
   {
@@ -354,6 +364,11 @@
       "checked": "23.12.2026",
       "sources": [
         {
+          "title": "Tier list (ConquestCapped)",
+          "url": "https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/",
+          "date": "13.12"
+        },
+        {
           "title": "Farming in Patch 1.0: price data (rankedboost)",
           "url": "https://rankedboost.com/path-of-exile-2/farming/",
           "date": "21.12.2026"
@@ -365,7 +380,12 @@
         }
       ]
     },
-    "actor": false
+    "actor": false,
+    "verdict": {
+      "value": "disputed",
+      "checked": "25.12.2026",
+      "note": "Механика работает, но замеров заработка по 1.0 нет."
+    }
   },
   {
     "id": "expedition",
@@ -580,6 +600,11 @@
           "date": "21.12.2026"
         }
       ]
+    },
+    "verdict": {
+      "value": "works",
+      "checked": "25.12.2026",
+      "note": "Много авторов и есть замер на 67 картах."
     }
   },
   {
@@ -591,6 +616,78 @@
     "wiki": "Abyss",
     "art": "abyss",
     "guides": [
+      {
+        "title": "Города с боссом Ulaman",
+        "difficulty": 4,
+        "budget": 3,
+        "goal": "Divine Orb, Omen of Light и Heart of the Well из глубин на городских картах",
+        "fit": "Сильный готовый билд: дерево собрано на изгнанников и усиленные ямы.",
+        "avoid": "Свежий персонаж и пустой кошелёк. Для них у автора есть дешёвый вариант: три Abyss Tablet и хозяин Doryani.",
+        "cost": [],
+        "steps": [
+          {
+            "heading": "Купи камни и скрижали",
+            "text": "Камень 15 тира на 8 свойств и 30% и больше редкости монстров. Скрижали: Unforeseen Consequences и три разных типа, у каждого +1 изгнанник."
+          },
+          {
+            "heading": "Настрой Атлас",
+            "text": "Все узлы изгнанников, Ulaman, шанс знамений и сила бездны за яму. Хозяин Атласа Hilda: Ancient Inscriptions и Breeding Season."
+          },
+          {
+            "heading": "Иди по городам",
+            "text": "Порядок биомов: Vaal, Faridun, потом Ezomyte. Боссом бездны бери Ulaman: у Amanamu знамения после 1.0 падают хуже."
+          },
+          {
+            "heading": "Чисти глубины",
+            "text": "Закрывай каждую Abyssal Depths и открывай все ларцы, знамения в основном оттуда."
+          }
+        ],
+        "trap": "Замер 30 карт (Redviles): 1,1 Divine Orb расхода и 3,6 прибыли на карту. Автор видео обещает 20–30 в час, замер даёт нижнюю границу.",
+        "tip": "Примерно один Heart of the Well на две карты и одно знамение на десять.",
+        "db": "",
+        "wiki": "",
+        "video": "WFi_nNA63wE",
+        "plan": "",
+        "example": "Omen of Light",
+        "summary": "Городские карты, Ulaman, все глубины и ларцы.",
+        "income": {
+          "divh": 20,
+          "text": "≈ 20 Div/час",
+          "note": "Замер на 30 картах",
+          "url": "https://farmofexile.com/poe2/article/abyss-city-farm-with-ulaman",
+          "date": "25.12"
+        },
+        "preparation": {
+          "start": "Купить скрижали",
+          "end": "Чистить города",
+          "flow": [
+            "Скрижали",
+            "Города",
+            "Глубины"
+          ],
+          "source": "Abyss Tablet и камни берутся на торговле. Полный список свойств есть в таблице под видео автора.",
+          "check": "Персонаж переживает камни на 8 свойств с изгнанниками.",
+          "repeat": "Считай, сколько выпало на десять карт, и продавай Omen of Light по свежей цене.",
+          "note": {
+            "heading": "Откуда деньги",
+            "text": "Divine Orb 43% дохода, Omen of Light 24%, Heart of the Well 18%."
+          },
+          "passives": [],
+          "trade": [
+            {
+              "EN": "Abyss Tablet",
+              "RU": "Плитка Бездны"
+            }
+          ],
+          "modifier": null,
+          "terms": [
+            {
+              "EN": "Abyssal Depths",
+              "RU": "Глубины Бездны"
+            }
+          ]
+        }
+      },
       {
         "title": "Разломы и тайники",
         "difficulty": 3,
@@ -663,13 +760,6 @@
               "RU": "Глубины Бездны"
             }
           ]
-        },
-        "income": {
-          "divh": 21,
-          "text": "≈ 20 Div/час",
-          "note": "Замеры настроенного фарма бездны, базовый маршрут даст меньше",
-          "url": "https://farmofexile.com/poe2/top",
-          "date": "25.12"
         }
       },
       {
@@ -754,6 +844,16 @@
       "checked": "23.12.2026",
       "sources": [
         {
+          "title": "Замер Ulaman (farmofexile)",
+          "url": "https://farmofexile.com/poe2/article/abyss-city-farm-with-ulaman",
+          "date": "25.12"
+        },
+        {
+          "title": "Tier list со ссылками на видео (kami-labs)",
+          "url": "https://kami-labs.fr/en/path-of-exile-2/meilleurs-farms-de-poe2-tier-list-1-0/",
+          "date": "24.12"
+        },
+        {
           "title": "Farming in Patch 1.0: price data (rankedboost)",
           "url": "https://rankedboost.com/path-of-exile-2/farming/",
           "date": "21.12.2026"
@@ -764,6 +864,11 @@
           "date": "1.0.0"
         }
       ]
+    },
+    "verdict": {
+      "value": "works",
+      "checked": "25.12.2026",
+      "note": "Пять авторов согласны и есть замер на 30 картах. Знамения урезали, но фарм живой."
     }
   },
   {
@@ -775,6 +880,84 @@
     "wiki": "Ritual",
     "art": "ritual",
     "guides": [
+      {
+        "title": "Цепочка Head of the King",
+        "difficulty": 4,
+        "budget": 3,
+        "goal": "Знамения с алтарей на цепочке из шести карт, главный заработок Omen of Whittling",
+        "fit": "Билд, который уверенно чистит осквернённые карты 16 тира и терпит усиленных монстров ритуала.",
+        "avoid": "Слабый персонаж: тяжёлое оглушение срывает карту целиком.",
+        "cost": [
+          "An Audience with the King"
+        ],
+        "steps": [
+          {
+            "heading": "Купи голову и скрижали",
+            "text": "Head of the King берётся из An Audience with the King (около 2,4 Divine Orb вместе с головой). Ещё нужны три Ritual Tablet: одна Freedom of Faith, одна на дешёвые отсрочку и обновление, одна на дешёвую отсрочку и шанс знамений."
+          },
+          {
+            "heading": "Настрой Атлас",
+            "text": "Сначала закрой квест ритуала. Бери Tainted со Spreading Darkness и +10% к числу даров. Хозяин Атласа Jado: Unexpected Missions, Long Days и усиление свойств скрижалей."
+          },
+          {
+            "heading": "Выбери путь",
+            "text": "Вставь голову в узел ритуала и перекручивай путь из шести карт, пока не выпадут скидка на обновление и больше дани. Камни 16 тира, осквернённые, с упором на размер пачек."
+          },
+          {
+            "heading": "Копи и откладывай",
+            "text": "Проходи все алтари. Дорогое откладывай, остальное обновляй, отложенное переноси дальше. К шестой карте дань растёт с 6–10 тысяч до 20–30 тысяч."
+          }
+        ],
+        "trap": "Замер всего 10 карт (стратегия Warlug). Расход около 17 Chaos Orb на карту, прибыль 3,3 Divine Orb. Если цены знамений упадут, заработок упадёт вместе с ними.",
+        "tip": "Пять Call of the Shadows открывают бой с боссом ритуала со своими уникальными предметами.",
+        "db": "",
+        "wiki": "",
+        "video": "",
+        "plan": "",
+        "example": "Omen of Whittling",
+        "summary": "Шесть карт подряд копишь дань и выкупаешь дорогие знамения.",
+        "income": {
+          "divh": 33,
+          "text": "≈ 33 Div/час",
+          "note": "Замер на 10 картах, выборка маленькая",
+          "url": "https://farmofexile.com/poe2/article/ritual-omen-farming-with-head-of-the-king-chains",
+          "date": "25.12"
+        },
+        "preparation": {
+          "start": "Купить голову и скрижали",
+          "end": "Пройти цепочку",
+          "flow": [
+            "Голова Короля",
+            "Шесть карт",
+            "Знамения"
+          ],
+          "source": "An Audience with the King и Ritual Tablet берутся на торговле.",
+          "check": "Персонаж должен без смертей чистить осквернённые карты 16 тира.",
+          "repeat": "После шестой карты продай знамения и пересчитай прибыль по свежим ценам.",
+          "note": {
+            "heading": "Откуда деньги",
+            "text": "Omen of Whittling даёт около 28% дохода, дальше Omen of Sinistral Annulment и Omen of Dextral Annulment."
+          },
+          "passives": [],
+          "trade": [
+            {
+              "EN": "An Audience with the King",
+              "RU": "Встреча с Хозяином"
+            },
+            {
+              "EN": "Ritual Tablet",
+              "RU": "Плитка Ритуала"
+            }
+          ],
+          "modifier": null,
+          "terms": [
+            {
+              "EN": "Ritual",
+              "RU": "Ритуал"
+            }
+          ]
+        }
+      },
       {
         "title": "Дань и отсрочка покупки",
         "difficulty": 3,
@@ -847,13 +1030,6 @@
               "RU": "Ритуал"
             }
           ]
-        },
-        "income": {
-          "divh": 31,
-          "text": "≈ 31–34 Div/час",
-          "note": "Замеры жирной настройки ритуала, базовый маршрут даст меньше",
-          "url": "https://farmofexile.com/poe2/top",
-          "date": "25.12"
         }
       },
       {
@@ -939,6 +1115,11 @@
       "checked": "23.12.2026",
       "sources": [
         {
+          "title": "Замер Head of the King (farmofexile)",
+          "url": "https://farmofexile.com/poe2/article/ritual-omen-farming-with-head-of-the-king-chains",
+          "date": "25.12"
+        },
+        {
           "title": "PoE2 currency farming methods that still pay in 1.0 (frostyboost)",
           "url": "https://frostyboost.com/blog/guides/poe-2-currency-farming-guide",
           "date": "18.12.2026"
@@ -949,6 +1130,11 @@
           "date": "21.12.2026"
         }
       ]
+    },
+    "verdict": {
+      "value": "works",
+      "checked": "25.12.2026",
+      "note": "Есть два замера больше 30 в час, но выборки маленькие и настройка дорогая."
     }
   },
   {
@@ -1120,6 +1306,11 @@
       "checked": "23.12.2026",
       "sources": [
         {
+          "title": "Подборка роликов (poebuilds)",
+          "url": "https://www.poebuilds.cc/poe2/farming",
+          "date": "24.12"
+        },
+        {
           "title": "Farming in Patch 1.0: price data (rankedboost)",
           "url": "https://rankedboost.com/path-of-exile-2/farming/",
           "date": "21.12.2026"
@@ -1140,6 +1331,11 @@
           "date": "1.0.0"
         }
       ]
+    },
+    "verdict": {
+      "value": "disputed",
+      "checked": "25.12.2026",
+      "note": "Обещания расходятся в десять раз: от 12 до 120 в час. Замеров нет."
     }
   },
   {
@@ -1219,6 +1415,11 @@
       "checked": "23.12.2026",
       "sources": [
         {
+          "title": "Подборка роликов (poebuilds)",
+          "url": "https://www.poebuilds.cc/poe2/farming",
+          "date": "24.12"
+        },
+        {
           "title": "PoE2 currency farming methods that still pay in 1.0 (frostyboost)",
           "url": "https://frostyboost.com/blog/guides/poe-2-currency-farming-guide",
           "date": "18.12.2026"
@@ -1234,6 +1435,11 @@
           "date": "1.0.0c"
         }
       ]
+    },
+    "verdict": {
+      "value": "disputed",
+      "checked": "25.12.2026",
+      "note": "Есть гайды по осаде замков, но заработок никто не замерил."
     }
   },
   {
@@ -1330,11 +1536,21 @@
       "checked": "23.12.2026",
       "sources": [
         {
+          "title": "Tier list (ConquestCapped)",
+          "url": "https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/",
+          "date": "13.12"
+        },
+        {
           "title": "Patch notes 1.0.0 (exilesbase)",
           "url": "https://exilesbase.com/poe2/patch-notes/1.0.0",
           "date": "1.0.0"
         }
       ]
+    },
+    "verdict": {
+      "value": "disputed",
+      "checked": "25.12.2026",
+      "note": "Отдельных замеров фарма веризия по 1.0 нет."
     }
   },
   {
@@ -1425,6 +1641,11 @@
       "checked": "23.12.2026",
       "sources": [
         {
+          "title": "Tier list со ссылками на видео (kami-labs)",
+          "url": "https://kami-labs.fr/en/path-of-exile-2/meilleurs-farms-de-poe2-tier-list-1-0/",
+          "date": "24.12"
+        },
+        {
           "title": "Patch notes 1.0.0 (poe2way)",
           "url": "https://www.poe2way.com/patch-notes/1.0.0/en",
           "date": "1.0.0c"
@@ -1435,6 +1656,11 @@
           "date": "1.0.0c"
         }
       ]
+    },
+    "verdict": {
+      "value": "disputed",
+      "checked": "25.12.2026",
+      "note": "Очищенные зоны хвалят несколько авторов, но замеры есть только из прошлой версии."
     }
   },
   {
@@ -1528,6 +1754,11 @@
       "checked": "23.12.2026",
       "sources": [
         {
+          "title": "Tier list со ссылками на видео (kami-labs)",
+          "url": "https://kami-labs.fr/en/path-of-exile-2/meilleurs-farms-de-poe2-tier-list-1-0/",
+          "date": "24.12"
+        },
+        {
           "title": "Patch notes 1.0.0 (poe2way)",
           "url": "https://www.poe2way.com/patch-notes/1.0.0/en",
           "date": "1.0.0c"
@@ -1538,6 +1769,11 @@
           "date": "1.0.0c"
         }
       ]
+    },
+    "verdict": {
+      "value": "disputed",
+      "checked": "25.12.2026",
+      "note": "Один автор: 5–10 Divine за удачный забег и около 1 за неудачный."
     }
   },
   {
@@ -1619,11 +1855,21 @@
       "checked": "23.12.2026",
       "sources": [
         {
+          "title": "Tier list (ConquestCapped)",
+          "url": "https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/",
+          "date": "13.12"
+        },
+        {
           "title": "Patch notes 1.0.0 (exilesbase)",
           "url": "https://exilesbase.com/poe2/patch-notes/1.0.0",
           "date": "1.0.0"
         }
       ]
+    },
+    "verdict": {
+      "value": "disputed",
+      "checked": "25.12.2026",
+      "note": "Урезано, свежих замеров нет."
     }
   },
   {
@@ -1734,6 +1980,11 @@
       "checked": "23.12.2026",
       "sources": [
         {
+          "title": "Замеры (farmofexile)",
+          "url": "https://farmofexile.com/poe2/top",
+          "date": "25.12"
+        },
+        {
           "title": "Farming in Patch 1.0: price data (rankedboost)",
           "url": "https://rankedboost.com/path-of-exile-2/farming/",
           "date": "21.12.2026"
@@ -1744,6 +1995,11 @@
           "date": "18.12.2026"
         }
       ]
+    },
+    "verdict": {
+      "value": "fake",
+      "checked": "25.12.2026",
+      "note": "Как фарм не окупается: замер даёт минус, вход дороже средней добычи."
     }
   },
   {
@@ -1842,6 +2098,11 @@
           "date": "1.0.0c"
         }
       ]
+    },
+    "verdict": {
+      "value": "disputed",
+      "checked": "25.12.2026",
+      "note": "Свежих подтверждений и замеров по 1.0 не нашёл."
     }
   },
   {
@@ -1943,6 +2204,11 @@
       "checked": "23.12.2026",
       "sources": [
         {
+          "title": "Tier list со ссылками на видео (kami-labs)",
+          "url": "https://kami-labs.fr/en/path-of-exile-2/meilleurs-farms-de-poe2-tier-list-1-0/",
+          "date": "24.12"
+        },
+        {
           "title": "Farming in Patch 1.0: price data (rankedboost)",
           "url": "https://rankedboost.com/path-of-exile-2/farming/",
           "date": "21.12.2026"
@@ -1958,6 +2224,11 @@
           "date": "1.0.0"
         }
       ]
+    },
+    "verdict": {
+      "value": "works",
+      "checked": "25.12.2026",
+      "note": "Есть замер около 8 в час и прогон автора по ходу Атласа."
     }
   },
   {
@@ -2058,6 +2329,11 @@
           "date": "1.0.0c"
         }
       ]
+    },
+    "verdict": {
+      "value": "disputed",
+      "checked": "25.12.2026",
+      "note": "Свежих замеров по 1.0 не нашёл."
     }
   },
   {
@@ -2151,6 +2427,11 @@
           "date": "1.0.0c"
         }
       ]
+    },
+    "verdict": {
+      "value": "disputed",
+      "checked": "25.12.2026",
+      "note": "Свежих замеров по 1.0 не нашёл."
     }
   },
   {
@@ -2248,6 +2529,11 @@
           "date": "1.0.0c"
         }
       ]
+    },
+    "verdict": {
+      "value": "disputed",
+      "checked": "25.12.2026",
+      "note": "Свежих замеров по 1.0 не нашёл."
     }
   },
   {
@@ -2339,6 +2625,11 @@
       "checked": "23.12.2026",
       "sources": [
         {
+          "title": "Патч 1.0.1 (allthings.how)",
+          "url": "https://allthings.how/path-of-exile-2-1-0-1-patch-notes/",
+          "date": "23.12"
+        },
+        {
           "title": "Patch notes 1.0.0 (poe2way)",
           "url": "https://www.poe2way.com/patch-notes/1.0.0/en",
           "date": "1.0.0c"
@@ -2349,6 +2640,11 @@
           "date": "1.0.0c"
         }
       ]
+    },
+    "verdict": {
+      "value": "disputed",
+      "checked": "25.12.2026",
+      "note": "Замеров по 1.0 нет, а патч 1.0.1 изменил духов на Атласе."
     }
   },
   {
@@ -2436,6 +2732,11 @@
       "checked": "23.12.2026",
       "sources": [
         {
+          "title": "Tier list (ConquestCapped)",
+          "url": "https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/",
+          "date": "13.12"
+        },
+        {
           "title": "Patch notes 1.0.0 (poe2way)",
           "url": "https://www.poe2way.com/patch-notes/1.0.0/en",
           "date": "1.0.0c"
@@ -2446,6 +2747,11 @@
           "date": "1.0.0c"
         }
       ]
+    },
+    "verdict": {
+      "value": "disputed",
+      "checked": "25.12.2026",
+      "note": "Изгнанники усиливают городской фарм бездны, но отдельного замера по ним нет."
     }
   }
 ]
