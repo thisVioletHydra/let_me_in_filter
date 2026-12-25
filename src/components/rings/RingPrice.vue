@@ -11,7 +11,7 @@
         Ориентир для выставления, без данных о сделках. Базовую цену всех версий умножаем на квадратный корень из 50 / доля лучших в процентах, минимум ×1. Это гипотеза о премии за сочетание. Роллы и осквернение не учитываются.
       </details>
       <p v-else>Для оценки введи цены похожих колец.</p>
-      <a :href="tradeLink(items, league)" target="_blank" rel="noopener">Сравнить эти моды на трейде ↗</a>
+      <a :href="tradeLink(items, league)" target="_blank" rel="noopener">Сравнить эти моды на трейде<TradeMark /></a>
       <label>Цены аналогов в DIV · от трёх через пробел
         <input v-model="samples" placeholder="0,5  0,7  1" autocomplete="off">
       </label>
@@ -29,6 +29,7 @@ import { askingPrice, tradeLink } from '../../studio/rings/kulemak-import.ts';
 import { model } from '../../studio/rings/kulemak.ts';
 
 import CatalogPrice from '../catalog/CatalogPrice.vue';
+import TradeMark from '../shared/TradeMark.vue';
 
 const props = defineProps<{ items: Mod[], rates: ExchangeRates | undefined, partial: boolean }>();
 const samples = ref('');

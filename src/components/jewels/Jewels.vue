@@ -13,8 +13,8 @@
         <component :is="copied === 'done' ? Check : copied === 'error' ? AlertCircle : Copy" :size="18" />
         <span role="status">{{ copied === 'done' ? 'Скопировано' : copied === 'error' ? 'Буфер недоступен' : 'Скопировать регулярку' }}</span>
       </button>
-      <a v-for="entry in marketLinks" :key="entry.rarity" :href="marketSearch(entry)" :title="entry.note" target="_blank" rel="noopener">{{ entry.title }} на трейде ↗</a>
-      <small>Регулярка для поиска в тайнике: подсвечивает камни на продажу. Перед выставлением сделай прайс-чек.</small>
+      <a v-for="entry in marketLinks" :key="entry.rarity" :href="marketSearch(entry)" :title="entry.note" target="_blank" rel="noopener">{{ entry.title }} на трейде<TradeMark /></a>
+      <small>Регулярка для поиска в тайнике, работает на русском и английском клиенте: подсвечивает камни на продажу. Перед выставлением сделай прайс-чек.</small>
     </div>
 
     <div class="picker">
@@ -84,8 +84,8 @@
     <aside>Дорогую жидкость на дешёвый самоцвет не трать: сначала сравни её цену с ценой готового.</aside>
 
     <div class="tools">
-      <a :href="trade('magic')" target="_blank" rel="noopener">Синие на трейде ↗</a>
-      <a :href="trade('rare')" target="_blank" rel="noopener">Редкие на трейде ↗</a>
+      <a :href="trade('magic')" target="_blank" rel="noopener">Синие на трейде<TradeMark /></a>
+      <a :href="trade('rare')" target="_blank" rel="noopener">Редкие на трейде<TradeMark /></a>
       <a :href="'https://poe2db.tw/' + (language === 'EN' ? 'us' : 'ru') + '/' + jewel.base" target="_blank" rel="noopener">Все свойства · PoE2DB ↗</a>
       <a href="https://conquestcapped.com/guides/path-of-exile-2/best-jewels/" target="_blank" rel="noopener">Гайд по ценным свойствам ↗</a>
     </div>
@@ -106,6 +106,7 @@ import { local } from '../crafting/material-name.ts';
 
 import JewelCard from './JewelCard.vue';
 import CraftTree from '../crafting/CraftTree.vue';
+import TradeMark from '../shared/TradeMark.vue';
 
 const { market, league = 'Conquerors of Wraeclast' } = defineProps<{ league?: string, market: Market | undefined, spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ back: [] }>();
@@ -125,7 +126,7 @@ onBeforeUnmount(() => clearTimeout(copyTimer));
 async function copyRegex() {
   clearTimeout(copyTimer);
   try {
-    await navigator.clipboard.writeText(jewelRegex(language.value));
+    await navigator.clipboard.writeText(jewelRegex());
     copied.value = 'done';
   } catch {
     copied.value = 'error';

@@ -34,7 +34,7 @@
       <footer>
         <a v-for="(prices, index) in [row.before, row.after]" :key="index" target="_blank" rel="noopener"
           :href="craftTrade(row.search, league, language, false, index === 1)">
-          {{ index ? 'Редкая' : 'Синяя' }} <span v-if="snapshot">{{ prices.join(' / ') }} Chaos · {{ row.counts[index] }} лот.</span> ↗
+          {{ index ? 'Редкая' : 'Синяя' }} <span v-if="snapshot">{{ prices.join(' / ') }} Chaos · {{ row.counts[index] }} лот.</span> <TradeMark />
         </a>
       </footer>
       <p v-if="snapshot && row.name === 'Siphoning Wand'">В трёх самых дешёвых лотах за 5 Chaos есть дополнительное свойство, которого сущность не даёт. Цена жезла с двумя свойствами неизвестна.</p>
@@ -58,6 +58,7 @@ import { local } from './material-name.ts';
 
 import CraftSieve from './CraftSieve.vue';
 import CraftTargets from './CraftTargets.vue';
+import TradeMark from '../shared/TradeMark.vue';
 
 const { language, found } = defineProps<{
   found: string

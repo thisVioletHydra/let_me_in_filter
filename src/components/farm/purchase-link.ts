@@ -6,6 +6,8 @@ export function purchaseLink({ type, name, stats = [] }: Purchase, league = 'Con
     status: { option: 'securable' },
     name,
     type,
+    // Without this a tablet search is flooded with 1-chaos uniques.
+    filters: type.endsWith(' Tablet') && !name ? { type_filters: { filters: { rarity: { option: 'nonunique' } } } } : undefined,
     stats: [{ type: 'and', filters: stats.map((id) => ({ id: `explicit.stat_${id}` })) }],
   };
 

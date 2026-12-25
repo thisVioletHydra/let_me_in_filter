@@ -79,7 +79,7 @@
           <CraftSieve v-if="current === 'Gemini Bow' || current === 'Ancestral Tiara'" :name="current === 'Gemini Bow' ? 'sell-bow' : 'sell-helm'" :language="language" />
           <a v-for="base in resale.filter(row => row.base === current)" :key="base.base" :href="craftTrade(base, league, language, false)" target="_blank" rel="noopener">
             <img :src="art(base)" draggable="false" alt=""><span>{{ title(base) }} · {{ base.level }}+<small>{{ base.target }}</small></span>
-            <strong v-if="snapshot">{{ base.prices }}</strong><ArrowUpRight />
+            <strong v-if="snapshot">{{ base.prices }}</strong><TradeMark />
           </a>
         </section>
           </template>
@@ -124,6 +124,7 @@ import CraftTree from './CraftTree.vue';
 import CraftSieve from './CraftSieve.vue';
 import crafts from '../../data/magic-crafts.json';
 import bases from '../../data/magic-bases.json';
+import TradeMark from '../shared/TradeMark.vue';
 
 const snapshotLeague = 'Conquerors of Wraeclast';
 const { league = snapshotLeague } = defineProps<{ league?: string, market: Market | undefined, spriteFor: (name: string) => string | undefined }>();

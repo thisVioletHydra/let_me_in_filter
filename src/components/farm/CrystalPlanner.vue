@@ -33,7 +33,7 @@
         </div>
         <div v-if="!city" class="row">
           <h4><ShoppingBag />Купить на трейде <small>{{ league }}</small></h4>
-          <a class="buy" :href="trade(5)" target="_blank" rel="noopener"><Layers />{{ names.tablet }} · от 5% <ArrowUpRight /></a>
+          <a class="buy" :href="trade(5)" target="_blank" rel="noopener"><Layers />{{ names.tablet }} · от 5%<TradeMark /></a>
           <p>Для старта хватит 5–6% шанса на второй кристалл. При равной цене выбирай больше оставшихся применений.</p>
         </div>
         <details v-if="!city">
@@ -72,7 +72,7 @@
         <details>
           <summary><Layers />Усиление плиток <small>7–10%</small></summary>
           <p><ItemText text="После первого запуска попробуй редкий путевой камень 15-го уровня с шестью свойствами. Поставь по одной плитке в каждую из трёх ячеек. Для полного комплекта докупи две, если одна уже есть. Проверь суммарный бонус в машине перед запуском." /></p>
-          <a class="buy" :href="trade(7)" target="_blank" rel="noopener"><Layers />от 7% <ArrowUpRight /></a> <a class="buy" :href="trade(10)" target="_blank" rel="noopener"><Layers />10% <ArrowUpRight /></a>
+          <a class="buy" :href="trade(7)" target="_blank" rel="noopener"><Layers />от 7%<TradeMark /></a> <a class="buy" :href="trade(10)" target="_blank" rel="noopener"><Layers />10%<TradeMark /></a>
           <p>Сравни две серии по пять карт. Цена одного применения равна цене плитки, делённой на число применений при покупке. Для каждой серии раздели стоимость израсходованных применений на число собранных зарядов. Если карты с восемью свойствами проходишь медленно, вернись к шести.</p>
         </details>
         <details>
@@ -115,12 +115,13 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowRight, ArrowUpRight, Calculator, Castle, ChevronRight, Copy, DoorOpen, Gem, Info, KeyRound, Layers, LogOut, MapPinned, Network, RadioTower, Repeat, ShoppingBag, Square } from 'lucide-vue-next';
+import { ArrowRight, Calculator, Castle, ChevronRight, Copy, DoorOpen, Gem, Info, KeyRound, Layers, LogOut, MapPinned, Network, RadioTower, Repeat, ShoppingBag, Square } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef } from 'vue';
 
 import CopyTerm from './CopyTerm.vue';
 import ItemText from '../shared/ItemText.vue';
 import GuideStages from './GuideStages.vue';
+import TradeMark from '../shared/TradeMark.vue';
 
 const spending = defineModel<boolean>({ required: true });
 const city = ref(false);

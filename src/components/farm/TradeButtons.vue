@@ -1,7 +1,7 @@
 <template>
   <ul class="buy-list">
     <li v-for="row in buy" :key="row.label">
-      <a :href="link(row)" target="_blank" rel="noopener"><ShoppingBag :size="14" />{{ row.label }} ↗</a>
+      <a :href="link(row)" target="_blank" rel="noopener"><ShoppingBag :size="14" />{{ row.label }}<TradeMark /></a>
       <small><ItemText :text="row.price" /></small>
     </li>
   </ul>
@@ -14,6 +14,7 @@ import { ShoppingBag } from 'lucide-vue-next';
 import { purchaseLink } from './purchase-link.ts';
 
 import ItemText from '../shared/ItemText.vue';
+import TradeMark from '../shared/TradeMark.vue';
 
 const props = defineProps<{ buy: Purchase[], league?: string }>();
 const link = (row: Purchase) => purchaseLink(row, props.league);

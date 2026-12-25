@@ -23,12 +23,12 @@
       </div>
       <h3>Торговля · {{ league }}</h3>
       <div class="group">
-        <div v-for="item in plan.trade" :key="item.EN" class="row">
-          <h4><ShoppingBag /><ItemText :text="purpose(item.EN)" /></h4>
+        <div v-for="item in trade" :key="item.label ?? item.EN" class="row">
+          <h4><ShoppingBag /><ItemText :text="item.label ?? purpose(item.EN)" /></h4>
           <div>
-            <a class="buy" :data-peek="item.EN" :href="search(item)" target="_blank" rel="noopener">
+            <a class="buy" :data-peek="item.EN" :href="search(item, item.stats)" target="_blank" rel="noopener">
               <img v-if="spriteFor(item.EN)" :src="spriteFor(item.EN)" draggable="false" alt="">
-              <Package v-else />{{ item[client] }}<ArrowUpRight />
+              <Package v-else />{{ item[client] }}<TradeMark />
             </a>
             <small v-if="isTrial(item.EN)">Уровень зоны от 75 · проверь число испытаний в объявлении</small>
           </div>
@@ -36,14 +36,14 @@
         <div v-if="plan.modifier" class="row">
           <h4><Layers />Свойство плитки</h4>
           <div>
-            <a class="buy" :href="search(tablet, plan.modifier.id)" target="_blank" rel="noopener"><Layers />Найти со свойством<ArrowUpRight /></a>
+            <a class="buy" :href="search(tablet, [plan.modifier.id], true)" target="_blank" rel="noopener"><Layers />Найти со свойством<TradeMark /></a>
             <small><ItemText :text="plan.modifier[client]" /></small>
           </div>
         </div>
         <details>
           <summary><Copy />Скопировать для поиска <small>{{ client }}</small></summary>
           <p>На сайте торговли выбери язык {{ client }}. Название вставь в поле предмета. Для свойства используй поиск по фильтрам характеристик.</p>
-          <CopyTerm v-for="term in plan.trade" :key="term.EN" :label="purpose(term.EN)" :text="term[client]" />
+          <CopyTerm v-for="term in trade" :key="term.label ?? term.EN" :label="term.label ?? purpose(term.EN)" :text="term[client]" />
           <CopyTerm v-if="plan.modifier" label="Свойство плитки" :text="plan.modifier[client]" />
         </details>
       </div>
@@ -64,16 +64,17 @@
 <script setup lang="ts">
 import type strategies from '../../data/farm-strategies.json';
 
-import { ArrowRight, ArrowUpRight, ChevronRight, Compass, Copy, Layers, Lightbulb, ListChecks, MapPinned, Network, Package, ShoppingBag, Trophy } from 'lucide-vue-next';
+import { ArrowRight, ChevronRight, Compass, Copy, Layers, Lightbulb, ListChecks, MapPinned, Network, Package, ShoppingBag, Trophy } from 'lucide-vue-next';
 import { computed, useTemplateRef } from 'vue';
 
 import ItemText from '../shared/ItemText.vue';
 import CopyTerm from './CopyTerm.vue';
 import GuideStages from './GuideStages.vue';
+import TradeMark from '../shared/TradeMark.vue';
 
 type Guide = (typeof strategies)[number]['guides'][number];
 type Plan = Extract<Guide, { preparation: unknown }>['preparation'];
-type Term = { EN: string, RU: string };
+type Purchase = { EN: string, RU: string, label?: string, stats?: string[] };
 
 const { plan, league = 'Conquerors of Wraeclast', mechanic } = defineProps<{
   plan: Plan,
@@ -122,15 +123,22 @@ function purpose(name: string): string {
   return labels.get(name) ?? (tablet.value ? 'Для следующего этапа' : 'Предмет входа');
 }
 
-function search(item?: Term, stat?: string): string {
+const trade = computed((): Purchase[] => plan.trade);
+
+function search(item?: Purchase, stats: string[] = [], anyTablet = false): string {
+  const isTablet = anyTablet || item?.EN.endsWith(' Tablet');
+  const typeFilters = {
+    ...(anyTablet ? { category: { option: 'map.tablet' } } : {}),
+    ...(isTablet ? { rarity: { option: 'nonunique' } } : {}),
+  };
   const filters = {
-    type_filters: stat ? { filters: { category: { option: 'map.tablet' } } } : undefined,
+    type_filters: isTablet ? { filters: typeFilters } : undefined,
     misc_filters: item && isTrial(item.EN) ? { filters: { area_level: { min: 75 } } } : undefined,
   };
   const query = {
     status: { option: 'securable' },
     type: item?.[client.value],
-    stats: [{ type: 'and', filters: stat ? [{ id: stat }] : [] }],
+    stats: [{ type: 'and', filters: stats.map(id => ({ id })) }],
     filters,
   };
   const host = client.value === 'EN' ? 'www' : 'ru';

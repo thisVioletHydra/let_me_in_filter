@@ -52,7 +52,7 @@
         <div><h2>Цена для продажи</h2>
           <p v-if="match"><strong>Твоя комбинация · {{ match.low }}–{{ match.high }} DIV</strong><br>Медиана {{ match.median }} DIV · объявлений {{ match.count }} · присланная выборка</p>
           <p v-if="base">Все варианты ≈ <CatalogPrice :rates="rates" :divines="base" compact /> · poe.ninja · {{ new Date(fetchedAt).toLocaleDateString('ru') }}</p>
-          <a :href="trade" target="_blank" rel="noopener">Найти выбранные свойства на трейде ↗</a>
+          <a :href="trade" target="_blank" rel="noopener">Найти выбранные свойства на трейде<TradeMark /></a>
           <p>Цена конкретной комбинации зависит от спроса. Сравни варианты с тем же числом свойств и введи минимум три цены в DIV.</p>
           <input v-model="samples" aria-label="Цены аналогов в DIV" placeholder="Например, 8 10 12">
           <strong v-if="median">Медиана объявлений ≈ {{ median.toLocaleString('ru') }} DIV</strong>
@@ -77,6 +77,7 @@ import { marketMatch } from '../../studio/rings/affinity-ranking.ts';
 
 import AffinityTop from './AffinityTop.vue';
 import CatalogPrice from '../catalog/CatalogPrice.vue';
+import TradeMark from '../shared/TradeMark.vue';
 
 defineProps<{ rates: ExchangeRates | undefined }>();
 defineEmits<{ back: [] }>();

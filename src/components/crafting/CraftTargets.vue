@@ -6,7 +6,7 @@
         <small>01　Синяя · ilvl {{ active.level }}+</small>
         <button @click="emit('copy', name)">{{ name }} <Copy /></button>
         <button @click="emit('copy', active.input[language])">{{ active.input[language] }} <Copy /></button>
-        <a :href="link(false)" target="_blank" rel="noopener">Цена основы ↗</a>
+        <a :href="link(false)" target="_blank" rel="noopener">Цена основы<TradeMark /></a>
       </div>
       <div>
         <small>02　Расходник</small>
@@ -18,7 +18,7 @@
       <div>
         <small>03　Новое свойство</small>
         <button @click="emit('copy', active.added[language])">{{ active.added[language] }} <Copy /></button>
-        <a :href="link(true)" target="_blank" rel="noopener">Цена результата ↗</a>
+        <a :href="link(true)" target="_blank" rel="noopener">Цена результата<TradeMark /></a>
       </div>
     </div>
     <p>{{ active.note }}</p>
@@ -48,6 +48,7 @@ import { craftTrade } from '../../studio/crafting/trade.ts';
 import { local } from './material-name.ts';
 
 import CraftSieve from './CraftSieve.vue';
+import TradeMark from '../shared/TradeMark.vue';
 
 const { language, league, active } = defineProps<{
   active: typeof targets[number]

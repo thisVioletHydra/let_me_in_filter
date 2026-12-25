@@ -27,7 +27,7 @@
         <strong>{{ displayPrice(row.median) }}</strong>
         <small v-if="row.median.currency !== 'divine'">≈ {{ row.divines.toLocaleString('ru', { maximumFractionDigits: 2 }) }} Div</small>
         <small>от {{ displayPrice(row.floor) }}</small>
-        <a :href="row.url" target="_blank" rel="noopener">Трейд ↗</a>
+        <a :href="row.url" target="_blank" rel="noopener">Трейд<TradeMark /></a>
       </div>
     </article>
     <p v-if="visible.length === 0">Для этого типа нет замера с выбранным числом свойств. <button @click="count = 0">Показать все замеры</button></p>
@@ -48,6 +48,7 @@ import data from '../../data/tablet-mods.json';
 import snapshot from '../../data/tablet-offers.json';
 import ItemText from '../shared/ItemText.vue';
 import RegexField from '../shared/RegexField.vue';
+import TradeMark from '../shared/TradeMark.vue';
 
 defineProps<{ language: 'EN' | 'RU' }>();
 const names = new Map(data.types.map(type => [type.item, type.name]));

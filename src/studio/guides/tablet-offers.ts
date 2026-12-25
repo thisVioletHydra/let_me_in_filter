@@ -30,6 +30,7 @@ function tabletTrade(offer: Offer) {
     type: offer.item,
     status: { option: 'securable' },
     stats: [{ type: 'and', filters }],
+    filters: { type_filters: { filters: { rarity: { option: 'nonunique' } } } },
   };
 
   return 'https://www.pathofexile.com/trade2/search/poe2/' + encodeURIComponent(snapshot.league)

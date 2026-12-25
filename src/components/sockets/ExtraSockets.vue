@@ -19,7 +19,7 @@
         <div class="prices">
           <template v-for="entry in rarities" :key="entry.id">
             <a v-if="card.price[entry.id].chaos >= floor" :class="['price', entry.id]" :aria-label="`${card.name}, ${entry.title}: ${money(card.price[entry.id])}, открыть на трейде`" :href="socketTrade(card.name, entry.id, card.sockets, data.level, league)" target="_blank" rel="noopener">
-              <span>{{ entry.title }}</span><i v-if="tier(card.price[entry.id])" :class="['tier', tier(card.price[entry.id])]">{{ tier(card.price[entry.id]) }}</i><Money :unit="units[card.price[entry.id].currency]" label>{{ card.price[entry.id].amount }}</Money>
+              <span>{{ entry.title }}</span><i v-if="tier(card.price[entry.id])" :class="['tier', tier(card.price[entry.id])]">{{ tier(card.price[entry.id]) }}</i><Money :unit="units[card.price[entry.id].currency]" label>{{ card.price[entry.id].amount }}</Money><TradeMark />
             </a>
             <span v-else class="price none"><span>{{ entry.title }}</span><b>—</b></span>
           </template>
@@ -66,6 +66,7 @@ import { labelStyle } from '../../studio/preview/studio-look.ts';
 import Money from '../shared/Money.vue';
 import catalog from '../../data/socket-bases.json';
 import prices from '../../data/socket-prices.json';
+import TradeMark from '../shared/TradeMark.vue';
 
 const { rules, league = 'Conquerors of Wraeclast' } = defineProps<{ league?: string, rules: Rule[] }>();
 const emit = defineEmits<{ back: [] }>();

@@ -11,7 +11,7 @@
       <h3>Что дальше</h3>
       <p>{{ advice }}</p>
       <button v-if="recipe" class="button" @click="openCraft">Открыть крафт этой базы</button>
-      <a v-if="trade" class="button" :href="trade" target="_blank" rel="noopener">Цены на трейде ↗</a>
+      <a v-if="trade" class="button" :href="trade" target="_blank" rel="noopener">Цены на трейде<TradeMark /></a>
     </div>
   </div>
 </template>
@@ -25,6 +25,7 @@ import { pendingCraft } from '../../studio/crafting/pending.ts';
 import { targets } from '../../studio/crafting/targets.ts';
 
 import bases from '../../data/magic-bases.json';
+import TradeMark from '../shared/TradeMark.vue';
 
 const props = defineProps<{
   item: NonNullable<ReturnType<typeof extractItem>>,
