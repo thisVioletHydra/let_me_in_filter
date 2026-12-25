@@ -101,8 +101,8 @@ import { useCatalogView } from '../../composables/use-catalog-view.ts';
 import CatalogPrice from './CatalogPrice.vue';
 import CatalogShelf from './CatalogShelf.vue';
 import ItemDetail from './ItemDetail.vue';
-import UniquesError from './UniquesError.vue';
-import UniquesLoading from './UniquesLoading.vue';
+import UniquesError from '../uniques/UniquesError.vue';
+import UniquesLoading from '../uniques/UniquesLoading.vue';
 
 const props = defineProps<{
   rates: ExchangeRates | undefined,
@@ -116,7 +116,7 @@ const emit = defineEmits<{ edit: [item: TierItem] }>();
 // Reload once per session to pick up the new build; a second failure shows a message instead.
 const reloadKey = 'loot.chunk-reload';
 const UniqueCatalog = defineAsyncComponent({
-  loader: () => import('./UniqueCatalog.vue'),
+  loader: () => import('../uniques/UniqueCatalog.vue'),
   loadingComponent: UniquesLoading,
   errorComponent: UniquesError,
   delay: 0,
@@ -138,10 +138,10 @@ const UniqueCatalog = defineAsyncComponent({
   },
 });
 const MagicBases = defineAsyncComponent(() => import('../crafting/MagicBases.vue'));
-const Jewels = defineAsyncComponent(() => import('../crafting/Jewels.vue'));
-const ExtraSockets = defineAsyncComponent(() => import('../crafting/ExtraSockets.vue'));
+const Jewels = defineAsyncComponent(() => import('../jewels/Jewels.vue'));
+const ExtraSockets = defineAsyncComponent(() => import('../sockets/ExtraSockets.vue'));
 const MetricsPage = defineAsyncComponent(() => import('./MetricsPage.vue'));
-const AreaProgression = defineAsyncComponent(() => import('./AreaProgression.vue'));
+const AreaProgression = defineAsyncComponent(() => import('../map/AreaProgression.vue'));
 const areaView = useTemplateRef<InstanceType<typeof AreaProgression>>('areaView');
 const diamondIcon = import.meta.env.BASE_URL + 'unique-icons/2DItems_Jewels_Uniques_ConquerorsDemand.webp';
 const AffinityJewel = defineAsyncComponent(() => import('../rings/AffinityJewel.vue'));
@@ -149,7 +149,7 @@ const ringIcon = import.meta.env.BASE_URL + 'unique-icons/2DItems_Rings_Uniques_
 const KulemakRing = defineAsyncComponent(() => import('../rings/KulemakRing.vue'));
 const FarmGuides = defineAsyncComponent(() => import('../guide/FarmGuides.vue'));
 const TabletMods = defineAsyncComponent(() => import('../guide/TabletMods.vue'));
-const ChanceCatalog = defineAsyncComponent(() => import('./ChanceCatalog.vue'));
+const ChanceCatalog = defineAsyncComponent(() => import('../chance/ChanceCatalog.vue'));
 const chanceView = useTemplateRef<InstanceType<typeof ChanceCatalog>>('chanceView');
 const equipment = ref(false);
 const uniques = useTemplateRef<InstanceType<typeof UniqueCatalog>>('uniques');

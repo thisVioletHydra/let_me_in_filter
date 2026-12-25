@@ -122,8 +122,8 @@ import { chanceStatus, evidence, reportFor } from '../../studio/rules/chance-evi
 import slotIcons from '../../data/slot-icons.json';
 import guideData from '../../data/unique-guide.json';
 import dropTiers from '../../data/unique-drop-tiers.json';
-import ChanceEvidence from './ChanceEvidence.vue';
-import CatalogPrice from './CatalogPrice.vue';
+import ChanceEvidence from '../chance/ChanceEvidence.vue';
+import CatalogPrice from '../catalog/CatalogPrice.vue';
 import ItemSidebar from '../item/ItemSidebar.vue';
 import PriceLine from '../item/PriceLine.vue';
 

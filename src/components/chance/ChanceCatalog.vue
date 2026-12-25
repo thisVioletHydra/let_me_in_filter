@@ -81,7 +81,7 @@ import { itemLink } from '../../studio/catalog/catalog-hash.ts';
 
 import guideData from '../../data/unique-guide.json';
 import ChanceEvidence from './ChanceEvidence.vue';
-import CatalogPrice from './CatalogPrice.vue';
+import CatalogPrice from '../catalog/CatalogPrice.vue';
 import ItemSidebar from '../item/ItemSidebar.vue';
 import PriceLine from '../item/PriceLine.vue';
 

@@ -3,9 +3,9 @@
 export function prefetchSections(): void {
   const idle = window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 200));
   idle(() => {
-    void import('./UniqueCatalog.vue');
-    void import('./ChanceCatalog.vue');
-    void import('./AreaProgression.vue');
+    void import('../uniques/UniqueCatalog.vue');
+    void import('../chance/ChanceCatalog.vue');
+    void import('../map/AreaProgression.vue');
     void import('../guide/FarmGuides.vue');
     void import('../rings/KulemakRing.vue');
   });

@@ -102,10 +102,10 @@ import { AlertCircle, Check, Copy } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { jewels, jewelTree } from '../../data/jewel-guide.ts';
 import { jewelRegex } from '../../studio/guides/jewel-regex.ts';
-import { local } from './material-name.ts';
+import { local } from '../crafting/material-name.ts';
 
 import JewelCard from './JewelCard.vue';
-import CraftTree from './CraftTree.vue';
+import CraftTree from '../crafting/CraftTree.vue';
 
 const { market, league = 'Conquerors of Wraeclast' } = defineProps<{ league?: string, market: Market | undefined, spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ back: [] }>();

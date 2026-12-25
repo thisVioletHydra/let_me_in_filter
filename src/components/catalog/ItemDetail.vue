@@ -41,7 +41,7 @@ import { itemFacts, itemLines, itemUsage } from '../../studio/catalog/item-card.
 
 import ItemSidebar from '../item/ItemSidebar.vue';
 import PriceLine from '../item/PriceLine.vue';
-import CatalogRules from './CatalogRules.vue';
+import CatalogRules from '../map/CatalogRules.vue';
 import ItemCrumbs from './ItemCrumbs.vue';
 
 const props = defineProps<{

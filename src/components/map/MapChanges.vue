@@ -89,7 +89,7 @@ import { mapChanges, moveMapChange, sameTarget, saveMapChanges, setMapChange } f
 import { baseRules, baseRuleSummary, newBaseRule, saveBaseRules } from '../../studio/rules/base-rules.ts';
 
 import RuleList from '../shared/RuleList.vue';
-import EquipmentForm from './EquipmentForm.vue';
+import EquipmentForm from '../chance/EquipmentForm.vue';
 
 const props = defineProps<{
   level: number,
