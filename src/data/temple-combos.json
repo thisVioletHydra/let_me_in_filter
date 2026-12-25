@@ -1,0 +1,149 @@
+{
+  "rooms": {
+    "Royal Access Chamber": {
+      "icon": "access",
+      "ru": "Царская приёмная. Без неё к Атзири не пройти."
+    },
+    "Corruption Chamber": {
+      "icon": "corruption_chamber",
+      "ru": "Зал осквернения"
+    },
+    "Sacrificial Chamber": {
+      "icon": "sacrificial_chamber",
+      "ru": "Жертвенная палата. Растёт, когда жертвуешь ненужные комнаты."
+    },
+    "Thaumaturge": {
+      "icon": "thaumaturge",
+      "ru": "Тауматург, та самая «улитка». Поднимает Corruption Chamber, Alchemy Lab и Generator. Растёт от Sacrificial Chamber. Может уронить Quipolatl's или Uromoti's Medallion."
+    },
+    "Alchemy Lab": {
+      "icon": "alchemy_lab_temp",
+      "ru": "Алхимическая лаборатория"
+    },
+    "Smithy": {
+      "icon": "smithy",
+      "ru": "Кузница"
+    },
+    "Golem Works": {
+      "icon": "golem",
+      "ru": "Мастерская големов"
+    },
+    "Generator": {
+      "icon": "power",
+      "ru": "Генератор"
+    },
+    "Extraction Chamber": {
+      "icon": "",
+      "ru": "Комната извлечения. Особая комната после Архитектора."
+    },
+    "Tablets Vault": {
+      "icon": "",
+      "ru": "Хранилище табличек. Особая комната после Архитектора."
+    },
+    "Architect": {
+      "icon": "architect",
+      "ru": "Архитектор. Убей его, чтобы поставить особую комнату."
+    }
+  },
+  "rows": [
+    {
+      "near": [
+        {
+          "room": "Architect",
+          "count": 1
+        }
+      ],
+      "room": "Royal Access Chamber",
+      "tier": "",
+      "reward": "Atziri's Communion",
+      "note": "Выпадает с Атзири. Редко, шанс никто не измерил."
+    },
+    {
+      "near": [
+        {
+          "room": "Architect",
+          "count": 1
+        }
+      ],
+      "room": "Extraction Chamber",
+      "tier": "",
+      "reward": "Orb of Extraction",
+      "note": "Один источник."
+    },
+    {
+      "near": [
+        {
+          "room": "Thaumaturge",
+          "count": 1
+        },
+        {
+          "room": "Sacrificial Chamber",
+          "count": 1
+        }
+      ],
+      "room": "Corruption Chamber",
+      "tier": "III",
+      "reward": "Architect's Orb",
+      "note": "Станок Corruption Instiller можно превратить в эту сферу."
+    },
+    {
+      "near": [
+        {
+          "room": "Golem Works",
+          "count": 1
+        },
+        {
+          "room": "Generator",
+          "count": 1
+        }
+      ],
+      "room": "Smithy",
+      "tier": "III",
+      "reward": "Vaal Blacksmith's Infuser",
+      "note": "Один источник."
+    },
+    {
+      "near": [],
+      "room": "Sacrificial Chamber",
+      "tier": "III",
+      "reward": "Vaal Cultivation Orb",
+      "note": "Станок Morphology Mechanism можно превратить в эту сферу."
+    },
+    {
+      "near": [
+        {
+          "room": "Thaumaturge",
+          "count": 2
+        }
+      ],
+      "room": "Alchemy Lab",
+      "tier": "III",
+      "reward": "Core Destabiliser",
+      "note": "Станок Soul Core Infuser можно превратить в эту сферу."
+    },
+    {
+      "near": [
+        {
+          "room": "Sacrificial Chamber",
+          "count": 1
+        }
+      ],
+      "room": "Thaumaturge",
+      "tier": "III",
+      "reward": "Crystallised Corruption",
+      "note": "Один источник."
+    },
+    {
+      "near": [
+        {
+          "room": "Architect",
+          "count": 1
+        }
+      ],
+      "room": "Tablets Vault",
+      "tier": "",
+      "reward": "Ancient Infuser",
+      "note": "Один источник."
+    }
+  ]
+}

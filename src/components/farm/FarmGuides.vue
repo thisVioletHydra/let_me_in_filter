@@ -52,6 +52,7 @@
             <span><strong><ItemText :text="option.title" passive /></strong><ItemText :text="option.goal" passive /><span class="income" :class="incomeTone(option)"><IncomeText :text="incomeOf(option)?.text" :icon="spriteFor('Divine Orb')" /></span></span>
             <FarmRating :difficulty="option.difficulty" :budget="option.budget" /><ChevronRight />
           </button>
+          <TempleCombos v-if="mechanic.id === 'vaal'" />
         </template>
         <template v-else>
           <CrystalPlanner v-model="spending" v-model:client="client" :rush="guide.plan === 'rush'" v-if="mechanic.id === 'vaal'" :league="market?.league" />
@@ -108,6 +109,7 @@ import ItemText from '../shared/ItemText.vue';
 import ListCard from './ListCard.vue';
 import RunBudget from './RunBudget.vue';
 import StepCard from './StepCard.vue';
+import TempleCombos from './TempleCombos.vue';
 import TemplePlan from './TemplePlan.vue';
 
 const props = defineProps<{
