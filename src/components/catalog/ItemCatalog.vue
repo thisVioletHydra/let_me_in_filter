@@ -6,9 +6,11 @@
         <a :href="`https://github.com/thisVioletHydra/let_me_in_filter/commit/${commit.hash}`" target="_blank" rel="noopener" title="Последнее обновление сайта">{{ commit.hash }}</a>
         · <time :datetime="commit.date">{{ updatedAt }}</time>
       </p>
-      <button v-for="entry in shortcuts" :key="entry.name" :aria-pressed="group === entry.name" @click="open(entry.name)">
-        <component :is="entry.icon" :size="17" />{{ entry.name }}<small>{{ entry.count }}</small>
-      </button>
+      <div class="quick">
+        <button v-for="entry in shortcuts" :key="entry.name" :data-tip="entry.name" :aria-label="`${entry.name}: ${entry.count}`" :aria-pressed="group === entry.name" @click="open(entry.name)">
+          <component :is="entry.icon" :size="19" /><small aria-hidden="true">{{ entry.count }}</small>
+        </button>
+      </div>
       <hr>
       <h3>Лут и базы</h3>
       <button class="unique-link" :aria-pressed="group === 'Уникальные'" @click="open('Уникальные')">
