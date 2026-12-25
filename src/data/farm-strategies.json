@@ -405,42 +405,90 @@
         "title": "Жирная Великая экспедиция",
         "difficulty": 4,
         "budget": 5,
-        "goal": "Карты с тремя дорогими Irradiated Tablet: Divine Orb, Perfect Exalted Orb и Perfect Flux",
-        "fit": "Готовый билд, который спокойно чистит карты на 8 свойств, и много редкости предметов на шмоте (у автора замера 127%).",
-        "avoid": "Свежий или хрупкий персонаж, меньше 20 Divine Orb на вход, мало редкости. Без этого 42 Divine Orb в час не будет.",
+        "goal": "Жирные карты ради Divine Orb, Perfect Exalted Orb и Perfect Flux",
+        "fit": "Сильный билд, которому не страшны 8 свойств, и много редкости на шмоте. У автора замера 127%.",
+        "avoid": "Слабый персонаж или меньше 20 Divine Orb на закупку.",
         "cost": [
           "Expedition Logbook"
         ],
         "steps": [
           {
-            "heading": "Купи два набора Irradiated Tablet",
-            "text": "Дорогой набор: три Irradiated Tablet с эффективностью монстров, шансом редких и редкостью предметов, одна из них с «Map has 1 additional random Modifier». Около 16 Divine Orb за три штуки на 25.12. Дешёвый набор: три таких же без лишнего свойства, за несколько Chaos Orb."
+            "heading": "Купи дорогие таблички",
+            "text": "Нужно 3 штуки Irradiated Tablet. Ставишь их только на Великую экспедицию.\n• Обязательно хотя бы на одной: +1 случайное свойство карты\n• Дальше по важности: эффективность монстров, больше редких, редкость предметов\nАвтор замера отдал за три около 16 Divine Orb. Простая с одним +1 свойством стоит от 30 Chaos Orb.",
+            "buy": [
+              {
+                "label": "Дорогая: +1 свойство и редкость",
+                "type": "Irradiated Tablet",
+                "price": "3–8 Divine Orb за штуку с хорошим набором",
+                "stats": [
+                  588512487,
+                  2306002879
+                ]
+              }
+            ]
           },
           {
-            "heading": "Подготовь карту",
-            "text": "Путевой камень 15 тира на 8 свойств, выбирай эффективность монстров и редкость предметов. Хозяин Атласа: Doryani (Evolutionary Pressure, Improved Calibration, Volatile Connection, Stitch the Flesh). Дерево экспедиции по Fubgun: Double or Nothing (Double), Calculated Investment (Quantity), Steady Development (Remnants), Expanding Territory (Remnants)."
+            "heading": "Купи дешёвые таблички",
+            "text": "Ещё 3 штуки, без +1 свойства. На них идёшь по обычным островам.",
+            "buy": [
+              {
+                "label": "Дешёвая: редкость предметов",
+                "type": "Irradiated Tablet",
+                "price": "несколько Chaos Orb за штуку",
+                "stats": [
+                  2306002879
+                ]
+              }
+            ]
           },
           {
-            "heading": "Открой острова журналом",
-            "text": "Expedition Logbook открывает область моря. До Grand Expedition иди на дешёвом наборе, дорогой ставь только на неё. Бери травяной биом, пустыня вторым выбором."
+            "heading": "Купи камни и журнал",
+            "text": "Камни 15 тира на 8 свойств. Смотри на эффективность монстров и редкость предметов. Expedition Logbook нужен, чтобы открыть острова.",
+            "buy": [
+              {
+                "label": "Камень 15 тира",
+                "type": "Waystone (Tier 15)",
+                "price": "дешёвый, копейки"
+              },
+              {
+                "label": "Журнал",
+                "type": "Expedition Logbook",
+                "price": "≈ 0,07 Divine Orb за штуку"
+              }
+            ]
           },
           {
-            "heading": "Перекручивай бедные останки",
-            "text": "Руны с останков копятся на следующих монстрах. Руну Opulent бери пораньше. Останки с пятью рунами и меньше без ценных фиолетовых перекручивай за Liquid Verisium (около 0,05 Divine Orb), цепь заканчивай на останках с семью и больше."
+            "heading": "Настрой Атлас",
+            "text": "Хозяин Атласа: Doryani.\nВ дереве экспедиции поставь так:\n• Double or Nothing: Double\n• Calculated Investment: Quantity\n• Steady Development: Remnants\n• Expanding Territory: Remnants"
           },
           {
-            "heading": "Взрывай и собирай",
-            "text": "Сначала останки с наградой, потом цепь через сундуки и крупные черепа. Основные деньги: Divine Orb (41% дохода), Perfect Exalted Orb (14%), Perfect Flux (7%), Chaos Orb (5%)."
+            "heading": "Плыви к Великой экспедиции",
+            "text": "Открой море журналом. По дороге ставь дешёвые таблички, на самой Великой ставь дорогие. Биом лучше травяной."
+          },
+          {
+            "heading": "Проверь останки",
+            "text": "Руны с останков переходят на монстров дальше, поэтому Opulent бери пораньше. Если у останка 5 рун или меньше и ничего ценного, перекрути его.",
+            "buy": [
+              {
+                "label": "Liquid Verisium",
+                "type": "Liquid Verisium",
+                "price": "≈ 0,05 Divine Orb за переброс"
+              }
+            ]
+          },
+          {
+            "heading": "Взрывай",
+            "text": "Сначала нужные останки, потом сундуки и большие черепа. Жирные останки с 7 рунами и больше оставляй в конец цепочки."
           }
         ],
-        "trap": "42 Divine Orb в час это замер одного игрока (efrything, 67 карт): потратил 96,7 Divine Orb, получил 462,6. Это примерно 1,3 Divine Orb расходов и 4,6 прибыли на карту. 45 было в прошлом обновлении страницы, первая оценка 50,5. У тебя может выйти меньше.",
-        "tip": "Нет 16 Divine Orb на набор: начни с маршрута «Сундуки без скрижалей» и накопи.",
+        "trap": "Это замер одного игрока на 67 картах: в среднем 1,3 Divine Orb расхода и 4,6 прибыли с карты. У тебя может выйти меньше.",
+        "tip": "Если на таблички не хватает, начни с сундуков без скрижалей и накопи.",
         "db": "Expedition_Logbook",
         "wiki": "Expedition_Logbook",
         "video": "nV6qwdwyiIw",
         "plan": "",
         "example": "Perfect Flux",
-        "summary": "С дешёвыми Irradiated Tablet дойди до Великой экспедиции, там поставь дорогие с лишним свойством и забирай всё.",
+        "summary": "Дешёвые таблички в дорогу, дорогие на Великую экспедицию.",
         "income": {
           "divh": 42,
           "text": "≈ 42 Div/час",
@@ -508,24 +556,35 @@
         ],
         "steps": [
           {
-            "heading": "Дойди до океана",
-            "text": "От лагеря Зиккурата иди на юго-восток к Ruins of Kingsmarch и закрой карту у границы океана."
+            "heading": "Открой море",
+            "text": "От лагеря Зиккурата иди на юго-восток, в Ruins of Kingsmarch. Пройди карту у океана."
           },
           {
-            "heading": "Открой острова",
-            "text": "С Expedition Logbook в инвентаре раскрой море. Хватит путевых камней 6 тира и выше, скрижали не ставь."
+            "heading": "Купи журнал",
+            "text": "Таблички не нужны. Камни хватит 6 тира и выше.",
+            "buy": [
+              {
+                "label": "Журнал",
+                "type": "Expedition Logbook",
+                "price": "≈ 0,07 Divine Orb за штуку"
+              }
+            ]
           },
           {
-            "heading": "Иди за сундуками",
-            "text": "Обойди площадку, веди цепь взрывчатки через скопления сундуков. Бонус останка действует только с его взрыва и дальше, поэтому бери его первым."
+            "heading": "Настрой Атлас",
+            "text": "В дереве экспедиции поставь так:\n• Double or Nothing: Nothing\n• Strategic Advantage: Speed\n• Steady Development: Explosive\n• Expanding Territory: Expeditions\n• The Quest Continues: взять"
           },
           {
-            "heading": "Не застревай",
-            "text": "Мобов добивай только тех, что мешают. Опасные останки не взрывай: прочитай суммарные эффекты перед запуском."
+            "heading": "Собирай сундуки",
+            "text": "Веди взрывчатку через кучи сундуков. Бонус останка работает только после его взрыва, так что взрывай его первым."
+          },
+          {
+            "heading": "Не задерживайся",
+            "text": "Бей только тех, кто мешает. Прочитай свойства останка, прежде чем взрывать: опасные пропусти."
           }
         ],
-        "trap": "Цифры со слов авторов: MostlyHuman за 5 часов получил 23 Divine Orb чистыми (4,6 Divine Orb в час) и около 10 Divine Orb в час вместе с непроданным. Magicky называет 8–10 Divine Orb в час.",
-        "tip": "Атлас: Double or Nothing (Nothing), Strategic Advantage (Speed), Steady Development (Explosive), Expanding Territory (Expeditions), The Quest Continues.",
+        "trap": "Цифры со слов авторов: за 5 часов один получил 23 Divine Orb деньгами, а с непроданным выходит около 10 в час.",
+        "tip": "Накопил 20 Divine Orb и билд тянет 8 свойств? Переходи на жирный маршрут.",
         "db": "Expedition_Logbook",
         "wiki": "Expedition_Logbook",
         "video": "HwzXFKAIh_g",
@@ -636,23 +695,47 @@
         "cost": [],
         "steps": [
           {
-            "heading": "Купи камни и Abyss Tablet",
-            "text": "Камень 15 тира на 8 свойств и 30% и больше редкости монстров. Нужны Unforeseen Consequences и три разных Abyss Tablet или других скрижали, у каждого +1 изгнанник."
+            "heading": "Купи таблички",
+            "text": "Unforeseen Consequences и ещё три разные таблички. На каждой нужен +1 изгнанник.",
+            "buy": [
+              {
+                "label": "Unforeseen Consequences",
+                "type": "Abyss Tablet",
+                "price": "цену смотри на трейде",
+                "name": "Unforeseen Consequences"
+              },
+              {
+                "label": "Таблички Бездны",
+                "type": "Abyss Tablet",
+                "price": "от 3 Chaos Orb"
+              }
+            ]
+          },
+          {
+            "heading": "Купи камни",
+            "text": "15 тира, 8 свойств, редкость монстров от 30%.",
+            "buy": [
+              {
+                "label": "Камень 15 тира",
+                "type": "Waystone (Tier 15)",
+                "price": "дешёвый, копейки"
+              }
+            ]
           },
           {
             "heading": "Настрой Атлас",
-            "text": "Все узлы изгнанников, Ulaman, шанс предзнаменований (Omen of Light) и сила бездны за яму. Хозяин Атласа Hilda: Ancient Inscriptions и Breeding Season."
+            "text": "Хозяин Атласа Hilda: Ancient Inscriptions и Breeding Season.\nВ дереве возьми:\n• все узлы изгнанников\n• босса Ulaman\n• шанс предзнаменований\n• силу бездны за каждую яму"
           },
           {
             "heading": "Иди по городам",
-            "text": "Порядок биомов: Vaal, Faridun, потом Ezomyte. Боссом бездны бери Ulaman: у Amanamu Omen of Light и Omen of Abyssal Echoes после 1.0 падают хуже."
+            "text": "Сначала Vaal, потом Faridun, потом Ezomyte."
           },
           {
             "heading": "Чисти глубины",
-            "text": "Закрывай каждую Abyssal Depths и открывай все ларцы, Omen of Light и Omen of Abyssal Echoes в основном оттуда."
+            "text": "Заходи в каждую Abyssal Depths и открывай все ларцы. Omen of Light падает в основном там."
           }
         ],
-        "trap": "Замер 30 карт (Redviles): 1,1 Divine Orb расхода и 3,6 прибыли на карту. Автор видео обещает 20–30 Divine Orb в час, замер даёт нижнюю границу.",
+        "trap": "Замер на 30 картах: 1,1 Divine Orb расхода и 3,6 прибыли с карты. Автор обещает до 30 в час, по замеру выходит 20.",
         "tip": "Примерно один Heart of the Well на две карты и один омен (Omen of Light или Omen of Abyssal Echoes) на десять карт.",
         "db": "",
         "wiki": "",
@@ -708,24 +791,31 @@
         "cost": [],
         "steps": [
           {
-            "heading": "Поставь три скрижали",
-            "text": "Три Abyss Tablet, подойдут дешёвые (около 2 Chaos Orb). На глубины влияет число скрижалей, а не их свойства."
+            "heading": "Купи 3 таблички",
+            "text": "Любые Abyss Tablet, самые дешёвые. Важно их количество, а не свойства.",
+            "buy": [
+              {
+                "label": "Таблички Бездны",
+                "type": "Abyss Tablet",
+                "price": "≈ 2–3 Chaos Orb за штуку"
+              }
+            ]
           },
           {
-            "heading": "Бери обычные камни",
-            "text": "Свойства путевого камня переносятся в глубины, поэтому без опасных для тебя сочетаний."
+            "heading": "Возьми обычные камни",
+            "text": "Свойства камня переносятся в глубины. Убери те, что опасны твоему билду."
           },
           {
-            "heading": "Иди вниз",
-            "text": "Закрывай трещины и проходи глубины. За 20 карт у автора было 12 спусков."
+            "heading": "Спускайся",
+            "text": "Закрывай трещины и проходи глубины. У автора за 20 карт было 12 спусков."
           },
           {
             "heading": "Продавай",
-            "text": "Kulemak's Invitation, Omen of Light и Omen of Abyssal Echoes продавай, не копи под босса."
+            "text": "Продавай Kulemak's Invitation и предзнаменования. Не копи их на босса."
           }
         ],
         "trap": "Замер 20 карт (MisoxShiru), около 10 карт в час, 2,1 Divine Orb прибыли на карту.",
-        "tip": "Главный доход это Kulemak’s Invitation, 44% стоимости.",
+        "tip": "Почти половину денег даёт Kulemak's Invitation.",
         "db": "",
         "wiki": "",
         "video": "3OgR3Zv0zYw",
@@ -974,23 +1064,70 @@
         ],
         "steps": [
           {
-            "heading": "Купи Head of the King и Ritual Tablet",
-            "text": "Head of the King берётся из An Audience with the King (около 2,4 Divine Orb вместе с головой). Ещё нужны три Ritual Tablet: одна Freedom of Faith, одна на дешёвые отсрочку и обновление, одна на дешёвую отсрочку и шанс предзнаменований."
+            "heading": "Купи голову",
+            "text": "Head of the King достаётся из An Audience with the King.",
+            "buy": [
+              {
+                "label": "Аудиенция",
+                "type": "An Audience with the King",
+                "price": "≈ 2,4 Divine Orb вместе с головой"
+              },
+              {
+                "label": "Готовая голова",
+                "type": "Head of the King",
+                "price": "цену смотри на трейде"
+              }
+            ]
+          },
+          {
+            "heading": "Купи таблички",
+            "text": "Нужно 3 штуки:\n• Freedom of Faith\n• обычная с бесплатным обновлением\n• обычная с шансом на предзнаменования",
+            "buy": [
+              {
+                "label": "Freedom of Faith",
+                "type": "Ritual Tablet",
+                "price": "копейки, несколько Chaos Orb",
+                "name": "Freedom of Faith"
+              },
+              {
+                "label": "С бесплатным обновлением",
+                "type": "Ritual Tablet",
+                "price": "≈ 7 Chaos Orb",
+                "stats": [
+                  937291386
+                ]
+              },
+              {
+                "label": "С шансом предзнаменований",
+                "type": "Ritual Tablet",
+                "price": "≈ 7 Chaos Orb",
+                "stats": [
+                  4219853180
+                ]
+              }
+            ]
           },
           {
             "heading": "Настрой Атлас",
-            "text": "Сначала закрой квест ритуала. Бери Tainted со Spreading Darkness и +10% к числу даров. Хозяин Атласа Jado: Unexpected Missions, Long Days и усиление свойств скрижалей."
+            "text": "Сначала пройди квест ритуала. Потом:\n• Tainted вместе со Spreading Darkness\n• +10% даров\n• Хозяин Jado: Unexpected Missions и Long Days"
           },
           {
             "heading": "Выбери путь",
-            "text": "Вставь голову в узел ритуала и перекручивай путь из шести карт, пока не выпадут скидка на обновление и больше дани. Камни 16 тира, осквернённые, с упором на размер пачек."
+            "text": "Вставь голову в узел ритуала. Перекручивай путь, пока не выпадут скидка на обновление и больше дани.",
+            "buy": [
+              {
+                "label": "Камень 16 тира",
+                "type": "Waystone (Tier 16)",
+                "price": "несколько Chaos Orb"
+              }
+            ]
           },
           {
-            "heading": "Копи и откладывай",
-            "text": "Проходи все алтари. Дорогое откладывай, остальное обновляй, отложенное переноси дальше. К шестой карте дань растёт с 6–10 тысяч до 20–30 тысяч."
+            "heading": "Проходи и откладывай",
+            "text": "Бей все алтари. Дорогое откладывай, остальное обновляй. К шестой карте дани станет в разы больше, тогда и выкупай."
           }
         ],
-        "trap": "Замер всего 10 карт (стратегия Warlug). Расход около 17 Chaos Orb на карту, прибыль 3,3 Divine Orb. Если Omen of Whittling подешевеет, заработок упадёт вместе с ними.",
+        "trap": "Замер всего на 10 картах. Заработок держится на цене Omen of Whittling: подешевеет он, просядет и доход.",
         "tip": "Пять Call of the Shadows открывают бой с боссом ритуала со своими уникальными предметами.",
         "db": "",
         "wiki": "",
@@ -1052,20 +1189,51 @@
         ],
         "steps": [
           {
-            "heading": "Собери комплект",
-            "text": "Head of the King и четыре скрижали: Freedom of Faith, одна Ritual Tablet с дополнительным обновлением (дорогая, в бюджете можно без неё) и две с дешёвыми обновлением и отсрочкой."
+            "heading": "Купи голову",
+            "text": "Head of the King из An Audience with the King.",
+            "buy": [
+              {
+                "label": "Аудиенция",
+                "type": "An Audience with the King",
+                "price": "≈ 2,4 Divine Orb вместе с головой"
+              }
+            ]
+          },
+          {
+            "heading": "Купи таблички",
+            "text": "Нужно 4 штуки:\n• Freedom of Faith, главная\n• 1 с лишним обновлением, дорогая, без неё тоже можно\n• 2 дешёвые на обновление и отсрочку",
+            "buy": [
+              {
+                "label": "Freedom of Faith",
+                "type": "Ritual Tablet",
+                "price": "копейки, несколько Chaos Orb",
+                "name": "Freedom of Faith"
+              },
+              {
+                "label": "Обычная ритуальная",
+                "type": "Ritual Tablet",
+                "price": "от нескольких Chaos Orb; с обновлением около 6 Divine Orb"
+              }
+            ]
           },
           {
             "heading": "Настрой Атлас",
-            "text": "Дерево ритуала: Traveller’s Woe, Invigorated Sacrifices, Mysterious Rites и дополнительная карта Rite of the Nameless. Хозяин Jado. History of Precursors Cartography даёт лишнюю скрижаль в городах."
+            "text": "Хозяин Jado. В дереве ритуала:\n• Traveller’s Woe\n• Invigorated Sacrifices\n• Mysterious Rites\n• карта Rite of the Nameless\nВ городах History of Precursors Cartography даёт ещё один слот под табличку."
           },
           {
             "heading": "Запусти цепочку",
-            "text": "Камни 15 тира на 6 свойств, осквернённые, с размером пачек. Голову ставь на городскую карту. Босса карты убей внутри первого ритуала."
+            "text": "Камни 15 тира на 6 свойств, с большими пачками. Голову ставь на городскую карту. Босса карты убей внутри первого ритуала.",
+            "buy": [
+              {
+                "label": "Камень 15 тира",
+                "type": "Waystone (Tier 15)",
+                "price": "дешёвый, копейки"
+              }
+            ]
           },
           {
             "heading": "Выкупай",
-            "text": "Omen of Whittling, другие дорогие предзнаменования и уникальные откладывай, остальное выкупай. Дань растёт примерно с 12 500 до 35 000."
+            "text": "Дорогое откладывай, остальное забирай сразу. Около 2000 дани держи про запас."
           }
         ],
         "trap": "Замер всего 6 карт (FGKorbyn21): 1,4 Divine Orb расхода и 3,8 прибыли на карту.",

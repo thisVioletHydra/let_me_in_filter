@@ -64,7 +64,7 @@
           <template v-if="spending">
             <TemplePlan v-if="guide.plan" :key="guide.plan" :plan="guide.plan" />
             <h2>Порядок действий</h2>
-            <ol><StepCard v-for="(step,i) in guide.steps" :key="i" :number="i+1" :step="{ heading: step.heading, text: localized(step.text) }" /></ol>
+            <ol><StepCard v-for="(step,i) in guide.steps" :key="i" :number="i+1" :step="{ ...step, text: localized(step.text) }" :league="market?.league" /></ol>
             <Callout v-if="preparation" title="Следующий запуск" :text="localized(preparation.repeat)" variant="info" />
             <div class="duo">
               <ListCard title="Кому подходит" variant="good" :items="[guide.fit]" v-bind="links" />
