@@ -30,12 +30,35 @@ type ItemQuoteQuery = {
   gemLevel: number | undefined,
 };
 
+// The catalog asks for hundreds of names per render, so each snapshot is indexed by name once.
+const quoteIndexes = new WeakMap<Quote[], Map<string, Quote[]>>();
+
+function quotesByName(quotes: Quote[]): Map<string, Quote[]> {
+  const cached = quoteIndexes.get(quotes);
+  if (cached)
+    return cached;
+
+  const index = new Map<string, Quote[]>();
+
+  for (const quote of quotes) {
+    const entries = index.get(quote.name);
+    if (entries)
+      entries.push(quote);
+    else
+      index.set(quote.name, [quote]);
+  }
+
+  quoteIndexes.set(quotes, index);
+
+  return index;
+}
+
 export function findItemQuote({ quotes, name, gemLevel }: ItemQuoteQuery): Quote | undefined {
   let lowest: Quote | undefined;
 
-  for (const quote of quotes) {
+  for (const quote of quotesByName(quotes).get(name) ?? []) {
     const lowerPrice = lowest === undefined || quote.divines < lowest.divines;
-    if (quote.name === name && quote.gemLevel === gemLevel && lowerPrice)
+    if (quote.gemLevel === gemLevel && lowerPrice)
       lowest = quote;
   }
 

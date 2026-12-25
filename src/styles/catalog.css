@@ -78,6 +78,9 @@ kbd { border-radius: 5px; padding: 2px 6px; border: 1px solid var(--line-hover);
   text-align: center;
   min-height: 142px;
   overflow-wrap: anywhere;
+  /* Hundreds of tiles: the browser skips layout and paint of the ones off screen. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 145px auto 142px;
 }
 .tiles button:hover, .tiles button[aria-pressed=true] { background: #2a3750; border-color: #8192bd; }
 .tiles button[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--accent); background: #303956; }
@@ -87,7 +90,7 @@ kbd { border-radius: 5px; padding: 2px 6px; border: 1px solid var(--line-hover);
 .tiles strong, .tiles .star { position: absolute; top: 8px; right: 10px; font-size: 11px; }
 .tiles .star { left: 10px; color: #ffcf76; }
 .rows { grid-template-columns: 1fr; gap: 6px; }
-.rows button { flex-direction: row; justify-content: start; min-height: 70px; text-align: left; padding: 10px 36px 10px 13px; gap: 14px; }
+.rows button { flex-direction: row; justify-content: start; min-height: 70px; contain-intrinsic-size: auto 600px auto 70px; text-align: left; padding: 10px 36px 10px 13px; gap: 14px; }
 .rows img { height: 42px; width: 42px; }
 em { color: #d3dcff; font-style: normal; line-height: 1.55; }
 .detail {

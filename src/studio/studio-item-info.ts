@@ -2,7 +2,6 @@ import type { ItemDescription } from '#studio/studio-descriptions';
 
 import { shallowRef } from 'vue';
 
-// Reference-only cards for items guides mention but the market does not list; they never reach filter rules.
 import reference from '../data/reference-items.json';
 
 const extraRu: Record<string, ItemDescription> = reference.ru;
@@ -24,6 +23,11 @@ import('../data/item-descriptions.ru.json').then((texts) => {
 import('../data/item-descriptions.en.json').then((texts) => {
   byNameEn.value = texts.default;
 }).catch(() => undefined);
+
+// Empty until the Russian texts arrive; reading it inside computed or a template picks them up.
+export function russianTexts(): Record<string, ItemDescription | undefined> {
+  return byName.value;
+}
 
 // Leveled names such as "Thaumaturgic Flux (Level 20)" share their base page.
 export function itemInfo(name: string): ItemDescription | undefined {

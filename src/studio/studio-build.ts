@@ -1,6 +1,8 @@
 import type { Plugin } from 'vite';
 
 import childProcess from 'node:child_process';
+import fsPromises from 'node:fs/promises';
+import path from 'node:path';
 import util from 'node:util';
 
 const commitId = 'virtual:studio-commit';
@@ -8,6 +10,8 @@ const resolvedCommitId = `\0${commitId}`;
 const execFile = util.promisify(childProcess.execFile);
 const datesId = 'virtual:studio-data-dates';
 const resolvedDatesId = `\0${datesId}`;
+// The chance preset runs at start-up but only needs prices per base, not the half-megabyte unique snapshot.
+const chanceId = '\0virtual:chance-prices';
 // Data without its own date field. «Метрики» shows the day the file last changed instead.
 const undated = {
   kulemak: 'src/data/kulemak.json',
@@ -49,16 +53,31 @@ export function studioBuild(): Plugin {
     configResolved: (config) => {
       root = config.root;
     },
-    resolveId: (id) => {
-      if (id === datesId)
-        return resolvedDatesId;
+    resolveId: {
+      // Before Vite's own resolver, which would otherwise take the relative JSON path.
+      order: 'pre',
+      handler: (id, importer) => {
+        if (id.endsWith('data/uniques.json') && importer?.endsWith('/studio/chance-preset.ts'))
+          return chanceId;
 
-      if (id === commitId)
-        return resolvedCommitId;
+        if (id === datesId)
+          return resolvedDatesId;
 
-      return undefined;
+        if (id === commitId)
+          return resolvedCommitId;
+
+        return undefined;
+      },
     },
-    load: async (id) => {
+    load: async function load(id) {
+      if (id === chanceId) {
+        const file = path.join(root, 'src/data/uniques.json');
+        this.addWatchFile(file);
+        const { items }: { items: { name: string, base: string, price: number | null }[] } = JSON.parse(await fsPromises.readFile(file, 'utf8'));
+
+        return `export const items = ${JSON.stringify(items.map(({ name, base, price }) => ({ name, base, price })))};`;
+      }
+
       if (id === resolvedDatesId)
         return `export default ${JSON.stringify(await dataDates())};`;
 
