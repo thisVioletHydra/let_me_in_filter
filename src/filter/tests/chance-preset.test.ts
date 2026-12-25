@@ -1,4 +1,4 @@
-import { recipes, saveBases, selectedBases, withChancePreset } from '../../studio/chance-preset.ts';
+import { recipes, saveBases, selectedBases, topPrice, withChancePreset } from '../../studio/chance-preset.ts';
 import { previewDrop } from '../../studio/drop-preview.ts';
 import { parseFilter, writeFilter } from '../core/studio.ts';
 import { checkFilter } from '../validation/validate.ts';
@@ -12,8 +12,11 @@ test('chance preset isolates normal bases and round trips through the published 
   const draft = parseFilter(text);
   const all = recipes.map(({ base }) => base);
   assert.ok(selectedBases().includes('Heavy Belt'));
-  assert.ok(!selectedBases().includes('Utility Belt'));
-  assert.equal(writeFilter(withChancePreset(draft)) === writeFilter(draft), true);
+  assert.ok(selectedBases().includes('Utility Belt'));
+  assert.deepEqual(selectedBases(), all.filter((base) => topPrice(base) >= 1));
+  // Prices move between releases, so the preset only has to be stable, not equal to the published list.
+  const preset = writeFilter(withChancePreset(draft));
+  assert.equal(writeFilter(withChancePreset(parseFilter(preset))), preset);
   assert.ok(!all.includes('Lamellar Mail'));
   assert.ok(!text.includes('"Lamellar Mail"'));
   const storage = new Map<string, string>();

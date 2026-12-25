@@ -7,16 +7,16 @@
         <button @click="emit('equipment')">Вся экипировка</button>
         <button aria-label="Все предметы" @click="emit('back')">← Все предметы</button>
       </header>
-      <p>Для обычных белых баз. Сфера может уничтожить предмет. Автовыбор учитывает только совпадения двух гайдов и Scout.</p>
+      <p>Для обычных белых баз. Сфера может уничтожить предмет. По умолчанию отмечены базы с уникальными предметами от 1 DIV, дорогие идут первыми.</p>
       <label><Search :size="17" /><input ref="search" v-model="query" @input="selected = ''" type="search" placeholder="База или уникальный предмет · Heavy Belt, Headhunter…" aria-label="Поиск базы или уникального предмета" @keydown.esc="query = ''"><kbd>/</kbd></label>
       <div class="preset">
         <strong>В фильтре · {{ bases.length }} из {{ catalog.length }}</strong>
-        <button @click="bases = catalog.filter(row => row.listedPrice >= 1).map(row => row.base)">От 1 DIV</button>
+        <button @click="bases = [...expensiveBases]">От 1 DIV</button>
         <button @click="bases = catalog.map(row => row.base)">Все</button>
         <button @click="bases = []">Снять все</button>
         <button class="save" @click="save">Сохранить пресет</button>
       </div>
-      <p role="status">{{ message || '«От 1 DIV» учитывает только эти четыре цели. Остальные можно включить вручную.' }}</p>
+      <p role="status">{{ message || '«От 1 DIV» смотрит только на цену. Возможность получить предмет сферой у части баз не подтверждена.' }}</p>
       <div class="head"><span>Белая база · {{ rows.length }}</span><span>Уникальные предметы на этой базе</span></div>
       <div class="rows">
         <div v-for="row in rows" :key="row.base" class="row" :class="{ active: row === current }">
@@ -70,7 +70,7 @@ import { ArrowRight, Search } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { items as prices } from '../../data/uniques.json';
 import { chanceStatus, evidence, reportFor } from '../../studio/chance-evidence.ts';
-import { recipes, saveBases, selectedBases } from '../../studio/chance-preset.ts';
+import { expensiveBases, recipes, saveBases, selectedBases, topPrice } from '../../studio/chance-preset.ts';
 
 import guideData from '../../data/unique-guide.json';
 import ChanceEvidence from './ChanceEvidence.vue';
@@ -122,7 +122,7 @@ const catalog = recipes.map(({ base, names }) => {
 
   const listed = targets.filter((target) => target.status === 'listed');
 
-  return { base, targets, listed: listed.length > 0, listedPrice: topPrice(listed), ru: targets[0].guide?.base };
+  return { base, targets, listed: listed.length > 0, ru: targets[0].guide?.base };
 });
 const rows = computed(() => {
   const term = query.value.trim().toLowerCase();
@@ -133,12 +133,8 @@ const rows = computed(() => {
     const rule = props.items.find((item) => item.name === row.base)?.rules.find((entry) => entry.header.startsWith('Show'));
 
     return match ? [{ ...row, match, rule }] : [];
-  }).sort((a, b) => Number(b.listed) - Number(a.listed) || b.listedPrice - a.listedPrice || topPrice(b.targets) - topPrice(a.targets));
+  }).sort((a, b) => topPrice(b.base) - topPrice(a.base));
 });
-
-function topPrice(targets: { price?: number }[]): number {
-  return Math.max(0, ...targets.map((target) => target.price ?? 0));
-}
 
 const current = computed(() => rows.value.find((row) => row.targets.some((target) => target.name === selected.value)) ?? rows.value[0]);
 const chosen = computed(() => current.value?.targets.find((target) => target.name === selected.value) ?? current.value?.match);

@@ -1,7 +1,7 @@
 import type { FilterDocument } from '../filter/core/studio.ts';
 
 import { ref } from 'vue';
-import { chanceStatus } from './chance-evidence.ts';
+import { items as prices } from '../data/uniques.json';
 
 export const recipes = [
   { base: 'Heavy Belt', names: ['Headhunter', 'Waistgate'] },
@@ -41,8 +41,17 @@ function readSkipped(): string[] | undefined {
   return undefined;
 }
 
-// Bases without a market listing stay hidden until the visitor decides otherwise.
-const defaultSkipped = recipes.filter(({ base, names }) => !names.some((name) => chanceStatus(base, name) === 'listed')).map(({ base }) => base);
+// Price in divines of the most expensive unique on the base, 0 when none is priced.
+export function topPrice(base: string): number {
+  const names = recipes.find((recipe) => recipe.base === base)?.names ?? [];
+
+  return Math.max(0, ...prices.filter((item) => item.base === base && names.includes(item.name)).map((item) => item.price ?? 0));
+}
+
+export const expensiveBases = recipes.map(({ base }) => base).filter((base) => topPrice(base) >= 1);
+
+// Cheap bases stay hidden until the visitor decides otherwise.
+const defaultSkipped = recipes.map(({ base }) => base).filter((base) => !expensiveBases.includes(base));
 const saved = readSkipped();
 let customised = saved !== undefined;
 const skipped = ref(saved ?? defaultSkipped);
