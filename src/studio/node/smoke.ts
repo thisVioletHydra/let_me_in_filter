@@ -1,6 +1,7 @@
 import type { Browser, Page } from 'playwright-core';
 
 import { chromium } from 'playwright-core';
+import { slug } from '../catalog/slug.ts';
 
 import fsPromises from 'node:fs/promises';
 import path from 'node:path';
@@ -10,6 +11,12 @@ import process from 'node:process';
 // The files are served straight from dist/ and outside requests are blocked, so a slow third party cannot fail it.
 const base = 'http://smoke.test/let_me_in_filter/';
 const sections = ['Все предметы', 'Избранное', 'Недавние', 'Уникальные', 'Магические базы', 'Diamond Jewels', 'Лишние дырки', 'Таблички', 'Уровни карт', 'Кольцо Кулемака', 'Алмаз суверена', 'Стратегии фарма', 'Метрики', 'Валюта', 'Экипировка'];
+// Ссылки прежнего вида с # уже разосланы: каждая должна открыть свой раздел по новому адресу.
+const oldLinks = [
+  ['#group=strategii-farma&category=delirium-3', 'strategii-farma/delirium/3'],
+  ['#group=unikalnye', 'unikalnye'],
+  ['#craft', 'craft'],
+];
 const types: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 
 async function serve(page: Page, problems: string[]): Promise<void> {
@@ -19,6 +26,10 @@ async function serve(page: Page, problems: string[]): Promise<void> {
       return route.abort();
 
     const relative = decodeURIComponent(pathname.slice(new URL(base).pathname.length)) || 'index.html';
+    // Like GitHub Pages: an address that is not a file gets 404.html.
+    if (path.extname(relative) === '')
+      return route.fulfill({ status: 404, contentType: 'text/html', body: await fsPromises.readFile(path.join('dist', '404.html')) });
+
     try {
       const body = await fsPromises.readFile(path.join('dist', relative));
 
@@ -44,10 +55,16 @@ async function visit(browser: Browser): Promise<string[]> {
   try {
     for (const section of sections) {
       current = section;
-      await page.goto(`${base}#group=${encodeURIComponent(section)}`);
-      await page.reload();
+      await page.goto(`${base}${slug(section)}`);
       await page.locator('.catalog .page-head h1:visible').first().waitFor({ timeout: 15_000 });
       await page.waitForTimeout(300);
+    }
+
+    for (const [from, to] of oldLinks) {
+      current = from;
+      await page.goto(`${base}${from}`);
+      await page.reload();
+      await page.waitForURL(`${base}${to}`, { timeout: 15_000 });
     }
 
     current = 'редактор';

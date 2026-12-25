@@ -90,6 +90,12 @@ export function studioBuild(): Plugin {
       const files = Object.keys(bundle).filter((name) => name.startsWith('assets/'));
       this.emitFile({ type: 'asset', fileName: 'offline-files.json', source: JSON.stringify(files) });
     },
+    // GitHub Pages answers an unknown path with 404.html, so every section address opens the site.
+    writeBundle: async function copyFallback({ dir }, bundle) {
+      const page = bundle['index.html'];
+      if (dir && page?.type === 'asset')
+        await fsPromises.writeFile(path.join(dir, '404.html'), page.source);
+    },
     load: async function load(id) {
       const startup = Object.values(startupUniques).find((entry) => entry.id === id);
       if (startup) {

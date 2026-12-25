@@ -97,6 +97,9 @@ import { paint, rgb } from '../../studio/preview/studio-look.ts';
 import { readStudioState, writeStudioState } from '../../composables/use-studio-state.ts';
 import { useCatalogResults } from '../../composables/use-catalog-results.ts';
 import { useCatalogView } from '../../composables/use-catalog-view.ts';
+import { readItem, router } from '../../router.ts';
+import { viewPath } from '../../studio/catalog/catalog-route.ts';
+import { useLinkedItem } from '../../composables/use-linked-item.ts';
 
 import CatalogPrice from './CatalogPrice.vue';
 import CatalogShelf from './CatalogShelf.vue';
@@ -227,14 +230,14 @@ const { effects, terms, results } = useCatalogResults({
   ruleStatus: (rule) => props.library.ruleStatus(rule),
 });
 const current = computed(() => results.value.find((item) => item.name === selected.value) ?? results.value[0]);
-// A shared link (#group=all&item=…) opens the card of that item.
-const linked = new URLSearchParams(window.location.hash.slice(1)).get('item');
-if (linked && group.value !== 'Уникальные') [selected.value, inspecting.value] = [linked, true];
-
 watch([query, group, category, effect, tier, status, order], () => {
   tiles.value?.scrollTo(0, 0);
   inspecting.value = false;
   selected.value = '';
+});
+
+useLinkedItem(items, group, (name) => {
+  [selected.value, inspecting.value] = [name, true];
 });
 
 // A second click on the open subcategory keeps it: only another button changes the view.
@@ -327,6 +330,10 @@ function openItem(name: string): void {
 }
 
 function choose(item: CatalogItem): void {
+  // Выбран другой предмет: адрес больше не должен называть прежний.
+  if (readItem())
+    void router.replace(viewPath(group.value, category.value));
+
   selected.value = item.name;
   inspecting.value = true;
   recent.value = [item.name, ...recent.value.filter((name) => name !== item.name)].slice(0, 30);

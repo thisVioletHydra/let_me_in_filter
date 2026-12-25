@@ -1,5 +1,6 @@
 import { items } from '../../data/uniques.json';
 import { iconPayload, localArt } from '../../studio/catalog/unique-art.ts';
+import { viewPath } from '../../studio/catalog/catalog-route.ts';
 
 import mentioned from '../../data/mentioned-uniques.json';
 
@@ -10,6 +11,6 @@ export const uniqueChips = new Map(items.filter((item) => mentioned.includes(ite
 
   return [item.name, {
     icon: art === undefined ? item.icon : localArt(art),
-    hash: new URLSearchParams({ group: 'unikalnye', item: `${item.name} ${item.base}` }).toString(),
+    path: viewPath('Уникальные', '', `${item.name} ${item.base}`),
   }];
 }));

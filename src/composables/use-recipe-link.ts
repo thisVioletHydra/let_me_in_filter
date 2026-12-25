@@ -1,7 +1,8 @@
 import type { Ref } from 'vue';
 
-import { onBeforeUnmount, onMounted, watch } from 'vue';
-import { craftHash, readCraftHash } from '../studio/catalog/catalog-hash.ts';
+import { watch } from 'vue';
+import { readRecipe, router } from '../router.ts';
+import { craftPath, viewUrl } from '../studio/catalog/catalog-route.ts';
 import { slug } from '../studio/catalog/slug.ts';
 
 type RecipeView<Way extends string> = {
@@ -13,17 +14,17 @@ type RecipeView<Way extends string> = {
   copy: (text: string) => void
 };
 
-// Держит адрес в виде #craft/<база>/<стратегия> и копирует его для друзей.
+// Держит адрес в виде /craft/<база>/<стратегия> и копирует его для друзей.
 export function useRecipeLink<Way extends string>({ current, mode, routes, names, select, copy }: RecipeView<Way>): () => void {
   // Стратегия по умолчанию в адрес не пишется.
   function address(): string {
     const usual = routes.value[0]?.id ?? mode.value;
 
-    return craftHash(slug(current.value), mode.value === usual ? '' : mode.value);
+    return craftPath(slug(current.value), mode.value === usual ? '' : mode.value);
   }
 
   function openLinked(): void {
-    const link = readCraftHash();
+    const link = readRecipe();
     const name = names.find(base => slug(base) === link?.base);
     if (name === undefined)
       return;
@@ -33,12 +34,11 @@ export function useRecipeLink<Way extends string>({ current, mode, routes, names
   }
 
   openLinked();
-  onMounted(() => window.addEventListener('popstate', openLinked));
-  onBeforeUnmount(() => window.removeEventListener('popstate', openLinked));
+  watch(() => router.currentRoute.value.path, openLinked);
   watch([current, mode], () => {
-    if (window.location.hash !== address())
-      window.history.replaceState(null, '', address());
+    if (router.currentRoute.value.path !== address())
+      void router.replace(address());
   });
 
-  return () => copy(window.location.origin + window.location.pathname + address());
+  return () => copy(viewUrl(address()));
 }
