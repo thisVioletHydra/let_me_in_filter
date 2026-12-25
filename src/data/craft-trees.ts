@@ -14,7 +14,7 @@ export type CraftNode = {
   branches?: { when: string, node: CraftNode }[]
 };
 
-export type CraftTree = { title: string, note: string, source: string, root: CraftNode };
+type CraftTree = { title: string, note: string, source: string, root: CraftNode };
 
 // Названия свойств, диапазоны и правила предметов сверены с PoE2DB.
 const speed: Term = { EN: '(17–19)% increased Attack Speed', RU: '(17–19)% повышение скорости атаки' };

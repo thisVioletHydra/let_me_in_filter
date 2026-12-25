@@ -1,3 +1,4 @@
+import { isRecord } from '../market/is-record.ts';
 import { fetchMarket } from '#market/snapshot';
 
 import fsPromises from 'node:fs/promises';
@@ -14,10 +15,6 @@ const userAgent = 'let_me_in_filter (https://github.com/thisVioletHydra/let_me_i
 const origins = new Set(['https://assets.poe.ninja', 'https://web.poecdn.com']);
 const encodeWebp = util.promisify(child_process.execFile);
 const extensions = new Set(['.png', '.webp', '.jpg', '.jpeg']);
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function collect(payload: unknown, entries: Map<string, URL>): void {
   if (!isRecord(payload) || !Array.isArray(payload.items))

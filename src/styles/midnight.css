@@ -94,7 +94,6 @@ body { height: 100dvh; background: var(--panel); }
 .editor .item-overview { padding: 12px 0 8px; gap: 3px 14px; }
 .item-overview-main { gap: 2px; }
 .item-overview h1 { font-size: clamp(19px,1.5vw,24px); font-weight: 640; letter-spacing: -.025em; }
-.item-overview .item-description { font-size: 13px; color: var(--muted); }
 .item-category, .item-rule, .item-price > span, .item-price > small, .facts { font-size: 12px; }
 .item-price { grid-template-rows: auto; gap: 2px; padding-top: 2px; }
 .item-price strong { display: inline-flex; align-items: center; gap: 5px; font-size: 17px; }
@@ -107,13 +106,12 @@ body { height: 100dvh; background: var(--panel); }
 .editor .stage { margin-top: 8px; border-radius: 12px; border: none; min-height: clamp(150px,18vh,280px); }
 .editor .card-top .segmented button { min-height: 0; padding: 4px 10px; font-size: 12px; }
 /* Label and value share one line so the scene readout stays two short rows. */
-.editor .matched-body { padding-inline: 0; }
 .properties .section-head { padding: 24px 0 10px; margin: 0; }
 .properties .section-head h2 { font-size: 23px; font-weight: 620; }
 .properties .kicker, .properties .label-row, .properties .color-name, .properties .property p { font-size: 12px; }
 .properties .property { border-top: 1px solid var(--line); margin: 0; padding: 19px 0; }
 .property-actions { margin: 6px 0 16px; }
-.property-actions button, .rule-pagination button { border-radius: 22px; background: transparent; border: 1px solid #65738a; padding: 6px 10px; }
+.property-actions button { border-radius: 22px; background: transparent; border: 1px solid #65738a; padding: 6px 10px; }
 .segmented { padding: 0; gap: 5px; background: none; border: none; flex-wrap: wrap; }
 .segmented button { background: #324056; border: 0; padding: 7px 11px; border-radius: 8px; font-size: 12px; }
 .segmented button.active { background: #4a5970; color: white; }

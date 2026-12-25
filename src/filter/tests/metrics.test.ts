@@ -1,4 +1,4 @@
-import { farmRows } from './metrics.ts';
+import { farmRows } from '../../studio/metrics.ts';
 
 import assert from 'node:assert/strict';
 import test from 'node:test';

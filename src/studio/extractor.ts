@@ -68,7 +68,7 @@ function containedBase(name: string, bases: Iterable<string>) {
   return found;
 }
 
-export type ItemLine = { text: string, tier: string | undefined };
+type ItemLine = { text: string, tier: string | undefined };
 
 // Properties, level and modifiers as the player reads them: no separators, requirements or roll ranges.
 function describeItem(lines: string[]): ItemLine[] {

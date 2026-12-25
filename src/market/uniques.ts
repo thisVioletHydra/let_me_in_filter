@@ -1,3 +1,4 @@
+import { isRecord } from './is-record.ts';
 import { request } from './snapshot.ts';
 
 import fsPromises from 'node:fs/promises';
@@ -14,16 +15,12 @@ const categories = {
   UniqueTablets: 'Скрижали',
 };
 
-function record(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
-}
-
 function modifiers(value: unknown): string[] {
   if (!Array.isArray(value))
     return [];
 
   return value.flatMap((mod) => {
-    if (!record(mod) || typeof mod.text !== 'string')
+    if (!isRecord(mod) || typeof mod.text !== 'string')
       return [];
 
     return [mod.text.replace(/\[(?:[^\]|]+\|)?([^\]]+)\]/gu, '$1')];
@@ -31,13 +28,13 @@ function modifiers(value: unknown): string[] {
 }
 
 function parseItem(line: unknown, category: string) {
-  if (!record(line) || typeof line.name !== 'string' || typeof line.baseType !== 'string')
+  if (!isRecord(line) || typeof line.name !== 'string' || typeof line.baseType !== 'string')
     throw new Error(`Invalid unique in ${category}: ${JSON.stringify(line).slice(0, 150)}`);
 
   if (typeof line.primaryValue !== 'number' || typeof line.listingCount !== 'number')
     throw new Error(`Invalid price for ${line.name}`);
 
-  const trend = record(line.sparkLine) ? line.sparkLine : {};
+  const trend = isRecord(line.sparkLine) ? line.sparkLine : {};
   const samples = Array.isArray(trend.data) ? trend.data.map((point) => typeof point === 'number' ? point : null) : [];
   const change = typeof trend.totalChange === 'number' && samples.filter((point) => point !== null).length > 1
     ? trend.totalChange
@@ -67,7 +64,7 @@ async function updateUniques(): Promise<void> {
 
   for (const [type, category] of Object.entries(categories)) {
     const data = await request('stash/current/item/overview', new URLSearchParams({ league, type }));
-    if (!record(data) || !record(data.core) || data.core.primary !== 'divine')
+    if (!isRecord(data) || !isRecord(data.core) || data.core.primary !== 'divine')
       throw new Error(`Unexpected reference currency for ${type}`);
 
     if (!Array.isArray(data.lines) || data.lines.length === 0)

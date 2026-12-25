@@ -11,7 +11,7 @@ const extraEn: Record<string, EnglishDescription> = reference.en;
 const byName = shallowRef<Record<string, ItemDescription | undefined>>({});
 
 // English texts from the same poe2db pages (pnpm studio:descriptions), shown next to the Russian ones.
-export type EnglishDescription = Omit<ItemDescription, 'ru'> & { en: string };
+type EnglishDescription = Omit<ItemDescription, 'ru'> & { en: string };
 
 const byNameEn = shallowRef<Record<string, EnglishDescription | undefined>>({});
 

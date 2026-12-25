@@ -1,5 +1,6 @@
 import type { Market } from '#market/snapshot';
 
+import { isRecord } from '../market/is-record.ts';
 import { readMarket } from '#market/snapshot';
 
 type LocalFilter = {
@@ -66,8 +67,4 @@ async function readResponse(response: Response): Promise<Record<string, unknown>
   }
 
   return data;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && Array.isArray(value) === false;
 }

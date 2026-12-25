@@ -110,6 +110,7 @@
 <script setup lang="ts">
 import type { ExchangeRates } from '#market/economy';
 
+import { iconPayload, localArt } from '../../studio/unique-art.ts';
 import { slug } from '../../studio/slug.ts';
 import { ChevronDown, LayoutGrid, Search } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
@@ -212,27 +213,6 @@ const slots = categories.map((name) => ({ name, icon: icons.get(name) ?? 'M3 12L
 type Unique = typeof catalog[number];
 
 // PoE2DB serves the same art at 108–212px, while poe.ninja sends 47–94px.
-// The poe.ninja URL carries the art path in its base64 payload, so the PoE2DB URL can be built from it.
-// The poe.ninja payload also gives the item's footprint in inventory cells (w × h).
-function iconPayload(icon: string): { f?: string, w?: number, h?: number } {
-  const segment = /\/image\/([^/]+)\//u.exec(icon)?.[1];
-  if (segment === undefined)
-    return {};
-
-  try {
-    const payload: unknown = JSON.parse(atob(segment.replaceAll('-', '+').replaceAll('_', '/')));
-    const data = Array.isArray(payload) && typeof payload[2] === 'object' && payload[2] !== null ? payload[2] : {};
-
-    return {
-      f: 'f' in data && typeof data.f === 'string' ? data.f : undefined,
-      w: 'w' in data && typeof data.w === 'number' ? data.w : undefined,
-      h: 'h' in data && typeof data.h === 'number' ? data.h : undefined,
-    };
-  } catch {
-    return {};
-  }
-}
-
 function iconCells(icon: string): { w: number, h: number } {
   const { w, h } = iconPayload(icon);
 
@@ -246,7 +226,7 @@ function iconSources(icon: string): string[] {
     return [icon];
 
   return [
-    `${import.meta.env.BASE_URL}unique-icons/${f.replaceAll('/', '_')}.webp`,
+    localArt(f),
     `https://cdn.poe2db.tw/image/Art/${f}.webp`,
     icon,
   ];

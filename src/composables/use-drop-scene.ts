@@ -205,7 +205,6 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
   return {
     draft,
     rules,
-    previewAt,
     verdict,
     extracted,
     pasted,
@@ -223,9 +222,7 @@ export function useDropScene({ draft, library, market, source, convertPrice, not
     sceneRule,
     sceneVisible,
     sceneBeam,
-    sceneIcon,
     sceneBeamOn,
-    sceneIconOn,
     minimapDialog,
     mapSize,
     mapIcon,

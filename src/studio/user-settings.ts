@@ -23,7 +23,7 @@ type Change = {
 // The next published rule below. 'top' stays first even when new rules are published above it.
 type Placed = { before: Ref | 'top' | null };
 
-export type FilterSettings = {
+type FilterSettings = {
   version: 1,
   savedAt: string,
   // An imported file replaces the published rules as a whole.

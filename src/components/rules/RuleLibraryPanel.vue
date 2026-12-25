@@ -217,7 +217,6 @@ watch([props.library.navigation, props.library.mobilePane, categoryPanel], () =>
 </script>
 
 <style scoped>
-.library-nav-tabs [lang=en] { display: block; font-weight: 600; color: var(--text); }
 .category-name { position: relative; display: grid; min-width: 0; gap: 2px; padding-block: 2px; line-height: 1.25; overflow-wrap: anywhere; }
 .category-name:has(.pool-dot) { padding-inline-start: 14px; }
 .category-name [lang=en] { color: var(--text); font-weight: 600; }

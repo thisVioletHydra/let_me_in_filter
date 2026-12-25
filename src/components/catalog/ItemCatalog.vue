@@ -9,7 +9,7 @@
     <MetricsPage v-if="metrics" :market-fetched="market?.fetchedAt" :categories="categories.map(([name]) => name)" @back="backHome" @open="openMetric" />
     <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" :rates="rates" @back="backHome" />
     <KulemakRing v-if="kulemak" :icon="ringIcon" :rates="rates" @back="backHome" />
-    <AffinityJewel v-if="diamond" :icon="diamondIcon" :rates="rates" @back="backHome" />
+    <AffinityJewel v-if="diamond" :rates="rates" @back="backHome" />
     <FarmGuides v-model="category" :market="market" :rates="rates" v-if="group === 'Стратегии фарма'" :known="knownNames" :sprite-for="spriteFor" @back="backHome" @open="openItem" />
     <TabletMods v-if="group === 'Таблички'" @back="backHome" @strategy="(id) => { open('Стратегии фарма'); category = id; }" />
     <MagicBases v-if="magic" :market="market" :sprite-for="spriteFor" :league="market?.league" @back="backHome" />

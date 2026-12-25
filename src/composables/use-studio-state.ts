@@ -1,6 +1,6 @@
 const storageKey = 'loot.studio-state';
 
-export type UniqueView = {
+type UniqueView = {
   showSlots?: boolean,
   basis?: string,
   marketFilter?: string,
@@ -9,7 +9,7 @@ export type UniqueView = {
   category?: string,
 };
 
-export type StudioState = {
+type StudioState = {
   uniqueView?: UniqueView,
   browsing?: boolean,
   tab?: 'items' | 'code',

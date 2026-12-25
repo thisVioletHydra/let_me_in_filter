@@ -1,3 +1,5 @@
+import { isRecord } from './is-record.ts';
+
 const api = 'https://poe.ninja/poe2/api/economy/';
 const categories = [
   'Currency',
@@ -32,10 +34,6 @@ const removed = new Set([
 export type Quote = { name: string, divines: number, gemLevel?: number, category?: string };
 export type Market = { league: string, fetchedAt: string, quotes: Quote[], referenceCurrency?: 'chaos' | 'exalted' };
 
-function record(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
 function positiveNumber(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value > 0;
 }
@@ -64,7 +62,7 @@ export async function request(endpoint: string, query?: URLSearchParams): Promis
 }
 
 export function exchangeQuotes(payload: unknown, category: string): Quote[] {
-  if (record(payload) === false || record(payload.core) === false)
+  if (isRecord(payload) === false || isRecord(payload.core) === false)
     throw new Error(`Unexpected poe.ninja exchange response for ${category}`);
 
   if (Array.isArray(payload.lines) === false || Array.isArray(payload.items) === false) {
@@ -72,21 +70,21 @@ export function exchangeQuotes(payload: unknown, category: string): Quote[] {
   }
 
   const { core } = payload;
-  const divineRate = core.primary === 'divine' ? 1 : record(core.rates) && core.rates.divine;
+  const divineRate = core.primary === 'divine' ? 1 : isRecord(core.rates) && core.rates.divine;
   if (positiveNumber(divineRate) === false)
     throw new Error(`Missing Divine Orb exchange rate for ${category}`);
 
   const names = new Map<string, string>();
 
   for (const item of payload.items) {
-    if (record(item) && typeof item.id === 'string' && name(item.name))
+    if (isRecord(item) && typeof item.id === 'string' && name(item.name))
       names.set(item.id, item.name);
   }
 
   const quotes: Quote[] = [];
 
   for (const line of payload.lines) {
-    if (!record(line) || typeof line.id !== 'string' || !positiveNumber(line.primaryValue))
+    if (!isRecord(line) || typeof line.id !== 'string' || !positiveNumber(line.primaryValue))
       continue;
 
     const display = names.get(line.id);
@@ -127,8 +125,8 @@ export async function fetchMarket(
     throw new Error('Unexpected poe.ninja league response');
 
   const first: unknown = leagues[0];
-  const league = requestedLeague ?? (record(first) ? first.id : undefined);
-  if (!name(league) || !leagues.some((entry) => record(entry) && entry.id === league)) {
+  const league = requestedLeague ?? (isRecord(first) ? first.id : undefined);
+  if (!name(league) || !leagues.some((entry) => isRecord(entry) && entry.id === league)) {
     throw new Error(`Unavailable PoE 2 economy league: ${requestedLeague ?? '(default)'}`);
   }
 
@@ -140,7 +138,7 @@ export async function fetchMarket(
       const query = new URLSearchParams({ league, type });
       const payload = await request('exchange/current/overview', query);
       onExchange?.(payload);
-      if (type === 'Currency' && record(payload) && record(payload.core)) {
+      if (type === 'Currency' && isRecord(payload) && isRecord(payload.core)) {
         const reference = payload.core.secondary;
         if (reference === 'chaos' || reference === 'exalted')
           referenceCurrency = reference;
@@ -167,7 +165,7 @@ export function keepMissing(market: Market, previous: Market): Market {
 }
 
 export function readMarket(value: unknown): Market {
-  if (record(value) === false || name(value.league) === false || typeof value.fetchedAt !== 'string')
+  if (isRecord(value) === false || name(value.league) === false || typeof value.fetchedAt !== 'string')
     throw new Error('Invalid market snapshot');
 
   if (Number.isFinite(Date.parse(value.fetchedAt)) === false || Array.isArray(value.quotes) === false) {
@@ -175,7 +173,7 @@ export function readMarket(value: unknown): Market {
   }
 
   const quotes = value.quotes.map((quote): Quote => {
-    if (!record(quote) || !name(quote.name) || !positiveNumber(quote.divines)) {
+    if (!isRecord(quote) || !name(quote.name) || !positiveNumber(quote.divines)) {
       throw new Error('Invalid quote in market snapshot');
     }
 

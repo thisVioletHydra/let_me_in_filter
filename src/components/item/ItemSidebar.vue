@@ -48,7 +48,7 @@ import { computed } from 'vue';
 import ShareLink from './ShareLink.vue';
 import UsageTip from './UsageTip.vue';
 
-export type Pair = { en?: string, ru?: string, hit?: boolean };
+type Pair = { en?: string, ru?: string, hit?: boolean };
 
 const props = defineProps<{
   name: Pair,

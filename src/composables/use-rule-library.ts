@@ -268,7 +268,6 @@ export function useRuleLibrary(draft: Ref<FilterDocument>) {
     libraryResultsTitle,
     marketGroups,
     marketPool,
-    marketPoolOptions,
     marketSections,
     mobilePane,
     poolCounts,

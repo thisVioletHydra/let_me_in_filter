@@ -21,7 +21,7 @@ export function stashQuery(offer: Offer, language: 'EN' | 'RU') {
   return [type, ...offer.mods.map(mod => mod[language])].map(term => '"' + term.toLowerCase() + '"').join(' ');
 }
 
-export function tabletTrade(offer: Offer) {
+function tabletTrade(offer: Offer) {
   const filters = offer.mods.map(mod => ({
     id: 'explicit.stat_' + mod.id,
     ...(mod.min > 0 ? { value: { min: mod.min } } : {}),

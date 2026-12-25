@@ -59,7 +59,7 @@ function sieve(goal: string, cards: Card[]): Sieve {
 
 export type Liquid = { name: string, mod: Mod };
 
-export type JewelGuide = {
+type JewelGuide = {
   id: string
   base: string
   ru: string

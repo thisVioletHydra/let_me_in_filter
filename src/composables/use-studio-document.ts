@@ -271,7 +271,6 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
     hasFilterImports,
     syntaxIssues,
     syntaxErrors,
-    syntaxWarnings,
     load,
     save,
     importFilter,

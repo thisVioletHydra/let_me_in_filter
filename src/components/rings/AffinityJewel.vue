@@ -78,7 +78,7 @@ import { marketMatch } from '../../studio/affinity-ranking.ts';
 import AffinityTop from './AffinityTop.vue';
 import CatalogPrice from '../catalog/CatalogPrice.vue';
 
-defineProps<{ icon: string, rates: ExchangeRates | undefined }>();
+defineProps<{ rates: ExchangeRates | undefined }>();
 defineEmits<{ back: [] }>();
 
 const top = ref(false);
