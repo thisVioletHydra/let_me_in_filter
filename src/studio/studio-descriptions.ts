@@ -16,6 +16,8 @@ export type ItemDescription = {
   flavour?: string,
   // Shown in place of the price when an item has no single market price.
   priceNote?: string,
+  // A hand-checked price for items poe.ninja does not quote.
+  estimate?: { divines: number, date: string },
 };
 
 const entities = new Map([['&amp;', '&'], ['&lt;', '<'], ['&gt;', '>'], ['&quot;', '"'], ['&#39;', "'"], ['&nbsp;', ' ']]);

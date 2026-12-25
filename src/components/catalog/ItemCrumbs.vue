@@ -22,6 +22,6 @@ function follow(event: MouseEvent, label: string): void {
 </script>
 
 <style scoped>
-a { color: inherit; text-decoration: none; }
-a:hover, a:focus-visible { color: var(--accent); text-decoration: underline; }
+a { color: inherit; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }
+a:hover, a:focus-visible { color: var(--accent); text-decoration-color: currentColor; }
 </style>

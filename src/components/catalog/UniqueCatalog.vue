@@ -64,45 +64,45 @@
     </div>
     <aside v-if="current" :key="current.id" :class="{ opened }">
       <button class="back" @click="opened = false">← К списку</button>
-      <div class="card-head">
-        <small>{{ current.category }}</small>
-        <button class="copy-link" type="button" :title="'Скопировать ссылку на предмет'" @click="copyLink(current)">
-          <Link :size="14" aria-hidden="true" />{{ copyLabel }}
-        </button>
-      </div>
-      <span v-if="current.forge" class="forge-label" :data-forge="current.forge">{{ current.forgeLabel }}</span>
-      <img draggable="false" :src="current.sources[0]" alt="" referrerpolicy="no-referrer" :style="{ '--w': current.cells.w, '--h': current.cells.h }" @error="nextIcon($event, current.sources)">
-      <h2 class="pair"><span lang="en">{{ current.name }}</span><span lang="ru">{{ current.guide?.title }}</span></h2>
-      <p class="pair"><span lang="en">{{ current.base }}</span><span lang="ru">{{ current.guide?.base }}</span></p>
-      <p v-if="current.variant">{{ current.variant }}</p>
-      <p v-if="basis === 'Архив Wiki до 1.0'" class="rarity">Архив Wiki до 1.0 ·
-        <span v-if="current.drop === '?'">нет данных</span>
-        <a v-else href="https://www.poe2wiki.net/wiki/Unique_item_tier" target="_blank" rel="noopener">≈ {{ current.drop }} ↗</a>
-      </p>
-      <details>
-        <summary>Тир по рынку · {{ current.tier === '?' ? 'мало данных' : '≈' + current.tier }}</summary>
-        Цена в Divine × 1 000 000 / число объявлений. Пороги от T4 до T0 — 2, 10, 100, 1 000 и 100 000. Ниже 2 — T5.
-        Оценка зависит от спроса и не определяет шанс выпадения. Нужно хотя бы 10 объявлений.
-      </details>
-      <h3>Где достать</h3>
-      <p>
-        <a v-if="current.forge" href="https://poe2db.tw/us/Runeforging" target="_blank" rel="noopener">Рунная ковка · таблица баз ↗</a>
-        <template v-else-if="current.report">
-          {{ current.report.note }}
-          <a :href="current.report.url" target="_blank" rel="noopener">Reddit ↗</a>
+      <ItemSidebar :name="{ en: current.name, ru: current.guide?.title }" :facts="uniqueFacts" :lines="current.effects"
+        :share-url="shareUrl(current)" :db-path="current.guide?.url">
+        <template #crumbs>
+          <button type="button" class="crumb-link" @click="category = current.category">{{ current.category }}</button>
         </template>
-        <template v-else-if="current.source">{{ current.source }} · по данным Wiki</template>
-        <template v-else>Источник в 1.0 не подтверждён</template>
-      </p>
-      <ChanceEvidence :status="current.chance" />
-      <h3>Свойства</h3>
-      <p v-for="(mod, index) in current.effects" :key="index" class="pair mod">
-        <span lang="en">{{ mod.en }}</span><span lang="ru">{{ mod.ru || '—' }}</span>
-      </p>
-      <p v-if="!current.effects.length">Нет описания</p>
-      <div class="price">≈ <CatalogPrice :divines="current.price" :rates="rates" /></div>
-      <a :href="'https://www.poe2wiki.net/wiki/' + encodeURIComponent(current.name.replaceAll(' ', '_'))" target="_blank" rel="noopener">PoE2 Wiki ↗</a>
-      <a v-if="current.guide?.url" :href="'https://poe2db.tw/ru/' + current.guide.url" target="_blank" rel="noopener">PoE2DB ↗</a>
+        <template #icon>
+          <span v-if="current.forge" class="forge-label" :data-forge="current.forge">{{ current.forgeLabel }}</span>
+          <img draggable="false" :src="current.sources[0]" alt="" referrerpolicy="no-referrer" :style="{ '--w': current.cells.w, '--h': current.cells.h }" @error="nextIcon($event, current.sources)">
+        </template>
+        <template #ground>
+          <div class="stage"><span class="item-label unique-label">{{ current.name }}<br>{{ current.base }}</span></div>
+          <p class="muted-note">Обычный вид опознанного уникального предмета в игре.</p>
+        </template>
+        <template v-if="!current.effects.length" #about><p>Нет описания</p></template>
+        <template #price>
+          <PriceLine :divines="current.price" :rates="rates" :fetched-at="fetchedAt" />
+        </template>
+        <template #useful>
+          <p><b>Где достать:</b>{{ ' ' }}
+            <a v-if="current.forge" href="https://poe2db.tw/us/Runeforging" target="_blank" rel="noopener">Рунная ковка · таблица баз ↗</a>
+            <template v-else-if="current.report">
+              {{ current.report.note }}
+              <a :href="current.report.url" target="_blank" rel="noopener">Reddit ↗</a>
+            </template>
+            <template v-else-if="current.source">{{ current.source }} · по данным Wiki</template>
+            <template v-else>Источник в 1.0 не подтверждён</template>
+          </p>
+          <ChanceEvidence :status="current.chance" />
+          <p v-if="basis === 'Архив Wiki до 1.0'" class="rarity">Архив Wiki до 1.0 ·
+            <span v-if="current.drop === '?'">нет данных</span>
+            <a v-else href="https://www.poe2wiki.net/wiki/Unique_item_tier" target="_blank" rel="noopener">≈ {{ current.drop }} ↗</a>
+          </p>
+          <details>
+            <summary>Тир по рынку · {{ current.tier === '?' ? 'мало данных' : '≈' + current.tier }}</summary>
+            Цена в Divine × 1 000 000 / число объявлений. Пороги от T4 до T0 — 2, 10, 100, 1 000 и 100 000. Ниже 2 — T5.
+            Оценка зависит от спроса и не определяет шанс выпадения. Нужно хотя бы 10 объявлений.
+          </details>
+        </template>
+      </ItemSidebar>
     </aside>
   </section>
 </template>
@@ -111,9 +111,9 @@
 import type { ExchangeRates } from '#market/economy';
 
 import { slug } from '../../studio/slug.ts';
-import { ChevronDown, LayoutGrid, Link, Search } from 'lucide-vue-next';
+import { ChevronDown, LayoutGrid, Search } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
-import { items } from '../../data/uniques.json';
+import { items, fetchedAt } from '../../data/uniques.json';
 import { readStudioState, writeStudioState } from '../../composables/use-studio-state.ts';
 import { createModTranslator } from '../../studio/unique-mods.ts';
 import { chanceStatus, evidence, reportFor } from '../../studio/chance-evidence.ts';
@@ -123,6 +123,8 @@ import guideData from '../../data/unique-guide.json';
 import dropTiers from '../../data/unique-drop-tiers.json';
 import ChanceEvidence from './ChanceEvidence.vue';
 import CatalogPrice from './CatalogPrice.vue';
+import ItemSidebar from '../item/ItemSidebar.vue';
+import PriceLine from '../item/PriceLine.vue';
 
 defineProps<{ rates: ExchangeRates | undefined }>();
 const emit = defineEmits<{ back: [] }>();
@@ -284,24 +286,23 @@ function writeItemHash(key: string | null): void {
     window.history.replaceState(null, '', window.location.pathname + window.location.search + hash);
 }
 
-const copyState = ref<'idle' | 'copied' | 'failed'>('idle');
-const copyLabel = computed(() => ({ idle: 'Скопировать ссылку', copied: 'Ссылка скопирована', failed: 'Не удалось скопировать' })[copyState.value]);
-
-async function copyLink(item: Unique): Promise<void> {
+function shareUrl(item: Unique): string {
   const params = new URLSearchParams({ group: slug('Уникальные'), item: itemKey(item) });
-  const url = `${window.location.origin}${window.location.pathname}#${params.toString()}`;
-  try {
-    await navigator.clipboard.writeText(url);
-    copyState.value = 'copied';
-  } catch {
-    copyState.value = 'failed';
-  }
 
-  window.setTimeout(() => {
-    copyState.value = 'idle';
-  }, 2000);
+  return `${window.location.origin}${window.location.pathname}#${params.toString()}`;
 }
 
+const uniqueFacts = computed(() => {
+  const item = current.value;
+  if (item === undefined)
+    return [];
+
+  const facts = [{ en: item.base, ru: item.guide?.base }, { en: 'Unique item', ru: 'Уникальный предмет' }];
+  if (item.variant)
+    facts.push({ en: item.variant, ru: item.variant });
+
+  return facts;
+});
 
 function tierOf(item: Unique): string {
   return basis.value === 'Тир по рынку' ? item.tier : item.drop;
