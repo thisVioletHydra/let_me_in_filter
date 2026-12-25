@@ -326,7 +326,12 @@
             "title": "ConquestCapped",
             "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
           }
-        }
+        },
+        "nodes": [
+          {
+            "name": "Is this about me... or you?"
+          }
+        ]
       },
       {
         "title": "Семь волн симулякра",
@@ -399,7 +404,15 @@
         "master": {
           "talents": [],
           "note": "Советов по мастеру под этот маршрут не нашли."
-        }
+        },
+        "nodes": [
+          {
+            "name": "You thought you were free?"
+          },
+          {
+            "name": "You can't just wake up from this one."
+          }
+        ]
       }
     ],
     "status": {
@@ -507,10 +520,6 @@
             ]
           },
           {
-            "heading": "Настрой Атлас",
-            "text": "В дереве экспедиции поставь так:\n• Double or Nothing: Double\n• Calculated Investment: Quantity\n• Steady Development: Remnants\n• Expanding Territory: Remnants"
-          },
-          {
             "heading": "Плыви к Великой экспедиции",
             "text": "Открой море журналом. По дороге ставь дешёвые таблички, на самой Великой ставь дорогие. Биом лучше травяной."
           },
@@ -604,16 +613,37 @@
         },
         "master": {
           "talents": [
+            "Stitch the Flesh",
             "Evolutionary Pressure",
             "Improved Calibration",
             "Volatile Connection"
           ],
-          "note": "Автор называет ещё Stitch the Flesh, но он в одном ряду с Evolutionary Pressure: выбери один.",
           "source": {
             "title": "farmofexile",
             "url": "https://farmofexile.com/poe2/article/juiced-grand-expedition-farm"
           }
-        }
+        },
+        "nodes": [
+          {
+            "name": "Double or Nothing",
+            "pick": "Double"
+          },
+          {
+            "name": "Calculated Investment",
+            "pick": "Quantity"
+          },
+          {
+            "name": "Steady Development",
+            "pick": "Remnants"
+          },
+          {
+            "name": "Expanding Territory",
+            "pick": "Remnants"
+          },
+          {
+            "name": "The Quest Continues"
+          }
+        ]
       },
       {
         "title": "Сундуки без скрижалей",
@@ -640,10 +670,6 @@
                 "price": "≈ 0,07 Divine Orb за штуку"
               }
             ]
-          },
-          {
-            "heading": "Настрой Атлас",
-            "text": "В дереве экспедиции поставь так:\n• Double or Nothing: Nothing\n• Strategic Advantage: Speed\n• Steady Development: Explosive\n• Expanding Territory: Expeditions\n• The Quest Continues: взять"
           },
           {
             "heading": "Собирай сундуки",
@@ -718,7 +744,31 @@
             "title": "ConquestCapped",
             "url": "https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/"
           }
-        }
+        },
+        "nodes": [
+          {
+            "name": "Double or Nothing",
+            "pick": "Nothing"
+          },
+          {
+            "name": "Strategic Advantage",
+            "pick": "Speed"
+          },
+          {
+            "name": "Steady Development",
+            "pick": "Explosive"
+          },
+          {
+            "name": "Expanding Territory",
+            "pick": "Expeditions"
+          },
+          {
+            "name": "Sown Seeds"
+          },
+          {
+            "name": "The Quest Continues"
+          }
+        ]
       }
     ],
     "status": {
@@ -817,7 +867,7 @@
           },
           {
             "heading": "Настрой Атлас",
-            "text": "В дереве возьми:\n• все узлы изгнанников\n• босса Ulaman\n• шанс предзнаменований\n• силу бездны за каждую яму"
+            "text": "В дереве ещё возьми все узлы изгнанников, шанс предзнаменований и силу бездны за каждую яму."
           },
           {
             "heading": "Иди по городам",
@@ -880,7 +930,13 @@
             "title": "farmofexile",
             "url": "https://farmofexile.com/poe2/article/abyss-city-farm-with-ulaman"
           }
-        }
+        },
+        "nodes": [
+          {
+            "name": "Balance of Power",
+            "pick": "Ulaman"
+          }
+        ]
       },
       {
         "title": "Дешёвая бездна с Amanamu",
@@ -1039,9 +1095,17 @@
           ]
         },
         "master": {
-          "talents": [],
-          "note": "Советов по мастеру под этот маршрут не нашли."
-        }
+          "talents": [
+            "Ancient Inscriptions"
+          ],
+          "note": "Усиливает таблички.",
+          "ours": true
+        },
+        "nodes": [
+          {
+            "name": "Close to the Surface"
+          }
+        ]
       },
       {
         "title": "Кулемак на четыре свойства",
@@ -1123,7 +1187,12 @@
             "title": "ConquestCapped",
             "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
           }
-        }
+        },
+        "nodes": [
+          {
+            "name": "From Below"
+          }
+        ]
       }
     ],
     "status": {
@@ -1240,7 +1309,7 @@
           },
           {
             "heading": "Настрой Атлас",
-            "text": "Сначала пройди квест ритуала. Потом:\n• Tainted вместе со Spreading Darkness\n• +10% даров"
+            "text": "Сначала пройди квест ритуала. В дереве ещё возьми +10% даров."
           },
           {
             "heading": "Выбери путь",
@@ -1308,6 +1377,7 @@
           "talents": [
             "Unexpected Missions",
             "Long Days",
+            "Partial Translations",
             "Keen Appraisal"
           ],
           "note": "Keen Appraisal по желанию.",
@@ -1315,7 +1385,13 @@
             "title": "farmofexile",
             "url": "https://farmofexile.com/poe2/article/ritual-omen-farming-with-head-of-the-king-chains"
           }
-        }
+        },
+        "nodes": [
+          {
+            "name": "Spreading Darkness",
+            "pick": "Tainted"
+          }
+        ]
       },
       {
         "title": "Ритуал в городах",
@@ -1358,7 +1434,7 @@
           },
           {
             "heading": "Настрой Атлас",
-            "text": "В дереве ритуала:\n• Traveller’s Woe\n• Invigorated Sacrifices\n• Mysterious Rites\n• карта Rite of the Nameless\nВ городах History of Precursors Cartography даёт ещё один слот под табличку."
+            "text": "Возьми карту Rite of the Nameless. В городах History of Precursors Cartography даёт ещё один слот под табличку."
           },
           {
             "heading": "Запусти цепочку",
@@ -1433,7 +1509,18 @@
             "title": "farmofexile",
             "url": "https://farmofexile.com/poe2/article/ritual-farming-in-cities"
           }
-        }
+        },
+        "nodes": [
+          {
+            "name": "Traveller's Woe"
+          },
+          {
+            "name": "Invigorated Sacrifices"
+          },
+          {
+            "name": "Mysterious Rites"
+          }
+        ]
       },
       {
         "title": "Дань и отсрочка покупки",
@@ -1514,7 +1601,12 @@
             "title": "ConquestCapped",
             "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
           }
-        }
+        },
+        "nodes": [
+          {
+            "name": "Patient Devotion"
+          }
+        ]
       },
       {
         "title": "Хозяин в Туманах",
@@ -1597,7 +1689,15 @@
             "title": "ConquestCapped",
             "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
           }
-        }
+        },
+        "nodes": [
+          {
+            "name": "Prayer and Pledge"
+          },
+          {
+            "name": "Royal Tithe"
+          }
+        ]
       }
     ],
     "status": {
@@ -1735,7 +1835,12 @@
             "title": "ConquestCapped",
             "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
           }
-        }
+        },
+        "nodes": [
+          {
+            "name": "Moment of Risk"
+          }
+        ]
       },
       {
         "title": "Гонка к Ксешту",
@@ -1861,7 +1966,7 @@
   {
     "id": "conquer",
     "sustain": {
-      "text": "Армию кормят War Supplies: найди их на Атласе, убей охрану трёх складов и открой сундуки.",
+      "text": "Круг кормят припасы: их дают карты и военные склады. Карта T15 даёт около 3 500. Войска покупаются за золото на Recruitment Outpost или в своей крепости.",
       "buy": []
     },
     "name": "Завоеватели",
@@ -1872,46 +1977,58 @@
     "art": "conquer",
     "guides": [
       {
-        "title": "Припасы и возврат замка",
-        "difficulty": 3,
-        "budget": 1,
-        "goal": "Военные припасы и повторная осада",
-        "fit": "Широкие атаки по строю и возможность быстро зайти во фланг.",
-        "avoid": "Без урона по группам противник успеет разбить переднюю линию.",
+        "title": "Три битвы, три замка (Kowa)",
+        "difficulty": 4,
+        "budget": 3,
+        "goal": "Золото и валюта из хранилищ трёх замков",
+        "fit": "Открыты казармы и стрельбище, есть запас припасов и золота, билд тянет T15.",
+        "avoid": "Только начал лигу: на T1 варлорда не призвать, а армия на T15 стоит дорого.",
         "cost": [],
         "steps": [
           {
-            "heading": "Собери припасы",
-            "text": "Обойди три склада. Хватает припасов: иди нанимать."
+            "heading": "Открой казармы",
+            "text": "Иди в The Last Bastion, закрой его квест и открой Barracks и Archery Range."
           },
           {
-            "heading": "Найми войска",
-            "text": "Закрой карту у Recruitment Outpost и найми за золото. Сравни силы на узле с мечами."
+            "heading": "Набери припасы",
+            "text": "Две обычные карты T15 на 6 свойств. Одна даёт около 3 500 припасов. На весь круг из 12 карт, 6 битв и 6 замков автор считает около 90 000."
           },
           {
-            "heading": "Расставь отряды",
-            "text": "До восьми отрядов: пехота спереди, стрелки сзади. Место под осадную машину не забудь.\nПосле победы проверь Beckon Warlord у награды."
+            "heading": "Три битвы подряд",
+            "text": "Битвы T15 или выше. В конце каждой жми Beckon Warlord.\nПехота спереди, лучники сзади, фланги закрыты."
+          },
+          {
+            "heading": "Три сюжетных замка",
+            "text": "Бери их в том же порядке. Если оставить два замка открытыми, варлорд не появляется."
+          },
+          {
+            "heading": "Открой хранилища",
+            "text": "Ключ с босса замка открывает хранилище: золото, валюта и уникальные вещи. Три печати босса открывают бой с Sevira."
+          },
+          {
+            "heading": "Продай лишнее",
+            "text": "Редкие вещи из хранилищ сдавай за золото, на него нанимай следующую армию."
           }
         ],
-        "trap": "Горящий узел удваивает врага. Иди туда только готовым отрядом.",
-        "tip": "У огненной миссии Beckon Warlord есть всегда.",
+        "trap": "Цифры автора сняты 16.12, до патча 1.0.0c. С тех пор войска за золото подешевели вдвое, так что твои расходы будут другими.",
+        "tip": "Сначала сделай один круг и посчитай расходы, потом гони сериями.",
         "db": "",
         "wiki": "",
-        "video": "",
+        "video": "sYDEcDuOl4A",
         "plan": "",
         "example": "",
-        "summary": "Собери припасы, верни замок и подготовь отряды к следующей осаде. Сохрани место для обязательной осадной машины.",
+        "summary": "Набери припасы на картах, выиграй три битвы с призывом варлорда и забери три замка подряд.",
         "preparation": {
           "flow": [
             "Припасы",
-            "Найм",
-            "Осада"
+            "3 битвы",
+            "3 замка"
           ],
-          "check": "Отряды нанимаются только на аванпосте, на трейде их нет.",
-          "repeat": "Посчитай потери и добери отряды.",
+          "check": "Припасов хватает на круг, армия полная. Вход в карту стоит около 4 Chaos Orb.",
+          "repeat": "Посчитай золото и припасы и добери армию перед следующим кругом.",
           "note": {
-            "heading": "Подготовь резерв к осаде",
-            "text": "Сначала проверь, обязательна ли осадная машина. Отложи золото на неё и пехоту, потом набирай стрелков. При нехватке золота пройди ещё одну карту. Специальный камень T15 не обязателен."
+            "heading": "Что выпадает",
+            "text": "Из замков: золото, валюта, уникальные вещи, печати и Bloodvial своего замка. С Sevira автор ждёт дорогой уникальный самоцвет."
           },
           "passives": [],
           "trade": [
@@ -1929,16 +2046,39 @@
           ]
         },
         "master": {
-          "talents": [],
-          "note": "Советов по мастеру под этот маршрут не нашли."
+          "talents": [
+            "Stitch the Flesh"
+          ],
+          "note": "Автор берёт Doryani ради лишнего воскрешения.",
+          "source": {
+            "title": "PoExile",
+            "url": "https://poexile.com/news/2026-12-16-kowa-conquerors-farm/"
+          }
+        },
+        "income": {
+          "divh": 20,
+          "text": "≈ 20 Div/час",
+          "note": "Цифры одного автора (Kowa): 12 карт меньше чем за час, около 21 Divine",
+          "url": "https://poexile.com/news/2026-12-16-kowa-conquerors-farm/",
+          "date": "19.12"
         }
       }
     ],
     "status": {
       "value": "works",
-      "note": "Фарм стал выгоднее после патча 1.0.0c: найм войск подешевел вдвое, в конце каждой миссии есть тайник с золотом. По гайдам всё ещё окупается.",
-      "checked": "23.12.2026",
+      "note": "Автор Kowa насчитал больше 20 Divine Orb в час на T15 (до патча 1.0.0c, это один человек). Войска после патча подешевели вдвое.",
+      "checked": "25.12.2026",
       "sources": [
+        {
+          "title": "Разбор круга Kowa (PoExile)",
+          "url": "https://poexile.com/news/2026-12-16-kowa-conquerors-farm/",
+          "date": "19.12"
+        },
+        {
+          "title": "Что падает и сколько стоит (xboosty)",
+          "url": "https://xboosty.com/blog/path-of-exile-2/poe-2-conquerors-of-wraeclast-rewards-what-to-farm-and-how-135",
+          "date": "24.12"
+        },
         {
           "title": "Подборка роликов (poebuilds)",
           "url": "https://www.poebuilds.cc/poe2/farming",
@@ -1962,9 +2102,9 @@
       ]
     },
     "verdict": {
-      "value": "disputed",
+      "value": "works",
       "checked": "25.12.2026",
-      "note": "Есть гайды по осаде замков, но заработок никто не замерил."
+      "note": "Есть круг с цифрами, около 20 Divine Orb в час, но это расчёт одного автора."
     }
   },
   {
@@ -2061,9 +2201,20 @@
           ]
         },
         "master": {
-          "talents": [],
-          "note": "Советов по мастеру под этот маршрут не нашли."
-        }
+          "talents": [
+            "Partial Translations"
+          ],
+          "note": "Усиливает Expedition Tablet.",
+          "ours": true
+        },
+        "nodes": [
+          {
+            "name": "Gaining Traction"
+          },
+          {
+            "name": "Feeling Lucky?"
+          }
+        ]
       }
     ],
     "status": {
@@ -2177,9 +2328,17 @@
           ]
         },
         "master": {
-          "talents": [],
-          "note": "Советов по мастеру под этот маршрут не нашли."
-        }
+          "talents": [
+            "Dam the River"
+          ],
+          "note": "Духи вселяются только в полной силе.",
+          "ours": true
+        },
+        "nodes": [
+          {
+            "name": "Between Two Worlds"
+          }
+        ]
       }
     ],
     "status": {
@@ -2678,9 +2837,17 @@
           ]
         },
         "master": {
-          "talents": [],
-          "note": "Советов по мастеру под этот маршрут не нашли."
-        }
+          "talents": [
+            "Volatile Connection"
+          ],
+          "note": "Больше осквернённых и очищенных областей.",
+          "ours": true
+        },
+        "nodes": [
+          {
+            "name": "Healing the Land"
+          }
+        ]
       }
     ],
     "status": {
@@ -2807,7 +2974,15 @@
             "title": "ConquestCapped",
             "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
           }
-        }
+        },
+        "nodes": [
+          {
+            "name": "Intensifying Energies"
+          },
+          {
+            "name": "Edict's Aftermath"
+          }
+        ]
       }
     ],
     "status": {
@@ -2935,7 +3110,12 @@
             "title": "ConquestCapped",
             "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
           }
-        }
+        },
+        "nodes": [
+          {
+            "name": "Mountain Adept"
+          }
+        ]
       }
     ],
     "status": {
@@ -3036,9 +3216,17 @@
           ]
         },
         "master": {
-          "talents": [],
-          "note": "Советов по мастеру под этот маршрут не нашли."
-        }
+          "talents": [
+            "Long Days"
+          ],
+          "note": "Чаще случайный доп. контент.",
+          "ours": true
+        },
+        "nodes": [
+          {
+            "name": "Lord of the Runes"
+          }
+        ]
       }
     ],
     "status": {
@@ -3143,9 +3331,20 @@
           ]
         },
         "master": {
-          "talents": [],
-          "note": "Советов по мастеру под этот маршрут не нашли."
-        }
+          "talents": [
+            "Long Days"
+          ],
+          "note": "Чаще случайный доп. контент.",
+          "ours": true
+        },
+        "nodes": [
+          {
+            "name": "Seasonal Blessing"
+          },
+          {
+            "name": "Water Adept"
+          }
+        ]
       }
     ],
     "status": {
@@ -3262,7 +3461,18 @@
             "title": "ConquestCapped",
             "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
           }
-        }
+        },
+        "nodes": [
+          {
+            "name": "Spirit-Touched Spoils"
+          },
+          {
+            "name": "Grass Adept"
+          },
+          {
+            "name": "Light of the Draíocht"
+          }
+        ]
       }
     ],
     "status": {
@@ -3375,8 +3585,17 @@
           "talents": [
             "Dangerous Game"
           ],
-          "note": "Авторы этого не советуют, выбрано по описанию таланта."
-        }
+          "note": "Изгнанник может сбежать и улучшить экипировку.",
+          "ours": true
+        },
+        "nodes": [
+          {
+            "name": "Forest Adept"
+          },
+          {
+            "name": "Uncommon Alliances"
+          }
+        ]
       }
     ],
     "status": {

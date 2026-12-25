@@ -1,11 +1,6 @@
 <template>
   <section class="cycle">
     <ClientToggle v-model:client="client" title="Под этот маршрут" />
-    <div class="flow">
-      <span><MapPinned /><ItemText :text="plan.flow[0]" /></span><ChevronRight />
-      <span><img :src="base + icon + '.webp'" draggable="false" alt=""><ItemText :text="plan.flow[1]" /></span><ChevronRight />
-      <span><Trophy /><ItemText :text="plan.flow[2]" /></span>
-    </div>
     <div>
       <div class="group">
         <div class="row"><h4><ListChecks />Перед запуском</h4><ItemText :text="localize(plan.check)" /></div>
@@ -47,11 +42,6 @@
       <h3>Настройка маршрута</h3>
       <div class="group">
         <div class="row"><h4><Lightbulb /><ItemText :text="localize(plan.note.heading)" /></h4><ItemText :text="localize(plan.note.text)" /></div>
-        <details v-if="plan.passives.length">
-          <summary><Network />Пассивки Атласа <small>{{ client }}</small></summary>
-          <p><ItemText text="Открой дерево Атласа и вставляй по одному названию в строку поиска." /></p>
-          <CopyTerm v-for="node in plan.passives" :key="node.EN" label="Узел Атласа" :text="node[client]" />
-        </details>
       </div>
     </div>
   </section>
@@ -60,7 +50,7 @@
 <script setup lang="ts">
 import type strategies from '../../data/farm-strategies.json';
 
-import { ChevronRight, Copy, Layers, Lightbulb, ListChecks, MapPinned, Network, Package, ShoppingBag, Trophy } from 'lucide-vue-next';
+import { Copy, Layers, Lightbulb, ListChecks, Package, ShoppingBag } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 import ItemText from '../shared/ItemText.vue';
@@ -79,11 +69,9 @@ const { plan, league = 'Conquerors of Wraeclast', mechanic, skip } = defineProps
   league?: string,
   mechanic: string,
   skip: string[],
-  icon: string,
   spriteFor: (name: string) => string | undefined,
 }>();
 const client = defineModel<'EN' | 'RU'>('client', { required: true });
-const base = import.meta.env.BASE_URL + 'farm-guides/';
 const tablet = computed(() => plan.trade.find(item => item.EN.endsWith(' Tablet')));
 const usesTablet = computed(() => Boolean(tablet.value || plan.modifier));
 
@@ -141,9 +129,6 @@ function search(item?: Purchase, stats: string[] = [], anyTablet = false): strin
 
 <style scoped src="./planner.css"></style>
 <style scoped>
-.flow img { width:66px; height:46px; object-fit:contain; border-radius:10px; box-shadow:0 0 0 1px #ffffff1c }
-.flow > span { min-width:0; padding:0 3px; font-size:clamp(13px,1.5cqw,16px) }
-.flow > span > svg { height:36px }
 .buy { max-width:100%; text-align:left }
 .buy svg { flex:none }
 </style>

@@ -32,6 +32,7 @@
         <p>Шкалы показывают сложность и вложения для первого маршрута каждой механики. 1 — минимум, 5 — максимум.</p>
       </template>
       <div v-else class="reader" :style="{ '--tone': mechanic.color }">
+        <div class="hero-wrap">
         <div class="hero">
           <img :class="{ icon: icons.has(mechanic.art) }" :src="art(mechanic.art)" alt="" draggable="false">
           <div><small>{{ guide ? 'МАРШРУТ · ' + routeNumber : 'ВЫБОР МАРШРУТА' }}</small>
@@ -45,6 +46,8 @@
               <FarmRating :difficulty="guide.difficulty" :budget="guide.budget" />
             </template>
           </div>
+        </div>
+        <MasterCard v-if="guide" :key="route" :master="guide.master" />
         </div>
         <template v-if="!guide">
           <details class="sustain">
@@ -63,10 +66,12 @@
           <TempleCombos v-if="mechanic.id === 'vaal'" />
         </template>
         <template v-else>
-          <MasterLine :master="guide.master" />
+          <ConquerGuide v-if="mechanic.id === 'conquer'" :sprite-for="spriteFor" :league="market?.league" />
+          <template v-else>
+          <AtlasNodes v-if="'nodes' in guide && guide.nodes" :key="route" :nodes="guide.nodes" :client="client" />
           <CrystalPlanner v-if="mechanic.id === 'vaal'" v-model:client="client" part="run" :rush="guide.plan === 'rush'" :league="market?.league" />
           <FarmCycle v-else-if="preparation" :key="route" v-model:client="client" :skip="covered"
-            :plan="preparation" :localize="localized" :icon="front.get(mechanic.id) ?? mechanic.id" :mechanic="mechanic.id" :league="market?.league" :sprite-for="spriteFor" />
+            :plan="preparation" :localize="localized" :mechanic="mechanic.id" :league="market?.league" :sprite-for="spriteFor" />
           <div v-if="!preparation" class="strategy-summary">
             <span aria-hidden="true">!</span>
             <div><strong>Суть стратегии</strong><p>{{ guide.summary }}</p></div>
@@ -85,6 +90,7 @@
               <Callout title="Подвох" :text="localized(guide.trap)" variant="warn" v-bind="links" />
               <Callout title="Совет" :text="localized(guide.tip)" variant="info" v-bind="links" />
             </div>
+          </template>
           </template>
           <footer>
             <a href="https://poe2db.tw/us/atlas-skill-tree/" target="_blank" rel="noopener">Атлас 1.0 ↗</a>
@@ -113,8 +119,10 @@ import Callout from './Callout.vue';
 import CrystalPlanner from './CrystalPlanner.vue';
 import FarmCycle from './FarmCycle.vue';
 import FarmRating from './FarmRating.vue';
+import AtlasNodes from './AtlasNodes.vue';
+import ConquerGuide from './ConquerGuide.vue';
 import IncomeText from './IncomeText.vue';
-import MasterLine from './MasterLine.vue';
+import MasterCard from './MasterCard.vue';
 import ItemText from '../shared/ItemText.vue';
 import ListCard from './ListCard.vue';
 import RunBudget from './RunBudget.vue';

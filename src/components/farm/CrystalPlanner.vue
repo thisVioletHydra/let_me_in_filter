@@ -72,14 +72,9 @@
           <a class="buy" :href="trade(7)" target="_blank" rel="noopener"><Layers />от 7%<TradeMark /></a> <a class="buy" :href="trade(10)" target="_blank" rel="noopener"><Layers />10%<TradeMark /></a>
           <p>Сравни две серии по пять карт. Цена одного применения равна цене плитки, делённой на число применений при покупке. Для каждой серии раздели стоимость израсходованных применений на число собранных зарядов. Если карты с восемью свойствами проходишь медленно, вернись к шести.</p>
         </details>
-        <details>
-          <summary><Network />Пассивки Атласа</summary>
-          <p>Открой дерево Атласа и вставляй названия по одному в поиск. Первый узел усиливает плитки. Два следующих ищи в ветке Ваал за очки карт Лира Ваал.</p>
-          <CopyTerm label="+5% к эффекту явных свойств за каждую плитку" :text="names.power" />
-          <CopyTerm label="+1 к уровню храма" :text="names.training" />
-          <CopyTerm label="Меньше дестабилизации комнат после запуска" :text="names.stability" />
-          <p>Для быстрого сбора пропусти {{ names.military }}. С этим узлом у маяков чаще появляются дополнительные враги. Радиус освещения помогает раньше видеть маяки на мини-карте.</p>
-        </details>
+        <div class="row">
+          <AtlasNodes :client="client" :nodes="[{ name: 'Matriarch\'s Power' }, { name: 'Training and Preparation' }, { name: 'Reduced Destabilization' }]" />
+        </div>
         <details>
           <summary><Calculator />Калькулятор карт</summary>
           <p>За вход списывается 6 кристаллов. Если Архитектор и Атзири требуют двух заходов, укажи 2 входа. В запас помещается 60 зарядов, этого хватает на 10 входов.</p>
@@ -112,9 +107,10 @@
 </template>
 
 <script setup lang="ts">
-import { Calculator, Castle, ChevronRight, Copy, DoorOpen, Gem, Info, KeyRound, Layers, LogOut, MapPinned, Network, RadioTower, Repeat, ShoppingBag, Square } from 'lucide-vue-next';
+import { Calculator, Castle, ChevronRight, Copy, DoorOpen, Gem, Info, KeyRound, Layers, LogOut, MapPinned, RadioTower, Repeat, ShoppingBag, Square } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
+import AtlasNodes from './AtlasNodes.vue';
 import CopyTerm from './CopyTerm.vue';
 import ItemText from '../shared/ItemText.vue';
 import ClientToggle from './ClientToggle.vue';

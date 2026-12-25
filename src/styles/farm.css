@@ -24,6 +24,8 @@ button:hover { border-color:var(--tone,#c7d5ff); background-color:#27364d }
 ol { gap:0; background:#1b2639; border:1px solid #344159; border-radius:14px; padding:0 18px; }
 .reader { display:grid; gap:clamp(18px,2.3cqw,28px); padding:0; min-width:0 }
 .reader { max-width:1060px; margin:20px auto }
+.hero-wrap { display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:center; gap:12px }
+.hero-wrap .hero { flex:1 1 440px; align-self:stretch }
 .hero { isolation:isolate; position:relative; border-radius:16px; overflow:hidden; padding:28px; display:grid; align-items:center; min-height:175px; background:#101624 }
 .hero img { object-position:center 42% }
 .hero::before { background:linear-gradient(90deg,#0d1525fa,#0b1426b0 50%,#0b142611) }
