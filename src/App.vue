@@ -75,6 +75,7 @@
     <StudioNotices ref="notices" @report="validationDialog?.open()" />
   </Teleport>
   <ConfirmDialog ref="confirmDialog" />
+  <ItemPeek />
 </template>
 
 <script setup lang="ts">
@@ -90,11 +91,13 @@ import { useRuleLibrary } from './composables/use-rule-library.ts';
 import { readStudioState, writeStudioState } from './composables/use-studio-state.ts';
 import { useStudioDocument } from './composables/use-studio-document.ts';
 import { useStudioPrices } from './composables/use-studio-prices.ts';
+import { findItemQuote } from '#market/economy';
 import { itemContextKey } from './components/shared/item-context.ts';
 import { uniqueChips } from './components/shared/unique-chips.ts';
 import { describedItems } from './studio/studio-item-info.ts';
 
 import ConfirmDialog from './components/layout/ConfirmDialog.vue';
+import ItemPeek from './components/shared/ItemPeek.vue';
 import ItemExtractor from './components/item/ItemExtractor.vue';
 import ItemCatalog from './components/catalog/ItemCatalog.vue';
 import ItemEditorPanel from './components/item/ItemEditorPanel.vue';
@@ -240,7 +243,14 @@ function openCatalogItem(name: string): void {
 
   catalog.value?.openItem(name);
 }
-provide(itemContextKey, { get known() { return itemNames.value; }, spriteFor: (name: string) => uniqueChips.get(name)?.icon ?? scene.spriteFor(name), open: openCatalogItem });
+provide(itemContextKey, {
+  get known() { return itemNames.value; },
+  spriteFor: (name: string) => uniqueChips.get(name)?.icon ?? scene.spriteFor(name),
+  open: openCatalogItem,
+  priceOf: (name: string) => market.value ? findItemQuote({ quotes: market.value.quotes, name, gemLevel: undefined })?.divines : undefined,
+  isUnique: (name: string) => uniqueChips.has(name),
+  get rates() { return economy.value?.rates; },
+});
 const { sceneName, simulation, testName } = scene;
 const actions = useRuleActions({ draft, library, notify, confirmAction });
 
