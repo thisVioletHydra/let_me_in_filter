@@ -19,7 +19,7 @@
         <div class="prices">
           <template v-for="entry in rarities" :key="entry.id">
             <a v-if="card.price[entry.id].chaos >= floor" :class="['price', entry.id]" :aria-label="`${card.name}, ${entry.title}: ${money(card.price[entry.id])}, открыть на трейде`" :href="socketTrade(card.name, entry.id, card.sockets, data.level, league)" target="_blank" rel="noopener">
-              <span>{{ entry.title }}</span><i v-if="tier(card.price[entry.id])" :class="['tier', tier(card.price[entry.id])]">{{ tier(card.price[entry.id]) }}</i><Money :unit="units[card.price[entry.id].currency]" label>{{ card.price[entry.id].amount }}</Money><TradeMark />
+              <span>{{ entry.title }}</span><Money :unit="units[card.price[entry.id].currency]" label>{{ card.price[entry.id].amount }}</Money><TradeMark />
             </a>
             <span v-else class="price none"><span>{{ entry.title }}</span><b>—</b></span>
           </template>
@@ -83,12 +83,6 @@ const units: Record<string, 'Chaos' | 'Exalted' | 'Divine'> = { chaos: 'Chaos', 
 const money = (price: Price) => `${price.amount} ${price.currency}`;
 const best = (name: string) => Math.max(byName[name].normal.chaos, byName[name].magic.chaos);
 
-// The price tiers of the whole filter; only the S floor is higher here, one divine.
-const tier = (price: Price) => {
-  const divines = price.chaos / prices.chaosPerDivine + 0.002;
-
-  return divines >= 11 ? 'SSS' : divines >= 2.2 ? 'SS' : divines >= 1 ? 'S' : '';
-};
 // One flat list, the most expensive base first: the question is what to pick up.
 const cards = catalog.flatMap((group) => (group.bases as { name: string, note?: string, icon: string }[])
   .filter((base) => best(base.name) >= floor)
@@ -130,12 +124,9 @@ article { display:grid; grid-template-columns:72px minmax(0,1fr); align-content:
 .prices { grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px }
 .price { display:flex; align-items:center; gap:5px; min-width:0; padding:6px 8px; border-radius:10px; background:#141d2e; font-size:13px; white-space:nowrap; text-decoration:none }
 .price .catalog-price { margin-left:auto; font-size:16px; font-weight:600 }
+.price .trade-mark { margin-inline-start:0 }
 .price.normal { color:#e6e4de }
 .price.magic { color:#a3a8ff }
-.tier { padding:0 5px; border-radius:5px; background:#f4f4f4; font-size:11px; font-style:normal; font-weight:800 }
-.tier.SSS { color:#d400d4 }
-.tier.SS { color:#005cff }
-.tier.S { color:#e62800 }
 a.price:hover { background:#27344c }
 .price.none { color:#5b6880; background:none }
 .price.none b { margin-left:auto }
@@ -160,4 +151,5 @@ td { text-align:center; font-size:20px; width:13% }
   th,td { padding:8px 6px; font-size:13px }
   .looks li { flex-direction:column; align-items:flex-start; gap:4px }
 }
+@container (max-width:340px) { .prices { grid-template-columns:minmax(0,1fr) } }
 </style>
