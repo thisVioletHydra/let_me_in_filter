@@ -35,37 +35,33 @@ test('ranked tablet queries require every property on one tablet', () => {
     assert.equal(query.stats[0].type, 'and');
     assert.deepEqual(query.stats[0].filters.map((stat: { id: string }) => stat.id), row.mods.map(mod => 'explicit.stat_' + mod.id));
 
-    for (const lang of ['EN', 'RU'] as const) {
-      const text = stashQuery(row, lang);
-      assert.ok(text.length <= 50, text);
-      assert.equal(text.split('" "').length, row.mods.length + 1);
-      assert.doesNotMatch(text, /[|#]/u);
-    }
+    const text = stashQuery(row);
+    assert.ok(text.length <= 50, text);
+    assert.equal(text.split('" "').length, row.mods.length + 1);
+    assert.doesNotMatch(text, /[|#]/u);
   }
 });
 
 test('one stash query finds every ranked combination within 250 characters', () => {
-  for (const language of ['EN', 'RU'] as const) {
-    const query = universalTabletQuery(language);
-    assert.ok(query.length <= 250);
-    const terms = Array.from(query.matchAll(/"([^"]+)"|([^\s"]+)/gu), part => new RegExp(part[1] ?? part[2], 'iu'));
-    const matches = (lines: string[]) => terms.every(term => lines.some(line => term.test(line)));
+  const query = universalTabletQuery();
+  assert.ok(query.length <= 250);
+  const terms = Array.from(query.matchAll(/"([^"]+)"|([^\s"]+)/gu), part => new RegExp(part[1] ?? part[2], 'iu'));
+  const matches = (lines: string[]) => terms.every(term => lines.some(line => term.test(line)));
 
-    for (const row of offers) {
-      const name = language === 'EN' ? row.item : row.ru.replace('.', 'ё');
-      const lines = row.mods.map(mod => {
-        const standard = offers.find(entry => entry.item === row.item && entry.mods.some(other => other.id === mod.id && other.min === 0));
-        const pattern = standard?.mods.find(other => other.id === mod.id)?.[language] ?? '';
+  for (const row of offers) {
+    const name = row.item;
+    const lines = row.mods.map(mod => {
+      const standard = offers.find(entry => entry.item === row.item && entry.mods.some(other => other.id === mod.id && other.min === 0));
+      const pattern = standard?.mods.find(other => other.id === mod.id)?.EN ?? '';
 
-        return pattern.replace('.*', ' ').replace('quantity of it', 'quantity of items');
-      });
+      return pattern.replace('.*', ' ').replace('quantity of it', 'quantity of items');
+    });
 
-      assert.ok(matches([name, ...lines]), name);
-      assert.equal(matches([name]), false);
+    assert.ok(matches([name, ...lines]), name);
+    assert.equal(matches([name]), false);
 
-      if (lines.length === 2 && row.item !== 'Overseer Tablet') {
-        for (const line of lines) assert.equal(matches([name, line]), false, name);
-      }
+    if (lines.length === 2 && row.item !== 'Overseer Tablet') {
+      for (const line of lines) assert.equal(matches([name, line]), false, name);
     }
   }
 });

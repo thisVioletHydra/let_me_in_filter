@@ -5,7 +5,7 @@
       <span class="verdict">{{ verdict }}</span>
     </header>
     <ul>
-      <li v-for="mod in mods" :key="mod.text" :class="[mod.mark, { plain: !mod.value }]">
+      <li v-for="mod in mods" :key="mod.text" :title="mod.ru" :class="[mod.mark, { plain: !mod.value }]">
         <p><b v-if="mod.value">{{ mod.value }}</b> <span>{{ mod.label }}</span><em v-if="mod.mark === 'swap'">лишнее</em></p>
         <i v-if="mod.max" class="range" aria-hidden="true" :style="{ '--from': mod.min / mod.max }"></i>
       </li>
@@ -16,29 +16,28 @@
 
 <script setup lang="ts">
 import type { Sieve } from '../../studio/crafting/sieves.ts';
-import type { ClientLanguage } from '../../studio/crafting/trade.ts';
 
 import { computed } from 'vue';
 
 const props = defineProps<{
   card: Sieve['cards'][number]
   art: string
-  language: ClientLanguage
 }>();
 const verdicts = { keep: 'Берём', sell: 'Оценить', trash: 'Мусорка' };
 const verdict = computed(() => verdicts[props.card.kind]);
 // Диапазон «(8–12)%» или число в начале строки выносится крупно, остальное идёт подписью.
 const rollPattern = /\((\d+)–(\d+)\)%?|^\+\d+%|^\d+%/u;
 const mods = computed(() => props.card.mods.map(([en, ru, mark]) => {
-  const text = props.language === 'EN' ? en : ru;
+  const text = en;
   const found = rollPattern.exec(text);
   if (found === null)
-    return { text, mark, value: '', label: text, min: 0, max: 0 };
+    return { text, ru, mark, value: '', label: text, min: 0, max: 0 };
 
   const [whole, min, max] = found;
 
   return {
     text,
+    ru,
     mark,
     value: whole.replace(/[()]/gu, ''),
     label: text.replace(whole, '').replace(/^\+(?=\s)/u, '').replace(/\s+/gu, ' ').trim(),

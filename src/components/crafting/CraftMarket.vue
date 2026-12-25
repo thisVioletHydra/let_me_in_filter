@@ -1,6 +1,6 @@
 <template>
   <div class="market">
-    <a :href="craftTrade(base, league, language, white)" target="_blank" rel="noopener">
+    <a :href="craftTrade(base, league, white)" target="_blank" rel="noopener">
       <span>База {{ entryCount ? '· лотов ' + entryCount : '' }} <TradeMark /></span>
       <strong>{{ entryPrice ?? 'Сравнить' }}</strong>
     </a>
@@ -10,7 +10,7 @@
       <small v-if="successCost">Только при попадании ещё {{ div(successCost) }}</small>
       <small v-else>Без цены основы</small>
     </div>
-    <a :href="craftTrade(base, league, language, white, true)" target="_blank" rel="noopener">
+    <a :href="craftTrade(base, league, white, true)" target="_blank" rel="noopener">
       <span>Готовые {{ endCount ? '· лотов ' + endCount : '' }} <TradeMark /></span>
       <strong>{{ endPrice ?? 'Сравнить' }}</strong>
     </a>
@@ -19,7 +19,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ClientLanguage, CraftBase } from '../../studio/crafting/trade.ts';
+import type { CraftBase } from '../../studio/crafting/trade.ts';
 
 import { craftPriced } from '../../data/price-dates.ts';
 import { computed } from 'vue';
@@ -30,7 +30,6 @@ import TradeMark from '../shared/TradeMark.vue';
 
 const props = defineProps<{
   base: CraftBase
-  language: ClientLanguage
   league: string
   white: boolean
   snapshot: boolean

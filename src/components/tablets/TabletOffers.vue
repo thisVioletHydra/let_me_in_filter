@@ -19,7 +19,7 @@
         </div>
         <div class="mods">
           <div v-for="mod in row.mods" :key="mod.id"><span><ModTerm :en="mod.stat" :ru="mod.label" /></span><b>{{ mod.roll }}</b></div>
-          <RegexField :value="stashQuery(row, language)" />
+          <RegexField :value="stashQuery(row)" />
         </div>
         <div class="price">
           <strong>{{ displayPrice(row.median) }}</strong>
@@ -49,7 +49,6 @@ import ModTerm from '../shared/ModTerm.vue';
 import RegexField from '../shared/RegexField.vue';
 import TradeMark from '../shared/TradeMark.vue';
 
-defineProps<{ language: 'EN' | 'RU' }>();
 const names = new Map(data.types.map(type => [type.item, type.name]));
 const counts = ['Все', '1 мод', '2 мода'];
 const count = ref(0);

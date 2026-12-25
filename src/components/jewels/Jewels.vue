@@ -3,7 +3,6 @@
     <header class="page-head">
       <div><h1>Diamond Jewels</h1></div>
       <div class="tools">
-        <button v-for="lang in languages" :key="lang" :aria-pressed="language === lang" @click="language = lang">{{ lang }}</button>
         <button @click="emit('back')">← Все предметы</button>
       </div>
     </header>
@@ -21,7 +20,7 @@
       <nav class="segment" aria-label="Цвет самоцвета">
         <button v-for="entry in jewels" :key="entry.id" :aria-pressed="jewel.id === entry.id" @click="color = entry.id">
           <img :src="art(entry.base)" alt="" draggable="false">
-          <span>{{ language === 'EN' ? entry.base : entry.ru }}</span>
+          <span :title="entry.ru">{{ entry.base }}</span>
         </button>
       </nav>
       <button class="howto" :aria-expanded="howto" aria-controls="diamond-recipe" @click="howto = !howto">Как получить даймонд?</button>
@@ -32,13 +31,13 @@
           <span v-if="index" aria-hidden="true">+</span>
           <figure>
             <img :src="art(entry.base)" alt="" draggable="false">
-            <figcaption>{{ language === 'EN' ? entry.base : entry.ru }}</figcaption>
+            <figcaption :title="entry.ru">{{ entry.base }}</figcaption>
           </figure>
         </template>
         <span aria-hidden="true">→</span>
         <figure class="result">
           <img :src="art(diamond.base)" alt="" draggable="false">
-          <figcaption>{{ language === 'EN' ? diamond.base : diamond.ru }}</figcaption>
+          <figcaption :title="diamond.ru">{{ diamond.base }}</figcaption>
         </figure>
       </div>
       <p>Перекуй три разных цвета на Forgemaster's Bench (бывший Reforging Bench), и выйдет даймонд.</p>
@@ -48,7 +47,7 @@
     <div class="summary">
       <div class="hero">
         <img :src="art(jewel.base)" alt="" draggable="false">
-        <div><strong>{{ language === 'EN' ? jewel.base : jewel.ru }}</strong><small>{{ jewel.who }}</small></div>
+        <div><strong :title="jewel.ru">{{ jewel.base }}</strong><small>{{ jewel.who }}</small></div>
       </div>
       <div v-for="row in rows" :key="row.rarity">
         <small>{{ row.title }} · ищем</small>
@@ -65,19 +64,19 @@
     <template v-for="row in rows" :key="jewel.id + row.rarity">
       <h2>{{ row.title }}</h2>
       <div class="cards">
-        <JewelCard v-for="card in row.sieve.cards" :key="card.title + card.why" :card="card" :art="art(jewel.base)" :language="language" />
+        <JewelCard v-for="card in row.sieve.cards" :key="card.title + card.why" :card="card" :art="art(jewel.base)" />
       </div>
     </template>
 
     <h2>Крафт</h2>
-    <CraftTree :key="jewel.id" :root="jewelTree(jewel)" :language="language" :market="market" :sprite-for="spriteFor" />
+    <CraftTree :key="jewel.id" :root="jewelTree(jewel)" :market="market" :sprite-for="spriteFor" />
 
     <h2>Жидкие эмоции: гарантированное свойство</h2>
     <p>Кидается на редкий самоцвет. Убирает случайное свойство и ставит своё, поэтому можно потерять и хорошее. Такое свойство на вещи может быть только одно.</p>
     <ul class="liquids">
       <li v-for="liquid in [...jewel.liquids, ...common]" :key="liquid.name" :data-peek="liquid.name">
         <img :src="spriteFor(liquid.name)" alt="" draggable="false">
-        <span><b>{{ local(liquid.name, language) }}</b><small>{{ language === 'EN' ? liquid.mod[0] : liquid.mod[1] }}</small></span>
+        <span><b>{{ liquid.name }}</b><small><ModTerm :en="liquid.mod[0]" :ru="liquid.mod[1]" /></small></span>
         <strong>{{ money(liquid.name) }}</strong>
       </li>
     </ul>
@@ -86,7 +85,7 @@
     <div class="tools">
       <a :href="trade('magic')" target="_blank" rel="noopener">Синие на трейде<TradeMark /></a>
       <a :href="trade('rare')" target="_blank" rel="noopener">Редкие на трейде<TradeMark /></a>
-      <a :href="'https://poe2db.tw/' + (language === 'EN' ? 'us' : 'ru') + '/' + jewel.base" target="_blank" rel="noopener">Все свойства · PoE2DB ↗</a>
+      <a :href="'https://poe2db.tw/us/' + jewel.base" target="_blank" rel="noopener">Все свойства · PoE2DB ↗</a>
       <a href="https://conquestcapped.com/guides/path-of-exile-2/best-jewels/" target="_blank" rel="noopener">Гайд по ценным свойствам ↗</a>
     </div>
     <small>Что ценно, взято из гайдов. Цены самих самоцветов не проверены: перед крафтом и продажей смотри трейд. Цены материалов из снимка биржи{{ market ? ' · ' + market.league : '' }}.</small>
@@ -102,18 +101,16 @@ import { AlertCircle, Check, Copy } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { jewels, jewelTree } from '../../data/jewel-guide.ts';
 import { jewelRegex } from '../../studio/guides/jewel-regex.ts';
-import { local } from '../crafting/material-name.ts';
 
 import JewelCard from './JewelCard.vue';
 import CraftTree from '../crafting/CraftTree.vue';
 import TradeMark from '../shared/TradeMark.vue';
+import ModTerm from '../shared/ModTerm.vue';
 
 const { market, league = 'Conquerors of Wraeclast' } = defineProps<{ league?: string, market: Market | undefined, spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ back: [] }>();
 const color = defineModel<string>({ default: '' });
 const base = import.meta.env.BASE_URL;
-const languages = ['EN', 'RU'] as const;
-const language = ref<ClientLanguage>('EN');
 const jewel = computed(() => jewels.find(entry => entry.id === color.value) ?? jewels[0]);
 const rows = computed(() => [
   { rarity: 'magic' as const, title: 'Магические', slots: '1 префикс + 1 суффикс', sieve: jewel.value.magic },
@@ -207,13 +204,13 @@ function marketSearch({ rarity, min, count }: typeof marketLinks[number]): strin
 }
 
 function search(query: object, price: 'asc'): string {
-  return 'https://' + (language.value === 'EN' ? 'www' : 'ru') + '.pathofexile.com/trade2/search/poe2/'
+  return 'https://www.pathofexile.com/trade2/search/poe2/'
     + encodeURIComponent(league) + '?q=' + encodeURIComponent(JSON.stringify({ query, sort: { price } }));
 }
 
 function trade(rarity: 'magic' | 'rare'): string {
   const query = {
-    type: language.value === 'EN' ? jewel.value.base : jewel.value.ru,
+    type: jewel.value.base,
     status: { option: 'securable' },
     filters: {
       type_filters: { filters: { rarity: { option: rarity } } },

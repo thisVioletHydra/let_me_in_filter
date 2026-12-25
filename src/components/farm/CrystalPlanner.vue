@@ -1,6 +1,6 @@
 <template>
   <section class="crystals">
-    <ClientToggle v-model:client="client" :title="part === 'sustain' ? '6 кристаллов → 1 вход в храм' : 'Запуск храма'" />
+    <header><h2>{{ part === 'sustain' ? '6 кристаллов → 1 вход в храм' : 'Запуск храма' }}</h2></header>
     <div v-if="part === 'sustain'">
       <div class="flow">
         <span><MapPinned />Карта</span><ChevronRight />
@@ -35,11 +35,10 @@
           <p>Для старта хватит 5–6% шанса на второй кристалл. При равной цене выбирай больше оставшихся применений.</p>
         </div>
         <details v-if="!city">
-          <summary><Copy />Ручной поиск и копирование <small>{{ client }}</small></summary>
+          <summary><Copy />Ручной поиск и копирование</summary>
           <p>Вставь название в поиск предмета на сайте торговли PoE 2. Добавь свойство из второй строки и задай минимум 5.</p>
           <CopyTerm label="Название предмета" :text="names.tablet" />
           <CopyTerm label="Свойство на торговом сайте" :text="names.mod" />
-          <small v-if="client === 'RU'">В русском поиске «кристала» написано с одной «л». Оставь как есть.</small>
         </details>
       </div>
       <h3>Устройство карт</h3>
@@ -73,7 +72,7 @@
           <p>Сравни две серии по пять карт. Цена одного применения равна цене плитки, делённой на число применений при покупке. Для каждой серии раздели стоимость израсходованных применений на число собранных зарядов. Если карты с восемью свойствами проходишь медленно, вернись к шести.</p>
         </details>
         <div class="row">
-          <AtlasNodes :client="client" :nodes="[{ name: 'Matriarch\'s Power' }, { name: 'Training and Preparation' }, { name: 'Reduced Destabilization' }]" />
+          <AtlasNodes :nodes="[{ name: 'Matriarch\'s Power' }, { name: 'Training and Preparation' }, { name: 'Reduced Destabilization' }]" />
         </div>
         <details>
           <summary><Calculator />Калькулятор карт</summary>
@@ -113,15 +112,12 @@ import { computed, ref } from 'vue';
 import AtlasNodes from './AtlasNodes.vue';
 import CopyTerm from './CopyTerm.vue';
 import ItemText from '../shared/ItemText.vue';
-import ClientToggle from './ClientToggle.vue';
 import TradeMark from '../shared/TradeMark.vue';
 
 const city = ref(false);
 const base = import.meta.env.BASE_URL + 'farm-guides/';
 
-const client = defineModel<'EN' | 'RU'>('client', { required: true });
-
-const names = computed(() => client.value === 'EN' ? {
+const names = {
   device: 'Map Device',
   stone: 'Waystone (Tier 15)',
   tablet: 'Temple Tablet',
@@ -136,22 +132,7 @@ const names = computed(() => client.value === 'EN' ? {
   training: 'Training and Preparation',
   stability: 'Reduced Destabilization',
   military: 'Military Reinforcements',
-} : {
-  device: '«Машина картоходца»',
-  stone: 'Путевой камень (Ур. 15)',
-  tablet: 'Плитка Храма',
-  mod: '#% шанс получения дополнительного кристала от маяков ваал на карте',
-  beacon: 'Маяк ваал',
-  crystal: '«Заряженный кристалл»',
-  ruins: 'Руины ваал',
-  architect: 'Шипокадо, царский архитектор',
-  room: 'Царская приёмная',
-  queen: 'Покои Атзири',
-  power: 'Сила Матриарха',
-  training: 'Тренировка и подготовка',
-  stability: 'Уменьшенная дестабилизация',
-  military: 'Военные подкрепления',
-});
+};
 const { league = 'Conquerors of Wraeclast' } = defineProps<{ league?: string, rush?: boolean, part: 'sustain' | 'run' }>();
 const runs = ref(1);
 const stock = ref(0);
@@ -176,13 +157,11 @@ const estimate = computed(() => {
 function trade(min: number): string {
   const query = {
     status: { option: 'securable' },
-    type: names.value.tablet,
+    type: names.tablet,
     stats: [{ type: 'and', filters: [{ id: 'explicit.stat_1940774881', value: { min } }] }],
   };
 
-  const host = client.value === 'EN' ? 'www' : 'ru';
-
-  return 'https://' + host + '.pathofexile.com/trade2/search/poe2/' + encodeURIComponent(league)
+  return 'https://www.pathofexile.com/trade2/search/poe2/' + encodeURIComponent(league)
     + '?q=' + encodeURIComponent(JSON.stringify({ query, sort: { price: 'asc' } }));
 }
 </script>

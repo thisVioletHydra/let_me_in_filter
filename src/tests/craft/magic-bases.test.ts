@@ -85,26 +85,24 @@ test('crafting searches keep input rarity and compare the correct boot mods on I
   const boots = bases.find(base => base.base === 'Blacksteel Sabatons');
   assert.ok(boots);
 
-  for (const language of ['EN', 'RU'] as const) {
-    for (const white of [false, true]) {
-      for (const finish of [false, true]) {
-        const url = new URL(craftTrade(boots, 'Test League', language, white, finish));
-        const { query } = JSON.parse(url.searchParams.get('q') ?? '{}');
-        assert.equal(query.type, language === 'EN' ? boots.base : boots.ru);
-        assert.equal(query.status.option, 'securable');
-        const fields = query.filters.type_filters.filters;
-        assert.equal(fields.ilvl.min, 82);
-        assert.equal(fields.rarity.option, finish ? 'rare' : white ? 'normal' : 'magic');
-        const modifiers = query.stats[0].filters;
-        assert.equal(modifiers.length, finish ? 3 : white ? 0 : 1);
+  for (const white of [false, true]) {
+    for (const finish of [false, true]) {
+      const url = new URL(craftTrade(boots, 'Test League', white, finish));
+      const { query } = JSON.parse(url.searchParams.get('q') ?? '{}');
+      assert.equal(query.type, boots.base);
+      assert.equal(query.status.option, 'securable');
+      const fields = query.filters.type_filters.filters;
+      assert.equal(fields.ilvl.min, 82);
+      assert.equal(fields.rarity.option, finish ? 'rare' : white ? 'normal' : 'magic');
+      const modifiers = query.stats[0].filters;
+      assert.equal(modifiers.length, finish ? 3 : white ? 0 : 1);
 
-        if (finish) {
-          assert.deepEqual(modifiers, [
-            { id: 'explicit.stat_2250533757', value: { min: white ? 30 : 35 } },
-            { id: 'explicit.stat_3299347043', value: { min: 100 } },
-            { id: 'explicit.stat_3510243006' },
-          ]);
-        }
+      if (finish) {
+        assert.deepEqual(modifiers, [
+          { id: 'explicit.stat_2250533757', value: { min: white ? 30 : 35 } },
+          { id: 'explicit.stat_3299347043', value: { min: 100 } },
+          { id: 'explicit.stat_3510243006' },
+        ]);
       }
     }
   }
@@ -113,8 +111,8 @@ test('crafting searches keep input rarity and compare the correct boot mods on I
 test('weapon recipes search for speed and bloodmark only on the finished weapon', () => {
   for (const base of bases.filter(entry => entry.compOnly)) {
     for (const white of [false, true]) {
-      const first = new URL(craftTrade(base, 'League', 'EN', white));
-      const last = new URL(craftTrade(base, 'League', 'EN', white, true));
+      const first = new URL(craftTrade(base, 'League', white));
+      const last = new URL(craftTrade(base, 'League', white, true));
       assert.deepEqual(JSON.parse(first.searchParams.get('q') ?? '{}').query.stats[0].filters, []);
       assert.equal(JSON.parse(last.searchParams.get('q') ?? '{}').query.stats[0].filters.length, 2);
     }
@@ -126,7 +124,7 @@ test('one essence searches preserve the original mod without requiring blood', (
     assert.ok(cost > 0);
 
     for (const finished of [false, true]) {
-      const url = new URL(craftTrade(search, 'Test', 'EN', false, finished));
+      const url = new URL(craftTrade(search, 'Test', false, finished));
       const { query } = JSON.parse(url.searchParams.get('q') ?? '{}');
       assert.equal(query.status.option, 'securable');
       assert.equal(query.filters.type_filters.filters.rarity.option, finished ? 'rare' : 'magic');
@@ -146,9 +144,9 @@ test('one divine threshold includes the lost sale of the base and the essence', 
 
   for (const row of targets) {
     for (const finished of [false, true]) {
-      const url = new URL(craftTrade(row, 'Test', 'RU', false, finished));
+      const url = new URL(craftTrade(row, 'Test', false, finished));
       const { query } = JSON.parse(url.searchParams.get('q') ?? '{}');
-      assert.equal(query.type, row.ru);
+      assert.equal(query.type, row.base);
       assert.equal(query.status.option, 'securable');
       const stats = query.stats[0].filters;
       assert.equal(stats.length, finished ? 2 : 1);

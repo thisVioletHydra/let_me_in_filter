@@ -39,7 +39,7 @@
           <div><small>{{ guide ? 'МАРШРУТ · ' + routeNumber : 'ВЫБОР МАРШРУТА' }}</small>
             <h2>{{ guide?.title ?? mechanic.name + ': выбери маршрут' }}</h2>
             <template v-if="guide">
-              <ItemText :text="localized(guide.goal)" v-bind="links" />
+              <ItemText :text="guide.goal" v-bind="links" />
               <p class="income-line">
                 <span class="income" :class="incomeTone(guide)"><IncomeText :text="incomeOf(guide)?.text" :icon="spriteFor('Divine Orb')" /></span>
                 <a v-if="incomeOf(guide)" :href="incomeOf(guide)?.url" target="_blank" rel="noopener">{{ incomeOf(guide)?.note }} · {{ incomeOf(guide)?.date }} ↗</a>
@@ -54,7 +54,7 @@
         <template v-if="!guide">
           <details class="sustain">
             <summary><Repeat :size="18" />Как сустейнить</summary>
-            <CrystalPlanner v-if="mechanic.id === 'vaal'" v-model:client="client" part="sustain" :league="market?.league" />
+            <CrystalPlanner v-if="mechanic.id === 'vaal'" part="sustain" :league="market?.league" />
             <template v-else-if="sustain">
               <p><ItemText :text="sustain.text" /></p>
               <TradeButtons v-if="sustain.buy.length" :buy="sustain.buy" :league="market?.league" />
@@ -78,10 +78,10 @@
               <TabletSlots :tablets="guide.tablets" :sprite-for="spriteFor" :league="market?.league" />
             </div>
           </div>
-          <AtlasNodes v-if="'nodes' in guide && guide.nodes?.length" :key="route" :nodes="guide.nodes" :client="client" />
-          <CrystalPlanner v-if="mechanic.id === 'vaal'" v-model:client="client" part="run" :rush="guide.plan === 'rush'" :league="market?.league" />
-          <FarmCycle v-else-if="preparation" :key="route" v-model:client="client" :skip="covered"
-            :plan="preparation" :localize="localized" :mechanic="mechanic.id" :league="market?.league" :sprite-for="spriteFor" />
+          <AtlasNodes v-if="'nodes' in guide && guide.nodes?.length" :key="route" :nodes="guide.nodes" />
+          <CrystalPlanner v-if="mechanic.id === 'vaal'" part="run" :rush="guide.plan === 'rush'" :league="market?.league" />
+          <FarmCycle v-else-if="preparation" :key="route" :skip="covered"
+            :plan="preparation" :mechanic="mechanic.id" :league="market?.league" :sprite-for="spriteFor" />
           <div v-if="!preparation" class="strategy-summary">
             <span aria-hidden="true">!</span>
             <div><strong>Суть стратегии</strong><p>{{ guide.summary }}</p></div>
@@ -89,16 +89,16 @@
           <template v-if="guide">
             <TemplePlan v-if="guide.plan" :key="guide.plan" :plan="guide.plan" />
             <h2>Порядок действий</h2>
-            <ol><StepCard v-for="(step,i) in guide.steps" :key="i" :number="i+1" :step="{ ...step, text: localized(step.text) }" :league="market?.league" /></ol>
-            <Callout v-if="preparation" title="Следующий запуск" :text="localized(preparation.repeat)" variant="info" />
+            <ol><StepCard v-for="(step,i) in guide.steps" :key="i" :number="i+1" :step="step" :league="market?.league" /></ol>
+            <Callout v-if="preparation" title="Следующий запуск" :text="preparation.repeat" variant="info" />
             <div class="duo">
               <ListCard title="Кому подходит" variant="good" :items="[guide.fit]" v-bind="links" />
               <ListCard title="Что помешает" variant="bad" :items="[guide.avoid]" v-bind="links" />
             </div>
             <RunBudget :key="route" :example="guide.example" :cost="guide.cost" :rates="rates" :market="market" v-bind="links" />
             <div class="duo">
-              <Callout title="Подвох" :text="localized(guide.trap)" variant="warn" v-bind="links" />
-              <Callout title="Совет" :text="localized(guide.tip)" variant="info" v-bind="links" />
+              <Callout title="Подвох" :text="guide.trap" variant="warn" v-bind="links" />
+              <Callout title="Совет" :text="guide.tip" variant="info" v-bind="links" />
             </div>
           </template>
           </template>
@@ -156,10 +156,6 @@ const emit = defineEmits<{ back: [], open: [name: string] }>();
 const route = defineModel<string>({ required: true });
 const view = useTemplateRef('view');
 const order = ref<'default' | 'difficulty' | 'budget' | 'income'>('default');
-const client = ref<'EN' | 'RU'>(localStorage.getItem('temple-client') === 'RU' ? 'RU' : 'EN');
-
-watch(client, (language) => localStorage.setItem('temple-client', language));
-
 const count = strategies.reduce((total, m) => total + m.guides.length, 0);
 const verdictLabel: Record<string, string> = { works: 'Работает', disputed: 'Спорно', fake: 'Пиздёж' };
 const front = new Map(Object.entries({
@@ -211,14 +207,6 @@ const covered = computed(() => [
   ...(sustain.value?.buy ?? []).map(row => row.type),
   ...(guide.value?.steps ?? []).flatMap(step => 'buy' in step ? (step.buy as { type: string }[]).map(row => row.type) : []),
 ]);
-
-function localized(text: string): string {
-  const plan = preparation.value;
-
-  if (!plan || client.value === 'EN') return text;
-
-  return [...plan.trade, ...plan.passives, ...plan.terms].reduce((line, term) => line.replaceAll(term.EN, term.RU), text);
-}
 
 const links = computed(() => ({ known: props.known, spriteFor: props.spriteFor, onOpen: (name: string) => emit('open', name) }));
 const sorted = computed(() => {

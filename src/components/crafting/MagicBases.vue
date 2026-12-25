@@ -1,15 +1,14 @@
 <template>
   <section class="magic-bases">
-    <CraftNavigator class="side-picker" :current="current" :language="language" @choose="choose" />
+    <CraftNavigator class="side-picker" :current="current" @choose="choose" />
     <div class="content"><div class="inner page-body">
       <header class="page-head">
         <div><h1>Магические базы</h1></div>
         <div class="tools">
-          <button v-for="lang in languages" :key="lang" :aria-pressed="language === lang" @click="language = lang">{{ lang }}</button>
           <button @click="emit('back')">← Все предметы</button>
         </div>
       </header>
-      <CraftNavigator class="inline-picker" :current="current" :language="language" @choose="choose" />
+      <CraftNavigator class="inline-picker" :current="current" @choose="choose" />
       <details :open="opened">
         <summary><ClipboardPaste /> Проверить находку <ChevronDown /></summary>
         <textarea aria-label="Описание предмета" v-model="raw" rows="3" placeholder="Вставь описание из игры · Ctrl / ⌘ + V"></textarea>
@@ -27,7 +26,7 @@
           <template v-if="special">
             <h2>{{ special.title }}</h2>
             <p>{{ special.note }}</p>
-            <CraftTree :key="current" :root="special.root" :language="language" :market="market" :sprite-for="spriteFor" />
+            <CraftTree :key="current" :root="special.root" :market="market" :sprite-for="spriteFor" />
           </template>
           <template v-else>
           <h2>{{ routes.length > 1 ? 'Выбор стратегии' : 'Стратегия' }}</h2>
@@ -36,8 +35,8 @@
               <small>{{ route.label }}</small><strong>{{ route.goal }}</strong>
             </button>
           </nav>
-          <CraftTree v-if="tree" :key="current + mode" :root="tree" :language="language" :market="market" :sprite-for="spriteFor" />
-          <EssenceCrafts v-if="direct" :key="current" :found="current" :league="league" :language="language" :snapshot="snapshot" :sprite-for="spriteFor" @copy="copy" />
+          <CraftTree v-if="tree" :key="current + mode" :root="tree" :market="market" :sprite-for="spriteFor" />
+          <EssenceCrafts v-if="direct" :key="current" :found="current" :league="league" :snapshot="snapshot" :sprite-for="spriteFor" @copy="copy" />
           <template v-else-if="mode !== 'sell'">
             <article v-if="recipe" :key="current + mode">
               <div class="heading">
@@ -45,7 +44,7 @@
                 <button @click="copy(title(active))"><Copy />{{ title(active) }}</button>
               </div>
               <p>{{ recipe.result }}</p>
-              <CraftMarket :base="active" :league="league" :language="language" :white="white"
+              <CraftMarket :base="active" :league="league" :white="white"
                 :snapshot="snapshot" :budget="budget" :success-cost="successCost" />
               <p class="risk">{{ recipe.outcomes }}</p>
               <details v-if="!white">
@@ -54,10 +53,10 @@
 
               </details>
               <aside><AlertTriangle /><div><b>До крафта</b><p>{{ recipe.warning }}</p></div></aside>
-              <CraftSieve v-if="sieveName" :name="sieveName" :language="language" />
-              <CraftSieve v-if="recipe === crafts.white" name="white" :language="language" />
-              <CraftSieve v-if="recipe === crafts.whiteBoots" name="whiteBoots" :language="language" />
-              <button class="trigger" @click="copy(trigger)"><Star />{{ trigger }} <Copy /></button>
+              <CraftSieve v-if="sieveName" :name="sieveName" />
+              <CraftSieve v-if="recipe === crafts.white" name="white" />
+              <CraftSieve v-if="recipe === crafts.whiteBoots" name="whiteBoots" />
+              <button class="trigger" :title="recipe.trigger[1]" @click="copy(trigger)"><Star />{{ trigger }} <Copy /></button>
               <details class="calculator"><summary>Расчёт прибыли <ChevronDown /></summary>
               <CraftProfit :key="[active.base, white, snapshot].join()" :white="white" :odds="odds"
                 :initial-base="snapshot ? (white ? active.whiteCost : active.cost) : undefined"
@@ -76,8 +75,8 @@
         <section v-else class="resale">
           <h3>Продажа исходной базы</h3>
           <p>Магический предмет может стоить дороже редкого с теми же свойствами.</p>
-          <CraftSieve v-if="current === 'Gemini Bow' || current === 'Ancestral Tiara'" :name="current === 'Gemini Bow' ? 'sell-bow' : 'sell-helm'" :language="language" />
-          <a v-for="base in resale.filter(row => row.base === current)" :key="base.base" :href="craftTrade(base, league, language, false)" target="_blank" rel="noopener">
+          <CraftSieve v-if="current === 'Gemini Bow' || current === 'Ancestral Tiara'" :name="current === 'Gemini Bow' ? 'sell-bow' : 'sell-helm'" />
+          <a v-for="base in resale.filter(row => row.base === current)" :key="base.base" :href="craftTrade(base, league, false)" target="_blank" rel="noopener">
             <img :src="art(base)" draggable="false" alt=""><span>{{ title(base) }} · {{ base.level }}+<small>{{ base.target }}</small></span>
             <strong v-if="snapshot">{{ base.prices }}</strong><TradeMark />
           </a>
@@ -130,8 +129,6 @@ const snapshotLeague = 'Conquerors of Wraeclast';
 const { league = snapshotLeague } = defineProps<{ league?: string, market: Market | undefined, spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ back: [] }>();
 const snapshot = computed(() => league === snapshotLeague);
-const languages = ['EN', 'RU'] as const;
-const language = ref<typeof languages[number]>('EN');
 type Base = typeof bases[number];
 type Mode = 'blue' | 'white' | 'direct' | 'sell';
 const guide = ref<HTMLElement>();
@@ -164,7 +161,7 @@ const item = computed(() => {
 
   return targets.find(row => row.base === current.value) ?? active.value;
 });
-const displayName = computed(() => language.value === 'EN' ? item.value.base : item.value.ru);
+const displayName = computed(() => item.value.base);
 const itemLevel = computed(() => item.value.level);
 const routes = computed(() => {
   const list: { id: Mode, label: string, goal: string }[] = [];
@@ -235,7 +232,7 @@ const tree = computed<CraftNode | undefined>(() => {
     if (row === undefined) return undefined;
 
     const essence = row.essence;
-    const added = row.added[language.value];
+    const added = row.added.EN;
 
     return {
       ...start,
@@ -278,7 +275,7 @@ const setupCost = computed(() => white.value ? stepCost(recipe.value.steps.slice
 const successCost = computed(() => recipe.value === crafts.whiteBoots ? Number(stepCost(recipe.value.steps.slice(3)).toFixed(6)) : 0);
 
 const budget = computed(() => sequence.value.reduce((total, item) => total + price(item), 0));
-const trigger = computed(() => recipe.value?.trigger[language.value === 'EN' ? 0 : 1] ?? '');
+const trigger = computed(() => recipe.value?.trigger[0] ?? '');
 
 const share = useRecipeLink({
   current,
@@ -378,7 +375,7 @@ const message = computed(() => {
 });
 
 function title(base: Base): string {
-  return language.value === 'EN' ? base.base : base.ru;
+  return base.base;
 }
 
 let timer: ReturnType<typeof setTimeout>;

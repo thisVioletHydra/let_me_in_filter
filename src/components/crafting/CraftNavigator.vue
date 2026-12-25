@@ -4,28 +4,27 @@
       <span>Основа</span>
       <select :value="current" @change="change">
         <optgroup v-for="group in groups" :key="group.title" :label="group.title">
-          <option v-for="item in group.items" :key="item.base" :value="item.base">{{ name(item) }}</option>
+          <option v-for="item in group.items" :key="item.base" :value="item.base">{{ item.base }}</option>
         </optgroup>
       </select>
     </label>
     <div v-for="group in groups" :key="group.title" class="group">
       <h3>{{ group.title }}</h3>
-      <button v-for="item in group.items" :key="item.base" :aria-pressed="current === item.base" @click="emit('choose', item.base)">
+      <button v-for="item in group.items" :key="item.base" :aria-pressed="current === item.base" :title="item.ru" @click="emit('choose', item.base)">
         <img draggable="false" :src="art(item.base)" alt="">
-        <span>{{ name(item) }}<small>{{ item.level }}+ · {{ item.hint }}</small></span>
+        <span>{{ item.base }}<small>{{ item.level }}+ · {{ item.hint }}</small></span>
       </button>
     </div>
   </nav>
 </template>
 
 <script setup lang="ts">
-import type { ClientLanguage } from '../../studio/crafting/trade.ts';
 
 import { targets } from '../../studio/crafting/targets.ts';
 
 import bases from '../../data/magic-bases.json';
 
-const { language } = defineProps<{ current: string, language: ClientLanguage }>();
+defineProps<{ current: string }>();
 const emit = defineEmits<{ choose: [name: string] }>();
 const items = [
   ...bases.map(item => ({ ...item, hint: item.focus ? item.target : 'Продажа базы' })),
@@ -37,10 +36,6 @@ const groups = [
   { title: 'Украшения', kinds: ['ring', 'amulet'] },
   { title: 'Оружие', kinds: ['wand', 'physWand', 'staff', 'crossbow', 'bow', 'dagger'] },
 ].map(group => ({ title: group.title, items: items.filter(item => group.kinds.includes(item.kind)) }));
-
-function name(item: typeof items[number]) {
-  return language === 'EN' ? item.base : item.ru;
-}
 
 function art(base: string) {
   return import.meta.env.BASE_URL + 'magic-bases/' + base.replaceAll(' ', '_') + '.webp';

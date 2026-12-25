@@ -30,12 +30,12 @@ function modifiers(base: TradeBase, normal: boolean, finished: boolean): Stat[] 
   return result;
 }
 
-export function craftTrade(base: TradeBase, league: string, language: ClientLanguage, white: boolean, finished = false): string {
+export function craftTrade(base: TradeBase, league: string, white: boolean, finished = false): string {
   const normal = white && supportsWhite(base);
   const filters = modifiers(base, normal, finished);
   const rarity = finished ? 'rare' : normal ? 'normal' : 'magic';
   const query = {
-    type: language === 'EN' ? base.base : base.ru,
+    type: base.base,
     status: { option: 'securable' },
     stats: [{ type: 'and', filters }],
     filters: {
@@ -43,8 +43,6 @@ export function craftTrade(base: TradeBase, league: string, language: ClientLang
       misc_filters: { filters: { corrupted: { option: 'false' }, mirrored: { option: 'false' } } },
     },
   };
-  const host = language === 'EN' ? 'www' : 'ru';
-
-  return 'https://' + host + '.pathofexile.com/trade2/search/poe2/' + encodeURIComponent(league)
+  return 'https://www.pathofexile.com/trade2/search/poe2/' + encodeURIComponent(league)
     + '?q=' + encodeURIComponent(JSON.stringify({ query, sort: { price: 'asc' } }));
 }

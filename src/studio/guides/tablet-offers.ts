@@ -15,10 +15,8 @@ export function displayPrice(price: Price) {
   return price.amount.toLocaleString('ru') + ' ' + unit[price.currency as keyof typeof unit];
 }
 
-export function stashQuery(offer: Offer, language: 'EN' | 'RU') {
-  const type = language === 'EN' ? offer.item : offer.ru;
-
-  return [type, ...offer.mods.map(mod => mod[language])].map(term => '"' + term.toLowerCase() + '"').join(' ');
+export function stashQuery(offer: Offer) {
+  return [offer.item, ...offer.mods.map(mod => mod.EN)].map(term => '"' + term.toLowerCase() + '"').join(' ');
 }
 
 function tabletTrade(offer: Offer) {
@@ -53,10 +51,8 @@ export const offers = snapshot.offers.map(offer => {
 // Each quoted group must match the item, even if the matches are on different lines.
 // Unique league mods identify their own tablet. Gold and random modifiers require
 // an explicit type check because they also roll on unrelated tablets.
-export function universalTabletQuery(language: 'EN' | 'RU') {
-  const [delirium, irradiated, gold, reward, random, first, second] = language === 'EN'
-    ? ['um t', 'ted t', 'gold', 'simul|rity of i', 'random', 'omen|f wo|l ab|logb|crys|q.*f i', 'no tri|vel hi|m aby|arker|crys|q.*f i']
-    : ['а дел', 'ная п', 'золот', 'симул|сти нах', 'случай', 'предз|даро|ю бе|жур|крис|ва пре', 'стоить|нь вы|из бе|меток|крис|ва пре'];
+export function universalTabletQuery() {
+  const [delirium, irradiated, gold, reward, random, first, second] = ['um t', 'ted t', 'gold', 'simul|rity of i', 'random', 'omen|f wo|l ab|logb|crys|q.*f i', 'no tri|vel hi|m aby|arker|crys|q.*f i'];
 
   const groups = [
     [delirium, irradiated, first],
@@ -66,5 +62,5 @@ export function universalTabletQuery(language: 'EN' | 'RU') {
     [delirium, random, first],
   ].map(group => '"' + group.join('|') + '"');
 
-  return [language === 'EN' ? 'tablet' : 'плитка', ...groups].join(' ');
+  return ['tablet', ...groups].join(' ');
 }

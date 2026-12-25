@@ -1,11 +1,11 @@
 <template>
   <section class="targets">
-    <CraftSieve :name="'target-' + active.kind" :language="language" />
+    <CraftSieve :name="'target-' + active.kind" />
     <div class="route">
       <div>
         <small>01　Синяя · ilvl {{ active.level }}+</small>
-        <button @click="emit('copy', name)">{{ name }} <Copy /></button>
-        <button @click="emit('copy', active.input[language])">{{ active.input[language] }} <Copy /></button>
+        <button :title="active.ru" @click="emit('copy', name)">{{ name }} <Copy /></button>
+        <button :title="active.input.RU" @click="emit('copy', active.input.EN)">{{ active.input.EN }} <Copy /></button>
         <a :href="link(false)" target="_blank" rel="noopener">Цена основы<TradeMark /></a>
       </div>
       <div>
@@ -17,7 +17,7 @@
       </div>
       <div>
         <small>03　Новое свойство</small>
-        <button @click="emit('copy', active.added[language])">{{ active.added[language] }} <Copy /></button>
+        <button :title="active.added.RU" @click="emit('copy', active.added.EN)">{{ active.added.EN }} <Copy /></button>
         <a :href="link(true)" target="_blank" rel="noopener">Цена результата<TradeMark /></a>
       </div>
     </div>
@@ -38,22 +38,19 @@
 </template>
 
 <script setup lang="ts">
-import type { ClientLanguage } from '../../studio/crafting/trade.ts';
 
 import { craftPriced } from '../../data/price-dates.ts';
 import { Copy } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { margin, targets } from '../../studio/crafting/targets.ts';
 import { craftTrade } from '../../studio/crafting/trade.ts';
-import { local } from './material-name.ts';
 
 import CraftSieve from './CraftSieve.vue';
 import TradeMark from '../shared/TradeMark.vue';
 
-const { language, league, active } = defineProps<{
+const { league, active } = defineProps<{
   active: typeof targets[number]
   league: string
-  language: ClientLanguage
   snapshot: boolean
   spriteFor: (name: string) => string | undefined
 }>();
@@ -61,8 +58,8 @@ const emit = defineEmits<{ copy: [text: string] }>();
 
 const labels = ['Основа', 'Сущность', 'Редкий предмет'];
 const values = ref(['', '', '']);
-const name = computed(() => language === 'EN' ? active.base : active.ru);
-const material = computed(() => local(active.essence, language));
+const name = computed(() => active.base);
+const material = computed(() => active.essence);
 const delta = computed(() => {
   const [before, cost, after] = values.value.map(value => Number(value.replace(',', '.')));
 
@@ -74,7 +71,7 @@ watch(() => league, () => {
 });
 
 function link(finished: boolean) {
-  return craftTrade(active, league, language, false, finished);
+  return craftTrade(active, league, false, finished);
 }
 </script>
 

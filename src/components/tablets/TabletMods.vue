@@ -8,21 +8,17 @@
 
       <div class="search-header">
         <h2>Поиск всех связок в тайнике</h2>
-        <div class="tabs" role="group" aria-label="Язык клиента">
-          <span>Клиент</span>
-          <button v-for="lang in languages" :key="lang" :aria-pressed="language === lang" @click="language = lang">{{ lang }}</button>
-        </div>
       </div>
-      <RegexField class="universal" :value="universalTabletQuery(language)" />
+      <RegexField class="universal" :value="universalTabletQuery()" />
       <h2 class="ranking">Топ связок по цене</h2>
-      <TabletOffers :language="language" />
+      <TabletOffers />
 
       <h2>Общие моды</h2>
       <div class="columns">
         <div v-for="group in ranked" :key="group.title">
           <h3>{{ group.title }}</h3>
           <ul class="rows">
-            <TabletModRow v-for="mod in group.mods" :key="mod.en" :mod="mod" :language="language" :copied="copied === mod.en" @copy="copy" />
+            <TabletModRow v-for="mod in group.mods" :key="mod.en" :mod="mod" :copied="copied === mod.en" @copy="copy" />
           </ul>
         </div>
       </div>
@@ -32,7 +28,7 @@
           <div v-for="group in others" :key="group.title">
             <h3>{{ group.title }}</h3>
             <ul class="rows">
-              <TabletModRow v-for="mod in group.mods" :key="mod.en" :mod="mod" :language="language" :copied="copied === mod.en" @copy="copy" />
+              <TabletModRow v-for="mod in group.mods" :key="mod.en" :mod="mod" :copied="copied === mod.en" @copy="copy" />
             </ul>
           </div>
         </div>
@@ -43,7 +39,7 @@
         <button v-for="item in ownTypes" :key="item" :aria-pressed="selected === item" @click="selected = item">{{ shortName(item) }}</button>
       </div>
       <ul class="rows wide">
-        <TabletModRow v-for="mod in data.own[selected]" :key="mod.en" :mod="mod" :language="language" :copied="copied === mod.en" @copy="copy" />
+        <TabletModRow v-for="mod in data.own[selected]" :key="mod.en" :mod="mod" :copied="copied === mod.en" @copy="copy" />
       </ul>
 
       <h2>Что брать под стратегию</h2>
@@ -82,9 +78,6 @@ import TabletOffers from './TabletOffers.vue';
 const emit = defineEmits<{ back: [], strategy: [id: string] }>();
 
 const statusLabels: Record<string, string> = { works: 'Работает', nerfed: 'Урезано', unknown: 'Не подтверждено' };
-
-const languages = ['EN', 'RU'] as const;
-const language = ref<typeof languages[number]>('EN');
 
 const ranked = [{ title: 'Префиксы', mods: data.prefixes }, { title: 'Суффиксы', mods: data.suffixes }];
 const others = [{ title: 'Префиксы', mods: data.otherPrefixes }, { title: 'Суффиксы', mods: data.otherSuffixes }];

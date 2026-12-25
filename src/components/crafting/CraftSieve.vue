@@ -7,8 +7,8 @@
       <figure v-for="card in sieve.cards" :key="card.title" :class="card.kind">
         <figcaption><component :is="icons[card.kind]" />{{ card.title }}</figcaption>
         <ul>
-          <li v-for="[en, ru, mark] in card.mods" :key="en" :class="mark">
-            {{ language === 'EN' ? en : ru }}<em v-if="mark === 'swap'">{{ sieve.badge }}</em>
+          <li v-for="[en, ru, mark] in card.mods" :key="en" :class="mark" :title="ru">
+            {{ en }}<em v-if="mark === 'swap'">{{ sieve.badge }}</em>
           </li>
         </ul>
         <small>{{ card.why }}</small>
@@ -19,13 +19,12 @@
 </template>
 
 <script setup lang="ts">
-import type { ClientLanguage } from '../../studio/crafting/trade.ts';
 
 import { Check, Coins, Trash2 } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { sieves } from '../../studio/crafting/sieves.ts';
 
-const { name } = defineProps<{ name: string, note?: string, language: ClientLanguage }>();
+const { name } = defineProps<{ name: string, note?: string }>();
 const icons = { keep: Check, trash: Trash2, sell: Coins };
 const sieve = computed(() => sieves[name]);
 </script>

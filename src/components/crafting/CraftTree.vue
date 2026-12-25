@@ -9,7 +9,7 @@
             <circle :cx="link.to[0]" :cy="link.to[1]" r="4" />
           </g>
         </svg>
-        <CraftNode :node="root" :language="language" :sprite-for="spriteFor" :cost-of="costOf" :money="money" @open="open" />
+        <CraftNode :node="root" :sprite-for="spriteFor" :cost-of="costOf" :money="money" @open="open" />
       </div>
     </div>
     <p class="foot">
@@ -20,17 +20,17 @@
     <dialog ref="dialog" @click.self="dialog?.close()">
       <div v-if="shown" class="sheet">
         <button class="close" aria-label="Закрыть" @click="dialog?.close()"><X :size="18" /></button>
-        <h3>{{ shown.title ?? shown.use.map(name => local(name, language)).join(' + ') }}</h3>
+        <h3>{{ shown.title ?? shown.use.join(' + ') }}</h3>
         <p>{{ shown.result }}</p>
         <ol><li v-for="line in shown.details" :key="line">{{ line }}</li></ol>
         <template v-if="shown.find">
           <h4>Что ищем</h4>
-          <button v-for="mod in shown.find" :key="mod.EN" class="copy" @click="copy(mod[language])"><Copy :size="14" />{{ mod[language] }}</button>
+          <button v-for="mod in shown.find" :key="mod.EN" class="copy" :title="mod.RU" @click="copy(mod.EN)"><Copy :size="14" />{{ mod.EN }}</button>
         </template>
         <template v-if="shown.use.length">
           <h4>Что кидаем и сколько стоит</h4>
-          <button v-for="name in shown.use" :key="name" :data-peek="name" class="copy" @click="copy(local(name, language))">
-            <img :src="spriteFor(name)" alt="" draggable="false">{{ local(name, language) }}
+          <button v-for="name in shown.use" :key="name" :data-peek="name" class="copy" @click="copy(name)">
+            <img :src="spriteFor(name)" alt="" draggable="false">{{ name }}
             <b>{{ quote(name) === undefined ? 'цены нет' : money(quote(name)!) }}</b>
           </button>
           <p v-if="shownTotal !== undefined && Number.isFinite(shownTotal)">Всего потрачено к этому шагу, без основы: <b>{{ money(shownTotal) }}</b></p>
@@ -44,17 +44,14 @@
 <script setup lang="ts">
 import type { Market } from '#market/snapshot';
 import type { CraftNode as Node } from '../../data/craft-trees.ts';
-import type { ClientLanguage } from '../../studio/crafting/trade.ts';
 
 import { Copy, X } from 'lucide-vue-next';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
-import { local } from './material-name.ts';
 
 import CraftNode from './CraftNode.vue';
 
-const { market, root, language } = defineProps<{
+const { market, root } = defineProps<{
   root: Node
-  language: ClientLanguage
   market: Market | undefined
   spriteFor: (name: string) => string | undefined
 }>();
@@ -135,7 +132,7 @@ onMounted(() => {
   if (frame.value !== null) observer.observe(frame.value);
 });
 // Другой рецепт той же высоты не меняет размер холста, поэтому линии перерисовываем сами.
-watch([() => root, () => language], () => void nextTick(draw));
+watch(() => root, () => void nextTick(draw));
 onBeforeUnmount(() => observer.disconnect());
 
 function quote(name: string): number | undefined {

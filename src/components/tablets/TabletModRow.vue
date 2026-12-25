@@ -9,7 +9,7 @@
           <component :is="copied ? Check : Copy" :size="14" />
         </button>
       </p>
-      <RegexField :value="'&quot;' + mod.search[language] + '&quot;'" />
+      <RegexField :value="'&quot;' + mod.search.EN + '&quot;'" />
     </div>
   </li>
 </template>
@@ -21,7 +21,6 @@ import { statName } from './stat-name.ts';
 import ModTerm from '../shared/ModTerm.vue';
 import RegexField from '../shared/RegexField.vue';
 
-type Language = 'EN' | 'RU';
 interface TabletMod {
   en: string
   name?: string
@@ -29,10 +28,10 @@ interface TabletMod {
   rank?: number
   roll: string
   why?: string
-  search: Record<Language, string>
+  search: { EN: string }
 }
 
-defineProps<{ mod: TabletMod, language: Language, copied: boolean }>();
+defineProps<{ mod: TabletMod, copied: boolean }>();
 const emit = defineEmits<{ copy: [text: string] }>();
 </script>
 

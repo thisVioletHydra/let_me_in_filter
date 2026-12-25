@@ -15,15 +15,15 @@
 import { ref } from 'vue';
 import nodesData from '../../data/atlas-nodes.json';
 
-const props = defineProps<{ nodes: { name: string, pick?: string }[], client: 'EN' | 'RU' }>();
+defineProps<{ nodes: { name: string, pick?: string }[] }>();
 const data: Record<string, { icon: string, ru: string, stats: string[] }> = nodesData;
 const base = import.meta.env.BASE_URL + 'farm-guides/nodes/';
 const copied = ref('');
 
-// A click copies the name in the language of the client, ready for the search of the Atlas tree.
+// A click copies the English name, ready for the search of the Atlas tree.
 async function copy(name: string): Promise<void> {
   try {
-    await navigator.clipboard.writeText(props.client === 'RU' ? data[name]?.ru ?? name : name);
+    await navigator.clipboard.writeText(name);
     copied.value = name;
   }
   catch {

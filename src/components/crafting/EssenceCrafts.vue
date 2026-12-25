@@ -4,36 +4,36 @@
       <summary>Требования к основе</summary>
       <p>Нужен опознанный магический предмет без осквернения и отражения. Убедись, что добавляемого свойства ещё нет. Сущность сохранит исходные свойства.</p>
     </details>
-    <CraftTargets v-if="target" :active="target" :league="league" :language="language" :snapshot="snapshot" :sprite-for="spriteFor" @copy="emit('copy', $event)" />
+    <CraftTargets v-if="target" :active="target" :league="league" :snapshot="snapshot" :sprite-for="spriteFor" @copy="emit('copy', $event)" />
     <template v-else>
     <small v-if="snapshot">Instant Buyout · {{ craftPriced }} · первые три цены в Chaos. Разница по минимальным ценам учитывает стоимость основы и сущности. Продажи не подтверждены.</small>
     <article v-for="row in essenceCrafts.filter(item => item.name === found)" :key="row.name">
       <header>
-        <button @click="emit('copy', title(row))">
-          <img :src="art(row.name)" draggable="false" alt="">{{ title(row) }} <Copy />
+        <button :title="row.search.ru" @click="emit('copy', row.name)">
+          <img :src="art(row.name)" draggable="false" alt="">{{ row.name }} <Copy />
         </button>
         <strong v-if="snapshot" :class="{ skip: row.delta <= 0 }">{{ row.delta > 0 ? 'Разница +' + chaos(row.delta) : 'Разница ' + chaos(row.delta) }}</strong>
       </header>
-      <CraftSieve :name="row.name === 'Chiming Staff' ? 'essence-staff' : 'essence-wand'" :language="language" />
+      <CraftSieve :name="row.name === 'Chiming Staff' ? 'essence-staff' : 'essence-wand'" />
       <div class="steps">
         <div>
           <small>01　На синей базе</small>
-          <button @click="emit('copy', row.input[language])">{{ row.input[language] }} <Copy /></button>
+          <button :title="row.input.RU" @click="emit('copy', row.input.EN)">{{ row.input.EN }} <Copy /></button>
         </div>
         <div>
           <small>02　Примени один раз <span v-if="snapshot">· ≈ {{ chaos(row.cost) }}</span></small>
-          <button @click="emit('copy', local(row.essence, language))" :data-peek="row.essence">
-            <img draggable="false" :src="spriteFor(row.essence)" alt="">{{ local(row.essence, language) }} <Copy />
+          <button @click="emit('copy', row.essence)" :data-peek="row.essence">
+            <img draggable="false" :src="spriteFor(row.essence)" alt="">{{ row.essence }} <Copy />
           </button>
         </div>
         <div>
           <small>03　Гарантированно добавится</small>
-          <button @click="emit('copy', row.added[language])">{{ row.added[language] }} <Copy /></button>
+          <button :title="row.added.RU" @click="emit('copy', row.added.EN)">{{ row.added.EN }} <Copy /></button>
         </div>
       </div>
       <footer>
         <a v-for="(prices, index) in [row.before, row.after]" :key="index" target="_blank" rel="noopener"
-          :href="craftTrade(row.search, league, language, false, index === 1)">
+          :href="craftTrade(row.search, league, false, index === 1)">
           {{ index ? 'Редкая' : 'Синяя' }} <span v-if="snapshot">{{ prices.join(' / ') }} Chaos · {{ row.counts[index] }} лот.</span> <TradeMark />
         </a>
       </footer>
@@ -46,7 +46,6 @@
 </template>
 
 <script setup lang="ts">
-import type { ClientLanguage } from '../../studio/crafting/trade.ts';
 
 import { craftPriced } from '../../data/price-dates.ts';
 import { computed } from 'vue';
@@ -54,25 +53,19 @@ import { targets } from '../../studio/crafting/targets.ts';
 import { Copy } from 'lucide-vue-next';
 import { essenceCrafts } from '../../studio/crafting/essences.ts';
 import { craftTrade } from '../../studio/crafting/trade.ts';
-import { local } from './material-name.ts';
 
 import CraftSieve from './CraftSieve.vue';
 import CraftTargets from './CraftTargets.vue';
 import TradeMark from '../shared/TradeMark.vue';
 
-const { language, found } = defineProps<{
+const { found } = defineProps<{
   found: string
-  language: ClientLanguage
   league: string
   snapshot: boolean
   spriteFor: (name: string) => string | undefined
 }>();
 const target = computed(() => targets.find(item => item.base === found));
 const emit = defineEmits<{ copy: [text: string] }>();
-
-function title(row: typeof essenceCrafts[number]) {
-  return language === 'EN' ? row.name : row.search.ru;
-}
 
 function art(name: string) {
   return import.meta.env.BASE_URL + 'magic-bases/' + name.replaceAll(' ', '_') + '.webp';

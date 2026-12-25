@@ -1,12 +1,12 @@
 <template>
   <section class="cycle">
-    <ClientToggle v-model:client="client" title="Под этот маршрут" />
+    <header><h2>Под этот маршрут</h2></header>
     <div>
       <div class="group">
-        <div class="row"><h4><ListChecks />Перед запуском</h4><ItemText :text="localize(plan.check)" /></div>
+        <div class="row"><h4><ListChecks />Перед запуском</h4><ItemText :text="plan.check" /></div>
         <details>
-          <summary><Copy />Названия в игре <small>{{ client }}</small></summary>
-          <CopyTerm v-for="term in plan.terms" :key="term.EN" :label="client === 'EN' ? term.RU : term.EN" :text="term[client]" />
+          <summary><Copy />Названия в игре</summary>
+          <CopyTerm v-for="term in plan.terms" :key="term.EN" :label="term.RU" :text="term.EN" />
         </details>
         <details v-if="usesTablet">
           <summary><Layers />Куда поставить плитку</summary>
@@ -20,7 +20,7 @@
           <div>
             <a class="buy" :data-peek="item.EN" :href="search(item, item.stats)" target="_blank" rel="noopener">
               <img v-if="spriteFor(item.EN)" :src="spriteFor(item.EN)" draggable="false" alt="">
-              <Package v-else />{{ item[client] }}<TradeMark />
+              <Package v-else />{{ item.EN }}<TradeMark />
             </a>
             <small v-if="isTrial(item.EN)">Уровень зоны от 75 · проверь число испытаний в объявлении</small>
           </div>
@@ -33,15 +33,15 @@
           </div>
         </div>
         <details>
-          <summary><Copy />Скопировать для поиска <small>{{ client }}</small></summary>
-          <p>На сайте торговли выбери язык {{ client }}. Название вставь в поле предмета. Для свойства используй поиск по фильтрам характеристик.</p>
-          <CopyTerm v-for="term in trade" :key="term.label ?? term.EN" :label="term.label ?? purpose(term.EN)" :text="term[client]" />
-          <CopyTerm v-if="plan.modifier" label="Свойство плитки" :text="plan.modifier[client]" />
+          <summary><Copy />Скопировать для поиска</summary>
+          <p>На сайте торговли выбери английский язык. Название вставь в поле предмета. Для свойства используй поиск по фильтрам характеристик.</p>
+          <CopyTerm v-for="term in trade" :key="term.label ?? term.EN" :label="term.label ?? purpose(term.EN)" :text="term.EN" />
+          <CopyTerm v-if="plan.modifier" label="Свойство плитки" :text="plan.modifier.EN" />
         </details>
       </div>
       <h3>Настройка маршрута</h3>
       <div class="group">
-        <div class="row"><h4><Lightbulb /><ItemText :text="localize(plan.note.heading)" /></h4><ItemText :text="localize(plan.note.text)" /></div>
+        <div class="row"><h4><Lightbulb /><ItemText :text="plan.note.heading" /></h4><ItemText :text="plan.note.text" /></div>
       </div>
     </div>
   </section>
@@ -56,7 +56,6 @@ import { computed } from 'vue';
 import ItemText from '../shared/ItemText.vue';
 import ModTerm from '../shared/ModTerm.vue';
 import CopyTerm from './CopyTerm.vue';
-import ClientToggle from './ClientToggle.vue';
 import TradeMark from '../shared/TradeMark.vue';
 
 type Guide = (typeof strategies)[number]['guides'][number];
@@ -65,13 +64,11 @@ type Purchase = { EN: string, RU: string, label?: string, stats?: string[] };
 
 const { plan, league = 'Conquerors of Wraeclast', mechanic, skip } = defineProps<{
   plan: Plan,
-  localize: (text: string) => string,
   league?: string,
   mechanic: string,
   skip: string[],
   spriteFor: (name: string) => string | undefined,
 }>();
-const client = defineModel<'EN' | 'RU'>('client', { required: true });
 const tablet = computed(() => plan.trade.find(item => item.EN.endsWith(' Tablet')));
 const usesTablet = computed(() => Boolean(tablet.value || plan.modifier));
 
@@ -116,13 +113,11 @@ function search(item?: Purchase, stats: string[] = [], anyTablet = false): strin
   };
   const query = {
     status: { option: 'securable' },
-    type: item?.[client.value],
+    type: item?.EN,
     stats: [{ type: 'and', filters: stats.map(id => ({ id })) }],
     filters,
   };
-  const host = client.value === 'EN' ? 'www' : 'ru';
-
-  return 'https://' + host + '.pathofexile.com/trade2/search/poe2/' + encodeURIComponent(league)
+  return 'https://www.pathofexile.com/trade2/search/poe2/' + encodeURIComponent(league)
     + '?q=' + encodeURIComponent(JSON.stringify({ query, sort: { price: 'asc' } }));
 }
 </script>

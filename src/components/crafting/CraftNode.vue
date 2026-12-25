@@ -13,13 +13,13 @@
       <span v-if="node.result" class="row">{{ node.result }}</span>
       <span v-if="node.find" class="row find">
         <span>Ищем</span>
-        <b v-for="mod in node.find" :key="mod.EN">{{ mod[language] }}</b>
+        <b v-for="mod in node.find" :key="mod.EN" :title="mod.RU">{{ mod.EN }}</b>
       </span>
     </button>
     <ul v-if="node.branches">
       <li v-for="branch in node.branches" :key="branch.node.id">
         <span class="when" :class="branch.node.tone">{{ branch.when }}</span>
-        <CraftNode :node="branch.node" :parent="node.id" :language="language" :sprite-for="spriteFor" :cost-of="costOf" :money="money" :spent="total"
+        <CraftNode :node="branch.node" :parent="node.id" :sprite-for="spriteFor" :cost-of="costOf" :money="money" :spent="total"
           @open="(next, sum) => emit('open', next, sum)" />
       </li>
     </ul>
@@ -28,17 +28,14 @@
 
 <script setup lang="ts">
 import type { CraftNode } from '../../data/craft-trees.ts';
-import type { ClientLanguage } from '../../studio/crafting/trade.ts';
 import type { IsoKind } from './IsoIcon.vue';
 
 import { computed } from 'vue';
-import { local } from './material-name.ts';
 
 import IsoIcon from './IsoIcon.vue';
 
-const { node, language, costOf, parent, spent = 0 } = defineProps<{
+const { node, costOf, parent, spent = 0 } = defineProps<{
   node: CraftNode
-  language: ClientLanguage
   spriteFor: (name: string) => string | undefined
   costOf: (names: string[]) => number | undefined
   money: (divines: number) => string
@@ -50,7 +47,7 @@ const base = import.meta.env.BASE_URL;
 const cost = computed(() => costOf(node.use));
 // Неизвестная цена делает неизвестной и сумму по всей ветке ниже.
 const total = computed(() => cost.value === undefined ? Number.NaN : spent + cost.value);
-const title = computed(() => node.title ?? node.use.map(name => local(name, language)).join(' + '));
+const title = computed(() => node.title ?? node.use.join(' + '));
 const icon = computed<IsoKind>(() => {
   if (node.tone !== undefined) return node.tone === 'good' ? 'win' : 'trash';
 
