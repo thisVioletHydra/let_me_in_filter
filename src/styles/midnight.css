@@ -44,7 +44,6 @@ body { height: 100dvh; background: var(--panel); }
 .market-rates dd { font-size: 11px; font-weight: 600; }
 .top-actions { padding: 4px; gap: 2px; border: 1px solid #526079; border-radius: 28px; }
 .topbar .button { font-weight: 600; border: none; border-radius: 22px; min-height: 32px; }
-.topbar .icon-action { background: transparent; color: var(--text); padding: 0 10px; }
 .topbar button:hover:not(:disabled), .button:hover:not(:disabled) { background: #465571; color: white; }
 .button.primary, .switch input:checked + span { background: var(--accent-solid); color: white; }
 .button.primary:hover:not(:disabled) { background: #655bf7; }

@@ -39,31 +39,38 @@
         <dd><time :datetime="market.fetchedAt">{{ marketTime }}</time></dd>
       </div>
     </dl>
-    <div v-if="pages && (dirty || settings || baseRules.length || mapChanges.length)" class="user-settings" role="status">
-      <span v-if="dirty" class="unsaved" title="Настройки сохранятся в этом браузере, когда скачаешь фильтр">● Не сохранено</span>
-      <button v-if="settings || baseRules.length || mapChanges.length" type="button" class="text-button" @click="resetSettings">
-        Сбросить всё
-      </button>
+    <div v-if="pages && dirty" class="user-settings" role="status">
+      <span class="unsaved" title="Настройки сохранятся в этом браузере, когда скачаешь фильтр">● Не сохранено</span>
     </div>
     <div class="top-actions">
       <input ref="fileInput" type="file" accept=".filter,text/plain" hidden @change="importFilter">
-      <button class="button subtle icon-action" data-tip="Открыть свой .filter с компьютера" aria-label="Импорт" @click="fileInput?.click()">
-        <Upload :size="18" /><span>Импорт</span>
-      </button>
-      <button v-if="pages" class="button icon-action" data-tip="Скопировать общий фильтр для сайта GGG, без твоих настроек" aria-label="Скопировать для GGG" @click="copyForGgg">
-        <ClipboardCopy :size="18" /><span>Для GGG</span>
-      </button>
       <button class="button" :class="{ primary: !connected }" data-tip="Скачать фильтр с твоими настройками" aria-label="Скачать .filter" @click="exportFilter">
         <Download :size="17" /><span>{{ connected ? 'Экспорт' : 'Скачать .filter' }}</span>
       </button>
-      <a class="button follow-link" :href="followUrl" target="_blank" rel="noopener" data-tip="Фильтр на сайте GGG: нажми Follow, и обновления придут в игру сами">
-        <BellPlus :size="17" /><span>Follow</span>
+      <a class="button online-link" :href="followUrl" target="_blank" rel="noopener" data-tip="Фильтр на сайте GGG: нажми там Follow, и обновления будут приходить в игру сами">
+        <BellPlus :size="17" /><span class="online-long">Установить онлайн-фильтр</span><span class="online-short">Онлайн-фильтр</span>
       </a>
       <button v-if="connected" class="button primary" :disabled="saving || loading" @click="save">
         {{ saving ? 'Записываю…' : 'Сохранить в игру' }}
       </button>
+      <div ref="menu" class="menu" @focusout="closeMenuOnLeave">
+        <button ref="burger" type="button" class="button burger" :aria-expanded="menuOpen" aria-controls="header-menu" aria-label="Меню" @click="menuOpen = !menuOpen">
+          <Menu :size="19" />
+        </button>
+        <div v-show="menuOpen" id="header-menu" class="menu-panel" @click="menuOpen = false">
+          <slot name="menu" />
+          <button type="button" @click="fileInput?.click()">
+            <Upload :size="17" />Импортировать свой фильтр
+          </button>
+          <button v-if="pages" type="button" title="Общий фильтр со свежими ценами, без твоих настроек" @click="copyForGgg">
+            <ClipboardCopy :size="17" />Скопировать для сайта GGG
+          </button>
+          <button v-if="pages && (settings || baseRules.length || mapChanges.length)" type="button" class="reset" @click="resetSettings">
+            <RotateCcw :size="17" />Сбросить мои настройки
+          </button>
+        </div>
+      </div>
     </div>
-    <slot name="end" />
   </header>
 </template>
 
@@ -71,7 +78,7 @@
 import type { useStudioDocument } from '../../composables/use-studio-document.ts';
 import type { useStudioPrices } from '../../composables/use-studio-prices.ts';
 
-import { BellPlus, ClipboardCopy, Download, Upload } from 'lucide-vue-next';
+import { BellPlus, ClipboardCopy, Download, Menu, RotateCcw, Upload } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { mapChanges } from '../../studio/rules/map-changes.ts';
 import { baseRules } from '../../studio/rules/base-rules.ts';
@@ -106,8 +113,22 @@ const snapshot = ref<HTMLElement>();
 const ring = ref<HTMLButtonElement>();
 const percent = computed(() => `${Math.round(progress.value * 100)}%`);
 
+const menuOpen = ref(false);
+const menu = ref<HTMLElement>();
+const burger = ref<HTMLButtonElement>();
+
+function closeMenuOnLeave(event: FocusEvent): void {
+  // Safari does not focus clicked buttons, so only a move to a real element elsewhere closes the menu.
+  const next = event.relatedTarget;
+  if (next instanceof Node && menu.value?.contains(next) === false)
+    menuOpen.value = false;
+}
+
 function closeOnOutside(event: PointerEvent): void {
   const target = event.target instanceof Node ? event.target : null;
+  if (target !== null && menu.value?.contains(target) === false)
+    menuOpen.value = false;
+
   const root = snapshot.value ?? null;
   const outside = target !== null && root !== null && root.contains(target) === false;
   if (open.value && outside)
@@ -115,6 +136,13 @@ function closeOnOutside(event: PointerEvent): void {
 }
 
 function closeOnEscape(event: KeyboardEvent): void {
+  if (menuOpen.value && event.key === 'Escape') {
+    menuOpen.value = false;
+    burger.value?.focus();
+
+    return;
+  }
+
   if (open.value && event.key === 'Escape') {
     open.value = false;
     ring.value?.focus();
@@ -138,15 +166,54 @@ const fileInput = ref<HTMLInputElement>();
 </script>
 
 <style scoped>
-/* The label stays on narrow screens, where other buttons turn into icons. */
-.topbar .follow-link span { display: inline; }
-.follow-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text); text-decoration: none; white-space: nowrap; }
-.follow-link:hover { background: #465571; color: white; }
-/* Names of the side actions appear only where the catalog header has room for them. */
-.topbar .icon-action span { display: none; }
-@media (min-width: 1500px) {
-  #app:not(:has(.workspace)) .topbar .icon-action span { display: inline; }
+.online-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text); text-decoration: none; white-space: nowrap; }
+.online-link:hover { background: #465571; color: white; }
+.topbar .online-link .online-long { display: inline; }
+.topbar .online-link .online-short { display: none; }
+@media (max-width: 900px) {
+  .topbar .online-link .online-long { display: none; }
+  .topbar .online-link .online-short { display: inline; }
 }
+/* The editor header also holds the search field. */
+@media (max-width: 1500px) {
+  #app:has(.workspace) .online-link .online-long { display: none; }
+  #app:has(.workspace) .online-link .online-short { display: inline; }
+}
+/* The menu opens leftwards, so its button stays at the right edge. */
+@media (max-width: 800px) {
+  .topbar .top-actions { margin-inline-start: auto; }
+}
+.menu { position: relative; display: flex; }
+.topbar .burger { background: transparent; color: var(--text); padding: 0 10px; }
+.topbar .burger[aria-expanded='true'] { background: #465571; }
+.menu-panel {
+  position: absolute;
+  inset-block-start: calc(100% + 10px);
+  inset-inline-end: 0;
+  z-index: 30;
+  display: grid;
+  gap: 2px;
+  inline-size: max-content;
+  padding: 6px;
+  border: 1px solid var(--line-hover);
+  border-radius: 12px;
+  background: var(--panel-raised);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 35%);
+}
+.topbar .menu-panel :deep(button) {
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.topbar .menu-panel .reset { border-block-start: 1px solid var(--line-hover); border-radius: 0 0 8px 8px; }
 /* Native title tooltips wait about a second, so these show at once. */
 .top-actions [data-tip] { position: relative; }
 .top-actions [data-tip]:is(:hover, :focus-visible)::after {

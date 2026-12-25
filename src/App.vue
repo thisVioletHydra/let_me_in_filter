@@ -16,9 +16,9 @@
       <small v-else aria-live="polite">{{ resultPosition }}</small>
     </label>
     <ItemExtractor :library="library" :scene="scene" :rules="draft.rules" @shown="browsing = false" />
-    <template #end>
-      <button class="button mode-switch" @click="browsing = !browsing">
-        <component :is="browsing ? SlidersHorizontal : ArrowLeft" :size="17" />{{ browsing ? 'Редактор' : 'Каталог' }}
+    <template #menu>
+      <button type="button" @click="browsing = !browsing">
+        <component :is="browsing ? SlidersHorizontal : ArrowLeft" :size="17" />{{ browsing ? 'Редактор-конструктор' : 'Назад в каталог' }}
       </button>
     </template>
   </StudioToolbar>
@@ -362,7 +362,6 @@ function showIssue(block: number): void {
   #app:has(.workspace) { --nav: 294px; }
   .sidebar .section-head h2 { display: none; }
 }
-.topbar .mode-switch { white-space: nowrap; background: var(--panel-raised); }
 @media (max-width: 1120px) {
   #app:not(:has(.workspace)) { grid-template-columns: 190px minmax(0, 1fr); }
 }
