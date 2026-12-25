@@ -1,5 +1,5 @@
 import { fetchMarket, keepMissing, readMarket } from '#market/snapshot';
-import { renderFilter } from './render/render.ts';
+import { publishFilter } from './render/publish.ts';
 import { validateFilter } from './validation/validate.ts';
 
 import crypto from 'node:crypto';
@@ -61,7 +61,7 @@ async function main(): Promise<void> {
     fsPromises.readFile(new URL('./data/originFilter.filter', import.meta.url), 'utf8'),
   ]);
   const renderStart = performance.now();
-  const { filter: renderedFilter, items } = renderFilter(market, fallback);
+  const { filter: renderedFilter, items } = publishFilter(market, fallback);
   const problem = validateFilter(renderedFilter);
   if (problem !== undefined)
     throw new Error(problem);
