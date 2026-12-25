@@ -62,6 +62,10 @@ jobs:
         run: |
           pnpm filter --market pages-data/market.json --output generated/pages.filter
           cmp pages-data/let_me_in.filter generated/pages.filter
+      # A second price source shown next to poe.ninja. It only fetches hours it does not have and never fails the build.
+      - name: Refresh currency exchange history
+        timeout-minutes: 5
+        run: pnpm exchange:update
       - name: Build Loot Studio
         run: pnpm build --mode pages
       # The pages build serves pages-data, so the committed item icons are copied in alongside it.

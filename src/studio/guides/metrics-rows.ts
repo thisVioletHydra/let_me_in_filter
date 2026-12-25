@@ -18,7 +18,7 @@ export function farmMetrics(): FarmRow[] {
 }
 
 // One row per menu section. A new section in the menu needs a row here.
-export function metricRows(marketFetched: string | undefined, categories: string[]): MetricRow[] {
+export function metricRows(marketFetched: string | undefined, categories: string[], exchangeTo?: string): MetricRow[] {
   const market = by('Цены', marketFetched, true);
   const uniques = by('Цены', uniquesFetched, true);
   const row = (id: string, name: string, stamps: Stamp[], group = name, category?: string): MetricRow =>
@@ -34,6 +34,6 @@ export function metricRows(marketFetched: string | undefined, categories: string
     row('chance', 'Сфера удачи', [uniques, by('Сверка', chanceChecked)], 'Экипировка'),
     row('kulemak', 'Кольцо Кулемака', [by('Данные', dates.kulemak)]),
     row('affinity', 'Алмаз суверена', [by('Данные', dates.affinities)]),
-    ...categories.map((name) => row(`market-${name}`, name, [market])),
+    ...categories.map((name) => row(`market-${name}`, name, [market, by('Биржа', exchangeTo, true)])),
   ];
 }

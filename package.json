@@ -18,6 +18,7 @@
     "filter": "tsx src/filter/index.ts",
     "filter:check": "tsx src/filter/check.ts",
     "uniques:update": "tsx src/market/uniques.ts",
+    "exchange:update": "tsx src/market/exchange-update.ts",
     "prices:update": "sh sh/update-pages-prices.sh",
     "test:filter": "tsx --test src/tests/{filter,market,catalog,craft,guides}/*.test.ts",
     "check:types": "vue-tsc --noEmit",

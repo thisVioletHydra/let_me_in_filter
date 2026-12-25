@@ -10,7 +10,7 @@
     </template>
     <template #price>
       <PriceLine :divines="price" :rates="rates" :fetched-at="market?.fetchedAt" :estimate="item.info?.estimate"
-        :note="{ en: item.en?.priceNote, ru: item.info?.priceNote }" />
+        :note="{ en: item.en?.priceNote, ru: item.info?.priceNote }" :traded="traded" />
     </template>
     <template #useful>
       <template v-if="similar.length">
@@ -35,8 +35,10 @@ import type { CatalogItem } from '../../studio/catalog/catalog.ts';
 
 import { Star } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
+import { exchangeKey } from '#market/exchange';
+import { useExchange } from '../../composables/use-exchange.ts';
 import { itemLink } from '../../studio/catalog/catalog-route.ts';
-import { catalogPrice, mechanics, searchTerms } from '../../studio/catalog/catalog.ts';
+import { catalogPrice, gemLevel, mechanics, searchTerms } from '../../studio/catalog/catalog.ts';
 import { itemFacts, itemLines, itemUsage } from '../../studio/catalog/item-card.ts';
 
 import ItemSidebar from '../item/ItemSidebar.vue';
@@ -76,7 +78,17 @@ const ruleIndex = ref(0);
 watch(() => props.item.name, () => {
   ruleIndex.value = 0;
 });
-const price = computed(() => catalogPrice(props.item, props.market, props.item.rules[ruleIndex.value] ?? props.item.rules[0]));
+const rule = computed(() => props.item.rules[ruleIndex.value] ?? props.item.rules[0]);
+const price = computed(() => catalogPrice(props.item, props.market, rule.value));
+const exchange = useExchange();
+const traded = computed(() => {
+  const data = exchange.value;
+  const found = data && data.league === props.market?.league
+    ? data.items[exchangeKey(props.item.name, gemLevel(rule.value))]
+    : undefined;
+
+  return found && data && { ...found, hours: data.hours };
+});
 </script>
 
 <style scoped>

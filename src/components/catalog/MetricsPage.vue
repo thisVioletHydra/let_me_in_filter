@@ -51,6 +51,7 @@
 import type { Freshness, MetricRow, Stamp } from '../../studio/guides/metrics.ts';
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { useExchange } from '../../composables/use-exchange.ts';
 import { freshness, rowFreshness, updateQueue, verdicts } from '../../studio/guides/metrics.ts';
 import { farmMetrics, metricRows } from '../../studio/guides/metrics-rows.ts';
 
@@ -70,7 +71,8 @@ onMounted(() => { timer = window.setInterval(() => { now.value = Date.now(); }, 
 onBeforeUnmount(() => window.clearInterval(timer));
 
 const farm = farmMetrics();
-const rows = computed(() => metricRows(props.marketFetched, props.categories));
+const exchange = useExchange();
+const rows = computed(() => metricRows(props.marketFetched, props.categories, exchange.value?.to));
 const counts = computed(() => {
   const total = { fresh: 0, aging: 0, stale: 0 };
 

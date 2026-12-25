@@ -68,6 +68,7 @@
           <button v-if="pages && (settings || baseRules.length || mapChanges.length)" type="button" class="reset" @click="resetSettings">
             <RotateCcw :size="17" />Сбросить мои настройки
           </button>
+          <p class="disclaimer" lang="en">This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
         </div>
       </div>
     </div>
@@ -213,6 +214,7 @@ const fileInput = ref<HTMLInputElement>();
   font-weight: 600;
   white-space: nowrap;
 }
+.menu-panel .disclaimer { inline-size: 0; min-inline-size: 100%; margin: 0; padding: 8px 12px 4px; border-block-start: 1px solid var(--line-hover); color: var(--quiet); font-size: 10.5px; line-height: 1.4; }
 .topbar .menu-panel .reset { border-block-start: 1px solid var(--line-hover); border-radius: 0 0 8px 8px; }
 /* Native title tooltips wait about a second, so these show at once. */
 .top-actions [data-tip] { position: relative; }

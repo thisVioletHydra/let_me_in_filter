@@ -7,6 +7,9 @@ coverage/
 *.log
 .vite/
 
+# Hourly cache of the currency exchange, rebuilt by CI
+/pages-data/exchange-hours.json
+
 # Local game assets
 /public/game-alerts/
 
