@@ -117,6 +117,7 @@ em { color: #d3dcff; font-style: normal; line-height: 1.55; }
 }
 
 .shelf hr { flex-shrink: 0; margin: 6px 4px 10px; border: 0; border-top: 1px solid var(--line); }
+.shelf hr + h3 { margin-top: 2px; }
 .shelf .unique-link { color: #ffc792; background: #352c30; }
 .shelf .unique-link:is(:hover,[aria-pressed=true]) { background: #64422f; color: #ffe0b9; }
 

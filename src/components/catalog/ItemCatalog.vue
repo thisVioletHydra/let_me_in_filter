@@ -10,6 +10,7 @@
         <component :is="entry.icon" :size="17" />{{ entry.name }}<small>{{ entry.count }}</small>
       </button>
       <hr>
+      <h3>Лут и базы</h3>
       <button class="unique-link" :aria-pressed="group === 'Уникальные'" @click="open('Уникальные')">
         <Shield :size="18" /> Уникальные
       </button>
@@ -19,6 +20,7 @@
       <button :aria-pressed="sockets" @click="open('Лишние дырки')"><CircleDot :size="18" /> Лишние дырки</button>
       <button :aria-pressed="progression" @click="open('Уровни карт')"><ChartNoAxesColumnIncreasing :size="18" /> Что скрыто на картах</button>
       <hr>
+      <h3>Крафт</h3>
       <button :aria-pressed="group === 'Экипировка'" @click="open('Экипировка')"><img v-if="spriteFor('Orb of Chance')" :src="spriteFor('Orb of Chance')" alt="" draggable="false"><Gem v-else :size="18" />Сфера удачи</button>
       <div v-if="group === 'Экипировка' && equipment" class="subgroups">
         <button v-for="label in groups.get(group)?.labels" :key="label" :aria-pressed="category === label" @click="openCategory(label)">{{ label }}</button>
