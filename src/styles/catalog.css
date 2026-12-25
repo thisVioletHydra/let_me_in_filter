@@ -31,8 +31,8 @@ h3 { margin: 25px 10px 10px; font-size: 12px; color: var(--quiet); }
 .shelf .version a { color: inherit; }
 .shelf .version a:hover { color: var(--text); }
 .shelf button { width: 100%; margin-bottom: 4px; min-height: 41px; font-weight: 650; }
-.shelf small, .favorite, .views { margin-left: auto; }
-.shelf img, .related img { width: 24px; height: 24px; object-fit: contain; }
+.shelf small, .views { margin-left: auto; }
+.shelf img { width: 24px; height: 24px; object-fit: contain; }
 .subgroups { border-left: 1px solid var(--line); padding-left: 7px; margin-left: 20px; }
 .subgroups button { min-height: 30px; font-size: 12px; font-weight: 500; color: var(--muted); padding: 6px 10px; }
 .collection, .detail { min-width: 0; min-height: 0; padding: 22px; }
@@ -97,16 +97,8 @@ em { color: #d3dcff; font-style: normal; line-height: 1.55; }
   overflow: auto;
   border-left: 1px solid var(--line);
 }
-.detail h2 { color: #bbc8e3; margin-top: 4px; font-weight: 500; }
-.detail p { color: var(--muted); margin-top: 9px; line-height: 1.6; }
-.portrait { width: 92px; height: 92px; object-fit: contain; margin: 12px 0; filter: drop-shadow(0 7px 10px #0007); }
-.favorite[aria-pressed=true] { color: #ffd483; }
-.favorite[aria-pressed=true] svg { fill: currentColor; }
-.stats { margin-block: 18px; }
-.stats p { color: #e1e8f9; border-left: 2px solid #6876a3; padding-left: 12px; font-size: 14px; }
-.stats .hit { border-color: #ffcd7e; color: #ffe0a8; }
-.related { width: 100%; }
 .empty { padding: 24px 0; display: grid; gap: 12px; justify-items: start; }
+.detail > .back { margin-block-end: 8px; }
 .back, .heading select, .mobile-category { display: none; }
 @media (max-width: 1120px) {
   .collection { margin: 0; }
@@ -137,8 +129,3 @@ em { color: #d3dcff; font-style: normal; line-height: 1.55; }
   .heading .views { width: 100%; }
   .heading .views select { margin-right: auto; }
 }
-
-/* English and Russian side by side in the item card; the same look as the uniques card. */
-.detail .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; overflow-wrap: anywhere; hyphens: auto; }
-.detail h1.pair { margin: 0; }
-.detail h1.pair [lang=ru] { color: #bbc8e3; font-weight: 500; font-size: 0.8em; }

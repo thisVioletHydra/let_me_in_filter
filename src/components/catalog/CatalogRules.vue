@@ -10,50 +10,46 @@
     </label>
     <div class="summary">
       <span>{{ labels[library.ruleStatus(active)] }} · №{{ rules.indexOf(active) + 1 }}</span>
-      <CatalogPrice :divines="price" :rates="rates" />
     </div>
     <div class="stage"><span class="item-label" :style="labelStyle(active)">{{ item.name }}</span></div>
     <button class="button primary" @click="emit('edit', { rule: active, name: item.name })">
       <Pencil :size="15" /> Изменить правило
     </button>
   </section>
-  <p v-else>В фильтре нет правила с прямым указанием этого предмета.</p>
+  <section v-else class="rule-preview">
+    <div class="stage"><span class="item-label plain">{{ item.name }}</span></div>
+    <p>Своего правила в фильтре нет, показан обычный вид.</p>
+  </section>
 </template>
 
 <script setup lang="ts">
-import type { ExchangeRates } from '#market/economy';
 import type { Rule } from '#filter/core/studio';
-import type { Market } from '#market/snapshot';
 import type { useRuleLibrary } from '../../composables/use-rule-library.ts';
 import type { TierItem } from '../../market/price-tiers.ts';
 import type { CatalogItem } from '../../studio/catalog.ts';
 
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { Pencil } from 'lucide-vue-next';
-import { catalogPrice } from '../../studio/catalog.ts';
 import { labelStyle } from '../../studio/studio-look.ts';
 
-import CatalogPrice from './CatalogPrice.vue';
-
 const props = defineProps<{
-  rates: ExchangeRates | undefined,
   item: CatalogItem,
   rules: Rule[],
   library: ReturnType<typeof useRuleLibrary>,
-  market: Market | undefined,
 }>();
 const emit = defineEmits<{ edit: [item: TierItem] }>();
 const labels = { show: 'Показ', hide: 'Скрытие', off: 'Выкл.' };
-const index = ref(0);
+const index = defineModel<number>('index', { default: 0 });
 const active = computed(() => props.item.rules[index.value] ?? props.item.rules[0]);
-const price = computed(() => catalogPrice(props.item, props.market, active.value));
 </script>
 
 <style scoped>
-.rule-preview { display: grid; gap: 12px; margin-block: 18px; }
+.rule-preview { display: grid; gap: 10px; }
 label { display: grid; gap: 6px; min-width: 0; color: var(--muted); }
 select { min-width: 0; max-width: 100%; }
-.summary { display: flex; justify-content: space-between; }
+.summary { color: var(--muted); }
 .stage { display: grid; place-items: center; min-block-size: 108px; border-radius: 12px; padding: 12px; }
+.plain { color: rgb(200 200 200); border-color: transparent; background: rgb(0 0 0 / .85); font-size: 19px; }
+p { margin: 0; font-size: 12px; color: var(--quiet); }
 .button { display: flex; gap: 8px; justify-content: center; align-items: center; }
 </style>

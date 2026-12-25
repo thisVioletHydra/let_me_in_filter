@@ -108,6 +108,8 @@ export function catalogItems(rules: Rule[]) {
 
 export type CatalogItem = ReturnType<typeof catalogItems>[number];
 
+export const mechanics = ['Снаряды', 'Цепь', 'Огонь', 'Холод', 'Молния', 'Хаос', 'Крит', 'Броня', 'Мана', 'Скорость'];
+
 const synonyms: Record<string, string> = {
   цепь: 'цеп',
   снаряды: 'снаряд',

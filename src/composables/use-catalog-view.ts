@@ -48,6 +48,10 @@ export function useCatalogView(groups: Ref<Map<string, { labels: Set<string> }>>
 
     const item = new URLSearchParams(window.location.hash.slice(1)).get('item');
     let hash = viewHash(name, label ?? '');
+    // A shared item link keeps its full form: without a group the saved section would take over.
+    if (item && !hash.startsWith('#'))
+      return;
+
     if (item)
       hash += '&' + new URLSearchParams({ item });
 

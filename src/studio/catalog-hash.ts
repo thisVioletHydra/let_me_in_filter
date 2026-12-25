@@ -22,6 +22,13 @@ export function readHashView(): { group?: string, category?: string } {
   return { group: params.get('group') ?? undefined, category: params.get('category') ?? undefined };
 }
 
+// A link that opens the catalog with this item's card.
+export function itemLink(name: string, group = 'Все предметы'): string {
+  const params = new URLSearchParams({ group: slug(group), item: name });
+
+  return `${window.location.origin}${window.location.pathname}#${params.toString()}`;
+}
+
 export function viewHash(nextGroup: string, nextCategory: string): string {
   if (nextGroup === craftGroup)
     return craftHash();

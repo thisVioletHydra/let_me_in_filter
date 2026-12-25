@@ -101,33 +101,10 @@
       </div>
     </section>
     <aside v-if="!metrics && group !== 'Стратегии фарма' && group !== 'Таблички' && group !== 'Diamond Jewels' && current && !chance && !magic && !sockets && !progression && !kulemak && !diamond" class="detail" :key="current.name">
-      <div class="heading">
-        <button class="back" @click="inspecting = false"><ChevronLeft :size="18" /> Назад</button>
-        <ItemCrumbs :group="current.group" :label="current.label" @open="openCrumb(current, $event)" />
-        <button class="favorite" aria-label="В избранное" :aria-pressed="favorites.includes(current.name)" @click="favorite(current.name)"><Star :size="19" /></button>
-      </div>
-      <img draggable="false" v-if="spriteFor(current.name)" class="portrait" :src="spriteFor(current.name)" alt="">
-      <h1 class="pair"><span lang="en">{{ current.name }}</span><span lang="ru">{{ current.info?.ru }}</span></h1>
-      <p class="pair"><span lang="en">{{ current.en?.kind }}</span><span lang="ru">{{ current.info?.kind }}</span></p>
-      <p v-if="current.level">Уровень камня {{ current.level }}</p>
-      <p v-if="current.info?.requires || current.en?.requires" class="pair"><span lang="en">{{ current.en?.requires }}</span><span lang="ru">{{ current.info?.requires }}</span></p>
-      <div v-if="current.enLines.length === current.lines.length" class="stats">
-        <p v-for="(line, index) in current.lines" :key="line" class="pair" :class="{ hit: terms.length && line === matchingLine(current.lines, terms) }">
-          <span lang="en">{{ current.enLines[index] }}</span><span lang="ru">{{ line }}</span>
-        </p>
-      </div>
-      <div v-else class="stats">
-        <p v-for="line in current.enLines" :key="line" lang="en">{{ line }}</p>
-        <p v-for="line in current.lines" :key="line" lang="ru" :class="{ hit: terms.length && line === matchingLine(current.lines, terms) }">{{ line }}</p>
-      </div>
-      <p v-if="current.price === undefined && !current.info?.priceNote">Рыночной цены в снимке нет.</p>
-      <CatalogRules :rates="rates" :item="current" :rules="rules" :library="library" :market="market" @edit="emit('edit', $event)" />
-      <template v-if="similar.length">
-        <h3>Похожие предметы</h3>
-        <button v-for="item in similar" :key="item.name" class="related" @click="choose(item)">
-          <img draggable="false" v-if="spriteFor(item.name)" :src="spriteFor(item.name)" alt="">{{ item.name }}
-        </button>
-      </template>
+      <button class="back" @click="inspecting = false"><ChevronLeft :size="18" /> Назад</button>
+      <ItemDetail :item="current" :siblings="results" :hit="terms.length ? matchingLine(current.lines, terms) : ''" :favorite="favorites.includes(current.name)"
+        :rates="rates" :market="market" :rules="rules" :library="library" :sprite-for="spriteFor"
+        @choose="choose" @favorite="favorite(current.name)" @crumb="openCrumb(current, $event)" @edit="emit('edit', $event)" />
     </aside>
   </main>
 </template>
@@ -144,7 +121,7 @@ import { Activity, ChartNoAxesColumnIncreasing, ChevronLeft, CircleDot, Clock3, 
 import { defineAsyncComponent, computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { marketGroup } from '#filter/core/studio';
 import { useCatalogHistory } from '../../composables/use-catalog-history.ts';
-import { catalogGroups, comparePrices, tiers, tierRank, catalogPrice, catalogItems, gemLevel, matchingLine, searchTerms } from '../../studio/catalog.ts';
+import { catalogGroups, comparePrices, mechanics, tiers, tierRank, catalogPrice, catalogItems, gemLevel, matchingLine, searchTerms } from '../../studio/catalog.ts';
 import { vCatalogIcon } from '../../studio/catalog-icon.ts';
 import { parseLookup } from '../../studio/extractor.ts';
 import { prefetchSections } from './prefetch-sections.ts';
@@ -153,8 +130,7 @@ import { paint, rgb } from '../../studio/studio-look.ts';
 import { readStudioState, writeStudioState } from '../../composables/use-studio-state.ts';
 import { useCatalogView } from '../../composables/use-catalog-view.ts';
 import CatalogPrice from './CatalogPrice.vue';
-import CatalogRules from './CatalogRules.vue';
-import ItemCrumbs from './ItemCrumbs.vue';
+import ItemDetail from './ItemDetail.vue';
 import UniquesError from './UniquesError.vue';
 import UniquesLoading from './UniquesLoading.vue';
 
@@ -268,7 +244,6 @@ const scoped = computed(() => {
 
   return items.value.filter((item) => item.group === group.value && (!category.value || category.value === item.label));
 });
-const mechanics = ['Снаряды', 'Цепь', 'Огонь', 'Холод', 'Молния', 'Хаос', 'Крит', 'Броня', 'Мана', 'Скорость'];
 const effects = computed(() => mechanics.filter((tag) => scoped.value.some((item) => item.text.includes(searchTerms(tag)[0]))));
 const terms = computed(() => {
   const raw = query.value.trim().toLowerCase();
@@ -321,16 +296,9 @@ const results = computed(() => {
   return matches.sort((a, b) => Number(b.title.includes(term)) - Number(a.title.includes(term)));
 });
 const current = computed(() => results.value.find((item) => item.name === selected.value) ?? results.value[0]);
-const similar = computed(() => {
-  const item = current.value;
-  if (item === undefined)
-    return [];
-
-  const tags = mechanics.filter((tag) => item.text.includes(searchTerms(tag)[0]));
-
-  return results.value.filter((other) => other.name !== item.name && other.label === item.label
-    && (!tags.length || tags.some((tag) => other.text.includes(searchTerms(tag)[0])))).slice(0, 4);
-});
+// A shared link (#group=all&item=…) opens the card of that item.
+const linked = new URLSearchParams(window.location.hash.slice(1)).get('item');
+if (linked && group.value !== 'Уникальные') [selected.value, inspecting.value] = [linked, true];
 
 watch([query, group, category, effect, tier, status, order], () => {
   tiles.value?.scrollTo(0, 0);

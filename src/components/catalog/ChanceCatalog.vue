@@ -39,24 +39,30 @@
       </div>
     </div>
     <aside v-if="current && chosen" ref="detail">
-      <small>Белая база</small>
-      <h2>{{ current.base }}</h2>
-      <p>{{ current.ru }} · обычная редкость</p>
-      <div v-if="chosen.status === 'listed'" class="recipe">
-        <img :src="spriteFor(current.base)" :alt="current.base" draggable="false">
-        + <img :src="spriteFor('Orb of Chance')" alt="Сфера удачи" draggable="false">
-        <ArrowRight :size="20" />
-        <img v-if="chosen.icon" :src="chosen.icon" alt="" draggable="false" referrerpolicy="no-referrer">
-      </div>
-      <h2 class="gold">{{ chosen.name }}</h2>
-      <p>{{ chosen.guide?.title }}</p>
-      <p v-if="chosen.price">≈ <CatalogPrice compact :rates="rates" :divines="chosen.price" /></p>
-      <p v-for="mod in chosen.mods" :key="mod" class="mod">{{ mod }}</p>
-      <ChanceEvidence :status="chosen.status" />
-      <p v-if="chosen.report">{{ chosen.report.note }} <a :href="chosen.report.url" target="_blank" rel="noopener">Reddit ↗</a></p>
-      <p>Шанс успеха неизвестен. Цена по poe.ninja не отражает вероятность.</p>
-      <button v-if="current.rule" class="edit" @click="emit('edit', { name: current.base, rule: current.rule })">Правило базы №{{ current.rule.id }} →</button>
-      <a :href="'https://www.poe2wiki.net/wiki/' + encodeURIComponent(chosen.name.replaceAll(' ', '_'))" target="_blank" rel="noopener">Проверить на PoE2 Wiki ↗</a>
+      <ItemSidebar :name="{ en: chosen.name, ru: chosen.guide?.title }" :lines="chosen.lines" :share-url="itemLink(chosen.name, 'Экипировка')" :db-path="chosen.guide?.url"
+        :facts="[{ en: 'Unique item', ru: 'Уникальный предмет' }, { en: `Base: ${current.base}`, ru: `База: ${current.ru ?? current.base}` }]">
+        <template #crumbs>
+          <button type="button" class="crumb-link" @click="emit('back')">Все предметы</button> / Сфера удачи
+        </template>
+        <template #icon><img v-if="chosen.icon" class="art" :src="chosen.icon" alt="" draggable="false" referrerpolicy="no-referrer"></template>
+        <template #ground>
+          <div class="stage"><span class="item-label white-base">{{ current.base }}</span></div>
+          <p>Сфера применяется к белой базе.</p>
+          <div v-if="chosen.status === 'listed'" class="recipe">
+            <img :src="spriteFor(current.base)" :alt="current.base" draggable="false">
+            + <img :src="spriteFor('Orb of Chance')" alt="Сфера удачи" draggable="false">
+            <ArrowRight :size="20" />
+            <img v-if="chosen.icon" :src="chosen.icon" alt="" draggable="false" referrerpolicy="no-referrer">
+          </div>
+        </template>
+        <template #price><PriceLine :divines="chosen.price" :rates="rates" :fetched-at="fetchedAt" /></template>
+        <template #useful>
+          <ChanceEvidence :status="chosen.status" />
+          <p v-if="chosen.report">{{ chosen.report.note }} <a :href="chosen.report.url" target="_blank" rel="noopener">Reddit ↗</a></p>
+          <p>Шанс успеха неизвестен. Цена по poe.ninja не отражает вероятность.</p>
+          <button v-if="current.rule" class="edit" @click="emit('edit', { name: current.base, rule: current.rule })">Правило базы №{{ current.rule.id }} →</button>
+        </template>
+      </ItemSidebar>
     </aside>
   </section>
 </template>
@@ -68,13 +74,16 @@ import type { CatalogItem } from '../../studio/catalog.ts';
 
 import { ArrowRight, Search } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef, watch } from 'vue';
-import { items as prices } from '../../data/uniques.json';
+import { items as prices, fetchedAt } from '../../data/uniques.json';
 import { chanceStatus, evidence, reportFor } from '../../studio/chance-evidence.ts';
 import { expensiveBases, recipes, saveBases, selectedBases, topPrice } from '../../studio/chance-preset.ts';
 
 import guideData from '../../data/unique-guide.json';
 import ChanceEvidence from './ChanceEvidence.vue';
 import CatalogPrice from './CatalogPrice.vue';
+import ItemSidebar from '../item/ItemSidebar.vue';
+import PriceLine from '../item/PriceLine.vue';
+import { itemLink } from '../../studio/catalog-hash.ts';
 
 const props = defineProps<{
   items: (CatalogItem & { price?: number })[],
@@ -108,16 +117,16 @@ function save(): void {
 }
 
 const query = ref('');
-const selected = ref('');
+const selected = ref(new URLSearchParams(window.location.hash.slice(1)).get('item') ?? '');
 const search = useTemplateRef<HTMLInputElement>('search');
 const catalog = recipes.map(({ base, names }) => {
   const targets = names.map((name) => {
     const item = prices.find((entry) => entry.name === name && entry.base === base);
     const guide = guides.get(name + ' ' + base);
     const translations: Record<string, string> = guide?.mods ?? {};
-    const mods = item?.mods.map((mod) => translations[mod] || mod) ?? [];
+    const lines = item?.mods.map((mod) => ({ en: mod, ru: translations[mod] })) ?? [];
 
-    return { name, report: reportFor(base, name), status: chanceStatus(base, name), guide, mods, price: item?.price, icon: item?.icon };
+    return { name, report: reportFor(base, name), status: chanceStatus(base, name), guide, lines, price: item?.price, icon: item?.icon };
   });
 
   const listed = targets.filter((target) => target.status === 'listed');
