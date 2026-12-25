@@ -72,10 +72,29 @@ function levelingCurrencyRules(names: string[]): string[] {
   return rules;
 }
 
-function mapCurrencyRules(pools: ReturnType<typeof marketPools>): string[] {
+// The price tier Chaos Orb is in now; D when the market does not quote it.
+function chaosTier(pools: ReturnType<typeof marketPools>): typeof tiers[number][0] {
   const currency = pools.get('Currency');
   const chaos = currency?.quotes.find(({ name }) => name === 'Chaos Orb');
-  const tier = currency && chaos ? pooledTier(chaos.divines, currency.cutoffs) : 'D';
+
+  return currency && chaos ? pooledTier(chaos.divines, currency.cutoffs) : 'D';
+}
+
+// Vaal Orb keeps its fixed look, but sounds like Chaos Orb does now.
+function withChaosSound(fallback: string, pools: ReturnType<typeof marketPools>): string {
+  const sound = currencyActions(chaosTier(pools)).filter((line) => line.startsWith('PlayAlertSound '));
+
+  return fallback.split(/\r?\n\r?\n/u).map((block) => {
+    const lines = block.split(/\r?\n/u);
+    if (!lines.some((line) => line.trim() === 'BaseType == "Vaal Orb"'))
+      return block;
+
+    return lines.flatMap((line) => line.trim().startsWith('PlayAlertSound ') ? sound : [line]).join('\n');
+  }).join('\n\n');
+}
+
+function mapCurrencyRules(pools: ReturnType<typeof marketPools>): string[] {
+  const tier = chaosTier(pools);
   const colors = currencyActions(tier).filter((line) => /^Set(?:Text|Border|Background)Color /u.test(line));
 
   return mapCurrency.map((name) => [
@@ -248,5 +267,5 @@ export function renderFilter(market: Market, fallback: string): { filter: string
 
   blocks.push(...unpricedLineageRules(new Set(market.quotes.map(({ name }) => name))));
 
-  return { filter: styleForgemarks([header, ...mapCurrencyRules(pools), ...levelingCurrencyRules(lowCurrency), corruptedEssenceRule(market), ...blocks, fallback.trim(), ''].join('\n\n')), items };
+  return { filter: styleForgemarks([header, ...mapCurrencyRules(pools), ...levelingCurrencyRules(lowCurrency), corruptedEssenceRule(market), ...blocks, withChaosSound(fallback, pools).trim(), ''].join('\n\n')), items };
 }
