@@ -47,6 +47,14 @@
           </div>
         </div>
         <template v-if="!guide">
+          <details class="sustain">
+            <summary><Repeat :size="18" />Как сустейнить</summary>
+            <CrystalPlanner v-if="mechanic.id === 'vaal'" v-model:client="client" part="sustain" :league="market?.league" />
+            <template v-else-if="sustain">
+              <p><ItemText :text="sustain.text" /></p>
+              <TradeButtons v-if="sustain.buy.length" :buy="sustain.buy" :league="market?.league" />
+            </template>
+          </details>
           <button class="choice" v-for="(option,i) in mechanic.guides" :key="option.title" @click="route = mechanic.id + '/' + guideId(option, i)">
             <img :src="art(thumbnails.get(option.plan) ?? front.get(mechanic.id) ?? mechanic.id)" alt="" draggable="false">
             <span><strong><ItemText :text="option.title" passive /></strong><ItemText :text="option.goal" passive /><span class="income" :class="incomeTone(option)"><IncomeText :text="incomeOf(option)?.text" :icon="spriteFor('Divine Orb')" /></span></span>
@@ -55,14 +63,14 @@
           <TempleCombos v-if="mechanic.id === 'vaal'" />
         </template>
         <template v-else>
-          <CrystalPlanner v-model="spending" v-model:client="client" :rush="guide.plan === 'rush'" v-if="mechanic.id === 'vaal'" :league="market?.league" />
-          <FarmCycle v-else-if="preparation" :key="route" v-model="spending" v-model:client="client"
-            :plan="preparation" :localize="localized" :icon="front.get(mechanic.id) ?? mechanic.id" :mechanic="mechanic.id" :art="mechanic.art" :league="market?.league" :sprite-for="spriteFor" />
-          <div v-if="spending && !preparation" class="strategy-summary">
+          <CrystalPlanner v-if="mechanic.id === 'vaal'" v-model:client="client" part="run" :rush="guide.plan === 'rush'" :league="market?.league" />
+          <FarmCycle v-else-if="preparation" :key="route" v-model:client="client" :skip="covered"
+            :plan="preparation" :localize="localized" :icon="front.get(mechanic.id) ?? mechanic.id" :mechanic="mechanic.id" :league="market?.league" :sprite-for="spriteFor" />
+          <div v-if="!preparation" class="strategy-summary">
             <span aria-hidden="true">!</span>
             <div><strong>Суть стратегии</strong><p>{{ guide.summary }}</p></div>
           </div>
-          <template v-if="spending">
+          <template v-if="guide">
             <TemplePlan v-if="guide.plan" :key="guide.plan" :plan="guide.plan" />
             <h2>Порядок действий</h2>
             <ol><StepCard v-for="(step,i) in guide.steps" :key="i" :number="i+1" :step="{ ...step, text: localized(step.text) }" :league="market?.league" /></ol>
@@ -96,7 +104,7 @@
 import type { ExchangeRates } from '#market/economy';
 import type { Market } from '../../market/snapshot.ts';
 
-import { ChevronRight } from 'lucide-vue-next';
+import { ChevronRight, Repeat } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import strategies from '../../data/farm-strategies.json';
@@ -110,6 +118,7 @@ import ListCard from './ListCard.vue';
 import RunBudget from './RunBudget.vue';
 import StepCard from './StepCard.vue';
 import TempleCombos from './TempleCombos.vue';
+import TradeButtons from './TradeButtons.vue';
 import TemplePlan from './TemplePlan.vue';
 
 const props = defineProps<{
@@ -122,12 +131,9 @@ const emit = defineEmits<{ back: [], open: [name: string] }>();
 const route = defineModel<string>({ required: true });
 const view = useTemplateRef('view');
 const order = ref<'default' | 'difficulty' | 'budget' | 'income'>('default');
-const spending = ref(false);
 const client = ref<'EN' | 'RU'>(localStorage.getItem('temple-client') === 'RU' ? 'RU' : 'EN');
 
 watch(client, (language) => localStorage.setItem('temple-client', language));
-
-watch(route, () => { spending.value = false; });
 
 const count = strategies.reduce((total, m) => total + m.guides.length, 0);
 const verdictLabel: Record<string, string> = { works: 'Работает', disputed: 'Спорно', fake: 'Пиздёж' };
@@ -166,6 +172,12 @@ const routeNumber = computed(() => {
 });
 const guide = computed(() => mechanic.value?.guides[routeNumber.value - 1]);
 const preparation = computed(() => guide.value && 'preparation' in guide.value ? guide.value.preparation : undefined);
+
+const sustain = computed(() => mechanic.value && 'sustain' in mechanic.value ? mechanic.value.sustain : undefined);
+const covered = computed(() => [
+  ...(sustain.value?.buy ?? []).map(row => row.type),
+  ...(guide.value?.steps ?? []).flatMap(step => 'buy' in step ? (step.buy as { type: string }[]).map(row => row.type) : []),
+]);
 
 function localized(text: string): string {
   const plan = preparation.value;

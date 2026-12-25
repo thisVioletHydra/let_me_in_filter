@@ -1,16 +1,13 @@
 <template>
-  <section ref="stages" class="cycle">
-    <GuideStages v-model="spending" v-model:client="client" start-label="Подготовка" end-label="Прохождение"
-      :start="plan.start" :end="plan.end" :art="art" :title="spending ? 'Как получить награду' : 'Как подготовить запуск'" />
+  <section class="cycle">
+    <ClientToggle v-model:client="client" title="Под этот маршрут" />
     <div class="flow">
       <span><MapPinned /><ItemText :text="plan.flow[0]" /></span><ChevronRight />
       <span><img :src="base + icon + '.webp'" draggable="false" alt=""><ItemText :text="plan.flow[1]" /></span><ChevronRight />
       <span><Trophy /><ItemText :text="plan.flow[2]" /></span>
     </div>
-    <div v-if="!spending">
-      <h3>С чего начать</h3>
+    <div>
       <div class="group">
-        <div class="row"><h4><Compass />Где искать</h4><ItemText :text="localize(plan.source)" /></div>
         <div class="row"><h4><ListChecks />Перед запуском</h4><ItemText :text="localize(plan.check)" /></div>
         <details>
           <summary><Copy />Названия в игре <small>{{ client }}</small></summary>
@@ -21,8 +18,8 @@
           <p><ItemText text="В убежище открой устройство карт и выбери узел Атласа. Положи путевой камень в большую ячейку, плитку — в свободную малую. Если ячейки закрыты, камень с шестью свойствами откроет три. Проверь итоговые свойства перед запуском." /></p>
         </details>
       </div>
-      <h3>Торговля · {{ league }}</h3>
-      <div class="group">
+      <h3 v-if="trade.length || plan.modifier">Купить под этот маршрут · {{ league }}</h3>
+      <div v-if="trade.length || plan.modifier" class="group">
         <div v-for="item in trade" :key="item.label ?? item.EN" class="row">
           <h4><ShoppingBag /><ItemText :text="item.label ?? purpose(item.EN)" /></h4>
           <div>
@@ -56,7 +53,6 @@
           <CopyTerm v-for="node in plan.passives" :key="node.EN" label="Узел Атласа" :text="node[client]" />
         </details>
       </div>
-      <button class="buy" @click="proceed">{{ plan.end }}<ArrowRight /></button>
     </div>
   </section>
 </template>
@@ -64,39 +60,32 @@
 <script setup lang="ts">
 import type strategies from '../../data/farm-strategies.json';
 
-import { ArrowRight, ChevronRight, Compass, Copy, Layers, Lightbulb, ListChecks, MapPinned, Network, Package, ShoppingBag, Trophy } from 'lucide-vue-next';
-import { computed, useTemplateRef } from 'vue';
+import { ChevronRight, Copy, Layers, Lightbulb, ListChecks, MapPinned, Network, Package, ShoppingBag, Trophy } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 import ItemText from '../shared/ItemText.vue';
 import ModTerm from '../shared/ModTerm.vue';
 import CopyTerm from './CopyTerm.vue';
-import GuideStages from './GuideStages.vue';
+import ClientToggle from './ClientToggle.vue';
 import TradeMark from '../shared/TradeMark.vue';
 
 type Guide = (typeof strategies)[number]['guides'][number];
 type Plan = Extract<Guide, { preparation: unknown }>['preparation'];
 type Purchase = { EN: string, RU: string, label?: string, stats?: string[] };
 
-const { plan, league = 'Conquerors of Wraeclast', mechanic } = defineProps<{
+const { plan, league = 'Conquerors of Wraeclast', mechanic, skip } = defineProps<{
   plan: Plan,
   localize: (text: string) => string,
   league?: string,
   mechanic: string,
-  art: string,
+  skip: string[],
   icon: string,
   spriteFor: (name: string) => string | undefined,
 }>();
 const client = defineModel<'EN' | 'RU'>('client', { required: true });
-const spending = defineModel<boolean>({ required: true });
-const stages = useTemplateRef('stages');
 const base = import.meta.env.BASE_URL + 'farm-guides/';
 const tablet = computed(() => plan.trade.find(item => item.EN.endsWith(' Tablet')));
 const usesTablet = computed(() => Boolean(tablet.value || plan.modifier));
-
-function proceed(): void {
-  spending.value = true;
-  stages.value?.scrollIntoView({ block: 'start' });
-}
 
 function isTrial(name: string): boolean {
   return name === 'Djinn Barya' || name === 'Inscribed Ultimatum';
@@ -124,7 +113,8 @@ function purpose(name: string): string {
   return labels.get(name) ?? (tablet.value ? 'Для следующего этапа' : 'Предмет входа');
 }
 
-const trade = computed((): Purchase[] => plan.trade);
+// What the league row or the steps already sell is not offered twice.
+const trade = computed((): Purchase[] => plan.trade.filter(item => !skip.includes(item.EN)));
 
 function search(item?: Purchase, stats: string[] = [], anyTablet = false): string {
   const isTablet = anyTablet || item?.EN.endsWith(' Tablet');

@@ -1,9 +1,7 @@
 <template>
-  <section class="crystals" ref="stages">
-    <GuideStages v-model="spending" v-model:client="client" start-label="Атлас" end-label="Храм"
-      start="Собрать кристаллы" end="Потратить кристаллы" art="cinematic"
-      :title="spending ? '6 кристаллов → 1 вход в храм' : 'От карты до шести зарядов'" />
-    <div v-show="!spending">
+  <section class="crystals">
+    <ClientToggle v-model:client="client" :title="part === 'sustain' ? '6 кристаллов → 1 вход в храм' : 'Запуск храма'" />
+    <div v-if="part === 'sustain'">
       <div class="flow">
         <span><MapPinned />Карта</span><ChevronRight />
         <span><RadioTower />Маяки</span><ChevronRight />
@@ -64,7 +62,6 @@
           <h4><Repeat />Следующий шаг</h4>
           <p v-if="validStock < 6">Если зарядов меньше шести, открой следующую карту с новым камнем. <template v-if="!city">Проверь остаток применений плитки.</template></p>
           <p v-else>Запаса хватает на вход в храм.</p>
-          <button class="buy" @click="showTemple"><img draggable="false" :src="base + 'queen.webp'" alt="">К запуску храма <ArrowRight /></button>
         </div>
       </div>
       <h3>Фарм сериями</h3>
@@ -98,7 +95,7 @@
       <a href="https://mobalytics.gg/poe-2/guides/vaal-crystal-farming-temple" target="_blank" rel="noopener">Маршрут Mobalytics ↗</a> ·
       <a href="https://poe2db.tw/us/Tablet" target="_blank" rel="noopener">Свойства скрижалей ↗</a>
     </div>
-    <div v-if="spending">
+    <div v-else>
       <p>Через точку перемещения отправляйся в {{ names.ruins }}. На пульте храма проверь уровень зоны, расставь комнаты по схеме ниже и запусти храм.</p>
       <div v-if="rush" class="flow rooms">
         <span><img draggable="false" :src="base + 'architect.webp'" alt="">Архитектор</span><ChevronRight />
@@ -115,23 +112,16 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowRight, Calculator, Castle, ChevronRight, Copy, DoorOpen, Gem, Info, KeyRound, Layers, LogOut, MapPinned, Network, RadioTower, Repeat, ShoppingBag, Square } from 'lucide-vue-next';
-import { computed, ref, useTemplateRef } from 'vue';
+import { Calculator, Castle, ChevronRight, Copy, DoorOpen, Gem, Info, KeyRound, Layers, LogOut, MapPinned, Network, RadioTower, Repeat, ShoppingBag, Square } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 
 import CopyTerm from './CopyTerm.vue';
 import ItemText from '../shared/ItemText.vue';
-import GuideStages from './GuideStages.vue';
+import ClientToggle from './ClientToggle.vue';
 import TradeMark from '../shared/TradeMark.vue';
 
-const spending = defineModel<boolean>({ required: true });
 const city = ref(false);
 const base = import.meta.env.BASE_URL + 'farm-guides/';
-const stages = useTemplateRef('stages');
-
-function showTemple(): void {
-  spending.value = true;
-  stages.value?.scrollIntoView({ block: 'start' });
-}
 
 const client = defineModel<'EN' | 'RU'>('client', { required: true });
 
@@ -166,7 +156,7 @@ const names = computed(() => client.value === 'EN' ? {
   stability: 'Уменьшенная дестабилизация',
   military: 'Военные подкрепления',
 });
-const { league = 'Conquerors of Wraeclast' } = defineProps<{ league?: string, rush: boolean }>();
+const { league = 'Conquerors of Wraeclast' } = defineProps<{ league?: string, rush?: boolean, part: 'sustain' | 'run' }>();
 const runs = ref(1);
 const stock = ref(0);
 const validStock = computed(() => Number.isInteger(stock.value) && stock.value >= 0 && stock.value <= 60 ? stock.value : 0);

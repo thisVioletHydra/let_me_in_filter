@@ -16,12 +16,7 @@ button[aria-pressed="true"] { background:#aaccff; color:#102038; font-weight:700
 .buy:hover { background:#5a3d22; border-color:#ffb86b }
 .buy svg,.paths svg { width:18px; height:18px }
 .buy img { width:28px; height:28px }
-nav,.paths { display:grid; grid-template-columns:1fr 1fr; gap:clamp(10px,1.6cqw,20px); margin:18px 0 }
-nav { scroll-margin:15px; margin:0 0 clamp(24px,3cqw,36px) }
-nav button { position:relative; isolation:isolate; overflow:hidden; padding:22px; font-size:clamp(16px,2cqw,22px); font-weight:700; text-align:left; border-radius:14px }
-nav button img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-1; opacity:.6; mask-image:linear-gradient(90deg,transparent,#000) }
-nav button[aria-pressed=true] { background:#392525; border-color:#ffad73; color:white; box-shadow:inset 0 -3px #ffad73 }
-nav small { color:#ffd2a4; margin:0 0 5px; font-size:13px }
+.paths { display:grid; grid-template-columns:1fr 1fr; gap:clamp(10px,1.6cqw,20px); margin:18px 0 }
 .flow,.counter,.paths button { display:flex; align-items:center; justify-content:center; gap:10px }
 .flow { margin:22px 0; background:linear-gradient(110deg,#17243a99,#31223799); border:1px solid #ffffff12; border-radius:14px; padding:clamp(18px,2.3cqw,28px) 4px }
 .flow > span { flex:1; display:grid; justify-items:center; text-align:center; gap:14px; font-weight:600 }
@@ -36,7 +31,6 @@ nav small { color:#ffd2a4; margin:0 0 5px; font-size:13px }
 .counter button:disabled { opacity:.45 }
 .rooms img { width:58px; height:58px; object-fit:contain }
 @container (max-width:600px) {
-  nav button { padding:12px 9px; font-size:15px }
   .flow { gap:0; font-size:13px }
   .paths { grid-template-columns:1fr }
   .rooms img { width:42px; height:42px }
