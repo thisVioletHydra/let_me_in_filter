@@ -10,8 +10,13 @@ const resolvedCommitId = `\0${commitId}`;
 const execFile = util.promisify(childProcess.execFile);
 const datesId = 'virtual:studio-data-dates';
 const resolvedDatesId = `\0${datesId}`;
-// The chance preset runs at start-up but only needs prices per base, not the half-megabyte unique snapshot.
-const chanceId = '\0virtual:chance-prices';
+// Two modules run at start-up and need a few fields of the half-megabyte unique snapshot, not all of it.
+const startupUniques = {
+  'chance-preset': { id: '\0virtual:chance-prices', fields: ['name', 'base', 'price'] },
+  'unique-chips': { id: '\0virtual:unique-chips', fields: ['name', 'base', 'icon'] },
+};
+// Price history the site never shows.
+const unusedFields = new Set(['samples', 'change']);
 // Data without its own date field. «Метрики» shows the day the file last changed instead.
 const undated = {
   kulemak: 'src/data/kulemak.json',
@@ -50,6 +55,8 @@ export function studioBuild(): Plugin {
 
   return {
     name: 'let-me-in-studio-build',
+    // Sees the JSON text before Vite turns it into a module.
+    enforce: 'pre',
     configResolved: (config) => {
       root = config.root;
     },
@@ -57,8 +64,11 @@ export function studioBuild(): Plugin {
       // Before Vite's own resolver, which would otherwise take the relative JSON path.
       order: 'pre',
       handler: (id, importer) => {
-        if (id.endsWith('data/uniques.json') && importer?.endsWith('/studio/chance-preset.ts'))
-          return chanceId;
+        const startup = id.endsWith('data/uniques.json')
+          ? Object.entries(startupUniques).find(([name]) => importer?.endsWith(`/${name}.ts`))
+          : undefined;
+        if (startup)
+          return startup[1].id;
 
         if (id === datesId)
           return resolvedDatesId;
@@ -69,13 +79,22 @@ export function studioBuild(): Plugin {
         return undefined;
       },
     },
+    transform: (code, id) => {
+      if (!id.endsWith('/src/data/uniques.json'))
+        return undefined;
+
+      return { code: JSON.stringify(JSON.parse(code), (key, value: unknown) => unusedFields.has(key) ? undefined : value), map: null };
+    },
     load: async function load(id) {
-      if (id === chanceId) {
+      const startup = Object.values(startupUniques).find((entry) => entry.id === id);
+      if (startup) {
         const file = path.join(root, 'src/data/uniques.json');
         this.addWatchFile(file);
-        const { items }: { items: { name: string, base: string, price: number | null }[] } = JSON.parse(await fsPromises.readFile(file, 'utf8'));
+        const { items }: { items: Record<string, unknown>[] } = JSON.parse(await fsPromises.readFile(file, 'utf8'));
+        const mentioned: string[] = JSON.parse(await fsPromises.readFile(path.join(root, 'src/data/mentioned-uniques.json'), 'utf8'));
+        const wanted = id.endsWith('unique-chips') ? items.filter((item) => mentioned.includes(String(item.name))) : items;
 
-        return `export const items = ${JSON.stringify(items.map(({ name, base, price }) => ({ name, base, price })))};`;
+        return `export const items = ${JSON.stringify(wanted.map((item) => Object.fromEntries(startup.fields.map((field) => [field, item[field]]))))};`;
       }
 
       if (id === resolvedDatesId)
