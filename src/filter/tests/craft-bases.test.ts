@@ -40,6 +40,7 @@ for (const path of ['../data/originFilter.filter', '../../../pages-data/let_me_i
     for (const rule of rules.filter((entry) => entry.lines.some((line) => line.includes('140 77 235')))) {
       assert.match(rule.header, /Magic bases|White craft bases/u);
     }
+
     assert.equal(header({ rarity: 'Rare', identified: false, unidentifiedItemTier: 5, sockets: 3, quality: 25 }), 'Show # Equipment tier 5');
     assert.doesNotMatch(header({ rarity: 'Unique', sockets: 3, quality: 25 }), /craft bases|Extra socket/iu);
   });

@@ -131,6 +131,7 @@ async function draw(): Promise<void> {
 const observer = new ResizeObserver(() => void draw());
 onMounted(() => {
   if (canvas.value !== null) observer.observe(canvas.value);
+
   if (frame.value !== null) observer.observe(frame.value);
 });
 // Другой рецепт той же высоты не меняет размер холста, поэтому линии перерисовываем сами.
@@ -143,9 +144,11 @@ function quote(name: string): number | undefined {
 
 function costOf(names: string[]): number | undefined {
   let sum = 0;
+
   for (const name of names) {
     const value = quote(name);
     if (value === undefined) return undefined;
+
     sum += value;
   }
 

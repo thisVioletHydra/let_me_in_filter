@@ -62,12 +62,12 @@
 </template>
 
 <script setup lang="ts">
-import ItemText from '../shared/ItemText.vue';
 import type strategies from '../../data/farm-strategies.json';
 
 import { ArrowRight, ArrowUpRight, ChevronRight, Compass, Copy, Layers, Lightbulb, ListChecks, MapPinned, Network, Package, ShoppingBag, Trophy } from 'lucide-vue-next';
 import { computed, useTemplateRef } from 'vue';
 
+import ItemText from '../shared/ItemText.vue';
 import CopyTerm from './CopyTerm.vue';
 import GuideStages from './GuideStages.vue';
 

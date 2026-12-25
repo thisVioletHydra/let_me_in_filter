@@ -1,10 +1,10 @@
 import type { Drop } from '../../studio/drop-preview.ts';
 
-import prices from '../../data/socket-prices.json' with { type: 'json' };
 import { extraSockets } from '../../studio/extra-sockets.ts';
 import { previewDrop } from '../../studio/drop-preview.ts';
 import { parseFilter, tags } from '../core/studio.ts';
 
+import prices from '../../data/socket-prices.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import fsPromises from 'node:fs/promises';
 import test from 'node:test';
@@ -57,6 +57,7 @@ for (const path of ['../data/originFilter.filter', '../../../pages-data/let_me_i
 
 test('every priced variant wears the tier of its price', async () => {
   const { rules } = parseFilter(await fsPromises.readFile(new URL('../data/originFilter.filter', import.meta.url), 'utf8'));
+
   for (const [rarity, word] of [['normal', 'Normal'], ['magic', 'Magic']] as const) {
     const listed = rules.filter((rule) => rule.header.startsWith('Show # Extra socket') && rule.lines.some((line) => line.trim() === `Rarity ${word}`))
       .flatMap((rule) => tags(rule, 'BaseType').map((name) => `${name}: ${rule.header.split(' | ')[1] ?? 'green'}`));

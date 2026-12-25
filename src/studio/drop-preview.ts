@@ -83,7 +83,7 @@ function matchCondition(line: string, item: Drop): boolean | undefined {
 
   if (key === 'HasExplicitMod' && operator === '>=' && values[0] === '1') {
     // The game reads no mods from an unidentified item. Russian affix names cannot be compared with the filter's English ones.
-    if (!item.identified)
+    if (item.identified === null || item.identified === undefined)
       return false;
 
     if (item.rarity !== 'Magic' || !item.magicName || /[а-яё]/iu.test(item.magicName))

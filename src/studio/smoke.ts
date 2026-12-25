@@ -1,9 +1,10 @@
 import type { Browser, Page } from 'playwright-core';
 
+import { chromium } from 'playwright-core';
+
 import fsPromises from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
-import { chromium } from 'playwright-core';
 
 // Opens every section of the built site before it is published: `pnpm check:smoke` after `pnpm build --mode pages`.
 // The files are served straight from dist/ and outside requests are blocked, so a slow third party cannot fail it.

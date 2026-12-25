@@ -1,50 +1,11 @@
 <template>
   <main class="catalog" :class="{ inspecting }">
-    <nav aria-label="Категории предметов" class="shelf">
-      <h2><Gem :size="23" /> Loot Studio</h2>
-      <p v-if="commit" class="version">
-        <a :href="`https://github.com/thisVioletHydra/let_me_in_filter/commit/${commit.hash}`" target="_blank" rel="noopener" title="Последнее обновление сайта">{{ commit.hash }}</a>
-        · <time :datetime="commit.date">{{ updatedAt }}</time>
-      </p>
-      <div class="quick">
-        <button v-for="entry in shortcuts" :key="entry.name" :data-tip="entry.name" :aria-label="`${entry.name}: ${entry.count}`" :aria-pressed="group === entry.name" @click="open(entry.name)">
-          <component :is="entry.icon" :size="19" /><small v-if="entry.count" aria-hidden="true">{{ entry.count }}</small>
-        </button>
-      </div>
-      <hr>
-      <h3>Лут и базы</h3>
-      <button class="unique-link" :aria-pressed="group === 'Уникальные'" @click="open('Уникальные')">
-        <Shield :size="18" /> Уникальные
-      </button>
-      <button :aria-pressed="magic" @click="open('Магические базы')"><WandSparkles :size="18" /> Магические базы</button>
-      <button :aria-pressed="group === 'Diamond Jewels'" @click="open('Diamond Jewels')"><Diamond :size="18" /> Diamond Jewels</button>
-      <button :aria-pressed="group === 'Таблички'" @click="open('Таблички')"><Layers :size="18" /> Таблички</button>
-      <button :aria-pressed="sockets" @click="open('Лишние дырки')"><CircleDot :size="18" /> Лишние дырки</button>
-      <button :aria-pressed="progression" @click="open('Уровни карт')"><ChartNoAxesColumnIncreasing :size="18" /> Что скрыто на картах</button>
-      <hr>
-      <h3>Крафт</h3>
-      <button :aria-pressed="group === 'Экипировка'" @click="open('Экипировка')"><img v-if="spriteFor('Orb of Chance')" :src="spriteFor('Orb of Chance')" alt="" draggable="false"><Gem v-else :size="18" />Сфера удачи</button>
-      <div v-if="group === 'Экипировка' && equipment" class="subgroups">
-        <button v-for="label in groups.get(group)?.labels" :key="label" :aria-pressed="category === label" @click="openCategory(label)">{{ label }}</button>
-      </div>
-      <button :aria-pressed="kulemak" @click="open('Кольцо Кулемака')"><img :src="ringIcon" alt="" draggable="false">Кольцо Кулемака</button>
-      <button :aria-pressed="diamond" @click="open('Алмаз суверена')"><img :src="diamondIcon" alt="" draggable="false">Алмаз суверена</button>
-      <hr>
-      <button :aria-pressed="group === 'Стратегии фарма'" @click="open('Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
-      <hr>
-      <h3>Категории</h3>
-      <template v-for="[name, entries] in categories" :key="name">
-        <button :aria-pressed="group === name" @click="toggleGroup(name)">
-          <img draggable="false" v-if="spriteFor(entries.icon)" :src="spriteFor(entries.icon)" alt=""><Gem v-else :size="18" />
-          {{ name }}<small>{{ entries.count }}</small>
-        </button>
-        <div v-if="group === name && folded !== name && entries.labels.size > 1" class="subgroups">
-          <button v-for="label in entries.labels" :key="label" :aria-pressed="category === label" @click="openCategory(label)">{{ label }}</button>
-        </div>
-      </template>
-      <hr>
-      <button :aria-pressed="metrics" @click="open('Метрики')"><Activity :size="18" /> Метрики</button>
-    </nav>
+    <CatalogShelf
+      :group="group" :category="category" :folded="folded" :equipment="equipment"
+      :groups="groups" :categories="categories" :shortcuts="shortcuts" :sprite-for="spriteFor"
+      :ring-icon="ringIcon" :diamond-icon="diamondIcon"
+      @open="open" @toggle="toggleGroup" @subgroup="openCategory"
+    />
     <MetricsPage v-if="metrics" :market-fetched="market?.fetchedAt" :categories="categories.map(([name]) => name)" @back="backHome" @open="openMetric" />
     <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" :rates="rates" @back="backHome" />
     <KulemakRing v-if="kulemak" :icon="ringIcon" :rates="rates" @back="backHome" />
@@ -125,28 +86,23 @@ import type { TierItem } from '../../market/price-tiers.ts';
 import type { useRuleLibrary } from '../../composables/use-rule-library.ts';
 import type { CatalogItem } from '../../studio/catalog.ts';
 
-import { Activity, ChartNoAxesColumnIncreasing, ChevronLeft, CircleDot, Clock3, Diamond, Flame, Gem, Layers, LayoutGrid, List, Search, Shield, Star, WandSparkles } from 'lucide-vue-next';
+import { ChevronLeft, Clock3, Gem, LayoutGrid, List, Search, Star } from 'lucide-vue-next';
 import { defineAsyncComponent, computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { marketGroup } from '#filter/core/studio';
 import { useCatalogHistory } from '../../composables/use-catalog-history.ts';
-import { catalogGroups, comparePrices, mechanics, tiers, tierRank, catalogPrice, catalogItems, gemLevel, matchingLine, searchTerms } from '../../studio/catalog.ts';
+import { catalogGroups, tiers, catalogPrice, catalogItems, gemLevel, matchingLine } from '../../studio/catalog.ts';
 import { vCatalogIcon } from '../../studio/catalog-icon.ts';
-import { parseLookup } from '../../studio/extractor.ts';
 import { prefetchSections } from './prefetch-sections.ts';
 import { paint, rgb } from '../../studio/studio-look.ts';
-
 import { readStudioState, writeStudioState } from '../../composables/use-studio-state.ts';
+import { useCatalogResults } from '../../composables/use-catalog-results.ts';
 import { useCatalogView } from '../../composables/use-catalog-view.ts';
+
 import CatalogPrice from './CatalogPrice.vue';
+import CatalogShelf from './CatalogShelf.vue';
 import ItemDetail from './ItemDetail.vue';
 import UniquesError from './UniquesError.vue';
 import UniquesLoading from './UniquesLoading.vue';
-
-import commit from 'virtual:studio-commit';
-
-const updatedAt = commit
-  ? new Date(commit.date).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
-  : '';
 
 const props = defineProps<{
   rates: ExchangeRates | undefined,
@@ -257,56 +213,18 @@ const scoped = computed(() => {
 
   return items.value.filter((item) => item.group === group.value && (!category.value || category.value === item.label));
 });
-const effects = computed(() => mechanics.filter((tag) => scoped.value.some((item) => item.text.includes(searchTerms(tag)[0]))));
-const terms = computed(() => {
-  const raw = query.value.trim().toLowerCase();
-  if (/^#\d+$/u.test(raw))
-    return [];
-
-  const words = searchTerms(raw);
-  if (items.value.some((item) => words.every((word) => item.text.includes(word))))
-    return words;
-
-  return searchTerms(parseLookup(raw, props.rules).name);
-});
-const results = computed(() => {
-  const words = [...terms.value, ...searchTerms(effect.value)];
-  const ruleNumber = /^#(\d+)$/u.exec(query.value.trim());
-  const matches = scoped.value.flatMap((item) => {
-    if (words.some((word) => !item.text.includes(word)))
-      return [];
-
-    if (status.value === 'none')
-      return !ruleNumber && !tier.value && item.rules.length === 0 ? [item] : [];
-
-    if (!tier.value && !status.value && !ruleNumber)
-      return [item];
-
-    const rules = item.rules.filter((rule) => {
-      if (ruleNumber && props.rules[Number(ruleNumber[1]) - 1] !== rule)
-        return false;
-
-      const sameTier = !tier.value || marketGroup(rule)?.tier === tier.value;
-
-      return sameTier && (!status.value || props.library.ruleStatus(rule) === status.value);
-    });
-
-    return rules.length ? [{ ...item, rules, price: catalogPrice(item, props.market, rules[0]), level: gemLevel(rules[0]) }] : [];
-  });
-
-  // History keeps its own order: the latest item first.
-  if (group.value === 'Недавние')
-    return matches;
-
-  // Items without a price go last, by market tier among themselves.
-  matches.sort((a, b) => comparePrices(a.price, b.price, order.value === 'desc') || tierRank(a.tier) - tierRank(b.tier));
-
-  if (terms.value.length === 0)
-    return matches;
-
-  const term = query.value.trim().toLowerCase();
-
-  return matches.sort((a, b) => Number(b.title.includes(term)) - Number(a.title.includes(term)));
+const { effects, terms, results } = useCatalogResults({
+  items,
+  scoped,
+  group,
+  query,
+  effect,
+  status,
+  tier,
+  order,
+  rules: () => props.rules,
+  market: () => props.market,
+  ruleStatus: (rule) => props.library.ruleStatus(rule),
 });
 const current = computed(() => results.value.find((item) => item.name === selected.value) ?? results.value[0]);
 // A shared link (#group=all&item=…) opens the card of that item.
@@ -324,18 +242,23 @@ function openCategory(label: string): void {
   if (category.value === label)
     return;
 
-  category.value = label; effect.value = ''; query.value = '';
+  category.value = label;
+  effect.value = '';
+  query.value = '';
 }
 
 // The breadcrumb of the item card opens the list the item belongs to and keeps the card on it.
 async function openCrumb(item: CatalogItem, label: string): Promise<void> {
   const card = inspecting.value;
-  browse(item.group); reset(); folded.value = '';
+  browse(item.group);
+  reset();
+  folded.value = '';
   equipment.value = item.group === 'Экипировка';
   category.value = (groups.value.get(item.group)?.labels.size ?? 0) > 1 ? label : '';
   // The view watcher clears the choice, so the item is chosen again after it.
   await nextTick();
-  selected.value = item.name; inspecting.value = card;
+  selected.value = item.name;
+  inspecting.value = card;
 }
 
 // A second click on the open section folds its subcategories; another click opens them again.
@@ -349,13 +272,17 @@ function toggleGroup(name: string): void {
 function open(name: string): void { if (group.value !== name) browse(name); }
 
 function openMetric(name: string, label?: string): void {
-  browse(name); reset();
+  browse(name);
+  reset();
   category.value = label ?? '';
 }
 
 function browse(name: string): void {
-  equipment.value = false; group.value = name;
-  category.value = ''; effect.value = ''; query.value = '';
+  equipment.value = false;
+  group.value = name;
+  category.value = '';
+  effect.value = '';
+  query.value = '';
   // The uniques view keeps its search over a reload; moving there through the menu starts clean.
   if (name === 'Уникальные') writeStudioState({ uniqueView: { ...readStudioState().uniqueView, query: '' } });
 }
@@ -380,12 +307,18 @@ function favorite(name: string): void {
 
 function openItem(name: string): void {
   if (name === 'Grip of Kulemak') return open('Кольцо Кулемака');
+
   const item = items.value.find((entry) => entry.name === name);
-  if (item) { browse(item.group); reset(); query.value = item.name; choose(item); }
+  if (item) { browse(item.group);
+    reset();
+    query.value = item.name;
+    choose(item);
+  }
 }
 
 function choose(item: CatalogItem): void {
-  selected.value = item.name; inspecting.value = true;
+  selected.value = item.name;
+  inspecting.value = true;
   recent.value = [item.name, ...recent.value.filter((name) => name !== item.name)].slice(0, 30);
 }
 

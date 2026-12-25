@@ -59,6 +59,7 @@ const rarities = new Map([
 function containedBase(name: string, bases: Iterable<string>) {
   const padded = ' ' + name + ' ';
   let found: string | undefined;
+
   for (const entry of bases) {
     if (padded.includes(' ' + entry.toLowerCase() + ' ') && entry.length > (found?.length ?? 0))
       found = entry;
@@ -73,6 +74,7 @@ export type ItemLine = { text: string, tier: string | undefined };
 function describeItem(lines: string[]): ItemLine[] {
   const result: ItemLine[] = [];
   let tier: string | undefined;
+
   for (const line of lines) {
     if (line.startsWith('{')) {
       tier = /\((?:Tier|Уровень|Тир|Ранг): (\d+)\)/iu.exec(line)?.[1];

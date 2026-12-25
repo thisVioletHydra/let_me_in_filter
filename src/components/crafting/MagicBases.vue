@@ -296,6 +296,7 @@ watch(parsed, result => {
 // A later paste can arrive while the page is already open.
 watch(pendingCraft, (text) => {
   if (text) raw.value = text;
+
   pendingCraft.value = '';
 }, { immediate: true });
 

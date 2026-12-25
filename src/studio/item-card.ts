@@ -44,6 +44,7 @@ export function alignLines(en: string[], ru: string[]): Pair[] {
     return en.map((line, index) => ({ en: line, ru: ru[index] }));
 
   const best = Array.from({ length: en.length + 1 }, () => Array.from<number>({ length: ru.length + 1 }).fill(0));
+
   for (let left = en.length - 1; left >= 0; left--) {
     for (let right = ru.length - 1; right >= 0; right--)
       best[left][right] = Math.max(best[left + 1][right], best[left][right + 1], best[left + 1][right + 1] + likeness(en[left], ru[right]));
@@ -83,6 +84,7 @@ export function itemFacts(item: CatalogItem & { level?: number }): Pair[] {
 
   const en = serviceLines(item.en?.stats ?? []);
   const ru = serviceLines(item.info?.stats ?? []);
+
   for (const [key, english, russian] of services) {
     const row = { en: en.get(english), ru: ru.get(russian) };
     // poe2db spells the Russian limit «Максимум», which the description import drops as a stack line.

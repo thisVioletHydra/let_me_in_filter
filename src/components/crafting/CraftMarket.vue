@@ -19,9 +19,9 @@
 </template>
 
 <script setup lang="ts">
-import { craftPriced } from '../../data/price-dates.ts';
 import type { ClientLanguage, CraftBase } from '../../studio/crafting/trade.ts';
 
+import { craftPriced } from '../../data/price-dates.ts';
 import { ArrowUpRight } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { div } from '../../studio/crafting/materials.ts';

@@ -68,11 +68,13 @@
 
 <script setup lang="ts">
 import type { ExchangeRates } from '#market/economy';
+
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { fetchedAt, items, league } from '../../data/uniques.json';
 import { jewelName, pools, readJewel, tiers } from '../../studio/affinity.ts';
 import { askingPrice } from '../../studio/kulemak-import.ts';
 import { marketMatch } from '../../studio/affinity-ranking.ts';
+
 import AffinityTop from './AffinityTop.vue';
 import CatalogPrice from '../catalog/CatalogPrice.vue';
 

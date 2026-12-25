@@ -77,13 +77,13 @@ import { computed, ref, useTemplateRef, watch } from 'vue';
 import { items as prices, fetchedAt } from '../../data/uniques.json';
 import { chanceStatus, evidence, reportFor } from '../../studio/chance-evidence.ts';
 import { expensiveBases, recipes, saveBases, selectedBases, topPrice } from '../../studio/chance-preset.ts';
+import { itemLink } from '../../studio/catalog-hash.ts';
 
 import guideData from '../../data/unique-guide.json';
 import ChanceEvidence from './ChanceEvidence.vue';
 import CatalogPrice from './CatalogPrice.vue';
 import ItemSidebar from '../item/ItemSidebar.vue';
 import PriceLine from '../item/PriceLine.vue';
-import { itemLink } from '../../studio/catalog-hash.ts';
 
 const props = defineProps<{
   items: (CatalogItem & { price?: number })[],

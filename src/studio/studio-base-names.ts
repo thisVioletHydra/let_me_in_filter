@@ -5,10 +5,44 @@ import process from 'node:process';
 const output = new URL('../data/base-names.ru.json', import.meta.url);
 const userAgent = 'let_me_in_filter (https://github.com/thisVioletHydra/let_me_in_filter)';
 const classes = [
-  'Amulets', 'Belts', 'Body Armours', 'Boots', 'Bows', 'Bucklers', 'Charms', 'Claws', 'Crest Shields', 'Crossbows', 'Daggers', 'Flails', 'Foci',
-  'Gloves', 'Helmets', 'Jewels', 'Life Flasks', 'Mana Flasks', 'One Hand Axes', 'One Hand Maces', 'One Hand Swords',
-  'Quarterstaves', 'Quivers', 'Relics', 'Rings', 'Sceptres', 'Spears', 'Staves', 'Tablet', 'Talismans', 'Targes', 'Tower Shields', 'Traps',
-  'Two Hand Axes', 'Two Hand Maces', 'Two Hand Swords', 'Wands', 'Waystones',
+  'Amulets',
+  'Belts',
+  'Body Armours',
+  'Boots',
+  'Bows',
+  'Bucklers',
+  'Charms',
+  'Claws',
+  'Crest Shields',
+  'Crossbows',
+  'Daggers',
+  'Flails',
+  'Foci',
+  'Gloves',
+  'Helmets',
+  'Jewels',
+  'Life Flasks',
+  'Mana Flasks',
+  'One Hand Axes',
+  'One Hand Maces',
+  'One Hand Swords',
+  'Quarterstaves',
+  'Quivers',
+  'Relics',
+  'Rings',
+  'Sceptres',
+  'Spears',
+  'Staves',
+  'Tablet',
+  'Talismans',
+  'Targes',
+  'Tower Shields',
+  'Traps',
+  'Two Hand Axes',
+  'Two Hand Maces',
+  'Two Hand Swords',
+  'Wands',
+  'Waystones',
 ];
 
 async function page(language: 'us' | 'ru', itemClass: string) {
@@ -27,6 +61,7 @@ const classNames: Record<string, string> = {};
 // Currency, runes and other materials already have Russian names in the item descriptions.
 const described: Record<string, { ru: string }> = JSON.parse(await fsPromises.readFile(new URL('../data/item-descriptions.ru.json', import.meta.url), 'utf8'));
 const baseNames: Record<string, string> = Object.fromEntries(Object.entries(described).map(([name, { ru }]) => [ru.toLowerCase(), name]));
+
 for (const itemClass of classes) {
   const [english, russian] = await Promise.all([page('us', itemClass), page('ru', itemClass)]);
   if (russian.title)

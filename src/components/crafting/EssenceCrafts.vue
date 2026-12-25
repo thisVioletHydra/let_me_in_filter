@@ -46,9 +46,9 @@
 </template>
 
 <script setup lang="ts">
-import { craftPriced } from '../../data/price-dates.ts';
 import type { ClientLanguage } from '../../studio/crafting/trade.ts';
 
+import { craftPriced } from '../../data/price-dates.ts';
 import { computed } from 'vue';
 import { targets } from '../../studio/crafting/targets.ts';
 import { Copy } from 'lucide-vue-next';

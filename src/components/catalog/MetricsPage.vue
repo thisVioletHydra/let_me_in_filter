@@ -73,6 +73,7 @@ const farm = farmMetrics();
 const rows = computed(() => metricRows(props.marketFetched, props.categories));
 const counts = computed(() => {
   const total = { fresh: 0, aging: 0, stale: 0 };
+
   for (const row of rows.value) total[rowFreshness(row, now.value)]++;
 
   return total;
@@ -95,6 +96,7 @@ function ago({ at, auto }: Stamp): string {
   if (auto) {
     const minutes = Math.max(0, Math.round((now.value - at.getTime()) / 60_000));
     if (minutes < 60) return relative.format(-minutes, 'minute');
+
     if (minutes < 1440) return relative.format(-Math.round(minutes / 60), 'hour');
 
     return relative.format(-Math.round(minutes / 1440), 'day');

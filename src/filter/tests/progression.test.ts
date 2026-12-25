@@ -46,8 +46,7 @@ test('Alchemy and Exalted wear the colours of Chaos Orb', () => {
     quotes: ['Chaos Orb', ...currencies].map((name) => ({ name, category: 'Currency', divines: name === 'Chaos Orb' ? 0.1 : 0.001 })),
   }, fallback);
   const { rules } = parseFilter(renderedFilter);
-  const colors = (base: string): string[] => previewDrop(rules, { base, areaLevel: 80, itemClass: 'Stackable Currency', rarity: 'Normal', itemLevel: 80, stack: 1, gemLevel: 0, waystoneTier: 0, quality: 0, sockets: 0, identified: true })
-    .rule.lines.filter((line) => /Set(?:Text|Border|Background)Color/u.test(line)).map((line) => line.trim());
+  const colors = (base: string): string[] => previewDrop(rules, { base, areaLevel: 80, itemClass: 'Stackable Currency', rarity: 'Normal', itemLevel: 80, stack: 1, gemLevel: 0, waystoneTier: 0, quality: 0, sockets: 0, identified: true }).rule.lines.filter((line) => /Set(?:Text|Border|Background)Color/u.test(line)).map((line) => line.trim());
 
   assert.equal(colors('Chaos Orb').length, 3);
   assert.deepEqual(colors('Exalted Orb'), colors('Chaos Orb'));

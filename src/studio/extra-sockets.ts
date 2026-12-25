@@ -6,11 +6,28 @@ const header = 'Show # Extra socket';
 
 // Russian names of the item classes the «Extra socket» rules list.
 const classNames: Record<string, string> = {
-  'Helmets': 'Шлемы', 'Body Armours': 'Нательные доспехи', 'Gloves': 'Перчатки', 'Boots': 'Ботинки',
-  'Tower Shields': 'Башенные щиты', 'Crest Shields': 'Гербовые щиты', 'Targes': 'Тарчи', 'Bucklers': 'Баклеры', 'Foci': 'Фокусы',
-  'Wands': 'Жезлы', 'Sceptres': 'Скипетры', 'Staves': 'Посохи', 'Quarterstaves': 'Боевые посохи',
-  'One Hand Maces': 'Одноручные булавы', 'Two Hand Maces': 'Двуручные булавы', 'One Hand Swords': 'Одноручные мечи', 'Two Hand Swords': 'Двуручные мечи',
-  'Daggers': 'Кинжалы', 'Spears': 'Копья', 'Bows': 'Луки', 'Crossbows': 'Самострелы', 'Talismans': 'Талисманы',
+  'Helmets': 'Шлемы',
+  'Body Armours': 'Нательные доспехи',
+  'Gloves': 'Перчатки',
+  'Boots': 'Ботинки',
+  'Tower Shields': 'Башенные щиты',
+  'Crest Shields': 'Гербовые щиты',
+  'Targes': 'Тарчи',
+  'Bucklers': 'Баклеры',
+  'Foci': 'Фокусы',
+  'Wands': 'Жезлы',
+  'Sceptres': 'Скипетры',
+  'Staves': 'Посохи',
+  'Quarterstaves': 'Боевые посохи',
+  'One Hand Maces': 'Одноручные булавы',
+  'Two Hand Maces': 'Двуручные булавы',
+  'One Hand Swords': 'Одноручные мечи',
+  'Two Hand Swords': 'Двуручные мечи',
+  'Daggers': 'Кинжалы',
+  'Spears': 'Копья',
+  'Bows': 'Луки',
+  'Crossbows': 'Самострелы',
+  'Talismans': 'Талисманы',
 };
 
 function minimum(rule: Rule): number {

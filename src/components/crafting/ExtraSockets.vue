@@ -60,11 +60,12 @@ import type { Rule } from '#filter/core/studio';
 
 import { CircleDot, Shield } from 'lucide-vue-next';
 import { computed } from 'vue';
+import { extraSockets, socketTrade } from '../../studio/extra-sockets.ts';
+import { labelStyle } from '../../studio/studio-look.ts';
+
 import Money from '../shared/Money.vue';
 import catalog from '../../data/socket-bases.json';
 import prices from '../../data/socket-prices.json';
-import { extraSockets, socketTrade } from '../../studio/extra-sockets.ts';
-import { labelStyle } from '../../studio/studio-look.ts';
 
 const { rules, league = 'Conquerors of Wraeclast' } = defineProps<{ league?: string, rules: Rule[] }>();
 const emit = defineEmits<{ back: [] }>();

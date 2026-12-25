@@ -1,10 +1,11 @@
 import type { Page } from 'playwright-core';
 
+import { chromium } from 'playwright-core';
+import { createServer } from 'vite';
+
 import assert from 'node:assert/strict';
 import process from 'node:process';
 import nodeTest from 'node:test';
-import { chromium } from 'playwright-core';
-import { createServer } from 'vite';
 
 // Every section shares one frame: the menu, the header and the title must not move between them.
 // Needs an installed Chrome, or CHROME_PATH pointing at any Chromium build.
@@ -49,10 +50,12 @@ for (const width of [1728, 1280, 1024]) {
     // tsx wraps named functions in a helper that does not exist inside the page.
     await page.addInitScript('globalThis.__name = (value) => value');
     const expected = JSON.parse(await frame(page, sections[0], width));
+
     for (const section of sections.slice(1)) {
       const actual = JSON.parse(await frame(page, section, width));
       if (actual.title[0] === 'sidebar')
         actual.title[0] = expected.title[0];
+
       assert.deepEqual(actual, expected, section);
     }
 
@@ -91,17 +94,20 @@ for (const width of [1728, 1280, 1024, 390]) {
     await page.addInitScript('globalThis.__name = (value) => value');
     await page.addInitScript(`localStorage.setItem('loot.favorites', '["Divine Orb","Chaos Orb"]'); localStorage.setItem('loot.recent', '["Divine Orb","Chaos Orb"]');`);
     const wide = width > 1120;
+
     for (const section of catalogs) {
       await page.goto(`${server.resolvedUrls!.local[0]}#group=${encodeURIComponent(section)}`);
       await page.reload();
       const unique = section === 'Уникальные';
       const tiles = page.locator(unique ? '.uniques .entry' : '.tiles button');
       await tiles.first().waitFor();
+
       for (const view of unique ? ['grid'] : ['Сетка', 'Список']) {
         const label = `${section}, ${view}`;
         if (unique === false)
           await page.locator(`.views button[aria-label="${view}"]`).click({ timeout: 3000 }).catch(async (error) => {
             await page.screenshot({ path: '/tmp/tabtest/fail.png' });
+
             throw new Error(label, { cause: error });
           });
 
@@ -133,7 +139,7 @@ nodeTest('a second click on the open subcategory keeps it, the breadcrumb opens 
   assert.equal(await entry.getAttribute('aria-pressed'), 'true');
   assert.equal(page.url(), address);
 
-  await page.locator('.shelf > button', { hasText: 'Все предметы' }).click();
+  await page.locator('.shelf button[data-tip="Все предметы"]').click();
   await page.locator('.lookup input').fill('greater chaos orb');
   await page.locator('.tiles button', { hasText: 'Greater Chaos Orb' }).click();
   await page.locator('.detail .crumbs a').last().click();
@@ -147,7 +153,7 @@ nodeTest('moving through the menu clears the search', async () => {
   await page.goto(server.resolvedUrls!.local[0]);
   const menu = (name: string) => page.locator('.shelf > button', { hasText: name });
   const search = page.locator('.lookup input');
-  await menu('Все предметы').click();
+  await page.locator('.shelf button[data-tip="Все предметы"]').click();
   await search.fill('chaos');
   await menu('Валюта').click();
   assert.equal(await search.inputValue(), '');
@@ -158,7 +164,7 @@ nodeTest('moving through the menu clears the search', async () => {
   await menu('Уникальные').click();
   const uniques = page.getByLabel('Поиск уникальных предметов');
   await uniques.fill('belt');
-  await menu('Все предметы').click();
+  await page.locator('.shelf button[data-tip="Все предметы"]').click();
   await menu('Уникальные').click();
   await uniques.waitFor();
   assert.equal(await uniques.inputValue(), '');

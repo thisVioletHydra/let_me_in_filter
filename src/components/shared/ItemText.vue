@@ -17,11 +17,15 @@ const ctx = inject(itemContextKey, null);
 const parts = computed(() => {
   const known = ctx?.known ?? new Set<string>();
   const matcher = nameMatcher(known);
+
   return props.text.split(/\[\[(.+?)\]\]/u).flatMap((chunk, index) => {
     if (index % 2) return [{ text: chunk, item: englishName(chunk, known) }];
+
     if (matcher === undefined) return [{ text: chunk }];
+
     return chunk.split(matcher).map((piece, pieceIndex) => {
       const item = pieceIndex % 2 ? englishName(piece, known) : undefined;
+
       return item ? { text: piece, item } : { text: piece };
     });
   }).filter((part) => part.text);

@@ -71,6 +71,7 @@ import { poolLabels } from '#market/tiers';
 import { previewDrop } from '../../studio/drop-preview.ts';
 import { baseRules, previewRules, saveBaseRules } from '../../studio/base-rules.ts';
 import { groupTarget, mapChanges, saveMapChanges } from '../../studio/map-changes.ts';
+
 import MapChanges from './MapChanges.vue';
 
 const props = defineProps<{ rules: Rule[], spriteFor: (name: string) => string | undefined }>();

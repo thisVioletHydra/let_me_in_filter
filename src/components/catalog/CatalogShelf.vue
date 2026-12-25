@@ -1,0 +1,74 @@
+<template>
+  <nav aria-label="Категории предметов" class="shelf">
+    <h2><Gem :size="23" /> Loot Studio</h2>
+    <p v-if="commit" class="version">
+      <a :href="`https://github.com/thisVioletHydra/let_me_in_filter/commit/${commit.hash}`" target="_blank" rel="noopener" title="Последнее обновление сайта">{{ commit.hash }}</a>
+      · <time :datetime="commit.date">{{ updatedAt }}</time>
+    </p>
+    <div class="quick">
+      <button v-for="entry in shortcuts" :key="entry.name" :data-tip="entry.name" :aria-label="`${entry.name}: ${entry.count}`" :aria-pressed="group === entry.name" @click="emit('open', entry.name)">
+        <component :is="entry.icon" :size="19" /><small v-if="entry.count" aria-hidden="true">{{ entry.count }}</small>
+      </button>
+    </div>
+    <hr>
+    <h3>Лут и базы</h3>
+    <button class="unique-link" :aria-pressed="group === 'Уникальные'" @click="emit('open', 'Уникальные')">
+      <Shield :size="18" /> Уникальные
+    </button>
+    <button :aria-pressed="group === 'Магические базы'" @click="emit('open', 'Магические базы')"><WandSparkles :size="18" /> Магические базы</button>
+    <button :aria-pressed="group === 'Diamond Jewels'" @click="emit('open', 'Diamond Jewels')"><Diamond :size="18" /> Diamond Jewels</button>
+    <button :aria-pressed="group === 'Таблички'" @click="emit('open', 'Таблички')"><Layers :size="18" /> Таблички</button>
+    <button :aria-pressed="group === 'Лишние дырки'" @click="emit('open', 'Лишние дырки')"><CircleDot :size="18" /> Лишние дырки</button>
+    <button :aria-pressed="group === 'Уровни карт'" @click="emit('open', 'Уровни карт')"><ChartNoAxesColumnIncreasing :size="18" /> Что скрыто на картах</button>
+    <hr>
+    <h3>Крафт</h3>
+    <button :aria-pressed="group === 'Экипировка'" @click="emit('open', 'Экипировка')"><img v-if="spriteFor('Orb of Chance')" :src="spriteFor('Orb of Chance')" alt="" draggable="false"><Gem v-else :size="18" />Сфера удачи</button>
+    <div v-if="group === 'Экипировка' && equipment" class="subgroups">
+      <button v-for="label in groups.get(group)?.labels" :key="label" :aria-pressed="category === label" @click="emit('subgroup', label)">{{ label }}</button>
+    </div>
+    <button :aria-pressed="group === 'Кольцо Кулемака'" @click="emit('open', 'Кольцо Кулемака')"><img :src="ringIcon" alt="" draggable="false">Кольцо Кулемака</button>
+    <button :aria-pressed="group === 'Алмаз суверена'" @click="emit('open', 'Алмаз суверена')"><img :src="diamondIcon" alt="" draggable="false">Алмаз суверена</button>
+    <hr>
+    <button :aria-pressed="group === 'Стратегии фарма'" @click="emit('open', 'Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
+    <hr>
+    <h3>Категории</h3>
+    <template v-for="[name, entries] in categories" :key="name">
+      <button :aria-pressed="group === name" @click="emit('toggle', name)">
+        <img draggable="false" v-if="spriteFor(entries.icon)" :src="spriteFor(entries.icon)" alt=""><Gem v-else :size="18" />
+        {{ name }}<small>{{ entries.count }}</small>
+      </button>
+      <div v-if="group === name && folded !== name && entries.labels.size > 1" class="subgroups">
+        <button v-for="label in entries.labels" :key="label" :aria-pressed="category === label" @click="emit('subgroup', label)">{{ label }}</button>
+      </div>
+    </template>
+    <hr>
+    <button :aria-pressed="group === 'Метрики'" @click="emit('open', 'Метрики')"><Activity :size="18" /> Метрики</button>
+  </nav>
+</template>
+
+<script setup lang="ts">
+import type { Component } from 'vue';
+
+import { Activity, ChartNoAxesColumnIncreasing, CircleDot, Diamond, Flame, Gem, Layers, Shield, WandSparkles } from 'lucide-vue-next';
+
+import commit from 'virtual:studio-commit';
+
+defineProps<{
+  group: string,
+  category: string,
+  folded: string,
+  equipment: boolean,
+  groups: Map<string, { count: number, labels: Set<string>, icon: string }>,
+  categories: [string, { count: number, labels: Set<string>, icon: string }][],
+  shortcuts: { name: string, icon: Component, count: number }[],
+  spriteFor: (name: string) => string | undefined,
+  ringIcon: string,
+  diamondIcon: string,
+}>();
+const emit = defineEmits<{ open: [name: string], toggle: [name: string], subgroup: [label: string] }>();
+const updatedAt = commit
+  ? new Date(commit.date).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  : '';
+</script>
+
+<style scoped src="../../styles/shelf.css"></style>

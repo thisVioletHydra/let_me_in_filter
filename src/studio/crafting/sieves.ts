@@ -1,9 +1,6 @@
-export type Sieve = {
-  goal: string
-  junk: string
-  badge: string
-  cards: { kind: 'keep' | 'sell' | 'trash', title: string, why: string, mods: string[][] }[]
-};
+import type { Sieve } from './sieve.ts';
+
+export type { Sieve };
 
 // [EN, RU, пометка]. Свойства сверены с таблицами PoE2DB.
 export const sieves: Record<string, Sieve> = {
@@ -58,7 +55,9 @@ export const sieves: Record<string, Sieve> = {
     ],
   },
   'physWand': {
-    goal: '+4 к физическим чарам', junk: 'ненужный суффикс', badge: 'заменим',
+    goal: '+4 к физическим чарам',
+    junk: 'ненужный суффикс',
+    badge: 'заменим',
     cards: [
       { kind: 'keep', title: 'Берём', why: 'Ровно то, что нужно.', mods: [
         ['+4 to Level of all Physical Spell Skills', '+4 к уровню всех умений физических чар', 'good'],

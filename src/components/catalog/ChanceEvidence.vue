@@ -13,9 +13,9 @@
 </template>
 
 <script setup lang="ts">
-import { chanceChecked } from '../../data/price-dates.ts';
 import type { ChanceStatus } from '../../studio/chance-evidence.ts';
 
+import { chanceChecked } from '../../data/price-dates.ts';
 import { evidence } from '../../studio/chance-evidence.ts';
 
 defineProps<{ status: ChanceStatus }>();

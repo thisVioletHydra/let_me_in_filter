@@ -2,11 +2,12 @@ import type { FarmRow, FarmVerdict, MetricRow, Stamp } from './metrics.ts';
 
 import { farmRows, readDate } from './metrics.ts';
 import { chanceChecked, craftPriced } from '../data/price-dates.ts';
+import { fetchedAt as uniquesFetched } from '../data/uniques.json';
+
 import socketPrices from '../data/socket-prices.json';
 import strategies from '../data/farm-strategies.json';
 import tabletMods from '../data/tablet-mods.json';
 import tabletOffers from '../data/tablet-offers.json';
-import { fetchedAt as uniquesFetched } from '../data/uniques.json';
 import dates from 'virtual:studio-data-dates';
 
 const by = (label: string, value: string | undefined, auto = false): Stamp => ({ label, at: readDate(value), auto });

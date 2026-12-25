@@ -1,7 +1,7 @@
+import { jewelRegex } from '#studio/jewel-regex';
+
 import assert from 'node:assert/strict';
 import test from 'node:test';
-
-import { jewelRegex } from '#studio/jewel-regex';
 
 // Поиск в игре: группы в кавычках должны совпасть все, каждая по любой строке предмета.
 function found(query: string, lines: string[]): boolean {

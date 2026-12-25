@@ -76,7 +76,6 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { mapChanges } from '../../studio/map-changes.ts';
 import { baseRules } from '../../studio/base-rules.ts';
 import { formatPrice, moneyIcons } from '../../composables/use-studio-prices.ts';
-
 import { followUrl } from '../../studio/public-links.ts';
 
 const props = defineProps<{

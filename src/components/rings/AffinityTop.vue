@@ -42,7 +42,6 @@
 import type { Combination } from '../../studio/affinity-ranking.ts';
 
 import { computed, ref, watch } from 'vue';
-
 import { tiers } from '../../studio/affinity.ts';
 import { builds, offerCount, rank, shortName } from '../../studio/affinity-ranking.ts';
 

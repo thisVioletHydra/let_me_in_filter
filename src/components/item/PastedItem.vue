@@ -21,9 +21,10 @@ import type { Rule } from '#filter/core/studio';
 import type { extractItem } from '../../studio/extractor.ts';
 
 import { computed } from 'vue';
-import bases from '../../data/magic-bases.json';
 import { pendingCraft } from '../../studio/crafting/pending.ts';
 import { targets } from '../../studio/crafting/targets.ts';
+
+import bases from '../../data/magic-bases.json';
 
 const props = defineProps<{
   item: NonNullable<ReturnType<typeof extractItem>>,
@@ -37,7 +38,8 @@ const meta = computed(() => {
   const { sample } = props.item;
 
   return [sample.itemClass === 'Stackable Currency' ? 'Валюта' : sample.itemClass, sample.rarity, sample.itemLevel ? 'iLvl ' + sample.itemLevel : '', sample.stack > 1 ? '×' + sample.stack : '']
-    .filter(Boolean).join(' · ');
+    .filter(Boolean)
+    .join(' · ');
 });
 const recipe = computed(() => ['Normal', 'Magic'].includes(props.item.sample.rarity) && !props.item.sample.corrupted
   && [...bases, ...targets].some((entry) => entry.base === props.item.base || entry.ru === props.item.base));

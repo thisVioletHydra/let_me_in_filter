@@ -1,7 +1,7 @@
+import { farmRows } from './metrics.ts';
+
 import assert from 'node:assert/strict';
 import test from 'node:test';
-
-import { farmRows } from './metrics.ts';
 
 test('a strategy without a verdict is never shown as working', () => {
   const rows = farmRows([

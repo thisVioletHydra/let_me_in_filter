@@ -137,6 +137,7 @@ function changeNamed(rule: Rule, names: string[], shown: Set<string>): Rule[] {
   // The untouched part keeps the rule number.
   let id = untouched ? 0 : rule.id;
   const origin = rule.header;
+
   for (const [change, part] of parts) {
     if (change === undefined)
       continue;
