@@ -110,7 +110,7 @@
         "tablets": [
           {
             "type": "Temple Tablet",
-            "count": 1,
+            "count": 3,
             "mods": [
               {
                 "en": "chance to gain an additional Crystal from Vaal Beacons",
@@ -369,7 +369,9 @@
             ]
           }
         ],
-        "switches": {}
+        "switches": {
+          "Recurring Nightmares": 1
+        }
       },
       {
         "title": "Семь волн симулякра",
@@ -790,7 +792,9 @@
           "Double or Nothing": 0,
           "Calculated Investment": 2,
           "Steady Development": 0,
-          "Expanding Territory": 0
+          "Expanding Territory": 0,
+          "Cultivate the Sea": 2,
+          "The Journey Ahead": 1
         }
       },
       {
@@ -906,7 +910,9 @@
           "Double or Nothing": 1,
           "Strategic Advantage": 0,
           "Steady Development": 1,
-          "Expanding Territory": 1
+          "Expanding Territory": 1,
+          "Cultivate the Sea": 0,
+          "Water Mastery": 0
         }
       },
       {
@@ -1044,7 +1050,8 @@
           "Calculated Investment": 2,
           "Steady Development": 0,
           "Expanding Territory": 0,
-          "Cultivate the Sea": 3
+          "Cultivate the Sea": 3,
+          "The Journey Ahead": 1
         }
       }
     ],
@@ -1219,7 +1226,10 @@
         "switches": {
           "Balance of Power": 2,
           "Vile Treasures": 1,
-          "Lord of the Pit": 1
+          "Lord of the Pit": 1,
+          "Nemesis Rising": 0,
+          "The Journey Ahead": 1,
+          "The Chosen Path": 3
         }
       },
       {
@@ -1315,7 +1325,9 @@
           }
         ],
         "switches": {
-          "Balance of Power": 0
+          "Balance of Power": 0,
+          "Vile Treasures": 1,
+          "Lord of the Pit": 1
         }
       },
       {
@@ -1865,7 +1877,12 @@
           }
         ],
         "switches": {
-          "Traveller's Woe": 2
+          "Traveller's Woe": 2,
+          "History of the Precursors": 0,
+          "Invigorated Sacrifices": 1,
+          "Gift of the Cleansed": 1,
+          "The Journey Ahead": 0,
+          "Evolving Throngs": 1
         }
       },
       {
@@ -2226,7 +2243,8 @@
         ],
         "switches": {
           "Breeding Program": 0,
-          "Sole Purpose": 1
+          "Sole Purpose": 1,
+          "Shape the Chains": 0
         }
       },
       {
@@ -2645,7 +2663,11 @@
             ]
           }
         ],
-        "switches": {}
+        "switches": {
+          "Steady Development": 0,
+          "Expanding Territory": 0,
+          "Calculated Investment": 2
+        }
       }
     ],
     "status": {
@@ -3299,7 +3321,12 @@
             ]
           }
         ],
-        "switches": {}
+        "switches": {
+          "Desert Mastery": 2,
+          "Swamp Mastery": 1,
+          "Grass Mastery": 1,
+          "Forest Mastery": 2
+        }
       }
     ],
     "status": {
@@ -3438,19 +3465,23 @@
         "tablets": [
           {
             "type": "Irradiated Tablet",
-            "count": 1,
+            "count": 2,
             "mods": [
               {
-                "en": "Map has increased chance to contain Essences",
-                "ru": "На карте с увеличенным на шансом можно встретить Сущности"
+                "en": "Map contains an additional Essence",
+                "ru": "На карте на одну сущность больше"
               }
-            ],
-            "stats": [
-              1825943485
             ]
+          },
+          {
+            "type": "Overseer Tablet",
+            "count": 1,
+            "mods": []
           }
         ],
-        "switches": {}
+        "switches": {
+          "Crystalline Patterns": 0
+        }
       }
     ],
     "status": {
@@ -3592,6 +3623,10 @@
               {
                 "en": "Map contains # additional Strongboxes",
                 "ru": "На карте можно встретить дополнительных ларцов: #"
+              },
+              {
+                "en": "increased number of Rare Monsters",
+                "ru": "Больше редких монстров"
               }
             ],
             "stats": [
@@ -3719,6 +3754,10 @@
               {
                 "en": "Map has increased chance to contain a Summoning Circle",
                 "ru": "На карте с увеличенным на шансом можно встретить ритуальный круг"
+              },
+              {
+                "en": "increased Quantity of Waystones",
+                "ru": "Больше путевых камней"
               }
             ],
             "stats": [
@@ -4144,7 +4183,8 @@
           }
         ],
         "switches": {
-          "The Chosen Path": 3
+          "The Chosen Path": 3,
+          "Overlord's Domain": 2
         }
       }
     ],
