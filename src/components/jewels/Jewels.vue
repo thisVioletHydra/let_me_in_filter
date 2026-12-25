@@ -9,12 +9,12 @@
     </header>
 
     <div class="earn">
-      <button class="copy" type="button" @click="copyRegex">
-        <component :is="copied === 'done' ? Check : copied === 'error' ? AlertCircle : Copy" :size="18" />
-        <span role="status">{{ copied === 'done' ? 'Скопировано' : copied === 'error' ? 'Буфер недоступен' : 'Скопировать регулярку' }}</span>
+      <button v-for="entry in copyButtons" :key="entry.language" class="copy" type="button" @click="copyRegex(entry.language)">
+        <component :is="copied?.language !== entry.language ? Copy : copied.done ? Check : AlertCircle" :size="18" />
+        <span role="status">{{ copied?.language !== entry.language ? entry.title : copied.done ? 'Скопировано' : 'Буфер недоступен' }}</span>
       </button>
       <a v-for="entry in marketLinks" :key="entry.rarity" :href="marketSearch(entry)" :title="entry.note" target="_blank" rel="noopener">{{ entry.title }} на трейде<TradeMark /></a>
-      <small>Регулярка для поиска в тайнике, работает на русском и английском клиенте: подсвечивает камни на продажу. Перед выставлением сделай прайс-чек.</small>
+      <small>Регулярка для поиска в тайнике, бери под язык своей игры: подсвечивает камни на продажу. Перед выставлением сделай прайс-чек.</small>
     </div>
 
     <div class="picker">
@@ -119,20 +119,24 @@ const rows = computed(() => [
   { rarity: 'magic' as const, title: 'Магические', slots: '1 префикс + 1 суффикс', sieve: jewel.value.magic },
   { rarity: 'rare' as const, title: 'Редкие', slots: '2 префикса + 2 суффикса', sieve: jewel.value.rare },
 ]);
-const copied = ref<'idle' | 'done' | 'error'>('idle');
+const copyButtons = [
+  { language: 'RU', title: 'Скопировать на рус' },
+  { language: 'EN', title: 'Скопировать на англ' },
+] as const;
+const copied = ref<{ language: ClientLanguage, done: boolean }>();
 let copyTimer: ReturnType<typeof setTimeout> | undefined;
 onBeforeUnmount(() => clearTimeout(copyTimer));
 
-async function copyRegex() {
+async function copyRegex(target: ClientLanguage) {
   clearTimeout(copyTimer);
   try {
-    await navigator.clipboard.writeText(jewelRegex());
-    copied.value = 'done';
+    await navigator.clipboard.writeText(jewelRegex(target));
+    copied.value = { language: target, done: true };
   } catch {
-    copied.value = 'error';
+    copied.value = { language: target, done: false };
   }
 
-  copyTimer = setTimeout(() => copied.value = 'idle', 1800);
+  copyTimer = setTimeout(() => copied.value = undefined, 1800);
 }
 
 const howto = ref(false);

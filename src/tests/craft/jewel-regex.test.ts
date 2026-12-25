@@ -8,11 +8,12 @@ function found(query: string, lines: string[]): boolean {
   return [...query.matchAll(/"([^"]+)"/gu)].every(([, group]) => lines.some(line => new RegExp(group, 'iu').test(line)));
 }
 
-const query = jewelRegex();
+const query = jewelRegex('EN');
 const hit = (lines: string[]) => found(query, lines);
 
 test('jewel regex fits the game search box', () => {
-  assert.ok(query.length <= 250, String(query.length));
+  for (const line of [query, jewelRegex('RU')])
+    assert.ok(line.length <= 250, line);
 });
 
 test('jewel regex works on the Russian client', () => {
@@ -32,12 +33,12 @@ test('jewel regex works on the Russian client', () => {
 
   for (const first of speed)
     for (const second of other)
-      assert.ok(hit(['Самоцвет', first, second]), first + ' + ' + second);
+      assert.ok(found(jewelRegex('RU'), ['Самоцвет', first, second]), first + ' + ' + second);
 
   for (const mod of [...speed, ...other])
-    assert.ok(!hit(['Самоцвет', mod]), mod);
+    assert.ok(!found(jewelRegex('RU'), ['Самоцвет', mod]), mod);
 
-  assert.ok(!hit(['Самоцвет', 'Восстанавливает 2% здоровья при убийстве', '10% увеличение урона от чар']));
+  assert.ok(!found(jewelRegex('RU'), ['Самоцвет', 'Восстанавливает 2% здоровья при убийстве', '10% увеличение урона от чар']));
 });
 
 test('jewel regex keeps pairs that sell', () => {
