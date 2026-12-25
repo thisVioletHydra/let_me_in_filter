@@ -20,6 +20,7 @@
             <img v-if="m.actor !== false" class="actor" :class="popping.has(m.id) ? ['pop', m.id] : [m.id, { icon: icons.has(m.id) }]" :src="art(front.get(m.id) ?? m.id)" alt="" draggable="false">
             <img v-if="m.id === 'vaal'" class="actor vaal crown" :src="art('pop/vaal-crown')" alt="" draggable="false">
             <span class="info">
+              <ResearchRing class="corner" :research="best(m)" />
               <span class="count">{{ m.guides.length }} {{ m.guides.length === 1 ? 'маршрут' : m.guides.length < 5 ? 'маршрута' : 'маршрутов' }} <ChevronRight :size="14" /></span>
               <strong>{{ m.name }}</strong>
               <span class="about"><ItemText :text="m.about" passive /></span>
@@ -47,6 +48,7 @@
             </template>
           </div>
         </div>
+        <ResearchRing v-if="guide" :key="'research' + route" class="hero-ring" details :research="researchOf(mechanic.id + '/' + guide.title)" />
         <MasterCard v-if="guide" :key="route" :master="guide.master" />
         </div>
         <template v-if="!guide">
@@ -61,7 +63,7 @@
           <button class="choice" v-for="(option,i) in mechanic.guides" :key="option.title" @click="route = mechanic.id + '/' + guideId(option, i)">
             <img :src="art(thumbnails.get(option.plan) ?? front.get(mechanic.id) ?? mechanic.id)" alt="" draggable="false">
             <span><strong><ItemText :text="option.title" passive /></strong><ItemText :text="option.goal" passive /><span class="income" :class="incomeTone(option)"><IncomeText :text="incomeOf(option)?.text" :icon="spriteFor('Divine Orb')" /></span></span>
-            <FarmRating :difficulty="option.difficulty" :budget="option.budget" /><ChevronRight />
+            <ResearchRing :research="researchOf(mechanic.id + '/' + option.title)" /><FarmRating :difficulty="option.difficulty" :budget="option.budget" /><ChevronRight />
           </button>
           <TempleCombos v-if="mechanic.id === 'vaal'" />
           <AuthorRuns :mechanic="mechanic.id" />
@@ -125,6 +127,8 @@ import AuthorRuns from './AuthorRuns.vue';
 import ConquerGuide from './ConquerGuide.vue';
 import IncomeText from './IncomeText.vue';
 import MasterCard from './MasterCard.vue';
+import ResearchRing from './ResearchRing.vue';
+import { researchOf } from './research.ts';
 import ItemText from '../shared/ItemText.vue';
 import ListCard from './ListCard.vue';
 import RunBudget from './RunBudget.vue';
@@ -172,6 +176,11 @@ const popping = new Set(['corruption', 'essence', 'box', 'circle', 'wisp', 'rogu
 const icons = new Set(['breach', 'delirium']);
 const thumbnails = new Map(Object.entries({ craft: 'corruption_chamber', vault: 'vault', rush: 'cinematic', rooms: 'armoury' }));
 const mechanic = computed(() => strategies.find(m => m.id === route.value.split('/')[0]));
+// The tile of a league shows its best researched route.
+function best(league: (typeof strategies)[number]) {
+  return league.guides.map(item => researchOf(league.id + '/' + item.title)).reduce((top, item) => item.percent > top.percent ? item : top);
+}
+
 function guideId(item: { title: string, routeId?: number }, index: number) {
   return item.routeId ?? index + 1;
 }

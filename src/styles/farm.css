@@ -90,3 +90,6 @@ p { font-size:12px; color:var(--muted) }
 .sustain > summary { display:flex; align-items:center; gap:10px; padding:14px 0; cursor:pointer; font-weight:700; font-size:17px }
 .sustain[open] { padding-bottom:16px }
 .sustain p { white-space:pre-line }
+.hero-wrap { position:relative }
+.hero-wrap > .hero-ring { position:absolute; top:12px; left:12px; z-index:4 }
+.tile .corner { align-self:flex-end }
