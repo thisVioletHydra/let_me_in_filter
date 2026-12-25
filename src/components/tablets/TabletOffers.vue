@@ -11,21 +11,23 @@
       <button class="sort" @click="descending = !descending">Цена {{ descending ? '↓' : '↑' }}</button>
     </div>
     <p>{{ snapshot.league }} · {{ snapshot.date }} · цена за штуку</p>
-    <article v-for="row in visible" :key="row.url">
-      <div class="identity">
-        <img :src="icon(row.item)" :data-peek="names.get(row.item)" alt="" draggable="false">
-        <h3><ModTerm :en="row.item" :ru="names.get(row.item) ?? row.item" /></h3>
-      </div>
-      <div class="mods">
-        <div v-for="mod in row.mods" :key="mod.id"><span><ModTerm :en="mod.stat" :ru="mod.label" /></span><b>{{ mod.roll }}</b></div>
-        <RegexField :value="stashQuery(row, language)" />
-      </div>
-      <div class="price">
-        <strong>{{ displayPrice(row.median) }}</strong>
-        <small>от {{ displayPrice(row.floor) }}</small>
-        <a :href="row.url" target="_blank" rel="noopener">Трейд<TradeMark /></a>
-      </div>
-    </article>
+    <div class="cards">
+      <article v-for="row in visible" :key="row.url">
+        <div class="identity">
+          <img :src="icon(row.item)" :data-peek="names.get(row.item)" alt="" draggable="false">
+          <h3><ModTerm :en="row.item" :ru="names.get(row.item) ?? row.item" /></h3>
+        </div>
+        <div class="mods">
+          <div v-for="mod in row.mods" :key="mod.id"><span><ModTerm :en="mod.stat" :ru="mod.label" /></span><b>{{ mod.roll }}</b></div>
+          <RegexField :value="stashQuery(row, language)" />
+        </div>
+        <div class="price">
+          <strong>{{ displayPrice(row.median) }}</strong>
+          <small>от {{ displayPrice(row.floor) }}</small>
+          <a :href="row.url" target="_blank" rel="noopener">Трейд<TradeMark /></a>
+        </div>
+      </article>
+    </div>
     <p v-if="visible.length === 0">Для этого типа нет замера с выбранным числом свойств. <button @click="count = 0">Показать все замеры</button></p>
     <details>
       <summary>Как сравниваются цены</summary>
@@ -76,30 +78,27 @@ select { width:auto }
 .sort { margin-left:auto }
 .offers > p { margin:12px 0 }
 p,small { color:#a8b8d3; font-size:13px }
-article { margin:6px 0; display:grid; grid-template-columns:minmax(170px,.7fr) minmax(295px,1.6fr) 100px; align-items:center; gap:18px; background:#1c263b; border-radius:12px; padding:10px 16px }
+.cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(440px,100%),1fr)); gap:8px }
+article { min-width:0; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto 1fr; gap:8px 14px; background:#1c263b; border-radius:12px; padding:10px 14px }
+.identity { min-width:0 }
 img { width:34px; height:40px; object-fit:contain }
 h3 { font-size:14px; margin:0 }
-.mods { min-width:0 }
+.mods { grid-row:2; grid-column:1/-1; align-self:end; min-width:0 }
 .mods > div:not(.regex-field) { display:flex; gap:8px; justify-content:space-between; align-items:baseline }
 b { color:#abd2ff; white-space:nowrap }
 .regex-field { margin-top:6px }
-.price { text-align:right; display:grid; gap:2px }
+.price { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:flex-end; gap:2px 10px }
 strong { color:#ffd18b; font-size:17px; white-space:nowrap }
 a,summary { color:#a2cbff; cursor:pointer; text-decoration:none }
 a:hover { text-decoration:underline }
 details { margin-top:16px }
-@container(max-width:840px) {
-  article { grid-template-columns:minmax(0,1fr) auto; gap:14px; padding:14px }
-  .mods { grid-row:2; grid-column:1/-1 }
-  .identity { min-width:0 }
-  img { width:34px; height:42px }
-  h3 { overflow-wrap:anywhere }
-  strong { font-size:16px }
-}
 @container(max-width:480px) {
   .controls > div { width:100% }
   .controls { gap:8px }
   select { max-width:65% }
+  article { padding:10px }
   .identity { gap:6px }
+  h3 { overflow-wrap:anywhere }
+  strong { font-size:16px }
 }
 </style>
