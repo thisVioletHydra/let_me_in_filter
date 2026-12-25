@@ -12,6 +12,19 @@
       </li>
     </ul>
 
+    <section aria-labelledby="farm-title">
+      <h2 id="farm-title">Стратегии фарма <small>{{ farm.length }}</small></h2>
+      <ol class="farm">
+        <li v-for="row in farm" :key="row.id">
+          <button type="button" :class="row.verdict" :title="row.checked ? `Проверено ${days.format(row.checked)}` : undefined" @click="emit('open', 'Стратегии фарма', row.id)">
+            <i aria-hidden="true"></i>
+            <span class="name">{{ row.name }}</span>
+            <span class="verdict">{{ verdicts[row.verdict] }}</span>
+          </button>
+        </li>
+      </ol>
+    </section>
+
     <section v-for="block in blocks" :key="block.title">
       <h2>{{ block.title }} <small>{{ block.rows.length }}</small></h2>
       <p class="hint">{{ block.hint }}</p>
@@ -38,8 +51,8 @@
 import type { Freshness, MetricRow, Stamp } from '../../studio/metrics.ts';
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { freshness, rowFreshness, updateQueue } from '../../studio/metrics.ts';
-import { metricRows } from '../../studio/metrics-rows.ts';
+import { freshness, rowFreshness, updateQueue, verdicts } from '../../studio/metrics.ts';
+import { farmMetrics, metricRows } from '../../studio/metrics-rows.ts';
 
 const props = defineProps<{ marketFetched: string | undefined, categories: string[] }>();
 const emit = defineEmits<{ back: [], open: [group: string, category?: string] }>();
@@ -56,6 +69,7 @@ let timer: number | undefined;
 onMounted(() => { timer = window.setInterval(() => { now.value = Date.now(); }, 60_000); });
 onBeforeUnmount(() => window.clearInterval(timer));
 
+const farm = farmMetrics();
 const rows = computed(() => metricRows(props.marketFetched, props.categories));
 const counts = computed(() => {
   const total = { fresh: 0, aging: 0, stale: 0 };
@@ -118,6 +132,13 @@ i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--t
 .stamps > span { display: grid; }
 .stamps small { color: var(--quiet); font-size: 11px; }
 time { color: var(--tone); font-size: 13px; white-space: nowrap; }
+.works { --tone: var(--success); }
+.disputed { --tone: #ffda9c; }
+.unchecked { --tone: var(--quiet); }
+.fake { --tone: var(--danger); }
+#farm-title + ol { margin-top: 10px; }
+ol.farm { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.verdict { color: var(--tone); font-size: 13px; white-space: nowrap; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 800px) { .metrics { grid-area: 2 / 1; } }
 @container (max-width: 520px) {

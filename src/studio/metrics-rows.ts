@@ -1,6 +1,6 @@
-import type { MetricRow, Stamp } from './metrics.ts';
+import type { FarmRow, FarmVerdict, MetricRow, Stamp } from './metrics.ts';
 
-import { readDate } from './metrics.ts';
+import { farmRows, readDate } from './metrics.ts';
 import { chanceChecked, craftPriced } from '../data/price-dates.ts';
 import socketPrices from '../data/socket-prices.json';
 import strategies from '../data/farm-strategies.json';
@@ -10,6 +10,11 @@ import { fetchedAt as uniquesFetched } from '../data/uniques.json';
 import dates from 'virtual:studio-data-dates';
 
 const by = (label: string, value: string | undefined, auto = false): Stamp => ({ label, at: readDate(value), auto });
+
+// Farm strategies are judged by a verdict, not by the age of their data.
+export function farmMetrics(): FarmRow[] {
+  return farmRows(strategies as { id: string, name: string, verdict?: FarmVerdict }[]);
+}
 
 // One row per menu section. A new section in the menu needs a row here.
 export function metricRows(marketFetched: string | undefined, categories: string[]): MetricRow[] {
@@ -28,8 +33,6 @@ export function metricRows(marketFetched: string | undefined, categories: string
     row('chance', 'Сфера удачи', [uniques, by('Сверка', chanceChecked)], 'Экипировка'),
     row('kulemak', 'Кольцо Кулемака', [by('Данные', dates.kulemak)]),
     row('affinity', 'Алмаз суверена', [by('Данные', dates.affinities)]),
-    ...strategies.map((strategy) => row(`farm-${strategy.id}`, `Фарм: ${strategy.name}`,
-      [by('Сверка', strategy.status?.checked)], 'Стратегии фарма', strategy.id)),
     ...categories.map((name) => row(`market-${name}`, name, [market])),
   ];
 }
