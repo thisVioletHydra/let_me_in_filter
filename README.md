@@ -25,7 +25,10 @@ pnpm test:filter
 | Папка | Назначение |
 | --- | --- |
 | `src/` | Интерфейс Loot Studio на Vue. |
-| `src/studio/` | Локальный HTTP API, ресурсы студии и симулятор дропа. |
+| `src/components/` | Компоненты по разделам сайта (`uniques`, `chance`, `map`, `crafting`, `jewels`, `sockets`, `farm`, `tablets`, `rings`) и общие (`shared`, `layout`, `item`, `rules`, `catalog`). |
+| `src/studio/` | Логика без интерфейса: `catalog`, `rules`, `preview`, `rings`, `guides`; в `node/` то, что работает только в Node (сборка, локальный API, загрузчики). |
+| `src/tests/` | Тесты по тем же темам. |
+| `src/data/` | Данные, с которыми собирается сайт. |
 | `src/market/` | Контракт и загрузка котировок, валютные курсы и расчёт рыночных тиров. |
 | `src/filter/` | CLI, генерация, разбор и проверка синтаксиса фильтра. |
 
