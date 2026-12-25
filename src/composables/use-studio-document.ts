@@ -17,7 +17,7 @@ import { useMarketRefresh } from './use-market-refresh.ts';
 import { copySharedFilter } from '../studio/rules/copy-shared-filter.ts';
 import { useUserSettings } from './use-user-settings.ts';
 
-export type Notify = (kind: 'success' | 'error' | 'warning', text: string, report?: boolean) => void;
+export type Notify = (kind: 'success' | 'error' | 'warning', text: string, report?: boolean, copy?: string) => void;
 
 type StudioDocumentOptions = {
   draft: Ref<FilterDocument>,

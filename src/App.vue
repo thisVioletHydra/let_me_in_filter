@@ -271,8 +271,8 @@ function openCraft(): void {
   void nextTick(() => catalog.value?.openCraft());
 }
 
-function notify(kind: 'success' | 'error' | 'warning', text: string, report?: boolean): void {
-  notices.value?.notify(kind, text, report);
+function notify(kind: 'success' | 'error' | 'warning', text: string, report?: boolean, copy?: string): void {
+  notices.value?.notify(kind, text, report, copy);
 }
 
 function confirmAction(text: string): Promise<boolean> {
