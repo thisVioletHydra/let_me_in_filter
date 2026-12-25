@@ -37,8 +37,7 @@ ol { gap:0; background:#1b2639; border:1px solid #344159; border-radius:14px; pa
 .duo { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
 footer { flex-wrap:wrap; justify-content:flex-start; gap:16px }
 a { color:#b1caff }
-p,.credits { font-size:12px; color:var(--muted) }
-.credits { margin-top:22px }
+p { font-size:12px; color:var(--muted) }
 @container(max-width:1080px) { .gallery { grid-template-columns:repeat(2,minmax(0,1fr)) } }
 @container(max-width:710px) { .gallery,.duo { grid-template-columns:1fr } .choice { flex-wrap:wrap; padding:12px } .choice img { width:52px; height:60px } .choice>span:first-of-type { min-width:55% } .hero { padding:16px } .back,select { padding:6px; font-size:12px } .tile .info { margin-left:40% } }
 @container(max-width:360px) { .tile .info { margin-left:32% } .actor { width:35% } }

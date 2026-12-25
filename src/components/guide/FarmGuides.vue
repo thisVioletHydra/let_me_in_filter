@@ -88,7 +88,6 @@
           </footer>
         </template>
       </div>
-      <p class="credits">Иллюстрации · Grinding Gear Games / <a href="https://www.poe2wiki.net/wiki/Encounter" target="_blank" rel="noopener">PoE2 Wiki</a> · <a :href="credits" target="_blank" rel="noopener">Источники изображений</a></p>
     </div>
   </section>
 </template>
@@ -118,7 +117,6 @@ const props = defineProps<{
 }>();
 const emit = defineEmits<{ back: [], open: [name: string] }>();
 const route = defineModel<string>({ required: true });
-const credits = import.meta.env.BASE_URL + 'farm-guides/sources.json';
 const view = useTemplateRef('view');
 const order = ref<'default' | 'difficulty' | 'budget' | 'income'>('default');
 const spending = ref(false);

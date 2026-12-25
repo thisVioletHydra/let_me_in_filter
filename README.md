@@ -49,6 +49,8 @@ pnpm prices:update
 
 [Изменения фильтров GGG в 1.0](https://pathofexile2.com/news/1420) · [API poe.ninja](https://poe.ninja/docs/api)
 
+Иллюстрации: Grinding Gear Games, PoE2 Wiki, Fextralife Wiki, PoE2DB. [Источники изображений](public/farm-guides/sources.json).
+
 ## Локальный редактор
 
 ```sh
