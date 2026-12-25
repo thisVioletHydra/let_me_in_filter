@@ -35,7 +35,7 @@
         <div class="hero">
           <img :class="{ icon: icons.has(mechanic.art) }" :src="art(mechanic.art)" alt="" draggable="false">
           <div><small>{{ guide ? 'МАРШРУТ · ' + routeNumber : 'ВЫБОР МАРШРУТА' }}</small>
-            <h2><ItemText :text="guide?.title ?? mechanic.guides[0].goal" /></h2>
+            <h2>{{ guide?.title ?? mechanic.name + ': выбери маршрут' }}</h2>
             <template v-if="guide">
               <ItemText :text="localized(guide.goal)" v-bind="links" />
               <p class="income-line">

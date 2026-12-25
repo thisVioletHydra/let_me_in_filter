@@ -33,8 +33,10 @@ const parts = computed(() => {
 </script>
 
 <style scoped>
-.item-ref { display: inline-flex; align-items: center; gap: .3em; vertical-align: middle; height: 1.55em; margin: 0 .1em; padding: 0 .55em 0 .25em; border-radius: 999px; border: 1px solid #ffb86b66; background: #3a2a1c; color: #ffe0b9; font: inherit; line-height: 1; white-space: nowrap; }
+/* A quiet inline mention: the icon and the name at the size of the surrounding text, no pill. */
+.item-ref { display: inline; margin: 0; padding: 0; border: 0; border-radius: 4px; background: none; color: #f3e3c8; font: inherit; line-height: inherit; white-space: nowrap; }
 button.item-ref { cursor: pointer; }
-.item-ref img { width: 1.3em; height: 1.3em; object-fit: contain; }
-button.item-ref:hover { background: #5a3d22; border-color: #ffb86b; }
+.item-ref img { width: 1.15em; height: 1.15em; margin-right: .2em; object-fit: contain; vertical-align: -.22em; }
+button.item-ref:hover { background: none; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 540px) { .item-ref { white-space: normal; } }
 </style>

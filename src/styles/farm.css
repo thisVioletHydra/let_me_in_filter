@@ -58,6 +58,7 @@ p { font-size:12px; color:var(--muted) }
 .status.fake { background:#5c1f27; color:#ff9f9f }
 .tile .info .status { align-self:flex-start }
 .status-note { margin:8px 0 0; font-size:13px; line-height:1.9; color:#d7cfe0 }
+.status-note strong { display:block; font-size:15px; line-height:1.6; font-weight:650 }
 .status-note .sources { display:flex; flex-wrap:wrap; gap:2px 14px; line-height:1.5 }
 .status-note a { color:#ffb86b }
 .inner.reading { max-width:1060px }
