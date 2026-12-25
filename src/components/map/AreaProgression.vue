@@ -241,7 +241,7 @@ const blocks = computed(() => {
     .sort(([a], [b]) => b - a)
     .map(([start, group]) => ({ level: start, entries: mergeGemLevels(group) }));
 });
-const visible = computed(() => ['Vaal Orb', 'Orb of Alchemy', 'Exalted Orb'].filter((base) => {
+const visible = computed(() => ['Vaal Orb', 'Orb of Alchemy', 'Exalted Orb', 'Greater Exalted Orb'].filter((base) => {
   const rules = shownRules.value.filter((rule) => !command(rule, 'BaseType') || tags(rule, 'BaseType').includes(base));
 
   return steps.value.every((step) => {

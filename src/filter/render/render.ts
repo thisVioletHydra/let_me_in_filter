@@ -12,7 +12,7 @@ const iconSize = { Large: 0, Normal: 1, Small: 2 } as const;
 
 // Vaal Orb keeps its own fixed look from originFilter, so no market rule may claim it first.
 const fixedStyle = new Set(['Vaal Orb']);
-const alwaysVisible = new Set(['Vaal Orb', 'Orb of Alchemy', 'Exalted Orb']);
+const alwaysVisible = new Set(['Vaal Orb', 'Orb of Alchemy', 'Exalted Orb', 'Greater Exalted Orb']);
 // Picked up from the ground for maps at any level, so they wear the current colours of Chaos Orb.
 const mapCurrency = ['Exalted Orb', 'Orb of Alchemy'];
 const campaignCurrency = ['Orb of Transmutation', 'Orb of Augmentation', 'Regal Shard'];

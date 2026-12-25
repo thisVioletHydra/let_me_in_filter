@@ -7,9 +7,9 @@ import fsPromises from 'node:fs/promises';
 import test from 'node:test';
 
 const fallback = await fsPromises.readFile(new URL('../../filter/data/originFilter.filter', import.meta.url), 'utf8');
-const currencies = ['Vaal Orb', 'Orb of Alchemy', 'Exalted Orb'];
+const currencies = ['Vaal Orb', 'Orb of Alchemy', 'Exalted Orb', 'Greater Exalted Orb'];
 
-test('Vaal, Alchemy and Exalted remain visible with missing, cheap and expensive quotes', () => {
+test('Vaal, Alchemy, Exalted and Greater Exalted remain visible with missing, cheap and expensive quotes', () => {
   for (const divines of [0, 0.001, 0.008, 0.015, 1]) {
     const { filter: renderedFilter } = renderFilter({
       league: 'Test',
