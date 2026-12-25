@@ -27,6 +27,9 @@
 `pnpm desktop:install` собирает «Экспедицию», подписывает сертификатом Apple Development этого Mac
 и ставит в `~/Applications`. С одним сертификатом разрешение на запись экрана переживает пересборки.
 
+Каждое нажатие пишется в `~/Library/Logs/Expedition/scan.log` (время захвата и OCR,
+прочитанные строки), последний кадр лежит рядом в `last.png`. Оба остаются на этом Mac.
+
 ## Проверенный срез macOS 27.2 (Apple Silicon)
 
 Из корня worktree выполните `pnpm install --frozen-lockfile`, затем `pnpm desktop`

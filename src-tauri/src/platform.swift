@@ -69,8 +69,9 @@ public func presentRows(_ id: UInt32, _ json: UnsafePointer<CChar>) {
       CGRect(x: rect.minX, y: top - rect.maxY, width: rect.width, height: rect.height),
       display: true)
     for (label, row) in zip(window.contentView!.subviews, rows) {
-      label.setFrameOrigin(NSPoint(x: rect.width * row.x + 6, y: rect.height * (1 - row.y) - 12))
-      label.isHidden = label.frame.maxX > rect.width
+      // A reward list at the right edge keeps its price on screen.
+      let x = min(rect.width * row.x + 6, rect.width - label.frame.width - 6)
+      label.setFrameOrigin(NSPoint(x: x, y: rect.height * (1 - row.y) - 12))
     }
   }
   for row in rows {
@@ -97,6 +98,30 @@ private struct Row: Decodable {
   let best: Bool
 }
 
+// The last scanned frame stays on this Mac so a missed price can be reproduced.
+private func keepFrame(_ image: CGImage) {
+  let dir = FileManager.default.homeDirectoryForCurrentUser
+    .appendingPathComponent("Library/Logs/Expedition")
+  try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+  try? NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])?
+    .write(to: dir.appendingPathComponent("last.png"))
+}
+
+// Vision loads its model on the first request, which takes seconds. Pay that at launch.
+@_cdecl("warm_ocr")
+public func warmOcr() {
+  guard
+    let context = CGContext(
+      data: nil, width: 640, height: 360, bitsPerComponent: 8, bytesPerRow: 0,
+      space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue),
+    let image = context.makeImage()
+  else { return }
+  let request = VNRecognizeTextRequest()
+  request.recognitionLanguages = ["en-US"]
+  request.usesLanguageCorrection = false
+  try? VNImageRequestHandler(cgImage: image).perform([request])
+}
+
 @_cdecl("scan_game")
 public func scanGame() -> UnsafeMutablePointer<CChar>? {
   guard CGPreflightScreenCaptureAccess() else {
@@ -119,15 +144,17 @@ public func scanGame() -> UnsafeMutablePointer<CChar>? {
       config.showsCursor = false
       config.width = Int(window.frame.width * CGFloat(filter.pointPixelScale))
       config.height = Int(window.frame.height * CGFloat(filter.pointPixelScale))
+      let started = Date()
       let image = try await SCScreenshotManager.captureImage(
         contentFilter: filter, configuration: config)
+      let captured = Date()
       let request = VNRecognizeTextRequest()
       request.recognitionLanguages = ["en-US"]
       request.usesLanguageCorrection = false
       try VNImageRequestHandler(cgImage: image).perform([request])
       var lines = [[String: Any]]()
       for observation in request.results ?? [] {
-        guard let item = observation.topCandidates(1).first, item.confidence >= 0.85 else {
+        guard let item = observation.topCandidates(1).first, item.confidence >= 0.3 else {
           continue
         }
         let box = observation.boundingBox
@@ -135,7 +162,10 @@ public func scanGame() -> UnsafeMutablePointer<CChar>? {
       }
       let data = try JSONSerialization.data(withJSONObject: [
         "id": id, "width": image.width, "height": image.height, "lines": lines,
+        "captureMs": Int(captured.timeIntervalSince(started) * 1000),
+        "ocrMs": Int(Date().timeIntervalSince(captured) * 1000),
       ])
+      Task.detached { keepFrame(image) }
       result = String(decoding: data, as: UTF8.self)
     } catch { result = error.localizedDescription }
   }

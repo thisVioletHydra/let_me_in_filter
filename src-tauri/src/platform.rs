@@ -7,6 +7,10 @@ pub struct Frame {
     pub width: u32,
     pub height: u32,
     pub lines: Vec<Line>,
+    #[serde(rename = "captureMs")]
+    pub capture_ms: u64,
+    #[serde(rename = "ocrMs")]
+    pub ocr_ms: u64,
 }
 #[derive(Deserialize)]
 pub struct Line {
@@ -19,6 +23,7 @@ unsafe extern "C" {
     fn screen_access(request: bool) -> bool;
     fn scan_game() -> *mut c_char;
     fn free_scan(p: *mut c_char);
+    fn warm_ocr();
     fn present_rows(id: u32, json: *const c_char);
 }
 pub fn capture() -> Result<Frame, String> {
@@ -38,6 +43,9 @@ pub fn capture() -> Result<Frame, String> {
             }
         })
     }
+}
+pub fn warm() {
+    std::thread::spawn(|| unsafe { warm_ocr() });
 }
 pub fn show(id: u32, json: String) {
     let rows = CString::new(json).unwrap();
