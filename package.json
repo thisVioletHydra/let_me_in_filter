@@ -25,7 +25,8 @@
     "lint": "oxlint .",
     "studio:base-names": "tsx src/studio/studio-base-names.ts",
     "studio:descriptions": "tsx src/studio/studio-descriptions.ts",
-    "test:layout": "tsx --test src/layout/*.test.ts"
+    "test:layout": "tsx --test src/layout/*.test.ts",
+    "check:smoke": "tsx src/studio/smoke.ts"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.2.8",

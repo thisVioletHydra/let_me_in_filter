@@ -72,6 +72,10 @@ jobs:
           cp -R public/magic-bases dist/magic-bases
           cp -R public/jewels dist/jewels
           cp src/data/uniques.json dist/uniques.json
+      # A broken build keeps the previous publication online.
+      - name: Open every section in a browser
+        timeout-minutes: 4
+        run: pnpm check:smoke
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
