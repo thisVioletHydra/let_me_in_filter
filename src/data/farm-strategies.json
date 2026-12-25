@@ -50,7 +50,11 @@
         "plan": "rush",
         "example": "Atziri's Splendour",
         "routeId": 1,
-        "summary": "Босс-раш. Как можно быстрее доберись до Атзири и убей её. Проложи короткий путь к Архитектору, открой королевский доступ и пропусти необязательные комнаты."
+        "summary": "Босс-раш. Как можно быстрее доберись до Атзири и убей её. Проложи короткий путь к Архитектору, открой королевский доступ и пропусти необязательные комнаты.",
+        "master": {
+          "talents": [],
+          "note": "Советов по мастеру под этот маршрут не нашли."
+        }
       },
       {
         "title": "Золотая кузница · III и IV",
@@ -90,7 +94,11 @@
         "plan": "rooms",
         "example": "",
         "routeId": 3,
-        "summary": "Подними кузницу до III ради верстака и более ценных сундуков. Если есть медальон Quipolatl, потрать его на переход с III на IV."
+        "summary": "Подними кузницу до III ради верстака и более ценных сундуков. Если есть медальон Quipolatl, потрать его на переход с III на IV.",
+        "master": {
+          "talents": [],
+          "note": "Советов по мастеру под этот маршрут не нашли."
+        }
       },
       {
         "plan": "vault",
@@ -130,7 +138,11 @@
         "wiki": "",
         "video": "",
         "routeId": 5,
-        "summary": "Убей Архитектора и выбери хранилище под нужную награду. Среди подходящих позиций ищи ту, до которой потребуется меньше всего проходов."
+        "summary": "Убей Архитектора и выбери хранилище под нужную награду. Среди подходящих позиций ищи ту, до которой потребуется меньше всего проходов.",
+        "master": {
+          "talents": [],
+          "note": "Советов по мастеру под этот маршрут не нашли."
+        }
       },
       {
         "title": "Двойное осквернение · три станка",
@@ -166,7 +178,11 @@
         "plan": "craft",
         "example": "",
         "routeId": 6,
-        "summary": "Сначала выбери, что хочешь повторно осквернить. Для экипировки строй алтарь, для камня или уникального предмета развивай связку тауматурга с жертвенной палатой."
+        "summary": "Сначала выбери, что хочешь повторно осквернить. Для экипировки строй алтарь, для камня или уникального предмета развивай связку тауматурга с жертвенной палатой.",
+        "master": {
+          "talents": [],
+          "note": "Советов по мастеру под этот маршрут не нашли."
+        }
       }
     ],
     "status": {
@@ -300,6 +316,16 @@
               "RU": "Осколок Симулякра"
             }
           ]
+        },
+        "master": {
+          "talents": [
+            "Ancient Inscriptions"
+          ],
+          "note": "Если таблички одного типа, вместо него Jado с Partial Translations.",
+          "source": {
+            "title": "ConquestCapped",
+            "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
+          }
         }
       },
       {
@@ -369,6 +395,10 @@
               "RU": "Осколок Симулякра"
             }
           ]
+        },
+        "master": {
+          "talents": [],
+          "note": "Советов по мастеру под этот маршрут не нашли."
         }
       }
     ],
@@ -478,7 +508,7 @@
           },
           {
             "heading": "Настрой Атлас",
-            "text": "Хозяин Атласа: Doryani.\nВ дереве экспедиции поставь так:\n• Double or Nothing: Double\n• Calculated Investment: Quantity\n• Steady Development: Remnants\n• Expanding Territory: Remnants"
+            "text": "В дереве экспедиции поставь так:\n• Double or Nothing: Double\n• Calculated Investment: Quantity\n• Steady Development: Remnants\n• Expanding Territory: Remnants"
           },
           {
             "heading": "Плыви к Великой экспедиции",
@@ -571,6 +601,18 @@
               "RU": "Экспедиция"
             }
           ]
+        },
+        "master": {
+          "talents": [
+            "Evolutionary Pressure",
+            "Improved Calibration",
+            "Volatile Connection"
+          ],
+          "note": "Автор называет ещё Stitch the Flesh, но он в одном ряду с Evolutionary Pressure: выбери один.",
+          "source": {
+            "title": "farmofexile",
+            "url": "https://farmofexile.com/poe2/article/juiced-grand-expedition-farm"
+          }
         }
       },
       {
@@ -666,6 +708,16 @@
               "RU": "Великая экспедиция"
             }
           ]
+        },
+        "master": {
+          "talents": [
+            "Stitch the Flesh"
+          ],
+          "note": "Других талантов под сундуки не называют.",
+          "source": {
+            "title": "ConquestCapped",
+            "url": "https://conquestcapped.com/guides/path-of-exile-2/farming-tier-list/"
+          }
         }
       }
     ],
@@ -765,7 +817,7 @@
           },
           {
             "heading": "Настрой Атлас",
-            "text": "Хозяин Атласа Hilda: Ancient Inscriptions и Breeding Season.\nВ дереве возьми:\n• все узлы изгнанников\n• босса Ulaman\n• шанс предзнаменований\n• силу бездны за каждую яму"
+            "text": "В дереве возьми:\n• все узлы изгнанников\n• босса Ulaman\n• шанс предзнаменований\n• силу бездны за каждую яму"
           },
           {
             "heading": "Иди по городам",
@@ -817,6 +869,17 @@
               "RU": "Глубины Бездны"
             }
           ]
+        },
+        "master": {
+          "talents": [
+            "Breeding Season",
+            "Ancient Inscriptions"
+          ],
+          "note": "Для дешёвого варианта не в городах автор берёт Doryani.",
+          "source": {
+            "title": "farmofexile",
+            "url": "https://farmofexile.com/poe2/article/abyss-city-farm-with-ulaman"
+          }
         }
       },
       {
@@ -893,6 +956,16 @@
               "RU": "Глубины Бездны"
             }
           ]
+        },
+        "master": {
+          "talents": [
+            "Untold Histories"
+          ],
+          "note": "Авторы видео берут Jado. Остальные таланты не названы.",
+          "source": {
+            "title": "Guides Factory",
+            "url": "https://guides-factory.com/guides/poe2-abyss-farming-guide"
+          }
         }
       },
       {
@@ -964,6 +1037,10 @@
               "RU": "Глубины Бездны"
             }
           ]
+        },
+        "master": {
+          "talents": [],
+          "note": "Советов по мастеру под этот маршрут не нашли."
         }
       },
       {
@@ -1036,6 +1113,16 @@
           "note": "Vessel of Kulemak (Empowered)",
           "url": "https://farmofexile.com/poe2/top",
           "date": "25.12"
+        },
+        "master": {
+          "talents": [
+            "Head of the Snake"
+          ],
+          "note": "Без воскрешений: бери, только если убиваешь босса не умирая. Иначе Hilda с Gutting and Skinning.",
+          "source": {
+            "title": "ConquestCapped",
+            "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
+          }
         }
       }
     ],
@@ -1153,7 +1240,7 @@
           },
           {
             "heading": "Настрой Атлас",
-            "text": "Сначала пройди квест ритуала. Потом:\n• Tainted вместе со Spreading Darkness\n• +10% даров\n• Хозяин Jado: Unexpected Missions и Long Days"
+            "text": "Сначала пройди квест ритуала. Потом:\n• Tainted вместе со Spreading Darkness\n• +10% даров"
           },
           {
             "heading": "Выбери путь",
@@ -1216,6 +1303,18 @@
               "RU": "Ритуал"
             }
           ]
+        },
+        "master": {
+          "talents": [
+            "Unexpected Missions",
+            "Long Days",
+            "Keen Appraisal"
+          ],
+          "note": "Keen Appraisal по желанию.",
+          "source": {
+            "title": "farmofexile",
+            "url": "https://farmofexile.com/poe2/article/ritual-omen-farming-with-head-of-the-king-chains"
+          }
         }
       },
       {
@@ -1259,7 +1358,7 @@
           },
           {
             "heading": "Настрой Атлас",
-            "text": "Хозяин Jado. В дереве ритуала:\n• Traveller’s Woe\n• Invigorated Sacrifices\n• Mysterious Rites\n• карта Rite of the Nameless\nВ городах History of Precursors Cartography даёт ещё один слот под табличку."
+            "text": "В дереве ритуала:\n• Traveller’s Woe\n• Invigorated Sacrifices\n• Mysterious Rites\n• карта Rite of the Nameless\nВ городах History of Precursors Cartography даёт ещё один слот под табличку."
           },
           {
             "heading": "Запусти цепочку",
@@ -1322,6 +1421,18 @@
               "RU": "Ритуал"
             }
           ]
+        },
+        "master": {
+          "talents": [
+            "Unexpected Missions",
+            "Mysterious Gifts",
+            "Partial Translations",
+            "Untold Histories"
+          ],
+          "source": {
+            "title": "farmofexile",
+            "url": "https://farmofexile.com/poe2/article/ritual-farming-in-cities"
+          }
         }
       },
       {
@@ -1393,6 +1504,16 @@
               "RU": "Ритуал"
             }
           ]
+        },
+        "master": {
+          "talents": [
+            "Ancient Inscriptions"
+          ],
+          "note": "Если таблички одного типа, вместо него Jado с Partial Translations.",
+          "source": {
+            "title": "ConquestCapped",
+            "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
+          }
         }
       },
       {
@@ -1466,6 +1587,16 @@
               "RU": "Хозяин в Туманах"
             }
           ]
+        },
+        "master": {
+          "talents": [
+            "Head of the Snake"
+          ],
+          "note": "Без воскрешений: бери, только если убиваешь босса не умирая. Иначе Hilda с Gutting and Skinning.",
+          "source": {
+            "title": "ConquestCapped",
+            "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
+          }
         }
       }
     ],
@@ -1594,6 +1725,16 @@
               "RU": "Кровь улья"
             }
           ]
+        },
+        "master": {
+          "talents": [
+            "Ancient Inscriptions"
+          ],
+          "note": "Если таблички одного типа, вместо него Jado с Partial Translations.",
+          "source": {
+            "title": "ConquestCapped",
+            "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
+          }
         }
       },
       {
@@ -1666,6 +1807,16 @@
               "RU": "То-что-было-Иш"
             }
           ]
+        },
+        "master": {
+          "talents": [
+            "Head of the Snake"
+          ],
+          "note": "Без воскрешений: бери, только если убиваешь босса не умирая. Иначе Hilda с Gutting and Skinning.",
+          "source": {
+            "title": "ConquestCapped",
+            "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
+          }
         }
       }
     ],
@@ -1776,6 +1927,10 @@
               "RU": "Аванпост найма"
             }
           ]
+        },
+        "master": {
+          "talents": [],
+          "note": "Советов по мастеру под этот маршрут не нашли."
         }
       }
     ],
@@ -1904,6 +2059,10 @@
               "RU": "Веризиевый реликт"
             }
           ]
+        },
+        "master": {
+          "talents": [],
+          "note": "Советов по мастеру под этот маршрут не нашли."
         }
       }
     ],
@@ -2016,6 +2175,10 @@
               "RU": "Диколесье Вириди"
             }
           ]
+        },
+        "master": {
+          "talents": [],
+          "note": "Советов по мастеру под этот маршрут не нашли."
         }
       }
     ],
@@ -2136,6 +2299,10 @@
               "RU": "Храм Хаоса"
             }
           ]
+        },
+        "master": {
+          "talents": [],
+          "note": "Мастер не важен: испытание идёт не на карте Атласа."
         }
       }
     ],
@@ -2244,6 +2411,10 @@
               "RU": "Испытание Сехем"
             }
           ]
+        },
+        "master": {
+          "talents": [],
+          "note": "Мастер не важен: испытание идёт не на карте Атласа."
         }
       }
     ],
@@ -2386,6 +2557,16 @@
           "note": "Замеры Arbiter of Ash: вход дороже средней добычи",
           "url": "https://farmofexile.com/poe2/top",
           "date": "25.12"
+        },
+        "master": {
+          "talents": [
+            "Head of the Snake"
+          ],
+          "note": "Без воскрешений: бери, только если убиваешь босса не умирая. Иначе Hilda с Gutting and Skinning.",
+          "source": {
+            "title": "ConquestCapped",
+            "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
+          }
         }
       }
     ],
@@ -2495,6 +2676,10 @@
               "RU": "Очищено"
             }
           ]
+        },
+        "master": {
+          "talents": [],
+          "note": "Советов по мастеру под этот маршрут не нашли."
         }
       }
     ],
@@ -2612,6 +2797,16 @@
           "note": "Замер фарма сущностей по ходу Атласа",
           "url": "https://farmofexile.com/poe2/top",
           "date": "25.12"
+        },
+        "master": {
+          "talents": [
+            "Archaic Corruption"
+          ],
+          "note": "Или Hilda с Contagious Carrion.",
+          "source": {
+            "title": "ConquestCapped",
+            "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
+          }
         }
       }
     ],
@@ -2728,6 +2923,18 @@
               "RU": "Ларец"
             }
           ]
+        },
+        "master": {
+          "talents": [
+            "Trove Seekers",
+            "Mysterious Gifts",
+            "Stolen Relics",
+            "Keen Appraisal"
+          ],
+          "source": {
+            "title": "ConquestCapped",
+            "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
+          }
         }
       }
     ],
@@ -2827,6 +3034,10 @@
               "RU": "Круг призыва"
             }
           ]
+        },
+        "master": {
+          "talents": [],
+          "note": "Советов по мастеру под этот маршрут не нашли."
         }
       }
     ],
@@ -2930,6 +3141,10 @@
               "RU": "Алтарь"
             }
           ]
+        },
+        "master": {
+          "talents": [],
+          "note": "Советов по мастеру под этот маршрут не нашли."
         }
       }
     ],
@@ -3037,6 +3252,16 @@
               "RU": "Дух азмири"
             }
           ]
+        },
+        "master": {
+          "talents": [
+            "Dam the River"
+          ],
+          "note": "Совет для полностью заряженных духов.",
+          "source": {
+            "title": "ConquestCapped",
+            "url": "https://conquestcapped.com/guides/path-of-exile-2/atlas-masters/"
+          }
         }
       }
     ],
@@ -3145,6 +3370,12 @@
               "RU": "Бродячий изгнанник"
             }
           ]
+        },
+        "master": {
+          "talents": [
+            "Dangerous Game"
+          ],
+          "note": "Авторы этого не советуют, выбрано по описанию таланта."
         }
       }
     ],

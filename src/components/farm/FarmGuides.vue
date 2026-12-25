@@ -63,6 +63,7 @@
           <TempleCombos v-if="mechanic.id === 'vaal'" />
         </template>
         <template v-else>
+          <MasterLine :master="guide.master" />
           <CrystalPlanner v-if="mechanic.id === 'vaal'" v-model:client="client" part="run" :rush="guide.plan === 'rush'" :league="market?.league" />
           <FarmCycle v-else-if="preparation" :key="route" v-model:client="client" :skip="covered"
             :plan="preparation" :localize="localized" :icon="front.get(mechanic.id) ?? mechanic.id" :mechanic="mechanic.id" :league="market?.league" :sprite-for="spriteFor" />
@@ -113,6 +114,7 @@ import CrystalPlanner from './CrystalPlanner.vue';
 import FarmCycle from './FarmCycle.vue';
 import FarmRating from './FarmRating.vue';
 import IncomeText from './IncomeText.vue';
+import MasterLine from './MasterLine.vue';
 import ItemText from '../shared/ItemText.vue';
 import ListCard from './ListCard.vue';
 import RunBudget from './RunBudget.vue';
