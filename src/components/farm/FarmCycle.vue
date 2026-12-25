@@ -37,7 +37,7 @@
           <h4><Layers />Свойство плитки</h4>
           <div>
             <a class="buy" :href="search(tablet, [plan.modifier.id], true)" target="_blank" rel="noopener"><Layers />Найти со свойством<ArrowUpRight /></a>
-            <small><ItemText :text="plan.modifier[client]" /></small>
+            <small><ModTerm :en="plan.modifier.EN" :ru="plan.modifier.RU" /></small>
           </div>
         </div>
         <details>
@@ -68,6 +68,7 @@ import { ArrowRight, ArrowUpRight, ChevronRight, Compass, Copy, Layers, Lightbul
 import { computed, useTemplateRef } from 'vue';
 
 import ItemText from '../shared/ItemText.vue';
+import ModTerm from '../shared/ModTerm.vue';
 import CopyTerm from './CopyTerm.vue';
 import GuideStages from './GuideStages.vue';
 
