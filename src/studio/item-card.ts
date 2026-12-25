@@ -105,7 +105,7 @@ export function itemFacts(item: CatalogItem & { level?: number }): Pair[] {
 }
 
 // How to use an item of this kind. It is the same for the whole group, so it stays out of the description.
-export function itemUsage(item: CatalogItem): Pair | undefined {
+export function itemUsage(item: Pick<CatalogItem, 'en' | 'info'>): Pair | undefined {
   // Every stackable item repeats the unstack note; it says nothing about the item.
   const hint = (value: string | undefined) => clean((value ?? '').replace('Shift click to unstack.', '')) || undefined;
   const usage = { en: hint(item.en?.hint), ru: hint(item.info?.hint) };
@@ -113,7 +113,7 @@ export function itemUsage(item: CatalogItem): Pair | undefined {
   return usage.en || usage.ru ? usage : undefined;
 }
 
-export function itemLines(item: CatalogItem, hit: string): Pair[] {
+export function itemLines(item: Pick<CatalogItem, 'en' | 'info'>, hit: string): Pair[] {
   const rows = alignLines(description(item.en?.stats ?? []), description(item.info?.stats ?? []));
 
   return rows.map((row) => ({ ...row, hit: hit !== '' && row.ru === clean(hit) }));
