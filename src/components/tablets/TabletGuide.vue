@@ -3,7 +3,10 @@
     <h2>Фарм табличек</h2>
     <div class="farm">
       <ol>
-        <li v-for="step in guide.farm.steps" :key="step"><ItemText :text="step" /></li>
+        <li v-for="(step, index) in guide.farm.steps" :key="step">
+          <component :is="stepIcons[index] ?? MapIcon" :size="26" aria-hidden="true" />
+          <p><ItemText :text="step" /></p>
+        </li>
       </ol>
       <MasterCard :master="guide.farm.master" />
     </div>
@@ -28,6 +31,7 @@
 </template>
 
 <script setup lang="ts">
+import { Layers, Map as MapIcon, Mountain } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import data from '../../data/tablet-mods.json';
 import MasterCard from '../farm/MasterCard.vue';
@@ -37,22 +41,27 @@ import ModTerm from '../shared/ModTerm.vue';
 import RegexField from '../shared/RegexField.vue';
 
 const { guide } = data;
+const stepIcons = [Mountain, MapIcon, Layers];
 const selected = ref(0);
 const current = computed(() => guide.ranks[selected.value]);
 </script>
 
 <style scoped>
-h2 { margin: 32px 0 8px; font-size: 17px; }
-.farm { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px; margin-bottom: 12px; }
-.farm ol { flex: 1 1 320px; display: grid; gap: 8px; margin: 0; padding-left: 20px; }
+h2 { margin: 40px 0 14px; font-size: 17px; }
+h2:first-child { margin-top: 0; }
+.farm { display: flex; flex-wrap: wrap; align-items: stretch; gap: 20px; margin-bottom: 20px; }
+.farm ol { flex: 1 1 520px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+.farm li { padding: 22px; border-radius: 26px; background: var(--card); }
+.farm li svg { color: var(--accent); }
+.farm p { margin: 14px 0 0; font-size: 13px; }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
-.tabs button { cursor: pointer; font: inherit; color: inherit; background: none; border: 1px solid #3a4560; border-radius: 999px; padding: 6px 16px; }
-.tabs button[aria-pressed=true] { background: #3b3566; border-color: #8ab4f8; }
-.regex { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; margin: 12px 0; color: #9aa5c0; }
-.tiers { margin: 0 0 10px; padding: 0; list-style: none; }
-.tiers li { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid #2a3450; }
-.tiers b { flex: none; width: 30px; border-radius: 6px; text-align: center; font-size: 12px; background: #2a3450; }
+.tabs button { cursor: pointer; font: inherit; color: inherit; background: var(--card); border: 0; border-radius: 999px; padding: 7px 16px; }
+.tabs button[aria-pressed=true] { background: var(--accent); color: var(--canvas); }
+.regex { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; margin: 14px 0; color: var(--muted); }
+.tiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 10px; margin: 0 0 14px; padding: 0; list-style: none; }
+.tiers li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: var(--card); font-size: 13px; }
+.tiers b { flex: none; width: 32px; height: 32px; line-height: 32px; border-radius: 10px; text-align: center; font-size: 12px; background: #2a3450; }
 .tiers b.tier-S { background: #6b5326; color: #ffe2a3; }
 .tiers b.tier-A { background: #5d3c2b; color: #ffc8a0; }
-a { color: #8ab4f8; font-size: 13px; }
+a { color: var(--accent); font-size: 13px; }
 </style>
