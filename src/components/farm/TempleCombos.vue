@@ -8,7 +8,6 @@
           <td>
             <div class="near">
             <span v-for="near in row.near" :key="near.room" class="room"><b v-if="near.count > 1">{{ near.count }}×</b><img v-if="icon(near.room)" :src="icon(near.room)" alt="" draggable="false"><ModTerm :en="near.room" :ru="rooms[near.room]?.ru ?? ''" /></span>
-            <span v-if="!row.near.length" class="room">жертвы комнат</span>
             </div>
           </td>
           <td><span class="room main"><img v-if="icon(row.room)" :src="icon(row.room)" alt="" draggable="false"><ModTerm :en="row.room" :ru="rooms[row.room]?.ru ?? ''" /><b v-if="row.tier">{{ row.tier }}</b></span></td>
@@ -19,11 +18,13 @@
     </table>
     <div class="secret">
       <h3>Секрет: новые руки и ноги</h3>
-      <span class="room"><ModTerm en="Synthflesh Lab" ru="Лаборатория синтеплоти" /> + <ModTerm en="Generator" ru="Генератор" /></span>
+      <span class="room"><img :src="icon('Synthflesh Lab')" alt="" draggable="false"><ModTerm en="Synthflesh Lab" ru="Лаборатория синтеплоти" /></span>
+      <span aria-hidden="true">+</span>
+      <span class="room"><img :src="icon('Generator')" alt="" draggable="false"><ModTerm en="Generator" ru="Генератор" /></span>
       <span aria-hidden="true">→</span>
-      <span class="room main"><ModTerm en="Flesh Surgeon" ru="Хирург плоти" /><b>III</b></span>
+      <span class="room main"><img :src="icon('Flesh Surgeon')" alt="" draggable="false"><ModTerm en="Flesh Surgeon" ru="Хирург плоти" /><b>III</b> 1 конечность, <b>IV</b> 2 конечности</span>
       <span aria-hidden="true">→</span>
-      <ModTerm en="Transcension Device" ru="Меняет одну руку или ногу и даёт ей новое свойство. Всего до четырёх. На IV уровне два использования." />
+      <ModTerm en="Transcension Device" ru="Меняет одну руку или ногу и даёт ей новое свойство. Всего до четырёх." />
       <p>Деньги не приносит, усиливает персонажа. Умер и воскрес: все замены пропали. <a href="https://poe2temple.blog/blog/poe2-limb-modification-guide/" target="_blank" rel="noopener">Свойства</a></p>
     </div>
     <p>IV уровень (<ModTerm en="Transcendent Progress" ru="Узел дерева Атласа" /> или <ModTerm en="Quipolatl's Medallion" ru="Медальон: поднимает комнату на уровень" />): проценты выше, новых денежных наград не нашли.</p>

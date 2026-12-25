@@ -33,16 +33,28 @@
       "ru": "Генератор"
     },
     "Extraction Chamber": {
-      "icon": "",
+      "icon": "extract",
       "ru": "Комната извлечения. Особая комната после Архитектора."
     },
     "Tablets Vault": {
-      "icon": "",
+      "icon": "tablets",
       "ru": "Хранилище табличек. Особая комната после Архитектора."
     },
     "Architect": {
       "icon": "architect",
       "ru": "Архитектор. Убей его, чтобы поставить особую комнату."
+    },
+    "Sacrifice Room": {
+      "icon": "sacrifice",
+      "ru": "Карта жертвы: убирает ненужную комнату и поднимает уровень Sacrificial Chamber."
+    },
+    "Synthflesh Lab": {
+      "icon": "synthflesh",
+      "ru": "Лаборатория синтеплоти"
+    },
+    "Flesh Surgeon": {
+      "icon": "surgeon",
+      "ru": "Хирург плоти"
     }
   },
   "rows": [
@@ -103,7 +115,12 @@
       "note": "Один источник."
     },
     {
-      "near": [],
+      "near": [
+        {
+          "room": "Sacrifice Room",
+          "count": 1
+        }
+      ],
       "room": "Sacrificial Chamber",
       "tier": "III",
       "reward": "Vaal Cultivation Orb",
