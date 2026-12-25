@@ -19,7 +19,7 @@
         <div class="prices">
           <template v-for="entry in rarities" :key="entry.id">
             <a v-if="card.price[entry.id].chaos >= floor" :class="['price', entry.id]" :aria-label="`${card.name}, ${entry.title}: ${money(card.price[entry.id])}, открыть на трейде`" :href="socketTrade(card.name, entry.id, card.sockets, data.level, league)" target="_blank" rel="noopener">
-              <span>{{ entry.title }}</span><i v-if="tier(card.price[entry.id])" :class="['tier', tier(card.price[entry.id])]">{{ tier(card.price[entry.id]) }}</i><b>{{ money(card.price[entry.id]) }}</b><ArrowUpRight :size="15" />
+              <span>{{ entry.title }}</span><i v-if="tier(card.price[entry.id])" :class="['tier', tier(card.price[entry.id])]">{{ tier(card.price[entry.id]) }}</i><Money :unit="units[card.price[entry.id].currency]" label>{{ card.price[entry.id].amount }}</Money>
             </a>
             <span v-else class="price none"><span>{{ entry.title }}</span><b>—</b></span>
           </template>
@@ -58,8 +58,9 @@
 <script setup lang="ts">
 import type { Rule } from '#filter/core/studio';
 
-import { ArrowUpRight, CircleDot, Shield } from 'lucide-vue-next';
+import { CircleDot, Shield } from 'lucide-vue-next';
 import { computed } from 'vue';
+import Money from '../shared/Money.vue';
 import catalog from '../../data/socket-bases.json';
 import prices from '../../data/socket-prices.json';
 import { extraSockets, socketTrade } from '../../studio/extra-sockets.ts';
@@ -76,6 +77,7 @@ type Price = { amount: number, currency: string, chaos: number };
 const floor = 10;
 const byName = prices.bases as Record<string, { normal: Price, magic: Price }>;
 const checked = new Date(prices.checked).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+const units: Record<string, 'Chaos' | 'Exalted' | 'Divine'> = { chaos: 'Chaos', ex: 'Exalted', div: 'Divine' };
 const money = (price: Price) => `${price.amount} ${price.currency}`;
 const best = (name: string) => Math.max(byName[name].normal.chaos, byName[name].magic.chaos);
 
@@ -125,18 +127,16 @@ article { display:grid; grid-template-columns:72px minmax(0,1fr); align-content:
 .facts span { display:inline-flex; align-items:center; gap:5px }
 .prices { grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px }
 .price { display:flex; align-items:center; gap:5px; min-width:0; padding:6px 8px; border-radius:10px; background:#141d2e; font-size:13px; white-space:nowrap; text-decoration:none }
-.price b { margin-left:auto; font-size:16px; font-weight:600; font-variant-numeric:tabular-nums }
+.price .catalog-price { margin-left:auto; font-size:16px; font-weight:600 }
 .price.normal { color:#e6e4de }
 .price.magic { color:#a3a8ff }
 .tier { padding:0 5px; border-radius:5px; background:#f4f4f4; font-size:11px; font-style:normal; font-weight:800 }
 .tier.SSS { color:#d400d4 }
 .tier.SS { color:#005cff }
 .tier.S { color:#e62800 }
-.price svg { opacity:.45 }
 a.price:hover { background:#27344c }
-a.price:hover svg { opacity:1 }
 .price.none { color:#5b6880; background:none }
-.price.none b { margin-right:23px }
+.price.none b { margin-left:auto }
 .note { margin-bottom:16px; font-size:13px }
 details { margin-bottom:10px }
 summary { cursor:pointer; margin-bottom:8px }
@@ -154,9 +154,7 @@ td { text-align:center; font-size:20px; width:13% }
   .tile img { width:52px; height:70px }
   h2 { font-size:16px }
   .price { gap:5px; padding:8px 10px }
-  .price b { font-size:15px }
-  .price svg { display:none }
-  .price.none b { margin-right:0 }
+  .price .catalog-price { font-size:15px }
   th,td { padding:8px 6px; font-size:13px }
   .looks li { flex-direction:column; align-items:flex-start; gap:4px }
 }
