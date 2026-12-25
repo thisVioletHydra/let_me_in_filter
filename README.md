@@ -74,6 +74,12 @@ pnpm studio
 
 Если папка игры расположена иначе, запусти редактор с `LOOT_STUDIO_FILE`, указав полный путь к файлу фильтра. Запуск редактора и сохранение работают через loopback. Сеть нужна только для обновления котировок через `pnpm filter`. Чтобы отредактировать новый снимок, импортируй `generated/let_me_in.filter` в редактор.
 
+### Документация API PoE для агентов (MCP)
+
+`tools/poe-docs/server.ts` отдаёт агентам официальную документацию API из локальной папки, в сеть он не ходит. Codex берёт настройку из `.codex/config.toml` (проект должен быть доверенным), Claude Code из `.mcp.json`.
+
+База наполняется руками: [правила GGG](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy) запрещают автоматический обход сайта. Откройте в браузере разделы [документации](https://www.pathofexile.com/developer/docs) (Overview, Authorization, API Reference, File Formats, Data Exports, Changelog) и сохраните каждый (⌘S, «только HTML») в `tools/poe-docs/pages/`. Имена файлов любые. Папка не коммитится. Чтобы обновить базу, сохраните страницы заново.
+
 ### Проверки перед коммитом
 
 - `pnpm check:types` проверяет типы, включая неиспользуемые локальные переменные и параметры.

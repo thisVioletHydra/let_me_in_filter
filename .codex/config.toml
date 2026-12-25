@@ -1,0 +1,4 @@
+# MCP-сервер с документацией API PoE, см. README.
+[mcp_servers.poe-docs]
+command = "node"
+args = ["tools/poe-docs/server.ts"]
