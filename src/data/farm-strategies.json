@@ -413,6 +413,106 @@
             "name": "You can't just wake up from this one."
           }
         ]
+      },
+      {
+        "title": "Быстрый Делириум (Fubgun)",
+        "difficulty": 3,
+        "budget": 2,
+        "goal": "Осколки симулякра и T16 камни на продажу",
+        "fit": "Быстрый билд, который успевает убить босса карты, пока идёт туман.",
+        "avoid": "Медленный персонаж не дойдёт до наград и босса.",
+        "cost": [
+          "Delirium Tablet"
+        ],
+        "steps": [
+          {
+            "heading": "Заряди карту",
+            "text": "3 штуки Delirium Tablet. Лучше со свойством {{Stack size of Simulacrum Splinters}} или на уникальных боссов делириума. Камень любой на 6 свойств.",
+            "buy": [
+              {
+                "label": "Табличка делириума",
+                "type": "Delirium Tablet",
+                "price": "свойство проверь глазами"
+              }
+            ]
+          },
+          {
+            "heading": "Беги к боссу",
+            "text": "По пути пройди все площадки с наградами делириума."
+          },
+          {
+            "heading": "Сначала босс",
+            "text": "Туман заканчивай только после убийства босса карты."
+          }
+        ],
+        "trap": "Замеров заработка по 1.0 у этого маршрута нет.",
+        "tip": "Лишние камни 16 тира оскверняй и продавай.",
+        "db": "Delirium",
+        "wiki": "Delirium",
+        "video": "",
+        "plan": "",
+        "example": "",
+        "summary": "Быстрый забег: награды по пути, босс до конца тумана.",
+        "preparation": {
+          "flow": [
+            "Таблички",
+            "Туман",
+            "Босс"
+          ],
+          "check": "Три Delirium Tablet на месте.",
+          "repeat": "Табличка изнашивается: проверь остаток применений.",
+          "note": {
+            "heading": "Туман на соседние карты",
+            "text": "Recurring Nightmares разносит туман ещё на 4 карты."
+          },
+          "passives": [],
+          "trade": [
+            {
+              "EN": "Delirium Tablet",
+              "RU": "Плитка делириума"
+            }
+          ],
+          "modifier": null,
+          "terms": [
+            {
+              "EN": "Simulacrum Splinter",
+              "RU": "Осколок Симулякра"
+            }
+          ]
+        },
+        "master": {
+          "talents": [
+            "Unexpected Missions",
+            "Unforeseen Threats",
+            "Secrets of the Azmeri",
+            "Partial Translations"
+          ],
+          "note": "Jado ради сильных свойств табличек.",
+          "source": {
+            "title": "дерево Fubgun на Exiles Base",
+            "url": "https://exilesbase.com/poe2/atlas/fubgun-delirium-rush-yhoZoN6dEI"
+          }
+        },
+        "nodes": [
+          {
+            "name": "Recurring Nightmares"
+          },
+          {
+            "name": "The Chosen Path"
+          },
+          {
+            "name": "The Journey Ahead"
+          },
+          {
+            "name": "Mountain Mastery"
+          },
+          {
+            "name": "Overlord's Domain"
+          },
+          {
+            "name": "Overlord's Influence"
+          }
+        ]
       }
     ],
     "status": {
@@ -767,6 +867,142 @@
           },
           {
             "name": "The Quest Continues"
+          }
+        ]
+      },
+      {
+        "title": "Цепочка останков (Fubgun)",
+        "difficulty": 5,
+        "budget": 4,
+        "goal": "Divine Orb из цепочки Verisium Remnant",
+        "fit": "Очень сильный персонаж. Если умираешь, бери мастера Jado вместо Doryani.",
+        "avoid": "Слабый персонаж или меньше 20 Divine Orb на закупку.",
+        "cost": [
+          "Expedition Logbook"
+        ],
+        "steps": [
+          {
+            "heading": "Купи таблички",
+            "text": "3 штуки Irradiated Tablet, на каждой {{Map has 1 additional random Modifier}}. Дальше по важности {{Monster Effectiveness}}, {{increased number of Rare Monsters}}, {{Monster Rarity}}.",
+            "buy": [
+              {
+                "label": "+1 свойство",
+                "type": "Irradiated Tablet",
+                "price": "по источнику 1–3 Divine Orb, не дороже 10",
+                "stats": [
+                  588512487
+                ]
+              }
+            ]
+          },
+          {
+            "heading": "Камни и остров",
+            "text": "Осквернённые камни 15 тира на 8 свойств. Выбирай острова, где 3 и больше слухов (rumours)."
+          },
+          {
+            "heading": "Собирай цепочку",
+            "text": "Начни с останка на 4–6 рун с Opulent. Хорошие руны: Power, Death, Bond. Останки на 7+ рун оставь напоследок."
+          },
+          {
+            "heading": "Награды",
+            "text": "Всё, что стоит от 1 Divine Orb, забирай сразу. На Moor of Fallen Skies всегда предлагают Perfect Flux."
+          }
+        ],
+        "trap": "Автор говорит о 400+ Divine Orb с начала лиги. Заработка в час и числа карт он не называет.",
+        "tip": "Тяжело? Убери с табличек лишнее свойство и эффективность монстров.",
+        "db": "Expedition_Logbook",
+        "wiki": "Expedition_Logbook",
+        "video": "dhq32DLp5wM",
+        "plan": "",
+        "example": "Perfect Flux",
+        "summary": "Останки по цепочке: сначала Opulent, самые большие в конце.",
+        "preparation": {
+          "flow": [
+            "Скрижали",
+            "Журнал",
+            "Великая экспедиция"
+          ],
+          "check": "Камень 15 тира на 8 свойств и три таблички на месте.",
+          "repeat": "Следующему участку моря нужен новый журнал.",
+          "note": {
+            "heading": "Что важнее всего в Irradiated Tablet",
+            "text": "Порядок: {{Map has 1 additional random Modifier}}, {{Monster Effectiveness}}, {{increased number of Rare Monsters}}, {{Monster Rarity}}, и только потом {{increased Rarity of Items found in Map}}."
+          },
+          "passives": [
+            {
+              "EN": "The Quest Continues",
+              "RU": "Приключение продолжается"
+            }
+          ],
+          "trade": [
+            {
+              "EN": "Expedition Logbook",
+              "RU": "Журнал экспедиции"
+            },
+            {
+              "EN": "Liquid Verisium",
+              "RU": "Жидкий веризий"
+            },
+            {
+              "EN": "Irradiated Tablet",
+              "RU": "Заражённая плитка",
+              "label": "3 шт. с +1 свойством",
+              "stats": [
+                "explicit.stat_588512487"
+              ]
+            }
+          ],
+          "modifier": null,
+          "terms": [
+            {
+              "EN": "Grand Expedition",
+              "RU": "Великая экспедиция"
+            },
+            {
+              "EN": "Expedition",
+              "RU": "Экспедиция"
+            }
+          ]
+        },
+        "master": {
+          "talents": [
+            "Stitch the Flesh",
+            "Evolutionary Pressure",
+            "Improved Calibration",
+            "Volatile Connection"
+          ],
+          "note": "Для этой стратегии назван только Doryani. Таланты взяты из его дерева прокачки.",
+          "source": {
+            "title": "дерево Fubgun на Exiles Base",
+            "url": "https://exilesbase.com/poe2/atlas/fubgun-atlas-progression-tree-JPDUZN1ZrK"
+          }
+        },
+        "nodes": [
+          {
+            "name": "Double or Nothing",
+            "pick": "Double"
+          },
+          {
+            "name": "Calculated Investment",
+            "pick": "Quantity"
+          },
+          {
+            "name": "Steady Development",
+            "pick": "Remnants"
+          },
+          {
+            "name": "Expanding Territory",
+            "pick": "Remnants"
+          },
+          {
+            "name": "Cultivate the Sea",
+            "pick": "Forest"
+          },
+          {
+            "name": "The Quest Continues"
+          },
+          {
+            "name": "Gaining Traction"
           }
         ]
       }
