@@ -21,12 +21,12 @@
 
 <script setup lang="ts">
 import type { ExchangeRates } from '#market/economy';
-import type { Mod } from '../../studio/kulemak.ts';
+import type { Mod } from '../../studio/rings/kulemak.ts';
 
 import { computed, ref } from 'vue';
 import { items as uniques, league } from '../../data/uniques.json';
-import { askingPrice, tradeLink } from '../../studio/kulemak-import.ts';
-import { model } from '../../studio/kulemak.ts';
+import { askingPrice, tradeLink } from '../../studio/rings/kulemak-import.ts';
+import { model } from '../../studio/rings/kulemak.ts';
 
 import CatalogPrice from '../catalog/CatalogPrice.vue';
 

@@ -39,11 +39,11 @@
   </section>
 </template>
 <script setup lang="ts">
-import type { Combination } from '../../studio/affinity-ranking.ts';
+import type { Combination } from '../../studio/rings/affinity-ranking.ts';
 
 import { computed, ref, watch } from 'vue';
-import { tiers } from '../../studio/affinity.ts';
-import { builds, offerCount, rank, shortName } from '../../studio/affinity-ranking.ts';
+import { tiers } from '../../studio/rings/affinity.ts';
+import { builds, offerCount, rank, shortName } from '../../studio/rings/affinity-ranking.ts';
 
 import offers from '../../data/affinity-offers.json';
 

@@ -48,11 +48,11 @@
 </template>
 
 <script setup lang="ts">
-import type { Freshness, MetricRow, Stamp } from '../../studio/metrics.ts';
+import type { Freshness, MetricRow, Stamp } from '../../studio/guides/metrics.ts';
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { freshness, rowFreshness, updateQueue, verdicts } from '../../studio/metrics.ts';
-import { farmMetrics, metricRows } from '../../studio/metrics-rows.ts';
+import { freshness, rowFreshness, updateQueue, verdicts } from '../../studio/guides/metrics.ts';
+import { farmMetrics, metricRows } from '../../studio/guides/metrics-rows.ts';
 
 const props = defineProps<{ marketFetched: string | undefined, categories: string[] }>();
 const emit = defineEmits<{ back: [], open: [group: string, category?: string] }>();

@@ -1,12 +1,12 @@
 import type { ComputedRef, Ref } from 'vue';
 import type { Rule } from '#filter/core/studio';
 import type { Market } from '#market/snapshot';
-import type { CatalogItem } from '../studio/catalog.ts';
+import type { CatalogItem } from '../studio/catalog/catalog.ts';
 
 import { computed } from 'vue';
 import { marketGroup } from '#filter/core/studio';
-import { catalogPrice, comparePrices, gemLevel, mechanics, searchTerms, tierRank } from '../studio/catalog.ts';
-import { parseLookup } from '../studio/extractor.ts';
+import { catalogPrice, comparePrices, gemLevel, mechanics, searchTerms, tierRank } from '../studio/catalog/catalog.ts';
+import { parseLookup } from '../studio/preview/extractor.ts';
 
 type ListedItem = CatalogItem & { price: number | undefined, level: number | undefined, tier: string | undefined, color: string | undefined };
 

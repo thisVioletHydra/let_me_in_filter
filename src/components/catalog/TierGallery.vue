@@ -37,7 +37,7 @@ import { computed } from 'vue';
 import { command, rulePool } from '#filter/core/studio';
 import { findItemQuote } from '#market/economy';
 import { poolLabels } from '#market/tiers';
-import { paint, rgb } from '../../studio/studio-look.ts';
+import { paint, rgb } from '../../studio/preview/studio-look.ts';
 import { moneyIcons, priceParts } from '../../composables/use-studio-prices.ts';
 
 const props = defineProps<{

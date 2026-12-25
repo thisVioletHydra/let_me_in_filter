@@ -110,14 +110,14 @@
 <script setup lang="ts">
 import type { ExchangeRates } from '#market/economy';
 
-import { iconPayload, localArt } from '../../studio/unique-art.ts';
-import { slug } from '../../studio/slug.ts';
+import { iconPayload, localArt } from '../../studio/catalog/unique-art.ts';
+import { slug } from '../../studio/catalog/slug.ts';
 import { ChevronDown, LayoutGrid, Search } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { items, fetchedAt } from '../../data/uniques.json';
 import { readStudioState, writeStudioState } from '../../composables/use-studio-state.ts';
-import { createModTranslator } from '../../studio/unique-mods.ts';
-import { chanceStatus, evidence, reportFor } from '../../studio/chance-evidence.ts';
+import { createModTranslator } from '../../studio/catalog/unique-mods.ts';
+import { chanceStatus, evidence, reportFor } from '../../studio/rules/chance-evidence.ts';
 
 import slotIcons from '../../data/slot-icons.json';
 import guideData from '../../data/unique-guide.json';

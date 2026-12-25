@@ -80,13 +80,13 @@
 </template>
 
 <script setup lang="ts">
-import type { BaseRule } from '../../studio/base-rules.ts';
-import type { MapChange } from '../../studio/map-changes.ts';
+import type { BaseRule } from '../../studio/rules/base-rules.ts';
+import type { MapChange } from '../../studio/rules/map-changes.ts';
 import type { RuleRow } from '../shared/RuleList.vue';
 
 import { computed, ref } from 'vue';
-import { mapChanges, moveMapChange, sameTarget, saveMapChanges, setMapChange } from '../../studio/map-changes.ts';
-import { baseRules, baseRuleSummary, newBaseRule, saveBaseRules } from '../../studio/base-rules.ts';
+import { mapChanges, moveMapChange, sameTarget, saveMapChanges, setMapChange } from '../../studio/rules/map-changes.ts';
+import { baseRules, baseRuleSummary, newBaseRule, saveBaseRules } from '../../studio/rules/base-rules.ts';
 
 import RuleList from '../shared/RuleList.vue';
 import EquipmentForm from './EquipmentForm.vue';

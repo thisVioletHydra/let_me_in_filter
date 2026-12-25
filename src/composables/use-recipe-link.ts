@@ -1,8 +1,8 @@
 import type { Ref } from 'vue';
 
 import { onBeforeUnmount, onMounted, watch } from 'vue';
-import { craftHash, readCraftHash } from '../studio/catalog-hash.ts';
-import { slug } from '../studio/slug.ts';
+import { craftHash, readCraftHash } from '../studio/catalog/catalog-hash.ts';
+import { slug } from '../studio/catalog/slug.ts';
 
 type RecipeView<Way extends string> = {
   current: Ref<string>

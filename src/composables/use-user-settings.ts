@@ -4,9 +4,9 @@ import type { Notify } from './use-studio-document.ts';
 
 import { ref } from 'vue';
 import { writeFilter } from '#filter/core/studio';
-import { saveMapChanges } from '../studio/map-changes.ts';
-import { saveBaseRules } from '../studio/base-rules.ts';
-import { applySettings, clearSettings, diffSettings, readSettings, writeSettings } from '../studio/user-settings.ts';
+import { saveMapChanges } from '../studio/rules/map-changes.ts';
+import { saveBaseRules } from '../studio/rules/base-rules.ts';
+import { applySettings, clearSettings, diffSettings, readSettings, writeSettings } from '../studio/rules/user-settings.ts';
 
 type UserSettingsOptions = {
   draft: Ref<FilterDocument>,

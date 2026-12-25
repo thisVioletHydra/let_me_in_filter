@@ -41,7 +41,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { displayPrice, offers, stashQuery } from '../../studio/tablet-offers.ts';
+import { displayPrice, offers, stashQuery } from '../../studio/guides/tablet-offers.ts';
 
 import icons from '../../data/extra-icons.json';
 import data from '../../data/tablet-mods.json';

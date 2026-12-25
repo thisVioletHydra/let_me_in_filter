@@ -5,7 +5,7 @@ import type { Notify } from './use-studio-document.ts';
 
 import { computed, ref } from 'vue';
 import { command, conditions, groupOf, rulePool, setCommand, setConditions } from '#filter/core/studio';
-import { colorFields, rgb } from '../studio/studio-look.ts';
+import { colorFields, rgb } from '../studio/preview/studio-look.ts';
 
 type RuleActionsOptions = {
   draft: Ref<FilterDocument>,

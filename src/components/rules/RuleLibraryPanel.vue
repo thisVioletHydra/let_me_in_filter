@@ -129,7 +129,7 @@ import { computed, useTemplateRef, watch } from 'vue';
 import { marketGroup, tags } from '#filter/core/studio';
 import { paletteFor } from '#filter/render/pool-style';
 import { poolLabels } from '#market/tiers';
-import { paint, rgb } from '../../studio/studio-look.ts';
+import { paint, rgb } from '../../studio/preview/studio-look.ts';
 import { priceTiers } from '../../market/price-tiers.ts';
 
 import LibraryQuickActions from '../layout/LibraryQuickActions.vue';

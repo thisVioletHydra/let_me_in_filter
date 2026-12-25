@@ -14,7 +14,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ItemDescription } from '#studio/studio-descriptions';
+import type { ItemDescription } from '#studio/node/studio-descriptions';
 
 import { computed, ref, watch } from 'vue';
 

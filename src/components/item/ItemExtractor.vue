@@ -5,7 +5,7 @@ import type { useDropScene } from '../../composables/use-drop-scene.ts';
 
 import { tags } from '#filter/core/studio';
 import { nextTick, onMounted, onUnmounted } from 'vue';
-import { extractItem } from '../../studio/extractor.ts';
+import { extractItem } from '../../studio/preview/extractor.ts';
 
 const props = defineProps<{ rules: Rule[], library: ReturnType<typeof useRuleLibrary>, scene: ReturnType<typeof useDropScene> }>();
 const emit = defineEmits<{ shown: [] }>();

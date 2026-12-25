@@ -60,8 +60,8 @@ import type { Rule } from '#filter/core/studio';
 
 import { CircleDot, Shield } from 'lucide-vue-next';
 import { computed } from 'vue';
-import { extraSockets, socketTrade } from '../../studio/extra-sockets.ts';
-import { labelStyle } from '../../studio/studio-look.ts';
+import { extraSockets, socketTrade } from '../../studio/guides/extra-sockets.ts';
+import { labelStyle } from '../../studio/preview/studio-look.ts';
 
 import Money from '../shared/Money.vue';
 import catalog from '../../data/socket-bases.json';

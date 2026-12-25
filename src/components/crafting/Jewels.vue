@@ -101,7 +101,7 @@ import type { Liquid } from '../../data/jewel-guide.ts';
 import { AlertCircle, Check, Copy } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { jewels, jewelTree } from '../../data/jewel-guide.ts';
-import { jewelRegex } from '../../studio/jewel-regex.ts';
+import { jewelRegex } from '../../studio/guides/jewel-regex.ts';
 import { local } from './material-name.ts';
 
 import JewelCard from './JewelCard.vue';

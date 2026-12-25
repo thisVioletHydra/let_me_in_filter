@@ -62,15 +62,15 @@
 
 <script setup lang="ts">
 import type { Rule } from '#filter/core/studio';
-import type { ChangedRule } from '../../studio/map-changes.ts';
+import type { ChangedRule } from '../../studio/rules/map-changes.ts';
 
 import { Search } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef } from 'vue';
 import { command, conditions, rulePool, tags } from '#filter/core/studio';
 import { poolLabels } from '#market/tiers';
-import { previewDrop } from '../../studio/drop-preview.ts';
-import { baseRules, previewRules, saveBaseRules } from '../../studio/base-rules.ts';
-import { groupTarget, mapChanges, saveMapChanges } from '../../studio/map-changes.ts';
+import { previewDrop } from '../../studio/preview/drop-preview.ts';
+import { baseRules, previewRules, saveBaseRules } from '../../studio/rules/base-rules.ts';
+import { groupTarget, mapChanges, saveMapChanges } from '../../studio/rules/map-changes.ts';
 
 import MapChanges from './MapChanges.vue';
 

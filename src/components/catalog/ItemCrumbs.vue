@@ -6,7 +6,7 @@
 </template>
 
 <script setup lang="ts">
-import { viewHash } from '../../studio/catalog-hash.ts';
+import { viewHash } from '../../studio/catalog/catalog-hash.ts';
 
 defineProps<{ group: string, label: string }>();
 const emit = defineEmits<{ open: [label: string] }>();

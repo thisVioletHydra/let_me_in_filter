@@ -1,4 +1,4 @@
-import { createModTranslator } from '../../studio/unique-mods.ts';
+import { createModTranslator } from '../../studio/catalog/unique-mods.ts';
 import { items } from '../../data/uniques.json';
 
 import guides from '../../data/unique-guide.json';

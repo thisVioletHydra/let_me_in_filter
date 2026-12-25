@@ -13,10 +13,10 @@
 </template>
 
 <script setup lang="ts">
-import type { ChanceStatus } from '../../studio/chance-evidence.ts';
+import type { ChanceStatus } from '../../studio/rules/chance-evidence.ts';
 
 import { chanceChecked } from '../../data/price-dates.ts';
-import { evidence } from '../../studio/chance-evidence.ts';
+import { evidence } from '../../studio/rules/chance-evidence.ts';
 
 defineProps<{ status: ChanceStatus }>();
 </script>

@@ -24,8 +24,8 @@
 
 <script setup lang="ts">
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from 'vue';
-import { itemLines, itemUsage } from '../../studio/item-card.ts';
-import { itemInfo, itemInfoEn } from '../../studio/studio-item-info.ts';
+import { itemLines, itemUsage } from '../../studio/catalog/item-card.ts';
+import { itemInfo, itemInfoEn } from '../../studio/catalog/studio-item-info.ts';
 import { itemContextKey } from './item-context.ts';
 import { hidePeek, peek, peekId } from './item-peek.ts';
 

@@ -6,7 +6,7 @@ import { styleForgemarks } from './forgemarks.ts';
 import { currencyLabels, currencyPool } from '#market/currency';
 import { marketPools, pooledTier, tiers } from '#market/tiers';
 import { corruptedEssenceActions, corruptedEssences, essenceActions, poolActions, skillGemActions, styleFamily, uncutGemColors } from './pool-style.ts';
-import { followUrl, siteUrl } from '../../studio/public-links.ts';
+import { followUrl, siteUrl } from '../../studio/catalog/public-links.ts';
 
 const iconSize = { Large: 0, Normal: 1, Small: 2 } as const;
 

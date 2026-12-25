@@ -26,11 +26,11 @@
 import type { Rule } from '#filter/core/studio';
 import type { useRuleLibrary } from '../../composables/use-rule-library.ts';
 import type { TierItem } from '../../market/price-tiers.ts';
-import type { CatalogItem } from '../../studio/catalog.ts';
+import type { CatalogItem } from '../../studio/catalog/catalog.ts';
 
 import { computed } from 'vue';
 import { Pencil } from 'lucide-vue-next';
-import { labelStyle } from '../../studio/studio-look.ts';
+import { labelStyle } from '../../studio/preview/studio-look.ts';
 
 const props = defineProps<{
   item: CatalogItem,

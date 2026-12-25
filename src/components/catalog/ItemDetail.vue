@@ -31,13 +31,13 @@ import type { Rule } from '#filter/core/studio';
 import type { Market } from '#market/snapshot';
 import type { TierItem } from '../../market/price-tiers.ts';
 import type { useRuleLibrary } from '../../composables/use-rule-library.ts';
-import type { CatalogItem } from '../../studio/catalog.ts';
+import type { CatalogItem } from '../../studio/catalog/catalog.ts';
 
 import { Star } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
-import { itemLink } from '../../studio/catalog-hash.ts';
-import { catalogPrice, mechanics, searchTerms } from '../../studio/catalog.ts';
-import { itemFacts, itemLines, itemUsage } from '../../studio/item-card.ts';
+import { itemLink } from '../../studio/catalog/catalog-hash.ts';
+import { catalogPrice, mechanics, searchTerms } from '../../studio/catalog/catalog.ts';
+import { itemFacts, itemLines, itemUsage } from '../../studio/catalog/item-card.ts';
 
 import ItemSidebar from '../item/ItemSidebar.vue';
 import PriceLine from '../item/PriceLine.vue';

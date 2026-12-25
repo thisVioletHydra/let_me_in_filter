@@ -1,20 +1,20 @@
 import type { Ref } from 'vue';
 import type { FilterDocument } from '#filter/core/studio';
 import type { Market } from '#market/snapshot';
-import type { Drop } from '#studio/drop-preview';
+import type { Drop } from '#studio/preview/drop-preview';
 import type { useRuleLibrary } from './use-rule-library.ts';
 import type { Notify } from './use-studio-document.ts';
-import type { extractItem } from '../studio/extractor.ts';
+import type { extractItem } from '../studio/preview/extractor.ts';
 
 import { computed, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue';
 import { command, groupOf, marketGroup, rulePool, tags } from '#filter/core/studio';
 import { findItemQuote } from '#market/economy';
 import { poolLabels } from '#market/tiers';
-import { previewDrop, previewSound } from '#studio/drop-preview';
-import { previewRules } from '../studio/base-rules.ts';
-import { useGameAlert } from '../studio/studio-audio.ts';
-import { itemInfo } from '../studio/studio-item-info.ts';
-import { groundSprite, minimapSizes, namedColor, labelStyle } from '../studio/studio-look.ts';
+import { previewDrop, previewSound } from '#studio/preview/drop-preview';
+import { previewRules } from '../studio/rules/base-rules.ts';
+import { useGameAlert } from '../studio/preview/studio-audio.ts';
+import { itemInfo } from '../studio/catalog/studio-item-info.ts';
+import { groundSprite, minimapSizes, namedColor, labelStyle } from '../studio/preview/studio-look.ts';
 import { conditionalItem } from '../market/price-tiers.ts';
 
 import icons from '../../public/item-icons/index.json';

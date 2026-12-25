@@ -1,5 +1,5 @@
 import { computed } from 'vue';
-import { russianTexts } from '../../studio/studio-item-info.ts';
+import { russianTexts } from '../../studio/catalog/studio-item-info.ts';
 
 import reference from '../../data/reference-items.json';
 import aliases from '../../data/item-aliases.json';

@@ -1,8 +1,8 @@
 import type { Ref } from 'vue';
 
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { craftGroup, readCraftHash, readHashView, viewHash } from '../studio/catalog-hash.ts';
-import { unslug } from '../studio/slug.ts';
+import { craftGroup, readCraftHash, readHashView, viewHash } from '../studio/catalog/catalog-hash.ts';
+import { unslug } from '../studio/catalog/slug.ts';
 import { readStudioState, writeStudioState } from './use-studio-state.ts';
 
 const fixedSections = ['Все предметы', 'Избранное', 'Недавние', 'Уникальные', craftGroup, 'Diamond Jewels', 'Лишние дырки', 'Таблички', 'Стратегии фарма', 'Кольцо Кулемака', 'Алмаз суверена', 'Уровни карт', 'Мои базы', 'Крафт-дерево', 'Метрики'];

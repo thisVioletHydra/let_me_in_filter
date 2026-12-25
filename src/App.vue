@@ -94,7 +94,7 @@ import { useStudioPrices } from './composables/use-studio-prices.ts';
 import { findItemQuote } from '#market/economy';
 import { itemContextKey } from './components/shared/item-context.ts';
 import { uniqueChips } from './components/shared/unique-chips.ts';
-import { describedItems } from './studio/studio-item-info.ts';
+import { describedItems } from './studio/catalog/studio-item-info.ts';
 
 import ConfirmDialog from './components/layout/ConfirmDialog.vue';
 import ItemPeek from './components/shared/ItemPeek.vue';

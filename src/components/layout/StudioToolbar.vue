@@ -73,10 +73,10 @@ import type { useStudioPrices } from '../../composables/use-studio-prices.ts';
 
 import { BellPlus, ClipboardCopy, Download, Upload } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { mapChanges } from '../../studio/map-changes.ts';
-import { baseRules } from '../../studio/base-rules.ts';
+import { mapChanges } from '../../studio/rules/map-changes.ts';
+import { baseRules } from '../../studio/rules/base-rules.ts';
 import { formatPrice, moneyIcons } from '../../composables/use-studio-prices.ts';
-import { followUrl } from '../../studio/public-links.ts';
+import { followUrl } from '../../studio/catalog/public-links.ts';
 
 const props = defineProps<{
   files: ReturnType<typeof useStudioDocument>,

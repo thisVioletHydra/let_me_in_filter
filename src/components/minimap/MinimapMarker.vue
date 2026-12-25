@@ -7,7 +7,7 @@
 </template>
 
 <script setup lang="ts">
-import { marker } from '../../studio/studio-look.ts';
+import { marker } from '../../studio/preview/studio-look.ts';
 
 defineProps<{ shape: string, color: string, size: number }>();
 </script>

@@ -14,19 +14,19 @@
   "scripts": {
     "build": "vite build",
     "studio": "vite --port 5173",
-    "studio:icons": "tsx src/studio/studio-icons.ts",
+    "studio:icons": "tsx src/studio/node/studio-icons.ts",
     "filter": "tsx src/filter/index.ts",
     "filter:check": "tsx src/filter/check.ts",
     "uniques:update": "tsx src/market/uniques.ts",
     "prices:update": "sh sh/update-pages-prices.sh",
-    "test:filter": "tsx --test src/filter/tests/*.test.ts",
+    "test:filter": "tsx --test src/tests/{filter,market,catalog,craft,guides}/*.test.ts",
     "check:types": "vue-tsc --noEmit",
     "check:unused": "pnpm dlx knip@5",
     "lint": "oxlint .",
-    "studio:base-names": "tsx src/studio/studio-base-names.ts",
-    "studio:descriptions": "tsx src/studio/studio-descriptions.ts",
-    "test:layout": "tsx --test src/layout/*.test.ts",
-    "check:smoke": "tsx src/studio/smoke.ts"
+    "studio:base-names": "tsx src/studio/node/studio-base-names.ts",
+    "studio:descriptions": "tsx src/studio/node/studio-descriptions.ts",
+    "test:layout": "tsx --test src/tests/layout/*.test.ts",
+    "check:smoke": "tsx src/studio/node/smoke.ts"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.2.8",

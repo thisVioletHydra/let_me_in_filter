@@ -9,12 +9,12 @@ import { conditions, parseFilter, writeFilter } from '#filter/core/studio';
 import { checkFilter } from '#filter/validation/validate';
 import { makeEconomy } from '#market/economy';
 import { readMarket } from '#market/snapshot';
-import { withBaseRules } from '../studio/base-rules.ts';
-import { withMapChanges } from '../studio/map-changes.ts';
-import { withChancePreset } from '../studio/chance-preset.ts';
-import { readLocalFilter, readPublishedFilter, writeLocalFilter } from '../studio/studio-files.ts';
+import { withBaseRules } from '../studio/rules/base-rules.ts';
+import { withMapChanges } from '../studio/rules/map-changes.ts';
+import { withChancePreset } from '../studio/rules/chance-preset.ts';
+import { readLocalFilter, readPublishedFilter, writeLocalFilter } from '../studio/rules/studio-files.ts';
 import { useMarketRefresh } from './use-market-refresh.ts';
-import { copySharedFilter } from '../studio/copy-shared-filter.ts';
+import { copySharedFilter } from '../studio/rules/copy-shared-filter.ts';
 import { useUserSettings } from './use-user-settings.ts';
 
 export type Notify = (kind: 'success' | 'error' | 'warning', text: string, report?: boolean) => void;

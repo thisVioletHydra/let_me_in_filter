@@ -12,10 +12,10 @@
 </template>
 
 <script setup lang="ts">
-import type { Mod } from '../../studio/kulemak.ts';
+import type { Mod } from '../../studio/rings/kulemak.ts';
 
 import { onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
-import { parseKulemak } from '../../studio/kulemak-import.ts';
+import { parseKulemak } from '../../studio/rings/kulemak-import.ts';
 
 const emit = defineEmits<{ import: [mods: Mod[], rolls: Map<number, string[]>, partial: boolean] }>();
 const field = ref<HTMLTextAreaElement>();

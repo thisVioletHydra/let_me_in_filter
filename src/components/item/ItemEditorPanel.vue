@@ -136,7 +136,7 @@ import type { useStudioPrices } from '../../composables/use-studio-prices.ts';
 import { Zap } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { command, conditions, marketGroup } from '#filter/core/studio';
-import { namedColor, paint, rgb } from '../../studio/studio-look.ts';
+import { namedColor, paint, rgb } from '../../studio/preview/studio-look.ts';
 import { formatPrice, moneyIcons, priceParts } from '../../composables/use-studio-prices.ts';
 
 import ItemInsights from './ItemInsights.vue';

@@ -70,14 +70,14 @@
 <script setup lang="ts">
 import type { ExchangeRates } from '#market/economy';
 import type { TierItem } from '../../market/price-tiers.ts';
-import type { CatalogItem } from '../../studio/catalog.ts';
+import type { CatalogItem } from '../../studio/catalog/catalog.ts';
 
 import { ArrowRight, Search } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { items as prices, fetchedAt } from '../../data/uniques.json';
-import { chanceStatus, evidence, reportFor } from '../../studio/chance-evidence.ts';
-import { expensiveBases, recipes, saveBases, selectedBases, topPrice } from '../../studio/chance-preset.ts';
-import { itemLink } from '../../studio/catalog-hash.ts';
+import { chanceStatus, evidence, reportFor } from '../../studio/rules/chance-evidence.ts';
+import { expensiveBases, recipes, saveBases, selectedBases, topPrice } from '../../studio/rules/chance-preset.ts';
+import { itemLink } from '../../studio/catalog/catalog-hash.ts';
 
 import guideData from '../../data/unique-guide.json';
 import ChanceEvidence from './ChanceEvidence.vue';

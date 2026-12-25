@@ -18,7 +18,7 @@
 
 <script setup lang="ts">
 import type { Rule } from '#filter/core/studio';
-import type { extractItem } from '../../studio/extractor.ts';
+import type { extractItem } from '../../studio/preview/extractor.ts';
 
 import { computed } from 'vue';
 import { pendingCraft } from '../../studio/crafting/pending.ts';

@@ -31,7 +31,7 @@
 </template>
 <script setup lang="ts">
 import { computed } from 'vue';
-import { plans } from '../../studio/temple-plans.ts';
+import { plans } from '../../studio/guides/temple-plans.ts';
 
 const props = defineProps<{ plan: string }>();
 const base = import.meta.env.BASE_URL + 'farm-guides/';

@@ -1,5 +1,5 @@
 import { items } from '../../data/uniques.json';
-import { iconPayload, localArt } from '../../studio/unique-art.ts';
+import { iconPayload, localArt } from '../../studio/catalog/unique-art.ts';
 
 import mentioned from '../../data/mentioned-uniques.json';
 

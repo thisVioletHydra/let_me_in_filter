@@ -102,7 +102,7 @@
 import type { Market } from '#market/snapshot';
 import type { CraftNode } from '../../data/craft-trees.ts';
 
-import { extractItem } from '#studio/extractor';
+import { extractItem } from '#studio/preview/extractor';
 import { AlertTriangle, ArrowUpRight, ChevronDown, ClipboardPaste, Copy, Diamond, Scan, Share2, Star } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { craftTrees } from '../../data/craft-trees.ts';

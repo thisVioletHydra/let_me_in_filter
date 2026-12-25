@@ -72,7 +72,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { universalTabletQuery } from '../../studio/tablet-offers.ts';
+import { universalTabletQuery } from '../../studio/guides/tablet-offers.ts';
 
 import strategies from '../../data/farm-strategies.json';
 import data from '../../data/tablet-mods.json';
