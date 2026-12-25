@@ -14,7 +14,7 @@
         <span role="status">{{ copied === 'done' ? 'Скопировано' : copied === 'error' ? 'Буфер недоступен' : 'Скопировать регулярку' }}</span>
       </button>
       <a v-for="entry in marketLinks" :key="entry.rarity" :href="marketSearch(entry)" :title="entry.note" target="_blank" rel="noopener">{{ entry.title }} на трейде ↗</a>
-      <small>Регулярка для поиска в тайнике: подсвечивает камни на продажу. Перед выставлением сделай прайс-чек.</small>
+      <small>Регулярка для поиска в тайнике, работает на русском и английском клиенте: подсвечивает камни на продажу. Перед выставлением сделай прайс-чек.</small>
     </div>
 
     <div class="picker">
@@ -125,7 +125,7 @@ onBeforeUnmount(() => clearTimeout(copyTimer));
 async function copyRegex() {
   clearTimeout(copyTimer);
   try {
-    await navigator.clipboard.writeText(jewelRegex(language.value));
+    await navigator.clipboard.writeText(jewelRegex());
     copied.value = 'done';
   } catch {
     copied.value = 'error';
