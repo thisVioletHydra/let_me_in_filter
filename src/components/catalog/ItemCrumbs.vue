@@ -1,12 +1,12 @@
 <template>
   <small class="crumbs">
-    <a :href="viewHash(group, '')" @click="follow($event, '')">{{ group }}</a>
-    <template v-if="group !== label"> / <a :href="viewHash(group, label)" @click="follow($event, label)">{{ label }}</a></template>
+    <a :href="viewHref(viewPath(group))" @click="follow($event, '')">{{ group }}</a>
+    <template v-if="group !== label"> / <a :href="viewHref(viewPath(group, label))" @click="follow($event, label)">{{ label }}</a></template>
   </small>
 </template>
 
 <script setup lang="ts">
-import { viewHash } from '../../studio/catalog/catalog-hash.ts';
+import { viewHref, viewPath } from '../../studio/catalog/catalog-route.ts';
 
 defineProps<{ group: string, label: string }>();
 const emit = defineEmits<{ open: [label: string] }>();

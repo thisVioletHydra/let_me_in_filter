@@ -92,6 +92,7 @@ import { readStudioState, writeStudioState } from './composables/use-studio-stat
 import { useStudioDocument } from './composables/use-studio-document.ts';
 import { useStudioPrices } from './composables/use-studio-prices.ts';
 import { findItemQuote } from '#market/economy';
+import { router } from './router.ts';
 import { itemContextKey } from './components/shared/item-context.ts';
 import { uniqueChips } from './components/shared/unique-chips.ts';
 import { describedItems, itemInfo } from './studio/catalog/studio-item-info.ts';
@@ -112,7 +113,8 @@ import SyntaxReport from './components/rules/SyntaxReport.vue';
 import TierGallery from './components/catalog/TierGallery.vue';
 
 const savedState = readStudioState();
-const browsing = ref(savedState.browsing ?? true);
+// A link to a section opens the catalog even if the editor was left open last time.
+const browsing = ref(router.currentRoute.value.path === '/' ? savedState.browsing ?? true : true);
 const catalog = useTemplateRef<InstanceType<typeof ItemCatalog>>('catalog');
 const draft = ref<FilterDocument>(parseFilter(fallback));
 const pages = import.meta.env.MODE === 'pages';
@@ -236,7 +238,7 @@ function openCatalogItem(name: string): void {
 
   const unique = uniqueChips.get(name);
   if (unique) {
-    window.location.hash = unique.hash;
+    void router.push(unique.path);
 
     return;
   }

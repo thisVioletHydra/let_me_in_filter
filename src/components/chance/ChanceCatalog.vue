@@ -76,8 +76,10 @@ import { ArrowRight, Search } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { items as prices, fetchedAt } from '../../data/uniques.json';
 import { chanceStatus, evidence, reportFor } from '../../studio/rules/chance-evidence.ts';
+import { readItem } from '../../router.ts';
+import { slug } from '../../studio/catalog/slug.ts';
 import { expensiveBases, recipes, saveBases, selectedBases, topPrice } from '../../studio/rules/chance-preset.ts';
-import { itemLink } from '../../studio/catalog/catalog-hash.ts';
+import { itemLink } from '../../studio/catalog/catalog-route.ts';
 
 import guideData from '../../data/unique-guide.json';
 import ChanceEvidence from './ChanceEvidence.vue';
@@ -117,7 +119,7 @@ function save(): void {
 }
 
 const query = ref('');
-const selected = ref(new URLSearchParams(window.location.hash.slice(1)).get('item') ?? '');
+const selected = ref('');
 const search = useTemplateRef<HTMLInputElement>('search');
 const catalog = recipes.map(({ base, names }) => {
   const targets = names.map((name) => {
@@ -144,6 +146,13 @@ const rows = computed(() => {
     return match ? [{ ...row, match, rule }] : [];
   }).sort((a, b) => topPrice(b.base) - topPrice(a.base));
 });
+
+// A link to a unique opens it, on start and while the page is already open.
+watch(readItem, (key) => {
+  const name = key && catalog.flatMap((row) => row.targets).find((target) => slug(target.name) === slug(key))?.name;
+  if (name)
+    selected.value = name;
+}, { immediate: true });
 
 const current = computed(() => rows.value.find((row) => row.targets.some((target) => target.name === selected.value)) ?? rows.value[0]);
 const chosen = computed(() => current.value?.targets.find((target) => target.name === selected.value) ?? current.value?.match);

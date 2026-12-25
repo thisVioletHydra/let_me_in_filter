@@ -35,7 +35,7 @@ import type { CatalogItem } from '../../studio/catalog/catalog.ts';
 
 import { Star } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
-import { itemLink } from '../../studio/catalog/catalog-hash.ts';
+import { itemLink } from '../../studio/catalog/catalog-route.ts';
 import { catalogPrice, mechanics, searchTerms } from '../../studio/catalog/catalog.ts';
 import { itemFacts, itemLines, itemUsage } from '../../studio/catalog/item-card.ts';
 

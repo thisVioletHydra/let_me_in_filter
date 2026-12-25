@@ -37,6 +37,7 @@ import type { Market } from '../../market/snapshot.ts';
 
 import { computed, inject, ref } from 'vue';
 import { items } from '../../data/uniques.json';
+import { viewHref, viewPath } from '../../studio/catalog/catalog-route.ts';
 
 import CatalogPrice from '../catalog/CatalogPrice.vue';
 import { itemContextKey } from '../shared/item-context.ts';
@@ -70,7 +71,7 @@ const unique = computed(() => {
   return {
     price: item.price,
     icon: import.meta.env.BASE_URL + 'unique-icons/2DItems_' + icon + '.webp',
-    url: '#' + new URLSearchParams({ group: 'unikalnye', item: item.name + ' ' + item.base }),
+    url: viewHref(viewPath('Уникальные', '', item.name + ' ' + item.base)),
   };
 });
 const quote = computed(() => unique.value?.price ?? ctx?.priceOf(props.example));

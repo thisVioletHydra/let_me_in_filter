@@ -2,6 +2,7 @@ import type { Page } from 'playwright-core';
 
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
+import { slug } from '../../studio/catalog/slug.ts';
 
 import assert from 'node:assert/strict';
 import process from 'node:process';
@@ -22,7 +23,7 @@ nodeTest.after(async () => {
 });
 
 async function frame(page: Page, section: string, width: number): Promise<string> {
-  await page.goto(`${server.resolvedUrls!.local[0]}#group=${encodeURIComponent(section)}`);
+  await page.goto(`${server.resolvedUrls!.local[0]}${slug(section)}`);
   await page.reload();
   // The magic bases title sits to the right of their own sidebar on wide screens.
   const title = page.locator('.catalog .page-head h1:visible').first();
@@ -96,7 +97,7 @@ for (const width of [1728, 1280, 1024, 390]) {
     const wide = width > 1120;
 
     for (const section of catalogs) {
-      await page.goto(`${server.resolvedUrls!.local[0]}#group=${encodeURIComponent(section)}`);
+      await page.goto(`${server.resolvedUrls!.local[0]}${slug(section)}`);
       await page.reload();
       const unique = section === 'Уникальные';
       const tiles = page.locator(unique ? '.uniques .entry' : '.tiles button');
@@ -183,5 +184,41 @@ nodeTest('a second click on the farm strategies returns to their list', async ()
   await page.locator('.farm-guides').evaluate((view) => view.scrollTo(0, 9999));
   await menu.click();
   assert.equal(await page.locator('.farm-guides').evaluate((view) => view.scrollTop), 0);
+  await page.close();
+});
+
+nodeTest('section and item addresses open directly, old # links move to them, Back works', async () => {
+  const page = await browser.newPage({ viewport: { width: 1728, height: 950 } });
+  const root = server.resolvedUrls!.local[0];
+  const title = page.locator('.detail h1 [lang=en]');
+  const open = async (address: string, expected: string) => {
+    await page.goto(root + address);
+    await page.waitForURL(root + expected);
+  };
+
+  await open('item/divine-orb', 'item/divine-orb');
+  assert.equal(await title.textContent(), 'Divine Orb');
+  await open('#group=vse-predmety&item=Chaos+Orb', 'item/chaos-orb');
+  assert.equal(await title.textContent(), 'Chaos Orb');
+  await open('#group=%D0%92%D0%B0%D0%BB%D1%8E%D1%82%D0%B0', 'valyuta');
+  await open('#group=strategii-farma&category=delirium-3', 'strategii-farma/delirium/3');
+  await page.locator('.farm-guides .reader').waitFor();
+  await page.reload();
+  await page.locator('.farm-guides .reader').waitFor();
+  await open('craft', 'craft');
+
+  await page.locator('.shelf button[data-tip="Все предметы"]').click();
+  await page.waitForURL(root);
+  await page.locator('.shelf > button', { hasText: 'Уникальные' }).click();
+  await page.locator('.uniques .entry').nth(2).click();
+  await page.waitForURL(`${root}unikalnye/item/**`);
+  const address = page.url();
+  const name = await page.locator('.uniques aside h1 [lang=en]').textContent();
+  await page.reload();
+  await page.locator('.uniques aside h1 [lang=en]').waitFor();
+  assert.equal(page.url(), address);
+  assert.equal(await page.locator('.uniques aside h1 [lang=en]').textContent(), name);
+  await page.goBack();
+  await page.waitForURL(root);
   await page.close();
 });

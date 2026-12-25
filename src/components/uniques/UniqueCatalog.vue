@@ -112,6 +112,8 @@ import type { ExchangeRates } from '#market/economy';
 
 import { iconPayload, localArt } from '../../studio/catalog/unique-art.ts';
 import { slug } from '../../studio/catalog/slug.ts';
+import { readItem, readView, router } from '../../router.ts';
+import { itemLink, viewPath } from '../../studio/catalog/catalog-route.ts';
 import { ChevronDown, LayoutGrid, Search } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { items, fetchedAt } from '../../data/uniques.json';
@@ -248,28 +250,20 @@ function itemKey(item: Unique): string {
   return `${item.name} ${item.base}`;
 }
 
-const linkedKey = new URLSearchParams(window.location.hash.slice(1)).get('item') ?? '';
-const linkedIndex = linkedKey ? catalog.findIndex((item) => itemKey(item) === linkedKey) : -1;
-opened.value = linkedIndex >= 0;
-selected.value = linkedIndex;
+// A link to a unique opens its card, on start and while the page is already open.
+watch(() => readView().group === slug('Уникальные') ? readItem() : undefined, (key) => {
+  const index = key ? catalog.findIndex((item) => slug(itemKey(item)) === slug(key)) : -1;
+  // Варианты с тем же именем и базой делят один адрес: выбранный вариант остаётся.
+  const shown = catalog[selected.value];
+  if (index < 0 || (shown && slug(itemKey(shown)) === slug(itemKey(catalog[index]))))
+    return;
 
-function writeItemHash(key: string | null): void {
-  const params = new URLSearchParams(window.location.hash.slice(1));
-  if (key)
-    params.set('item', key);
-  else
-    params.delete('item');
-
-  const text = params.toString();
-  const hash = text ? `#${text}` : '';
-  if (window.location.hash !== hash)
-    window.history.replaceState(null, '', window.location.pathname + window.location.search + hash);
-}
+  opened.value = true;
+  selected.value = index;
+}, { immediate: true });
 
 function shareUrl(item: Unique): string {
-  const params = new URLSearchParams({ group: slug('Уникальные'), item: itemKey(item) });
-
-  return `${window.location.origin}${window.location.pathname}#${params.toString()}`;
+  return itemLink(itemKey(item), 'Уникальные');
 }
 
 const uniqueFacts = computed(() => {
@@ -350,7 +344,7 @@ function reset(): void {
 function choose(item: Unique): void {
   selected.value = item.id;
   opened.value = true;
-  writeItemHash(itemKey(item));
+  void router.replace(viewPath('Уникальные', '', itemKey(item)));
 }
 
 function navigate(event: KeyboardEvent): void {
