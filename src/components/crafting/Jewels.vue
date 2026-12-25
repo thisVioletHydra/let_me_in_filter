@@ -8,28 +8,13 @@
       </div>
     </header>
 
-    <div class="stash">
-      <div>
-        <small>Дорогие под атаку: скорость атаки + урон или крит</small>
-        <RegexField :value="query.attack" />
-      </div>
-      <div>
-        <small>Дорогие под чары: скорость чар + урон, щит или крит</small>
-        <RegexField :value="query.spell" />
-      </div>
-      <div>
-        <small>Ходовые пары без скорости: щит, мана или стихии + крит или урон с маны</small>
-        <RegexField :value="query.meta" />
-      </div>
-      <p>Вставляй по очереди в поиск тайника. Камни сначала опознай, EN/RU должен совпадать с языком игры. Строки узкие и показывают кандидатов, а не цену: перед продажей сделай прайс-чек. Пара «урон от чар + скорость чар» проверена 24 декабря: с восстановлением маны за убийство просят от 3–4 Chaos.</p>
-    </div>
-
-    <div class="market">
-      <a v-for="entry in marketLinks" :key="entry.rarity" :href="marketSearch(entry)" target="_blank" rel="noopener">
-        <strong>{{ entry.title }} на трейде ↗</strong>
-        <small>все камни · {{ entry.note }}</small>
-      </a>
-      <p>Моды взяты с самоцветов персонажей на poe.ninja: крит, энергощит, стихийный урон, скорость атаки, мана за убийство и урон по типу. Топы носят редкие и уникальные, магические почти не берут. Свежие лоты за 3 дня, дешёвые сверху. Клик по цене лота переворачивает порядок. Это цены продавцов, а не продажи.</p>
+    <div class="earn">
+      <button class="copy" type="button" @click="copyRegex">
+        <component :is="copied === 'done' ? Check : copied === 'error' ? AlertCircle : Copy" :size="18" />
+        <span role="status">{{ copied === 'done' ? 'Скопировано' : copied === 'error' ? 'Буфер недоступен' : 'Скопировать регулярку' }}</span>
+      </button>
+      <a v-for="entry in marketLinks" :key="entry.rarity" :href="marketSearch(entry)" :title="entry.note" target="_blank" rel="noopener">{{ entry.title }} на трейде ↗</a>
+      <small>Регулярка для поиска в тайнике: подсвечивает камни на продажу. Перед выставлением сделай прайс-чек.</small>
     </div>
 
     <div class="picker">
@@ -113,13 +98,13 @@ import type { Market } from '#market/snapshot';
 import type { ClientLanguage } from '../../studio/crafting/trade.ts';
 import type { Liquid } from '../../data/jewel-guide.ts';
 
-import { computed, ref } from 'vue';
+import { AlertCircle, Check, Copy } from 'lucide-vue-next';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import { jewels, jewelTree } from '../../data/jewel-guide.ts';
 import { jewelRegex } from '../../studio/jewel-regex.ts';
 import { local } from './material-name.ts';
 
 import JewelCard from './JewelCard.vue';
-import RegexField from '../shared/RegexField.vue';
 import CraftTree from './CraftTree.vue';
 
 const { market, league = 'Conquerors of Wraeclast' } = defineProps<{ league?: string, market: Market | undefined, spriteFor: (name: string) => string | undefined }>();
@@ -133,7 +118,22 @@ const rows = computed(() => [
   { rarity: 'magic' as const, title: 'Магические', slots: '1 префикс + 1 суффикс', sieve: jewel.value.magic },
   { rarity: 'rare' as const, title: 'Редкие', slots: '2 префикса + 2 суффикса', sieve: jewel.value.rare },
 ]);
-const query = computed(() => jewelRegex(language.value));
+const copied = ref<'idle' | 'done' | 'error'>('idle');
+let copyTimer: ReturnType<typeof setTimeout> | undefined;
+onBeforeUnmount(() => clearTimeout(copyTimer));
+
+async function copyRegex() {
+  clearTimeout(copyTimer);
+  try {
+    await navigator.clipboard.writeText(jewelRegex(language.value));
+    copied.value = 'done';
+  } catch {
+    copied.value = 'error';
+  }
+
+  copyTimer = setTimeout(() => copied.value = 'idle', 1800);
+}
+
 const howto = ref(false);
 const ingredients = jewels.filter(entry => entry.id !== 'diamond');
 const diamond = jewels.find(entry => entry.id === 'diamond')!;
@@ -235,17 +235,13 @@ p { margin-block:6px; color:#93a1ba; font-size:14px }
 small { display:block; font-size:12.5px; color:#93a1ba }
 button { border:1px solid #2a364d; background:#1a2436; color:#dceaff; padding:7px 13px; border-radius:11px; font:inherit; font-size:14px; cursor:pointer }
 button:hover,button[aria-pressed=true] { background:#2b3a55 }
-.stash { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px; margin-top:20px }
-.stash > div { display:flex; flex-direction:column; justify-content:space-between; gap:4px; min-width:0 }
-.stash > div:nth-of-type(3) { grid-column:1 / -1 }
-.stash p { grid-column:1 / -1; margin:0; font-size:13px }
-@container (max-width:700px) { .stash { grid-template-columns:minmax(0,1fr) } }
-.market { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px; margin-top:16px }
-.market a { display:block; padding:12px 16px; background:#1a2436; border:1px solid #2a364d; border-radius:14px }
-.market a:hover { background:#2b3a55 }
-.market strong { display:block; font-weight:600 }
-.market p { grid-column:1 / -1; margin:0; font-size:13px }
-@container (max-width:520px) { .market { grid-template-columns:minmax(0,1fr) } }
+.earn { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:20px; padding:14px; background:#1a2436; border:1px solid #2a364d; border-radius:20px }
+.earn .copy { display:flex; align-items:center; gap:10px; padding:11px 20px; border-color:transparent; background:#4f46e5; color:white; font-weight:600; font-size:15px }
+.earn .copy:hover { background:#6159f0 }
+.earn a { padding:11px 16px; border:1px solid #35455f; border-radius:11px }
+.earn a:hover { background:#2b3a55 }
+.earn small { flex-basis:100% }
+@container (max-width:520px) { .earn > .copy,.earn > a { display:flex; justify-content:center; width:100% } }
 .picker { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin-block:22px 16px }
 .howto,.howto:hover,.howto[aria-expanded=true] { padding:6px 0; border:0; border-radius:0; background:none; color:#9ccaff; border-bottom:1px dashed currentcolor }
 .howto:hover { color:white }
