@@ -95,3 +95,4 @@ p { font-size:12px; color:var(--muted) }
 .tile .corner { align-self:flex-end }
 .builds { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr)); gap:12px; align-items:start; margin-block:12px }
 .builds > div { display:grid; gap:12px }
+@container(max-width:710px) { .hero-wrap:has(> .hero-ring) .hero { padding-top:80px } }

@@ -3,14 +3,18 @@ import data from '../../data/farm-research.json' with { type: 'json' };
 export type Source = { kind: 'general' | 'author' | 'measure', by: string, url: string };
 export type Research = { percent: 0 | 25 | 50 | 75 | 100, sources: Source[], missing: string };
 
-const all = data as Record<string, { sources: Source[], popular?: boolean }>;
+const all = data as Record<string, { sources: Source[], popular?: boolean, draft?: string }>;
 
 // The percent follows from the recorded sources and is never set by hand.
 // Reddit is closed to the agents that collect the sources, so no route has it yet.
 const noReddit = ' Reddit не открывали: он нам закрыт.';
 
 export function researchOf(key: string): Research {
+  const draft = all[key]?.draft;
   const found = judge(key);
+
+  // Sources do not make a guide: a draft whose steps explain neither the run nor the profit stays low.
+  if (draft !== undefined) return { ...found, percent: 25, missing: 'Черновик. ' + draft };
 
   return found.sources.length ? { ...found, missing: found.missing + noReddit } : found;
 }
