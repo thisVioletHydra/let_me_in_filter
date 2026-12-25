@@ -62,7 +62,9 @@
             "mods": []
           }
         ],
-        "switches": {}
+        "switches": {
+          "Atziri's Assets": 2
+        }
       },
       {
         "title": "Золотая кузница · III и IV",
@@ -164,7 +166,13 @@
           "talents": [],
           "note": "Советов по мастеру под этот маршрут не нашли."
         },
-        "tablets": [],
+        "tablets": [
+          {
+            "type": "Temple Tablet",
+            "count": 3,
+            "mods": []
+          }
+        ],
         "switches": {}
       },
       {
@@ -206,7 +214,13 @@
           "talents": [],
           "note": "Советов по мастеру под этот маршрут не нашли."
         },
-        "tablets": [],
+        "tablets": [
+          {
+            "type": "Temple Tablet",
+            "count": 3,
+            "mods": []
+          }
+        ],
         "switches": {}
       }
     ],
@@ -384,6 +398,10 @@
           "Simulacrum"
         ],
         "steps": [
+          {
+            "heading": "Откуда деньги",
+            "text": "Из Simulacrum падают самоцветы Voices и Megalomaniac, а также эмоция Isolation (по Mezuman около 7 Divine Orb). Сам Simulacrum стоит около 9, поэтому сравни: продать вход или пройти. Средний доход с захода никто из найденных не считал."
+          },
           {
             "heading": "Найди узел",
             "text": "Нужен туман от 100%. Если там уже готовый симулякр, покупать ничего не надо."
@@ -1982,15 +2000,34 @@
           {
             "type": "Ritual Tablet",
             "count": 1,
+            "mods": [],
+            "name": "Freedom of Faith"
+          },
+          {
+            "type": "Ritual Tablet",
+            "count": 1,
             "mods": [
               {
-                "en": "Ritual Altars allow rerolling Favours an additional time",
-                "ru": "Ещё один переброс даров"
+                "en": "increased chance for Omens",
+                "ru": "Чаще предзнаменования"
+              }
+            ]
+          },
+          {
+            "type": "Ritual Tablet",
+            "count": 1,
+            "mods": [
+              {
+                "en": "Deferring Favours costs less Tribute",
+                "ru": "Откладывать дары дешевле"
               }
             ]
           }
         ],
-        "switches": {}
+        "switches": {
+          "Traveller's Woe": 2,
+          "Invigorated Sacrifices": 2
+        }
       },
       {
         "title": "Хозяин в Туманах",
@@ -2003,6 +2040,10 @@
           "An Audience with the King"
         ],
         "steps": [
+          {
+            "heading": "Откуда деньги",
+            "text": "По DEADRABB1T главный дроп King in the Mist это доспех примерно на 30 Divine Orb. Как часто он падает, автор не говорит."
+          },
           {
             "heading": "Открой арену",
             "text": "Примени An Audience with the King на Crux of Nothingness. Подними защиту от хаоса."
@@ -2579,6 +2620,10 @@
         "avoid": "Зависимость от одного типа урона опасна при усилении противников.",
         "cost": [],
         "steps": [
+          {
+            "heading": "Откуда деньги",
+            "text": "По Volta’s Grimoire деньги дают рунные слова: Death + Soul + Power + Life + Vision даёт 2 Divine Orb, с Celestial 3, слово из 9 рун около 10. По Path of Evening экспедиция приносит 40+ Exalted Orb. Заработок в час не замерен."
+          },
           {
             "heading": "Открой реликт",
             "text": "Убей охрану у Verisium Remnant, нажми на него и прочитай первую руну."
@@ -3389,6 +3434,10 @@
         ],
         "steps": [
           {
+            "heading": "Откуда деньги",
+            "text": "ImSidVicious за 30–40 карт получил около 26 Divine Orb: 15 с сущностей (Greater и Perfect по 3–4 Exalted Orb, дороже всех Battle) и 11 деньгами. Потратил около 70 Vaal Orb. Цены начала лиги, сущности дешевеют."
+          },
+          {
             "heading": "Прочитай список",
             "text": "Зачисти вокруг и посмотри, какие сущности у пленника."
           },
@@ -3699,6 +3748,10 @@
         "cost": [],
         "steps": [
           {
+            "heading": "Откуда деньги",
+            "text": "Боссы кругов на очищенных картах дают Fracturing Orb. Spud the King насчитал около 30 Divine Orb за 10 карт меньше чем за час. Это один забег, и он сам пишет про удачу."
+          },
+          {
             "heading": "Запомни круг",
             "text": "Нашёл три монолита: убей соседей и поставь метку."
           },
@@ -3765,7 +3818,7 @@
         "tablets": [
           {
             "type": "Irradiated Tablet",
-            "count": 1,
+            "count": 3,
             "mods": [
               {
                 "en": "Map has increased chance to contain a Summoning Circle",
@@ -3781,7 +3834,9 @@
             ]
           }
         ],
-        "switches": {}
+        "switches": {
+          "Gift of the Cleansed": 1
+        }
       }
     ],
     "status": {
@@ -4059,7 +4114,10 @@
             ]
           }
         ],
-        "switches": {}
+        "switches": {
+          "Overlord's Influence": 2,
+          "The Chosen Path": 2
+        }
       }
     ],
     "status": {
@@ -4112,6 +4170,10 @@
         "avoid": "Стеклянная пушка теряет награду при размене смертями.",
         "cost": [],
         "steps": [
+          {
+            "heading": "Откуда деньги",
+            "text": "Дороже всего Heart of the Well с изгнанников бездны, по Yangmal 4–6 Divine Orb за камень. Он насчитал 35–55 Divine Orb в час вместе с быстрыми боссами и сам пишет, что повезло. Обычные вещи с изгнанника чаще дешёвые."
+          },
           {
             "heading": "Найди его в толпе",
             "text": "Увидел изгнанника: отойди на чистое место."
@@ -4185,16 +4247,28 @@
         ],
         "tablets": [
           {
+            "type": "Abyss Tablet",
+            "count": 1,
+            "mods": [
+              {
+                "en": "chance for 4 additional Abysses",
+                "ru": "Шанс на 4 бездны сверху"
+              }
+            ]
+          },
+          {
+            "type": "Overseer Tablet",
+            "count": 1,
+            "mods": []
+          },
+          {
             "type": "Irradiated Tablet",
             "count": 1,
             "mods": [
               {
-                "en": "Map has increased chance to contain Rogue Exiles",
-                "ru": "На карте с увеличенным на шансом можно встретить бродячих изгнанников"
+                "en": "Map is inhabited by 1 additional Rogue Exile",
+                "ru": "На карте на одного изгнанника больше"
               }
-            ],
-            "stats": [
-              1352729973
             ]
           }
         ],
