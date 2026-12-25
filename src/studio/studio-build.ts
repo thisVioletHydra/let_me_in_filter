@@ -85,6 +85,11 @@ export function studioBuild(): Plugin {
 
       return { code: JSON.stringify(JSON.parse(code), (key, value: unknown) => unusedFields.has(key) ? undefined : value), map: null };
     },
+    // The service worker reads this list to keep the current build available offline.
+    generateBundle: function listOfflineFiles(_options, bundle) {
+      const files = Object.keys(bundle).filter((name) => name.startsWith('assets/'));
+      this.emitFile({ type: 'asset', fileName: 'offline-files.json', source: JSON.stringify(files) });
+    },
     load: async function load(id) {
       const startup = Object.values(startupUniques).find((entry) => entry.id === id);
       if (startup) {
