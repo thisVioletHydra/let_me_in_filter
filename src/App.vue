@@ -1,8 +1,5 @@
 <template>
   <StudioToolbar :files="files" :prices="prices">
-    <button class="button mode-switch" @click="browsing = !browsing">
-      <component :is="browsing ? SlidersHorizontal : ArrowLeft" :size="17" />{{ browsing ? 'Редактор' : 'Каталог' }}
-    </button>
     <label v-if="!browsing" class="search">
       <Search :size="19" />
       <input
@@ -19,6 +16,11 @@
       <small v-else aria-live="polite">{{ resultPosition }}</small>
     </label>
     <ItemExtractor :library="library" :scene="scene" :rules="draft.rules" @shown="browsing = false" />
+    <template #end>
+      <button class="button mode-switch" @click="browsing = !browsing">
+        <component :is="browsing ? SlidersHorizontal : ArrowLeft" :size="17" />{{ browsing ? 'Редактор' : 'Каталог' }}
+      </button>
+    </template>
   </StudioToolbar>
   <p v-if="browsing && !catalogReady" class="catalog-loading">Загрузка каталога…</p>
   <ItemCatalog v-if="catalogReady" v-show="browsing" ref="catalog" :rates="economy?.rates" :market="market" :rules="draft.rules" :library="library" :sprite-for="scene.spriteFor" @edit="editItem" />
@@ -307,7 +309,7 @@ function showIssue(block: number): void {
   padding: 12px 24px;
   min-height: 66px;
 }
-#app:not(:has(.workspace)) .market-rates { margin-inline: auto; }
+#app:not(:has(.workspace)) .market-rates { margin-inline: 0 auto; }
 @media (min-width: 1361px) {
   #app:not(:has(.workspace)) .market-rates { gap: 22px; }
   #app:not(:has(.workspace)) .market-rates div:not(.snapshot) { display: flex; align-items: center; gap: 6px; }
@@ -330,7 +332,7 @@ function showIssue(block: number): void {
 /* The catalog header has no search field, so it still fits in one row here. The local mode has one more button and keeps two. */
 @media (min-width: 1061px) and (max-width: 1130px) {
   #app:not(:has(.workspace)) .topbar:has(.button.primary[aria-label="Скачать .filter"]) { flex-wrap: nowrap; gap: 12px; padding-inline: 16px; }
-  #app:not(:has(.workspace)) .topbar:has(.button.primary[aria-label="Скачать .filter"]) .market-rates { order: 0; flex-basis: auto; gap: 14px; padding-top: 0; margin-inline: auto; }
+  #app:not(:has(.workspace)) .topbar:has(.button.primary[aria-label="Скачать .filter"]) .market-rates { order: 0; flex-basis: auto; gap: 14px; padding-top: 0; margin-inline: 0 auto; }
 }
 /* Tighter gaps keep the header with the copy button in one row. */
 @media (min-width: 1131px) and (max-width: 1500px) {

@@ -63,6 +63,7 @@
         {{ saving ? 'Записываю…' : 'Сохранить в игру' }}
       </button>
     </div>
+    <slot name="end" />
   </header>
 </template>
 
