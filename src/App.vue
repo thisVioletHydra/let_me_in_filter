@@ -1,7 +1,7 @@
 <template>
-  <StudioToolbar :files="files" :prices="prices" @validate="validationDialog?.open()">
+  <StudioToolbar :files="files" :prices="prices">
     <button class="button mode-switch" @click="browsing = !browsing">
-      {{ browsing ? 'Редактор правил' : '← Каталог' }}
+      <component :is="browsing ? SlidersHorizontal : ArrowLeft" :size="17" />{{ browsing ? 'Редактор' : 'Каталог' }}
     </button>
     <label v-if="!browsing" class="search">
       <Search :size="19" />
@@ -80,7 +80,7 @@ import type { TierItem } from './market/price-tiers.ts';
 import type { FilterDocument } from '#filter/core/studio';
 
 import { parseFilter, tags } from '#filter/core/studio';
-import { Search } from 'lucide-vue-next';
+import { ArrowLeft, Search, SlidersHorizontal } from 'lucide-vue-next';
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, useTemplateRef, watch } from 'vue';
 import { useDropScene } from './composables/use-drop-scene.ts';
 import { useRuleActions } from './composables/use-rule-actions.ts';
@@ -298,7 +298,6 @@ function showIssue(block: number): void {
 @media (min-width: 1131px) {
   #app:has(.workspace) { --nav: clamp(320px, 22vw, 396px); }
 }
-#app:has(.workspace) .topbar .session { display: none; }
 #app:not(:has(.workspace)) {
   grid-template-columns: 228px minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
@@ -345,7 +344,6 @@ function showIssue(block: number): void {
 .topbar .mode-switch { white-space: nowrap; background: var(--panel-raised); }
 @media (max-width: 1120px) {
   #app:not(:has(.workspace)) { grid-template-columns: 190px minmax(0, 1fr); }
-  .topbar .session { display: none; }
 }
 @media (max-width: 800px) {
   #app:not(:has(.workspace)) { grid-template-columns: minmax(0, 1fr); }

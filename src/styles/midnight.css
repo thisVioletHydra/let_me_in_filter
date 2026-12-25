@@ -38,15 +38,13 @@ body { height: 100dvh; background: var(--panel); }
 }
 .search input { font-size: 13px; outline: 0; }
 .search input::placeholder { color: #bac5d6; }
-.topbar .build-hash { display: none; }
-.topbar .session { padding: 0; border: none; }
 .topbar .market-rates { gap: 16px; flex-wrap: nowrap; }
 .topbar .market-rates div { min-width: 0; border: 0; padding: 0; }
 .market-rates dt { font-size: 9px; }
 .market-rates dd { font-size: 11px; font-weight: 600; }
 .top-actions { padding: 4px; gap: 2px; border: 1px solid #526079; border-radius: 28px; }
 .topbar .button { font-weight: 600; border: none; border-radius: 22px; min-height: 32px; }
-.topbar .icon-action, .topbar .extractor { background: transparent; color: var(--text); padding: 0 10px; }
+.topbar .icon-action { background: transparent; color: var(--text); padding: 0 10px; }
 .topbar button:hover:not(:disabled), .button:hover:not(:disabled) { background: #465571; color: white; }
 .button.primary, .switch input:checked + span { background: var(--accent-solid); color: white; }
 .button.primary:hover:not(:disabled) { background: #655bf7; }
@@ -133,12 +131,8 @@ dialog::backdrop { background: #03091bc9; }
 dialog .button { border-radius: 25px; }
 .matched-actions { display: flex; align-items: center; gap: 10px; min-inline-size: 0; }
 .matched-actions .text-button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; }
-@media (max-width: 1550px) {
-  .topbar .session { display: none; }
-}
 @media (max-width: 1360px) {
   #app { --nav: 410px; }
-  .topbar .extractor span { display: none; }
   .topbar .market-rates { gap: 7px; }
 }
 @media (max-width: 1130px) {

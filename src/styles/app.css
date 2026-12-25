@@ -109,8 +109,6 @@ h1, h2, h3, p { margin: 0; }
 .logomark i { inline-size: 3px; block-size: 9px; border-radius: 2px; background: var(--accent); }
 .logomark i:nth-child(2) { block-size: 16px; }
 .logomark i:nth-child(3) { block-size: 12px; }
-.session { color: var(--muted); display: flex; align-items: center; gap: 7px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 99px; font-size: 11px; }
-.session i { inline-size: 6px; block-size: 6px; border-radius: 50%; background: var(--success); display: inline-block; }
 .top-actions { margin-inline-start: auto; display: flex; flex-wrap: wrap; gap: 7px; }
 .button, .square, .property-actions button, .condition-builder button {
   background: var(--panel-raised); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; font-weight: 650; font-size: 12px;
@@ -399,7 +397,6 @@ dialog::backdrop { background: #070910ad; }
 @media (max-width: 560px) {
   .topbar { padding-inline: 12px; gap: 7px 12px; }
   .top-actions { margin-inline-start: 0; }
-  .session { display: none; }
   .sidebar { border-block-end: 1px solid var(--line); padding: 12px 14px; }
   .editor { padding: 10px 12px; }
 }
@@ -434,7 +431,6 @@ dialog::backdrop { background: #070910ad; }
   .beam-replay { animation: none; }
 }
 
-.build-hash { font: 11px ui-monospace, monospace; color: var(--quiet); letter-spacing: .04em; white-space: nowrap; }
 .toast-layer {
   position: fixed;
   z-index: 10;

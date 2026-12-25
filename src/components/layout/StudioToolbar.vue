@@ -1,10 +1,6 @@
 <template>
   <header class="topbar">
     <slot />
-    <div class="session" :title="buildHash">
-      <i></i>{{ connected ? 'Локальный режим' : 'Режим файла' }}
-    </div>
-    <code class="build-hash" title="Хеш сборки Loot Studio">{{ buildHash }}</code>
     <dl v-if="economy" class="market-rates" :title="`Ориентировочные курсы poe.ninja · ${market?.league} · ${marketTime}`" aria-label="Ориентировочные курсы">
       <div v-for="rate in marketRates" :key="`${rate.from}-${rate.to}`">
         <dt class="money">
@@ -45,26 +41,22 @@
     </dl>
     <div v-if="pages && (dirty || settings || baseRules.length || mapChanges.length)" class="user-settings" role="status">
       <span v-if="dirty" class="unsaved" title="Настройки сохранятся в этом браузере, когда скачаешь фильтр">● Не сохранено</span>
-      <span v-else title="Настройки лежат в этом браузере">✓ Сохранено</span>
       <button v-if="settings || baseRules.length || mapChanges.length" type="button" class="text-button" @click="resetSettings">
         Сбросить всё
       </button>
     </div>
     <div class="top-actions">
       <input ref="fileInput" type="file" accept=".filter,text/plain" hidden @change="importFilter">
-      <button class="button subtle icon-action" title="Импорт" aria-label="Импорт" @click="fileInput?.click()">
-        <Upload :size="18" />
+      <button class="button subtle icon-action" data-tip="Открыть свой .filter с компьютера" aria-label="Импорт" @click="fileInput?.click()">
+        <Upload :size="18" /><span>Импорт</span>
       </button>
-      <button class="button icon-action" title="Проверить синтаксис" aria-label="Проверить синтаксис" aria-haspopup="dialog" @click="emit('validate')">
-        <ShieldCheck :size="18" />
+      <button v-if="pages" class="button icon-action" data-tip="Скопировать общий фильтр для сайта GGG, без твоих настроек" aria-label="Скопировать для GGG" @click="copyForGgg">
+        <ClipboardCopy :size="18" /><span>Для GGG</span>
       </button>
-      <button v-if="pages" class="button icon-action" title="Скопировать для GGG" aria-label="Скопировать для GGG" @click="copyForGgg">
-        <ClipboardCopy :size="18" />
-      </button>
-      <button class="button" :class="{ primary: !connected }" aria-label="Скачать .filter" @click="exportFilter">
+      <button class="button" :class="{ primary: !connected }" data-tip="Скачать фильтр с твоими настройками" aria-label="Скачать .filter" @click="exportFilter">
         <Download :size="17" /><span>{{ connected ? 'Экспорт' : 'Скачать .filter' }}</span>
       </button>
-      <a class="button follow-link" :href="followUrl" target="_blank" rel="noopener" title="Фильтр на сайте GGG: нажми Follow, и обновления придут в игру сами">
+      <a class="button follow-link" :href="followUrl" target="_blank" rel="noopener" data-tip="Фильтр на сайте GGG: нажми Follow, и обновления придут в игру сами">
         <BellPlus :size="17" /><span>Follow</span>
       </a>
       <button v-if="connected" class="button primary" :disabled="saving || loading" @click="save">
@@ -78,21 +70,18 @@
 import type { useStudioDocument } from '../../composables/use-studio-document.ts';
 import type { useStudioPrices } from '../../composables/use-studio-prices.ts';
 
-import { BellPlus, ClipboardCopy, Download, ShieldCheck, Upload } from 'lucide-vue-next';
+import { BellPlus, ClipboardCopy, Download, Upload } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { mapChanges } from '../../studio/map-changes.ts';
 import { baseRules } from '../../studio/base-rules.ts';
 import { formatPrice, moneyIcons } from '../../composables/use-studio-prices.ts';
 
 import { followUrl } from '../../studio/public-links.ts';
-import initialBuildHash from 'virtual:studio-build';
 
 const props = defineProps<{
   files: ReturnType<typeof useStudioDocument>,
   prices: ReturnType<typeof useStudioPrices>,
 }>();
-
-const emit = defineEmits<{ validate: [] }>();
 
 const {
   pages,
@@ -146,12 +135,6 @@ const shortTime = computed(() => market.value
   : '');
 
 const fileInput = ref<HTMLInputElement>();
-const buildHash = ref(initialBuildHash);
-
-import.meta.hot?.on('studio:build', (hash: unknown) => {
-  if (typeof hash === 'string')
-    buildHash.value = hash;
-});
 </script>
 
 <style scoped>
@@ -159,6 +142,34 @@ import.meta.hot?.on('studio:build', (hash: unknown) => {
 .topbar .follow-link span { display: inline; }
 .follow-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text); text-decoration: none; white-space: nowrap; }
 .follow-link:hover { background: #465571; color: white; }
+/* Names of the side actions appear only where the catalog header has room for them. */
+.topbar .icon-action span { display: none; }
+@media (min-width: 1500px) {
+  #app:not(:has(.workspace)) .topbar .icon-action span { display: inline; }
+}
+/* Native title tooltips wait about a second, so these show at once. */
+.top-actions [data-tip] { position: relative; }
+.top-actions [data-tip]:is(:hover, :focus-visible)::after {
+  content: attr(data-tip);
+  position: absolute;
+  inset-block-start: calc(100% + 10px);
+  inset-inline-end: 0;
+  z-index: 30;
+  inline-size: max-content;
+  max-inline-size: 240px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-hover);
+  border-radius: 8px;
+  background: var(--panel-raised);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 35%);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: start;
+  white-space: normal;
+  pointer-events: none;
+}
 .user-settings { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; font-size: 12px; color: #79dbba; white-space: nowrap; }
 .user-settings .unsaved { color: #ffca8e; }
 .user-settings + .top-actions { margin-inline-start: 0; }

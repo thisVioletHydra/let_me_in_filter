@@ -1,8 +1,3 @@
-declare module 'virtual:studio-build' {
-  const fingerprint: string;
-  export default fingerprint;
-}
-
 declare module 'virtual:studio-data-dates' {
   const dates: Record<'kulemak' | 'affinities' | 'jewels', string>;
   export default dates;
