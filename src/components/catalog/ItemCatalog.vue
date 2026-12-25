@@ -8,7 +8,7 @@
       </p>
       <div class="quick">
         <button v-for="entry in shortcuts" :key="entry.name" :data-tip="entry.name" :aria-label="`${entry.name}: ${entry.count}`" :aria-pressed="group === entry.name" @click="open(entry.name)">
-          <component :is="entry.icon" :size="19" /><small aria-hidden="true">{{ entry.count }}</small>
+          <span class="glyph"><component :is="entry.icon" :size="19" /><small v-if="entry.count" aria-hidden="true">{{ entry.count }}</small></span>
         </button>
       </div>
       <hr>
