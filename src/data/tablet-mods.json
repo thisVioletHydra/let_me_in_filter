@@ -906,342 +906,332 @@
       {
         "type": "Ritual Tablet",
         "regex": {
-          "RU": "\"ву|уе|зво|^наг|оим\"",
-          "EN": "\"allo|l fa|iced|^rer|rri\""
+          "RU": "\"яют|ями|у н|оим|ь ре\"",
+          "EN": "\"lli|soo|sac|ome|are$\""
         },
         "mods": [
           {
             "tier": "S+",
-            "en": "Ritual Altars allow rerolling Favours additional times",
-            "ru": "Алтари позволяют обновить награды дополнительно"
+            "en": "Ritual Altars in Map allow rerolling Favours # additional times",
+            "ru": "Алтари Ритуала на карте позволяют обновить награды дополнительно # раза"
           },
           {
             "tier": "S",
-            "en": "Ritual Favours have increased chance to be Omens",
-            "ru": "Награды чаще оказываются предзнаменованиями"
+            "en": "Ritual Favours in Map have #% increased chance to be Omens",
+            "ru": "Награды Ритуала на карте с увеличенным на #% шансом могут оказаться предзнаменованиями"
           },
           {
             "tier": "S",
-            "en": "Rerolling Favours costs reduced Tribute",
-            "ru": "Обновление наград дешевле"
+            "en": "Rerolling Favours at Ritual Altars in Map costs #% reduced Tribute",
+            "ru": "#% уменьшение стоимости в дани для обновления наград в алтарях Ритуала на карте"
           },
           {
             "tier": "S",
-            "en": "Deferred Favours reappear sooner",
-            "ru": "Отложенные награды появляются снова быстрее"
+            "en": "Favours Deferred at Ritual Altars in Map reappear #% sooner",
+            "ru": "Отложенные награды в адтарях Ритуала на карте появляются снова на #% быстрее"
           },
           {
             "tier": "A",
-            "en": "Monsters Sacrificed grant increased Tribute",
-            "ru": "Больше дани за жертвы"
+            "en": "Monsters Sacrificed at Ritual Altars in Map grant #% increased Tribute",
+            "ru": "Монстры, принесенные в жертву на алтарях Ритуала на карте, даруют увеличенное на #% количество дани"
           },
           {
             "tier": "A",
-            "en": "Revived Monsters have increased chance to be Rare",
-            "ru": "Больше редких возрождённых монстров"
+            "en": "Revived Monsters from Ritual Altars in Map have #% increased chance to be Rare",
+            "ru": "Монстры, возрожденные у алтарей Ритуала на карте, с увеличенным на #% шансом могут стать редкими"
           }
         ]
       },
       {
         "type": "Delirium Tablet",
         "regex": {
-          "RU": "\"в з|пк|стоп\"",
-          "EN": "\"tac|fra|har|nco\""
+          "RU": "\"тум|якр|ьши\"",
+          "EN": "\"og |nte\""
         },
         "mods": [
           {
             "tier": "S",
-            "en": "increased Fracturing Mirrors",
-            "ru": "Трескающиеся (хрупкие) зеркала"
+            "en": "Delirium Fog in Map spawns #% increased Fracturing Mirrors",
+            "ru": "Туман Делириума на карте порождает увеличенное на #% количество хрупких зеркал"
           },
           {
             "tier": "S",
-            "en": "increased Mirror Shards",
-            "ru": "Осколки зеркала"
+            "en": "Delirium Fog in Map spawns #% increased Mirror Shards",
+            "ru": "Туман Делириума на карте порождает увеличенное на #% количество осколков зеркала"
           },
           {
             "tier": "A",
-            "en": "increased Stack size of Simulacrum Splinters",
-            "ru": "Больше стопки осколков Симулякра"
+            "en": "#% increased Stack size of Simulacrum Splinters found in Map",
+            "ru": "#% увеличение размера находимых на карте стопок осколков Симулякра"
           },
           {
             "tier": "A",
-            "en": "chance to spawn Unique Bosses",
-            "ru": "Шанс уникальных боссов"
+            "en": "Delirium Encounters in Map are #% more likely to spawn Unique Bosses",
+            "ru": "События Делириума на карте с на #% большим шансом могут породить уникальных боссов"
           },
           {
             "tier": "B",
-            "en": "increased Deliriousness",
-            "ru": "Сила делириума"
+            "en": "Delirium Fog in Map applies #% increased Deliriousness to Players",
+            "ru": "Туман Делириума на карте накладывает #% увеличение бредовости на игроков"
           },
           {
             "tier": "B",
-            "en": "Delirium Fog lasts additional seconds",
-            "ru": "Туман держится дольше"
+            "en": "Delirium Fog in Map lasts # additional seconds before dissipating",
+            "ru": "Туман Делириума на карте длится # дополнительных секунд(-ы) перед рассеиванием"
           },
           {
             "tier": "B",
-            "en": "Delirium Fog dissipates slower",
-            "ru": "Туман рассеивается медленнее"
+            "en": "Delirium Fog in Map dissipates #% slower",
+            "ru": "Туман Делириума на карте рассеивается на #% медленнее"
           }
         ]
       },
       {
         "type": "Expedition Tablet",
         "regex": {
-          "RU": "\"(xped)\" \"в з|пк|стоп|ссод|акоп|слу\"",
-          "EN": "\"ant$|^monsters h|r of ra|^ve\""
+          "RU": "\"чай|у д|т з| сс|х монстров э\"",
+          "EN": "\"ndo|ied|re e|l ru|ant$\""
         },
         "mods": [
           {
             "tier": "S+",
-            "en": "Surpassing chance to contain an additional Verisium Remnant",
-            "ru": "Шанс дополнительного веризиевого реликта"
+            "en": "Expeditions have +#% Surpassing chance to contain an additional Verisium Remnant",
+            "ru": "Экспедиции на карте с +#% превосходящим шансом могут ссодержать дополнительный веризиевый реликт"
           },
           {
             "tier": "S",
-            "en": "Expeditions contain buried Strongboxes",
-            "ru": "Закопанные ларцы"
+            "en": "Expeditions contain # buried Strongboxes in Map",
+            "ru": "Экспедиции на карте содержат закопанных ларцов: #"
           },
           {
             "tier": "S",
-            "en": "Map has additional random Modifier",
-            "ru": "Дополнительное случайное свойство карты"
+            "en": "Map has # additional random Modifiers",
+            "ru": "Карта обладает # дополнительными случайными свойствами"
           },
           {
             "tier": "A",
-            "en": "Verisium Remnants add an additional Runic Modifier",
-            "ru": "Дополнительный рунический модификатор"
+            "en": "Verisium Remnants have +#% chance to add an additional Runic Modifier in Map",
+            "ru": "Веризиевые реликты с +#% шансом могут добавить на карту дополнительное руническое свойство"
           },
           {
             "tier": "A",
-            "en": "more Rare Expedition Monsters",
-            "ru": "Больше редких монстров экспедиции"
-          },
-          {
-            "tier": "A",
-            "en": "increased Effect of Remnants",
-            "ru": "Сильнее эффект реликтов"
+            "en": "#% increased number of Rare Expedition Monsters in Map",
+            "ru": "#% увеличение количества редких монстров Экспедиции на карте"
           }
         ]
       },
       {
         "type": "Overseer Tablet",
         "regex": {
-          "RU": "\"(eer)\" \"зво|^наг|(ха|ри:)|(ец|ьных л)|ею\"",
-          "EN": "\"l az|l az|^uniq|ndo|^monsters h|r of ra|es f|es d\""
+          "RU": "\"и: |ы п|х а|уго|тв:|и п|ьных л\"",
+          "EN": "\"l e|l su|l st|l sh|l az|es d|^uni|rity of items d\""
         },
         "mods": [
           {
             "tier": "S",
-            "en": "Map contains additional Azmeri Spirits",
-            "ru": "Дополнительные духи азмири"
+            "en": "Map contains # additional Azmeri Spirits",
+            "ru": "На карте можно встретить дополнительных духов азмири: #"
           },
           {
             "tier": "S",
-            "en": "Map contains additional Strongboxes",
-            "ru": "Дополнительные ларцы"
+            "en": "Map contains # additional Strongboxes",
+            "ru": "На карте можно встретить дополнительных ларцов: #"
           },
           {
             "tier": "S",
-            "en": "Unique Monsters have additional Modifiers",
-            "ru": "Уникальные монстры с дополнительными свойствами"
+            "en": "Unique Monsters have # additional Rare Modifiers",
+            "ru": "Уникальные монстры имеют дополнительных свойств: #"
           },
           {
             "tier": "A",
-            "en": "Additional Summoning Circle",
-            "ru": "Дополнительный круг призыва"
+            "en": "Map contains # additional Summoning Circles",
+            "ru": "На карте можно встретить дополнительных ритуальных кругов: #"
           },
           {
             "tier": "A",
-            "en": "Additional Waystones dropped by Map Bosses",
-            "ru": "Больше путевых камней с боссов"
+            "en": "#% increased Quantity of Waystones dropped by Map Bosses",
+            "ru": "#% увеличение количества выпадающих из боссов карты путевых камней"
           },
           {
             "tier": "A",
-            "en": "increased Quantity of Waystones dropped by Map Bosses",
-            "ru": "Количество путевых камней с боссов"
-          },
-          {
-            "tier": "A",
-            "en": "increased Quantity of Items dropped by Map Bosses",
-            "ru": "Количество добычи с боссов"
+            "en": "#% increased Rarity of Items dropped by Map Bosses",
+            "ru": "#% увеличение редкости предметов, выпадающих из боссов карт"
           },
           {
             "tier": "B",
-            "en": "Additional Essences",
-            "ru": "Дополнительные сущности"
+            "en": "Map contains # additional Essences",
+            "ru": "На карте можно встретить дополнительные Сущности: #"
           },
           {
             "tier": "B",
-            "en": "Additional Shrines",
-            "ru": "Дополнительные святилища"
+            "en": "Map contains # additional Shrines",
+            "ru": "На карте можно встретить дополнительных алтарей: #"
           }
         ]
       },
       {
         "type": "Abyss Tablet",
         "regex": {
-          "RU": "\"а ре|и монстров$|ыр|лю|яетс|ваш|вес|иков:|ь б\"",
-          "EN": "\"four|wne|ap t|cra|ead|^monsters h|r of ra\""
+          "RU": "\"дны$|н н|ы з|чне|х бр|во м|ности м|и монстров н\"",
+          "EN": "\"ses i|p t|wic|ur |ted|ity$|ess$\""
         },
         "mods": [
           {
             "tier": "S",
-            "en": "chance to contain four additional Abysses",
-            "ru": "Шанс на четыре дополнительные Бездны"
+            "en": "Map has #% chance to contain four additional Abysses",
+            "ru": "На карте с #% шансом можно встретить четыре дополнительные Бездны"
           },
           {
             "tier": "S",
-            "en": "additional Rare Monsters spawned from Abysses",
-            "ru": "Дополнительные редкие монстры из Бездны"
+            "en": "# additional Rare Monsters are spawned from Abysses in Map",
+            "ru": "Из Бездн на карте появляется дополнительных редких монстров: #"
           },
           {
             "tier": "S",
-            "en": "chance for Desecrated Currency from Abysses",
-            "ru": "Шанс очерняющей валюты"
+            "en": "#% increased chance for Desecrated Currency from Abysses in Map",
+            "ru": "#% увеличение шанса получения очерняющей валюты из Бездн на карте"
           },
           {
             "tier": "S",
-            "en": "additional Rogue Exiles",
-            "ru": "Дополнительные изгнанники"
+            "en": "Map is inhabited by # additional Rogue Exiles",
+            "ru": "На карте можно встретить дополнительных бродячих изгнанников: #"
           },
           {
             "tier": "S",
-            "en": "increased Monster Rarity",
-            "ru": "увеличение редкости монстров на карте"
+            "en": "Map has #% increased Monster Rarity",
+            "ru": "#% увеличение редкости монстров на карте"
           },
           {
             "tier": "S",
-            "en": "increased Monster Effectiveness",
-            "ru": "увеличение эффективности монстров"
+            "en": "Monsters have #% increased Effectiveness",
+            "ru": "#% увеличение эффективности монстров"
           },
           {
             "tier": "S",
-            "en": "chance to lead to an Abyssal Depths",
-            "ru": "Бездны чаще ведут в Abyssal Depths"
+            "en": "Abysses in Map have #% increased chance to lead to an Abyssal Depths",
+            "ru": "Бездны  на карте с увеличенным на #% шансом могут привести к Глубинам Бездны"
           },
           {
             "tier": "A",
-            "en": "Abysses spawn increased Monsters",
-            "ru": "Больше монстров Бездны"
+            "en": "Abysses in Map spawn #% increased Monsters",
+            "ru": "Бездны на карте порождают увеличенное на #% количество монстров"
           },
           {
             "tier": "A",
-            "en": "Abyss Pits are twice as likely to have Rewards",
-            "ru": "Ямы вдвое чаще с наградами"
+            "en": "Abyss Pits in Map are twice as likely to have Rewards",
+            "ru": "В два раза выше шанс получнения наград в провалах Бездны на карте"
           },
           {
             "tier": "A",
-            "en": "chance for Abyssal Modifiers",
-            "ru": "Свойства бездны у монстров"
+            "en": "#% increased chance for Abyssal monsters in Map to have Abyssal Modifiers",
+            "ru": "Монстры Бездны на ваших картах с увеличенным на #% шансом могут обладать свойствами Бездны"
           },
           {
             "tier": "A",
-            "en": "increased Effectiveness for each closed Pit",
-            "ru": "Усиление монстров за закрытые ямы"
+            "en": "Abyssal Monsters have #% increased Effectiveness for each closed Pit, up to 100%",
+            "ru": "#% увеличение эффективности монстров Бездны за каждый закрытый провал, вплоть до 100%"
           }
         ]
       },
       {
         "type": "Breach Tablet",
         "regex": {
-          "RU": "\"^да|аро|ья$|омы\"",
-          "EN": "\"wh|ts f|^w|eb|^monsters h|r of ra|rity of items d|ms f\""
+          "RU": "\"лом|утр|уль\"",
+          "EN": "\"bre|wom|veb\""
         },
         "mods": [
           {
             "tier": "S",
-            "en": "chance for Wombgifts to drop one Level higher",
-            "ru": "Дары утробы на уровень выше"
+            "en": "Wombgifts have #% chance to drop one Level higher in Map",
+            "ru": "Дары утробы на карте с #% шансом могут выпасть на один уровень выше"
           },
           {
             "tier": "S",
-            "en": "increased Quantity of Wombgifts",
-            "ru": "Больше даров утробы"
+            "en": "#% increased Quantity of Wombgifts found in Map",
+            "ru": "#% увеличение количества находимых на карте даров утробы"
           },
           {
             "tier": "S",
-            "en": "increased Quantity of Hiveblood",
-            "ru": "Больше крови улья"
+            "en": "#% increased Quantity of Hiveblood found in Map",
+            "ru": "#% увеличение количества находимой на карте крови улья"
           },
           {
             "tier": "A",
-            "en": "additional Rare Monsters when Stabilised",
-            "ru": "Редкие монстры при стабилизации"
+            "en": "Unstable Breaches in Map spawn # additional Rare Monsters when Stabilised",
+            "ru": "Нестабильные Разломы на карте порождают # дополнительных редких монстров при стабилизации"
           },
           {
             "tier": "A",
-            "en": "increased Effectiveness of Rare Breach Monsters",
-            "ru": "Сильнее редкие монстры Разлома"
+            "en": "#% increased Effectiveness of Rare Breach Monsters in Map",
+            "ru": "#% увеличение эффективности редких монстров Разлома на карте"
           },
           {
             "tier": "A",
-            "en": "chance to contain Vruun, Marshal of Xesht",
-            "ru": "Шанс на Vruun"
+            "en": "Unstable Breaches in Map have #% increased chance to contain Vruun, Marshal of Xesht",
+            "ru": "В нестабильных Разломах на карте с увеличенным на #% шансом может появиться Руун, маршал Ксешта"
           },
           {
             "tier": "A",
-            "en": "increased Pack Size for Breaches",
-            "ru": "Больше стаи в Разломах"
+            "en": "Breaches in Map have #% increased Pack Size",
+            "ru": "#% увеличение размера групп монстров в Разломах на карте"
           }
         ]
       },
       {
         "type": "Irradiated Tablet",
         "regex": {
-          "RU": "\"слу|и монстров$|и монстров н|етов$|(ха|ри:)\"",
-          "EN": "\"^monsters h|r of ra|ms f|rity$|ndo|l az|l az|n az\""
+          "RU": "\"чай|х д|е пр|и монстров$|и монстров н\"",
+          "EN": "\"ndo|ms f|l az|ity$|ess$\""
         },
         "mods": [
           {
             "tier": "S+",
-            "en": "Map has additional random Modifier",
-            "ru": "Дополнительное случайное свойство карты"
+            "en": "Map has # additional random Modifiers",
+            "ru": "Карта обладает # дополнительными случайными свойствами"
           },
           {
             "tier": "S+",
-            "en": "Map contains additional Azmeri Spirits",
-            "ru": "Дополнительные духи азмири"
+            "en": "Map contains # additional Azmeri Spirits",
+            "ru": "На карте можно встретить дополнительных духов азмири: #"
           },
           {
             "tier": "S",
-            "en": "increased Monster Rarity",
-            "ru": "увеличение редкости монстров на карте"
+            "en": "Map has #% increased Monster Rarity",
+            "ru": "#% увеличение редкости монстров на карте"
           },
           {
             "tier": "S",
-            "en": "increased Monster Effectiveness",
-            "ru": "увеличение эффективности монстров"
+            "en": "Monsters have #% increased Effectiveness",
+            "ru": "#% увеличение эффективности монстров"
           },
           {
             "tier": "A",
-            "en": "increased Rarity of Items found",
-            "ru": "Редкость находимых предметов"
+            "en": "#% increased Rarity of Items found in Map",
+            "ru": "#% увеличение редкости находимых на карте предметов"
           }
         ]
       },
       {
         "type": "Temple Tablet",
         "regex": {
-          "RU": "\"тала|слу|ею|с д\"",
-          "EN": "\"o g|^uniq|a v\""
+          "RU": "\"ног|тв:\"",
+          "EN": "\"ue m|tal\""
         },
         "mods": [
           {
             "tier": "S+",
-            "en": "chance to gain an additional Crystal from Vaal Beacons",
-            "ru": "Шанс дополнительного кристалла с маяка"
+            "en": "#% chance to gain an additional Crystal from Vaal Beacons in Map",
+            "ru": "#% шанс получения дополнительного кристала от маяков ваал на карте"
           },
           {
             "tier": "S",
-            "en": "Unique Monsters have additional Modifiers",
-            "ru": "Уникальные монстры с дополнительными свойствами"
+            "en": "Unique Monsters have # additional Rare Modifiers",
+            "ru": "Уникальные монстры имеют дополнительных свойств: #"
           },
           {
             "tier": "A",
-            "en": "chance to add a Unique Monster to Vaal Beacons",
-            "ru": "Уникальный монстр у маяков"
+            "en": "#% chance to add a Vaal Beacon Unique Monster to the Map",
+            "ru": "#% шанс добавить уникального монстра маяков ваал на карту"
           }
         ]
       }
