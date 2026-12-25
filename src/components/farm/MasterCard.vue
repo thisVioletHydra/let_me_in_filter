@@ -26,12 +26,21 @@ import data from '../../data/atlas-masters.json';
 const props = defineProps<{ master: { talents: string[], note?: string, ours?: boolean, source?: { title: string, url: string } } }>();
 const talents: Record<string, { master: string, tier: number, icon: string, ru: string, stats: string[] }> = data;
 const base = import.meta.env.BASE_URL + 'farm-guides/masters/';
+const screens: Record<string, number[]> = { Jado: [3, 2, 1, 5, 6, 4, 7, 9, 8, 12, 10, 11], Doryani: [3, 1, 2, 5, 4, 6, 8, 9, 7, 12, 10, 11] };
 const name = computed(() => talents[props.master.talents[0] ?? '']?.master);
 // The whole tree of the master, three talents per rank as in the game.
 const grid = computed(() => Object.entries(talents)
   .filter(([, talent]) => talent.master === name.value)
   .map(([key, talent]) => ({ name: key, ...talent }))
-  .sort((a, b) => Number(a.icon.split('Keystone')[1]) - Number(b.icon.split('Keystone')[1])));
+  .sort((a, b) => slot(a.icon) - slot(b.icon)));
+
+// The order of the icons on the master screen in the game; Hilda's has not been checked against it.
+function slot(icon: string): number {
+  const keystone = Number(icon.split('Keystone')[1]);
+  const order = screens[icon.split('Keystone')[0] ?? ''];
+
+  return order ? order.indexOf(keystone) : keystone;
+}
 </script>
 
 <style scoped>

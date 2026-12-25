@@ -50,6 +50,7 @@
         </div>
         <ResearchRing v-if="guide" :key="'research' + route" class="hero-ring" details :research="researchOf(mechanic.id + '/' + guide.title)" />
         <MasterCard v-if="guide" :key="route" :master="guide.master" />
+        <MasterCard v-if="guide && 'partner' in guide && guide.partner" :key="'partner' + route" :master="guide.partner" />
         </div>
         <template v-if="!guide">
           <details class="sustain">

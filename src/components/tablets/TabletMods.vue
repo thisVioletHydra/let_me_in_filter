@@ -13,6 +13,8 @@
       <h2 class="ranking">Топ связок по цене</h2>
       <TabletOffers />
 
+      <TabletGuide />
+
       <h2>Общие моды</h2>
       <div class="columns">
         <div v-for="group in ranked" :key="group.title">
@@ -72,6 +74,7 @@ import strategies from '../../data/farm-strategies.json';
 import data from '../../data/tablet-mods.json';
 import ModTerm from '../shared/ModTerm.vue';
 import RegexField from '../shared/RegexField.vue';
+import TabletGuide from './TabletGuide.vue';
 import TabletModRow from './TabletModRow.vue';
 import TabletOffers from './TabletOffers.vue';
 

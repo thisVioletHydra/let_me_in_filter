@@ -2125,6 +2125,143 @@
         ],
         "tablets": [],
         "switches": {}
+      },
+      {
+        "title": "Ключи Ritual и Breach по дороге",
+        "difficulty": 3,
+        "budget": 2,
+        "goal": "Проходки и камни боссов, пока идёшь по Атласу",
+        "fit": "Билд, который спокойно чистит карты 15 тира с 8 свойствами.",
+        "avoid": "Убежище рядом с башней, Abyss или Breach: карту легко забагать и потерять добычу.",
+        "cost": [
+          "An Audience with the King",
+          "Breachstone"
+        ],
+        "steps": [
+          {
+            "heading": "Откуда деньги",
+            "text": "С боссов падает Head of the King, по таблице 1–2 штуки (около 4 Divine), и Breachlord Sac, 1–2 штуки (6–12 Divine). А если сразу падают две части следующей проходки, это ещё 2–3 Divine."
+          },
+          {
+            "heading": "Подготовь карты",
+            "text": "Waystone: 6 свойств и Vaal Orb, нужно хотя бы 100% шанса Waystone. Бери 3 таблички: Irradiated с Waystone и духами или Overseer с Summoning Circle."
+          },
+          {
+            "heading": "Держи в сумке",
+            "text": "An Audience with the King и Breachstone. Открывай их под картой со 120–130% шанса Waystone.",
+            "buy": [
+              {
+                "label": "Аудиенция",
+                "type": "An Audience with the King",
+                "price": "цену смотри на трейде"
+              },
+              {
+                "label": "Камень разлома",
+                "type": "Breachstone",
+                "price": "цену смотри на трейде"
+              }
+            ]
+          },
+          {
+            "heading": "Ищи убежища по дороге",
+            "text": "У убежища на Атласе написана его механика и награда, например свойства Delirium и 5 Divine. Заходи в такие."
+          },
+          {
+            "heading": "Веди путь аккуратно",
+            "text": "Рядом с убежищем не должно быть башен, Abyss и Breach: всё лишнее может помешать и забагать карту."
+          }
+        ],
+        "trap": "Цифры дропа из одной таблицы, без замера в час.",
+        "tip": "На боссе нужно 120–130% шанса Waystone: тогда могут упасть сразу две части следующей проходки.",
+        "db": "",
+        "wiki": "",
+        "video": "",
+        "plan": "",
+        "example": "",
+        "summary": "Идёшь по Атласу, по дороге заходишь на ключевые узлы, а боссов Ritual и Breach открываешь под картой с высоким шансом Waystone.",
+        "preparation": {
+          "flow": [
+            "Waystone 100%+",
+            "Боссы Ritual и Breach",
+            "Head of the King и Breachlord Sac"
+          ],
+          "check": "На Waystone для боссов 120–130% шанса выпадения.",
+          "repeat": "Выпала проходка: положи в сумку и открой под следующей сильной картой.",
+          "note": {
+            "heading": "Бонус",
+            "text": "В таблице рядом показаны дорогие камни: Rakiata's Flow, Rigwald's Ferocity, Atalui's Bloodletting и Khatal's Rejuvenation по 14–35 Divine."
+          },
+          "passives": [],
+          "trade": [
+            {
+              "EN": "An Audience with the King",
+              "RU": "Встреча с хозяином"
+            },
+            {
+              "EN": "Breachstone",
+              "RU": "Камень разлома"
+            }
+          ],
+          "modifier": null,
+          "terms": [
+            {
+              "EN": "Head of the King",
+              "RU": "Голова Хозяина"
+            },
+            {
+              "EN": "Breachlord Sac",
+              "RU": "Мешок Повелителя Разлома"
+            }
+          ]
+        },
+        "master": {
+          "talents": [
+            "Unexpected Missions",
+            "Unforeseen Threats",
+            "Partial Translations"
+          ],
+          "source": {
+            "title": "Таблица «Комплексный фарм на атласе»",
+            "url": "https://docs.google.com/spreadsheets/d/1LB8QpWV6EsYS43X4hwMgmIc-81n8fZTL-3pUQO_tEDg/edit"
+          }
+        },
+        "nodes": [],
+        "tablets": [
+          {
+            "type": "Irradiated Tablet",
+            "count": 3,
+            "mods": [
+              {
+                "en": "increased Quantity of Waystones",
+                "ru": "Больше путевых камней"
+              },
+              {
+                "en": "increased number of Rare Monsters",
+                "ru": "Больше редких монстров"
+              },
+              {
+                "en": "increased chance to contain Azmeri Spirits",
+                "ru": "Шанс на духов азмири"
+              }
+            ],
+            "stats": [
+              3815617979
+            ]
+          }
+        ],
+        "switches": {},
+        "partner": {
+          "talents": [
+            "Improved Calibration",
+            "Volatile Connection",
+            "Hidden Patterns",
+            "Remnants of Greatness"
+          ],
+          "source": {
+            "title": "Таблица «Комплексный фарм на атласе»",
+            "url": "https://docs.google.com/spreadsheets/d/1LB8QpWV6EsYS43X4hwMgmIc-81n8fZTL-3pUQO_tEDg/edit"
+          }
+        }
       }
     ],
     "status": {

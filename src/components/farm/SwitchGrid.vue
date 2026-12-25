@@ -19,9 +19,9 @@
 import { computed } from 'vue';
 import data from '../../data/atlas-switches.json';
 
-const props = defineProps<{ title: string, tree: string, picks: Record<string, number> }>();
+const props = defineProps<{ title: string, tree: string, picks: Record<string, number>, pickedOnly?: boolean }>();
 const base = import.meta.env.BASE_URL + 'farm-guides/nodes/';
-const nodes = computed(() => data.filter(node => node.tree === props.tree));
+const nodes = computed(() => data.filter(node => node.tree === props.tree && (!props.pickedOnly || props.picks[node.name] !== undefined)));
 </script>
 
 <style scoped>
