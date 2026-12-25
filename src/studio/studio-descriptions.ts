@@ -14,6 +14,8 @@ export type ItemDescription = {
   stats: string[],
   hint?: string,
   flavour?: string,
+  // Shown in place of the price when an item has no single market price.
+  priceNote?: string,
 };
 
 const entities = new Map([['&amp;', '&'], ['&lt;', '<'], ['&gt;', '>'], ['&quot;', '"'], ['&#39;', "'"], ['&nbsp;', ' ']]);

@@ -89,7 +89,8 @@
           <span><b>{{ item.name }}</b><small>{{ item.info?.ru || item.label }}<template v-if="item.level"> · ур. {{ item.level }}</template></small>
             <em v-if="terms.length">{{ matchingLine([...item.lines, ...item.enLines], terms) }}</em>
           </span>
-          <CatalogPrice compact class="tile-quote" :divines="item.price" :rates="rates" />
+          <small v-if="item.price === undefined && item.info?.priceNote" class="tile-quote">{{ item.info.priceNote }}</small>
+          <CatalogPrice v-else compact class="tile-quote" :divines="item.price" :rates="rates" />
           <Star v-if="favorites.includes(item.name)" class="star" :size="14" fill="currentColor" />
           <strong v-if="item.tier" :style="{ color: item.color }">{{ item.tier }}</strong>
         </button>
@@ -119,7 +120,7 @@
         <p v-for="line in current.enLines" :key="line" lang="en">{{ line }}</p>
         <p v-for="line in current.lines" :key="line" lang="ru" :class="{ hit: terms.length && line === matchingLine(current.lines, terms) }">{{ line }}</p>
       </div>
-      <p v-if="current.price === undefined">Рыночной цены в снимке нет.</p>
+      <p v-if="current.price === undefined && !current.info?.priceNote">Рыночной цены в снимке нет.</p>
       <CatalogRules :rates="rates" :item="current" :rules="rules" :library="library" :market="market" @edit="emit('edit', $event)" />
       <template v-if="similar.length">
         <h3>Похожие предметы</h3>
