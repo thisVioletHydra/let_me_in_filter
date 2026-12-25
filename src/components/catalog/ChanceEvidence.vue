@@ -3,7 +3,7 @@
     <strong>Сфера удачи · {{ evidence[status][0] }}</strong>
     <p>{{ evidence[status][1] }}</p>
     <details v-if="status !== 'unknown'">
-      <summary>Источники · 1.0.0 · 19.12.2026</summary>
+      <summary>Источники · 1.0.0 · {{ chanceChecked }}</summary>
       <a href="https://api.poe2scout.com/swagger/index.html" target="_blank" rel="noopener">Scout ↗</a>
       <a v-if="['listed', 'conflict'].includes(status)" href="https://poe2tools.net/en/orb-of-chance/" target="_blank" rel="noopener">POE2TOOLS ↗</a>
       <a v-if="['listed', 'guide', 'blocked'].includes(status)" href="https://brandon-van-zyl.github.io/poe2-crafting-guide/uniques/chancing/" target="_blank" rel="noopener">Crafting Guide ↗</a>
@@ -12,6 +12,7 @@
 </template>
 
 <script setup lang="ts">
+import { chanceChecked } from '../../data/price-dates.ts';
 import type { ChanceStatus } from '../../studio/chance-evidence.ts';
 
 import { evidence } from '../../studio/chance-evidence.ts';

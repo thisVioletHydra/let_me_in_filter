@@ -24,7 +24,7 @@
     <p>{{ active.note }}</p>
     <h3>Расчёт прибыли</h3>
     <p>Цель — 1 Divine после расходов. Доходность пока не подтверждена.</p>
-    <small v-if="snapshot">Instant Buyout · 23.12.2026 · {{ active.history }}</small>
+    <small v-if="snapshot">Instant Buyout · {{ craftPriced }} · {{ active.history }}</small>
     <div class="route">
       <label v-for="(label, i) in labels" :key="label">{{ label }} · Div
         <input v-model="values[i]" inputmode="decimal" placeholder="Введи цену">
@@ -38,6 +38,7 @@
 </template>
 
 <script setup lang="ts">
+import { craftPriced } from '../../data/price-dates.ts';
 import type { ClientLanguage } from '../../studio/crafting/trade.ts';
 
 import { Copy } from 'lucide-vue-next';

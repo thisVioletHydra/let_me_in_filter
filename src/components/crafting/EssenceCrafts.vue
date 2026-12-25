@@ -6,7 +6,7 @@
     </details>
     <CraftTargets v-if="target" :active="target" :league="league" :language="language" :snapshot="snapshot" :sprite-for="spriteFor" @copy="emit('copy', $event)" />
     <template v-else>
-    <small v-if="snapshot">Instant Buyout · 23.12.2026 · первые три цены в Chaos. Разница по минимальным ценам учитывает стоимость основы и сущности. Продажи не подтверждены.</small>
+    <small v-if="snapshot">Instant Buyout · {{ craftPriced }} · первые три цены в Chaos. Разница по минимальным ценам учитывает стоимость основы и сущности. Продажи не подтверждены.</small>
     <article v-for="row in essenceCrafts.filter(item => item.name === found)" :key="row.name">
       <header>
         <button @click="emit('copy', title(row))">
@@ -46,6 +46,7 @@
 </template>
 
 <script setup lang="ts">
+import { craftPriced } from '../../data/price-dates.ts';
 import type { ClientLanguage } from '../../studio/crafting/trade.ts';
 
 import { computed } from 'vue';

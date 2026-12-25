@@ -15,10 +15,11 @@
       <strong>{{ endPrice ?? 'Сравнить' }}</strong>
     </a>
   </div>
-  <small>Instant Buyout · {{ league }}{{ snapshot ? ' · 23.12.2026 · цены объявлений и курс poe.ninja. У выставленных вещей могут быть дополнительные свойства. Продажи не подтверждены.' : '' }}</small>
+  <small>Instant Buyout · {{ league }}{{ snapshot ? ` · ${craftPriced} · цены объявлений и курс poe.ninja. У выставленных вещей могут быть дополнительные свойства. Продажи не подтверждены.` : '' }}</small>
 </template>
 
 <script setup lang="ts">
+import { craftPriced } from '../../data/price-dates.ts';
 import type { ClientLanguage, CraftBase } from '../../studio/crafting/trade.ts';
 
 import { ArrowUpRight } from 'lucide-vue-next';

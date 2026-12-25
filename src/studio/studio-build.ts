@@ -11,6 +11,14 @@ const resolvedId = `\0${moduleId}`;
 const commitId = 'virtual:studio-commit';
 const resolvedCommitId = `\0${commitId}`;
 const execFile = util.promisify(childProcess.execFile);
+const datesId = 'virtual:studio-data-dates';
+const resolvedDatesId = `\0${datesId}`;
+// Data without its own date field. «Метрики» shows the day the file last changed instead.
+const undated = {
+  kulemak: 'src/data/kulemak.json',
+  affinities: 'src/data/affinity-offers.json',
+  jewels: 'src/data/jewel-guide.ts',
+};
 const trees = ['src', 'pages-data'];
 const manifestFiles = ['index.html', 'package.json', 'pnpm-lock.yaml', 'vite.config.ts'];
 
@@ -50,18 +58,39 @@ export function studioBuild(): Plugin {
     }
   }
 
+  // Needs the full history: a shallow checkout would date every file by the last commit.
+  async function dataDates(): Promise<Record<string, string>> {
+    const entries = await Promise.all(Object.entries(undated).map(async ([key, file]) => {
+      try {
+        const { stdout } = await execFile('git', ['log', '-1', '--format=%cI', '--', file], { cwd: root });
+
+        return [key, stdout.trim()] as const;
+      } catch {
+        return [key, ''] as const;
+      }
+    }));
+
+    return Object.fromEntries(entries);
+  }
+
   return {
     name: 'let-me-in-studio-build',
     configResolved: (config) => {
       root = config.root;
     },
     resolveId: (id) => {
+      if (id === datesId)
+        return resolvedDatesId;
+
       if (id === commitId)
         return resolvedCommitId;
 
       return id === moduleId ? resolvedId : undefined;
     },
     load: async (id) => {
+      if (id === resolvedDatesId)
+        return `export default ${JSON.stringify(await dataDates())};`;
+
       if (id === resolvedCommitId)
         return `export default ${JSON.stringify(await lastCommit())};`;
 
