@@ -11,7 +11,7 @@
         <div class="tools">
           <span>{{ strategies.length }} механик · {{ count }} маршрутов</span>
           <select aria-label="Порядок механик" v-model="order">
-            <option value="default">По умолчанию</option><option value="budget">Сначала дешёвые</option><option value="difficulty">Сначала простые</option>
+            <option value="default">По умолчанию</option><option value="income">Сначала прибыльные</option><option value="budget">Сначала дешёвые</option><option value="difficulty">Сначала простые</option>
           </select>
         </div>
         <div class="gallery">
@@ -23,6 +23,7 @@
               <span class="count">{{ m.guides.length }} {{ m.guides.length === 1 ? 'маршрут' : m.guides.length < 5 ? 'маршрута' : 'маршрутов' }} <ChevronRight :size="14" /></span>
               <strong>{{ m.name }}</strong>
               <span class="about">{{ m.about }}</span>
+              <span class="income" :class="incomeTone(m.guides[0])" :title="incomeOf(m.guides[0])?.note">{{ incomeOf(m.guides[0])?.text ?? 'Заработок: нет замеров' }}</span>
               <span class="status" :class="m.status.value" :title="m.status.note">{{ statusLabel[m.status.value] }}</span>
               <FarmRating :difficulty="m.guides[0].difficulty" :budget="m.guides[0].budget" />
             </span>
@@ -37,6 +38,10 @@
             <h2>{{ guide?.title ?? mechanic.guides[0].goal }}</h2>
             <template v-if="guide">
               <ItemText :text="localized(guide.goal)" v-bind="links" />
+              <p class="income-line">
+                <span class="income" :class="incomeTone(guide)">{{ incomeOf(guide)?.text ?? 'Заработок: нет замеров' }}</span>
+                <a v-if="incomeOf(guide)" :href="incomeOf(guide)?.url" target="_blank" rel="noopener">{{ incomeOf(guide)?.note }} · {{ incomeOf(guide)?.date }} ↗</a>
+              </p>
               <FarmRating :difficulty="guide.difficulty" :budget="guide.budget" />
             </template>
           </div>
@@ -44,7 +49,7 @@
         <template v-if="!guide">
           <button class="choice" v-for="(option,i) in mechanic.guides" :key="option.title" @click="route = mechanic.id + '/' + guideId(option, i)">
             <img :src="art(thumbnails.get(option.plan) ?? front.get(mechanic.id) ?? mechanic.id)" alt="" draggable="false">
-            <span><strong>{{ option.title }}</strong>{{ option.goal }}</span>
+            <span><strong>{{ option.title }}</strong>{{ option.goal }}<span class="income" :class="incomeTone(option)">{{ incomeOf(option)?.text ?? 'Заработок: нет замеров' }}</span></span>
             <FarmRating :difficulty="option.difficulty" :budget="option.budget" /><ChevronRight />
           </button>
         </template>
@@ -115,7 +120,7 @@ const emit = defineEmits<{ back: [], open: [name: string] }>();
 const route = defineModel<string>({ required: true });
 const credits = import.meta.env.BASE_URL + 'farm-guides/sources.json';
 const view = useTemplateRef('view');
-const order = ref<'default' | 'difficulty' | 'budget'>('default');
+const order = ref<'default' | 'difficulty' | 'budget' | 'income'>('default');
 const spending = ref(false);
 const client = ref<'EN' | 'RU'>(localStorage.getItem('temple-client') === 'RU' ? 'RU' : 'EN');
 
@@ -160,8 +165,26 @@ const links = computed(() => ({ known: props.known, spriteFor: props.spriteFor, 
 const sorted = computed(() => {
   const key = order.value;
 
-  return key === 'default' ? strategies : [...strategies].sort((a, b) => a.guides[0][key] - b.guides[0][key]);
+  if (key === 'default') return strategies;
+
+  // Mechanics without a measured figure go last.
+  if (key === 'income')
+    return [...strategies].sort((a, b) => (incomeOf(b.guides[0])?.divh ?? -Infinity) - (incomeOf(a.guides[0])?.divh ?? -Infinity));
+
+  return [...strategies].sort((a, b) => a.guides[0][key] - b.guides[0][key]);
 });
+
+type Income = { divh: number, text: string, note: string, url: string, date: string };
+
+function incomeOf(item: object): Income | undefined {
+  return 'income' in item ? item.income as Income : undefined;
+}
+
+function incomeTone(item: object): string {
+  const value = incomeOf(item)?.divh;
+
+  return value === undefined ? 'none' : value < 0 ? 'loss' : 'gain';
+}
 
 watch(route, () => view.value?.scrollTo(0, 0), { flush: 'post' });
 
