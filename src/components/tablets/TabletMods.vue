@@ -4,8 +4,8 @@
       <header class="page-head">
         <div><h1 id="tablet-mods-title">Таблички</h1></div>
         <div class="kinds" role="group" aria-label="Редкость табличек">
-          <button :aria-pressed="!unique" @click="unique = false">Обычные</button>
-          <button :aria-pressed="unique" @click="unique = true">Уникальные</button>
+          <button :aria-pressed="!unique" @click="unique && (view = '')">Обычные</button>
+          <button :aria-pressed="unique" @click="view = 'unique'">Уникальные</button>
         </div>
         <button class="back" title="Все предметы" aria-label="Все предметы" @click="emit('back')"><ArrowLeft :size="18" /></button>
       </header>
@@ -14,8 +14,8 @@
 
       <template v-else>
       <div class="types" role="group" aria-label="Тип таблички">
-        <button :aria-pressed="type === ''" title="Все таблички" aria-label="Все таблички" @click="type = ''"><LayoutGrid :size="22" /></button>
-        <button v-for="entry in data.types" :key="entry.item" :aria-pressed="type === entry.item" :title="entry.item" :aria-label="entry.item" @click="type = entry.item">
+        <button :aria-pressed="type === ''" title="Все таблички" aria-label="Все таблички" @click="view = ''"><LayoutGrid :size="22" /></button>
+        <button v-for="entry in data.types" :key="entry.item" :aria-pressed="type === entry.item" :title="entry.item" :aria-label="entry.item" @click="view = shortName(entry.item).toLowerCase()">
           <img :src="icon(entry.item)" alt="" draggable="false">
           <span>{{ shortName(entry.item) }}</span>
         </button>
@@ -72,7 +72,7 @@
 import type { ExchangeRates } from '#market/economy';
 
 import { ArrowLeft, LayoutGrid } from 'lucide-vue-next';
-import { defineAsyncComponent, ref } from 'vue';
+import { computed, defineAsyncComponent, ref } from 'vue';
 
 import icons from '../../data/extra-icons.json';
 import data from '../../data/tablet-mods.json';
@@ -90,8 +90,10 @@ const ranked = [{ title: 'Префиксы', mods: data.prefixes }, { title: 'С
 const others = [{ title: 'Префиксы', mods: data.otherPrefixes }, { title: 'Суффиксы', mods: data.otherSuffixes }];
 const ownTypes = Object.keys(data.own) as (keyof typeof data.own)[];
 const selected = ref<keyof typeof data.own>('Abyss Tablet');
-const unique = ref(false);
-const type = ref('');
+// The address names the view: /tablichki, /tablichki/breach, /tablichki/unique.
+const view = defineModel<string>({ required: true });
+const unique = computed(() => view.value === 'unique');
+const type = computed(() => data.types.find(entry => shortName(entry.item).toLowerCase() === view.value)?.item ?? '');
 const copied = ref('');
 
 async function copy(text: string): Promise<void> {

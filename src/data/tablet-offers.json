@@ -1,6 +1,6 @@
 {
   "league": "Conquerors of Wraeclast",
-  "date": "23.12.2026",
+  "date": "26.12.2026",
   "rates": {
     "divine": 1,
     "exalted": 298.4,
@@ -30,26 +30,26 @@
           "RU": "симулякра"
         }
       ],
-      "total": 2397,
+      "total": 6153,
       "prices": [
         {
-          "amount": 14,
+          "amount": 1,
           "currency": "chaos"
         },
         {
-          "amount": 14,
+          "amount": 1,
           "currency": "chaos"
         },
         {
-          "amount": 15,
+          "amount": 1,
           "currency": "chaos"
         },
         {
-          "amount": 15,
+          "amount": 1,
           "currency": "chaos"
         },
         {
-          "amount": 15,
+          "amount": 2,
           "currency": "chaos"
         }
       ]
@@ -77,26 +77,26 @@
           "RU": "кости пре"
         }
       ],
-      "total": 3753,
+      "total": 5375,
       "prices": [
-        {
-          "amount": 5,
-          "currency": "chaos"
-        },
         {
           "amount": 6,
           "currency": "chaos"
         },
         {
-          "amount": 7,
+          "amount": 8,
           "currency": "chaos"
         },
         {
-          "amount": 90,
-          "currency": "exalted"
+          "amount": 8,
+          "currency": "chaos"
         },
         {
-          "amount": 9,
+          "amount": 8,
+          "currency": "chaos"
+        },
+        {
+          "amount": 8,
           "currency": "chaos"
         }
       ]
@@ -124,27 +124,27 @@
           "RU": "не стоить дани"
         }
       ],
-      "total": 1655,
+      "total": 1414,
       "prices": [
         {
-          "amount": 7,
-          "currency": "chaos"
-        },
-        {
-          "amount": 7,
-          "currency": "chaos"
-        },
-        {
-          "amount": 7,
-          "currency": "chaos"
-        },
-        {
-          "amount": 7,
-          "currency": "chaos"
-        },
-        {
-          "amount": 80,
+          "amount": 50,
           "currency": "exalted"
+        },
+        {
+          "amount": 4,
+          "currency": "chaos"
+        },
+        {
+          "amount": 5,
+          "currency": "chaos"
+        },
+        {
+          "amount": 5,
+          "currency": "chaos"
+        },
+        {
+          "amount": 5,
+          "currency": "chaos"
         }
       ]
     },
@@ -171,7 +171,7 @@
           "RU": "уровень выше"
         }
       ],
-      "total": 2695,
+      "total": 3827,
       "prices": [
         {
           "amount": 2,
@@ -182,7 +182,7 @@
           "currency": "chaos"
         },
         {
-          "amount": 2,
+          "amount": 3,
           "currency": "chaos"
         },
         {
@@ -218,7 +218,7 @@
           "RU": "из бездн"
         }
       ],
-      "total": 860,
+      "total": 742,
       "prices": [
         {
           "amount": 3,
@@ -233,11 +233,11 @@
           "currency": "chaos"
         },
         {
-          "amount": 3,
+          "amount": 4,
           "currency": "chaos"
         },
         {
-          "amount": 3,
+          "amount": 4,
           "currency": "chaos"
         }
       ]
@@ -247,45 +247,45 @@
       "ru": "плитка экспедиции",
       "mods": [
         {
-          "id": 1083387327,
-          "stat": "increased Quantity of Expedition Logbooks",
+          "id": 3653794255,
+          "stat": "chance for additional Verisium Remnant",
           "min": 0,
-          "label": "Количество журналов экспедиции",
-          "roll": "15–25%",
-          "EN": "logbooks",
-          "RU": "журналов"
+          "label": "Дополнительный Verisium Remnant",
+          "roll": "30–40%",
+          "EN": "verisium rem",
+          "RU": "вый реликт"
         },
         {
-          "id": 1640965354,
-          "stat": "increased number of Runic Monster Markers",
+          "id": 779964546,
+          "stat": "chance to Duplicate Runic Monsters",
           "min": 0,
-          "label": "Рунические маркеры",
-          "roll": "15–25%",
-          "EN": "monster markers",
-          "RU": "меток с рунич"
+          "label": "Дублирование рунических монстров",
+          "roll": "30–40%",
+          "EN": "cate runic",
+          "RU": "дублир"
         }
       ],
-      "total": 4300,
+      "total": 1046,
       "prices": [
         {
-          "amount": 3,
-          "currency": "exalted"
+          "amount": 20,
+          "currency": "chaos"
         },
         {
-          "amount": 3,
-          "currency": "exalted"
+          "amount": 20,
+          "currency": "chaos"
         },
         {
-          "amount": 3,
-          "currency": "exalted"
+          "amount": 1,
+          "currency": "divine"
         },
         {
-          "amount": 3,
-          "currency": "exalted"
+          "amount": 1,
+          "currency": "divine"
         },
         {
-          "amount": 3,
-          "currency": "exalted"
+          "amount": 1,
+          "currency": "divine"
         }
       ]
     },
@@ -303,18 +303,14 @@
           "RU": "дополнительного криста"
         }
       ],
-      "total": 8118,
+      "total": 10000,
       "prices": [
         {
-          "amount": 1,
+          "amount": 4,
           "currency": "chaos"
         },
         {
-          "amount": 5,
-          "currency": "chaos"
-        },
-        {
-          "amount": 5,
+          "amount": 4,
           "currency": "chaos"
         },
         {
@@ -324,6 +320,10 @@
         {
           "amount": 7,
           "currency": "chaos"
+        },
+        {
+          "amount": 120,
+          "currency": "exalted"
         }
       ]
     },
@@ -350,26 +350,26 @@
           "RU": "редкости нах"
         }
       ],
-      "total": 1160,
+      "total": 3796,
       "prices": [
         {
-          "amount": 15,
+          "amount": 1,
           "currency": "chaos"
         },
         {
-          "amount": 18,
+          "amount": 1,
           "currency": "chaos"
         },
         {
-          "amount": 18,
+          "amount": 1,
           "currency": "chaos"
         },
         {
-          "amount": 19,
+          "amount": 1,
           "currency": "chaos"
         },
         {
-          "amount": 19,
+          "amount": 1,
           "currency": "chaos"
         }
       ]
@@ -388,7 +388,7 @@
           "RU": "случайн.*свойств"
         }
       ],
-      "total": 5482,
+      "total": 8105,
       "prices": [
         {
           "amount": 30,
@@ -407,7 +407,7 @@
           "currency": "chaos"
         },
         {
-          "amount": 32,
+          "amount": 40,
           "currency": "chaos"
         }
       ]
@@ -429,23 +429,23 @@
       "total": 10000,
       "prices": [
         {
-          "amount": 8,
+          "amount": 1,
+          "currency": "chaos"
+        },
+        {
+          "amount": 20,
           "currency": "exalted"
         },
         {
-          "amount": 8,
+          "amount": 20,
           "currency": "exalted"
         },
         {
-          "amount": 9,
+          "amount": 20,
           "currency": "exalted"
         },
         {
-          "amount": 9,
-          "currency": "exalted"
-        },
-        {
-          "amount": 9,
+          "amount": 20,
           "currency": "exalted"
         }
       ]
@@ -464,26 +464,26 @@
           "RU": "10%.*кристал"
         }
       ],
-      "total": 1013,
+      "total": 2150,
       "prices": [
         {
-          "amount": 12,
+          "amount": 10,
+          "currency": "chaos"
+        },
+        {
+          "amount": 10,
+          "currency": "chaos"
+        },
+        {
+          "amount": 10,
+          "currency": "chaos"
+        },
+        {
+          "amount": 10,
           "currency": "chaos"
         },
         {
           "amount": 15,
-          "currency": "chaos"
-        },
-        {
-          "amount": 300,
-          "currency": "exalted"
-        },
-        {
-          "amount": 28,
-          "currency": "chaos"
-        },
-        {
-          "amount": 30,
           "currency": "chaos"
         }
       ]
@@ -511,26 +511,26 @@
           "RU": "30%.*симуля"
         }
       ],
-      "total": 21,
+      "total": 25,
       "prices": [
+        {
+          "amount": 19,
+          "currency": "chaos"
+        },
+        {
+          "amount": 24,
+          "currency": "chaos"
+        },
         {
           "amount": 1,
           "currency": "divine"
         },
         {
-          "amount": 33,
-          "currency": "chaos"
-        },
-        {
-          "amount": 40,
-          "currency": "chaos"
-        },
-        {
-          "amount": 2,
+          "amount": 1,
           "currency": "divine"
         },
         {
-          "amount": 2,
+          "amount": 1,
           "currency": "divine"
         }
       ]
@@ -558,27 +558,27 @@
           "RU": "60%.*редк"
         }
       ],
-      "total": 33,
+      "total": 46,
       "prices": [
         {
-          "amount": 90,
+          "amount": 49,
           "currency": "chaos"
         },
         {
-          "amount": 90,
-          "currency": "chaos"
-        },
-        {
-          "amount": 95,
-          "currency": "chaos"
-        },
-        {
-          "amount": 100,
-          "currency": "chaos"
-        },
-        {
-          "amount": 4,
+          "amount": 2,
           "currency": "divine"
+        },
+        {
+          "amount": 58,
+          "currency": "chaos"
+        },
+        {
+          "amount": 60,
+          "currency": "chaos"
+        },
+        {
+          "amount": 62,
+          "currency": "chaos"
         }
       ]
     }
