@@ -1,5 +1,6 @@
 <template>
-  <section class="switches">
+  <!-- A tree where no source names a choice would be a wall of grey icons, so it is left out. -->
+  <section v-if="nodes.some(node => picks[node.name] !== undefined)" class="switches">
     <h3>{{ title }}</h3>
     <ul>
       <li v-for="node in nodes" :key="node.name" :class="{ picked: picks[node.name] !== undefined }" tabindex="0">

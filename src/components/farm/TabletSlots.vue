@@ -1,5 +1,5 @@
 <template>
-  <section class="tablets">
+  <section v-if="tablets === null || tablets.length" class="tablets">
     <h3>3 таблички на карту</h3>
     <p v-if="tablets === null">Таблички не нужны.</p>
     <ol v-else>
