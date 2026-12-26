@@ -49,12 +49,12 @@ const legend = computed(() => new Set([...(props.plan === 'rush' ? ['Q'] : []), 
 .key,.legend,.legend span,h3 { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
 .key span,small { color:var(--muted); font-size:12px }
 .stages,.fight { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px }
-figure { margin:0; background:var(--panel); border-radius:12px; overflow:hidden; border:1px solid #38445a }
+figure { margin:0; background:var(--panel); border-radius:12px; overflow:hidden; border:1px solid var(--stroke) }
 h3 { margin:14px 14px 0; font-size:15px }
 b,.entry { color:#ffd190 }
 .map { display:grid; place-items:center; aspect-ratio:1.1; max-width:410px; margin:auto; background:radial-gradient(#363341,transparent 69%) }
 .board { position:relative; width:65%; aspect-ratio:1; display:grid; grid-template:repeat(9,1fr)/repeat(9,1fr); gap:1%; transform:scaleY(.82) rotate(45deg) }
-.board div { position:relative; border:1px solid #384154; border-radius:12%; background:#161d2b }
+.board div { position:relative; border:1px solid var(--stroke); border-radius:12%; background:var(--card) }
 .board .room { background:#255555; border-color:#67b6aa }
 .board .path { background:#916537; border-color:#dda660 }
 .board .fresh { outline:2px solid #ffe2aa; box-shadow:0 0 9px #ffba5777 }

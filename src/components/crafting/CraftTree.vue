@@ -179,7 +179,7 @@ async function copy(text: string): Promise<void> {
 
 <style scoped>
 .craft-tree { min-width:0; margin:18px 0; container-type:inline-size }
-.board { overflow-x:auto; padding:18px 16px; background:#0f1725 radial-gradient(#2c3a52 1px, transparent 1.5px) 0 0 / 16px 16px; border:1px solid #2a3950; border-radius:16px }
+.board { overflow-x:auto; padding:18px 16px; background:#0f1725 radial-gradient(#2c3a52 1px, transparent 1.5px) 0 0 / 16px 16px; border:1px solid var(--stroke); border-radius:16px }
 .canvas { position:relative; width:max-content }
 .canvas > svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none }
 .canvas > .node { position:relative; pointer-events:none }
@@ -188,16 +188,16 @@ g { fill:#0f1725; stroke:#7f93b3; stroke-width:2 }
 g path { fill:none }
 g.good { stroke:#4cbb3c }
 g.trash { stroke:#ef5350 }
-.foot { display:flex; flex-wrap:wrap; gap:0 10px; margin:8px 0 0; font-size:13px; color:#9fb0ca }
-dialog { width:min(520px, calc(100vw - 24px)); padding:0; color:#c6d2e6; background:#172235; border:1px solid #374760; border-radius:18px; box-shadow:0 20px 60px #0008 }
+.foot { display:flex; flex-wrap:wrap; gap:0 10px; margin:8px 0 0; font-size:13px; color:var(--muted) }
+dialog { width:min(520px, calc(100vw - 24px)); padding:0; color:var(--text); background:var(--card); border:1px solid var(--stroke); border-radius:18px; box-shadow:0 20px 60px #0008 }
 dialog::backdrop { background:#050a14b0 }
 .sheet { position:relative; padding:20px 22px }
 .sheet h3 { margin:0 40px 8px 0; color:#ffdaa1; font-size:16px }
-.sheet h4 { margin:16px 0 8px; color:#9fb0ca; font-size:12px; text-transform:uppercase }
+.sheet h4 { margin:16px 0 8px; color:var(--muted); font-size:12px; text-transform:uppercase }
 .sheet li { margin-bottom:6px; line-height:1.45 }
 .sheet ol { padding-left:20px }
 .close { position:absolute; top:12px; right:12px; padding:6px }
-.sheet button { font:inherit; color:#eff4ff; background:#1b293d; border:1px solid #374760; border-radius:10px; cursor:pointer }
+.sheet button { font:inherit; color:var(--text); background:var(--card); border:1px solid var(--stroke); border-radius:10px; cursor:pointer }
 .copy { display:flex; width:100%; gap:8px; align-items:center; margin-bottom:8px; padding:7px 12px; text-align:left }
 .copy img { width:30px; height:30px; object-fit:contain }
 .copy b { margin-left:auto; color:#ffd398; white-space:nowrap }

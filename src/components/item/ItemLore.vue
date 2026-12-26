@@ -62,7 +62,7 @@ figcaption { display: flex; align-items: baseline; gap: 10px; min-inline-size: 0
 figcaption b { flex-shrink: 0; }
 .lore-meta { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 figcaption b { color: var(--text); font-size: 13.5px; font-weight: 700; }
-ul { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; color: #c9d3ea; }
+ul { display: grid; gap: 1px; margin: 0; padding: 0; list-style: none; color: var(--text); }
 li { white-space: pre-line; }
 li::before { content: '◆'; margin-inline-end: 6px; font-size: 8px; vertical-align: 2px; color: var(--edge); }
 li:has(> button)::before { content: none; }

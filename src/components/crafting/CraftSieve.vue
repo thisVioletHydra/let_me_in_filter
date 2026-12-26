@@ -31,7 +31,7 @@ const sieve = computed(() => sieves[name]);
 
 <style scoped>
 .sieve { display:grid; gap:12px; min-width:0 }
-.goal { margin:0; font-size:17px; color:#eff4ff }
+.goal { margin:0; font-size:17px; color:var(--text) }
 .goal b { color:#85e5c1 }
 .goal .swap { color:#ffca74 }
 .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); gap:12px }
@@ -41,13 +41,13 @@ figure.sell { border:2px dashed #8a7650; background:#26231f }
 figcaption { display:flex; gap:8px; align-items:center; font-weight:700; color:#85e5c1 }
 .trash figcaption { color:#ff9ea6 }
 .sell figcaption { color:#ffdaa1 }
-li.keep { color:#dceaff }
+li.keep { color:var(--text) }
 svg { width:22px; height:22px; flex:none }
-ul { list-style:none; margin:10px 0; padding:0; font-size:14px; color:#9fb0ca }
+ul { list-style:none; margin:10px 0; padding:0; font-size:14px; color:var(--muted) }
 ul li { padding:3px 0 }
 .good { color:#85e5c1; font-weight:700 }
 .swap { color:#ffca74; font-weight:700 }
 .bad { color:#ff9ea6; text-decoration:line-through }
 em { margin-left:8px; padding:0 6px; border:1px solid currentcolor; border-radius:8px; font-size:12px; font-style:normal }
-small { font-size:13px; color:#adbed5 }
+small { font-size:13px; color:var(--muted) }
 </style>

@@ -12,7 +12,7 @@
 }
 header, .pinned, article div, span, label { display: flex; gap: 9px; align-items: center; }
 header { grid-column: 1 / -1; justify-content: space-between; }
-button { border: 1px solid transparent; color: inherit; background: #29374e; border-radius: 8px; padding: 8px 12px; }
+button { border: 1px solid transparent; color: inherit; background: var(--panel-raised); border-radius: 8px; padding: 8px 12px; }
 h1 { font-size: 22px; }
 h2 { font-size: 18px; margin: 0 0 4px; }
 small, p, code, details { font-size: 12px; color: var(--muted); line-height: 1.5; }
@@ -20,15 +20,15 @@ small, p, code, details { font-size: 12px; color: var(--muted); line-height: 1.5
 .plot button { background: transparent; display: grid; grid-template-columns: 36px 32px 1fr 23px 28px; align-items: center; gap: 6px; text-align: left; padding: 3px 8px; }
 .plot span, em { color: var(--muted); font-size: 12px; font-style: normal; }
 .plot .change { color: #ffca90; justify-content: center; font-weight: 700; }
-button:hover { background: #34445c; }
+button:hover { background: var(--panel-raised); }
 .plot button[aria-pressed=true] { background: #393768; border-color: #9d9afa; }
-i, b { height: 8px; display: block; border-radius: 5px; background: #34425a; }
+i, b { height: 8px; display: block; border-radius: 5px; background: var(--panel-raised); }
 b { background: #969ee9; }
 [aria-pressed=true] b { background: #d0ceff; }
 .pinned { flex-wrap: wrap; margin: 6px 0 10px; color: #87dfbc; }
 .pinned span { border-radius: 8px; padding: 5px 9px; background: #193837; }
 img { width: 22px; height: 22px; object-fit: contain; }
-label { border: 1px solid #42516b; background: #29374e; border-radius: 10px; padding: 0 10px; margin-bottom: 7px; }
+label { border: 1px solid var(--stroke); background: var(--panel-raised); border-radius: 10px; padding: 0 10px; margin-bottom: 7px; }
 label:focus-within { border-color: var(--accent); }
 input { flex: 1; min-width: 0; height: 36px; color: inherit; background: transparent; border: none; outline: none; }
 .breakdown { overflow: auto; padding-right: 6px; }

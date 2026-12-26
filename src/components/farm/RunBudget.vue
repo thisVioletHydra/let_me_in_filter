@@ -89,7 +89,7 @@ h2 { font-size:16px; margin:0 0 8px }
 table { width:100%; font-size:13px; text-align:left; overflow-wrap:anywhere }
 td,th { padding:6px 2px; border-bottom:1px solid var(--line) }
 small { color:var(--muted) }
-summary { margin-top:12px; cursor:pointer; color:#9fcdff }
+summary { margin-top:12px; cursor:pointer; color:var(--accent) }
 label { display:inline-grid; margin:8px 12px 8px 0; font-size:12px; gap:4px }
 input { width:130px; padding:7px; border-radius:6px; background:var(--well); color:inherit; border:1px solid var(--line) }
 strong { display:block; color:#8eeace }

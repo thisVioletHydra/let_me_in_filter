@@ -65,6 +65,6 @@ function money(divines: number): string {
 <style scoped>
 .item-insights { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; min-inline-size: 0; font-size: 12.5px; color: var(--muted); }
 .item-insights b { color: var(--text); font-weight: 700; }
-.item-insights a { color: var(--accent, #9aa8ff); text-decoration: none; }
+.item-insights a { color: var(--accent, var(--accent)); text-decoration: none; }
 .item-insights a:hover { text-decoration: underline; }
 </style>

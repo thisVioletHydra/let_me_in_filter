@@ -111,7 +111,7 @@ h1, h2, h3, p { margin: 0; }
 .button, .square, .property-actions button, .condition-builder button {
   background: var(--panel-raised); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; font-weight: 650; font-size: 12px;
 }
-.button:hover:not(:disabled), .square:hover, .property-actions button:hover:not(:disabled), .condition-builder button:hover:not(:disabled) { background: #292d3b; border-color: var(--line-hover); }
+.button:hover:not(:disabled), .square:hover, .property-actions button:hover:not(:disabled), .condition-builder button:hover:not(:disabled) { background: var(--card); border-color: var(--line-hover); }
 .button.subtle { background: transparent; border-color: transparent; color: var(--muted); }
 .button.primary { background: var(--accent-solid); color: var(--accent-ink); border-color: transparent; }
 .button.primary:hover:not(:disabled) { background: #c8bdff; }
@@ -175,7 +175,7 @@ h1 { font-size: clamp(24px, 3vw, 35px); font-weight: 700; letter-spacing: -.045e
 .segmented { display: flex; align-items: center; padding: 3px; gap: 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--well); }
 .segmented button { background: transparent; border: 1px solid transparent; padding: 4px 8px; border-radius: 5px; color: var(--muted); font-size: 11px; font-weight: 650; }
 .segmented button:hover { color: var(--text); }
-.segmented button.active { background: #2a2e3c; border-color: #34394b; color: #f5f2ff; }
+.segmented button.active { background: var(--panel-raised); border-color: var(--stroke); color: #f5f2ff; }
 .segmented.full button { flex: 1; padding: 6px 4px; }
 .stage {
   --ground-y: 73%;
@@ -245,7 +245,7 @@ h1 { font-size: clamp(24px, 3vw, 35px); font-weight: 700; letter-spacing: -.045e
 .drop.muted .item-label { opacity: .42; }
 .drop-off { position: absolute; inset-block-start: -24px; inset-inline-start: 50%; translate: -50% 0; white-space: nowrap; color: #f2d18d; font: 10px ui-monospace, monospace; letter-spacing: .08em; }
 .item-label { border: 1px solid; border-radius: 0; padding: .04em .23em; box-shadow: 0 2px 5px #0008; text-align: center; font-family: 'Fontin Loot', 'Ysabeau Loot', 'Alegreya SC', serif; font-weight: 400; line-height: 1.2; letter-spacing: .035em; overflow-wrap: anywhere; }
-.minimap { position: absolute; inline-size: clamp(104px, 23%, 174px); inset: auto 13px 13px auto; padding: 0; border: 1px solid #8389a7; border-radius: 7px; overflow: clip; background: #1a1b25; cursor: zoom-in; }
+.minimap { position: absolute; inline-size: clamp(104px, 23%, 174px); inset: auto 13px 13px auto; padding: 0; border: 1px solid #8389a7; border-radius: 7px; overflow: clip; background: var(--card); cursor: zoom-in; }
 .minimap-preview { position: relative; aspect-ratio: 240 / 152; background: linear-gradient(#171b28a3, #171b28ca), url('../assets/loot-ground.webp') 49% 36% / cover; }
 .minimap-layout { display: block; inline-size: 100%; block-size: 100%; }
 .minimap-room { fill: #97a4c61f; stroke: #a4acda; stroke-width: 1.9; stroke-linejoin: round; }
@@ -277,7 +277,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; padding: 13px; 
 .properties .kicker { margin-block-start: 2px; }
 .switch { display: grid; place-items: center; position: relative; inline-size: 39px; block-size: 23px; cursor: pointer; }
 .switch input { position: absolute; inline-size: 100%; block-size: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.switch span { inline-size: 37px; block-size: 21px; padding: 2px; border-radius: 20px; background: #444858; pointer-events: none; }
+.switch span { inline-size: 37px; block-size: 21px; padding: 2px; border-radius: 20px; background: var(--panel-raised); pointer-events: none; }
 .switch span::before { content: ''; display: block; inline-size: 17px; block-size: 17px; border-radius: 50%; background: white; }
 .switch input:checked + span { background: #8d79df; }
 .switch input:checked + span::before { translate: 16px 0; }
@@ -337,14 +337,14 @@ input[type='range'] { margin: 3px 0; inline-size: 100%; cursor: ew-resize; min-i
   appearance: none;
   inline-size: 9px;
   block-size: 17px;
-  border: 1px solid #1b1d27;
+  border: 1px solid var(--stroke);
   border-radius: 2px;
   background: #eef0f8;
 }
 .alpha-range::-moz-range-thumb {
   inline-size: 8px;
   block-size: 15px;
-  border: 1px solid #1b1d27;
+  border: 1px solid var(--stroke);
   border-radius: 2px;
   background: #eef0f8;
 }

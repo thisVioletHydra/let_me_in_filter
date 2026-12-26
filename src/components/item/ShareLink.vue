@@ -33,6 +33,6 @@ async function copy(): Promise<void> {
 </script>
 
 <style scoped>
-button { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid #394760; border-radius: 16px; background: var(--panel); color: var(--text); font-size: 12px; cursor: pointer; }
-button:hover { background: #2a3850; }
+button { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid var(--stroke); border-radius: 16px; background: var(--panel); color: var(--text); font-size: 12px; cursor: pointer; }
+button:hover { background: var(--panel-raised); }
 </style>

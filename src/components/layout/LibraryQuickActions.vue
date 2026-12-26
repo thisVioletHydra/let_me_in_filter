@@ -41,8 +41,8 @@ const nextUnit = computed(() => units[(units.indexOf(unit.value) + 1) % units.le
 <style scoped>
 .quick-actions { display: flex; align-items: center; gap: 4px; margin-inline: auto 8px; }
 .quick-actions button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-inline-size: 34px; block-size: 34px; padding: 0 7px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); font-size: 11px; cursor: pointer; }
-.quick-actions button:hover, .quick-actions button:focus-visible { background: #344157; color: white; }
-.quick-actions button:focus-visible { outline: 2px solid var(--accent, #6d8cff); outline-offset: -2px; }
+.quick-actions button:hover, .quick-actions button:focus-visible { background: var(--panel-raised); color: white; }
+.quick-actions button:focus-visible { outline: 2px solid var(--accent, var(--accent)); outline-offset: -2px; }
 .quick-actions b { font-weight: 700; color: var(--text); }
 .quick-unit { border-color: color-mix(in srgb, #e8c37a 50%, var(--line)); }
 </style>

@@ -24,7 +24,7 @@ const labels = { Chaos: 'C', Exalted: 'EX', Divine: 'DIV' };
   white-space: nowrap;
 }
 abbr { font-size: 10px; font-weight: 800; text-decoration: none; }
-.Chaos { color: #91daff; }
+.Chaos { color: var(--accent); }
 .Exalted { color: #ffcb77; }
 .Divine { color: #d6b5ff; }
 </style>

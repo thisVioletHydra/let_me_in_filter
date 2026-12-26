@@ -76,11 +76,11 @@ header { display: flex; align-items: center; gap: 8px; }
 .title { display: grid; gap: 10px; justify-items: start; }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 0; hyphens: auto; }
 h1 { font-size: 21px; line-height: 1.25; margin: 0; letter-spacing: -.3px; }
-h1 [lang=ru] { color: #bbc8e3; font-weight: 500; font-size: .85em; }
+h1 [lang=ru] { color: var(--muted); font-weight: 500; font-size: .85em; }
 section { display: grid; gap: 8px; border-block-start: 1px solid var(--line); padding-block-start: 12px; min-inline-size: 0; }
 h3 { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--quiet); }
 p { margin: 0; line-height: 1.55; color: var(--muted); }
-.line, .where { color: #e1e8f9; font-size: 13.5px; }
+.line, .where { color: var(--text); font-size: 13.5px; }
 .about { position: relative; display: flex; gap: 8px; align-items: start; }
 .about > div:first-child { flex: 1; display: grid; gap: 8px; min-inline-size: 0; }
 .line.hit { color: #ffe0a8; }

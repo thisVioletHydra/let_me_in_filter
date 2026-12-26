@@ -30,7 +30,7 @@ const stepIcons = [Mountain, MapIcon, Layers];
 h2 { margin: 40px 0 14px; font-size: 17px; }
 .farm { display: flex; flex-wrap: wrap; align-items: stretch; gap: 20px; margin-bottom: 20px; }
 .farm ol { flex: 1 1 520px; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
-.farm li { padding: 22px; border-radius: 26px; background: #1b2438; }
+.farm li { padding: 22px; border-radius: 26px; background: var(--card); }
 .farm li svg { color: var(--accent); }
 .farm p { margin: 14px 0 0; font-size: 13px; }
 </style>

@@ -7,7 +7,7 @@ h1 { font-size: 23px; }
 h2 { margin: 16px 0 6px; font-size: 17px; }
 .bar { margin: 14px 0; }
 .bar select { margin-left: auto; }
-button, select, input { color: inherit; background: #29374e; border: 1px solid transparent; border-radius: 9px; padding: 8px 11px; font: inherit; }
+button, select, input { color: inherit; background: var(--panel-raised); border: 1px solid transparent; border-radius: 9px; padding: 8px 11px; font: inherit; }
 button { cursor: pointer; font-weight: 600; }
 button:disabled { opacity: .5; cursor: default; }
 button:hover:enabled { border-color: var(--accent); }
@@ -33,7 +33,7 @@ aside img { display: block; margin: 15px auto 0; width: 78px; height: 78px; obje
 aside > h2, aside > h2 + p { text-align: center; }
 aside > h2 { margin: 8px 0 0; }
 aside header h2 { margin: 10px 0; font-size: 14px; color: var(--text); }
-.empty { background: transparent; border: 1px dashed #556581; margin-bottom: 6px; color: var(--muted); }
+.empty { background: transparent; border: 1px dashed var(--stroke); margin-bottom: 6px; color: var(--muted); }
 .copy { margin-top: 6px; }
 p { color: var(--muted); margin: 6px 0 12px; }
 article { max-width: 860px; font-size: 14px; line-height: 1.65; }

@@ -84,9 +84,9 @@ function money(divines: number): string {
 .neighbours ol { display: grid; gap: 2px; margin: 0; padding: 0 0 4px; list-style: none; }
 .neighbours-note { font-size: 12px; color: var(--muted); }
 .neighbours button { display: grid; grid-template-columns: 34px 20px minmax(0, 1fr) 34px auto; align-items: center; gap: 8px; inline-size: 100%; padding: 2px 8px; border: 0; border-radius: 8px; background: transparent; color: var(--text); font-size: 12.5px; text-align: left; cursor: pointer; }
-.neighbours button:hover:not(:disabled) { background: #26324a; }
+.neighbours button:hover:not(:disabled) { background: var(--panel-raised); }
 .neighbours button:disabled { cursor: default; opacity: .6; }
-.neighbours button.current { background: #2e3b57; outline: 1px solid #6d7fb3; outline-offset: -1px; }
+.neighbours button.current { background: var(--panel-raised); outline: 1px solid #6d7fb3; outline-offset: -1px; }
 .neighbour-rank { font-size: 11px; color: var(--muted); font-weight: 600; }
 .neighbour-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .neighbour-name small { color: var(--muted); }

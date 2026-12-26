@@ -223,7 +223,7 @@ function trade(rarity: 'magic' | 'rare'): string {
 </script>
 
 <style scoped>
-.jewels { --gem:#e0605a; grid-area:2 / 2 / 3 / -1; min-width:0; overflow:auto; container-type:inline-size; padding:clamp(14px,2.4vw,34px); color:#eff4ff; background:#131c2c; line-height:1.5; font-size:15px }
+.jewels { --gem:#e0605a; grid-area:2 / 2 / 3 / -1; min-width:0; overflow:auto; container-type:inline-size; padding:clamp(14px,2.4vw,34px); color:var(--text); background:var(--card); line-height:1.5; font-size:15px }
 .ruby { --gem:#e0605a }
 .emerald { --gem:#4fc27f }
 .sapphire { --gem:#5b8dff }
@@ -233,35 +233,35 @@ header { justify-content:space-between }
 h1,h2,p { margin:0 }
 h1 { font-size:clamp(26px,3vw,36px); font-weight:500 }
 .jewels > h2 { margin-block:36px 14px; font-size:19px; font-weight:600 }
-p { margin-block:6px; color:#93a1ba; font-size:14px }
-small { display:block; font-size:12.5px; color:#93a1ba }
-button { border:1px solid #2a364d; background:#1a2436; color:#dceaff; padding:7px 13px; border-radius:11px; font:inherit; font-size:14px; cursor:pointer }
-button:hover,button[aria-pressed=true] { background:#2b3a55 }
-.earn { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:20px; padding:14px; background:#1a2436; border:1px solid #2a364d; border-radius:20px }
+p { margin-block:6px; color:var(--quiet); font-size:14px }
+small { display:block; font-size:12.5px; color:var(--quiet) }
+button { border:1px solid var(--stroke); background:var(--card); color:var(--text); padding:7px 13px; border-radius:11px; font:inherit; font-size:14px; cursor:pointer }
+button:hover,button[aria-pressed=true] { background:var(--panel-raised) }
+.earn { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:20px; padding:14px; background:var(--card); border:1px solid var(--stroke); border-radius:20px }
 .earn .copy { display:flex; align-items:center; gap:10px; padding:11px 20px; border-color:transparent; background:#4f46e5; color:white; font-weight:600; font-size:15px }
 .earn .copy:hover { background:#6159f0 }
-.earn a { padding:11px 16px; border:1px solid #35455f; border-radius:11px }
-.earn a:hover { background:#2b3a55 }
+.earn a { padding:11px 16px; border:1px solid var(--stroke); border-radius:11px }
+.earn a:hover { background:var(--panel-raised) }
 .earn small { flex-basis:100% }
 @container (max-width:520px) { .earn > .copy,.earn > a { display:flex; justify-content:center; width:100% } }
 .picker { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin-block:22px 16px }
-.howto,.howto:hover,.howto[aria-expanded=true] { padding:6px 0; border:0; border-radius:0; background:none; color:#9ccaff; border-bottom:1px dashed currentcolor }
+.howto,.howto:hover,.howto[aria-expanded=true] { padding:6px 0; border:0; border-radius:0; background:none; color:var(--accent); border-bottom:1px dashed currentcolor }
 .howto:hover { color:white }
-.recipe { margin-bottom:16px; padding:16px 20px; background:#1a2436; border:1px solid #2a364d; border-radius:20px }
-.flow { display:flex; align-items:center; gap:clamp(6px,2cqw,18px); color:#93a1ba; font-size:20px }
+.recipe { margin-bottom:16px; padding:16px 20px; background:var(--card); border:1px solid var(--stroke); border-radius:20px }
+.flow { display:flex; align-items:center; gap:clamp(6px,2cqw,18px); color:var(--quiet); font-size:20px }
 .flow figure { margin:0; text-align:center; min-width:0 }
 .flow img { width:min(64px,13cqw); aspect-ratio:1; object-fit:contain }
-.flow figcaption { font-size:12px; color:#93a1ba }
+.flow figcaption { font-size:12px; color:var(--quiet) }
 .flow .result img { filter:drop-shadow(0 0 14px #cdd9ee99) }
 .flow .result figcaption { color:#fff }
-.recipe p { margin-block:10px 2px; color:#eff4ff; font-size:15px }
-.segment { display:flex; gap:4px; width:fit-content; max-width:100%; padding:4px; background:#0e1624; border-radius:15px }
-.segment button { display:flex; align-items:center; gap:8px; min-width:0; border-color:transparent; background:none; color:#93a1ba }
-.segment button[aria-pressed=true] { background:#27344c; color:white; box-shadow:0 1px 6px #0006 }
+.recipe p { margin-block:10px 2px; color:var(--text); font-size:15px }
+.segment { display:flex; gap:4px; width:fit-content; max-width:100%; padding:4px; background:var(--well); border-radius:15px }
+.segment button { display:flex; align-items:center; gap:8px; min-width:0; border-color:transparent; background:none; color:var(--quiet) }
+.segment button[aria-pressed=true] { background:var(--panel-raised); color:white; box-shadow:0 1px 6px #0006 }
 .segment img { width:26px; height:26px; object-fit:contain }
-.summary { display:grid; grid-template-columns:1.25fr repeat(3,minmax(0,1fr)); background:#1a2436; border:1px solid #2a364d; border-radius:20px }
+.summary { display:grid; grid-template-columns:1.25fr repeat(3,minmax(0,1fr)); background:var(--card); border:1px solid var(--stroke); border-radius:20px }
 .summary > div { display:flex; flex-direction:column; justify-content:center; gap:4px; padding:18px 20px; min-width:0 }
-.summary > div + div { border-left:1px solid #2a364d }
+.summary > div + div { border-left:1px solid var(--stroke) }
 .summary strong { font-size:19px; font-weight:500; line-height:1.3; text-wrap:balance }
 .summary .hero { flex-direction:row; justify-content:flex-start; align-items:center; gap:14px }
 .hero img { flex:none; width:92px; height:92px; object-fit:contain; filter:drop-shadow(0 0 18px color-mix(in srgb, var(--gem) 60%, transparent)) }
@@ -270,21 +270,21 @@ button:hover,button[aria-pressed=true] { background:#2b3a55 }
 @container (max-width:900px) {
   .summary { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .summary > div + div { border-left:0 }
-  .summary > div:nth-child(n+3) { border-top:1px solid #2a364d }
-  .summary > div:nth-child(even) { border-left:1px solid #2a364d }
+  .summary > div:nth-child(n+3) { border-top:1px solid var(--stroke) }
+  .summary > div:nth-child(even) { border-left:1px solid var(--stroke) }
   .cards { grid-template-columns:repeat(2,minmax(0,1fr)) }
 }
 @container (max-width:520px) {
   .summary,.cards { grid-template-columns:minmax(0,1fr) }
-  .summary > div:nth-child(n+2) { border-top:1px solid #2a364d; border-left:0 }
+  .summary > div:nth-child(n+2) { border-top:1px solid var(--stroke); border-left:0 }
   .segment { width:100% }
   .segment button { flex:1; flex-direction:column; gap:2px; padding:6px 2px; font-size:12px }
 }
-a { color:#9ccaff; font-size:14px; text-decoration:none }
+a { color:var(--accent); font-size:14px; text-decoration:none }
 a:hover { color:white }
 .jewels > .tools { margin-top:20px; margin-bottom:8px }
 .liquids { list-style:none; display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr)); gap:10px; margin-block:12px; padding:0 }
-.liquids li { display:flex; gap:12px; align-items:center; padding:12px 16px; background:#1a2436; border:1px solid #2a364d; border-radius:16px }
+.liquids li { display:flex; gap:12px; align-items:center; padding:12px 16px; background:var(--card); border:1px solid var(--stroke); border-radius:16px }
 .liquids img { width:36px; height:36px; object-fit:contain }
 .liquids span { margin-right:auto; min-width:0 }
 .liquids strong { font-weight:500; white-space:nowrap }

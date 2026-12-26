@@ -103,13 +103,13 @@ input[type="checkbox"] { accent-color: var(--accent-solid); inline-size: 16px; b
 input[type="range"] { appearance: none; block-size: 22px; margin: 0; background: transparent; cursor: pointer; }
 input[type="range"]::-webkit-slider-runnable-track { block-size: 6px; border-radius: 99px; background: linear-gradient(to right, var(--accent-solid) var(--fill), #1b2437 var(--fill)); }
 input[type="range"]::-webkit-slider-thumb { appearance: none; inline-size: 18px; block-size: 18px; margin-block-start: -6px; border: 3px solid var(--accent-solid); border-radius: 50%; background: white; }
-input[type="range"]::-moz-range-track { block-size: 6px; border-radius: 99px; background: #1b2437; }
+input[type="range"]::-moz-range-track { block-size: 6px; border-radius: 99px; background: var(--card); }
 input[type="range"]::-moz-range-progress { block-size: 6px; border-radius: 99px; background: var(--accent-solid); }
 input[type="range"]::-moz-range-thumb { inline-size: 12px; block-size: 12px; border: 3px solid var(--accent-solid); border-radius: 50%; background: white; }
 .colors .label { inline-size: auto; }
 .swatch { position: relative; inline-size: 26px; block-size: 26px; padding: 0; border: 2px solid transparent; border-radius: 50%; cursor: pointer; }
 .swatch[aria-pressed="true"], .swatch.chosen { border-color: white; box-shadow: 0 0 0 2px var(--accent-solid); }
-.custom { display: grid; place-items: center; background: #1b2437; color: var(--muted); }
+.custom { display: grid; place-items: center; background: var(--card); color: var(--muted); }
 .custom input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
 .label { inline-size: 72px; color: var(--muted); font-size: 13px; }

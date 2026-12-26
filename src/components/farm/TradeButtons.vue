@@ -23,7 +23,7 @@ const link = (row: Purchase) => purchaseLink(row, props.league);
 <style scoped>
 .buy-list { display:grid; gap:6px; margin:10px 0 0; padding:0; list-style:none; white-space:normal }
 li { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px }
-a { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border:1px solid #3a4861; border-radius:999px; color:#9fcdff; font-size:13px; font-weight:650; text-decoration:none }
-a:hover { border-color:#8ab4f8 }
-small { color:#a8b8d3; font-size:12px }
+a { display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border:1px solid var(--stroke); border-radius:999px; color:var(--accent); font-size:13px; font-weight:650; text-decoration:none }
+a:hover { border-color:var(--accent) }
+small { color:var(--muted); font-size:12px }
 </style>

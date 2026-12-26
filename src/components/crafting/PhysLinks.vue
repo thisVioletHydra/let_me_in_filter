@@ -24,6 +24,6 @@ const search = computed(() => ({ ...props.base, stat: '1509134228', min: 135, fi
 
 <style scoped>
 .tools { display:flex; flex-wrap:wrap; gap:16px; margin:14px 0 }
-a { display:flex; gap:8px; align-items:center; color:#9ccaff; text-decoration:none; font-size:14px }
+a { display:flex; gap:8px; align-items:center; color:var(--accent); text-decoration:none; font-size:14px }
 a:hover { color:white }
 </style>

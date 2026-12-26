@@ -80,14 +80,14 @@ function fmt(value: number) {
 </script>
 
 <style scoped>
-.profit { background:#1b293e; padding:18px; border-radius:14px; margin:20px 0 }
+.profit { background:var(--card); padding:18px; border-radius:14px; margin:20px 0 }
 header { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px }
-small,p,label,.metrics { color:#bfcee1; font-size:13px }
+small,p,label,.metrics { color:var(--muted); font-size:13px }
 .fields,.metrics { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); margin:14px 0 }
 label { display:flex; flex-direction:column; justify-content:flex-end; gap:5px }
-input { box-sizing:border-box; width:100%; background:#111c2e; color:white; border:1px solid #435a77; border-radius:8px; padding:9px; font-size:16px }
+input { box-sizing:border-box; width:100%; background:var(--card); color:white; border:1px solid var(--stroke); border-radius:8px; padding:9px; font-size:16px }
 b { display:block; color:#ffdcaa; font-size:18px }
-.decision { padding:12px 16px; border-left:3px solid currentColor; background:#101c2b; border-radius:6px }
+.decision { padding:12px 16px; border-left:3px solid currentColor; background:var(--card); border-radius:6px }
 .decision strong { display:block }
 .gain { color:#76efbf }
 .loss { color:#ff9689 }

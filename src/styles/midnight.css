@@ -29,25 +29,25 @@ body { height: 100dvh; background: var(--panel); }
 .workspace { display: contents; }
 .library-mode button, .topbar button, .square { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .topbar { grid-area: 1 / 2 / 2 / -1; background: var(--panel); gap: 8px 18px; padding: 8px clamp(16px,2vw,28px); }
-.topbar .search { flex: 1; max-width: 395px; min-width: 150px; padding: 0 14px; height: 40px; margin: 0; border: 1px solid transparent; border-radius: 28px; background: #344156; color: white; gap: 12px; }
+.topbar .search { flex: 1; max-width: 395px; min-width: 150px; padding: 0 14px; height: 40px; margin: 0; border: 1px solid transparent; border-radius: 28px; background: var(--panel-raised); color: white; gap: 12px; }
 .topbar .search:focus-within { border-color: var(--accent); }
-.search kbd, .search small { color: #ced9eb; font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.search kbd, .search small { color: var(--text); font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .search kbd { border: 1px solid #71839e; border-radius: 5px; padding-inline: 6px; }
 @media (pointer: coarse) {
   .search kbd { display: none; }
 }
 .search input { font-size: 13px; outline: 0; }
-.search input::placeholder { color: #bac5d6; }
+.search input::placeholder { color: var(--muted); }
 .topbar .market-rates { gap: 16px; flex-wrap: nowrap; }
 .topbar .market-rates div { min-width: 0; border: 0; padding: 0; }
 .market-rates dt { font-size: 9px; }
 .market-rates dd { font-size: 11px; font-weight: 600; }
-.top-actions { padding: 4px; gap: 2px; border: 1px solid #526079; border-radius: 28px; }
+.top-actions { padding: 4px; gap: 2px; border: 1px solid var(--stroke); border-radius: 28px; }
 .topbar .button { font-weight: 600; border: none; border-radius: 22px; min-height: 32px; }
 .topbar button:hover:not(:disabled), .button:hover:not(:disabled) { background: #465571; color: white; }
 .button.primary, .switch input:checked + span { background: var(--accent-solid); color: white; }
 .button.primary:hover:not(:disabled) { background: #655bf7; }
-.sidebar { grid-area: 1 / 1 / 3 / 2; padding: 0 14px 16px; background: #101728; border: 0; scrollbar-gutter: auto; }
+.sidebar { grid-area: 1 / 1 / 3 / 2; padding: 0 14px 16px; background: var(--well); border: 0; scrollbar-gutter: auto; }
 .sidebar .section-head { min-height: 84px; margin: 0; padding: 0 9px; }
 .sidebar .section-head h2 { display: flex; align-items: center; gap: 12px; font-size: 19px; letter-spacing: -.5px; }
 .square { background: transparent; border-radius: 50%; width: 33px; height: 33px; }
@@ -77,10 +77,10 @@ body { height: 100dvh; background: var(--panel); }
 .library-results-label { display: none; }
 .sidebar .status-tabs { background: transparent; margin-bottom: 10px; padding: 0; }
 .sidebar .status-tabs button { font-size: 11px; gap: 3px; padding: 7px 2px; border-radius: 12px; }
-.sidebar .status-tabs button[aria-pressed=true] { color: white; background: #344156; }
+.sidebar .status-tabs button[aria-pressed=true] { color: white; background: var(--panel-raised); }
 .sidebar .rules-list { gap: 3px; padding: 0 2px; }
 .sidebar .rule-row { padding: 11px 12px; border: none; border-radius: 28px; grid-template-columns: 19px minmax(0,1fr) auto; gap: 10px; font-size: 13px; color: var(--text); }
-.sidebar .rule-row.chosen { background: #344156; color: white; }
+.sidebar .rule-row.chosen { background: var(--panel-raised); color: white; }
 /* The list clips overflow, so the focus ring is drawn inside the pill instead of around it. */
 .sidebar .rule-row:focus-visible { outline-offset: -2px; }
 .rule-row small { display: block; font-size: 11px; margin-top: 3px; }
@@ -112,18 +112,18 @@ body { height: 100dvh; background: var(--panel); }
 .property-actions { margin: 6px 0 16px; }
 .property-actions button { border-radius: 22px; background: transparent; border: 1px solid #65738a; padding: 6px 10px; }
 .segmented { padding: 0; gap: 5px; background: none; border: none; flex-wrap: wrap; }
-.segmented button { background: #324056; border: 0; padding: 7px 11px; border-radius: 8px; font-size: 12px; }
+.segmented button { background: var(--panel-raised); border: 0; padding: 7px 11px; border-radius: 8px; font-size: 12px; }
 .segmented button.active { background: #4a5970; color: white; }
 .segmented.full button { padding: 9px 4px; }
 .inspector-nav { margin-bottom: 17px; }
 .properties .switch, .switch span { width: 48px; height: 29px; }
-.switch span { padding: 4px; background: #3b485d; }
+.switch span { padding: 4px; background: var(--panel-raised); }
 .switch span::before { width: 21px; height: 21px; transition: translate .18s; }
 .switch input:checked + span::before { translate: 19px 0; }
-.properties .color-trigger { background: #344156; border-radius: 8px; color: white; border: none; padding: 8px; }
+.properties .color-trigger { background: var(--panel-raised); border-radius: 8px; color: white; border: none; padding: 8px; }
 .color-row { padding: 5px 0; }
 .properties .verdict .result { border-radius: 10px; padding: 11px; }
-dialog, dialog.card { background: #1e293b; border-radius: 23px; border-color: #46556d; box-shadow: 0 20px 80px #02061599; }
+dialog, dialog.card { background: var(--card); border-radius: 23px; border-color: var(--stroke); box-shadow: 0 20px 80px #02061599; }
 dialog::backdrop { background: #03091bc9; }
 dialog .button { border-radius: 25px; }
 .matched-actions { display: flex; align-items: center; gap: 10px; min-inline-size: 0; }

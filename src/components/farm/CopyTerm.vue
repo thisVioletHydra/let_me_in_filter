@@ -26,9 +26,9 @@ async function copy(): Promise<void> {
 
 <style scoped>
 div:not(.term) { display:flex; align-items:end; gap:4px 10px; flex-wrap:wrap; margin:12px 0 }
-.term { flex:1 1 260px; min-width:0; font-size:14px; color:#bccce2 }
-code,button { box-sizing:border-box; padding:9px; border:1px solid #51698a; border-radius:7px; font:inherit }
-code { display:block; user-select:all; overflow-wrap:anywhere; width:100%; margin-top:4px; color:white; background:#101927; font-size:16px }
-button { color:#cce0ff; background:#293e5c; cursor:pointer }
+.term { flex:1 1 260px; min-width:0; font-size:14px; color:var(--muted) }
+code,button { box-sizing:border-box; padding:9px; border:1px solid var(--stroke); border-radius:7px; font:inherit }
+code { display:block; user-select:all; overflow-wrap:anywhere; width:100%; margin-top:4px; color:white; background:var(--well); font-size:16px }
+button { color:#cce0ff; background:var(--panel-raised); cursor:pointer }
 span { width:100%; color:#a3dfc9; font-size:14px }
 </style>

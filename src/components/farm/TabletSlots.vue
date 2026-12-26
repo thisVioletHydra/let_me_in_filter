@@ -39,7 +39,7 @@ function buy(tablet: Tablet) {
 </script>
 
 <style scoped>
-.tablets { padding: 10px; border: 1px solid var(--line-hover); border-radius: 12px; background: #101a2e; }
+.tablets { padding: 10px; border: 1px solid var(--line-hover); border-radius: 12px; background: var(--card); }
 h3 { margin: 0 0 10px; font-size: 14px; text-align: center; }
 p { margin: 0; text-align: center; color: var(--muted); }
 ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }

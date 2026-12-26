@@ -106,11 +106,11 @@ h2 { margin: 0; font-size: 15px; }
 header span { color: var(--muted); font-size: 12px; }
 ol { flex: 0 1 auto; min-block-size: 0; overflow: auto; margin: 0; padding: 0; list-style: none; }
 li { border-block-end: 1px solid var(--line); }
-li.dragged { background: #2f3d5c; }
+li.dragged { background: var(--panel-raised); }
 li.open { background: var(--panel-raised); }
 .row { display: flex; align-items: stretch; min-block-size: 48px; }
 .row button { border: 0; border-radius: 0; background: transparent; color: inherit; cursor: pointer; }
-.row button:hover, .row button:focus-visible { background: #34445c; }
+.row button:hover, .row button:focus-visible { background: var(--panel-raised); }
 .handle { flex: none; display: grid; place-items: center; inline-size: 34px; padding: 0; border-inline-end: 1px solid var(--line) !important; color: var(--muted); }
 button.handle { cursor: grab; touch-action: none; }
 input { align-self: center; margin-inline: 10px 0; inline-size: 16px; block-size: 16px; accent-color: var(--accent-solid); }

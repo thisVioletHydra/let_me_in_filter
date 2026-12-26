@@ -54,7 +54,7 @@ function change(event: Event) {
 <style scoped>
 nav { grid-area:1 / 1; min-height:0; overflow:auto; scrollbar-width:thin; padding:18px 12px; background:var(--canvas); border-right:1px solid var(--stroke); color:var(--text) }
 label { display:none }
-h3,label span { color:#9bb0cb; font-size:12px; text-transform:uppercase; letter-spacing:.1em; margin:0 0 8px 9px }
+h3,label span { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.1em; margin:0 0 8px 9px }
 .group + .group { margin-top:20px }
 button,select { font:inherit; color:inherit; text-align:left; width:100%; background:transparent; border:1px solid transparent; border-radius:12px; padding:9px; display:flex; align-items:center; gap:10px; cursor:pointer }
 button:hover { background:var(--panel-raised) }
@@ -63,7 +63,7 @@ button[aria-pressed=true],select { background:var(--accent-wash) }
 .general svg { width:36px; height:22px; flex:none; color:#ffd398 }
 img { width:36px; height:42px; object-fit:contain; flex:none; color:#ffd398 }
 span { font-weight:600; line-height:1.35 }
-small { display:block; margin-top:3px; font-weight:400; color:#adbfd7; font-size:12px }
+small { display:block; margin-top:3px; font-weight:400; color:var(--muted); font-size:12px }
 @media(max-width:1279px) {
   nav { padding:12px 16px 0; border:0; background:none; overflow:visible }
   .group,.general { display:none }

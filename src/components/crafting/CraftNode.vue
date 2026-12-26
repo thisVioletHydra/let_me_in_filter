@@ -68,15 +68,15 @@ const kind = computed(() => {
 
 <style scoped>
 .node { display:flex; align-items:flex-start }
-.card { display:flex; flex:none; flex-direction:column; align-items:stretch; gap:4px; width:184px; padding:8px; font:inherit; font-size:12px; line-height:1.4; text-align:left; color:#c6d2e6; background:#1b293d; border:1px solid #374760; border-radius:14px; box-shadow:0 2px 10px #0004; cursor:pointer }
-.card:hover,.card:focus-visible { background:#22324a; border-color:#83bdfc }
+.card { display:flex; flex:none; flex-direction:column; align-items:stretch; gap:4px; width:184px; padding:8px; font:inherit; font-size:12px; line-height:1.4; text-align:left; color:var(--text); background:var(--card); border:1px solid var(--stroke); border-radius:14px; box-shadow:0 2px 10px #0004; cursor:pointer }
+.card:hover,.card:focus-visible { background:var(--panel-raised); border-color:var(--accent) }
 .card.good { border-color:#3f8f76 }
 .card.trash { border-color:#94565d }
 .head { display:flex; gap:8px; align-items:center; min-height:44px }
 .head > span { min-width:0 }
-strong { display:block; font-size:13px; line-height:1.3; color:#eff4ff }
-small { display:block; font-size:11px; color:#9fb0ca }
-.row { display:block; padding:6px 8px; background:#223149; border-radius:8px }
+strong { display:block; font-size:13px; line-height:1.3; color:var(--text) }
+small { display:block; font-size:11px; color:var(--muted) }
+.row { display:block; padding:6px 8px; background:var(--panel-raised); border-radius:8px }
 .art { display:flex; justify-content:center }
 .art img { width:66px; height:80px; object-fit:contain; filter:drop-shadow(0 2px 3px #0005) }
 .items { display:flex; justify-content:space-between; align-items:center; gap:8px }
@@ -89,7 +89,7 @@ small { display:block; font-size:11px; color:#9fb0ca }
 ul { list-style:none; margin:0; padding:0 0 0 40px }
 li { display:flex; flex-direction:column; align-items:flex-start; padding-bottom:14px }
 li:last-child { padding-bottom:0 }
-.when { margin:0 0 5px; padding:2px 9px; font-size:11px; font-weight:700; color:#c6d2e6; background:#223149; border-radius:8px }
+.when { margin:0 0 5px; padding:2px 9px; font-size:11px; font-weight:700; color:var(--text); background:var(--panel-raised); border-radius:8px }
 .when.good { color:#85e5c1 }
 .when.trash { color:#ff9ea6 }
 @container (max-width:700px) {

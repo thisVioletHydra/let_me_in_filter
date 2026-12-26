@@ -100,7 +100,7 @@ li { padding: 11px 0; border-top: 1px solid var(--stroke); }
 .hue-0 { background: #9d8fff26; color: var(--accent); }
 .hue-1 { background: #4fd99f26; color: var(--gain); }
 .hue-2 { background: #ffc25c26; color: var(--gold); }
-.hue-3 { background: #5aa9ff26; color: #6db3ff; }
+.hue-3 { background: #5aa9ff26; color: var(--accent); }
 li a { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 2px 10px; color: var(--text); text-decoration: none; }
 li a :deep(.catalog-price) { font-size: 18px; font-weight: 700; }
 li a small { color: var(--muted); }

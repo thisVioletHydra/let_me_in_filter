@@ -13,7 +13,7 @@ const props = defineProps<{ difficulty: number, budget: number }>();
 const ratings = computed(() => [['Сложность', props.difficulty], ['Вложения', props.budget]] as const);
 </script>
 <style scoped>
-.rating { display:grid; gap:6px; font-size:12px; font-weight:500; color:#d4daeb }
+.rating { display:grid; gap:6px; font-size:12px; font-weight:500; color:var(--text) }
 .rating>span { display:grid; grid-template-columns:74px 57px auto; gap:6px; align-items:center; --level:#76e4bb }
 .rating [data-level="3"] { --level:#ffcc76 }
 .rating [data-level="4"],.rating [data-level="5"] { --level:#ff9189 }

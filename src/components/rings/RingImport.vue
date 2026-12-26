@@ -72,7 +72,7 @@ onBeforeUnmount(() => window.removeEventListener('paste', paste, true));
 
 <style scoped>
 .paste { margin-top: 12px; display: flex; gap: 8px; }
-textarea, button { color: inherit; background: #29374e; border: 1px solid var(--line); border-radius: 9px; padding: 9px; font: inherit; }
+textarea, button { color: inherit; background: var(--panel-raised); border: 1px solid var(--line); border-radius: 9px; padding: 9px; font: inherit; }
 textarea { flex: 1; min-width: 0; resize: vertical; }
 textarea::placeholder { color: var(--muted); }
 button { cursor: pointer; background: var(--accent-solid); }

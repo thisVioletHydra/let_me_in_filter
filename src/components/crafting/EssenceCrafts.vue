@@ -77,13 +77,13 @@ function chaos(amount: number) {
 </script>
 
 <style scoped>
-summary { cursor:pointer; color:#a6d2ff }
+summary { cursor:pointer; color:var(--accent) }
 .direct { margin-top:28px; line-height:1.55; overflow-wrap:anywhere }
-p, small { color:#b7c5dd; max-width:85ch }
-article { margin:22px 0; padding:clamp(14px, 2vw, 26px); border-radius:18px; background:#1c293e; border:1px solid #34445b }
+p, small { color:var(--muted); max-width:85ch }
+article { margin:22px 0; padding:clamp(14px, 2vw, 26px); border-radius:18px; background:var(--card); border:1px solid var(--stroke) }
 header, footer, button { display:flex; align-items:center; gap:10px }
 header, footer { flex-wrap:wrap; justify-content:space-between }
-button, a { color:#d6e7ff; font:inherit; text-align:left; cursor:pointer; border:0; background:none; padding:0 }
+button, a { color:var(--text); font:inherit; text-align:left; cursor:pointer; border:0; background:none; padding:0 }
 header button { font-weight:700; font-size:18px }
 img { width:38px; height:42px; object-fit:contain }
 svg { width:15px; flex:none; opacity:.65 }
@@ -92,7 +92,7 @@ strong { color:#85e5c1 }
 .steps { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr)); gap:22px; margin:22px 0 }
 .steps button { margin-top:8px }
 .steps div:nth-child(2) button { color:#ffdbad }
-a { background:#283952; padding:8px 14px; border-radius:20px; font-size:14px; text-decoration:none }
+a { background:var(--panel-raised); padding:8px 14px; border-radius:20px; font-size:14px; text-decoration:none }
 a:hover, button:hover { color:white; text-decoration:underline }
 article p { margin:16px 0 0; font-size:14px }
 </style>

@@ -186,10 +186,10 @@ h2 { font-size:17px }
 header span,small,.help,p,.counter { color:var(--muted) }
 .tabs { display:flex; gap:8px; margin:16px 0 }
 .import { margin-top:18px }
-button,select,textarea,input { color:var(--text); font:inherit; border:1px solid #42506b; background:#293650; border-radius:9px; padding:9px 12px; cursor:pointer }
-textarea,input { background:#141d30; cursor:text; min-width:0 }
+button,select,textarea,input { color:var(--text); font:inherit; border:1px solid var(--stroke); background:var(--panel-raised); border-radius:9px; padding:9px 12px; cursor:pointer }
+textarea,input { background:var(--card); cursor:text; min-width:0 }
 textarea { flex:1 1 340px; resize:vertical }
-button:hover,select:hover { border-color:#b3bfff }
+button:hover,select:hover { border-color:var(--accent) }
 .primary,button[aria-pressed=true] { background:#554ddc; border-color:#948cff; color:white }
 .status, [role=alert] { margin:8px 0; color:#8ce1cc }
 [role=alert] { color:#ffaba5 }
@@ -202,7 +202,7 @@ strong { color:#ffcf95 }
 .counter { gap:5px; margin:12px 0 }
 .counter button,b { display:grid; place-items:center; min-width:28px; height:29px; border-radius:7px; padding:0 }
 li { list-style:none; display:flex; gap:10px; padding:11px 0; border-top:1px solid var(--line) }
-b { background:#33415e; color:#ccd6ec }
+b { background:var(--panel-raised); color:var(--text) }
 .active { color:#89e6c9 }
 .active b { background:#236254; color:white }
 .bottom { grid-template-columns:repeat(2,minmax(0,1fr)) }

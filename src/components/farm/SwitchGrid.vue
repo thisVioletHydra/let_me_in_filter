@@ -26,7 +26,7 @@ const nodes = computed(() => data.filter(node => node.tree === props.tree && (!p
 </script>
 
 <style scoped>
-.switches { padding: 10px; border: 1px solid var(--line-hover); border-radius: 12px; background: #101a2e; }
+.switches { padding: 10px; border: 1px solid var(--line-hover); border-radius: 12px; background: var(--card); }
 h3 { margin: 0 0 10px; font-size: 14px; text-align: center; }
 ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); gap: 10px 4px; margin: 0; padding: 0; list-style: none; }
 li { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; font-size: 10.5px; line-height: 1.2; text-align: center; color: var(--muted); }

@@ -103,31 +103,31 @@ const looks = computed(() => [
 </script>
 
 <style scoped>
-.sockets { grid-area:2 / 2 / 3 / -1; min-width:0; overflow:auto; container-type:inline-size; color:#eff4ff; background:#131c2c; line-height:1.5; font-size:15px }
+.sockets { grid-area:2 / 2 / 3 / -1; min-width:0; overflow:auto; container-type:inline-size; color:var(--text); background:var(--card); line-height:1.5; font-size:15px }
 .page-head { justify-content:space-between }
 h1,h2,p { margin:0 }
 h2 { font-size:19px; font-weight:600; line-height:1.25 }
-p { color:#93a1ba; font-size:14px }
-small { display:block; font-size:12.5px; color:#93a1ba }
-button { border:1px solid #2a364d; background:#1a2436; color:#dceaff; padding:7px 13px; border-radius:11px; font:inherit; font-size:14px; cursor:pointer }
+p { color:var(--quiet); font-size:14px }
+small { display:block; font-size:12.5px; color:var(--quiet) }
+button { border:1px solid var(--stroke); background:var(--card); color:var(--text); padding:7px 13px; border-radius:11px; font:inherit; font-size:14px; cursor:pointer }
 ul { list-style:none; margin:0; padding:0 }
 .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr)); gap:12px; margin-block:16px 10px }
-article { display:grid; grid-template-columns:72px minmax(0,1fr); align-content:space-between; gap:10px 12px; align-items:center; padding:12px; background:#1a2436; border:1px solid #2a364d; border-radius:20px }
-.tile { display:grid; place-items:center; background:#0f1726; border-radius:14px; align-self:stretch; min-height:92px }
+article { display:grid; grid-template-columns:72px minmax(0,1fr); align-content:space-between; gap:10px 12px; align-items:center; padding:12px; background:var(--card); border:1px solid var(--stroke); border-radius:20px }
+.tile { display:grid; place-items:center; background:var(--well); border-radius:14px; align-self:stretch; min-height:92px }
 .tile img { width:56px; height:72px; object-fit:contain }
 .body { min-width:0 }
 .chips { display:flex; gap:8px; align-items:center; margin-bottom:6px }
 .chip { padding:2px 9px; border-radius:7px; font-size:12px; font-weight:600 }
-.chip { color:#a9c6ff; background:#26365a }
+.chip { color:var(--accent); background:var(--panel-raised) }
 .facts { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-size:13px }
 .facts span { display:inline-flex; align-items:center; gap:5px }
 .prices { grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:6px }
-.price { display:flex; align-items:center; gap:5px; min-width:0; padding:6px 8px; border-radius:10px; background:#141d2e; font-size:13px; white-space:nowrap; text-decoration:none }
+.price { display:flex; align-items:center; gap:5px; min-width:0; padding:6px 8px; border-radius:10px; background:var(--card); font-size:13px; white-space:nowrap; text-decoration:none }
 .price .catalog-price { margin-left:auto; font-size:16px; font-weight:600 }
 .price .trade-mark { margin-inline-start:0 }
 .price.normal { color:#e6e4de }
-.price.magic { color:#a3a8ff }
-a.price:hover { background:#27344c }
+.price.magic { color:var(--accent) }
+a.price:hover { background:var(--panel-raised) }
 .price.none { color:#5b6880; background:none }
 .price.none b { margin-left:auto }
 .note { margin-bottom:16px; font-size:13px }
@@ -136,9 +136,9 @@ summary { cursor:pointer; margin-bottom:8px }
 .looks { display:grid; gap:10px }
 .looks li { display:flex; align-items:center; gap:16px }
 .label { flex:none; width:280px; line-height:1.3; white-space:nowrap; padding:6px 10px; border:2px solid; text-align:center }
-table { width:100%; border-collapse:collapse; background:#1a2436 }
-th,td { padding:10px 14px; border:1px solid #2a364d; text-align:left; font-weight:400 }
-thead th { color:#93a1ba; font-size:13px }
+table { width:100%; border-collapse:collapse; background:var(--card) }
+th,td { padding:10px 14px; border:1px solid var(--stroke); text-align:left; font-weight:400 }
+thead th { color:var(--quiet); font-size:13px }
 td { text-align:center; font-size:20px; width:13% }
 @media (max-width:800px) { .sockets { grid-area:2 / 1 } }
 @container (max-width:520px) {

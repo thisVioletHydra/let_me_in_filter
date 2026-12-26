@@ -74,17 +74,17 @@ const place = computed(() => {
 </script>
 <style scoped>
 .toolbar,header { display:flex; align-items:center; gap:9px; flex-wrap:wrap }
-button,select { background:#2b3852; border:1px solid #465775; border-radius:9px; color:inherit; font:inherit; padding:8px 12px; cursor:pointer; max-width:100% }
-button:hover,select:hover { border-color:#a8b8ff }
+button,select { background:var(--panel-raised); border:1px solid var(--stroke); border-radius:9px; color:inherit; font:inherit; padding:8px 12px; cursor:pointer; max-width:100% }
+button:hover,select:hover { border-color:var(--accent) }
 button[aria-pressed=true] { background:#544be0 }
 article,details { margin:12px 0; padding:14px 18px; background:var(--panel); border:1px solid var(--line); border-radius:13px }
 article:first-of-type { border-color:#ab8152; background:linear-gradient(110deg,#352d30,var(--panel)) }
 header button { margin-left:auto }
 strong,h3 { color:#ffcf95; margin:3px 0; font-size:16px }
-small,span,details { color:#bccae1 }
+small,span,details { color:var(--muted) }
 .mods { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:15px; margin-top:10px }
 .mods div { border-top:1px solid #ffffff20; padding-top:9px }
-.note { color:#b9c9df; font-size:13px }
+.note { color:var(--muted); font-size:13px }
 .rating { color:#86e3cc }
 summary { cursor:pointer }
 details button { margin:4px }

@@ -40,7 +40,7 @@ const emit = defineEmits<{ copy: [text: string] }>();
 <style scoped>
 li { display:flex; align-items:center; gap:14px; padding:12px 14px; border-radius:20px; background:var(--card) }
 .art { position:relative; display:grid; flex:none; place-items:center; width:44px; height:44px; border-radius:14px; background:#ffffff0f; color:var(--accent) }
-.art i { position:absolute; top:-5px; right:-5px; width:18px; height:18px; border-radius:50%; background:#2a3450; color:var(--text); font-size:11px; font-style:normal; font-weight:700; line-height:18px; text-align:center }
+.art i { position:absolute; top:-5px; right:-5px; width:18px; height:18px; border-radius:50%; background:var(--panel-raised); color:var(--text); font-size:11px; font-style:normal; font-weight:700; line-height:18px; text-align:center }
 .art.rank-1 { background:#6b5326; color:#ffe2a3 }
 .art.rank-2 { background:#5d3c2b; color:#ffc8a0 }
 p { display:grid; flex:1; min-width:0; margin:0; font-size:12.5px; line-height:1.35; color:var(--muted) }

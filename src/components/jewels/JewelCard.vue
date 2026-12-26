@@ -48,26 +48,26 @@ const mods = computed(() => props.card.mods.map(([en, ru, mark]) => {
 </script>
 
 <style scoped>
-article { display:flex; flex-direction:column; min-width:0; padding:18px; background:#1a2436; border:1px solid #2a364d; border-radius:20px }
+article { display:flex; flex-direction:column; min-width:0; padding:18px; background:var(--card); border:1px solid var(--stroke); border-radius:20px }
 header { display:flex; align-items:center; justify-content:space-between; gap:8px }
 .stone { display:grid; place-items:center; width:48px; height:48px; border-radius:50%; background:color-mix(in srgb, var(--gem) 14%, transparent) }
 .stone img { width:40px; height:40px; object-fit:contain }
-.verdict { padding:3px 11px; border:1px solid #33415a; border-radius:20px; font-size:12px; color:#dce4f3; white-space:nowrap }
+.verdict { padding:3px 11px; border:1px solid var(--stroke); border-radius:20px; font-size:12px; color:var(--text); white-space:nowrap }
 .verdict::before { content:''; display:inline-block; width:7px; height:7px; margin-right:7px; border-radius:50%; background:#63c9a0 }
 .sell .verdict::before { background:#d5ad62 }
 .trash .verdict::before { background:#d9737d }
 ul { list-style:none; margin:10px 0 0; padding:0 }
-.plain p span { font-size:15px; color:#f4f7ff }
-.bad.plain p span,.swap.plain p span { color:#77839b }
-.why strong { display:block; font-weight:600; color:#eff4ff }
+.plain p span { font-size:15px; color:var(--text) }
+.bad.plain p span,.swap.plain p span { color:var(--quiet) }
+.why strong { display:block; font-weight:600; color:var(--text) }
 li { padding:10px 0 }
 li p { margin:0; line-height:1.3 }
-b { display:block; font-size:23px; font-weight:500; letter-spacing:-.02em; color:#f4f7ff }
-p span { font-size:12.5px; color:#93a1ba }
+b { display:block; font-size:23px; font-weight:500; letter-spacing:-.02em; color:var(--text) }
+p span { font-size:12.5px; color:var(--quiet) }
 .range { display:block; height:5px; margin-top:7px; border-radius:3px; background:linear-gradient(90deg, #33415a calc(var(--from) * 100%), transparent 0), repeating-linear-gradient(115deg, #5b6983 0 2px, transparent 2px 4px) }
 .good .range { background:linear-gradient(90deg, var(--gem) calc(var(--from) * 100%), transparent 0), repeating-linear-gradient(115deg, var(--gem) 0 2px, transparent 2px 4px) }
-.bad b,.swap b,li[class=""] b { color:#77839b }
+.bad b,.swap b,li[class=""] b { color:var(--quiet) }
 em { margin-left:8px; font-size:11.5px; font-style:normal; color:#d5ad62 }
-.why { margin:auto 0 0; padding-top:12px; border-top:1px solid #2a364d; font-size:12.5px; line-height:1.5; color:#93a1ba }
+.why { margin:auto 0 0; padding-top:12px; border-top:1px solid var(--stroke); font-size:12.5px; line-height:1.5; color:var(--quiet) }
 .trash .stone img { filter:grayscale(.8); opacity:.7 }
 </style>

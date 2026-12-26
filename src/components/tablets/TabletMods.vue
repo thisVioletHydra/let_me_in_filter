@@ -113,7 +113,7 @@ const icon = (item: string) => import.meta.env.BASE_URL + 'item-icons/' + icons[
 </script>
 
 <style scoped>
-.tablet-page { --card:#1b2438; --card-hover:#26314b; grid-area: 2 / 2 / 3 / -1; overflow: auto; min-width: 0; min-height: 0; container-type: inline-size; color: var(--text); background: var(--well); font-size: 14px; line-height: 1.55; }
+.tablet-page { --card-hover:var(--panel-raised); grid-area: 2 / 2 / 3 / -1; overflow: auto; min-width: 0; min-height: 0; container-type: inline-size; color: var(--text); background: var(--well); font-size: 14px; line-height: 1.55; }
 .inner { max-width: 1240px; margin: 0 auto; padding: 20px clamp(16px, 4cqw, 56px) 64px; }
 .page-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 h1, h2, h3, p, ul { margin: 0; }

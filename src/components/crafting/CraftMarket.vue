@@ -51,12 +51,12 @@ const endCount = computed(() => quote(props.base.offersEnd, props.base.whiteCoun
 
 <style scoped>
 .market span { display:flex; align-items:center; gap:10px }
-.market a { color:#9ccaff; text-decoration:none }
+.market a { color:var(--accent); text-decoration:none }
 .market a:hover { color:white }
-small { font-size:13px; color:#adbed5 }
+small { font-size:13px; color:var(--muted) }
 svg { width:17px; height:17px }
 .market { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,195px),1fr)); margin:18px 0 6px; gap:12px }
-.market a,.market>div { border-radius:12px; padding:14px 18px; display:grid; gap:3px; background:#202e43; width:auto; font-size:14px }
-.market a:hover { background:#2b3c55 }
+.market a,.market>div { border-radius:12px; padding:14px 18px; display:grid; gap:3px; background:var(--card); width:auto; font-size:14px }
+.market a:hover { background:var(--panel-raised) }
 .market strong { color:#ffdaa1; font-size:19px }
 </style>

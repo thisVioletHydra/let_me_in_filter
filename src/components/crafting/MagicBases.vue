@@ -405,16 +405,16 @@ h1,h2,h3,p { margin:0 }
 h1 { font-size:26px; letter-spacing:-.5px }
 h2 { font-size:25px }
 h3 { font-size:18px }
-small,summary,.tools span { font-size:13px; color:#adbed5 }
-p { margin:6px 0; color:#c6d2e6; max-width:82ch }
-button,a,summary { cursor:pointer; font:inherit; font-size:14px; color:#dceaff; text-decoration:none }
+small,summary,.tools span { font-size:13px; color:var(--muted) }
+p { margin:6px 0; color:var(--text); max-width:82ch }
+button,a,summary { cursor:pointer; font:inherit; font-size:14px; color:var(--text); text-decoration:none }
 button { border:1px solid var(--stroke); background:var(--card); padding:7px 12px; border-radius:10px }
 button:hover,button[aria-pressed=true] { background:var(--accent-wash); border-color:var(--accent) }
-a,summary { color:#9ccaff; width:fit-content }
+a,summary { color:var(--accent); width:fit-content }
 a:hover,summary:hover { color:white }
 svg { width:17px; height:17px; flex:none }
 details { margin:14px 0 }
-textarea { display:block; width:100%; background:#0e1725; color:white; padding:14px; border:1px solid #40516d; border-radius:12px; margin:12px 0 }
+textarea { display:block; width:100%; background:var(--well); color:white; padding:14px; border:1px solid var(--stroke); border-radius:12px; margin:12px 0 }
 .legend { gap:12px 24px; margin:22px 0 14px; font-size:13px }
 .normal { --accent:#d2e1f5 }
 
@@ -428,10 +428,10 @@ article,.resale { margin-top:24px }
 .found small { color:#ffce93; font-size:15px; font-weight:600 }
 .routes { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,178px),1fr)); gap:10px; margin:14px 0 24px }
 .routes button { display:grid; align-content:start; text-align:left; padding:14px; gap:5px; line-height:1.35 }
-.routes button[aria-pressed=true] { background:#263d5a; border-color:#8fc3ff; box-shadow:inset 0 -3px #8fc3ff }
+.routes button[aria-pressed=true] { background:var(--panel-raised); border-color:var(--accent); box-shadow:inset 0 -3px #8fc3ff }
 .routes button[aria-pressed=true] small { color:#bdddff }
 .back { margin-top:22px }
-.calculator { border-block:1px solid #334157; padding:16px 0 }
+.calculator { border-block:1px solid var(--stroke); padding:16px 0 }
 .calculator summary { font-weight:600; font-size:16px }
 @container(max-width:900px) {
   .guide { scroll-margin-top:110px }
@@ -440,9 +440,9 @@ article,.resale { margin-top:24px }
 aside { background:#312b2a; padding:15px 20px; border-radius:12px; color:#ffca85; align-items:flex-start; margin:20px 0 28px }
 aside svg { margin-top:4px }
 aside p { color:#e3d3c3; max-width:96ch }
-.risk { font-size:14px; color:#c3d1e7; margin-top:16px }
+.risk { font-size:14px; color:var(--text); margin-top:16px }
 .resale small { display:block; margin-top:3px }
-.resale a { width:100%; padding:12px 0; border-top:1px solid #2a3950 }
+.resale a { width:100%; padding:12px 0; border-top:1px solid var(--stroke) }
 .resale img { width:48px; height:52px; object-fit:contain }
 .resale span { margin-right:auto }
 .resale strong { color:#ffdaa1 }
@@ -456,7 +456,7 @@ output { position:sticky; bottom:15px; padding:12px; background:#d6ebff; color:#
 /* Широкое окно: список баз становится второй боковой панелью на всю высоту. */
 @media(min-width:1280px) {
   .magic-bases { display:grid; grid-template-columns:244px minmax(0,1fr); grid-template-rows:minmax(0,1fr); overflow:hidden }
-  .content { grid-area:1 / 2; overflow:auto; color:#eff4ff; line-height:1.5; font-size:15px }
+  .content { grid-area:1 / 2; overflow:auto; color:var(--text); line-height:1.5; font-size:15px }
 }
 /* The picker is a column beside the content, or a select under the title on narrow screens. */
 @media(max-width:1279px) { .magic-bases .side-picker { display:none } .inner .inline-picker { padding:0; margin-bottom:6px } }

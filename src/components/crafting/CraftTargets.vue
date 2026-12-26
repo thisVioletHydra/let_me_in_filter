@@ -76,20 +76,20 @@ function link(finished: boolean) {
 </script>
 
 <style scoped>
-.targets { margin:24px 0 36px; padding:clamp(14px,2vw,26px); background:#1c293e; border:1px solid #384863; border-radius:18px }
+.targets { margin:24px 0 36px; padding:clamp(14px,2vw,26px); background:var(--card); border:1px solid var(--stroke); border-radius:18px }
 h3 { margin:0 }
 button { display:flex; gap:8px; align-items:center }
-button, input, a { font:inherit; color:#dbeaff }
+button, input, a { font:inherit; color:var(--text) }
 button { background:transparent; border:0; padding:6px 0; cursor:pointer; text-align:left }
-a { background:#30415d; padding:6px 13px; border-radius:20px; text-decoration:none; display:inline-block }
+a { background:var(--panel-raised); padding:6px 13px; border-radius:20px; text-decoration:none; display:inline-block }
 button:hover, a:hover { text-decoration:underline }
 .route { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); gap:18px; margin:22px 0 }
 .route div { display:flex; flex-direction:column; align-items:flex-start; gap:6px }
 a { margin-top:auto }
 img { width:36px; height:36px; object-fit:contain }
 svg { width:15px; flex:none }
-label, small, p { color:#b7c5dd }
-input { display:block; margin-top:6px; width:100%; box-sizing:border-box; background:#111c30; border:1px solid #435673; border-radius:9px; padding:9px }
+label, small, p { color:var(--muted) }
+input { display:block; margin-top:6px; width:100%; box-sizing:border-box; background:var(--card); border:1px solid var(--stroke); border-radius:9px; padding:9px }
 strong { color:#ffcc93 }
 .hit { color:#85e5c1 }
 </style>
