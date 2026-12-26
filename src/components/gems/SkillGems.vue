@@ -109,9 +109,13 @@ li a small { color: var(--muted); }
 .bar { grid-column: 1 / -1; height: 5px; border-radius: 99px; background: var(--panel-raised); }
 .bar i { display: block; height: 100%; border-radius: 99px; background: var(--accent); }
 @container (max-width: 700px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stats > :first-child { grid-column: 1 / -1; }
+  .panel { padding: 4px 14px 8px; }
   .columns { display: none; }
   li { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   li a { grid-template-columns: 40px 1fr auto auto; }
+  .none { grid-column: 2 / 4; }
   .label { display: block; }
   .bar { display: none; }
 }

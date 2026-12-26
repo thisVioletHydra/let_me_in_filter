@@ -7,7 +7,7 @@ import '@fontsource-variable/manrope/index.css';
 import './styles/app.css';
 import './styles/midnight.css';
 import './styles/page.css';
-import './styles/sample.css';
+import './styles/theme.css';
 
 // Сначала разбирается адрес, чтобы нужный раздел открылся сразу.
 const app = createApp(App).use(router);

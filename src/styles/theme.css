@@ -1,0 +1,20 @@
+/* Общая тема: спокойные карточки и один акцентный цвет. */
+:root {
+  --canvas: #0e1322;
+  --panel: #131a2c;
+  --panel-raised: #222b45;
+  --well: #0b101d;
+  --card: #151d31;
+  --stroke: #232d47;
+  --line: #222b44;
+  --accent: #9d8fff;
+  --accent-solid: #6c5ce7;
+  --accent-wash: #232144;
+  --gold: #ffd18b;
+  --gain: #5fe0a8;
+  --loss: #ff8f86;
+  --hero: linear-gradient(150deg, #7a68f5, #4b3bb8);
+  --shadow: none;
+}
+#app, #app .topbar { background: var(--well); }
+#app .topbar { border-bottom: 1px solid var(--stroke); }

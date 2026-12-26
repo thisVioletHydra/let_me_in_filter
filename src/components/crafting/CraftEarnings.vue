@@ -127,6 +127,8 @@ small { margin-left:8px; font-size:12px; color:var(--quiet) }
 .bar i { display:block; height:100%; border-radius:99px; background:currentColor }
 p { font-size:12px; color:var(--quiet); margin:10px 0 0 }
 @container(max-width:620px) {
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+  .stats > :first-child { grid-column:1 / -1 }
   .panel { padding:12px 8px 4px }
   table { font-size:13px }
   th,td { padding:6px 3px }
