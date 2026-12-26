@@ -22,14 +22,14 @@ export function researchOf(key: string): Research {
 function judge(key: string): Research {
   const { sources = [], popular = false } = all[key] ?? {};
   const own = sources.filter(source => source.kind !== 'general');
-  const authors = new Set(own.map(source => source.by)).size;
   const measured = new Set(own.filter(source => source.kind === 'measure').map(source => source.by)).size;
 
   if (sources.length === 0) return { percent: 0, sources, missing: 'Ещё не искали.' };
 
   if (own.length === 0) return { percent: 25, sources, missing: 'Есть только общее по лиге. Нужен стример или сайт именно про этот маршрут.' };
 
-  if (measured === 0 && authors < 2) return { percent: 50, sources, missing: 'Нужен замер заработка или второй независимый автор.' };
+  // Two people describing a run say nothing about what it pays, so without a measurement a route stays at half.
+  if (measured === 0) return { percent: 50, sources, missing: 'Дохода никто не замерил.' };
 
   if (!popular || measured < 3) return { percent: 75, sources, missing: 'До 100% нужно: маршрут сейчас массово гоняют и есть замеры трёх разных авторов.' };
 
