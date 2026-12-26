@@ -8,7 +8,7 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ title: string, hero?: boolean, href?: string, tone?: 'violet' | 'gold' | 'green' | 'blue' }>();
+defineProps<{ title: string, hero?: boolean, href?: string, tone?: 'violet' | 'gold' | 'green' | 'blue' | 'red' }>();
 </script>
 
 <style scoped>
@@ -23,6 +23,7 @@ defineProps<{ title: string, hero?: boolean, href?: string, tone?: 'violet' | 'g
 .gold { background: #ffc25c26; color: var(--gold); }
 .green { background: #4fd99f26; color: var(--gain); }
 .blue { background: #5aa9ff26; color: #6db3ff; }
+.red { background: #ff7b7b26; color: var(--loss); }
 .hero { border: 0; background: var(--hero); color: white; }
 .hero :is(.title, .hint) { color: #e4e0ff; }
 .hero .chip { background: #ffffff2e; color: white; }

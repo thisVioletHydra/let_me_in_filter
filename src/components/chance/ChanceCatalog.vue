@@ -3,11 +3,28 @@
     <div class="board page-body">
       <header class="page-head">
         <h1>Сфера удачи</h1>
-        <span v-if="orbPrice">Одна сфера ≈ <CatalogPrice compact :rates="rates" :divines="orbPrice" /></span>
         <button @click="emit('equipment')">Вся экипировка</button>
         <button aria-label="Все предметы" @click="emit('back')">← Все предметы</button>
       </header>
       <p>Для обычных белых баз. Сфера может уничтожить предмет. По умолчанию отмечены базы с уникальными предметами от 1 DIV, дорогие идут первыми.</p>
+      <div class="stats">
+        <StatCard title="Дороже всех подтверждённых" hero>
+          <CatalogPrice v-if="jackpot?.price" compact :rates="rates" :divines="jackpot.price" />
+          <template v-else>—</template>
+          <template #hint>{{ jackpot?.name }}</template>
+          <template #icon><img v-if="jackpot?.icon" :src="jackpot.icon" alt="" referrerpolicy="no-referrer"></template>
+        </StatCard>
+        <StatCard v-if="orbPrice" title="Одна сфера" tone="gold">
+          <CatalogPrice compact :rates="rates" :divines="orbPrice" />
+          <template #hint>Orb of Chance</template>
+          <template #icon><img v-if="spriteFor('Orb of Chance')" :src="spriteFor('Orb of Chance')" alt=""></template>
+        </StatCard>
+        <StatCard title="Баз в фильтре" tone="violet">
+          {{ bases.length }}
+          <template #hint>из {{ catalog.length }}</template>
+          <template #icon><ListChecks :size="22" /></template>
+        </StatCard>
+      </div>
       <label><Search :size="17" /><input ref="search" v-model="query" @input="selected = ''" type="search" placeholder="База или уникальный предмет · Heavy Belt, Headhunter…" aria-label="Поиск базы или уникального предмета" @keydown.esc="query = ''"><kbd>/</kbd></label>
       <div class="preset">
         <strong>В фильтре · {{ bases.length }} из {{ catalog.length }}</strong>
@@ -71,7 +88,7 @@ import type { ExchangeRates } from '#market/economy';
 import type { TierItem } from '../../market/price-tiers.ts';
 import type { CatalogItem } from '../../studio/catalog/catalog.ts';
 
-import { ArrowRight, Search } from 'lucide-vue-next';
+import { ArrowRight, ListChecks, Search } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { items as prices, fetchedAt } from '../../data/uniques.json';
 import { chanceStatus, evidence, reportFor } from '../../studio/rules/chance-evidence.ts';
@@ -86,6 +103,7 @@ import { uniqueSource } from '../../studio/catalog/item-source.ts';
 import CatalogPrice from '../catalog/CatalogPrice.vue';
 import ItemSidebar from '../item/ItemSidebar.vue';
 import PriceLine from '../item/PriceLine.vue';
+import StatCard from '../shared/StatCard.vue';
 
 const props = defineProps<{
   items: (CatalogItem & { price?: number })[],
@@ -135,6 +153,7 @@ const catalog = recipes.map(({ base, names }) => {
 
   return { base, targets, listed: listed.length > 0, ru: targets[0].guide?.base };
 });
+const jackpot = catalog.flatMap(row => row.targets.filter(target => target.status === 'listed')).sort((a, b) => (b.price ?? 0) - (a.price ?? 0))[0];
 const rows = computed(() => {
   const term = query.value.trim().toLowerCase();
 

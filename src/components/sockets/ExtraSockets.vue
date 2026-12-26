@@ -5,6 +5,23 @@
       <button @click="emit('back')">← Все предметы</button>
     </header>
     <p>Белые и синие с лишней дыркой, ilvl {{ data.level }}+, без проклятия: {{ kept }} баз, которые стоит поднять. Сверху самое дорогое. Нажми на цену, откроется такой же поиск на трейде.</p>
+    <div class="stats">
+      <StatCard v-if="cards[0]" title="Дороже всех" hero>
+        <Money :unit="units[dearest.currency]" label>{{ dearest.amount }}</Money>
+        <template #hint>{{ cards[0].name }} · {{ cards[0].category }}</template>
+        <template #icon><img :src="cards[0].icon" alt="" referrerpolicy="no-referrer"></template>
+      </StatCard>
+      <StatCard title="Баз стоит поднять" tone="green">
+        {{ kept }}
+        <template #hint>из {{ total }}, от {{ floor }} chaos</template>
+        <template #icon><CircleDot :size="22" /></template>
+      </StatCard>
+      <StatCard title="Цены сняты" tone="violet">
+        {{ checkedShort }}
+        <template #hint>лоты продавцов, не продажи</template>
+        <template #icon><CalendarDays :size="22" /></template>
+      </StatCard>
+    </div>
     <div class="cards">
       <article v-for="card in cards" :key="card.name">
         <div class="tile" :data-peek="card.name"><img :src="card.icon" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false"></div>
@@ -58,12 +75,13 @@
 <script setup lang="ts">
 import type { Rule } from '#filter/core/studio';
 
-import { CircleDot, Shield } from 'lucide-vue-next';
+import { CalendarDays, CircleDot, Shield } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { extraSockets, socketTrade } from '../../studio/guides/extra-sockets.ts';
 import { labelStyle } from '../../studio/preview/studio-look.ts';
 
 import Money from '../shared/Money.vue';
+import StatCard from '../shared/StatCard.vue';
 import catalog from '../../data/socket-bases.json';
 import prices from '../../data/socket-prices.json';
 import TradeMark from '../shared/TradeMark.vue';
@@ -79,6 +97,7 @@ type Price = { amount: number, currency: string, chaos: number };
 const floor = 10;
 const byName = prices.bases as Record<string, { normal: Price, magic: Price }>;
 const checked = new Date(prices.checked).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+const checkedShort = new Date(prices.checked).toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' });
 const units: Record<string, 'Chaos' | 'Exalted' | 'Divine'> = { chaos: 'Chaos', ex: 'Exalted', div: 'Divine' };
 const money = (price: Price) => `${price.amount} ${price.currency}`;
 const best = (name: string) => Math.max(byName[name].normal.chaos, byName[name].magic.chaos);
@@ -88,6 +107,8 @@ const cards = catalog.flatMap((group) => (group.bases as { name: string, note?: 
   .filter((base) => best(base.name) >= floor)
   .map((base) => ({ ...base, category: group.title, sockets: group.sockets, price: byName[base.name], top: best(base.name) })))
   .sort((a, b) => b.top - a.top);
+const top = cards[0]?.price;
+const dearest = top && top.magic.chaos > top.normal.chaos ? top.magic : top?.normal ?? { amount: 0, currency: 'chaos', chaos: 0 };
 const names = catalog.flatMap((group) => group.bases.map((base) => base.name));
 const total = names.length;
 const dropped = names.filter((name) => best(name) < floor);
@@ -103,7 +124,7 @@ const looks = computed(() => [
 </script>
 
 <style scoped>
-.sockets { grid-area:2 / 2 / 3 / -1; min-width:0; overflow:auto; container-type:inline-size; color:var(--text); background:var(--card); line-height:1.5; font-size:15px }
+.sockets { grid-area:2 / 2 / 3 / -1; min-width:0; overflow:auto; container-type:inline-size; color:var(--text); background:var(--well); line-height:1.5; font-size:15px }
 .page-head { justify-content:space-between }
 h1,h2,p { margin:0 }
 h2 { font-size:19px; font-weight:600; line-height:1.25 }
@@ -111,6 +132,7 @@ p { color:var(--quiet); font-size:14px }
 small { display:block; font-size:12.5px; color:var(--quiet) }
 button { border:1px solid var(--stroke); background:var(--card); color:var(--text); padding:7px 13px; border-radius:11px; font:inherit; font-size:14px; cursor:pointer }
 ul { list-style:none; margin:0; padding:0 }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; margin-top:16px }
 .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr)); gap:12px; margin-block:16px 10px }
 article { display:grid; grid-template-columns:72px minmax(0,1fr); align-content:space-between; gap:10px 12px; align-items:center; padding:12px; background:var(--card); border:1px solid var(--stroke); border-radius:20px }
 .tile { display:grid; place-items:center; background:var(--well); border-radius:14px; align-self:stretch; min-height:92px }
@@ -142,6 +164,8 @@ thead th { color:var(--quiet); font-size:13px }
 td { text-align:center; font-size:20px; width:13% }
 @media (max-width:800px) { .sockets { grid-area:2 / 1 } }
 @container (max-width:520px) {
+  .stats { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+  .stats > :first-child { grid-column:1 / -1 }
   article { grid-template-columns:64px minmax(0,1fr); padding:10px; border-radius:16px }
   .tile { min-height:72px }
   .tile img { width:52px; height:70px }

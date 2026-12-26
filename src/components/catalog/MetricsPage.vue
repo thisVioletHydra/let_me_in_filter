@@ -6,11 +6,13 @@
     </header>
     <p class="lead">Насколько свежий каждый раздел. Цены биржи и уникальных сайт забирает сам каждые 30 минут, остальное обновляется руками.</p>
 
-    <ul class="totals" aria-label="Итого">
-      <li v-for="state in states" :key="state.id" :class="state.id">
-        <b>{{ counts[state.id] }}</b><span>{{ state.title }}</span><small>{{ state.hint }}</small>
-      </li>
-    </ul>
+    <div class="totals" role="group" aria-label="Итого">
+      <StatCard v-for="state in states" :key="state.id" :title="state.title" :tone="state.tone">
+        {{ counts[state.id] }}
+        <template #hint>{{ state.hint }}</template>
+        <template #icon><component :is="state.icon" :size="22" /></template>
+      </StatCard>
+    </div>
 
     <section aria-labelledby="farm-title">
       <h2 id="farm-title">Стратегии фарма <small>{{ farm.length }}</small></h2>
@@ -50,18 +52,20 @@
 <script setup lang="ts">
 import type { Freshness, MetricRow, Stamp } from '../../studio/guides/metrics.ts';
 
+import { CircleCheck, Clock, TriangleAlert } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useExchange } from '../../composables/use-exchange.ts';
 import { freshness, rowFreshness, updateQueue, verdicts } from '../../studio/guides/metrics.ts';
 import { farmMetrics, metricRows } from '../../studio/guides/metrics-rows.ts';
+import StatCard from '../shared/StatCard.vue';
 
 const props = defineProps<{ marketFetched: string | undefined, categories: string[] }>();
 const emit = defineEmits<{ back: [], open: [group: string, category?: string] }>();
 
 const states = [
-  { id: 'fresh', title: 'свежие', hint: 'руками до 3 дней, авто до 2 часов' },
-  { id: 'aging', title: 'стареют', hint: 'руками до 8 дней, авто до суток' },
-  { id: 'stale', title: 'залежались', hint: 'всё, что старше' },
+  { id: 'fresh', title: 'Свежие', tone: 'green', icon: CircleCheck, hint: 'руками до 3 дней, авто до 2 часов' },
+  { id: 'aging', title: 'Стареют', tone: 'gold', icon: Clock, hint: 'руками до 8 дней, авто до суток' },
+  { id: 'stale', title: 'Залежались', tone: 'red', icon: TriangleAlert, hint: 'всё, что старше' },
 ] as const;
 const titles: Record<Freshness, string> = { fresh: 'свежий', aging: 'стареет', stale: 'залежался' };
 
@@ -121,9 +125,6 @@ h2 small { color: var(--quiet); font-weight: 400; }
 .hint { margin: 2px 0 10px; font-size: 13px; }
 ul, ol { list-style: none; margin: 0; padding: 0; }
 .totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
-.totals li { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; align-items: baseline; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
-.totals b { font-size: 28px; color: var(--tone); }
-.totals small { grid-column: 1 / -1; color: var(--quiet); font-size: 12px; }
 .fresh { --tone: var(--success); }
 .aging { --tone: #ffda9c; }
 .stale { --tone: var(--danger); }
@@ -147,9 +148,9 @@ ol.farm { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)
 @media (max-width: 800px) { .metrics { grid-area: 2 / 1; } }
 @container (max-width: 520px) {
   .totals { gap: 6px; }
-  .totals li { grid-template-columns: 1fr; padding: 8px 10px; font-size: 13px; }
-  .totals small { display: none; }
-  .totals b { font-size: 22px; }
+  .totals :deep(.stat) { min-height: 0; padding: 10px; border-radius: 14px; }
+  .totals :deep(.title) { padding: 0; font-size: 11px; }
+  .totals :deep(:is(.hint, .chip)) { display: none; }
   ol button { flex-wrap: wrap; }
   .stamps { flex-basis: 100%; justify-content: flex-start; padding-left: 19px; text-align: left; }
 }
