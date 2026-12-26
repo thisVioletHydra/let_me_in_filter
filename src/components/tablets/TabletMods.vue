@@ -21,8 +21,12 @@
         </button>
       </div>
 
+      <TabletTop :type="type" />
       <TabletSieve :type="type" />
-      <TabletOffers :item="type" />
+      <details class="all-mods">
+        <summary>Замеры обычных сочетаний</summary>
+        <TabletOffers :item="type" />
+      </details>
 
       <details class="all-mods">
       <summary>Все моды табличек</summary>
@@ -79,6 +83,7 @@ import data from '../../data/tablet-mods.json';
 import TabletModRow from './TabletModRow.vue';
 import TabletOffers from './TabletOffers.vue';
 import TabletSieve from './TabletSieve.vue';
+import TabletTop from './TabletTop.vue';
 
 // The unique database is heavy, so it loads only when asked for.
 const TabletUniques = defineAsyncComponent(() => import('./TabletUniques.vue'));
@@ -135,7 +140,7 @@ summary { cursor: pointer; color: var(--accent); margin-bottom: 14px; }
 .types { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
 .types button { display: grid; justify-items: center; align-content: center; gap: 4px; width: 92px; min-height: 80px; padding: 8px 4px; border-radius: 22px; font-size: 11.5px; font-weight: 600; }
 .types img { width: 34px; height: 40px; object-fit: contain; }
-.all-mods { margin-top: 40px; }
+.all-mods { margin-top: 28px; }
 @container (max-width: 700px) { .columns, .wide { grid-template-columns: minmax(0, 1fr); } .types button { width: 76px; border-radius: 16px; } }
 @media (max-width: 800px) { .tablet-page { grid-area: 2 / 1; } }
 </style>

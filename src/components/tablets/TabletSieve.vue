@@ -18,6 +18,13 @@
       <span>RU</span><RegexField :value="universalTabletQuery('RU')" />
       <span>EN</span><RegexField :value="universalTabletQuery('EN')" />
     </div>
+    <template v-if="!rank">
+      <p class="extra">И отдельно: случайное свойство дорогое только на Irradiated, Abyss и Delirium.</p>
+      <div class="queries">
+        <span>RU</span><RegexField :value="randomTabletQuery.RU" />
+        <span>EN</span><RegexField :value="randomTabletQuery.EN" />
+      </div>
+    </template>
   </section>
 </template>
 
@@ -25,7 +32,7 @@
 import { computed } from 'vue';
 
 import data from '../../data/tablet-mods.json';
-import { universalTabletQuery } from '../../studio/guides/tablet-offers.ts';
+import { randomTabletQuery, universalTabletQuery } from '../../studio/guides/tablet-offers.ts';
 import ModTerm from '../shared/ModTerm.vue';
 import RegexField from '../shared/RegexField.vue';
 import { statName } from './stat-name.ts';
@@ -42,6 +49,7 @@ const rank = computed(() => guide.ranks.find(entry => entry.type === type));
 .queries :deep(.regex-field) { padding-block: 7px; }
 .queries :deep(code) { font-size: 15px; }
 .queries + p { margin-top: 14px; }
+.extra { margin: 14px 0 10px; }
 p { margin: 0; font-size: 12.5px; color: var(--muted); }
 ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 8px 20px; margin: 18px 0 12px; padding: 0; list-style: none; }
 li { display: flex; align-items: center; gap: 12px; font-size: 13px; }

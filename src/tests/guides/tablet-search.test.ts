@@ -1,4 +1,5 @@
-import { offers, stashQuery, universalTabletQuery } from '../../studio/guides/tablet-offers.ts';
+import { offers, randomTabletQuery, stashQuery, universalTabletQuery } from '../../studio/guides/tablet-offers.ts';
+import { isPrefix, topRows } from '../../studio/guides/tablet-top.ts';
 
 import data from '../../data/tablet-mods.json' with { type: 'json' };
 import assert from 'node:assert/strict';
@@ -79,4 +80,15 @@ test('every search fits the game field', () => {
 
 test('every ranked property has its English game wording', () => {
   for (const mod of offers.flatMap(row => row.mods)) assert.match(mod.stat, /^[A-Za-z ]+$/u);
+});
+
+test('the expensive list stays within two prefixes and two suffixes and lights its own tablet', () => {
+  for (const [index, row] of topRows.entries()) {
+    assert.ok(index === 0 || topRows[index - 1].chaos >= row.chaos);
+    assert.ok(row.mods.filter(mod => isPrefix(mod.stat)).length <= 2);
+    assert.ok(row.mods.filter(mod => !isPrefix(mod.stat)).length <= 2);
+    for (const query of Object.values(row.regex)) assert.ok(query.length <= 250, query);
+  }
+
+  assert.ok(randomTabletQuery.RU.length <= 250);
 });

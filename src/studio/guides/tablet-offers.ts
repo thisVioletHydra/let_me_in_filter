@@ -49,13 +49,18 @@ export const offers = snapshot.offers.map(offer => {
 }).sort((a, b) => b.divines - a.divines);
 
 // Each quoted group must match the item, even if the matches are on different lines.
-// Unique league mods identify their own tablet. Gold and random modifiers require
-// an explicit type check because they also roll on unrelated tablets.
-// Only what is worth 10 Chaos or more. A property that sells alone stands in both groups,
-// the others need a partner: one from the first group and one from the second.
+// Gold and unique league mods identify their own tablet. Only what is worth 10 Chaos or more.
+// A property that sells alone stands in both groups, the others need a partner:
+// one from the first group and one from the second.
 const universalTerms = {
-  RU: ['литк', 'ды дополн|вый реликт|случайн|10%.*кристал|предзн|35%.*зол|20%.*ва предметов', 'ды дополн|вый реликт|случайн|10%.*кристал|в жертву|для обновл|снова на|стать редк|30%.*стопок оск|60%.*сти предметов'],
-  EN: ['tablet', 'allow rer|l verisium rem|random|10%.*crystal|omen|35%.*gold f|20%.*ntity of items dr', 'allow rer|l verisium rem|random|10%.*crystal|sacrif|^rerol|sooner|evived.*rare|30%.*um spl|60%.*rarity of items dr'],
+  RU: ['литк', 'ды дополн|вый реликт|10%.*крист|(19|20)%.*глуб|2[456]%.*ов зерк|(6.|70)%.*предзн|предзн|35%.*зол|20%.*ва предметов', 'ды дополн|вый реликт|10%.*крист|(19|20)%.*глуб|2[456]%.*ов зерк|(6.|70)%.*предзн|в жертву|для обновл|30%.*оп оск|60%.*сти пред'],
+  EN: ['tablet', 'allow rer|um rem|10%.*crystal|(19|20)%.*dept|2[456]%.*or sh|(6.|70)%.*omen|omen|35%.*gold f|20%.*ntity of items dr', 'allow rer|um rem|10%.*crystal|(19|20)%.*dept|2[456]%.*or sh|(6.|70)%.*omen|sacrif|^rerol|30%.*um spl|60%.*rarity of items dr'],
+};
+
+// A random property is expensive on three types only, so it is a query of its own.
+export const randomTabletQuery = {
+  RU: '"случайн" "зараж|бездн|делириум"',
+  EN: '"random" "irradiated|abyss|delirium"',
 };
 
 export function universalTabletQuery(language: keyof typeof universalTerms) {
