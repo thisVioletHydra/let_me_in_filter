@@ -1,7 +1,7 @@
 import { slug } from './slug.ts';
 
 // Адреса разделов без # и =: /<раздел>/<подраздел>, /<раздел>/item/<предмет>, /craft/<база>/<стратегия>.
-export const craftGroup = 'Магические базы';
+export const craftGroup = 'Базы под крафт';
 
 const allGroup = slug('Все предметы');
 

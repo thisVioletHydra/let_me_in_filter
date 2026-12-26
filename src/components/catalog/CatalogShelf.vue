@@ -15,7 +15,7 @@
     <button class="unique-link" :aria-pressed="group === 'Уникальные'" @click="emit('open', 'Уникальные')">
       <Shield :size="18" /> Уникальные
     </button>
-    <button :aria-pressed="group === 'Магические базы'" @click="emit('open', 'Магические базы')"><WandSparkles :size="18" /> Магические базы</button>
+    <button :aria-pressed="group === 'Базы под крафт'" @click="emit('open', 'Базы под крафт')"><WandSparkles :size="18" /> Базы под крафт</button>
     <button :aria-pressed="group === 'Diamond Jewels'" @click="emit('open', 'Diamond Jewels')"><Diamond :size="18" /> Diamond Jewels</button>
     <button :aria-pressed="group === 'Таблички'" @click="emit('open', 'Таблички')"><Layers :size="18" /> Таблички</button>
     <button :aria-pressed="group === 'Лишние дырки'" @click="emit('open', 'Лишние дырки')"><CircleDot :size="18" /> Лишние дырки</button>

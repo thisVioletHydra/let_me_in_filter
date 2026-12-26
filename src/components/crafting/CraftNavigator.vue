@@ -23,18 +23,20 @@
 import { targets } from '../../studio/crafting/targets.ts';
 
 import bases from '../../data/magic-bases.json';
+import { physBases } from '../../data/craft-trees.ts';
 
 defineProps<{ current: string }>();
 const emit = defineEmits<{ choose: [name: string] }>();
 const items = [
   ...bases.map(item => ({ ...item, hint: item.focus ? item.target : 'Продажа базы' })),
   { base: 'Elegant Crossbow', ru: 'Изящный самострел', kind: 'crossbow', level: 75, hint: 'Дерево: скорость атаки и физический урон' },
+  ...physBases.filter(row => !bases.some(item => item.base === row.base)),
   ...targets.filter(row => !bases.some(item => item.base === row.base)).map(item => ({ ...item, hint: item.input.RU })),
 ];
 const groups = [
   { title: 'Броня', kinds: ['boots', 'gloves', 'helm'] },
   { title: 'Украшения', kinds: ['ring', 'amulet'] },
-  { title: 'Оружие', kinds: ['wand', 'physWand', 'staff', 'crossbow', 'bow', 'dagger'] },
+  { title: 'Оружие', kinds: ['wand', 'physWand', 'staff', 'crossbow', 'bow', 'dagger', 'sword'] },
 ].map(group => ({ title: group.title, items: items.filter(item => group.kinds.includes(item.kind)) }));
 
 function art(base: string) {

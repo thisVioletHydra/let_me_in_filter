@@ -26,7 +26,7 @@ export function metricRows(marketFetched: string | undefined, categories: string
 
   return [
     row('uniques', 'Уникальные', [uniques]),
-    row('magic', 'Магические базы', [by('Цены', craftPriced)]),
+    row('magic', 'Базы под крафт', [by('Цены', craftPriced)]),
     row('jewels', 'Diamond Jewels', [by('Данные', dates.jewels)]),
     row('tablets', 'Таблички', [by('Цены', tabletOffers.date), by('Сверка', tabletMods.updated)]),
     row('sockets', 'Лишние дырки', [by('Цены', socketPrices.checked)]),

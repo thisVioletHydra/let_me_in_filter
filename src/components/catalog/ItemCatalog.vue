@@ -20,7 +20,7 @@
     <section v-show="!standalone" class="collection page-body">
       <div class="heading page-head">
         <select v-model="group" aria-label="Категория" @change="browse(group)">
-          <option>Уникальные</option><option>Магические базы</option><option>Diamond Jewels</option><option>Лишние дырки</option><option>Таблички</option><option>Стратегии фарма</option><option value="Экипировка">Сфера удачи</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option value="Уровни карт">Что скрыто на картах</option><option>Метрики</option>
+          <option>Уникальные</option><option>Базы под крафт</option><option>Diamond Jewels</option><option>Лишние дырки</option><option>Таблички</option><option>Стратегии фарма</option><option value="Экипировка">Сфера удачи</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option value="Уровни карт">Что скрыто на картах</option><option>Метрики</option>
           <option v-for="name in [...shortcuts.map(entry => entry.name), ...categories.map(([key]) => key)]" :key="name" :value="name">{{ name }}</option>
         </select>
         <h1>{{ category || group }}</h1><small aria-live="polite">{{ results.length }}</small>
@@ -160,7 +160,7 @@ const field = useTemplateRef<HTMLInputElement>('field');
 const tiles = useTemplateRef<HTMLElement>('tiles');
 const query = ref('');
 onMounted(prefetchSections);
-const magic = computed(() => group.value === 'Магические базы');
+const magic = computed(() => group.value === 'Базы под крафт');
 const sockets = computed(() => group.value === 'Лишние дырки');
 const progression = computed(() => group.value === 'Уровни карт');
 const kulemak = computed(() => group.value === 'Кольцо Кулемака');
@@ -366,7 +366,7 @@ function navigate(event: KeyboardEvent): void {
   void nextTick(() => tiles.value?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' }));
 }
 
-defineExpose({ openItem, openCraft: () => open('Магические базы'), openRules: () => open('Уровни карт'), focus: () => {
+defineExpose({ openItem, openCraft: () => open('Базы под крафт'), openRules: () => open('Уровни карт'), focus: () => {
   inspecting.value = false;
   void nextTick(() => {
     const view = areaView.value ?? chanceView.value ?? uniques.value;

@@ -128,3 +128,62 @@ export const craftTrees: CraftTree[] = [{
     ],
   },
 }];
+
+// Белые базы под % физического урона: крафтим до синей и продаём. Тиры сверены с PoE2DB.
+export const physBases = [
+  { base: 'Holy Longsword', ru: 'Святой длинный меч', level: 82, kind: 'sword', hint: '% физ. урона на продажу', melee: 5, source: 'https://poe2db.tw/us/Two_Hand_Swords#ModifiersCalc' },
+  { base: 'Ornate Knife', ru: 'Украшенный нож', level: 82, kind: 'dagger', hint: '% физ. урона на продажу', melee: 4, source: 'https://poe2db.tw/us/Daggers#ModifiersCalc' },
+];
+
+export function physTree({ base, ru, level, melee, source }: typeof physBases[number]): CraftTree {
+  const physical: Term = { EN: '(135–179)% increased Physical Damage', RU: '(135–179)% увеличение физического урона' };
+  const levels: Term = { EN: '+' + melee + ' to Level of all Melee Skills', RU: '+' + melee + ' к уровню всех умений ближнего боя' };
+
+  return {
+    title: base + ' · % физ. урона на продажу',
+    note: 'Дорогой меч или нож делает одно свойство: % физического урона. Оно выпадает редко, большинство баз уйдёт в мусор. Крафтить дальше синей не нужно.',
+    source,
+    root: {
+      id: 'base',
+      use: [],
+      art: 'magic-bases/' + base.replaceAll(' ', '_') + '.webp',
+      title: 'Белая база',
+      result: base + ' · ' + ru + ', уровень предмета ' + level + '+.',
+      details: [
+        'С 82 уровня возможен лучший тир: 170–179% физического урона.',
+        'Белую exceptional с лишними гнёздами не крафти, продавай как есть.',
+        'Не оскверняй.',
+      ],
+      branches: [{ when: 'Шаг 1', node: {
+        id: 'transmute',
+        use: ['Perfect Orb of Transmutation'],
+        result: 'Станет синей с одним свойством.',
+        details: ['Можно взять Greater Orb of Transmutation: дешевле, но слабые тиры выпадают чаще.'],
+        branches: [{ when: 'Всегда', node: {
+          id: 'augment',
+          use: ['Perfect Orb of Augmentation'],
+          result: 'Добавит второе свойство. Зажми Alt и смотри тиры.',
+          find: [physical, levels],
+          details: ['У свойств T1 лучший. Нужен % физического урона T1–T3, это от 135%.'],
+          branches: [
+            { when: '% физ. урона T1–T3', node: {
+              id: 'sell', use: [], title: 'Продавай синим', tone: 'good',
+              result: 'Дальше ничего не кидай. Уровни умений ближнего боя добавляют цены.',
+              details: ['Перед продажей глянь похожие лоты на торговой площадке.'],
+            } },
+            { when: 'Только плоский физ. урон', node: {
+              id: 'flat', use: ['Perfect Regal Orb'], title: 'Продать дешевле или рискнуть',
+              result: 'Perfect Regal Orb может добавить % физического урона. Шанс маленький.',
+              details: ['Если лоты с таким плоским уроном уже что-то стоят, надёжнее продать как есть.'],
+            } },
+            { when: 'Мимо', node: {
+              id: 'trash', use: [], title: 'Выбросить', tone: 'trash',
+              result: 'Следующая база дешевле, чем спасать эту.',
+              details: ['Сам белый предмет стоит мало.'],
+            } },
+          ],
+        } }],
+      } }],
+    },
+  };
+}

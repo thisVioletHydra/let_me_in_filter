@@ -3,7 +3,7 @@
     <CraftNavigator class="side-picker" :current="current" @choose="choose" />
     <div class="content"><div class="inner page-body">
       <header class="page-head">
-        <div><h1>Магические базы</h1></div>
+        <div><h1>Базы под крафт</h1></div>
         <div class="tools">
           <button @click="emit('back')">← Все предметы</button>
         </div>
@@ -27,6 +27,7 @@
             <h2>{{ special.title }}</h2>
             <p>{{ special.note }}</p>
             <CraftTree :key="current" :root="special.root" :market="market" :sprite-for="spriteFor" />
+            <PhysLinks v-if="phys" :base="phys" :league="league" :source="special.source" />
           </template>
           <template v-else>
           <h2>{{ routes.length > 1 ? 'Выбор стратегии' : 'Стратегия' }}</h2>
@@ -36,7 +37,12 @@
             </button>
           </nav>
           <CraftTree v-if="tree" :key="current + mode" :root="tree" :market="market" :sprite-for="spriteFor" />
-          <EssenceCrafts v-if="direct" :key="current" :found="current" :league="league" :snapshot="snapshot" :sprite-for="spriteFor" @copy="copy" />
+          <template v-if="mode === 'phys' && phys && physRoute">
+            <p>{{ physRoute.note }}</p>
+            <CraftTree :key="current + mode" :root="physRoute.root" :market="market" :sprite-for="spriteFor" />
+            <PhysLinks :base="phys" :league="league" :source="physRoute.source" />
+          </template>
+          <EssenceCrafts v-else-if="direct" :key="current" :found="current" :league="league" :snapshot="snapshot" :sprite-for="spriteFor" @copy="copy" />
           <template v-else-if="mode !== 'sell'">
             <article v-if="recipe" :key="current + mode">
               <div class="heading">
@@ -104,7 +110,8 @@ import type { CraftNode } from '../../data/craft-trees.ts';
 import { extractItem } from '#studio/preview/extractor';
 import { AlertTriangle, ChevronDown, ClipboardPaste, Copy, Diamond, ExternalLink, Scan, Share2, Star } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
-import { craftTrees } from '../../data/craft-trees.ts';
+import { craftTrees, physBases, physTree } from '../../data/craft-trees.ts';
+import { baseRecipe } from '../../studio/crafting/base-recipe.ts';
 import { recipeTree } from '../../studio/crafting/recipe-tree.ts';
 import { sieves } from '../../studio/crafting/sieves.ts';
 import { crossbow } from '../../studio/crafting/crossbow.ts';
@@ -121,6 +128,7 @@ import CraftMarket from './CraftMarket.vue';
 import CraftProfit from './CraftProfit.vue';
 import CraftTree from './CraftTree.vue';
 import CraftSieve from './CraftSieve.vue';
+import PhysLinks from './PhysLinks.vue';
 import crafts from '../../data/magic-crafts.json';
 import bases from '../../data/magic-bases.json';
 import TradeMark from '../shared/TradeMark.vue';
@@ -130,7 +138,7 @@ const { league = snapshotLeague } = defineProps<{ league?: string, market: Marke
 const emit = defineEmits<{ back: [] }>();
 const snapshot = computed(() => league === snapshotLeague);
 type Base = typeof bases[number];
-type Mode = 'blue' | 'white' | 'direct' | 'sell';
+type Mode = 'blue' | 'white' | 'direct' | 'sell' | 'phys';
 const guide = ref<HTMLElement>();
 
 const mode = ref<Mode>('blue');
@@ -150,19 +158,26 @@ const resale = [
   { ...bases.find(base => base.kind === 'bow')!, stat: '1509134228', min: 160, target: 'От 160% физического урона', prices: '6 / 7 / 7 Divine' },
   ...bases.filter(base => !base.focus),
 ];
-const special = computed(() => current.value === crossbow.base ? craftTrees[0] : undefined);
-const parsed = computed(() => extractItem(raw.value, [...bases, ...targets, crossbow].flatMap(base => [base.base, base.ru])));
+const phys = computed(() => physBases.find(row => row.base === current.value));
+const physRoute = computed(() => phys.value ? physTree(phys.value) : undefined);
+// У этих баз нет других рецептов, поэтому дерево занимает всю страницу.
+const special = computed(() => {
+  if (current.value === crossbow.base) return craftTrees[0];
+
+  return bases.some(row => row.base === current.value) ? undefined : physRoute.value;
+});
+const parsed = computed(() => extractItem(raw.value, [...bases, ...targets, ...physBases, crossbow].flatMap(base => [base.base, base.ru])));
 const target = computed(() => targets.find(row => row.base === parsed.value?.base || row.ru === parsed.value?.base));
 const match = computed(() => bases.find(base => base.base === parsed.value?.base || base.ru === parsed.value?.base));
 const active = computed(() => bases.find(row => row.base === current.value) ?? bases[0]);
 const single = computed(() => targets.find(row => row.base === current.value) ?? essenceCrafts.find(row => row.name === current.value));
 const item = computed(() => {
-  if (special.value) return crossbow;
+  if (special.value) return phys.value ?? crossbow;
 
   return targets.find(row => row.base === current.value) ?? active.value;
 });
 const displayName = computed(() => item.value.base);
-const itemLevel = computed(() => item.value.level);
+const itemLevel = computed(() => mode.value === 'phys' && phys.value ? phys.value.level : item.value.level);
 const routes = computed(() => {
   const list: { id: Mode, label: string, goal: string }[] = [];
   const base = active.value;
@@ -181,22 +196,11 @@ const routes = computed(() => {
 
   if (resale.some(row => row.base === current.value)) list.push({ id: 'sell', label: 'Продажа', goal: 'Оценить исходную базу' });
 
+  if (phys.value) list.push({ id: 'phys', label: 'Белая база', goal: '% физ. урона, продать синим' });
+
   return list;
 });
-const recipe = computed(() => {
-  if (white.value && active.value.kind === 'boots') return crafts.whiteBoots;
-
-  if (white.value && active.value.kind === 'wand') return crafts.white;
-
-  if (white.value && active.value.compOnly) {
-    const weapon = active.value.kind === 'staff' ? crafts.staff : crafts.crossbow;
-    const prepare = [ 'Greater Orb of Transmutation', 'Проверка префикса и суффикса', 'Примени сферу превращения и сферу усиления. Зажми Alt. Слабый префикс урона — остановись. Если скорости ещё нет и один суффикс можно заменить, переходи к сущности.' ];
-
-    return { ...weapon, steps: [prepare, ...weapon.steps] };
-  }
-
-  return crafts[active.value.kind as keyof typeof crafts];
-});
+const recipe = computed(() => baseRecipe(active.value, white.value));
 
 // белый жезл и белая обувь отбираются внутри шагов
 const sieveName = computed(() => {
@@ -216,7 +220,7 @@ function floor(base: Base) {
 
 // Дерево для выбранной стратегии: у «одной сущности» он из двух шагов, у остальных из рецепта.
 const tree = computed<CraftNode | undefined>(() => {
-  if (mode.value === 'sell') return undefined;
+  if (mode.value === 'sell' || mode.value === 'phys') return undefined;
 
   const start: CraftNode = {
     id: 'base',
@@ -281,13 +285,13 @@ const share = useRecipeLink({
   current,
   mode,
   routes,
-  names: [...bases, ...targets, crossbow].map(row => row.base),
+  names: [...bases, ...targets, ...physBases, crossbow].map(row => row.base),
   select: name => selectBase(name, false),
   copy: text => void copy(text),
 });
 
 watch(parsed, result => {
-  const base = match.value ?? target.value;
+  const base = match.value ?? target.value ?? physBases.find(row => row.base === parsed.value?.base || row.ru === parsed.value?.base);
 
   if (base) selectBase(base.base, result?.sample.rarity === 'Normal');
 }, { immediate: true });
@@ -322,6 +326,8 @@ const message = computed(() => {
   if (item === null || item === undefined) return 'Вставь описание целиком, включая редкость и уровень.';
 
   if (item.sample.corrupted) return 'Осквернённая база не подходит.';
+
+  if (phys.value && base === undefined) return 'Подходит по базе. Нужен уровень предмета ' + phys.value.level + '+ и % физического урона T1–T3.';
 
   if (target.value && (direct.value || base === undefined)) {
     if (item.sample.rarity !== 'Magic') return 'Для этого рецепта нужен магический предмет.';

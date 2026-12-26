@@ -10,7 +10,7 @@ import nodeTest from 'node:test';
 
 // Every section shares one frame: the menu, the header and the title must not move between them.
 // Needs an installed Chrome, or CHROME_PATH pointing at any Chromium build.
-const sections = 'Все предметы,Избранное,Уникальные,Магические базы,Diamond Jewels,Лишние дырки,Таблички,Уровни карт,Кольцо Кулемака,Алмаз суверена,Стратегии фарма,Валюта,Экипировка'.split(',');
+const sections = 'Все предметы,Избранное,Уникальные,Базы под крафт,Diamond Jewels,Лишние дырки,Таблички,Уровни карт,Кольцо Кулемака,Алмаз суверена,Стратегии фарма,Валюта,Экипировка'.split(',');
 const server = await createServer({ server: { port: 0, strictPort: false, forwardConsole: false }, logLevel: 'error' });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
 
@@ -42,7 +42,7 @@ async function frame(page: Page, section: string, width: number): Promise<string
       header: [header.left, header.top, header.width, header.height],
       title: [skipLeft ? 'sidebar' : box(heading).left, box(heading).top, style.fontSize, style.fontWeight],
     });
-  }, { skipLeft: section === 'Магические базы' && width >= 1280 });
+  }, { skipLeft: section === 'Базы под крафт' && width >= 1280 });
 }
 
 for (const width of [1728, 1280, 1024]) {

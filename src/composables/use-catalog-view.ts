@@ -6,19 +6,19 @@ import { craftGroup, viewPath } from '../studio/catalog/catalog-route.ts';
 import { unslug } from '../studio/catalog/slug.ts';
 import { readStudioState, writeStudioState } from './use-studio-state.ts';
 
-const fixedSections = ['Все предметы', 'Избранное', 'Недавние', 'Уникальные', craftGroup, 'Diamond Jewels', 'Лишние дырки', 'Таблички', 'Стратегии фарма', 'Кольцо Кулемака', 'Алмаз суверена', 'Уровни карт', 'Мои базы', 'Крафт-дерево', 'Метрики'];
+const fixedSections = ['Все предметы', 'Избранное', 'Недавние', 'Уникальные', craftGroup, 'Diamond Jewels', 'Лишние дырки', 'Таблички', 'Стратегии фарма', 'Кольцо Кулемака', 'Алмаз суверена', 'Уровни карт', 'Мои базы', 'Крафт-дерево', 'Магические базы', 'Метрики'];
 
 // The section lives in the address path (/<section>/<category>) so links and Back work.
 // On the root address, the last saved section is used. Names in links are written in Latin letters.
 export function useCatalogView(groups: Ref<Map<string, { labels: Set<string> }>>) {
-  // Отдельный раздел «Крафт-дерево» переехал в «Магические базы», старые ссылки ведут туда.
+  // Отдельный раздел «Крафт-дерево» переехал в «Базы под крафт» (бывшие «Магические базы»), старые ссылки ведут туда.
   function resolveView(view: { group?: string, category?: string }): { group?: string, category?: string } {
     if (view.group === undefined)
       return view;
 
     const found = unslug(view.group, [...fixedSections, ...groups.value.keys()]);
     // «Мои базы» теперь часть «Моих правил» рядом с уровнями зон.
-    const moved: Record<string, string> = { 'Крафт-дерево': craftGroup, 'Мои базы': 'Уровни карт' };
+    const moved: Record<string, string> = { 'Крафт-дерево': craftGroup, 'Магические базы': craftGroup, 'Мои базы': 'Уровни карт' };
     const name = moved[found] ?? found;
 
     return { group: name, category: view.category && unslug(view.category, groups.value.get(name)?.labels ?? []) };
