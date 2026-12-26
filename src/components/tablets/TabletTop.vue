@@ -19,8 +19,8 @@
         </div>
         <div class="actions">
           <span>Скопировать регексп</span>
-          <RegexField :value="row.regex.RU" tag="Русский клиент" />
           <RegexField :value="row.regex.EN" tag="Английский клиент" />
+          <RegexField :value="row.regex.RU" tag="Русский клиент" />
           <a :href="row.url" target="_blank" rel="noopener">Трейд<TradeMark /></a>
         </div>
       </li>
