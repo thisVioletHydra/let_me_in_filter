@@ -19,7 +19,7 @@
       <span>EN</span><RegexField :value="universalTabletQuery('EN')" />
     </div>
     <template v-if="!rank">
-      <p class="extra">И отдельно: случайное свойство дорогое только на Irradiated, Abyss и Delirium.</p>
+      <p class="extra">И отдельно: случайное свойство дорогое на Irradiated, Abyss, Delirium и вместе с руническим на Expedition.</p>
       <div class="queries">
         <span>RU</span><RegexField :value="randomTabletQuery.RU" />
         <span>EN</span><RegexField :value="randomTabletQuery.EN" />

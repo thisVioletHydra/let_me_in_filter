@@ -57,10 +57,10 @@ const universalTerms = {
   EN: ['tablet', 'allow rer|um rem|10%.*crystal|(19|20)%.*dept|2[456]%.*or sh|(6.|70)%.*omen|omen|35%.*gold f|20%.*ntity of items dr', 'allow rer|um rem|10%.*crystal|(19|20)%.*dept|2[456]%.*or sh|(6.|70)%.*omen|sacrif|^rerol|30%.*um spl|60%.*rarity of items dr'],
 };
 
-// A random property is expensive on three types only, so it is a query of its own.
+// A random property is expensive on a few tablets only, so it is a query of its own.
 export const randomTabletQuery = {
-  RU: '"случайн" "зараж|бездн|делириум"',
-  EN: '"random" "irradiated|abyss|delirium"',
+  RU: '"случайн" "зараж|бездн|делириум|ое рунич"',
+  EN: '"random" "irradiated|abyss|delirium|runic modif"',
 };
 
 export function universalTabletQuery(language: keyof typeof universalTerms) {

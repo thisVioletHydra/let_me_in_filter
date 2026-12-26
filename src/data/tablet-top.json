@@ -367,6 +367,122 @@
     "EN": "\"(6[5-9]|70)%.*omen\""
    },
    "low": "с младшим роллом 2c"
+  },
+  {
+   "item": "Expedition Tablet",
+   "mods": [
+    {
+     "id": 3653794255,
+     "stat": "Surpassing chance to contain an additional Verisium Remnant",
+     "label": "Шанс на дополнительный веризиевый реликт",
+     "roll": "30–40%",
+     "min": 0
+    },
+    {
+     "id": 588512487,
+     "stat": "Map has 1 additional random Modifier",
+     "label": "Дополнительное случайное свойство карты",
+     "roll": "+1",
+     "min": 0
+    }
+   ],
+   "price": {
+    "amount": 34,
+    "currency": "divine"
+   },
+   "count": 179,
+   "regex": {
+    "RU": "\"вый реликт\" \"случайн\"",
+    "EN": "\"l verisium rem\" \"random\""
+   },
+   "low": "по отдельности 20c и 7c"
+  },
+  {
+   "item": "Expedition Tablet",
+   "mods": [
+    {
+     "id": 3653794255,
+     "stat": "Surpassing chance to contain an additional Verisium Remnant",
+     "label": "Шанс на дополнительный веризиевый реликт",
+     "roll": "30–40%",
+     "min": 0
+    },
+    {
+     "id": 3871299443,
+     "stat": "chance to add an additional Runic Modifier",
+     "label": "Шанс на дополнительное руническое свойство",
+     "roll": "25–35%",
+     "min": 0
+    }
+   ],
+   "price": {
+    "amount": 10,
+    "currency": "divine"
+   },
+   "count": 652,
+   "regex": {
+    "RU": "\"вый реликт\" \"ое рунич\"",
+    "EN": "\"l verisium rem\" \"runic modif\""
+   },
+   "low": "по отдельности 20c и 1c"
+  },
+  {
+   "item": "Expedition Tablet",
+   "mods": [
+    {
+     "id": 3871299443,
+     "stat": "chance to add an additional Runic Modifier",
+     "label": "Шанс на дополнительное руническое свойство",
+     "roll": "25–35%",
+     "min": 0
+    },
+    {
+     "id": 588512487,
+     "stat": "Map has 1 additional random Modifier",
+     "label": "Дополнительное случайное свойство карты",
+     "roll": "+1",
+     "min": 0
+    }
+   ],
+   "price": {
+    "amount": 110,
+    "currency": "chaos"
+   },
+   "count": 132,
+   "regex": {
+    "RU": "\"ое рунич\" \"случайн\"",
+    "EN": "\"runic modif\" \"random\""
+   },
+   "low": "по отдельности 1c и 7c"
+  },
+  {
+   "item": "Expedition Tablet",
+   "mods": [
+    {
+     "id": 3793155082,
+     "stat": "increased number of Rare Monsters",
+     "label": "Больше редких монстров",
+     "roll": "25–35%",
+     "min": 0
+    },
+    {
+     "id": 3653794255,
+     "stat": "Surpassing chance to contain an additional Verisium Remnant",
+     "label": "Шанс на дополнительный веризиевый реликт",
+     "roll": "30–40%",
+     "min": 0
+    }
+   ],
+   "price": {
+    "amount": 94,
+    "currency": "chaos"
+   },
+   "count": 5875,
+   "regex": {
+    "RU": "\"вый реликт\" \"дких монстр\"",
+    "EN": "\"l verisium rem\" \"rare monst\""
+   },
+   "low": "по отдельности 7 Ex и 20c"
   }
  ]
 }
