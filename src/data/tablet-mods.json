@@ -907,8 +907,8 @@
       {
         "type": "Ritual Tablet",
         "regex": {
-          "RU": "\"яют|ями|у н|оим|ь ре\"",
-          "EN": "\"lli|soo|sac|ome|are$\""
+          "RU": "\"ды дополн|предзн\" \"ды дополн|в жертву|для обновл|снова на|стать редк\"",
+          "EN": "\"allow rer|omen\" \"allow rer|sacrif|^rerol|sooner|evived.*rare\""
         },
         "mods": [
           {
@@ -941,13 +941,14 @@
             "en": "Revived Monsters from Ritual Altars in Map have #% increased chance to be Rare",
             "ru": "Монстры, возрожденные у алтарей Ритуала на карте, с увеличенным на #% шансом могут стать редкими"
           }
-        ]
+        ],
+        "priced": "Ценой подтверждено: доп. обновление наград (76c). Omens с данью и другими модами взяты по таблице."
       },
       {
         "type": "Delirium Tablet",
         "regex": {
-          "RU": "\"тум|якр|ьши\"",
-          "EN": "\"og |nte\""
+          "RU": "\"зол|осколков зер|хрупких\" \"стопок оск|сти находим|ных боссов$\"",
+          "EN": "\"gold f|r shards|ring mir\" \"um spl|ty of items f|ique bosses\""
         },
         "mods": [
           {
@@ -985,13 +986,14 @@
             "en": "Delirium Fog in Map dissipates #% slower",
             "ru": "Туман Делириума на карте рассеивается на #% медленнее"
           }
-        ]
+        ],
+        "priced": "Ценой подтверждено: золото с осколками Симулякра или редкостью (15–40c). Остальное по таблице."
       },
       {
         "type": "Expedition Tablet",
         "regex": {
-          "RU": "\"чай|у д|т з| сс|х монстров э\"",
-          "EN": "\"ndo|ied|re e|l ru|ant$\""
+          "RU": "\"вый реликт\"",
+          "EN": "\"l verisium rem\""
         },
         "mods": [
           {
@@ -1019,13 +1021,14 @@
             "en": "#% increased number of Rare Expedition Monsters in Map",
             "ru": "#% увеличение количества редких монстров Экспедиции на карте"
           }
-        ]
+        ],
+        "priced": "Ценой подтверждено: дополнительный Verisium Remnant (24c)."
       },
       {
         "type": "Overseer Tablet",
         "regex": {
-          "RU": "\"и: |ы п|х а|уго|тв:|и п|ьных л\"",
-          "EN": "\"l e|l su|l st|l sh|l az|es d|^uni|rity of items d\""
+          "RU": "\"20%.*ва предметов|духов азмири:\" \"60%.*сти предметов|ельных ларц|имеют доп\"",
+          "EN": "\"20%.*ntity of items dr|al azmeri\" \"60%.*rarity of items dr|al strongbox|nique monsters have\""
         },
         "mods": [
           {
@@ -1068,13 +1071,14 @@
             "en": "Map contains # additional Shrines",
             "ru": "На карте можно встретить дополнительных алтарей: #"
           }
-        ]
+        ],
+        "priced": "Ценой подтверждено: 20% количества с 60% редкости добычи боссов (95c). Остальное по таблице."
       },
       {
         "type": "Abyss Tablet",
         "regex": {
-          "RU": "\"дны$|н н|ы з|чне|х бр|во м|ности м|и монстров н\"",
-          "EN": "\"ses i|p t|wic|ur |ted|ity$|ess$\""
+          "RU": "\"четыре|очерня|^из без\" \"ых бродяч|сти монстров на|сти монстров$\"",
+          "EN": "\"four|desecr|from abysses\" \"al rogue|monster rarity$|fectiveness$\""
         },
         "mods": [
           {
@@ -1132,13 +1136,14 @@
             "en": "Abyssal Monsters have #% increased Effectiveness for each closed Pit, up to 100%",
             "ru": "#% увеличение эффективности монстров Бездны за каждый закрытый провал, вплоть до 100%"
           }
-        ]
+        ],
+        "priced": "Только по таблице, сочетаний от 10c ценой не подтверждено."
       },
       {
         "type": "Breach Tablet",
         "regex": {
-          "RU": "\"лом|утр|уль\"",
-          "EN": "\"bre|wom|veb\""
+          "RU": "\"крови у\" \"ень выше|даров у\"",
+          "EN": "\"hiveblood\" \"level high|of wombg\""
         },
         "mods": [
           {
@@ -1176,13 +1181,14 @@
             "en": "Breaches in Map have #% increased Pack Size",
             "ru": "#% увеличение размера групп монстров в Разломах на карте"
           }
-        ]
+        ],
+        "priced": "Только по таблице, сочетаний от 10c ценой не подтверждено."
       },
       {
         "type": "Irradiated Tablet",
         "regex": {
-          "RU": "\"чай|х д|е пр|и монстров$|и монстров н\"",
-          "EN": "\"ndo|ms f|l az|ity$|ess$\""
+          "RU": "\"случайн\"",
+          "EN": "\"random\""
         },
         "mods": [
           {
@@ -1210,13 +1216,14 @@
             "en": "#% increased Rarity of Items found in Map",
             "ru": "#% увеличение редкости находимых на карте предметов"
           }
-        ]
+        ],
+        "priced": "Ценой подтверждено: дополнительное случайное свойство (30c)."
       },
       {
         "type": "Temple Tablet",
         "regex": {
-          "RU": "\"ног|тв:\"",
-          "EN": "\"ue m|tal\""
+          "RU": "\"10%.*кристал\"",
+          "EN": "\"10%.*crystal\""
         },
         "mods": [
           {
@@ -1234,7 +1241,8 @@
             "en": "#% chance to add a Vaal Beacon Unique Monster to the Map",
             "ru": "#% шанс добавить уникального монстра маяков ваал на карту"
           }
-        ]
+        ],
+        "priced": "Ценой подтверждено: 10% шанс дополнительного кристалла (около 25c)."
       }
     ]
   }

@@ -51,23 +51,15 @@ export const offers = snapshot.offers.map(offer => {
 // Each quoted group must match the item, even if the matches are on different lines.
 // Unique league mods identify their own tablet. Gold and random modifiers require
 // an explicit type check because they also roll on unrelated tablets.
-// The same groups for each client: two tablet names, gold, the reward stat, the random modifier,
-// then the first and the second property of the other pairs.
+// Only what is worth 10 Chaos or more. A property that sells alone stands in both groups,
+// the others need a partner: one from the first group and one from the second.
 const universalTerms = {
-  EN: ['tablet', 'um t', 'ted t', 'gold', 'simul|rity of i', 'random', 'omen|f wo|l ab|logb|crys|q.*f i', 'no tri|vel hi|m aby|arker|crys|q.*f i'],
-  RU: ['литк', 'а дел', 'зараж', 'зол', 'муля|ти нах', 'случ', 'дзн|в ут|ю бе|урн|крист|ва пр', 'ть да|нь вы|^из|с ру|крист|ва пр'],
+  RU: ['литк', 'ды дополн|вый реликт|случайн|10%.*кристал|предзн|зол|20%.*ва предметов', 'ды дополн|вый реликт|случайн|10%.*кристал|в жертву|для обновл|снова на|стать редк|стопок оск|сти находим|60%.*сти предметов'],
+  EN: ['tablet', 'allow rer|l verisium rem|random|10%.*crystal|omen|gold f|20%.*ntity of items dr', 'allow rer|l verisium rem|random|10%.*crystal|sacrif|^rerol|sooner|evived.*rare|um spl|ty of items f|60%.*rarity of items dr'],
 };
 
 export function universalTabletQuery(language: keyof typeof universalTerms) {
-  const [tablet, delirium, irradiated, gold, reward, random, first, second] = universalTerms[language];
+  const [tablet, first, second] = universalTerms[language];
 
-  const groups = [
-    [delirium, irradiated, first],
-    [delirium, irradiated, second],
-    [gold, irradiated, first],
-    [reward, irradiated, first],
-    [delirium, random, first],
-  ].map(group => '"' + group.join('|') + '"');
-
-  return [tablet, ...groups].join(' ');
+  return `${tablet} "${first}" "${second}"`;
 }

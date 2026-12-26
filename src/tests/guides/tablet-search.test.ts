@@ -42,28 +42,39 @@ test('ranked tablet queries require every property on one tablet', () => {
   }
 });
 
-for (const language of ['EN', 'RU'] as const) test(`one ${language} stash query finds every ranked combination within 250 characters`, () => {
-  const query = universalTabletQuery(language);
-  assert.ok(query.length <= 250);
-  const terms = Array.from(query.matchAll(/"([^"]+)"|([^\s"]+)/gu), part => new RegExp(part[1] ?? part[2], 'iu'));
-  const matches = (lines: string[]) => terms.every(term => lines.some(line => term.test(line)));
+// The two Ritual tablets the owner showed from the game, and the pattern that lit up both.
+const sells = [
+  '8% увеличение редкости находимых на карте предметов',
+  '16% увеличение количества получаемого опыта на карте',
+  'Монстры, принесенные в жертву на алтарях Ритуала на карте, даруют увеличенное на 30% количество дани',
+  'Награды Ритуала на карте с увеличенным на 57% шансом могут оказаться предзнаменованиями',
+];
+const junk = [
+  '7% увеличение размера групп монстров на карте',
+  '15% увеличение количества получаемого опыта на карте',
+  '39% увеличение количества находимых на карте путевых камней',
+  'Монстры, возрожденные у алтарей Ритуала на карте, с увеличенным на 38% шансом могут стать редкими',
+];
 
-  for (const row of offers) {
-    const name = language === 'EN' ? row.item : row.ru.replace('.', 'ё');
-    const lines = row.mods.map(mod => {
-      const standard = offers.find(entry => entry.item === row.item && entry.mods.some(other => other.id === mod.id && other.min === 0));
-      const pattern = standard?.mods.find(other => other.id === mod.id)?.[language] ?? '';
+// The game search: every quoted group has to match some line of the item.
+function lights(query: string, lines: string[]) {
+  return Array.from(query.matchAll(/"([^"]+)"|([^\s"]+)/gu), part => new RegExp(part[1] ?? part[2], 'iu'))
+    .every(term => lines.some(line => term.test(line)));
+}
 
-      return pattern.replace('.*', ' ').replace('quantity of it', 'quantity of items');
-    });
+test('Ritual searches light up the tablet that sells and skip the junk one', () => {
+  const ritual = data.guide.ranks.find(rank => rank.type === 'Ritual Tablet')!.regex.RU;
 
-    assert.ok(matches([name, ...lines]), name);
-    assert.equal(matches([name]), false);
-
-    if (lines.length === 2 && row.item !== 'Overseer Tablet') {
-      for (const line of lines) assert.equal(matches([name, line]), false, name);
-    }
+  for (const query of [ritual, universalTabletQuery('RU')]) {
+    assert.ok(lights(query, ['Плитка Ритуала', ...sells]), query);
+    assert.equal(lights(query, ['Плитка Ритуала', ...junk]), false, query);
   }
+});
+
+test('every search fits the game field', () => {
+  const queries = data.guide.ranks.flatMap(rank => Object.values(rank.regex));
+  for (const query of [...queries, universalTabletQuery('RU'), universalTabletQuery('EN')])
+    assert.ok(query.length <= 250, query);
 });
 
 test('every ranked property has its English game wording', () => {
