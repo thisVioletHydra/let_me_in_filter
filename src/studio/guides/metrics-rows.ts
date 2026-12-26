@@ -1,3 +1,4 @@
+import { gemDate } from './gem-prices.ts';
 import type { FarmRow, FarmVerdict, MetricRow, Stamp } from './metrics.ts';
 
 import { farmRows, readDate } from './metrics.ts';
@@ -28,6 +29,7 @@ export function metricRows(marketFetched: string | undefined, categories: string
     row('uniques', 'Уникальные', [uniques]),
     row('magic', 'Базы под крафт', [by('Цены', craftPriced)]),
     row('jewels', 'Diamond Jewels', [by('Данные', dates.jewels)]),
+    row('gems', 'Камни умений', [by('Цены', gemDate)]),
     row('tablets', 'Таблички', [by('Цены', tabletOffers.date), by('Сверка', tabletMods.updated)]),
     row('sockets', 'Лишние дырки', [by('Цены', socketPrices.checked)]),
     row('progression', 'Что скрыто на картах', [market], 'Уровни карт'),

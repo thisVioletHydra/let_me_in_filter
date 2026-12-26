@@ -10,7 +10,7 @@ import process from 'node:process';
 // Opens every section of the built site before it is published: `pnpm check:smoke` after `pnpm build --mode pages`.
 // The files are served straight from dist/ and outside requests are blocked, so a slow third party cannot fail it.
 const base = 'http://smoke.test/let_me_in_filter/';
-const sections = ['Все предметы', 'Избранное', 'Недавние', 'Уникальные', 'Базы под крафт', 'Diamond Jewels', 'Лишние дырки', 'Таблички', 'Уровни карт', 'Кольцо Кулемака', 'Алмаз суверена', 'Стратегии фарма', 'Метрики', 'Валюта', 'Экипировка'];
+const sections = ['Все предметы', 'Избранное', 'Недавние', 'Уникальные', 'Базы под крафт', 'Diamond Jewels', 'Лишние дырки', 'Таблички', 'Камни умений', 'Уровни карт', 'Кольцо Кулемака', 'Алмаз суверена', 'Стратегии фарма', 'Метрики', 'Валюта', 'Экипировка'];
 // Ссылки прежнего вида с # уже разосланы: каждая должна открыть свой раздел по новому адресу.
 const oldLinks = [
   ['#group=strategii-farma&category=delirium-3', 'strategii-farma/delirium/3'],
