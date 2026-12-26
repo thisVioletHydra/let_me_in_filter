@@ -18,3 +18,4 @@
 }
 #app, #app .topbar { background: var(--well); }
 #app .topbar { border-bottom: 1px solid var(--stroke); }
+#app .market-rates > div { border: 0; background: none; }
