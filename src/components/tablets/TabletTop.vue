@@ -18,8 +18,9 @@
           <small v-if="row.low">{{ row.low }}</small>
         </div>
         <div class="actions">
-          <RegexField :value="row.regex.RU" tag="RU" />
-          <RegexField :value="row.regex.EN" tag="EN" />
+          <span>Скопировать регексп</span>
+          <RegexField :value="row.regex.RU" tag="Русский клиент" />
+          <RegexField :value="row.regex.EN" tag="Английский клиент" />
           <a :href="row.url" target="_blank" rel="noopener">Трейд<TradeMark /></a>
         </div>
       </li>
@@ -59,12 +60,13 @@ img { width: 44px; height: 48px; object-fit: contain; }
 .what p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0; }
 .what i { width: 30px; font-style: normal; font-size: 11px; color: var(--muted); }
 .what strong { color: var(--accent); white-space: nowrap; }
-.actions { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 11px; font-weight: 700; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; max-width: 420px; row-gap: 6px; align-items: center; gap: 10px; color: var(--muted); font-size: 11px; font-weight: 700; }
+.actions > span { flex-basis: 100%; text-align: right; }
 a { display: inline-flex; align-items: center; gap: 4px; color: var(--text); font-size: 13px; text-decoration: none; }
 .empty { margin: 0; padding: 16px 20px; border-radius: 20px; background: var(--card); color: var(--muted); }
 @container (max-width: 700px) {
   li { grid-template-columns: 76px minmax(0, 1fr); gap: 10px; padding: 12px; }
   li > img { display: none; }
-  .actions { grid-column: 1 / -1; justify-content: flex-end; }
+  .actions { grid-column: 1 / -1; max-width: none; }
 }
 </style>

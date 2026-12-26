@@ -1,4 +1,4 @@
-import { offers, randomTabletQuery, stashQuery, universalTabletQuery } from '../../studio/guides/tablet-offers.ts';
+import { offers, stashQuery, universalTabletQuery } from '../../studio/guides/tablet-offers.ts';
 import { isPrefix, topRows } from '../../studio/guides/tablet-top.ts';
 
 import data from '../../data/tablet-mods.json' with { type: 'json' };
@@ -89,6 +89,4 @@ test('the expensive list stays within two prefixes and two suffixes and lights i
     assert.ok(row.mods.filter(mod => !isPrefix(mod.stat)).length <= 2);
     for (const query of Object.values(row.regex)) assert.ok(query.length <= 250, query);
   }
-
-  assert.ok(randomTabletQuery.RU.length <= 250);
 });

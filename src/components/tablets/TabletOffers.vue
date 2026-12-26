@@ -26,7 +26,7 @@
           </li>
         </ul>
         <footer>
-          <RegexField :value="stashQuery(row)" tag="Скопировать" />
+          <RegexField :value="stashQuery(row)" tag="Скопировать регексп" />
           <a :href="row.url" target="_blank" rel="noopener">Трейд<TradeMark /></a>
         </footer>
       </article>

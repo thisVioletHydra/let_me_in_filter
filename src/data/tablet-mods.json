@@ -907,8 +907,8 @@
       {
         "type": "Ritual Tablet",
         "regex": {
-          "RU": "\"ды дополн|предзн\" \"ды дополн|в жертву|для обновл|снова на|стать редк\"",
-          "EN": "\"allow rer|omen\" \"allow rer|sacrif|^rerol|sooner|evived.*rare\""
+          "RU": "\"ды дополн|предзн\" \"ды дополн|в жертву|для обновл|снова на|стать редк|(6[5-9]|70)%.*предзн\"",
+          "EN": "\"allow rer|omen\" \"allow rer|sacrif|^rerol|sooner|evived.*rare|(6[5-9]|70)%.*omen\""
         },
         "mods": [
           {
@@ -947,8 +947,8 @@
       {
         "type": "Delirium Tablet",
         "regex": {
-          "RU": "\"35%.*зол|2[456]%.*ов зерк\" \"30%.*стопок оск|2[456]%.*ов зерк\"",
-          "EN": "\"35%.*gold f|2[456]%.*mirror sh\" \"30%.*um spl|2[456]%.*mirror sh\""
+          "RU": "\"делириум\" \"35%.*зол|2[456]%.*ов зерк|случайн\" \"30%.*стопок оск|2[456]%.*ов зерк|случайн\"",
+          "EN": "\"delirium\" \"35%.*gold f|2[456]%.*mirror sh|random\" \"30%.*um spl|2[456]%.*mirror sh|random\""
         },
         "mods": [
           {
@@ -992,8 +992,8 @@
       {
         "type": "Expedition Tablet",
         "regex": {
-          "RU": "\"вый реликт\"",
-          "EN": "\"l verisium rem\""
+          "RU": "\"вый реликт|ое рунич\" \"вый реликт|случайн\"",
+          "EN": "\"l verisium rem|runic modif\" \"l verisium rem|random\""
         },
         "mods": [
           {
@@ -1077,8 +1077,8 @@
       {
         "type": "Abyss Tablet",
         "regex": {
-          "RU": "\"(19|20)%.*глубин\"",
-          "EN": "\"(19|20)%.*depths\""
+          "RU": "\"бездн\" \"(19|20)%.*глубин|случайн\"",
+          "EN": "\"abyss\" \"(19|20)%.*depths|random\""
         },
         "mods": [
           {
@@ -1222,8 +1222,8 @@
       {
         "type": "Temple Tablet",
         "regex": {
-          "RU": "\"10%.*кристал\"",
-          "EN": "\"10%.*crystal\""
+          "RU": "\"крист\" \"10%.*крист|случайн\"",
+          "EN": "\"crystal\" \"10%.*crystal|random\""
         },
         "mods": [
           {
