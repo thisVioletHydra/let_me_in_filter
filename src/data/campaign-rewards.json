@@ -1,0 +1,292 @@
+{
+ "checked": "2026-12-26",
+ "source": "https://poe2db.tw/us/Quest",
+ "acts": [
+  {
+   "title": "Акт 1",
+   "rewards": [
+    {
+     "id": "winter-wolf",
+     "where": "Beira · Clearfell",
+     "options": [
+      {
+       "en": "+10% to Cold Resistance",
+       "ru": "+10% к сопротивлению холоду"
+      }
+     ]
+    },
+    {
+     "id": "gembloom-skull",
+     "where": "King in the Mists · Freythorn",
+     "options": [
+      {
+       "en": "+30 to Spirit",
+       "ru": "+30 к духу"
+      }
+     ]
+    },
+    {
+     "id": "candlemass",
+     "where": "Candlemass · Ogham Manor",
+     "options": [
+      {
+       "en": "+20 to maximum Life",
+       "ru": "+20 к максимуму здоровья"
+      }
+     ]
+    },
+    {
+     "id": "lost-lute",
+     "where": "квест The Lost Lute",
+     "options": [
+      {
+       "en": "Book of Specialisation",
+       "ru": "Книга специализации"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Акт 2",
+   "rewards": [
+    {
+     "id": "clan-relic",
+     "where": "Keth или The Bone Pits",
+     "options": [
+      {
+       "en": "+1 Charm Slot, 30% increased Charm Charges gained",
+       "ru": "+1 ячейка оберега, 30% увеличение получаемых зарядов оберегов"
+      },
+      {
+       "en": "+1 Charm Slot, 30% increased Charm Effect Duration",
+       "ru": "+1 ячейка оберега, 30% увеличение длительности эффекта оберега"
+      }
+     ]
+    },
+    {
+     "id": "garukhan",
+     "where": "Sisters of Garukhan · The Spires of Deshar",
+     "options": [
+      {
+       "en": "+10% to Lightning Resistance",
+       "ru": "+10% к сопротивлению молнии"
+      }
+     ]
+    },
+    {
+     "id": "traditions-toll",
+     "where": "квест Tradition's Toll",
+     "options": [
+      {
+       "en": "Book of Specialisation",
+       "ru": "Книга специализации"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Акт 3",
+   "rewards": [
+    {
+     "id": "venom-draught",
+     "where": "The Venom Crypts",
+     "options": [
+      {
+       "en": "25% increased Stun Threshold",
+       "ru": "25% увеличение порога оглушения"
+      },
+      {
+       "en": "30% increased Elemental Ailment Threshold",
+       "ru": "30% увеличение порога стихийных состояний"
+      },
+      {
+       "en": "25% increased Mana Regeneration Rate",
+       "ru": "25% повышение скорости регенерации маны"
+      }
+     ]
+    },
+    {
+     "id": "flame-core",
+     "where": "Blackjaw · Jiquani's Machinarium",
+     "options": [
+      {
+       "en": "+10% to Fire Resistance",
+       "ru": "+10% к сопротивлению огню"
+      }
+     ]
+    },
+    {
+     "id": "gemrot-skull",
+     "where": "Ignagduk · The Azak Bog",
+     "options": [
+      {
+       "en": "+30 to Spirit",
+       "ru": "+30 к духу"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Акт 4",
+   "rewards": [
+    {
+     "id": "karui-lesson",
+     "where": "Great White One · Whakapanu Island",
+     "options": [
+      {
+       "en": "30% increased Armour, Evasion and Energy Shield",
+       "ru": "30% увеличение брони, уклонения и энергетического щита"
+      },
+      {
+       "en": "+15% of Armour also applies to Elemental Damage, or Deflection, or faster Energy Shield Recharge",
+       "ru": "+15% брони против стихий, или отклонение 12% от уклонения, или 12% ускорение начала перезарядки щита"
+      }
+     ]
+    },
+    {
+     "id": "hinekora",
+     "where": "Navali · Eye of Hinekora",
+     "options": [
+      {
+       "en": "5% increased maximum Mana",
+       "ru": "5% увеличение максимума маны"
+      }
+     ]
+    },
+    {
+     "id": "tawhoa",
+     "where": "Tawhoa's trial · Halls of the Dead",
+     "options": [
+      {
+       "en": "+5 to Dexterity",
+       "ru": "+5 к ловкости"
+      },
+      {
+       "en": "+5% to Lightning Resistance",
+       "ru": "+5% к сопротивлению молнии"
+      }
+     ]
+    },
+    {
+     "id": "tasalio",
+     "where": "Tasalio's trial · Halls of the Dead",
+     "options": [
+      {
+       "en": "+5 to Intelligence",
+       "ru": "+5 к интеллекту"
+      },
+      {
+       "en": "+5% to Cold Resistance",
+       "ru": "+5% к сопротивлению холоду"
+      }
+     ]
+    },
+    {
+     "id": "ngamahu",
+     "where": "Ngamahu's trial · Halls of the Dead",
+     "options": [
+      {
+       "en": "+5 to Strength",
+       "ru": "+5 к силе"
+      },
+      {
+       "en": "+5% to Fire Resistance",
+       "ru": "+5% к сопротивлению огню"
+      }
+     ]
+    },
+    {
+     "id": "justice",
+     "where": "Goddess of Justice · Solitary Confinement",
+     "options": [
+      {
+       "en": "30% increased Life Recovery from Flasks",
+       "ru": "30% увеличение восстановления здоровья от флаконов"
+      },
+      {
+       "en": "30% increased Mana Recovery from Flasks",
+       "ru": "30% увеличение восстановления маны от флаконов"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Акт 5",
+   "rewards": [
+    {
+     "id": "mysterious-vial",
+     "where": "The Cisterns",
+     "options": [
+      {
+       "en": "5% increased maximum Life",
+       "ru": "5% увеличение максимума здоровья"
+      }
+     ]
+    },
+    {
+     "id": "dear-veronica",
+     "where": "квест Dear Veronica",
+     "options": [
+      {
+       "en": "Book of Specialisation",
+       "ru": "Книга специализации"
+      }
+     ]
+    },
+    {
+     "id": "gemcrust-skull",
+     "where": "Blighted Crypt",
+     "options": [
+      {
+       "en": "+40 to Spirit",
+       "ru": "+40 к духу"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Экспедиция",
+   "rewards": [
+    {
+     "id": "vorana",
+     "where": "Expedition Remnant",
+     "options": [
+      {
+       "en": "+5% to all Elemental Resistances",
+       "ru": "+5% к сопротивлению всем стихиям"
+      }
+     ]
+    },
+    {
+     "id": "uhtred",
+     "where": "Expedition Remnant",
+     "options": [
+      {
+       "en": "+10 to Spirit",
+       "ru": "+10 к духу"
+      }
+     ]
+    },
+    {
+     "id": "medved",
+     "where": "Expedition Remnant",
+     "options": [
+      {
+       "en": "5% increased maximum Life",
+       "ru": "5% увеличение максимума здоровья"
+      },
+      {
+       "en": "5% increased maximum Mana",
+       "ru": "5% увеличение максимума маны"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

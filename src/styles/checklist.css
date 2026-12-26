@@ -1,0 +1,19 @@
+/* Разделы со списком галочек: «Путевые камни» и «Награды кампании». */
+section { grid-area: 2 / 2 / 3 / -1; min-width: 0; overflow: auto; color: var(--text); background: var(--well); line-height: 1.5; font-size: 15px; }
+.page-head { justify-content: space-between; }
+h1, h2, p { margin: 0; }
+h2 { margin: 20px 0 8px; font-size: 17px; font-weight: 600; }
+p { color: var(--quiet); font-size: 14px; }
+.page-head small { align-self: center; margin-inline-end: auto; color: var(--quiet); }
+button { border: 1px solid var(--stroke); background: var(--card); color: var(--text); padding: 7px 13px; border-radius: 11px; font: inherit; font-size: 14px; cursor: pointer; }
+.copy { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.reset { margin-top: 12px; }
+ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+label { display: flex; gap: 10px; align-items: flex-start; box-sizing: border-box; height: 100%; padding: 10px 12px; border: 1px solid var(--stroke); border-radius: 14px; background: var(--card); font-size: 14px; cursor: pointer; }
+label.on { border-color: var(--accent); background: var(--accent-wash); }
+label.taken { opacity: .55; }
+input { flex: none; margin: 4px 0 0; accent-color: var(--accent-solid); }
+label > span { min-width: 0; }
+small { display: block; color: var(--quiet); font-size: 12.5px; }
+em { color: var(--quiet); font-style: normal; }
+@media (max-width: 800px) { section { grid-area: 2 / 1; } }

@@ -9,6 +9,8 @@ import socketPrices from '../../data/socket-prices.json';
 import strategies from '../../data/farm-strategies.json';
 import tabletMods from '../../data/tablet-mods.json';
 import tabletOffers from '../../data/tablet-offers.json';
+import waystones from '../../data/waystone-mods.json';
+import campaign from '../../data/campaign-rewards.json';
 import dates from 'virtual:studio-data-dates';
 
 const by = (label: string, value: string | undefined, auto = false): Stamp => ({ label, at: readDate(value), auto });
@@ -33,6 +35,8 @@ export function metricRows(marketFetched: string | undefined, categories: string
     row('tablets', 'Таблички', [by('Цены', tabletOffers.date), by('Сверка', tabletMods.updated)]),
     row('sockets', 'Лишние дырки', [by('Цены', socketPrices.checked)]),
     row('progression', 'Что скрыто на картах', [market], 'Уровни карт'),
+    row('waystones', 'Путевые камни', [by('Сверка', waystones.checked)]),
+    row('campaign', 'Награды кампании', [by('Сверка', campaign.checked)]),
     row('chance', 'Сфера удачи', [uniques, by('Сверка', chanceChecked)], 'Экипировка'),
     row('kulemak', 'Кольцо Кулемака', [by('Данные', dates.kulemak)]),
     row('affinity', 'Алмаз суверена', [by('Данные', dates.affinities)]),

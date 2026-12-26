@@ -21,6 +21,8 @@
     <button :aria-pressed="group === 'Камни умений'" @click="emit('open', 'Камни умений')"><Sparkles :size="18" /> Камни умений</button>
     <button :aria-pressed="group === 'Лишние дырки'" @click="emit('open', 'Лишние дырки')"><CircleDot :size="18" /> Лишние дырки</button>
     <button :aria-pressed="group === 'Уровни карт'" @click="emit('open', 'Уровни карт')"><ChartNoAxesColumnIncreasing :size="18" /> Что скрыто на картах</button>
+    <button :aria-pressed="group === 'Путевые камни'" @click="emit('open', 'Путевые камни')"><MapIcon :size="18" /> Путевые камни</button>
+    <button :aria-pressed="group === 'Награды кампании'" @click="emit('open', 'Награды кампании')"><ListChecks :size="18" /> Награды кампании</button>
     <hr>
     <h3>Крафт</h3>
     <button :aria-pressed="group === 'Экипировка'" @click="emit('open', 'Экипировка')"><img v-if="spriteFor('Orb of Chance')" :src="spriteFor('Orb of Chance')" alt="" draggable="false"><Gem v-else :size="18" />Сфера удачи</button>
@@ -50,7 +52,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 
-import { Activity, ChartNoAxesColumnIncreasing, CircleDot, Diamond, Flame, Gem, Layers, Shield, Sparkles, WandSparkles } from 'lucide-vue-next';
+import { Activity, ChartNoAxesColumnIncreasing, CircleDot, Diamond, Flame, Gem, Layers, ListChecks, Map as MapIcon, Shield, Sparkles, WandSparkles } from 'lucide-vue-next';
 
 import commit from 'virtual:studio-commit';
 

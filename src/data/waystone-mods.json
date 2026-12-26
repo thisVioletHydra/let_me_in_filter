@@ -1,0 +1,837 @@
+{
+ "checked": "2026-12-26",
+ "source": "https://poe2db.tw/us/Waystones",
+ "default": [
+  "max-res",
+  "recovery",
+  "chains",
+  "weakness",
+  "penetration"
+ ],
+ "mods": [
+  {
+   "id": "max-res",
+   "group": "Игрок",
+   "en": "#% maximum Player Resistances",
+   "ru": "#% максимум сопротивлений игроков",
+   "search": {
+    "EN": "um player res",
+    "RU": "ум сопротивлений игр"
+   },
+   "lines": {
+    "EN": [
+     "(-10—-8)% maximum Player Resistances",
+     "(-4—-3)% maximum Player Resistances",
+     "(-6—-4)% maximum Player Resistances",
+     "(-8—-6)% maximum Player Resistances"
+    ],
+    "RU": [
+     "(-10—-8)% максимум сопротивлений игроков",
+     "(-4—-3)% максимум сопротивлений игроков",
+     "(-6—-4)% максимум сопротивлений игроков",
+     "(-8—-6)% максимум сопротивлений игроков"
+    ]
+   }
+  },
+  {
+   "id": "recovery",
+   "group": "Игрок",
+   "en": "Players have #% less Recovery Rate of Life and Energy Shield",
+   "ru": "Скорость восстановления здоровья и энергетического щита игроков на #% меньше",
+   "search": {
+    "EN": "ss recovery rate of l",
+    "RU": "восстановления здоровья и"
+   },
+   "lines": {
+    "EN": [
+     "Players have (29—20)% less Recovery Rate of Life and Energy Shield",
+     "Players have (35—30)% less Recovery Rate of Life and Energy Shield",
+     "Players have (40—36)% less Recovery Rate of Life and Energy Shield"
+    ],
+    "RU": [
+     "Скорость восстановления здоровья и энергетического щита игроков на (29—20)% меньше",
+     "Скорость восстановления здоровья и энергетического щита игроков на (35—30)% меньше",
+     "Скорость восстановления здоровья и энергетического щита игроков на (40—36)% меньше"
+    ]
+   }
+  },
+  {
+   "id": "cooldown",
+   "group": "Игрок",
+   "en": "Players have #% less Cooldown Recovery Rate",
+   "ru": "Игроки имеют на #% меньше скорости перезарядки умений",
+   "search": {
+    "EN": "ss cooldown",
+    "RU": "перезарядки умений"
+   },
+   "lines": {
+    "EN": [
+     "Players have (20—15)% less Cooldown Recovery Rate",
+     "Players have (25—20)% less Cooldown Recovery Rate",
+     "Players have (30—25)% less Cooldown Recovery Rate"
+    ],
+    "RU": [
+     "Игроки имеют на (20—15)% меньше скорости перезарядки умений",
+     "Игроки имеют на (25—20)% меньше скорости перезарядки умений",
+     "Игроки имеют на (30—25)% меньше скорости перезарядки умений"
+    ]
+   }
+  },
+  {
+   "id": "flask",
+   "group": "Игрок",
+   "en": "Players gain #% reduced Flask Charges",
+   "ru": "Игроки получают уменьшение зарядов флакона на #%",
+   "search": {
+    "EN": "d flask cha",
+    "RU": "зарядов флакона"
+   },
+   "lines": {
+    "EN": [
+     "Players gain (24—20)% reduced Flask Charges",
+     "Players gain (29—25)% reduced Flask Charges",
+     "Players gain (35—30)% reduced Flask Charges"
+    ],
+    "RU": [
+     "Игроки получают уменьшение зарядов флакона на (24—20)%",
+     "Игроки получают уменьшение зарядов флакона на (29—25)%",
+     "Игроки получают уменьшение зарядов флакона на (35—30)%"
+    ]
+   }
+  },
+  {
+   "id": "enfeeble",
+   "group": "Проклятия и земля",
+   "en": "Players are periodically Cursed with Enfeeble",
+   "ru": "Область проклята Слабостью",
+   "search": {
+    "EN": "ith enfee",
+    "RU": "ята слабост"
+   },
+   "lines": {
+    "EN": [
+     "Players are periodically Cursed with Enfeeble"
+    ],
+    "RU": [
+     "Область проклята Слабостью"
+    ]
+   }
+  },
+  {
+   "id": "chains",
+   "group": "Проклятия и земля",
+   "en": "Players are periodically Cursed with Temporal Chains",
+   "ru": "Область проклята Путами времени",
+   "search": {
+    "EN": "oral chai",
+    "RU": "утами врем"
+   },
+   "lines": {
+    "EN": [
+     "Players are periodically Cursed with Temporal Chains"
+    ],
+    "RU": [
+     "Область проклята Путами времени"
+    ]
+   }
+  },
+  {
+   "id": "weakness",
+   "group": "Проклятия и земля",
+   "en": "Players are periodically Cursed with Elemental Weakness",
+   "ru": "Область проклята Уязвимостью к стихиям",
+   "search": {
+    "EN": "tal weak",
+    "RU": "уязвимостью"
+   },
+   "lines": {
+    "EN": [
+     "Players are periodically Cursed with Elemental Weakness"
+    ],
+    "RU": [
+     "Область проклята Уязвимостью к стихиям"
+    ]
+   }
+  },
+  {
+   "id": "ignited",
+   "group": "Проклятия и земля",
+   "en": "Area has patches of Ignited Ground",
+   "ru": "В области есть участки подожженной земли",
+   "search": {
+    "EN": "ignited gr",
+    "RU": "подожженной"
+   },
+   "lines": {
+    "EN": [
+     "Area has patches of Ignited Ground"
+    ],
+    "RU": [
+     "В области есть участки подожженной земли"
+    ]
+   }
+  },
+  {
+   "id": "chilled",
+   "group": "Проклятия и земля",
+   "en": "Area has patches of Chilled Ground",
+   "ru": "Область имеет участки замерзшей земли",
+   "search": {
+    "EN": "chilled gr",
+    "RU": "замерзшей"
+   },
+   "lines": {
+    "EN": [
+     "Area has patches of Chilled Ground"
+    ],
+    "RU": [
+     "Область имеет участки замерзшей земли"
+    ]
+   }
+  },
+  {
+   "id": "shocked",
+   "group": "Проклятия и земля",
+   "en": "Area has patches of Shocked Ground",
+   "ru": "Область содержит участки заряженной земли",
+   "search": {
+    "EN": "shocked gr",
+    "RU": "заряженной"
+   },
+   "lines": {
+    "EN": [
+     "Area has patches of Shocked Ground"
+    ],
+    "RU": [
+     "Область содержит участки заряженной земли"
+    ]
+   }
+  },
+  {
+   "id": "penetration",
+   "group": "Урон монстров",
+   "en": "Monster Damage Penetrates #% Elemental Resistances",
+   "ru": "Урон монстров пробивает #% сопротивлений стихиям",
+   "search": {
+    "EN": "penetrates",
+    "RU": "пробивает"
+   },
+   "lines": {
+    "EN": [
+     "Monster Damage Penetrates (12—14)% Elemental Resistances",
+     "Monster Damage Penetrates (14—16)% Elemental Resistances",
+     "Monster Damage Penetrates (6—8)% Elemental Resistances",
+     "Monster Damage Penetrates (9—11)% Elemental Resistances"
+    ],
+    "RU": [
+     "Урон монстров пробивает (12—14)% сопротивлений стихиям",
+     "Урон монстров пробивает (14—16)% сопротивлений стихиям",
+     "Урон монстров пробивает (6—8)% сопротивлений стихиям",
+     "Урон монстров пробивает (9—11)% сопротивлений стихиям"
+    ]
+   }
+  },
+  {
+   "id": "crit",
+   "group": "Урон монстров",
+   "en": "Monsters have #% increased Critical Hit Chance",
+   "ru": "Монстры имеют #% повышение шанса критического удара",
+   "search": {
+    "EN": "critical hit ch",
+    "RU": "шанса критического"
+   },
+   "lines": {
+    "EN": [
+     "Monsters have (140—180)% increased Critical Hit Chance",
+     "Monsters have (200—240)% increased Critical Hit Chance",
+     "Monsters have (260—300)% increased Critical Hit Chance",
+     "Monsters have (80—120)% increased Critical Hit Chance"
+    ],
+    "RU": [
+     "Монстры имеют (140—180)% повышение шанса критического удара",
+     "Монстры имеют (200—240)% повышение шанса критического удара",
+     "Монстры имеют (260—300)% повышение шанса критического удара",
+     "Монстры имеют (80—120)% повышение шанса критического удара"
+    ]
+   }
+  },
+  {
+   "id": "damage",
+   "group": "Урон монстров",
+   "en": "#% increased Monster Damage",
+   "ru": "#% увеличение урона монстров",
+   "search": {
+    "EN": "d monster dam",
+    "RU": "увеличение урона монстров"
+   },
+   "lines": {
+    "EN": [
+     "(10—14)% increased Monster Damage",
+     "(15—19)% increased Monster Damage",
+     "(20—24)% increased Monster Damage",
+     "(5—9)% increased Monster Damage"
+    ],
+    "RU": [
+     "(10—14)% увеличение урона монстров",
+     "(15—19)% увеличение урона монстров",
+     "(20—24)% увеличение урона монстров",
+     "(5—9)% увеличение урона монстров"
+    ]
+   }
+  },
+  {
+   "id": "speed",
+   "group": "Урон монстров",
+   "en": "Monsters have #% increased Attack, Cast and Movement Speed",
+   "ru": "Скорость атаки, сотворения чар и передвижения монстров повышена на #%",
+   "search": {
+    "EN": "movement sp",
+    "RU": "и передвижения монстров"
+   },
+   "lines": {
+    "EN": [
+     "Monsters have (10—15)% increased Attack, Cast and Movement Speed"
+    ],
+    "RU": [
+     "Скорость атаки, сотворения чар и передвижения монстров повышена на (10—15)%"
+    ]
+   }
+  },
+  {
+   "id": "projectiles",
+   "group": "Урон монстров",
+   "en": "Monsters fire # additional Projectiles",
+   "ru": "Монстры выпускают дополнительных снарядов: #",
+   "search": {
+    "EN": "al projec",
+    "RU": "ых снарядов"
+   },
+   "lines": {
+    "EN": [
+     "Monsters fire 2 additional Projectiles",
+     "Monsters fire 3 additional Projectiles"
+    ],
+    "RU": [
+     "Монстры выпускают дополнительных снарядов: 2",
+     "Монстры выпускают дополнительных снарядов: 3"
+    ]
+   }
+  },
+  {
+   "id": "area",
+   "group": "Урон монстров",
+   "en": "Monsters have #% increased Area of Effect",
+   "ru": "Монстры имеют #% увеличение области действия",
+   "search": {
+    "EN": "area of eff",
+    "RU": "области действия"
+   },
+   "lines": {
+    "EN": [
+     "Monsters have 50% increased Area of Effect"
+    ],
+    "RU": [
+     "Монстры имеют 50% увеличение области действия"
+    ]
+   }
+  },
+  {
+   "id": "fire",
+   "group": "Урон монстров",
+   "en": "Monsters deal #% of Damage as Extra Fire",
+   "ru": "Монстры наносят #% от их урона в виде дополнительного урона от огня",
+   "search": {
+    "EN": "extra fire",
+    "RU": "урона от огня"
+   },
+   "lines": {
+    "EN": [
+     "Monsters deal (10—14)% of Damage as Extra Fire",
+     "Monsters deal (15—19)% of Damage as Extra Fire",
+     "Monsters deal (20—24)% of Damage as Extra Fire",
+     "Monsters deal (5—9)% of Damage as Extra Fire"
+    ],
+    "RU": [
+     "Монстры наносят (10—14)% от их урона в виде дополнительного урона от огня",
+     "Монстры наносят (15—19)% от их урона в виде дополнительного урона от огня",
+     "Монстры наносят (20—24)% от их урона в виде дополнительного урона от огня",
+     "Монстры наносят (5—9)% от их урона в виде дополнительного урона от огня"
+    ]
+   }
+  },
+  {
+   "id": "cold",
+   "group": "Урон монстров",
+   "en": "Monsters deal #% of Damage as Extra Cold",
+   "ru": "Монстры наносят #% от их урона в виде дополнительного урона от холода",
+   "search": {
+    "EN": "extra cold",
+    "RU": "урона от холода"
+   },
+   "lines": {
+    "EN": [
+     "Monsters deal (10—14)% of Damage as Extra Cold",
+     "Monsters deal (15—19)% of Damage as Extra Cold",
+     "Monsters deal (20—24)% of Damage as Extra Cold",
+     "Monsters deal (5—9)% of Damage as Extra Cold"
+    ],
+    "RU": [
+     "Монстры наносят (10—14)% от их урона в виде дополнительного урона от холода",
+     "Монстры наносят (15—19)% от их урона в виде дополнительного урона от холода",
+     "Монстры наносят (20—24)% от их урона в виде дополнительного урона от холода",
+     "Монстры наносят (5—9)% от их урона в виде дополнительного урона от холода"
+    ]
+   }
+  },
+  {
+   "id": "lightning",
+   "group": "Урон монстров",
+   "en": "Monsters deal #% of Damage as Extra Lightning",
+   "ru": "Монстры наносят #% от их урона в виде дополнительного урона от молнии",
+   "search": {
+    "EN": "extra lightn",
+    "RU": "урона от молнии"
+   },
+   "lines": {
+    "EN": [
+     "Monsters deal (10—14)% of Damage as Extra Lightning",
+     "Monsters deal (15—19)% of Damage as Extra Lightning",
+     "Monsters deal (20—24)% of Damage as Extra Lightning",
+     "Monsters deal (5—9)% of Damage as Extra Lightning"
+    ],
+    "RU": [
+     "Монстры наносят (10—14)% от их урона в виде дополнительного урона от молнии",
+     "Монстры наносят (15—19)% от их урона в виде дополнительного урона от молнии",
+     "Монстры наносят (20—24)% от их урона в виде дополнительного урона от молнии",
+     "Монстры наносят (5—9)% от их урона в виде дополнительного урона от молнии"
+    ]
+   }
+  },
+  {
+   "id": "chaos",
+   "group": "Урон монстров",
+   "en": "Monsters deal #% of Damage as Extra Chaos",
+   "ru": "Монстры наносят #% от их урона в виде дополнительного урона хаосом",
+   "search": {
+    "EN": "extra chaos",
+    "RU": "урона хаосом"
+   },
+   "lines": {
+    "EN": [
+     "Monsters deal (10—14)% of Damage as Extra Chaos",
+     "Monsters deal (15—19)% of Damage as Extra Chaos",
+     "Monsters deal (20—24)% of Damage as Extra Chaos",
+     "Monsters deal (5—9)% of Damage as Extra Chaos"
+    ],
+    "RU": [
+     "Монстры наносят (10—14)% от их урона в виде дополнительного урона хаосом",
+     "Монстры наносят (15—19)% от их урона в виде дополнительного урона хаосом",
+     "Монстры наносят (20—24)% от их урона в виде дополнительного урона хаосом",
+     "Монстры наносят (5—9)% от их урона в виде дополнительного урона хаосом"
+    ]
+   }
+  },
+  {
+   "id": "ailments",
+   "group": "Урон монстров",
+   "en": "Monster have #% increased Elemental Ailment Application",
+   "ru": "#% усиление наложения стихийных состояний у монстров",
+   "search": {
+    "EN": "ent application",
+    "RU": "наложения стихийных"
+   },
+   "lines": {
+    "EN": [
+     "Monster have (100—119)% increased Elemental Ailment Application",
+     "Monster have (120—130)% increased Elemental Ailment Application",
+     "Monster have (60—79)% increased Elemental Ailment Application",
+     "Monster have (80—99)% increased Elemental Ailment Application"
+    ],
+    "RU": [
+     "(100—119)% усиление наложения стихийных состояний у монстров",
+     "(120—130)% усиление наложения стихийных состояний у монстров",
+     "(60—79)% усиление наложения стихийных состояний у монстров",
+     "(80—99)% усиление наложения стихийных состояний у монстров"
+    ]
+   }
+  },
+  {
+   "id": "poison",
+   "group": "Урон монстров",
+   "en": "Monsters have #% chance to Poison on Hit",
+   "ru": "Монстры с #% шансом могут наложить отравление при нанесении удара",
+   "search": {
+    "EN": "to poison",
+    "RU": "отравление"
+   },
+   "lines": {
+    "EN": [
+     "Monsters have (13—19)% chance to Poison on Hit",
+     "Monsters have (20—26)% chance to Poison on Hit",
+     "Monsters have (27—33)% chance to Poison on Hit",
+     "Monsters have (34—40)% chance to Poison on Hit"
+    ],
+    "RU": [
+     "Монстры с (13—19)% шансом могут наложить отравление при нанесении удара",
+     "Монстры с (20—26)% шансом могут наложить отравление при нанесении удара",
+     "Монстры с (27—33)% шансом могут наложить отравление при нанесении удара",
+     "Монстры с (34—40)% шансом могут наложить отравление при нанесении удара"
+    ]
+   }
+  },
+  {
+   "id": "bleeding",
+   "group": "Урон монстров",
+   "en": "Monsters have #% chance to inflict Bleeding on Hit",
+   "ru": "Монстры с #% шансом могут наложить кровотечение при нанесении удара",
+   "search": {
+    "EN": "ct bleeding",
+    "RU": "кровотечение"
+   },
+   "lines": {
+    "EN": [
+     "Monsters have (10—15)% chance to inflict Bleeding on Hit",
+     "Monsters have (15—20)% chance to inflict Bleeding on Hit",
+     "Monsters have (20—25)% chance to inflict Bleeding on Hit",
+     "Monsters have (5—10)% chance to inflict Bleeding on Hit"
+    ],
+    "RU": [
+     "Монстры с (10—15)% шансом могут наложить кровотечение при нанесении удара",
+     "Монстры с (15—20)% шансом могут наложить кровотечение при нанесении удара",
+     "Монстры с (20—25)% шансом могут наложить кровотечение при нанесении удара",
+     "Монстры с (5—10)% шансом могут наложить кровотечение при нанесении удара"
+    ]
+   }
+  },
+  {
+   "id": "break",
+   "group": "Урон монстров",
+   "en": "Monsters Break Armour equal to #% of Physical Damage dealt",
+   "ru": "Монстры разрушают броню в размере #% от нанесенного физического урона",
+   "search": {
+    "EN": "break armour",
+    "RU": "разрушают броню"
+   },
+   "lines": {
+    "EN": [
+     "Monsters Break Armour equal to (15—20)% of Physical Damage dealt",
+     "Monsters Break Armour equal to (20—25)% of Physical Damage dealt",
+     "Monsters Break Armour equal to (25—30)% of Physical Damage dealt",
+     "Monsters Break Armour equal to (30—45)% of Physical Damage dealt"
+    ],
+    "RU": [
+     "Монстры разрушают броню в размере (15—20)% от нанесенного физического урона",
+     "Монстры разрушают броню в размере (20—25)% от нанесенного физического урона",
+     "Монстры разрушают броню в размере (25—30)% от нанесенного физического урона",
+     "Монстры разрушают броню в размере (30—45)% от нанесенного физического урона"
+    ]
+   }
+  },
+  {
+   "id": "accuracy",
+   "group": "Урон монстров",
+   "en": "Monsters have #% increased Accuracy Rating",
+   "ru": "Меткость монстров повышена на #%",
+   "search": {
+    "EN": "accuracy rat",
+    "RU": "меткость монстров"
+   },
+   "lines": {
+    "EN": [
+     "Monsters have (10—20)% increased Accuracy Rating",
+     "Monsters have (20—30)% increased Accuracy Rating",
+     "Monsters have (30—40)% increased Accuracy Rating",
+     "Monsters have (40—50)% increased Accuracy Rating"
+    ],
+    "RU": [
+     "Меткость монстров повышена на (10—20)%",
+     "Меткость монстров повышена на (20—30)%",
+     "Меткость монстров повышена на (30—40)%",
+     "Меткость монстров повышена на (40—50)%"
+    ]
+   }
+  },
+  {
+   "id": "stun",
+   "group": "Урон монстров",
+   "en": "Monsters have #% increased Stun Buildup",
+   "ru": "Монстры имеют #% увеличение накопления шкалы оглушения",
+   "search": {
+    "EN": "stun build",
+    "RU": "накопления шкалы"
+   },
+   "lines": {
+    "EN": [
+     "Monsters have (100—110)% increased Stun Buildup",
+     "Monsters have (50—60)% increased Stun Buildup",
+     "Monsters have (70—80)% increased Stun Buildup",
+     "Monsters have (90—100)% increased Stun Buildup"
+    ],
+    "RU": [
+     "Монстры имеют (100—110)% увеличение накопления шкалы оглушения",
+     "Монстры имеют (50—60)% увеличение накопления шкалы оглушения",
+     "Монстры имеют (70—80)% увеличение накопления шкалы оглушения",
+     "Монстры имеют (90—100)% увеличение накопления шкалы оглушения"
+    ]
+   }
+  },
+  {
+   "id": "life",
+   "group": "Живучесть монстров",
+   "en": "#% more Monster Life",
+   "ru": "На #% больше здоровья монстров",
+   "search": {
+    "EN": "more monster life",
+    "RU": "здоровья монстров"
+   },
+   "lines": {
+    "EN": [
+     "(10—14)% more Monster Life",
+     "(15—19)% more Monster Life",
+     "(20—25)% more Monster Life",
+     "(26—30)% more Monster Life"
+    ],
+    "RU": [
+     "На (10—14)% больше здоровья монстров",
+     "На (15—19)% больше здоровья монстров",
+     "На (20—25)% больше здоровья монстров",
+     "На (26—30)% больше здоровья монстров"
+    ]
+   }
+  },
+  {
+   "id": "energy",
+   "group": "Живучесть монстров",
+   "en": "Monsters gain #% of maximum Life as Extra maximum Energy Shield",
+   "ru": "Монстры получают #% от максимума здоровья в виде дополнительного энергетического щита",
+   "search": {
+    "EN": "mum energy sh",
+    "RU": "дополнительного энергетического"
+   },
+   "lines": {
+    "EN": [
+     "Monsters gain (12—25)% of maximum Life as Extra maximum Energy Shield"
+    ],
+    "RU": [
+     "Монстры получают (12—25)% от максимума здоровья в виде дополнительного энергетического щита"
+    ]
+   }
+  },
+  {
+   "id": "ele-res",
+   "group": "Живучесть монстров",
+   "en": "+#% Monster Elemental Resistances",
+   "ru": "+#% к сопротивлению монстров стихиям",
+   "search": {
+    "EN": "er elemental res",
+    "RU": "ию монстров стихиям"
+   },
+   "lines": {
+    "EN": [
+     "+(20—24)% Monster Elemental Resistances",
+     "+(25—29)% Monster Elemental Resistances",
+     "+(30—34)% Monster Elemental Resistances",
+     "+(35—40)% Monster Elemental Resistances"
+    ],
+    "RU": [
+     "+(20—24)% к сопротивлению монстров стихиям",
+     "+(25—29)% к сопротивлению монстров стихиям",
+     "+(30—34)% к сопротивлению монстров стихиям",
+     "+(35—40)% к сопротивлению монстров стихиям"
+    ]
+   }
+  },
+  {
+   "id": "armoured",
+   "group": "Живучесть монстров",
+   "en": "Monsters are Armoured",
+   "ru": "Монстры бронированы",
+   "search": {
+    "EN": "are armoured",
+    "RU": "бронированы"
+   },
+   "lines": {
+    "EN": [
+     "Monsters are Armoured"
+    ],
+    "RU": [
+     "Монстры бронированы"
+    ]
+   }
+  },
+  {
+   "id": "evasive",
+   "group": "Живучесть монстров",
+   "en": "Monsters are Evasive",
+   "ru": "Монстры уклончивы",
+   "search": {
+    "EN": "are evasive",
+    "RU": "уклончивы"
+   },
+   "lines": {
+    "EN": [
+     "Monsters are Evasive"
+    ],
+    "RU": [
+     "Монстры уклончивы"
+    ]
+   }
+  },
+  {
+   "id": "crit-res",
+   "group": "Живучесть монстров",
+   "en": "Monsters take #% reduced Extra Damage from Critical Hits",
+   "ru": "Монстры получают #% уменьшение дополнительного урона от критических ударов",
+   "search": {
+    "EN": "e from critical",
+    "RU": "дополнительного урона от крит"
+   },
+   "lines": {
+    "EN": [
+     "Monsters take (15—19)% reduced Extra Damage from Critical Hits",
+     "Monsters take (20—25)% reduced Extra Damage from Critical Hits",
+     "Monsters take (26—30)% reduced Extra Damage from Critical Hits"
+    ],
+    "RU": [
+     "Монстры получают (15—19)% уменьшение дополнительного урона от критических ударов",
+     "Монстры получают (20—25)% уменьшение дополнительного урона от критических ударов",
+     "Монстры получают (26—30)% уменьшение дополнительного урона от критических ударов"
+    ]
+   }
+  },
+  {
+   "id": "threshold",
+   "group": "Живучесть монстров",
+   "en": "Monsters have #% increased Ailment and Stun Threshold",
+   "ru": "Монстры имеют #% увеличение порога состояний и оглушения",
+   "search": {
+    "EN": "ent threshold|sed stun threshold",
+    "RU": "порога состояний|порога оглушения"
+   },
+   "lines": {
+    "EN": [
+     "Monsters have (30—39)% increased Ailment Threshold",
+     "Monsters have (30—39)% increased Stun Threshold",
+     "Monsters have (40—49)% increased Stun Threshold",
+     "Monsters have (50—59)% increased Ailment Threshold",
+     "Monsters have (60—69)% increased Stun Threshold",
+     "Monsters have (70—79)% increased Ailment Threshold",
+     "Monsters have (70—79)% increased Stun Threshold"
+    ],
+    "RU": [
+     "Монстры имеют (30—39)% увеличение порога оглушения",
+     "Монстры имеют (30—39)% увеличение порога состояний",
+     "Монстры имеют (40—49)% увеличение порога оглушения",
+     "Монстры имеют (50—59)% увеличение порога состояний",
+     "Монстры имеют (60—69)% увеличение порога оглушения",
+     "Монстры имеют (70—79)% увеличение порога оглушения",
+     "Монстры имеют (70—79)% увеличение порога состояний"
+    ]
+   }
+  },
+  {
+   "id": "curse-effect",
+   "group": "Живучесть монстров",
+   "en": "#% less effect of Curses on Monsters",
+   "ru": "На #% меньше эффекта проклятий на монстрах",
+   "search": {
+    "EN": "of curses on",
+    "RU": "проклятий на монстрах"
+   },
+   "lines": {
+    "EN": [
+     "(30—20)% less effect of Curses on Monsters",
+     "(40—30)% less effect of Curses on Monsters",
+     "(50—40)% less effect of Curses on Monsters"
+    ],
+    "RU": [
+     "На (30—20)% меньше эффекта проклятий на монстрах",
+     "На (40—30)% меньше эффекта проклятий на монстрах",
+     "На (50—40)% меньше эффекта проклятий на монстрах"
+    ]
+   }
+  },
+  {
+   "id": "rare-mod",
+   "group": "Живучесть монстров",
+   "en": "Rare Monsters have # additional Modifiers",
+   "ru": "Дополнительных свойств у редких монстров: #",
+   "search": {
+    "EN": "additional modifiers",
+    "RU": "дополнительных свойств у редких"
+   },
+   "lines": {
+    "EN": [
+     "Rare Monsters have 1 additional Modifiers"
+    ],
+    "RU": [
+     "Дополнительных свойств у редких монстров: 1"
+    ]
+   }
+  }
+ ],
+ "rewards": {
+  "EN": [
+   "10% increased Waystones found in Area",
+   "10% more Pack size",
+   "10% more Rarity of Items found in this Area",
+   "10% more Waystones found in Area",
+   "11% more Rarity of Items found in this Area",
+   "12% more Rarity of Items found in this Area",
+   "13% more Rarity of Items found in this Area",
+   "14% more Rarity of Items found in this Area",
+   "15% more Rarity of Items found in this Area",
+   "15% more Waystones found in Area",
+   "16% more Rarity of Items found in this Area",
+   "18% more Magic and Rare MonstersRare Monsters have 18% more chance of Monster Modifiers",
+   "19% more Magic and Rare MonstersRare Monsters have 19% more chance of Monster Modifiers",
+   "20% more Waystones found in Area",
+   "23% more Magic and Rare MonstersRare Monsters have 23% more chance of Monster Modifiers",
+   "25% increased Rare Monsters",
+   "25% more Magic and Rare MonstersRare Monsters have 25% more chance of Monster Modifiers",
+   "25% more Waystones found in Area",
+   "6% more Pack size",
+   "7% more Pack size",
+   "8% more Pack size",
+   "9% more Pack size",
+   "Monsters have +(11—15)% Critical Damage Bonus",
+   "Monsters have +(16—20)% Critical Damage Bonus",
+   "Monsters have +(21—25)% Critical Damage Bonus",
+   "Monsters have +(26—30)% Critical Damage Bonus",
+   "Monsters have 13% more Effectiveness",
+   "Monsters have 15% more Effectiveness",
+   "Monsters have 16% more Effectiveness"
+  ],
+  "RU": [
+   "+(11—15)% к бонусу критического урона монстров",
+   "+(16—20)% к бонусу критического урона монстров",
+   "+(21—25)% к бонусу критического урона монстров",
+   "+(26—30)% к бонусу критического урона монстров",
+   "10% увеличение количества путевых камней, находимых в области",
+   "25% увеличение количества редких монстров",
+   "На 10% больше находимых в области путевых камней",
+   "На 10% больше размера групп монстров",
+   "На 10% больше редкости находимых в этой области предметов",
+   "На 11% больше редкости находимых в этой области предметов",
+   "На 12% больше редкости находимых в этой области предметов",
+   "На 13% больше редкости находимых в этой области предметов",
+   "На 13% больше эффективности монстров",
+   "На 14% больше редкости находимых в этой области предметов",
+   "На 15% больше находимых в области путевых камней",
+   "На 15% больше редкости находимых в этой области предметов",
+   "На 15% больше эффективности монстров",
+   "На 16% больше редкости находимых в этой области предметов",
+   "На 16% больше эффективности монстров",
+   "На 18% больше волшебных и редких монстровНа 18% больше шанса появления свойств у редких монстров",
+   "На 19% больше волшебных и редких монстровНа 19% больше шанса появления свойств у редких монстров",
+   "На 20% больше находимых в области путевых камней",
+   "На 23% больше волшебных и редких монстровНа 23% больше шанса появления свойств у редких монстров",
+   "На 25% больше волшебных и редких монстровНа 25% больше шанса появления свойств у редких монстров",
+   "На 25% больше находимых в области путевых камней",
+   "На 6% больше размера групп монстров",
+   "На 7% больше размера групп монстров",
+   "На 8% больше размера групп монстров",
+   "На 9% больше размера групп монстров"
+  ]
+ }
+}

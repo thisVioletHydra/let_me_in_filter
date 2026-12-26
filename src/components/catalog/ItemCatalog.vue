@@ -17,11 +17,12 @@
     <Jewels v-if="group === 'Diamond Jewels'" v-model="category" :market="market" :sprite-for="spriteFor" :league="market?.league" @back="backHome" />
     <ExtraSockets v-if="sockets" :league="market?.league" :rules="rules" @back="backHome" />
     <AreaProgression v-if="progression" ref="areaView" :rules="rules" :sprite-for="spriteFor" @back="backHome" />
+    <component :is="checklists[group]" v-if="checklists[group]" @back="backHome" />
     <ChanceCatalog v-if="chance" ref="chanceView" :items="items" :rates="rates" :sprite-for="spriteFor" @equipment="equipment = true; reset()" @back="backHome" @edit="emit('edit', $event)" />
     <section v-show="!standalone" class="collection page-body">
       <div class="heading page-head">
         <select v-model="group" aria-label="Категория" @change="browse(group)">
-          <option>Уникальные</option><option>Базы под крафт</option><option>Diamond Jewels</option><option>Лишние дырки</option><option>Таблички</option><option>Камни умений</option><option>Стратегии фарма</option><option value="Экипировка">Сфера удачи</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option value="Уровни карт">Что скрыто на картах</option><option>Метрики</option>
+          <option>Уникальные</option><option>Базы под крафт</option><option>Diamond Jewels</option><option>Лишние дырки</option><option>Таблички</option><option>Камни умений</option><option>Стратегии фарма</option><option value="Экипировка">Сфера удачи</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option value="Уровни карт">Что скрыто на картах</option><option>Путевые камни</option><option>Награды кампании</option><option>Метрики</option>
           <option v-for="name in [...shortcuts.map(entry => entry.name), ...categories.map(([key]) => key)]" :key="name" :value="name">{{ name }}</option>
         </select>
         <h1>{{ category || group }}</h1><small aria-live="polite">{{ results.length }}</small>
@@ -80,13 +81,13 @@
 </template>
 
 <script setup lang="ts">
+import type { Component } from 'vue';
 import type { ExchangeRates } from '#market/economy';
 import type { Market } from '#market/snapshot';
 import type { Rule } from '#filter/core/studio';
 import type { TierItem } from '../../market/price-tiers.ts';
 import type { useRuleLibrary } from '../../composables/use-rule-library.ts';
 import type { CatalogItem } from '../../studio/catalog/catalog.ts';
-
 import { ChevronLeft, Clock3, Gem, LayoutGrid, List, Search, Star } from 'lucide-vue-next';
 import { defineAsyncComponent, computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { marketGroup } from '#filter/core/studio';
@@ -156,6 +157,7 @@ const TabletMods = defineAsyncComponent(() => import('../tablets/TabletMods.vue'
 const SkillGems = defineAsyncComponent(() => import('../gems/SkillGems.vue'));
 const ChanceCatalog = defineAsyncComponent(() => import('../chance/ChanceCatalog.vue'));
 const chanceView = useTemplateRef<InstanceType<typeof ChanceCatalog>>('chanceView');
+const checklists: Record<string, Component> = { 'Путевые камни': defineAsyncComponent(() => import('../map/WaystoneRegex.vue')), 'Награды кампании': defineAsyncComponent(() => import('../map/CampaignRewards.vue')) };
 const equipment = ref(false);
 const uniques = useTemplateRef<InstanceType<typeof UniqueCatalog>>('uniques');
 const field = useTemplateRef<HTMLInputElement>('field');
@@ -170,7 +172,7 @@ const diamond = computed(() => group.value === 'Алмаз суверена');
 const metrics = computed(() => group.value === 'Метрики');
 const chance = computed(() => group.value === 'Экипировка' && !equipment.value);
 // These sections bring their own page; every other one is the shared tile list with a detail card.
-const ownPages = new Set(['Уникальные', 'Стратегии фарма', 'Таблички', 'Камни умений', 'Diamond Jewels']);
+const ownPages = new Set(['Уникальные', 'Стратегии фарма', 'Таблички', 'Камни умений', 'Diamond Jewels', 'Путевые камни', 'Награды кампании']);
 const standalone = computed(() => ownPages.has(group.value) || chance.value || magic.value || sockets.value
   || progression.value || kulemak.value || diamond.value || metrics.value);
 const effect = ref('');
