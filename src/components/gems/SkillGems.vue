@@ -10,14 +10,17 @@
         <button class="back" title="Все предметы" aria-label="Все предметы" @click="emit('back')"><ArrowLeft :size="18" /></button>
       </header>
 
-      <p class="note">5 гнёзд · самый дешёвый лот на {{ gemDate }} · порядок по 21/20, равные десятому тоже в списке</p>
+      <p class="note">5 гнёзд · цены выставления на {{ gemDate }}, не продажи · цена есть, только если рядом с ней лоты минимум {{ gemSellers }} продавцов · порядок по 21/20</p>
       <ol>
         <li v-for="row in rows" :key="row.name">
           <b><ModTerm :en="row.name" :ru="row.ru" /></b>
           <a v-for="variant in gemVariants" :key="variant.key" :href="gemTrade(row.name, variant)" target="_blank" rel="noopener">
             <span>{{ variant.label }}</span>
-            <Money :unit="row[variant.key].currency === 'divine' ? 'Divine' : 'Chaos'" label>{{ row[variant.key].amount }}</Money>
-            <small>лотов {{ row[variant.key].count }}</small>
+            <template v-if="row[variant.key]">
+              <Money unit="Divine" label>{{ row[variant.key]!.amount }}</Money>
+              <small>лотов {{ row[variant.key]!.count }}</small>
+            </template>
+            <small v-else class="none">мало лотов</small>
             <TradeMark />
           </a>
         </li>
@@ -30,7 +33,7 @@
 import { ArrowLeft } from 'lucide-vue-next';
 import { computed } from 'vue';
 
-import { gemDate, gemTrade, gemVariants, topGems } from '../../studio/guides/gem-prices.ts';
+import { gemDate, gemSellers, gemTrade, gemVariants, topGems } from '../../studio/guides/gem-prices.ts';
 import ModTerm from '../shared/ModTerm.vue';
 import Money from '../shared/Money.vue';
 import TradeMark from '../shared/TradeMark.vue';
@@ -61,6 +64,7 @@ li { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 26
 a { display: grid; grid-template-columns: 38px 90px 1fr auto; align-items: center; gap: 8px; color: var(--text); text-decoration: none; }
 a span { color: var(--accent); font-weight: 700; }
 a small { color: var(--muted); }
+a .none { grid-column: 2 / 4; }
 @container (max-width: 700px) { li { grid-template-columns: minmax(0, 1fr); gap: 6px; padding: 12px; } }
 @media (max-width: 800px) { .gem-page { grid-area: 2 / 1; } }
 </style>
