@@ -39,15 +39,14 @@
       </div>
     </div>
     <aside v-if="current && chosen" ref="detail">
-      <ItemSidebar :name="{ en: chosen.name, ru: chosen.guide?.title }" :lines="chosen.lines" :share-url="itemLink(chosen.name, 'Экипировка')" :db-path="chosen.guide?.url"
+      <ItemSidebar :name="{ en: chosen.name, ru: chosen.guide?.title }" :lines="chosen.lines" :share-url="itemLink(chosen.name, 'Экипировка')" :db-path="chosen.guide?.url" :source="uniqueSource(chosen.guide?.source)"
         :facts="[{ en: 'Unique item', ru: 'Уникальный предмет' }, { en: `Base: ${current.base}`, ru: `База: ${current.ru ?? current.base}` }]">
         <template #crumbs>
           <button type="button" class="crumb-link" @click="emit('back')">Все предметы</button> / Сфера удачи
         </template>
         <template #icon><img v-if="chosen.icon" class="art" :src="chosen.icon" alt="" draggable="false" referrerpolicy="no-referrer"></template>
-        <template #ground>
-          <div class="stage"><span class="item-label white-base">{{ current.base }}</span></div>
-          <p>Сфера применяется к белой базе.</p>
+        <template #source>
+          <p v-if="chosen.status === 'listed'">Или Сферой удачи из белой базы.</p>
           <div v-if="chosen.status === 'listed'" class="recipe">
             <img :src="spriteFor(current.base)" :data-peek="current.base" :alt="current.base" draggable="false">
             + <img :src="spriteFor('Orb of Chance')" data-peek="Orb of Chance" alt="Сфера удачи" draggable="false">
@@ -83,6 +82,7 @@ import { itemLink } from '../../studio/catalog/catalog-route.ts';
 
 import guideData from '../../data/unique-guide.json';
 import ChanceEvidence from './ChanceEvidence.vue';
+import { uniqueSource } from '../../studio/catalog/item-source.ts';
 import CatalogPrice from '../catalog/CatalogPrice.vue';
 import ItemSidebar from '../item/ItemSidebar.vue';
 import PriceLine from '../item/PriceLine.vue';

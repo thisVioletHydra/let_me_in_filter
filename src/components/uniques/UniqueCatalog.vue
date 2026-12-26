@@ -64,7 +64,7 @@
     </div>
     <aside v-if="current" :key="current.id" :class="{ opened }">
       <button class="back" @click="opened = false">← К списку</button>
-      <ItemSidebar :name="{ en: current.name, ru: current.guide?.title }" :facts="uniqueFacts" :lines="current.effects"
+      <ItemSidebar :name="{ en: current.name, ru: current.guide?.title }" :facts="uniqueFacts" :lines="current.effects" :source="whereFrom(current)"
         :share-url="shareUrl(current)" :db-path="current.guide?.url">
         <template #crumbs>
           <button type="button" class="crumb-link" @click="category = current.category">{{ current.category }}</button>
@@ -73,24 +73,15 @@
           <span v-if="current.forge" class="forge-label" :data-forge="current.forge">{{ current.forgeLabel }}</span>
           <img draggable="false" :src="current.sources[0]" alt="" referrerpolicy="no-referrer" :style="{ '--w': current.cells.w, '--h': current.cells.h }" @error="nextIcon($event, current.sources)">
         </template>
-        <template #ground>
-          <div class="stage"><span class="item-label unique-label">{{ current.name }}<br>{{ current.base }}</span></div>
-          <p class="muted-note">Обычный вид опознанного уникального предмета в игре.</p>
+        <template v-if="current.forge || current.sighting" #source>
+          <p v-if="current.forge"><a href="https://poe2db.tw/us/Runeforging" target="_blank" rel="noopener">Таблица баз ковки ↗</a></p>
+          <p v-else-if="current.sighting"><a :href="current.sighting.url" target="_blank" rel="noopener">Reddit ↗</a></p>
         </template>
         <template v-if="!current.effects.length" #about><p>Нет описания</p></template>
         <template #price>
           <PriceLine :divines="current.price" :rates="rates" :fetched-at="fetchedAt" />
         </template>
         <template #useful>
-          <p><b>Где достать:</b>{{ ' ' }}
-            <a v-if="current.forge" href="https://poe2db.tw/us/Runeforging" target="_blank" rel="noopener">Рунная ковка · таблица баз ↗</a>
-            <template v-else-if="current.report">
-              {{ current.report.note }}
-              <a :href="current.report.url" target="_blank" rel="noopener">Reddit ↗</a>
-            </template>
-            <template v-else-if="current.source">{{ current.source }} · по данным Wiki</template>
-            <template v-else>Источник в 1.0 не подтверждён</template>
-          </p>
           <ChanceEvidence :status="current.chance" />
           <p v-if="basis === 'Архив Wiki до 1.0'" class="rarity">Архив Wiki до 1.0 ·
             <span v-if="current.drop === '?'">нет данных</span>
@@ -119,6 +110,7 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { items, fetchedAt } from '../../data/uniques.json';
 import { readStudioState, writeStudioState } from '../../composables/use-studio-state.ts';
 import { createModTranslator } from '../../studio/catalog/unique-mods.ts';
+import { uniqueSource } from '../../studio/catalog/item-source.ts';
 import { chanceStatus, evidence, reportFor } from '../../studio/rules/chance-evidence.ts';
 
 import slotIcons from '../../data/slot-icons.json';
@@ -186,8 +178,10 @@ const catalog = equipment.map((item, id) => {
   const baseName = forge ? item.base.slice(forge.length + 1) : item.base;
   const category = guide?.slot ?? guides.get(item.name + ' ' + baseName)?.slot ?? item.category;
   const report = reportFor(item.base, item.name);
+  // A player report that names a place replaces the source; «unknown place» does not.
+  const sighting = report?.note.startsWith('Место дропа неизвестно') ? undefined : report;
   const chance = chanceStatus(item.base, item.name);
-  const source = forge || item.name === 'The Fallen Formation' || guide?.source?.startsWith('Общий дроп') ? '' : guide?.source;
+  const source = forge ? '' : guide?.source;
   const effects = item.mods.map((en) => ({ en, ru: translateMod(en, guide?.mods) }));
 
   return {
@@ -199,6 +193,7 @@ const catalog = equipment.map((item, id) => {
     forge,
     forgeLabel,
     report,
+    sighting,
     chance,
     source,
     baseName,
@@ -237,6 +232,13 @@ watch(() => readView().group === slug('Уникальные') ? readItem() : und
   opened.value = true;
   selected.value = index;
 }, { immediate: true });
+
+function whereFrom(item: Unique): string {
+  if (item.forge)
+    return 'Рунная ковка обычной версии (Runeforging)';
+
+  return item.sighting?.note ?? uniqueSource(item.source);
+}
 
 function shareUrl(item: Unique): string {
   return itemLink(itemKey(item), 'Уникальные');

@@ -29,9 +29,6 @@ aside img[referrerpolicy] { display: block; width: auto; height: auto; max-width
 aside :deep(h1 [lang=en]) { color: #ffc792; }
 .crumb-link { padding: 0; background: none; font-size: 12px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .crumb-link:hover { color: var(--accent); }
-.stage { display: grid; place-items: center; min-block-size: 108px; border-radius: 12px; padding: 12px; }
-.unique-label { color: rgb(175 96 37); border-color: rgb(175 96 37); background: rgb(0 0 0 / .85); font-size: 19px; }
-.muted-note { font-size: 12px; color: var(--quiet); }
 .back { display: none; }
 @media (max-width: 1050px) {
   .uniques { grid-template-columns: minmax(0,1fr); position: relative; }

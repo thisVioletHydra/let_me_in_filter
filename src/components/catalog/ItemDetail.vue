@@ -1,18 +1,16 @@
 <template>
-  <ItemSidebar :name="{ en: item.name, ru: item.info?.ru }" :facts="itemFacts(item)" :lines="itemLines(item, hit)" :usage="itemUsage(item)" :share-url="itemLink(item.name)">
+  <ItemSidebar :name="{ en: item.name, ru: item.info?.ru }" :facts="itemFacts(item)" :lines="itemLines(item, hit)" :usage="itemUsage(item)" :source="itemSource(item)" :share-url="itemLink(item.name)">
     <template #crumbs><ItemCrumbs :group="item.group" :label="item.label" @open="emit('crumb', $event)" /></template>
     <template #actions>
       <button class="favorite" aria-label="В избранное" :aria-pressed="favorite" @click="emit('favorite')"><Star :size="19" /></button>
     </template>
     <template #icon><img v-if="spriteFor(item.name)" class="portrait" :src="spriteFor(item.name)" alt="" draggable="false"></template>
-    <template #ground>
-      <CatalogRules v-model:index="ruleIndex" :item="item" :rules="rules" :library="library" @edit="emit('edit', $event)" />
-    </template>
     <template #price>
       <PriceLine :divines="price" :rates="rates" :fetched-at="market?.fetchedAt" :estimate="item.info?.estimate"
         :note="{ en: item.en?.priceNote, ru: item.info?.priceNote }" :traded="traded" />
     </template>
     <template #useful>
+      <CatalogRules v-model:index="ruleIndex" :item="item" :rules="rules" :library="library" @edit="emit('edit', $event)" />
       <template v-if="similar.length">
         <p class="related-title">Похожие предметы · Similar items</p>
         <div>
@@ -40,6 +38,7 @@ import { useExchange } from '../../composables/use-exchange.ts';
 import { itemLink } from '../../studio/catalog/catalog-route.ts';
 import { catalogPrice, gemLevel, mechanics, searchTerms } from '../../studio/catalog/catalog.ts';
 import { itemFacts, itemLines, itemUsage } from '../../studio/catalog/item-card.ts';
+import { itemSource } from '../../studio/catalog/item-source.ts';
 
 import ItemSidebar from '../item/ItemSidebar.vue';
 import PriceLine from '../item/PriceLine.vue';

@@ -10,8 +10,9 @@
       <h1 class="pair"><span lang="en">{{ name.en }}</span><span lang="ru">{{ name.ru }}</span></h1>
     </div>
     <section>
-      <h3>На земле · On the ground</h3>
-      <slot name="ground" />
+      <h3>Где взять · How to get</h3>
+      <p class="where">{{ source }}</p>
+      <slot name="source" />
     </section>
     <section>
       <h3>Что это · What it is</h3>
@@ -54,6 +55,7 @@ const props = defineProps<{
   name: Pair,
   facts: Pair[],
   lines: Pair[],
+  source: string,
   usage?: Pair,
   shareUrl: string,
   // poe2db path when it differs from the English name.
@@ -78,7 +80,7 @@ h1 [lang=ru] { color: #bbc8e3; font-weight: 500; font-size: .85em; }
 section { display: grid; gap: 8px; border-block-start: 1px solid var(--line); padding-block-start: 12px; min-inline-size: 0; }
 h3 { margin: 0; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--quiet); }
 p { margin: 0; line-height: 1.55; color: var(--muted); }
-.line { color: #e1e8f9; font-size: 13.5px; }
+.line, .where { color: #e1e8f9; font-size: 13.5px; }
 .about { position: relative; display: flex; gap: 8px; align-items: start; }
 .about > div:first-child { flex: 1; display: grid; gap: 8px; min-inline-size: 0; }
 .line.hit { color: #ffe0a8; }
