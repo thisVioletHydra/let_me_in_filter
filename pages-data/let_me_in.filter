@@ -2126,22 +2126,22 @@ SetBackgroundColor 45 35 49 244
 MinimapIcon 0 Purple Cross
 PlayEffect Purple Temp
 
-Show # Magic bases | affix
-Rarity == Magic
-BaseType == "Gemini Bow"
-ItemLevel >= 80
-Corrupted False
-Identified True
-HasExplicitMod >=1 "Tyrannical" "Merciless"
-SetFontSize 45
-SetBorderColor 186 120 255 255
-SetBackgroundColor 45 35 49 244
-MinimapIcon 0 Purple Cross
-PlayEffect Purple Temp
+# studio-disabled Show # Magic bases | affix | off
+# studio-disabled Rarity == Magic
+# studio-disabled BaseType == "Gemini Bow"
+# studio-disabled ItemLevel >= 80
+# studio-disabled Corrupted False
+# studio-disabled Identified True
+# studio-disabled HasExplicitMod >=1 "Tyrannical" "Merciless"
+# studio-disabled SetFontSize 45
+# studio-disabled SetBorderColor 186 120 255 255
+# studio-disabled SetBackgroundColor 45 35 49 244
+# studio-disabled MinimapIcon 0 Purple Cross
+# studio-disabled PlayEffect Purple Temp
 
 Show # Magic bases | affix
 Rarity == Magic
-BaseType == "Blacksteel Sabatons"
+BaseType == "Blacksteel Sabatons" "Elaborate Sandals" "Dragonscale Boots"
 ItemLevel >= 82
 Corrupted False
 Identified True
@@ -2154,7 +2154,7 @@ PlayEffect Purple Temp
 
 Show # Magic bases | affix
 Rarity == Magic
-BaseType == "Attuned Wand" "Siphoning Wand"
+BaseType == "Siphoning Wand" "Attuned Wand"
 ItemLevel >= 80
 Corrupted False
 Identified True
@@ -2164,6 +2164,19 @@ SetBorderColor 186 120 255 255
 SetBackgroundColor 45 35 49 244
 MinimapIcon 0 Purple Cross
 PlayEffect Purple Temp
+
+# studio-disabled Show # Magic bases | affix | off
+# studio-disabled Rarity == Magic
+# studio-disabled BaseType == "Dueling Wand"
+# studio-disabled ItemLevel >= 75
+# studio-disabled Corrupted False
+# studio-disabled Identified True
+# studio-disabled HasExplicitMod >=1 "Desolating"
+# studio-disabled SetFontSize 45
+# studio-disabled SetBorderColor 186 120 255 255
+# studio-disabled SetBackgroundColor 45 35 49 244
+# studio-disabled MinimapIcon 0 Purple Cross
+# studio-disabled PlayEffect Purple Temp
 
 Show # Extra socket | SSS
 Rarity Normal Magic Rare
@@ -2319,7 +2332,7 @@ MinimapIcon 2 Green Diamond
 
 Show # Magic bases | priority
 Rarity == Magic
-BaseType == "Ornate Knife" "Gemini Bow" "Plate Piercer" "Attuned Wand" "Siphoning Wand"
+BaseType == "Siphoning Wand" "Ornate Knife" "Attuned Wand" "Plate Piercer"
 ItemLevel >= 80
 Corrupted False
 Identified False
@@ -2329,9 +2342,21 @@ SetBorderColor 140 77 235 255
 SetBackgroundColor 45 35 49 244
 MinimapIcon 1 Purple Cross
 
+# studio-disabled Show # Magic bases | priority | off
+# studio-disabled Rarity == Magic
+# studio-disabled BaseType == "Gemini Bow"
+# studio-disabled ItemLevel >= 80
+# studio-disabled Corrupted False
+# studio-disabled Identified False
+# studio-disabled UnidentifiedItemTier >= 3
+# studio-disabled SetFontSize 40
+# studio-disabled SetBorderColor 140 77 235 255
+# studio-disabled SetBackgroundColor 45 35 49 244
+# studio-disabled MinimapIcon 1 Purple Cross
+
 Show # Magic bases | priority
 Rarity == Magic
-BaseType == "Ornate Knife" "Gemini Bow" "Plate Piercer" "Attuned Wand" "Siphoning Wand"
+BaseType == "Siphoning Wand" "Ornate Knife" "Attuned Wand" "Plate Piercer"
 ItemLevel >= 80
 Corrupted False
 Identified False
@@ -2341,9 +2366,45 @@ SetBorderColor 140 77 235 255
 SetBackgroundColor 45 35 49 244
 MinimapIcon 1 Purple Cross
 
+# studio-disabled Show # Magic bases | priority | off
+# studio-disabled Rarity == Magic
+# studio-disabled BaseType == "Gemini Bow"
+# studio-disabled ItemLevel >= 80
+# studio-disabled Corrupted False
+# studio-disabled Identified False
+# studio-disabled AreaLevel <= 64
+# studio-disabled SetFontSize 40
+# studio-disabled SetBorderColor 140 77 235 255
+# studio-disabled SetBackgroundColor 45 35 49 244
+# studio-disabled MinimapIcon 1 Purple Cross
+
+# studio-disabled Show # Magic bases | priority | off
+# studio-disabled Rarity == Magic
+# studio-disabled BaseType == "Dueling Wand"
+# studio-disabled ItemLevel >= 75
+# studio-disabled Corrupted False
+# studio-disabled Identified False
+# studio-disabled UnidentifiedItemTier >= 3
+# studio-disabled SetFontSize 40
+# studio-disabled SetBorderColor 140 77 235 255
+# studio-disabled SetBackgroundColor 45 35 49 244
+# studio-disabled MinimapIcon 1 Purple Cross
+
+# studio-disabled Show # Magic bases | priority | off
+# studio-disabled Rarity == Magic
+# studio-disabled BaseType == "Dueling Wand"
+# studio-disabled ItemLevel >= 75
+# studio-disabled Corrupted False
+# studio-disabled Identified False
+# studio-disabled AreaLevel <= 64
+# studio-disabled SetFontSize 40
+# studio-disabled SetBorderColor 140 77 235 255
+# studio-disabled SetBackgroundColor 45 35 49 244
+# studio-disabled MinimapIcon 1 Purple Cross
+
 Show # Magic bases | check
 Rarity == Magic
-BaseType == "Blacksteel Sabatons"
+BaseType == "Blacksteel Sabatons" "Elaborate Sandals" "Dragonscale Boots"
 ItemLevel >= 82
 Corrupted False
 Identified False
@@ -2355,7 +2416,7 @@ MinimapIcon 1 Purple Cross
 
 Show # Magic bases | check
 Rarity == Magic
-BaseType == "Blacksteel Sabatons"
+BaseType == "Blacksteel Sabatons" "Elaborate Sandals" "Dragonscale Boots"
 ItemLevel >= 82
 Corrupted False
 Identified False

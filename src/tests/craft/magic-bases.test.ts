@@ -26,8 +26,11 @@ for (const path of ['../../filter/data/originFilter.filter', '../../../pages-dat
       'Siphoning Wand': ['Sorceror\'s'],
       'Ornate Knife': ['of Celebration'],
       'Plate Piercer': ['of Celebration'],
-      'Gemini Bow': ['Tyrannical', 'Merciless'],
       'Blacksteel Sabatons': ['Hellion\'s'],
+      'Elaborate Sandals': ['Hellion\'s'],
+      'Dragonscale Boots': ['Hellion\'s'],
+      // Off by default, so only the source file frames them.
+      ...path.includes('pages-data') ? {} : { 'Gemini Bow': ['Tyrannical', 'Merciless'], 'Dueling Wand': ['Desolating'] },
     };
 
     for (const base of bases) {

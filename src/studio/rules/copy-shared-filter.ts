@@ -3,6 +3,7 @@ import type { Notify } from '../../composables/use-studio-document.ts';
 import { parseFilter, writeFilter } from '#filter/core/studio';
 import { checkFilter } from '#filter/validation/validate';
 import { withChancePreset } from './chance-preset.ts';
+import { withCraftBases } from './craft-bases.ts';
 import { readPublishedFilter } from './studio-files.ts';
 
 import commit from 'virtual:studio-commit';
@@ -21,7 +22,7 @@ function siteVersion(): string | undefined {
 // The public filter on pathofexile.com is shared, so it takes the fresh publication without personal rules.
 export async function copySharedFilter(notify: Notify): Promise<void> {
   const text = readPublishedFilter().then(({ source: published }) => {
-    const shared = writeFilter(withChancePreset(parseFilter(published), true));
+    const shared = writeFilter(withCraftBases(withChancePreset(parseFilter(published), true), true));
     if (checkFilter(shared).some((issue) => issue.severity === 'error'))
       throw new Error('invalid filter');
 

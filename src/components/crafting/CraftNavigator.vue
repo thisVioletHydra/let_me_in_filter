@@ -3,11 +3,13 @@
     <label>
       <span>Основа</span>
       <select :value="current" @change="change">
+        <option value="">Общее</option>
         <optgroup v-for="group in groups" :key="group.title" :label="group.title">
           <option v-for="item in group.items" :key="item.base" :value="item.base">{{ item.base }}</option>
         </optgroup>
       </select>
     </label>
+    <button class="general" :aria-pressed="current === ''" @click="emit('choose', '')"><LayoutList /><span>Общее</span></button>
     <div v-for="group in groups" :key="group.title" class="group">
       <h3>{{ group.title }}</h3>
       <button v-for="item in group.items" :key="item.base" :aria-pressed="current === item.base" :title="item.ru" @click="emit('choose', item.base)">
@@ -19,6 +21,7 @@
 </template>
 
 <script setup lang="ts">
+import { LayoutList } from 'lucide-vue-next';
 
 import { targets } from '../../studio/crafting/targets.ts';
 
@@ -56,12 +59,14 @@ h3,label span { color:#9bb0cb; font-size:12px; text-transform:uppercase; letter-
 button,select { font:inherit; color:inherit; text-align:left; width:100%; background:transparent; border:1px solid transparent; border-radius:12px; padding:9px; display:flex; align-items:center; gap:10px; cursor:pointer }
 button:hover { background:#1d2b40 }
 button[aria-pressed=true],select { background:#223754; border-color:#688fbe }
+.general { margin-bottom:16px }
+.general svg { width:36px; height:22px; flex:none; color:#ffd398 }
 img { width:36px; height:42px; object-fit:contain; flex:none; color:#ffd398 }
 span { font-weight:600; line-height:1.35 }
 small { display:block; margin-top:3px; font-weight:400; color:#adbfd7; font-size:12px }
 @media(max-width:1279px) {
   nav { padding:12px 16px 0; border:0; background:none; overflow:visible }
-  .group { display:none }
+  .group,.general { display:none }
   label { display:block }
   select { margin-top:6px; min-width:0; font-size:16px }
 }

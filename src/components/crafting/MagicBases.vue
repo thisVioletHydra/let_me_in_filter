@@ -1,6 +1,6 @@
 <template>
   <section class="magic-bases">
-    <CraftNavigator class="side-picker" :current="current" @choose="choose" />
+    <CraftNavigator class="side-picker" :current="general ? '' : current" @choose="choose" />
     <div class="content"><div class="inner page-body">
       <header class="page-head">
         <div><h1>Базы под крафт</h1></div>
@@ -8,8 +8,7 @@
           <button @click="emit('back')">← Все предметы</button>
         </div>
       </header>
-      <CraftNavigator class="inline-picker" :current="current" @choose="choose" />
-      <CraftEarnings :current="current" :snapshot="snapshot" :open="overview" @choose="choose" />
+      <CraftNavigator class="inline-picker" :current="general ? '' : current" @choose="choose" />
       <details :open="opened">
         <summary><ClipboardPaste /> Проверить находку <ChevronDown /></summary>
         <textarea aria-label="Описание предмета" v-model="raw" rows="3" placeholder="Вставь описание из игры · Ctrl / ⌘ + V"></textarea>
@@ -19,7 +18,8 @@
           <span role="status">{{ message }}</span>
         </div>
       </details>
-        <div class="guide" ref="guide">
+      <CraftEarnings v-if="general" :snapshot="snapshot" @choose="choose" />
+        <div v-else class="guide" ref="guide">
           <div class="found">
             <small>{{ displayName }} · ilvl {{ itemLevel }}+</small>
             <button @click="share"><Share2 />Ссылка на рецепт</button>
@@ -151,8 +151,8 @@ const current = ref(bases[0].base);
 const copied = ref('');
 const copyError = ref('');
 const opened = pendingCraft.value !== '';
-// A link to one recipe or a pasted find starts with the recipe itself.
-const overview = !opened && !readRecipe()?.base;
+// «Общее» is the first view; a link to one recipe or a pasted find starts with the recipe itself.
+const general = ref(!opened && !readRecipe()?.base);
 const raw = ref(pendingCraft.value);
 const example = `Item Class: Wands
 Rarity: Magic
@@ -270,6 +270,7 @@ const trigger = computed(() => recipe.value?.trigger[0] ?? '');
 const share = useRecipeLink({
   current,
   mode,
+  general,
   routes,
   names: [...bases, ...targets, ...physBases, crossbow].map(row => row.base),
   select: name => selectBase(name, false),
@@ -289,12 +290,19 @@ watch(pendingCraft, (text) => {
 }, { immediate: true });
 
 function selectBase(name: string, normal: boolean) {
+  general.value = false;
   current.value = name;
   mode.value = normal && routes.value.some(route => route.id === 'white') ? 'white' : routes.value[0]?.id ?? 'blue';
 }
 
 function choose(name: string) {
   raw.value = '';
+  if (name === '') {
+    general.value = true;
+
+    return;
+  }
+
   selectBase(name, false);
   if (guide.value && guide.value.getBoundingClientRect().top < 100) guide.value.scrollIntoView();
 }

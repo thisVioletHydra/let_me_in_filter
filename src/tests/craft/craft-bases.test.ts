@@ -21,7 +21,8 @@ const drop: Drop = {
   identified: true,
 };
 
-const profitable = ['Attuned Wand', 'Blacksteel Sabatons', 'Gemini Bow', 'Ornate Knife', 'Plate Piercer', 'Siphoning Wand'];
+const published = ['Attuned Wand', 'Blacksteel Sabatons', 'Dragonscale Boots', 'Elaborate Sandals', 'Ornate Knife', 'Plate Piercer', 'Siphoning Wand'];
+const all = [...published, 'Dueling Wand', 'Gemini Bow'].sort();
 
 for (const path of ['../../filter/data/originFilter.filter', '../../../pages-data/let_me_in.filter']) {
   test('only priced recipe bases get the craft frame without repainting rares in ' + path, async () => {
@@ -30,9 +31,9 @@ for (const path of ['../../filter/data/originFilter.filter', '../../../pages-dat
 
     // Only bases whose saved prices pay for the craft may be highlighted.
     const highlighted = rules
-      .filter((rule) => /Magic bases|White craft bases/u.test(rule.header))
+      .filter((rule) => rule.enabled && /Magic bases|White craft bases/u.test(rule.header))
       .flatMap((rule) => tags(rule, 'BaseType'));
-    assert.deepEqual([...new Set(highlighted)].sort(), profitable);
+    assert.deepEqual([...new Set(highlighted)].sort(), path.includes('pages-data') ? published : all);
     assert.doesNotMatch(header({ base: 'Freebooter Cap', itemClass: 'Helmets', rarity: 'Magic', itemLevel: 81 }), /craft bases|Magic bases/iu);
     assert.doesNotMatch(header({ base: 'Iron Hat', itemClass: 'Helmets', sockets: 2 }), /Extra socket/u);
 

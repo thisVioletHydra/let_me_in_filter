@@ -61,7 +61,8 @@ for (const path of ['../../filter/data/originFilter.filter', '../../../pages-dat
     assert.equal(shown({ ...belt, rarity: 'Normal' }), true);
     assert.equal(shown({ base: 'Breach Ring', itemClass: 'Rings', identified: true }), true);
     assert.equal(shown({ ...bow, quality: 20 }), false);
-    assert.equal(shown({ ...bow, unidentifiedItemTier: 3 }), true);
+    // A ticked craft base shows from tier 3.
+    assert.equal(shown({ base: 'Siphoning Wand', itemClass: 'Wands', itemLevel: 81, unidentifiedItemTier: 3 }), true);
     assert.equal(shown({ itemLevel: 84, unidentifiedItemTier: 1 }), false);
     assert.equal(shown({ base: 'Ancestral Tiara', sockets: 2, unidentifiedItemTier: 1 }), true);
     assert.equal(shown({ base: 'Ruby', itemClass: 'Jewels' }), true);
