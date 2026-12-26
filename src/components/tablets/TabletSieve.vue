@@ -1,7 +1,7 @@
 <template>
   <section class="sieve">
     <template v-if="rank">
-      <div class="queries">
+      <div v-if="rank.regex.RU" class="queries">
         <span>RU</span><RegexField :value="rank.regex.RU" />
         <span>EN</span><RegexField :value="rank.regex.EN" />
       </div>
@@ -41,7 +41,8 @@ const rank = computed(() => guide.ranks.find(entry => entry.type === type));
 .queries { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; font-weight: 700; color: var(--muted); }
 .queries :deep(.regex-field) { padding-block: 7px; }
 .queries :deep(code) { font-size: 15px; }
-p { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); }
+.queries + p { margin-top: 14px; }
+p { margin: 0; font-size: 12.5px; color: var(--muted); }
 ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 8px 20px; margin: 18px 0 12px; padding: 0; list-style: none; }
 li { display: flex; align-items: center; gap: 12px; font-size: 13px; }
 b { flex: none; width: 32px; line-height: 28px; border-radius: 9px; text-align: center; font-size: 12px; background: #2a3450; }

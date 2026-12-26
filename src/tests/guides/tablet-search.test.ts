@@ -72,7 +72,7 @@ test('Ritual searches light up the tablet that sells and skip the junk one', () 
 });
 
 test('every search fits the game field', () => {
-  const queries = data.guide.ranks.flatMap(rank => Object.values(rank.regex));
+  const queries = data.guide.ranks.flatMap(rank => Object.values(rank.regex)).filter(Boolean);
   for (const query of [...queries, universalTabletQuery('RU'), universalTabletQuery('EN')])
     assert.ok(query.length <= 250, query);
 });

@@ -54,8 +54,8 @@ export const offers = snapshot.offers.map(offer => {
 // Only what is worth 10 Chaos or more. A property that sells alone stands in both groups,
 // the others need a partner: one from the first group and one from the second.
 const universalTerms = {
-  RU: ['литк', 'ды дополн|вый реликт|случайн|10%.*кристал|предзн|зол|20%.*ва предметов', 'ды дополн|вый реликт|случайн|10%.*кристал|в жертву|для обновл|снова на|стать редк|стопок оск|сти находим|60%.*сти предметов'],
-  EN: ['tablet', 'allow rer|l verisium rem|random|10%.*crystal|omen|gold f|20%.*ntity of items dr', 'allow rer|l verisium rem|random|10%.*crystal|sacrif|^rerol|sooner|evived.*rare|um spl|ty of items f|60%.*rarity of items dr'],
+  RU: ['литк', 'ды дополн|предзн|вый реликт|случайн|10%.*кристал|зол|20%.*ва предметов', 'ды дополн|предзн|вый реликт|случайн|10%.*кристал|стопок оск|сти находим|60%.*сти предметов'],
+  EN: ['tablet', 'allow rer|omen|l verisium rem|random|10%.*crystal|gold f|20%.*ntity of items dr', 'allow rer|omen|l verisium rem|random|10%.*crystal|um spl|ty of items f|60%.*rarity of items dr'],
 };
 
 export function universalTabletQuery(language: keyof typeof universalTerms) {
