@@ -14,7 +14,8 @@
       <a :href="guide.url" target="_blank" rel="noopener">Таблица «крафт табличек» ↗</a>
     </template>
     <div v-else class="queries">
-      <span>EN</span><RegexField :value="universalTabletQuery()" />
+      <span>RU</span><RegexField :value="universalTabletQuery('RU')" />
+      <span>EN</span><RegexField :value="universalTabletQuery('EN')" />
     </div>
   </section>
 </template>

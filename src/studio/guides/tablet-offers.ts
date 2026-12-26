@@ -51,8 +51,15 @@ export const offers = snapshot.offers.map(offer => {
 // Each quoted group must match the item, even if the matches are on different lines.
 // Unique league mods identify their own tablet. Gold and random modifiers require
 // an explicit type check because they also roll on unrelated tablets.
-export function universalTabletQuery() {
-  const [delirium, irradiated, gold, reward, random, first, second] = ['um t', 'ted t', 'gold', 'simul|rity of i', 'random', 'omen|f wo|l ab|logb|crys|q.*f i', 'no tri|vel hi|m aby|arker|crys|q.*f i'];
+// The same groups for each client: two tablet names, gold, the reward stat, the random modifier,
+// then the first and the second property of the other pairs.
+const universalTerms = {
+  EN: ['tablet', 'um t', 'ted t', 'gold', 'simul|rity of i', 'random', 'omen|f wo|l ab|logb|crys|q.*f i', 'no tri|vel hi|m aby|arker|crys|q.*f i'],
+  RU: ['литк', 'а дел', 'зараж', 'зол', 'муля|ти нах', 'случ', 'дзн|в ут|ю бе|урн|крист|ва пр', 'ть да|нь вы|^из|с ру|крист|ва пр'],
+};
+
+export function universalTabletQuery(language: keyof typeof universalTerms) {
+  const [tablet, delirium, irradiated, gold, reward, random, first, second] = universalTerms[language];
 
   const groups = [
     [delirium, irradiated, first],
@@ -62,5 +69,5 @@ export function universalTabletQuery() {
     [delirium, random, first],
   ].map(group => '"' + group.join('|') + '"');
 
-  return ['tablet', ...groups].join(' ');
+  return [tablet, ...groups].join(' ');
 }

@@ -42,17 +42,17 @@ test('ranked tablet queries require every property on one tablet', () => {
   }
 });
 
-test('one stash query finds every ranked combination within 250 characters', () => {
-  const query = universalTabletQuery();
+for (const language of ['EN', 'RU'] as const) test(`one ${language} stash query finds every ranked combination within 250 characters`, () => {
+  const query = universalTabletQuery(language);
   assert.ok(query.length <= 250);
   const terms = Array.from(query.matchAll(/"([^"]+)"|([^\s"]+)/gu), part => new RegExp(part[1] ?? part[2], 'iu'));
   const matches = (lines: string[]) => terms.every(term => lines.some(line => term.test(line)));
 
   for (const row of offers) {
-    const name = row.item;
+    const name = language === 'EN' ? row.item : row.ru.replace('.', 'ё');
     const lines = row.mods.map(mod => {
       const standard = offers.find(entry => entry.item === row.item && entry.mods.some(other => other.id === mod.id && other.min === 0));
-      const pattern = standard?.mods.find(other => other.id === mod.id)?.EN ?? '';
+      const pattern = standard?.mods.find(other => other.id === mod.id)?.[language] ?? '';
 
       return pattern.replace('.*', ' ').replace('quantity of it', 'quantity of items');
     });
