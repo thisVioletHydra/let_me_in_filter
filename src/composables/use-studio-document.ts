@@ -12,6 +12,7 @@ import { readMarket } from '#market/snapshot';
 import { withBaseRules } from '../studio/rules/base-rules.ts';
 import { withMapChanges } from '../studio/rules/map-changes.ts';
 import { withChancePreset } from '../studio/rules/chance-preset.ts';
+import { withCraftBases } from '../studio/rules/craft-bases.ts';
 import { readLocalFilter, readPublishedFilter, writeLocalFilter } from '../studio/rules/studio-files.ts';
 import { useMarketRefresh } from './use-market-refresh.ts';
 import { copySharedFilter } from '../studio/rules/copy-shared-filter.ts';
@@ -45,7 +46,7 @@ export function useStudioDocument({ draft, library, notify, confirmAction, pages
   const loading = ref(true);
   const saving = ref(false);
 
-  const source = computed(() => writeFilter(withBaseRules(withMapChanges(withChancePreset(draft.value)))));
+  const source = computed(() => writeFilter(withBaseRules(withMapChanges(withCraftBases(withChancePreset(draft.value))))));
   const hasFilterImports = computed(() => /^\s*Import\s/mu.test(source.value));
   const syntaxIssues = computed(() => checkFilter(source.value));
   const syntaxErrors = computed(() => syntaxIssues.value.filter((issue) => issue.severity === 'error').length);

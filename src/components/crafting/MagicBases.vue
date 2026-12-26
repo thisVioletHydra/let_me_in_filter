@@ -9,6 +9,7 @@
         </div>
       </header>
       <CraftNavigator class="inline-picker" :current="current" @choose="choose" />
+      <CraftEarnings :current="current" :snapshot="snapshot" :open="overview" @choose="choose" />
       <details :open="opened">
         <summary><ClipboardPaste /> Проверить находку <ChevronDown /></summary>
         <textarea aria-label="Описание предмета" v-model="raw" rows="3" placeholder="Вставь описание из игры · Ctrl / ⌘ + V"></textarea>
@@ -51,7 +52,7 @@
               </div>
               <p>{{ recipe.result }}</p>
               <CraftMarket :base="active" :league="league" :white="white"
-                :snapshot="snapshot" :budget="budget" :success-cost="successCost" />
+                :snapshot="snapshot" :budget="numbers.budget" :success-cost="numbers.success" />
               <p class="risk">{{ recipe.outcomes }}</p>
               <details v-if="!white">
                 <summary>Как оценить основу <ChevronDown /></summary>
@@ -66,10 +67,10 @@
               <details class="calculator"><summary>Расчёт прибыли <ChevronDown /></summary>
               <CraftProfit :key="[active.base, white, snapshot].join()" :white="white" :odds="odds"
                 :initial-base="snapshot ? (white ? active.whiteCost : active.cost) : undefined"
-                :initial-sale="snapshot ? floor(active) : undefined"
-                :initial-chance="initialChance" :initial-setup="snapshot ? setupCost : undefined"
-                :initial-success="snapshot ? successCost : undefined"
-                :initial-materials="snapshot ? Number((budget - setupCost - successCost).toFixed(6)) : undefined" />
+                :initial-sale="snapshot ? numbers.sale : undefined"
+                :initial-chance="numbers.chance" :initial-setup="snapshot ? numbers.setup : undefined"
+                :initial-success="snapshot ? numbers.success : undefined"
+                :initial-materials="snapshot ? numbers.materials : undefined" />
               </details>
               <div class="tools">
                 <a v-if="active.kind === 'boots'" href="https://www.youtube.com/watch?v=IA2DFEFVfP4" target="_blank" rel="noopener">Метки · Belton на YouTube <ExternalLink /></a>
@@ -112,16 +113,18 @@ import { AlertTriangle, ChevronDown, ClipboardPaste, Copy, Diamond, ExternalLink
 import { computed, ref, watch } from 'vue';
 import { craftTrees, physBases, physTree } from '../../data/craft-trees.ts';
 import { baseRecipe } from '../../studio/crafting/base-recipe.ts';
+import { craftNumbers } from '../../studio/crafting/earnings.ts';
 import { recipeTree } from '../../studio/crafting/recipe-tree.ts';
 import { sieves } from '../../studio/crafting/sieves.ts';
 import { crossbow } from '../../studio/crafting/crossbow.ts';
 import { targets } from '../../studio/crafting/targets.ts';
 import { useRecipeLink } from '../../composables/use-recipe-link.ts';
+import { readRecipe } from '../../router.ts';
 import { pendingCraft } from '../../studio/crafting/pending.ts';
 import { craftTrade, supportsWhite } from '../../studio/crafting/trade.ts';
-import { parts, price, stepCost } from '../../studio/crafting/materials.ts';
 import { essenceCrafts } from '../../studio/crafting/essences.ts';
 
+import CraftEarnings from './CraftEarnings.vue';
 import CraftNavigator from './CraftNavigator.vue';
 import EssenceCrafts from './EssenceCrafts.vue';
 import CraftMarket from './CraftMarket.vue';
@@ -148,6 +151,8 @@ const current = ref(bases[0].base);
 const copied = ref('');
 const copyError = ref('');
 const opened = pendingCraft.value !== '';
+// A link to one recipe or a pasted find starts with the recipe itself.
+const overview = !opened && !readRecipe()?.base;
 const raw = ref(pendingCraft.value);
 const example = `Item Class: Wands
 Rarity: Magic
@@ -209,15 +214,6 @@ const sieveName = computed(() => {
   return active.value.kind;
 });
 
-function floor(base: Base) {
-  if (base.compOnly) return undefined;
-
-  const label = white.value ? base.whiteFinish : base.finishPrice;
-  const amount = Number.parseFloat(label ?? '');
-
-  return Number.isFinite(amount) && label?.endsWith('Divine') ? amount : undefined;
-}
-
 // Дерево для выбранной стратегии: у «одной сущности» он из двух шагов, у остальных из рецепта.
 const tree = computed<CraftNode | undefined>(() => {
   if (mode.value === 'sell' || mode.value === 'phys') return undefined;
@@ -257,7 +253,7 @@ const tree = computed<CraftNode | undefined>(() => {
   return recipeTree(recipe.value, goal ? { ...start, find: [{ EN: goal, RU: goal }] } : start, recipe.value === crafts.whiteBoots ? 3 : undefined);
 });
 
-const sequence = computed(() => recipe.value?.steps.flatMap(([item]) => parts(item)) ?? []);
+const numbers = computed(() => craftNumbers(active.value, white.value));
 const odds = computed(() => {
   if (active.value.compOnly) return '1 из 3 на свойство метки. Шанс нужного урона отдельно не оценён';
 
@@ -269,16 +265,6 @@ const odds = computed(() => {
 
   return active.value.kind === 'wand' ? '1 из 3 на триггер после отбора' : '1 из 4 на нужное свойство';
 });
-const initialChance = computed(() => {
-  if (active.value.kind === 'ring') return undefined;
-
-  return ['dagger', 'bow'].includes(active.value.kind) ? 25 : 33.3333;
-});
-
-const setupCost = computed(() => white.value ? stepCost(recipe.value.steps.slice(0, 1)) : 0);
-const successCost = computed(() => recipe.value === crafts.whiteBoots ? Number(stepCost(recipe.value.steps.slice(3)).toFixed(6)) : 0);
-
-const budget = computed(() => sequence.value.reduce((total, item) => total + price(item), 0));
 const trigger = computed(() => recipe.value?.trigger[0] ?? '');
 
 const share = useRecipeLink({
