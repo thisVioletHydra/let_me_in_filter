@@ -8,7 +8,7 @@
           <p><ItemText :text="step" /></p>
         </li>
       </ol>
-      <MasterCard :master="guide.farm.master" />
+      <MasterCard :setups="[guide.farm.master]" />
     </div>
     <SwitchGrid title="Атлас: что переключить" tree="atlas" :picks="guide.farm.switches" picked-only />
   </section>
