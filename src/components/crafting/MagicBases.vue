@@ -395,25 +395,25 @@ async function copy(text: string): Promise<void> {
 
 </script>
 <style scoped>
-.magic-bases { grid-area:2 / 2 / 3 / -1; overflow:auto; color:#eff4ff; background:#131c2c; line-height:1.5; font-size:15px }
-.content { min-width:0; container-type:inline-size; background:#131c2c }
+.magic-bases { grid-area:2 / 2 / 3 / -1; overflow:auto; color:var(--text); background:var(--well); line-height:1.5; font-size:15px }
+.content { min-width:0; container-type:inline-size; background:var(--well) }
 .inner { padding:clamp(14px,2cqw,28px) }
 header,.heading,.tools,.legend,.legend span,button,a,summary,aside { display:flex; gap:10px; align-items:center }
 header,.heading,.tools,.legend { flex-wrap:wrap }
 header,.heading { justify-content:space-between }
 h1,h2,h3,p { margin:0 }
-h1 { font-size:clamp(24px,3cqw,33px) }
+h1 { font-size:26px; letter-spacing:-.5px }
 h2 { font-size:25px }
 h3 { font-size:18px }
 small,summary,.tools span { font-size:13px; color:#adbed5 }
 p { margin:6px 0; color:#c6d2e6; max-width:82ch }
 button,a,summary { cursor:pointer; font:inherit; font-size:14px; color:#dceaff; text-decoration:none }
-button { border:1px solid #374760; background:#1b293d; padding:7px 12px; border-radius:10px }
-button:hover,button[aria-pressed=true] { background:#31435e; border-color:#83bdfc }
+button { border:1px solid var(--stroke); background:var(--card); padding:7px 12px; border-radius:10px }
+button:hover,button[aria-pressed=true] { background:var(--accent-wash); border-color:var(--accent) }
 a,summary { color:#9ccaff; width:fit-content }
 a:hover,summary:hover { color:white }
 svg { width:17px; height:17px; flex:none }
-details { margin:17px 0 }
+details { margin:14px 0 }
 textarea { display:block; width:100%; background:#0e1725; color:white; padding:14px; border:1px solid #40516d; border-radius:12px; margin:12px 0 }
 .legend { gap:12px 24px; margin:22px 0 14px; font-size:13px }
 .normal { --accent:#d2e1f5 }

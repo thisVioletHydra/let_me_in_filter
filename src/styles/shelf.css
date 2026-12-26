@@ -1,17 +1,17 @@
 /* The menu of the catalog. */
 button {
-  color: var(--text);
+  color: var(--muted);
   border: 0;
   background: transparent;
-  border-radius: 9px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 9px 12px;
   text-align: left;
 }
-button:hover { background: var(--panel-raised); }
-button[aria-pressed=true] { color: #eeeaff; background: #393768; }
+button:hover { background: var(--panel-raised); color: var(--text); }
+button[aria-pressed=true] { color: var(--accent); background: var(--accent-wash); }
 small { color: var(--muted); font-size: 12px; }
 h2 { font-size: 16px; }
 h3 { margin: 25px 10px 10px; font-size: 12px; color: var(--quiet); }
@@ -19,14 +19,15 @@ h3 { margin: 25px 10px 10px; font-size: 12px; color: var(--quiet); }
   grid-area: 1 / 1 / 3;
   background: var(--canvas);
   overflow: auto;
-  padding: 0 12px 16px;
+  padding: 0 16px 16px;
+  border-right: 1px solid var(--stroke);
 }
 .shelf h2 { display: flex; gap: 10px; align-items: center; height: 75px; padding-left: 12px; font-size: 19px; }
 .shelf h2:has(+ .version) { height: 66px; padding-top: 6px; margin-bottom: 0; }
 .shelf .version { margin: -14px 0 14px; padding-left: 45px; font: 6px ui-monospace, monospace; color: var(--quiet); opacity: .55; white-space: nowrap; }
 .shelf .version a { color: inherit; }
 .shelf .version a:hover { color: var(--text); }
-.shelf button { width: 100%; margin-bottom: 4px; min-height: 41px; font-weight: 650; }
+.shelf button { width: 100%; margin-bottom: 4px; min-height: 44px; gap: 13px; font-weight: 600; }
 .shelf small { margin-left: auto; }
 .shelf img { width: 24px; height: 24px; object-fit: contain; }
 /* «Все предметы», «Избранное», «Недавние»: one row of icons, the name in an instant tooltip, the count in the corner. */
@@ -41,10 +42,9 @@ h3 { margin: 25px 10px 10px; font-size: 12px; color: var(--quiet); }
 .quick [data-tip]:last-child::after { left: auto; right: 0; translate: none; }
 .subgroups { border-left: 1px solid var(--line); padding-left: 7px; margin-left: 20px; }
 .subgroups button { min-height: 30px; font-size: 12px; font-weight: 500; color: var(--muted); padding: 6px 10px; }
-.shelf hr { flex-shrink: 0; margin: 6px 4px 10px; border: 0; border-top: 1px solid var(--line); }
+.shelf hr { flex-shrink: 0; margin: 4px 4px 14px; border: 0; }
 .shelf hr + h3 { margin-top: 2px; }
-.shelf .unique-link { color: #ffc792; background: #352c30; }
-.shelf .unique-link:is(:hover,[aria-pressed=true]) { background: #64422f; color: #ffe0b9; }
+.shelf .unique-link { color: #ffc792; }
 @media (max-width: 800px) {
   .shelf { display: none; }
 }

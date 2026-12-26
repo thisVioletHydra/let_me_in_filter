@@ -1,43 +1,78 @@
 <template>
   <section class="earnings">
-    <h2>Что выгоднее крафтить</h2>
-    <div class="only" role="group" aria-label="Что подсвечивать в фильтре">
-      <span>В фильтре:</span>
-      <button v-for="set in sets" :key="set.label" :aria-pressed="same(set.bases)" @click="save(set.bases)">{{ set.label }}</button>
+    <div class="stats">
+      <StatCard v-if="snapshot && best" title="Выгоднее всего" hero>
+        <span>+{{ div(best.net) }}</span>
+        <template #hint>{{ best.base }} · за попытку</template>
+        <template #icon><img alt="" :src="art(best.base)"></template>
+      </StatCard>
+      <StatCard title="Баз в плюсе" tone="green">
+        {{ snapshot ? inPlus : '—' }}
+        <template #hint>из {{ earnings.length }} посчитанных</template>
+        <template #icon><TrendingUp :size="22" /></template>
+      </StatCard>
+      <StatCard title="Подсвечены в фильтре" tone="violet">
+        {{ selected.length }}
+        <template #hint>из {{ filterBases.length }} баз</template>
+        <template #icon>
+          <svg viewBox="0 0 36 36" width="30" height="30" aria-hidden="true">
+            <circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" stroke-width="5" opacity=".25" />
+            <circle cx="18" cy="18" r="14" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" pathLength="100" :stroke-dasharray="selected.length / filterBases.length * 100 + ' 100'" transform="rotate(-90 18 18)" />
+          </svg>
+        </template>
+      </StatCard>
     </div>
-    <table>
-      <thead>
-        <tr><th>Собирать</th><th>Синяя база</th><th>Вложить</th><th>Продать от</th><th>За попытку</th></tr>
-      </thead>
-      <tbody>
-        <tr v-for="row in earnings" :key="row.base">
-          <td>
-            <input type="checkbox" :checked="selected.includes(row.base)"
-              :aria-label="'Собирать ' + row.base" @change="toggle(row.base)">
-          </td>
-          <td><button class="name" :title="row.ru" @click="emit('choose', row.base)"><img draggable="false" alt="" :src="art(row.base)">{{ row.base }}</button></td>
-          <td>{{ snapshot ? div(row.cost) : '—' }}</td>
-          <td>{{ snapshot ? div(row.sale) : '—' }}<small v-if="snapshot" :class="{ thin: row.lots < 10 }">лотов {{ row.lots }}</small></td>
-          <td v-if="snapshot" :class="row.net > 0 ? 'gain' : 'loss'">{{ row.net > 0 ? '+' : '' }}{{ div(row.net) }}</td>
-          <td v-else>—</td>
-        </tr>
-      </tbody>
-    </table>
+
+    <div class="panel">
+      <header>
+        <h2>Что выгоднее крафтить</h2>
+        <div class="only" role="group" aria-label="Что подсвечивать в фильтре">
+          <button v-for="set in sets" :key="set.label" :aria-pressed="same(set.bases)" @click="save(set.bases)">{{ set.label }}</button>
+        </div>
+      </header>
+      <table>
+        <thead>
+          <tr><th></th><th>Собирать</th><th>Вложить</th><th>Продать от</th><th>За попытку</th></tr>
+        </thead>
+        <tbody>
+          <tr v-for="row in earnings" :key="row.base">
+            <td>
+              <input type="checkbox" :checked="selected.includes(row.base)"
+                :aria-label="'Собирать ' + row.base" @change="toggle(row.base)">
+            </td>
+            <td><button class="name" :title="row.ru" @click="emit('choose', row.base)"><span class="art"><img draggable="false" alt="" :src="art(row.base)"></span>{{ row.base }}</button></td>
+            <td>{{ snapshot ? div(row.cost) : '—' }}</td>
+            <td>{{ snapshot ? div(row.sale) : '—' }}<small v-if="snapshot" :class="{ thin: row.lots < 10 }">лотов {{ row.lots }}</small></td>
+            <td v-if="snapshot" class="net" :class="row.net > 0 ? 'gain' : 'loss'">
+              {{ row.net > 0 ? '+' : '' }}{{ div(row.net) }}
+              <i class="bar"><i :style="{ width: share(row.net) }" /></i>
+            </td>
+            <td v-else>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
     <p>Расчёт по самым дешёвым объявлениям на {{ craftPriced }}, это не продажи. Где лотов меньше 10, цене веры мало. Шансы исходов приняты равными.</p>
     <p>Снятые синие базы на картах скрываются. Галочки действуют на «Скачать .filter». В общем онлайн-фильтре всегда набор «От {{ minSaleDiv }} Div»: продажа от {{ minSaleDiv }} Div и крафт в плюсе.</p>
   </section>
 </template>
 
 <script setup lang="ts">
+import { TrendingUp } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { craftPriced } from '../../data/price-dates.ts';
 import { earnings } from '../../studio/crafting/earnings.ts';
 import { div } from '../../studio/crafting/materials.ts';
+import StatCard from '../shared/StatCard.vue';
 import { defaultBases, filterBases, minSaleDiv, saveCraftBases, skippedCraftBases } from '../../studio/rules/craft-bases.ts';
 
 defineProps<{ snapshot: boolean }>();
 const emit = defineEmits<{ choose: [name: string] }>();
 
+const best = earnings[0];
+const inPlus = earnings.filter(row => row.net > 0).length;
+const widest = Math.max(...earnings.map(row => Math.abs(row.net)));
+const share = (net: number) => Math.max(4, Math.abs(net) / widest * 100) + '%';
 const selected = computed(() => filterBases.filter(base => !skippedCraftBases.value.includes(base)));
 const only = (...words: string[]) => filterBases.filter(base => words.some(word => base.endsWith(word)));
 const sets = [
@@ -68,25 +103,34 @@ function art(base: string) {
 
 <style scoped>
 .earnings { margin:14px 0 22px }
-h2 { margin:0; font-size:20px; color:#eff4ff }
-.only { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:12px 0; font-size:13px; color:#adbed5 }
-button { font:inherit; font-size:14px; cursor:pointer; color:#dceaff; border:1px solid #374760; background:#1b293d; padding:6px 11px; border-radius:10px }
-button:hover,button[aria-pressed=true] { background:#31435e; border-color:#83bdfc }
+.stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-bottom:16px }
+.panel { padding:16px 20px 8px; border:1px solid var(--stroke); border-radius:22px; background:var(--card); box-shadow:var(--shadow) }
+header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px }
+h2 { margin:0; font-size:17px; color:var(--text) }
+.only { display:flex; flex-wrap:wrap; gap:2px; padding:4px; border:1px solid var(--stroke); border-radius:14px }
+button { font:inherit; font-size:13px; cursor:pointer; color:var(--muted); border:0; background:transparent; padding:6px 11px; border-radius:10px }
+button:hover { color:var(--text); background:var(--panel-raised) }
+button[aria-pressed=true] { background:var(--accent-solid); color:white }
 table { width:100%; border-collapse:collapse; font-size:14px }
-th { text-align:left; font-weight:400; font-size:12px; color:#9bb0cb; padding:4px 6px }
-td { padding:4px 6px; border-top:1px solid #2a3950; white-space:nowrap }
-.name { display:flex; align-items:center; gap:8px; border-color:transparent; background:transparent; text-align:left; white-space:normal; padding:4px 6px }
-img { width:28px; height:32px; object-fit:contain; flex:none }
-input { width:17px; height:17px; cursor:pointer }
-small { margin-left:8px; font-size:12px; color:#8fa3bf }
+th { text-align:left; font-weight:700; font-size:12px; color:var(--quiet); padding:6px }
+td { padding:8px 6px; border-top:1px solid var(--stroke); white-space:nowrap }
+.name { display:flex; align-items:center; gap:12px; color:var(--text); font-size:14px; font-weight:650; text-align:left; white-space:normal; padding:4px 6px }
+.art { display:grid; flex:none; place-items:center; width:40px; height:40px; border-radius:12px; background:#9d8fff1f }
+img { width:30px; height:34px; object-fit:contain }
+input { width:17px; height:17px; cursor:pointer; accent-color:var(--accent-solid) }
+small { margin-left:8px; font-size:12px; color:var(--quiet) }
 .thin { color:#ffb27a }
-.gain { color:#76efbf; font-weight:600 }
-.loss { color:#ff9689 }
-p { font-size:13px; color:#adbed5; margin:8px 0 0 }
+.net { width:22%; font-weight:700 }
+.gain { color:var(--gain) }
+.loss { color:var(--loss) }
+.bar { display:block; height:5px; margin-top:5px; border-radius:99px; background:var(--panel-raised) }
+.bar i { display:block; height:100%; border-radius:99px; background:currentColor }
+p { font-size:12px; color:var(--quiet); margin:10px 0 0 }
 @container(max-width:620px) {
+  .panel { padding:12px 8px 4px }
   table { font-size:13px }
-  th,td { padding:4px 3px }
-  img { display:none }
+  th,td { padding:6px 3px }
+  .art { display:none }
   small { display:block; margin:0 }
 }
 </style>

@@ -52,13 +52,13 @@ function change(event: Event) {
 </script>
 
 <style scoped>
-nav { grid-area:1 / 1; min-height:0; overflow:auto; scrollbar-width:thin; padding:18px 10px; background:#111a2a; border-inline:1px solid #30415a; color:#eff4ff }
+nav { grid-area:1 / 1; min-height:0; overflow:auto; scrollbar-width:thin; padding:18px 12px; background:var(--canvas); border-right:1px solid var(--stroke); color:var(--text) }
 label { display:none }
 h3,label span { color:#9bb0cb; font-size:12px; text-transform:uppercase; letter-spacing:.1em; margin:0 0 8px 9px }
 .group + .group { margin-top:20px }
 button,select { font:inherit; color:inherit; text-align:left; width:100%; background:transparent; border:1px solid transparent; border-radius:12px; padding:9px; display:flex; align-items:center; gap:10px; cursor:pointer }
-button:hover { background:#1d2b40 }
-button[aria-pressed=true],select { background:#223754; border-color:#688fbe }
+button:hover { background:var(--panel-raised) }
+button[aria-pressed=true],select { background:var(--accent-wash) }
 .general { margin-bottom:16px }
 .general svg { width:36px; height:22px; flex:none; color:#ffd398 }
 img { width:36px; height:42px; object-fit:contain; flex:none; color:#ffd398 }
