@@ -483,6 +483,383 @@
     "EN": "\"l verisium rem\" \"rare monst\""
    },
    "low": "по отдельности 7 Ex и 20c"
+  },
+  {
+   "item": "Ritual Tablet",
+   "mods": [
+    {
+     "id": 120737942,
+     "stat": "allow rerolling Favours additional times",
+     "label": "Дополнительные обновления наград",
+     "roll": "3",
+     "min": 3
+    },
+    {
+     "id": 4219853180,
+     "stat": "increased chance to be Omens",
+     "label": "Шанс получить предзнаменования",
+     "roll": "65–70%",
+     "min": 65
+    }
+   ],
+   "price": {
+    "amount": 25,
+    "currency": "divine"
+   },
+   "count": 32,
+   "regex": {
+    "RU": "\"дополнительно 3\" \"(6[5-9]|70)%.*предзн\"",
+    "EN": "\"rs 3 add\" \"(6[5-9]|70)%.*omen\""
+   },
+   "low": "по отдельности 240c и 14c"
+  },
+  {
+   "item": "Ritual Tablet",
+   "mods": [
+    {
+     "id": 120737942,
+     "stat": "allow rerolling Favours additional times",
+     "label": "Дополнительные обновления наград",
+     "roll": "1–3",
+     "min": 0
+    },
+    {
+     "id": 4219853180,
+     "stat": "increased chance to be Omens",
+     "label": "Шанс получить предзнаменования",
+     "roll": "35–70%",
+     "min": 0
+    }
+   ],
+   "price": {
+    "amount": 19,
+    "currency": "divine"
+   },
+   "count": 389,
+   "regex": {
+    "RU": "\"ды дополн\" \"предзн\"",
+    "EN": "\"allow rer\" \"omen\""
+   },
+   "low": "по отдельности 160c и 2c"
+  },
+  {
+   "item": "Ritual Tablet",
+   "mods": [
+    {
+     "id": 120737942,
+     "stat": "allow rerolling Favours additional times",
+     "label": "Дополнительные обновления наград",
+     "roll": "1–3",
+     "min": 0
+    },
+    {
+     "id": 2282052746,
+     "stat": "Rerolling Favours costs reduced Tribute",
+     "label": "Дешевле обновление наград",
+     "roll": "20–30%",
+     "min": 0
+    }
+   ],
+   "price": {
+    "amount": 14,
+    "currency": "divine"
+   },
+   "count": 464,
+   "regex": {
+    "RU": "\"ды дополн\" \"для обновл\"",
+    "EN": "\"allow rer\" \"^rerol\""
+   },
+   "low": "два лота были по 335–342c"
+  },
+  {
+   "item": "Abyss Tablet",
+   "mods": [
+    {
+     "id": 2722831300,
+     "stat": "increased chance to lead to an Abyssal Depths",
+     "label": "Шанс на Глубины Бездны",
+     "roll": "19–20%",
+     "min": 19
+    },
+    {
+     "id": 588512487,
+     "stat": "Map has 1 additional random Modifier",
+     "label": "Дополнительное случайное свойство карты",
+     "roll": "+1",
+     "min": 0
+    }
+   ],
+   "price": {
+    "amount": 7,
+    "currency": "divine"
+   },
+   "count": 37,
+   "regex": {
+    "RU": "\"(19|20)%.*глубин\" \"случайн\"",
+    "EN": "\"(19|20)%.*depths\" \"random\""
+   },
+   "low": "по отдельности 23c и 15c"
+  },
+  {
+   "item": "Ritual Tablet",
+   "mods": [
+    {
+     "id": 120737942,
+     "stat": "allow rerolling Favours additional times",
+     "label": "Дополнительные обновления наград",
+     "roll": "1–3",
+     "min": 0
+    },
+    {
+     "id": 159726667,
+     "stat": "Monsters Sacrificed grant increased Tribute",
+     "label": "Дань за принесённых в жертву",
+     "roll": "18–30%",
+     "min": 0
+    }
+   ],
+   "price": {
+    "amount": 210,
+    "currency": "chaos"
+   },
+   "count": 765,
+   "regex": {
+    "RU": "\"ды дополн\" \"в жертву\"",
+    "EN": "\"allow rer\" \"sacrif\""
+   },
+   "low": "обновления без пары: 160c"
+  },
+  {
+   "item": "Ritual Tablet",
+   "mods": [
+    {
+     "id": 120737942,
+     "stat": "allow rerolling Favours additional times",
+     "label": "Дополнительные обновления наград",
+     "roll": "1–3",
+     "min": 0
+    },
+    {
+     "id": 588512487,
+     "stat": "Map has 1 additional random Modifier",
+     "label": "Дополнительное случайное свойство карты",
+     "roll": "+1",
+     "min": 0
+    }
+   ],
+   "price": {
+    "amount": 7,
+    "currency": "divine"
+   },
+   "count": 42,
+   "regex": {
+    "RU": "\"ды дополн\" \"случайн\"",
+    "EN": "\"allow rer\" \"random\""
+   },
+   "low": "по отдельности 160c и 2c"
+  },
+  {
+   "item": "Irradiated Tablet",
+   "mods": [
+    {
+     "id": 3793155082,
+     "stat": "increased number of Rare Monsters",
+     "label": "Больше редких монстров",
+     "roll": "25–35%",
+     "min": 0
+    },
+    {
+     "id": 588512487,
+     "stat": "Map has 1 additional random Modifier",
+     "label": "Дополнительное случайное свойство карты",
+     "roll": "+1",
+     "min": 0
+    }
+   ],
+   "price": {
+    "amount": 140,
+    "currency": "chaos"
+   },
+   "count": 1302,
+   "regex": {
+    "RU": "\"зараж\" \"случайн\" \"дких монстр\"",
+    "EN": "\"irradiated\" \"random\" \"rare monst\""
+   },
+   "low": "по отдельности 1c и 52c"
+  },
+  {
+   "item": "Abyss Tablet",
+   "mods": [
+    {
+     "id": 2722831300,
+     "stat": "increased chance to lead to an Abyssal Depths",
+     "label": "Шанс на Глубины Бездны",
+     "roll": "10–20%",
+     "min": 0
+    },
+    {
+     "id": 588512487,
+     "stat": "Map has 1 additional random Modifier",
+     "label": "Дополнительное случайное свойство карты",
+     "roll": "+1",
+     "min": 0
+    }
+   ],
+   "price": {
+    "amount": 5,
+    "currency": "divine"
+   },
+   "count": 192,
+   "regex": {
+    "RU": "\"глубин\" \"случайн\"",
+    "EN": "\"depths\" \"random\""
+   },
+   "low": "один лот был за 140c"
+  },
+  {
+   "item": "Delirium Tablet",
+   "mods": [
+    {
+     "id": 900933517,
+     "stat": "increased Mirror Shards",
+     "label": "Осколки зеркала",
+     "roll": "12–26%",
+     "min": 0
+    },
+    {
+     "id": 588512487,
+     "stat": "Map has 1 additional random Modifier",
+     "label": "Дополнительное случайное свойство карты",
+     "roll": "+1",
+     "min": 0
+    }
+   ],
+   "price": {
+    "amount": 2,
+    "currency": "divine"
+   },
+   "count": 32,
+   "regex": {
+    "RU": "\"ов зерк\" \"случайн\"",
+    "EN": "\"mirror sh\" \"random\""
+   },
+   "low": "отдельные лоты от 23c"
+  },
+  {
+   "item": "Breach Tablet",
+   "mods": [
+    {
+     "id": 472809816,
+     "stat": "increased Quantity of Wombgifts",
+     "label": "Больше Wombgifts",
+     "roll": "55–60%",
+     "min": 55
+    },
+    {
+     "id": 2778285247,
+     "stat": "additional Rare Monsters when Stabilised",
+     "label": "Редкие монстры при стабилизации Разлома",
+     "roll": "1–2",
+     "min": 0
+    }
+   ],
+   "price": {
+    "amount": 35,
+    "currency": "chaos"
+   },
+   "count": 1446,
+   "regex": {
+    "RU": "\"(5[5-9]|60)%.*даров утробы\" \"при стабилизации\"",
+    "EN": "\"(5[5-9]|60)%.*of wombg\" \"when stabilised\""
+   },
+   "low": "по отдельности 4–5c и 1c"
+  },
+  {
+   "item": "Delirium Tablet",
+   "mods": [
+    {
+     "id": 3836551197,
+     "stat": "increased Stack size of Simulacrum Splinters",
+     "label": "Размер стопок осколков Симулякра",
+     "roll": "15–30%",
+     "min": 0
+    },
+    {
+     "id": 588512487,
+     "stat": "Map has 1 additional random Modifier",
+     "label": "Дополнительное случайное свойство карты",
+     "roll": "+1",
+     "min": 0
+    }
+   ],
+   "price": {
+    "amount": 1,
+    "currency": "divine"
+   },
+   "count": 159,
+   "regex": {
+    "RU": "\"осколков симулякра\" \"случайн\"",
+    "EN": "\"um spl\" \"random\""
+   },
+   "low": "отдельные лоты от 21c"
+  },
+  {
+   "item": "Temple Tablet",
+   "mods": [
+    {
+     "id": 1940774881,
+     "stat": "chance to gain an additional Crystal from Vaal Beacons",
+     "label": "Шанс на дополнительный кристалл",
+     "roll": "5–10%",
+     "min": 0
+    },
+    {
+     "id": 588512487,
+     "stat": "Map has 1 additional random Modifier",
+     "label": "Дополнительное случайное свойство карты",
+     "roll": "+1",
+     "min": 0
+    }
+   ],
+   "price": {
+    "amount": 25,
+    "currency": "chaos"
+   },
+   "count": 76,
+   "regex": {
+    "RU": "\"крист\" \"случайн\"",
+    "EN": "\"crystal\" \"random\""
+   },
+   "low": "один лот был за 18c"
+  },
+  {
+   "item": "Breach Tablet",
+   "mods": [
+    {
+     "id": 472809816,
+     "stat": "increased Quantity of Wombgifts",
+     "label": "Больше Wombgifts",
+     "roll": "30–60%",
+     "min": 0
+    },
+    {
+     "id": 2778285247,
+     "stat": "additional Rare Monsters when Stabilised",
+     "label": "Редкие монстры при стабилизации Разлома",
+     "roll": "1–2",
+     "min": 0
+    }
+   ],
+   "price": {
+    "amount": 20,
+    "currency": "chaos"
+   },
+   "count": 6649,
+   "regex": {
+    "RU": "\"даров утробы\" \"при стабилизации\"",
+    "EN": "\"of wombg\" \"when stabilised\""
+   },
+   "low": "по отдельности 4–5c и 1c"
   }
  ]
 }
