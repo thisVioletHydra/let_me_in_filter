@@ -91,7 +91,7 @@ const others = [{ title: 'Префиксы', mods: data.otherPrefixes }, { title
 const ownTypes = Object.keys(data.own) as (keyof typeof data.own)[];
 const selected = ref<keyof typeof data.own>('Abyss Tablet');
 const unique = ref(false);
-const type = ref(data.guide.ranks[0].type);
+const type = ref('');
 const copied = ref('');
 
 async function copy(text: string): Promise<void> {
