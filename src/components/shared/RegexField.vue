@@ -1,8 +1,9 @@
 <template>
-  <div class="regex-field" :class="{ compact }">
-    <code v-if="!compact">{{ value }}</code>
+  <div class="regex-field" :class="{ compact: compact || tag, done: status === 'done' }">
+    <code v-if="!compact && !tag">{{ value }}</code>
     <button type="button" :title="label" :aria-label="label" @click="copy">
       <component :is="status === 'done' ? Check : status === 'error' ? AlertCircle : compact ? Search : Copy" :size="16" />
+      <template v-if="tag">{{ status === 'done' ? 'Скопировано' : tag }}</template>
     </button>
     <span role="status">{{ status === 'idle' ? '' : label }}</span>
   </div>
@@ -12,8 +13,8 @@
 import { AlertCircle, Check, Copy, Search } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 
-// Compact: only the button, for screens where the query itself is noise.
-const { value, compact } = defineProps<{ value: string, compact?: boolean }>();
+// Compact or tagged: only the button, for screens where the query itself is noise.
+const { value, compact, tag } = defineProps<{ value: string, compact?: boolean, tag?: string }>();
 const status = ref<'idle' | 'done' | 'error'>('idle');
 const label = computed(() => {
   if (status.value === 'done') return 'Скопировано';
@@ -57,5 +58,6 @@ button:hover { background:#354e70; color:white }
 button:focus-visible { outline:2px solid #92c4ff }
 span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
 .compact { display:inline-flex; width:auto; padding:0; background:none; border:0 }
-.compact button { display:flex; align-items:center; justify-content:center; width:auto; min-width:40px; height:40px; padding:0 12px; border-radius:999px; font:600 13px inherit; font-family:inherit }
+.compact button { display:flex; align-items:center; justify-content:center; gap:6px; width:auto; min-width:40px; height:40px; padding:0 14px; border-radius:999px; font-family:inherit; font-size:13px; font-weight:600 }
+.compact.done button { background:#2f6b4a; color:white }
 </style>

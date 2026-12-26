@@ -21,6 +21,7 @@
         </button>
       </div>
 
+      <TabletCopy :type="type" />
       <TabletTop :type="type" />
       <TabletSieve :type="type" />
       <details class="all-mods">
@@ -80,6 +81,7 @@ import { computed, defineAsyncComponent, ref } from 'vue';
 
 import icons from '../../data/extra-icons.json';
 import data from '../../data/tablet-mods.json';
+import TabletCopy from './TabletCopy.vue';
 import TabletModRow from './TabletModRow.vue';
 import TabletOffers from './TabletOffers.vue';
 import TabletSieve from './TabletSieve.vue';

@@ -18,8 +18,8 @@
           <small v-if="row.low">{{ row.low }}</small>
         </div>
         <div class="actions">
-          <span>RU <RegexField :value="row.regex.RU" compact /></span>
-          <span>EN <RegexField :value="row.regex.EN" compact /></span>
+          <RegexField :value="row.regex.RU" tag="RU" />
+          <RegexField :value="row.regex.EN" tag="EN" />
           <a :href="row.url" target="_blank" rel="noopener">Трейд<TradeMark /></a>
         </div>
       </li>
@@ -60,7 +60,6 @@ img { width: 44px; height: 48px; object-fit: contain; }
 .what i { width: 30px; font-style: normal; font-size: 11px; color: var(--muted); }
 .what strong { color: var(--accent); white-space: nowrap; }
 .actions { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 11px; font-weight: 700; }
-.actions span { display: inline-flex; align-items: center; gap: 2px; }
 a { display: inline-flex; align-items: center; gap: 4px; color: var(--text); font-size: 13px; text-decoration: none; }
 .empty { margin: 0; padding: 16px 20px; border-radius: 20px; background: var(--card); color: var(--muted); }
 @container (max-width: 700px) {
