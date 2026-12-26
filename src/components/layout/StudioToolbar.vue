@@ -42,6 +42,7 @@
     <div v-if="pages && dirty" class="user-settings" role="status">
       <span class="unsaved" title="Настройки сохранятся в этом браузере, когда скачаешь фильтр">● Не сохранено</span>
     </div>
+    <slot name="back" />
     <div class="top-actions">
       <input ref="fileInput" type="file" accept=".filter,text/plain" hidden @change="importFilter">
       <button class="button" :class="{ primary: !connected }" data-tip="Скачать фильтр с твоими настройками" aria-label="Скачать .filter" @click="exportFilter">

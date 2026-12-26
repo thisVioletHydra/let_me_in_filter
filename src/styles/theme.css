@@ -19,3 +19,6 @@
 #app, #app .topbar { background: var(--well); }
 #app .topbar { border-bottom: 1px solid var(--stroke); }
 #app .market-rates > div { border: 0; background: none; }
+/* Выход из редактора правил: должен бросаться в глаза тому, кто попал туда случайно. */
+#app .topbar .leave-editor { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 20px; border: 0; border-radius: 999px; background: #e5484d; color: white; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+#app .topbar .leave-editor:hover { background: #f2555a; }

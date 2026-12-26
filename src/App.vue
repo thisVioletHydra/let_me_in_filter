@@ -16,9 +16,14 @@
       <small v-else aria-live="polite">{{ resultPosition }}</small>
     </label>
     <ItemExtractor :library="library" :scene="scene" :rules="draft.rules" @shown="browsing = false" />
-    <template #menu>
-      <button type="button" @click="browsing = !browsing">
-        <component :is="browsing ? SlidersHorizontal : ArrowLeft" :size="17" />{{ browsing ? 'Редактор-конструктор' : 'Назад в каталог' }}
+    <template v-if="!browsing" #back>
+      <button type="button" class="leave-editor" @click="browsing = true">
+        <ArrowLeft :size="18" />Вернуться
+      </button>
+    </template>
+    <template v-if="browsing" #menu>
+      <button type="button" @click="browsing = false">
+        <SlidersHorizontal :size="17" />Редактор-конструктор
       </button>
     </template>
   </StudioToolbar>
