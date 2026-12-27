@@ -21,15 +21,16 @@ pub struct Line {
 
 unsafe extern "C" {
     fn screen_access(request: bool) -> bool;
-    fn scan_game() -> *mut c_char;
+    fn scan_game(quiet: bool) -> *mut c_char;
     fn free_scan(p: *mut c_char);
     fn warm_ocr();
-    fn present_rows(id: u32, json: *const c_char);
+    fn present_rows(id: u32, json: *const c_char, seconds: f64);
 }
-pub fn capture() -> Result<Frame, String> {
+/// A quiet capture follows prices already on screen: no placeholder and no saved frame.
+pub fn capture(quiet: bool) -> Result<Frame, String> {
     // Swift returns an owned strdup buffer, released after copying.
     unsafe {
-        let p = scan_game();
+        let p = scan_game(quiet);
         if p.is_null() {
             return Err("Нет памяти".into());
         }
@@ -47,10 +48,10 @@ pub fn capture() -> Result<Frame, String> {
 pub fn warm() {
     std::thread::spawn(|| unsafe { warm_ocr() });
 }
-pub fn show(id: u32, json: String) {
+pub fn show(id: u32, json: String, seconds: f64) {
     let rows = CString::new(json).unwrap();
     // AppKit consumes the string synchronously on the main thread.
-    unsafe { present_rows(id, rows.as_ptr()) }
+    unsafe { present_rows(id, rows.as_ptr(), seconds) }
 }
 
 pub fn permitted() -> bool {

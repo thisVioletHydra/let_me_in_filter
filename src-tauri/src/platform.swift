@@ -3,6 +3,7 @@ import ScreenCaptureKit
 import Vision
 
 private var panel: NSPanel?
+private var panelID: UInt32 = 0
 private var timer: Timer?
 
 private func game() -> (CGWindowID, CGRect, Int)? {
@@ -26,10 +27,14 @@ private func game() -> (CGWindowID, CGRect, Int)? {
 
 // Called on the AppKit main thread. Coordinates are normalized from the top left.
 @_cdecl("present_rows")
-public func presentRows(_ id: UInt32, _ json: UnsafePointer<CChar>) {
+public func presentRows(_ id: UInt32, _ json: UnsafePointer<CChar>, _ seconds: Double) {
   timer?.invalidate()
-  panel?.orderOut(nil)
+  timer = nil
+  // Redrawing into the panel already on screen keeps a scrolled list from blinking.
+  let shown = panel
+  let shownID = panelID
   panel = nil
+  func discard() { shown?.orderOut(nil) }
   func target() -> (CGWindowID, CGRect, Int)? {
     if id != 0 { return game() }
     guard let screen = NSScreen.main, let first = NSScreen.screens.first else { return nil }
@@ -43,10 +48,18 @@ public func presentRows(_ id: UInt32, _ json: UnsafePointer<CChar>) {
   guard let (current, bounds, _) = target(), current == id,
     let rows = try? JSONDecoder().decode([Row].self, from: Data(String(cString: json).utf8)),
     !rows.isEmpty
-  else { return }
-  let window = NSPanel(
-    contentRect: bounds, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered,
-    defer: false)
+  else {
+    discard()
+    return
+  }
+  let reused = shownID == id ? shown : nil
+  if reused == nil { discard() }
+  let window =
+    reused
+    ?? NSPanel(
+      contentRect: bounds, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered,
+      defer: false)
+  window.contentView?.subviews.forEach { $0.removeFromSuperview() }
   window.isOpaque = false
   window.backgroundColor = .clear
   window.hasShadow = false
@@ -55,7 +68,7 @@ public func presentRows(_ id: UInt32, _ json: UnsafePointer<CChar>) {
   window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
   let start = Date()
   func update() {
-    guard let (active, rect, level) = target(), active == id, Date().timeIntervalSince(start) < 8
+    guard let (active, rect, level) = target(), active == id, Date().timeIntervalSince(start) < seconds
     else {
       timer?.invalidate()
       timer = nil
@@ -87,6 +100,7 @@ public func presentRows(_ id: UInt32, _ json: UnsafePointer<CChar>) {
     window.contentView?.addSubview(label)
   }
   panel = window
+  panelID = id
   update()
   window.orderFrontRegardless()
   timer = Timer.scheduledTimer(withTimeInterval: 0.08, repeats: true) { _ in update() }
@@ -123,13 +137,15 @@ public func warmOcr() {
 }
 
 @_cdecl("scan_game")
-public func scanGame() -> UnsafeMutablePointer<CChar>? {
+public func scanGame(_ quiet: Bool) -> UnsafeMutablePointer<CChar>? {
   guard CGPreflightScreenCaptureAccess() else {
     return strdup("Нет разрешения на запись экрана")
   }
   guard let (id, _, _) = game() else { return strdup("Path of Exile 2 вне фокуса") }
-  DispatchQueue.main.async {
-    presentRows(id, #"[{"text":"Читаю награды…","x":0.38,"y":0.12,"best":false}]"#)
+  if !quiet {
+    DispatchQueue.main.async {
+      presentRows(id, #"[{"text":"Читаю награды…","x":0.38,"y":0.12,"best":false}]"#, 8)
+    }
   }
   let done = DispatchSemaphore(value: 0)
   var result = "Не удалось получить окно PoE 2"
@@ -165,7 +181,7 @@ public func scanGame() -> UnsafeMutablePointer<CChar>? {
         "captureMs": Int(captured.timeIntervalSince(started) * 1000),
         "ocrMs": Int(Date().timeIntervalSince(captured) * 1000),
       ])
-      Task.detached { keepFrame(image) }
+      if !quiet { Task.detached { keepFrame(image) } }
       result = String(decoding: data, as: UTF8.self)
     } catch { result = error.localizedDescription }
   }

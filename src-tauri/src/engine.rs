@@ -20,9 +20,17 @@ pub fn select_league(app: tauri::AppHandle, league: String) -> Result<(), String
     *selected = league.trim().into();
     Ok(())
 }
-use std::sync::Mutex;
+use std::sync::{
+    Mutex,
+    atomic::{AtomicU64, Ordering},
+};
+use std::time::{Duration, Instant};
 static STATUS: Mutex<String> = Mutex::new(String::new());
 static BUSY: Mutex<()> = Mutex::new(());
+/// Counts hotkey presses, so a new one ends the watch of the previous prices.
+static PRESS: AtomicU64 = AtomicU64::new(0);
+/// Longest time prices stay up while the reward list is open.
+const WATCH: Duration = Duration::from_secs(300);
 pub fn report(s: String) {
     *STATUS.lock().unwrap() = s
 }
@@ -63,30 +71,28 @@ fn signal(app: &tauri::AppHandle, stage: &str) {
 pub fn start(app: tauri::AppHandle) {
     signal(&app, "pressed");
     std::thread::spawn(move || {
-        let Ok(_guard) = BUSY.try_lock() else { return };
-        match platform::capture() {
+        let Ok(guard) = BUSY.try_lock() else { return };
+        let press = PRESS.fetch_add(1, Ordering::SeqCst) + 1;
+        match platform::capture(false) {
             Err(e) => {
                 record(&e);
                 report(e);
                 signal(&app, "failed");
-                let _ =
-                    app.run_on_main_thread(|| platform::show(0, platform::badge("См. статус цен")));
+                let _ = app.run_on_main_thread(|| {
+                    platform::show(0, platform::badge("См. статус цен"), 8.)
+                });
             }
             Ok(frame) => {
                 let id = frame.id;
                 let league = LEAGUE.lock().unwrap().clone();
-                let result = if !expedition::visible(&frame.lines) {
-                    Err("Runeshape Combinations не найден".to_string())
-                } else if league.is_empty() {
-                    Err("Выберите лигу".into())
-                } else {
-                    pricing::with_market(&league, |market, at| {
-                        let rows = expedition::evaluate(&frame.lines, market);
+                let result = read(&frame, &league);
+                let (rows, note) = match result {
+                    Ok((rows, at)) => {
                         let note = format!("{} цен · {league} · прайс от {at}", rows.len());
-                        (serde_json::to_string(&rows).unwrap(), note)
-                    })
+                        (rows, note)
+                    }
+                    Err(e) => (Vec::new(), e),
                 };
-                let (rows, note) = result.unwrap_or_else(|e| ("[]".into(), e));
                 let summary = format!(
                     "Path of Exile 2 · {}×{} · захват {} ms · OCR {} ms · {} строк · {note}",
                     frame.width,
@@ -98,18 +104,77 @@ pub fn start(app: tauri::AppHandle) {
                 let text: Vec<&str> = frame.lines.iter().map(|line| line.text.as_str()).collect();
                 record(&format!("{summary}\n{}", text.join("\n")));
                 report(summary);
-                signal(&app, if rows == "[]" { "failed" } else { "found" });
-                let rows = if rows == "[]" {
-                    platform::badge(if note.contains("не найден") {
+                signal(&app, if rows.is_empty() { "failed" } else { "found" });
+                if rows.is_empty() {
+                    let badge = platform::badge(if note.contains("не найден") {
                         "Меню не найдено"
                     } else {
                         "Нет цен · см. статус"
-                    })
-                } else {
-                    rows
-                };
-                let _ = app.run_on_main_thread(move || platform::show(id, rows));
+                    });
+                    let _ = app.run_on_main_thread(move || platform::show(id, badge, 8.));
+                    return;
+                }
+                present(&app, press, id, &rows);
+                drop(guard);
+                watch(&app, press, id, &league, rows);
             }
         }
     });
+}
+fn read(frame: &platform::Frame, league: &str) -> Result<(Vec<expedition::Row>, String), String> {
+    if !expedition::visible(&frame.lines) {
+        return Err("Runeshape Combinations не найден".into());
+    }
+    if league.is_empty() {
+        return Err("Выберите лигу".into());
+    }
+    pricing::with_market(league, |market, at| {
+        (expedition::evaluate(&frame.lines, market), at.to_string())
+    })
+}
+/// Draws the prices unless a later press has taken over the overlay. Empty rows hide it.
+fn present(app: &tauri::AppHandle, press: u64, id: u32, rows: &[expedition::Row]) {
+    let json = serde_json::to_string(rows).unwrap();
+    let _ = app.run_on_main_thread(move || {
+        if PRESS.load(Ordering::SeqCst) == press {
+            platform::show(id, json, WATCH.as_secs_f64());
+        }
+    });
+}
+/// While prices are on screen, rereads the game: they follow a scroll and leave with the list.
+/// One unreadable frame is ignored, so a tooltip or an OCR slip does not blink them.
+fn watch(
+    app: &tauri::AppHandle,
+    press: u64,
+    id: u32,
+    league: &str,
+    mut shown: Vec<expedition::Row>,
+) {
+    let started = Instant::now();
+    let mut misses = 0;
+    while misses < 2 && started.elapsed() < WATCH {
+        std::thread::sleep(Duration::from_millis(250));
+        let Ok(_guard) = BUSY.lock() else { break };
+        if PRESS.load(Ordering::SeqCst) != press {
+            return;
+        }
+        let Ok(frame) = platform::capture(true) else {
+            break;
+        };
+        match read(&frame, league) {
+            Ok((rows, _)) if frame.id == id && !rows.is_empty() => {
+                misses = 0;
+                if !expedition::same(&shown, &rows) {
+                    present(app, press, id, &rows);
+                    shown = rows;
+                }
+            }
+            _ => misses += 1,
+        }
+    }
+    record(&format!(
+        "цены убраны через {} с",
+        started.elapsed().as_secs()
+    ));
+    present(app, press, id, &[]);
 }

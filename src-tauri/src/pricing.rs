@@ -8,7 +8,7 @@ use std::{
 #[derive(Default)]
 pub struct Market {
     pub prices: HashMap<String, f64>,
-    pub exalted: f64,
+    pub chaos: f64,
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -44,11 +44,11 @@ fn parse(body: &str) -> Option<Cached> {
         };
         prices.insert(name, quote.divines);
     }
-    let exalted = 1. / prices.get("Exalted Orb")?;
+    let chaos = 1. / prices.get("Chaos Orb")?;
     Some(Cached {
         league: snapshot.league,
         at: snapshot.fetched_at,
-        market: Market { prices, exalted },
+        market: Market { prices, chaos },
     })
 }
 
@@ -151,7 +151,7 @@ pub fn with_market<T>(league: &str, run: impl FnOnce(&Market, &str) -> T) -> Res
 fn snapshot() {
     let c = parse(include_str!("../../pages-data/market.json")).unwrap();
     assert!(c.market.prices["Warding Rune of Hollowing"] > 0.);
-    assert!((c.market.exalted * c.market.prices["Exalted Orb"] - 1.).abs() < 1e-9);
+    assert!((c.market.chaos * c.market.prices["Chaos Orb"] - 1.).abs() < 1e-9);
     assert!(parse(r#"{"league":"test","fetchedAt":"now","quotes":[]}"#).is_none());
 }
 #[test]

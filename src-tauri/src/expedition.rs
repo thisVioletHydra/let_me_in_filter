@@ -7,6 +7,13 @@ pub struct Row {
     y: f64,
     best: bool,
 }
+/// OCR coordinates jitter between frames; only a real change, such as a scroll, redraws.
+pub fn same(a: &[Row], b: &[Row]) -> bool {
+    a.len() == b.len()
+        && a.iter()
+            .zip(b)
+            .all(|(a, b)| a.text == b.text && (a.y - b.y).abs() < 0.004)
+}
 pub fn visible(lines: &[Line]) -> bool {
     lines
         .iter()
@@ -86,7 +93,7 @@ pub fn evaluate(lines: &[Line], market: &Market) -> Vec<Row> {
     values
         .into_iter()
         .map(|(line, v)| Row {
-            text: format!("{:.2} Ex · {:.4} Div", v * market.exalted, v),
+            text: format!("{:.2} Chaos · {:.4} Div", v * market.chaos, v),
             x: line.x,
             y: line.y,
             best: v == max,
@@ -96,7 +103,7 @@ pub fn evaluate(lines: &[Line], market: &Market) -> Vec<Row> {
 #[test]
 fn rewards() {
     let mut market = Market {
-        exalted: 100.,
+        chaos: 100.,
         ..Market::default()
     };
     market.prices.insert("Regal Orb".into(), 0.02);
@@ -116,7 +123,7 @@ fn rewards() {
     assert!(!visible(&lines[1..]));
     let rows = evaluate(&lines, &market);
     assert_eq!(rows.len(), 2);
-    assert_eq!(rows[0].text, "6.00 Ex · 0.0600 Div");
+    assert_eq!(rows[0].text, "6.00 Chaos · 0.0600 Div");
     assert_eq!(reward("• 3 × Regal Orb"), Some((3, "Regal Orb")));
     assert_eq!(price("Regal Orh", &market), Some(0.02));
     market.prices.insert("Flux (Level 18)".into(), 1.);
