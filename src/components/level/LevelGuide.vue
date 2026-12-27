@@ -52,6 +52,18 @@
         <LevelChart title="Млн опыта на уровень, с 1 по 100" bars :labels="allLabels" :series="curve" :tip="curveTip" />
       </div>
 
+      <h2>T15 или T16</h2>
+      <table>
+        <thead><tr><th scope="col">Мой уровень</th><th v-for="zone in areaLevels" :key="zone" scope="col">Зона {{ zone }}</th></tr></thead>
+        <tbody>
+          <tr v-for="row in zones" :key="row.level" :class="{ mine: row.level === run.level }">
+            <th scope="row">{{ row.level }}</th>
+            <td v-for="(share, index) in row.shares" :key="index">{{ share }}%</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">Сколько опыта остаётся после штрафа. 79 это T15, 80 это T16 или заражённая T15, 81 заражённая T16, 82 ещё и Cleansed.</p>
+
       <h2>Где качать</h2>
       <div class="places">
         <article>
@@ -73,7 +85,7 @@
           <img :src="icon(tablet.icon)" alt="">{{ tablet.type }}<TradeMark />
         </a>
       </div>
-      <p class="note">Ссылки открывают обычные таблички с опытом, дешёвые сверху. Свои в тайнике найди копией:</p>
+      <p class="note">Ссылки открывают целые таблички с опытом (10 применений), мгновенная покупка, дешёвые сверху. Свои в тайнике найди копией:</p>
       <div class="copy">
         <RegexField value="&quot;experience gain&quot;" tag="Скопировать ENG" />
         <RegexField value="&quot;получаемого опыта&quot;" tag="Скопировать RU" />
@@ -101,7 +113,7 @@ import type { Market } from '#market/snapshot';
 import { ArrowLeft, ChartNoAxesColumnIncreasing, Skull, Trophy } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
-import { areaLevels, deathLoss, need, omenLoss, path, runeBonus, tabletBonus, totals } from '../../studio/guides/level-100.ts';
+import { areaLevels, deathLoss, need, omenLoss, path, penalty, runeBonus, tabletBonus, totals } from '../../studio/guides/level-100.ts';
 import type { Run } from '../../studio/guides/level-100.ts';
 import { purchaseLink } from '../farm/purchase-link.ts';
 import ModTerm from '../shared/ModTerm.vue';
@@ -182,6 +194,7 @@ const allLabels = Array.from({ length: 99 }, (_, index) => String(index + 2));
 const curve = [{ tone: 'chosen' as const, values: allLabels.map((_, index) => need(index + 1) / 1e6) }];
 const curveTip = (at: number) => `${at + 1} → ${at + 2}: ${(Math.round(need(at + 1) / 1e4) / 100).toLocaleString('ru')} млн`;
 
+const zones = Array.from({ length: 10 }, (_, index) => ({ level: 90 + index, shares: areaLevels.map(zone => Math.round(penalty(90 + index, zone) * 100)) }));
 const omenPrice = computed(() => {
   const divines = props.market?.quotes.find(quote => quote.name === 'Omen of Amelioration')?.divines;
 
@@ -189,7 +202,7 @@ const omenPrice = computed(() => {
 });
 // Trade ids of «increased Experience gain» from repoe-fork stat_translations.
 const experienceStats = [57434274, 3666934677];
-const tablet = (name: string) => ({ label: name, type: `${name} Tablet`, price: '', anyStats: experienceStats, icon: `tablet-${name.toLowerCase()}` });
+const tablet = (name: string) => ({ label: name, type: `${name} Tablet`, price: '', anyStats: experienceStats, uses: 10, icon: `tablet-${name.toLowerCase()}` });
 const tabletLinks = ['Delirium', 'Breach', 'Abyss'].map(tablet);
 const calm = tablet('Irradiated');
 </script>
@@ -224,6 +237,10 @@ a { color: var(--text); text-underline-offset: 3px; }
 .tablets a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px 8px 10px; border: 1px solid var(--stroke); border-radius: 999px; background: var(--card); font-weight: 600; text-decoration: none; }
 .tablets img { width: 32px; height: 32px; object-fit: contain; }
 .copy { display: flex; flex-wrap: wrap; gap: 10px; }
+table { width: 100%; max-width: 520px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 5px 10px; border-bottom: 1px solid var(--stroke); text-align: right; }
+th:first-child { text-align: left; }
+tr.mine { background: var(--accent-wash); }
 ul { margin: 0; padding-left: 20px; }
 @media (max-width: 800px) { .level-page { grid-area: 2 / 1; } }
 </style>
