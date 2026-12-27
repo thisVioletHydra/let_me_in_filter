@@ -100,3 +100,18 @@ test('the common search lights wanted pairs and not their halves', () => {
   assert.equal(lights(universalTabletQuery('RU'), ['Плитка Экспедиции', runic]), false);
   assert.equal(lights(universalTabletQuery('RU'), ['Плитка Ритуала', random]), false);
 });
+
+// The tablet the owner showed: the search lit it, the trade asked 1 Chaos.
+test('the common search skips the cheap Verisium mods', () => {
+  const cheap = {
+    EN: ['Expedition Tablet', '33% increased Gold found in Map', '8% increased Rarity of Items found in Map', 'Map contains 18% increased number of Runic Monster Markers', 'Monsters from Verisium Remnants drop 25% increased Verisium'],
+    RU: ['Табличка Экспедиции', '25% увеличение количества веризия, выпадающего из монстров веризиевых реликтов'],
+  };
+
+  for (const lang of ['EN', 'RU'] as const)
+    assert.equal(lights(universalTabletQuery(lang), cheap[lang]), false, lang);
+
+  // A runic modifier is only worth something in a pair.
+  assert.equal(lights(universalTabletQuery('EN'), ['Expedition Tablet', 'Verisium Remnants have +30% chance to add an additional Runic Modifier in Map']), false);
+  assert.ok(lights(universalTabletQuery('EN'), ['Expedition Tablet', 'Expeditions have +35% Surpassing chance to contain an additional Verisium Remnant']));
+});

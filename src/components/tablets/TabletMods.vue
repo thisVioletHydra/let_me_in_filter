@@ -13,6 +13,7 @@
       <TabletUniques v-if="unique" :rates="rates" />
 
       <template v-else>
+      <div class="pick">
       <div class="types" role="group" aria-label="Тип таблички">
         <button :aria-pressed="type === ''" title="Все таблички" aria-label="Все таблички" @click="view = ''"><LayoutGrid :size="22" /></button>
         <button v-for="entry in data.types" :key="entry.item" :aria-pressed="type === entry.item" :title="entry.item" :aria-label="entry.item" @click="view = shortName(entry.item).toLowerCase()">
@@ -20,8 +21,9 @@
           <span>{{ shortName(entry.item) }}</span>
         </button>
       </div>
-
       <TabletCopy :type="type" />
+      </div>
+
       <TabletTop :type="type" />
       <TabletSieve :type="type" />
       <details class="all-mods">
@@ -139,7 +141,8 @@ summary { cursor: pointer; color: var(--accent); margin-bottom: 14px; }
 .sources { margin-top: 56px; color: var(--muted); font-size: 13px; }
 .sources ul { margin-top: 10px; padding-left: 18px; }
 .sources a { color: var(--accent); }
-.types { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 24px; }
+.types { display: flex; flex-wrap: wrap; gap: 10px; }
 .types button { display: grid; justify-items: center; align-content: center; gap: 4px; width: 92px; min-height: 80px; padding: 8px 4px; border-radius: 22px; font-size: 11.5px; font-weight: 600; }
 .types img { width: 34px; height: 40px; object-fit: contain; }
 .all-mods { margin-top: 28px; }

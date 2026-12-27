@@ -1,7 +1,7 @@
 <template>
   <div v-if="query" class="copy">
-    <RegexField :value="query.EN" tag="Скопировать регексп для английского клиента" />
-    <RegexField :value="query.RU" tag="Скопировать регексп для русского клиента" />
+    <RegexField :value="query.EN" tag="Скопировать ENG" />
+    <RegexField :value="query.RU" tag="Скопировать RU" />
   </div>
 </template>
 
@@ -22,5 +22,5 @@ const query = computed(() => {
 </script>
 
 <style scoped>
-.copy { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+.copy { display: grid; gap: 8px; }
 </style>
