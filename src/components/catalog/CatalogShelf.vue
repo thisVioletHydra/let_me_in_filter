@@ -29,6 +29,7 @@
     </div>
     <button :aria-pressed="group === 'Кольцо Кулемака'" @click="emit('open', 'Кольцо Кулемака')"><img :src="ringIcon" alt="" draggable="false">Кольцо Кулемака</button>
     <button :aria-pressed="group === 'Алмаз суверена'" @click="emit('open', 'Алмаз суверена')"><img :src="diamondIcon" alt="" draggable="false">Алмаз суверена</button>
+    <button :aria-pressed="group === 'Смазка амулетов'" @click="emit('open', 'Смазка амулетов')"><Droplets :size="18" /> Смазка амулетов</button>
     <hr>
     <button :aria-pressed="group === 'Стратегии фарма'" @click="emit('open', 'Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
     <hr>
@@ -50,7 +51,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 
-import { Activity, ChartNoAxesColumnIncreasing, CircleDot, Diamond, Flame, Gem, Layers, Shield, Sparkles, WandSparkles } from 'lucide-vue-next';
+import { Activity, ChartNoAxesColumnIncreasing, CircleDot, Diamond, Droplets, Flame, Gem, Layers, Shield, Sparkles, WandSparkles } from 'lucide-vue-next';
 
 import commit from 'virtual:studio-commit';
 
