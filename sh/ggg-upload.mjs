@@ -190,7 +190,10 @@ async function upload(accessToken = refresh) {
   });
   // Ответ 200 ещё ничего не значит: перечитываем фильтр.
   const saved = (await json(filterUrl, { headers })).body;
-  if (saved.version !== version || rules(saved.filter) !== rules(fresh)) throw new Error(`GGG ответил ${status}, но фильтр не обновился.`);
+  const sameRules = rules(saved.filter) === rules(fresh);
+  if (saved.version !== version || !sameRules) {
+    throw new Error(`GGG ответил ${status}, но фильтр не обновился: версия ${saved.version} вместо ${version}, правила ${sameRules ? 'совпадают' : 'отличаются'}.`);
+  }
 
   console.log(`Обновлено: версия ${version}. ${origin}/item-filter/3r6EYvIX`);
 }
