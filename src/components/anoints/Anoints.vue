@@ -161,20 +161,20 @@ button:hover:not(:disabled) { background: var(--panel-raised); }
 .back { display: grid; place-items: center; width: 44px; height: 44px; }
 
 .bench { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 16px; align-items: start; }
-/* Окно как в игре: свои цвета, это не тема сайта. */
-.altar { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; overflow: hidden; padding: 16px 16px 14px; border: 1px solid #5a4a35; border-radius: 16px; background: radial-gradient(120% 80% at 50% 45%, #2b1a14, #0f0b09 75%); }
-.tree { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.plate { min-width: 70%; padding: 4px 24px; border: 2px solid #8a744a; border-radius: 6px; background: linear-gradient(#f1ddb0, #b99a62); color: #2a1c0c; font: 600 22px/1.4 Georgia, serif; font-variant: small-caps; letter-spacing: 1px; text-align: center; box-shadow: 0 4px 14px #000a; }
+/* Окно как в игре: свои холодные цвета под картинку, это не тема сайта. */
+.altar { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; overflow: hidden; padding: 16px 16px 14px; border: 1px solid #434b5a; border-radius: 16px; background: #0d1015; }
+.tree { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 65% center; }
+.plate { min-width: 70%; padding: 4px 24px; border: 2px solid #6f7a8d; border-radius: 6px; background: linear-gradient(#dfe4ec, #98a2b3); color: #141922; font: 600 22px/1.4 Georgia, serif; font-variant: small-caps; letter-spacing: 1px; text-align: center; box-shadow: 0 4px 14px #000a; }
 .slots { display: flex; gap: clamp(14px, 6cqw, 36px); margin: 46px 0 26px; }
-.slot, .amulet { display: grid; place-items: center; border: 2px solid #7d6a4a; border-radius: 8px; background: linear-gradient(#1b1512, #0c0a09); box-shadow: inset 0 0 18px #000, 0 4px 12px #000b; }
-.altar button:hover:not(:disabled) { border-color: #d9bd83; background: #221a15; }
-.slot { width: 84px; height: 84px; color: #5c5048; }
+.slot, .amulet { display: grid; place-items: center; border: 2px solid #5d677a; border-radius: 8px; background: linear-gradient(#171b22e6, #0a0c10e6); box-shadow: inset 0 0 18px #000, 0 4px 12px #000b; }
+.altar button:hover:not(:disabled) { border-color: #c3cde0; background: #1c212a; }
+.slot { width: 84px; height: 84px; color: #525b6b; }
 .slot:nth-child(2) { translate: 0 -22px; }
-.slot.filled { border-color: #c4a56b; }
+.slot.filled { border-color: #9aa6bc; }
 .slot img { width: 68px; height: 68px; object-fit: contain; }
 .amulet { width: 150px; height: 190px; }
 .amulet img { width: 110px; height: 110px; object-fit: contain; }
-.amulet-name { margin-top: 8px; padding: 2px 10px; border-radius: 6px; background: #0b0807cc; color: #e9d9b4; font-weight: 600; }
+.amulet-name { margin-top: 8px; padding: 2px 10px; border-radius: 6px; background: #0a0c10cc; color: #dde3ee; font-weight: 600; }
 
 .side { display: grid; gap: 12px; min-width: 0; }
 .emotions { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
