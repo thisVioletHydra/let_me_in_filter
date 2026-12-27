@@ -96,6 +96,7 @@ import { useCatalogHistory } from '../../composables/use-catalog-history.ts';
 import { catalogGroups, tiers, catalogPrice, catalogItems, gemLevel, matchingLine } from '../../studio/catalog/catalog.ts';
 import { vCatalogIcon } from '../../studio/catalog/catalog-icon.ts';
 import { prefetchSections } from './prefetch-sections.ts';
+import { UniqueCatalog } from './unique-catalog.ts';
 import { paint, rgb } from '../../studio/preview/studio-look.ts';
 import { readStudioState, writeStudioState } from '../../composables/use-studio-state.ts';
 import { useCatalogResults } from '../../composables/use-catalog-results.ts';
@@ -107,8 +108,6 @@ import { useLinkedItem } from '../../composables/use-linked-item.ts';
 import CatalogPrice from './CatalogPrice.vue';
 import CatalogShelf from './CatalogShelf.vue';
 import ItemDetail from './ItemDetail.vue';
-import UniquesError from '../uniques/UniquesError.vue';
-import UniquesLoading from '../uniques/UniquesLoading.vue';
 
 const props = defineProps<{
   rates: ExchangeRates | undefined,
@@ -118,31 +117,6 @@ const props = defineProps<{
   spriteFor: (name: string) => string | undefined,
 }>();
 const emit = defineEmits<{ edit: [item: TierItem] }>();
-// After a deploy, an open tab can request a chunk name that no longer exists.
-// Reload once per session to pick up the new build; a second failure shows a message instead.
-const reloadKey = 'loot.chunk-reload';
-const UniqueCatalog = defineAsyncComponent({
-  loader: () => import('../uniques/UniqueCatalog.vue'),
-  loadingComponent: UniquesLoading,
-  errorComponent: UniquesError,
-  delay: 0,
-  onError: (_error, retry, fail, attempts) => {
-    if (attempts <= 1) {
-      retry();
-
-      return;
-    }
-
-    if (sessionStorage.getItem(reloadKey) === null) {
-      sessionStorage.setItem(reloadKey, '1');
-      window.location.reload();
-
-      return;
-    }
-
-    fail();
-  },
-});
 const MagicBases = defineAsyncComponent(() => import('../crafting/MagicBases.vue'));
 const Jewels = defineAsyncComponent(() => import('../jewels/Jewels.vue'));
 const ExtraSockets = defineAsyncComponent(() => import('../sockets/ExtraSockets.vue'));
