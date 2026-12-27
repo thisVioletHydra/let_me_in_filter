@@ -5,7 +5,7 @@ import { listExchange } from '#filter/render/tier-list';
 import { styleForgemarks } from './forgemarks.ts';
 import { currencyLabels, currencyPool } from '#market/currency';
 import { marketPools, pooledTier, tiers } from '#market/tiers';
-import { corruptedEssenceActions, corruptedEssences, essenceActions, poolActions, skillGemActions, styleFamily, uncutGemColors } from './pool-style.ts';
+import { corruptedEssenceActions, corruptedEssences, essenceActions, logbookActions, poolActions, skillGemActions, styleFamily, uncutGemColors } from './pool-style.ts';
 import { followUrl, siteUrl } from '../../studio/catalog/public-links.ts';
 
 const iconSize = { Large: 0, Normal: 1, Small: 2 } as const;
@@ -247,10 +247,11 @@ export function renderFilter(market: Market, fallback: string): { filter: string
 
       const keepGem = pool === 'LineageSupportGems'
         || (gemLevel !== undefined && (gemLevel >= 19 || (pool === 'SupportGems' && gemLevel >= 4)));
-      const hideAt = keepGem || pool === 'Essences' || alwaysVisible.has(name) ? undefined : hideFrom(tier, divines);
+      const logbook = name === 'Expedition Logbook';
+      const hideAt = logbook || keepGem || pool === 'Essences' || alwaysVisible.has(name) ? undefined : hideFrom(tier, divines);
       const skill = name === 'Uncut Skill Gem';
       const uncut = /^Uncut (?:Skill|Spirit|Support) Gem$/u.test(name);
-      const family = styleFamily(pool, name);
+      const family = logbook ? 'Logbook' : styleFamily(pool, name);
       const key = JSON.stringify([family, tier, gemLevel, hideAt, skill, uncut]);
       const group = groups.get(key) ?? { names: [], family, tier, skill, uncut, level: gemLevel, hideAt };
       group.names.push(name);
@@ -267,7 +268,8 @@ export function renderFilter(market: Market, fallback: string): { filter: string
         const top = topTiers.has(tier);
         const regular = top || Object.hasOwn(currencyLabels, pool) ? currencyActions(tier) : poolActions(group.family, tier);
         const own = !top && pool === 'LineageSupportGems' ? lineageActions(tier) : regular;
-        const actions = pool === 'Essences' && !top ? essenceActions : own;
+        const priced = pool === 'Essences' && !top ? essenceActions : own;
+        const actions = group.family === 'Logbook' ? logbookActions : priced;
         const names = group.names.sort();
 
         for (let start = 0; start < names.length; start += 20) {
@@ -275,7 +277,7 @@ export function renderFilter(market: Market, fallback: string): { filter: string
           blocks.push(...displayRules(`Show # Market tier ${tier}${suffix}`, [
             `BaseType${group.uncut ? '' : ' =='} ${tokens.join(' ')}`,
             ...(group.level === undefined ? [] : [`GemLevel == ${group.level}`]),
-          ], top || pool === 'LineageSupportGems' || pool === 'Essences' ? actions : group.skill ? skillGemActions(group.level ?? 0) : group.uncut ? [...actions.filter((line) => !/^Set(?:Text|Border|Background)Color /u.test(line)), ...uncutGemColors] : actions, group.hideAt));
+          ], group.family === 'Logbook' || top || pool === 'LineageSupportGems' || pool === 'Essences' ? actions : group.skill ? skillGemActions(group.level ?? 0) : group.uncut ? [...actions.filter((line) => !/^Set(?:Text|Border|Background)Color /u.test(line)), ...uncutGemColors] : actions, group.hideAt));
         }
       }
     }
