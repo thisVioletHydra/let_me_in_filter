@@ -82,9 +82,14 @@ fn plain(text: &str) -> String {
 }
 /// Latin and Cyrillic "x" both mark a stack size.
 const TIMES: [char; 5] = ['x', 'X', '×', 'х', 'Х'];
-/// OCR reads the digit 1 as "l", "I" or "|", as in "lx Chaos Orb".
+/// OCR reads digits as letters: 1 as "l", "I" or "|", and in Russian 3 as "З", 0 as "О".
+const LOOKALIKES: &str = "lI|ЗзОо";
 fn count(text: &str) -> Option<u16> {
-    text.replace(['l', 'I', '|'], "1").parse().ok()
+    text.replace(['l', 'I', '|'], "1")
+        .replace(['З', 'з'], "3")
+        .replace(['О', 'о'], "0")
+        .parse()
+        .ok()
 }
 /// Splits "3x Regal Orb", also read as "3 X Regal Orb" or "3×Regal Orb",
 /// and the trailing form "Сфера хаоса х3". A note in brackets after the name is dropped,
@@ -93,7 +98,7 @@ fn reward(text: &str) -> Option<(u16, &str)> {
     let text = text
         .trim_start_matches(|c: char| !c.is_alphanumeric() && c != '|')
         .trim_end();
-    let digit = |c: char| c.is_ascii_digit() || "lI|".contains(c);
+    let digit = |c: char| c.is_ascii_digit() || LOOKALIKES.contains(c);
     let end = text.find(|c: char| !digit(c))?;
     if let Some(name) = text[end..].trim_start().strip_prefix(TIMES)
         && let Some(count) = count(&text[..end])
@@ -123,7 +128,7 @@ fn unnoted(name: &str) -> &str {
             if note
                 .trim_end_matches(')')
                 .chars()
-                .all(|c| c.is_ascii_digit() || "lIЗ".contains(c)) =>
+                .all(|c| c.is_ascii_digit() || LOOKALIKES.contains(c)) =>
         {
             head.trim_end()
         }
@@ -277,6 +282,7 @@ fn russian() {
         Some((2, "Неогранённый камень умения (Уровень 19)"))
     );
     assert_eq!(reward("Древняя руна тлена"), None);
+    assert_eq!(reward("Сфера царей (З)"), Some((3, "Сфера царей")));
     // Latin "C", "a" and "c" inside Russian words.
     assert_eq!(price("Cфера хaоcа", &market), Some(0.01));
     assert_eq!(price("Студеный расплав", &market), Some(0.5));
