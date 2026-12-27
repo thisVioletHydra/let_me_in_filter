@@ -53,7 +53,7 @@ export const offers = snapshot.offers.map(offer => {
 // so «случайное свойство» lights a tablet only next to Irradiated, Depths, mirror shards, Wombgifts or a runic modifier.
 const universalTerms = {
   RU: ['литк', 'ды дополн|вый реликт|10%.*крист|предзн|20%.*ва предметов|ое рунич|зараж|глубин|ов зерк|даров утробы', 'ды дополн|вый реликт|10%.*крист|в жертву|для обновл|60%.*сти пред|случайн|при стабилизации'],
-  EN: ['tablet', 'allow rer|um rem|10%.*crystal|omen|20%.*ntity of items dr|runic modif|irradiated|l depths|mirror sh|of wombg', 'allow rer|um rem|10%.*crystal|sacrif|^rerol|60%.*rarity of items dr|random|when stabilised'],
+  EN: ['tablet', 'allow rer|l verisium rem|10%.*crystal|omen|20%.*ntity of items dr|runic modif|irradiated|l depths|mirror sh|of wombg', 'allow rer|l verisium rem|10%.*crystal|sacrif|^rerol|60%.*rarity of items dr|random|when stabilised'],
 };
 
 export function universalTabletQuery(language: keyof typeof universalTerms) {
