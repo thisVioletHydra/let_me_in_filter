@@ -12,6 +12,7 @@ const published = 'https://thisviolethydra.github.io/let_me_in_filter/let_me_in.
 const runs = 'https://api.github.com/repos/thisVioletHydra/let_me_in_filter/actions/workflows/static.yml/runs?status=success&per_page=1';
 const service = 'poe2-ggg-refresh';
 const cookieService = 'poe2-ggg-cookie';
+const sessionService = 'poe2-ggg-session';
 const agent = 'let-me-in-filter-upload';
 
 function readKey(name = service) {
@@ -52,12 +53,13 @@ function askKey(label = '__POEREFRESH') {
     process.stdout.write(`Вставь значение ${label} (не отобразится) и нажми Enter: `);
     process.stdin.setRawMode(true);
     process.stdin.setEncoding('utf8');
-    process.stdin.on('data', (chunk) => {
+    const read = (chunk) => {
       for (const char of chunk) {
         if (char === '\u0003') return process.exit(130);
 
         if (char === '\r' || char === '\n') {
           process.stdin.setRawMode(false);
+          process.stdin.off('data', read);
           process.stdin.pause();
           process.stdout.write('\n');
 
@@ -66,7 +68,10 @@ function askKey(label = '__POEREFRESH') {
 
         value += char;
       }
-    });
+    };
+    process.stdin.on('data', read);
+    // Второй вопрос задаётся после pause(), без resume() ввод не придёт.
+    process.stdin.resume();
   });
 }
 
@@ -124,15 +129,15 @@ async function siteVersion() {
 // Первая строка и время снимка рынка меняются без изменений в самих правилах.
 const rules = (text) => text.replaceAll('\r', '').split('\n').slice(1).filter((line) => !line.startsWith('# League')).join('\n').trim();
 
-async function upload() {
+async function upload(accessToken = refresh) {
   const { response, text: fresh } = await request(`${published}?x=${Date.now()}`);
   if (!response.ok || !fresh.startsWith('# let_me_in_filter')) throw new Error('Не удалось скачать фильтр с нашего сайта.');
 
   const version = await siteVersion();
-  const headers = { authorization: `DPoP ${await refresh()}`, accept: 'application/json', 'x-requested-with': 'XMLHttpRequest' };
+  const headers = { authorization: `DPoP ${await accessToken()}`, accept: 'application/json', 'x-requested-with': 'XMLHttpRequest' };
   const current = (await json(filterUrl, { headers })).body;
   // После login заливаем всегда: иначе проба не проверит саму запись.
-  if (!['login', 'cookie', 'force'].includes(process.argv[2]) && rules(current.filter) === rules(fresh)) return console.log(`Фильтр на GGG уже свежий (${current.version}).`);
+  if (!['login', 'cookie', 'force', 'all'].includes(process.argv[2]) && rules(current.filter) === rules(fresh)) return console.log(`Фильтр на GGG уже свежий (${current.version}).`);
 
   const { status } = await json(filterUrl, {
     method: 'POST',
@@ -160,6 +165,29 @@ function describeKey() {
   console.log(`Длина: ${key.length}, частей через точку: ${parts.length}, действует до: ${until}`);
 }
 
+// Две отдельные пробы: запись с готовым __POESESSION без продления и само продление с кукой входа.
+async function probe() {
+  saveKey(await askKey('__POESESSION'), sessionService);
+  const cookie = (await askKey('куки POESESSID (нет такой строки, введи -)')).replace(/^POESESSID=/, '');
+  if (cookie !== '-') saveKey(cookie, cookieService);
+  const steps = [
+    ['Проба 1, запись фильтра с __POESESSION', () => upload(async () => readKey(sessionService))],
+    ['Проба 2, продление входа', async () => {
+      await refresh();
+      console.log('Ключ продлён.');
+    }],
+  ];
+  for (const [title, step] of steps) {
+    console.log(`${title}:`);
+    try {
+      await step();
+    } catch (error) {
+      console.log(error.message);
+      process.exitCode = 1;
+    }
+  }
+}
+
 try {
   if (process.argv[2] === 'login') {
     saveKey(await askKey());
@@ -167,6 +195,7 @@ try {
   }
   if (process.argv[2] === 'cookie') saveKey((await askKey('куки POESESSID')).replace(/^POESESSID=/, ''), cookieService);
   if (process.argv[2] === 'check') describeKey();
+  else if (process.argv[2] === 'all') await probe();
   else await upload();
 } catch (error) {
   console.error(error.message);
