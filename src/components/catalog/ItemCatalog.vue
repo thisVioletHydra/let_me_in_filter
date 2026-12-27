@@ -22,7 +22,7 @@
     <section v-show="!standalone" class="collection page-body">
       <div class="heading page-head">
         <select v-model="group" aria-label="Категория" @change="browse(group)">
-          <option>Уникальные</option><option>Базы под крафт</option><option>Diamond Jewels</option><option>Лишние дырки</option><option>Таблички</option><option>Камни умений</option><option>Стратегии фарма</option><option value="Экипировка">Сфера удачи</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option value="Уровни карт">Что скрыто на картах</option><option>Путевые камни</option><option>Награды кампании</option><option>Метрики</option>
+          <option>Уникальные</option><option>Базы под крафт</option><option>Diamond Jewels</option><option>Лишние дырки</option><option>Таблички</option><option>Камни умений</option><option>Стратегии фарма</option><option value="Экипировка">Сфера удачи</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option value="Уровни карт">Что скрыто на картах</option><option>Метрики</option>
           <option v-for="name in [...shortcuts.map(entry => entry.name), ...categories.map(([key]) => key)]" :key="name" :value="name">{{ name }}</option>
         </select>
         <h1>{{ category || group }}</h1><small aria-live="polite">{{ results.length }}</small>
