@@ -67,7 +67,7 @@
           <img :src="icon(tablet.icon)" alt="">{{ tablet.type }}<TradeMark />
         </a>
       </div>
-      <p class="note">Ссылка открывает обычные таблички этого типа, дешёвые сверху. Свойство на опыт добавь в фильтр трейда сам, а в тайнике найди копией:</p>
+      <p class="note">Ссылки открывают обычные таблички с опытом, дешёвые сверху. Свои в тайнике найди копией:</p>
       <div class="copy">
         <RegexField value="&quot;experience gain&quot;" tag="Скопировать ENG" />
         <RegexField value="&quot;получаемого опыта&quot;" tag="Скопировать RU" />
@@ -174,7 +174,9 @@ const omenPrice = computed(() => {
 
   return divines ? Math.round(divines * 100) / 100 : undefined;
 });
-const tabletLinks = ['Irradiated', 'Breach', 'Abyss'].map(name => ({ label: name, type: `${name} Tablet`, price: '', icon: `tablet-${name.toLowerCase()}` }));
+// Trade ids of «increased Experience gain» from repoe-fork stat_translations.
+const experienceStats = [57434274, 3666934677];
+const tabletLinks = ['Irradiated', 'Breach', 'Abyss'].map(name => ({ label: name, type: `${name} Tablet`, price: '', anyStats: experienceStats, icon: `tablet-${name.toLowerCase()}` }));
 </script>
 
 <style scoped>
