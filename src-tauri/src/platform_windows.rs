@@ -4,7 +4,7 @@
 use std::io::Write;
 use std::sync::{
     OnceLock,
-    atomic::{AtomicU64, Ordering},
+    atomic::{AtomicU64, AtomicUsize, Ordering},
 };
 use std::time::{Duration, Instant};
 
@@ -25,8 +25,12 @@ use windows::core::HSTRING;
 
 pub use crate::frame::{Frame, Line, badge};
 
-const NO_OCR: &str = "Нет английского распознавания Windows. Параметры → Время и язык → Язык и регион → Добавить язык → English (United States), затем перезапустите программу";
+const NO_OCR: &str = "Нет распознавания текста Windows. Параметры → Время и язык → Язык и регион → Добавить язык → язык клиента игры (Русский или English), затем перезапустите программу";
+const NO_RUSSIAN: &str = "Если игра на русском, добавьте в Windows русский язык (Параметры → Время и язык → Язык и регион) и перезапустите программу";
 
+/// The client language is not asked: both are tried, the one that last found the list first.
+const LANGUAGES: [&str; 2] = ["ru", "en-US"];
+static LAST: AtomicUsize = AtomicUsize::new(0);
 static APP: OnceLock<AppHandle> = OnceLock::new();
 /// Every redraw starts a new generation, which ends the watcher of the previous one.
 static GENERATION: AtomicU64 = AtomicU64::new(0);
@@ -134,23 +138,26 @@ fn grab(area: RECT, width: i32, height: i32) -> Option<Vec<u8>> {
     }
 }
 
-fn engine() -> Result<OcrEngine, String> {
+fn engine(language: &str) -> Option<OcrEngine> {
     // Every capture thread needs the runtime; a repeated call is harmless.
     let _ = unsafe { RoInitialize(RO_INIT_MULTITHREADED) };
-    Language::CreateLanguage(&HSTRING::from("en-US"))
-        .and_then(|english| OcrEngine::TryCreateFromLanguage(&english))
-        // Without the English pack any Latin-script language of the user still reads item names.
-        .or_else(|_| {
-            let engine = OcrEngine::TryCreateFromUserProfileLanguages()?;
-            let tag = engine.RecognizerLanguage()?.LanguageTag()?.to_string();
-            let latin = ["en", "de", "fr", "es", "pt", "it", "pl", "nl"];
-            if latin.iter().any(|l| tag.starts_with(l)) {
-                Ok(engine)
-            } else {
-                Err(windows::core::Error::empty())
-            }
-        })
-        .map_err(|_| NO_OCR.into())
+    let language = Language::CreateLanguage(&HSTRING::from(language)).ok()?;
+    OcrEngine::TryCreateFromLanguage(&language).ok()
+}
+
+/// Installed engines, the one that last found the list first. Without either pack
+/// the engine of the user's own languages may still read the names.
+fn engines() -> Result<Vec<(usize, OcrEngine)>, String> {
+    let first = LAST.load(Ordering::SeqCst);
+    let mut found: Vec<(usize, OcrEngine)> = [first, 1 - first]
+        .into_iter()
+        .filter_map(|i| Some((i, engine(LANGUAGES[i])?)))
+        .collect();
+    if found.is_empty() {
+        let engine = OcrEngine::TryCreateFromUserProfileLanguages().map_err(|_| NO_OCR)?;
+        found.push((first, engine));
+    }
+    Ok(found)
 }
 
 fn recognize(
@@ -210,7 +217,7 @@ fn keep_frame(pixels: &[u8], width: i32, height: i32) {
 
 /// A quiet capture follows prices already on screen: no placeholder and no saved frame.
 pub fn capture(quiet: bool) -> Result<Frame, String> {
-    let engine = engine()?;
+    let engines = engines()?;
     let (id, area) = game().ok_or("Path of Exile 2 вне фокуса")?;
     if !quiet {
         show(id, badge("Читаю награды…"), 8.);
@@ -223,10 +230,27 @@ pub fn capture(quiet: bool) -> Result<Frame, String> {
     let (width, height) = ((f64::from(w) * scale) as i32, (f64::from(h) * scale) as i32);
     let pixels = grab(area, width, height).ok_or("Не удалось снять окно PoE 2")?;
     let capture_ms = started.elapsed().as_millis() as u64;
-    let lines = recognize(&engine, &pixels, width, height).map_err(|_| "Ошибка OCR")?;
+    let mut lines = Vec::new();
+    let mut listed = false;
+    for (language, engine) in &engines {
+        let read = recognize(engine, &pixels, width, height).map_err(|_| "Ошибка OCR")?;
+        listed = crate::expedition::visible(&read);
+        // The log keeps the first reading when neither language finds the list.
+        if listed || lines.is_empty() {
+            lines = read;
+        }
+        if listed {
+            LAST.store(*language, Ordering::SeqCst);
+            break;
+        }
+    }
     let ocr_ms = started.elapsed().as_millis() as u64 - capture_ms;
     if !quiet {
         keep_frame(&pixels, width, height);
+        if !listed && engine(LANGUAGES[0]).is_none() {
+            crate::engine::report(NO_RUSSIAN.into());
+            return Err(NO_RUSSIAN.into());
+        }
     }
     Ok(Frame {
         id,
@@ -240,9 +264,11 @@ pub fn capture(quiet: bool) -> Result<Frame, String> {
 
 // The OCR engine loads its model on the first request. Pay that at launch.
 pub fn warm() {
-    std::thread::spawn(|| match engine() {
-        Ok(engine) => {
-            let _ = recognize(&engine, &vec![0; 640 * 360 * 4], 640, 360);
+    std::thread::spawn(|| match engines() {
+        Ok(engines) => {
+            for (_, engine) in engines {
+                let _ = recognize(&engine, &vec![0; 640 * 360 * 4], 640, 360);
+            }
         }
         Err(e) => crate::engine::report(e),
     });

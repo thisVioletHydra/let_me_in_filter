@@ -44,6 +44,19 @@ fn parse(body: &str) -> Option<Cached> {
         };
         prices.insert(name, quote.divines);
     }
+    // The Russian client shows the same items under its own names.
+    let russian = crate::expedition::russian_names();
+    let aliases: Vec<(String, f64)> = prices
+        .iter()
+        .filter_map(|(name, price)| {
+            let (item, level) = match name.split_once(" (Level ") {
+                Some((item, level)) => (item, format!(" (Уровень {level}")),
+                None => (name.as_str(), String::new()),
+            };
+            Some((format!("{}{level}", russian.get(item)?), *price))
+        })
+        .collect();
+    prices.extend(aliases);
     let chaos = 1. / prices.get("Chaos Orb")?;
     Some(Cached {
         league: snapshot.league,
@@ -151,6 +164,7 @@ pub fn with_market<T>(league: &str, run: impl FnOnce(&Market, &str) -> T) -> Res
 fn snapshot() {
     let c = parse(include_str!("../../pages-data/market.json")).unwrap();
     assert!(c.market.prices["Warding Rune of Hollowing"] > 0.);
+    assert_eq!(c.market.prices["Сфера хаоса"], c.market.prices["Chaos Orb"]);
     assert!((c.market.chaos * c.market.prices["Chaos Orb"] - 1.).abs() < 1e-9);
     assert!(parse(r#"{"league":"test","fetchedAt":"now","quotes":[]}"#).is_none());
 }

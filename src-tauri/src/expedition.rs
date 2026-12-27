@@ -1,5 +1,6 @@
 use crate::{platform::Line, pricing::Market};
 use serde::Serialize;
+use std::{collections::HashMap, sync::LazyLock};
 #[derive(Serialize)]
 pub struct Row {
     /// A message in place of a price; empty when there is one.
@@ -17,33 +18,114 @@ pub fn same(a: &[Row], b: &[Row]) -> bool {
             .zip(b)
             .all(|(a, b)| a.text == b.text && a.div == b.div && (a.y - b.y).abs() < 0.004)
 }
+/// Window title of the reward list, in the clients the checker reads.
+const TITLES: [&str; 2] = ["Runeshape Combinations", "Рунотворческие комбинации"];
+/// The list is open: its title is readable, or two rows are rewards we know by name.
+/// The title is in an ornate font, so the rows alone must be enough.
 pub fn visible(lines: &[Line]) -> bool {
-    lines
+    lines.iter().any(|line| {
+        let read = plain(&line.text);
+        TITLES.iter().any(|title| {
+            let title = plain(title);
+            read.contains(&title) || distance(&read, &title) <= 3
+        })
+    }) || lines
         .iter()
-        .any(|line| plain(&line.text).contains("runeshapecombinations"))
+        .filter_map(|line| reward(&line.text))
+        .filter(|(_, name)| price(name, known()).is_some())
+        .count()
+        >= 2
+}
+/// Every item name in both languages, to tell a reward row from other text.
+fn known() -> &'static Market {
+    static KNOWN: LazyLock<Market> = LazyLock::new(|| {
+        let mut market = Market::default();
+        for (english, russian) in russian_names() {
+            market.prices.insert(english.clone(), 1.);
+            market.prices.insert(russian.clone(), 1.);
+        }
+        market
+    });
+    &KNOWN
+}
+/// English item name to the name the Russian client shows.
+pub fn russian_names() -> &'static HashMap<String, String> {
+    static NAMES: LazyLock<HashMap<String, String>> = LazyLock::new(|| {
+        serde_json::from_str(include_str!("names.ru.json")).expect("names.ru.json")
+    });
+    &NAMES
 }
 /// Lowercase letters and digits only: OCR is loose with spaces and apostrophes.
+/// In a Russian word it also reads Latin lookalikes and drops the dots of "ё".
 fn plain(text: &str) -> String {
+    let text = text.to_lowercase();
+    let russian = text.chars().any(|c| ('а'..='я').contains(&c) || c == 'ё');
     text.chars()
         .filter(|c| c.is_alphanumeric())
-        .flat_map(char::to_lowercase)
+        .map(|c| match c {
+            'ё' => 'е',
+            'a' if russian => 'а',
+            'b' if russian => 'в',
+            'c' if russian => 'с',
+            'e' if russian => 'е',
+            'h' if russian => 'н',
+            'k' if russian => 'к',
+            'm' if russian => 'м',
+            'o' if russian => 'о',
+            'p' if russian => 'р',
+            't' if russian => 'т',
+            'x' if russian => 'х',
+            'y' if russian => 'у',
+            c => c,
+        })
         .collect()
 }
-/// Splits "3x Regal Orb", also read as "3 X Regal Orb" or "3×Regal Orb".
-/// Windows OCR reads the digit 1 as "l" or "I", as in "lx Chaos Orb".
+/// Latin and Cyrillic "x" both mark a stack size.
+const TIMES: [char; 5] = ['x', 'X', '×', 'х', 'Х'];
+/// OCR reads the digit 1 as "l", "I" or "|", as in "lx Chaos Orb".
+fn count(text: &str) -> Option<u16> {
+    text.replace(['l', 'I', '|'], "1").parse().ok()
+}
+/// Splits "3x Regal Orb", also read as "3 X Regal Orb" or "3×Regal Orb",
+/// and the trailing form "Сфера хаоса х3". A note in brackets after the name is dropped,
+/// except the level of a gem.
 fn reward(text: &str) -> Option<(u16, &str)> {
-    let text = text.trim_start_matches(|c: char| !c.is_alphanumeric() && c != '|');
-    let end = text.find(|c: char| !c.is_ascii_digit() && !"lI|".contains(c))?;
-    let name = text[end..].trim_start().strip_prefix(['x', 'X', '×'])?;
-    let count = text[..end].replace(['l', 'I', '|'], "1");
-    Some((count.parse().ok()?, name.trim()))
+    let text = text
+        .trim_start_matches(|c: char| !c.is_alphanumeric() && c != '|')
+        .trim_end();
+    let digit = |c: char| c.is_ascii_digit() || "lI|".contains(c);
+    let end = text.find(|c: char| !digit(c))?;
+    if let Some(name) = text[end..].trim_start().strip_prefix(TIMES)
+        && let Some(count) = count(&text[..end])
+    {
+        return Some((count, unnoted(name)));
+    }
+    let text = unnoted(text);
+    let start = text.trim_end_matches(digit).len();
+    let name = text[..start].trim_end().strip_suffix(TIMES)?;
+    Some((count(&text[start..])?, name.trim()))
+}
+fn unnoted(name: &str) -> &str {
+    let name = name.trim();
+    match name.rsplit_once('(') {
+        Some((head, note))
+            if note
+                .trim_end_matches(')')
+                .chars()
+                .all(|c| c.is_ascii_digit() || "lIЗ".contains(c)) =>
+        {
+            head.trim_end()
+        }
+        _ => name,
+    }
 }
 fn distance(a: &str, b: &str) -> usize {
+    let b: Vec<char> = b.chars().collect();
     let mut row: Vec<usize> = (0..=b.len()).collect();
-    for (i, x) in a.bytes().enumerate() {
+    for (i, x) in a.chars().enumerate() {
         let mut diagonal = row[0];
         row[0] = i + 1;
-        for (j, y) in b.bytes().enumerate() {
+        for (j, &y) in b.iter().enumerate() {
             let next = (diagonal + usize::from(x != y))
                 .min(row[j] + 1)
                 .min(row[j + 1] + 1);
@@ -58,7 +140,8 @@ fn distance(a: &str, b: &str) -> usize {
 fn price(name: &str, market: &Market) -> Option<f64> {
     let wanted = plain(name);
     let digits = |s: &str| s.chars().filter(char::is_ascii_digit).collect::<String>();
-    let limit = match wanted.len() {
+    let length = wanted.chars().count();
+    let limit = match length {
         0..6 => 0,
         6..8 => 1,
         _ => 2,
@@ -69,7 +152,9 @@ fn price(name: &str, market: &Market) -> Option<f64> {
         if candidate == wanted {
             return Some(*unit);
         }
-        if candidate.len().abs_diff(wanted.len()) > limit || digits(&candidate) != digits(&wanted) {
+        if candidate.chars().count().abs_diff(length) > limit
+            || digits(&candidate) != digits(&wanted)
+        {
             continue;
         }
         let d = distance(&wanted, &candidate);
@@ -142,4 +227,44 @@ fn rewards() {
     assert_eq!(price("Flux (Level 16)", &market), None);
     // One row is marked, however much the others are worth.
     assert!(rows[0].best && !rows[1].best && !rows[2].best);
+}
+#[test]
+fn russian() {
+    let mut market = Market {
+        chaos: 100.,
+        ..Market::default()
+    };
+    market.prices.insert("Сфера хаоса".into(), 0.01);
+    market.prices.insert("Студёный расплав".into(), 0.5);
+    market
+        .prices
+        .insert("Неогранённый камень умения (Уровень 19)".into(), 1.);
+    assert_eq!(reward("14х Сфера хаоса"), Some((14, "Сфера хаоса")));
+    assert_eq!(reward("Сфера хаоса ×14"), Some((14, "Сфера хаоса")));
+    assert_eq!(reward("1x Сфера хаоса (3)"), Some((1, "Сфера хаоса")));
+    // Latin "C", "a" and "c" inside Russian words.
+    assert_eq!(price("Cфера хaоcа", &market), Some(0.01));
+    assert_eq!(price("Студеный расплав", &market), Some(0.5));
+    assert_eq!(
+        price("Неограненный камень умения (Уровень 19)", &market),
+        Some(1.)
+    );
+    assert_eq!(
+        price("Неограненный камень умения (Уровень 18)", &market),
+        None
+    );
+    let lines = |texts: &[&str]| {
+        texts
+            .iter()
+            .map(|text| Line {
+                text: (*text).into(),
+                x: 0.5,
+                y: 0.2,
+            })
+            .collect::<Vec<_>>()
+    };
+    assert!(visible(&lines(&["Рунотворческие комбинаци"])));
+    assert!(visible(&lines(&["1x Сфера хаоса", "2x Сфера алхимии"])));
+    assert!(visible(&lines(&["1x Chaos Orb", "2x Regal Orb"])));
+    assert!(!visible(&lines(&["1x Сфера хаоса", "Валютный обмен"])));
 }

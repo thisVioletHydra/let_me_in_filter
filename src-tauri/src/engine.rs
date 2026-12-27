@@ -132,7 +132,10 @@ pub fn start(app: tauri::AppHandle) {
 }
 fn read(frame: &platform::Frame, league: &str) -> Result<(Vec<expedition::Row>, String), String> {
     if !expedition::visible(&frame.lines) {
-        return Err("Runeshape Combinations не найден".into());
+        return Err(
+            "Список наград не найден. Откройте «Рунотворческие комбинации» (Runeshape Combinations) и нажмите горячую клавишу ещё раз"
+                .into(),
+        );
     }
     if league.is_empty() {
         return Err("Выберите лигу".into());

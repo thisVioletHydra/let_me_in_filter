@@ -1,6 +1,6 @@
 ﻿# End to end on a CI desktop: a stand-in window named like the game shows a reward list,
 # the real program is started, Alt+E is pressed and its log and screen are checked.
-param([Parameter(Mandatory)][string]$App)
+param([Parameter(Mandatory)][string]$App, [ValidateSet('en', 'ru')][string]$Client = 'en')
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 Add-Type @'
@@ -30,7 +30,13 @@ $game.ClientSize = New-Object System.Drawing.Size(900, 600)
 $game.StartPosition = 'Manual'
 $game.Location = New-Object System.Drawing.Point(20, 20)
 $y = 40
-foreach ($text in 'Runeshape Combinations', '3x Regal Orb', '1x Chaos Orb', '1x Divine Orb', '2x Exalted Orb') {
+$list = if ($Client -eq 'ru') {
+  # No title: the rows alone must be enough.
+  '3x Сфера царей', '1x Сфера хаоса', '1x Божественная сфера', '2x Сфера возвышения'
+} else {
+  'Runeshape Combinations', '3x Regal Orb', '1x Chaos Orb', '1x Divine Orb', '2x Exalted Orb'
+}
+foreach ($text in $list) {
   $label = New-Object System.Windows.Forms.Label
   $label.Text = $text
   $label.Font = New-Object System.Drawing.Font('Segoe UI', 18)
@@ -78,7 +84,8 @@ try {
   Write-Output 'e2e passed'
 }
 finally {
-  Copy-Item (Join-Path (Split-Path $log) '*') -Destination $PWD -ErrorAction SilentlyContinue
+  $out = New-Item -ItemType Directory -Force (Join-Path $PWD "e2e-$Client")
+  Copy-Item (Join-Path (Split-Path $log) '*') -Destination $out -ErrorAction SilentlyContinue
   Stop-Process -Id $program.Id -ErrorAction SilentlyContinue
   $game.Close()
 }
