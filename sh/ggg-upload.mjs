@@ -78,6 +78,9 @@ async function request(url, options = {}) {
   return { response, text };
 }
 
+// Ответ сервера показываем, но всё похожее на ключ вырезаем.
+const redact = (text) => text.replace(/[\w.~+/=-]{40,}/g, '…').replace(/\s+/g, ' ').slice(0, 300);
+
 async function refresh() {
   const key = readKey();
   if (key === null || key === undefined) throw new Error('Ключа нет. Сначала: node ggg-upload.mjs login');
@@ -87,7 +90,9 @@ async function refresh() {
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ client_id: 'internal', grant_type: 'internal:refresh', refresh_token: key }),
   });
-  if (!response.ok) throw new Error(`GGG не принял ключ (HTTP ${response.status}): скорее всего протух. Зайди на сайт заново и выполни: node ggg-upload.mjs login`);
+  if (!response.ok) {
+    throw new Error(`GGG не продлил вход: HTTP ${response.status} ${redact(text)}\nКлюч остался в Связке ключей: повторить можно без login.`);
+  }
 
   const session = JSON.parse(text);
   // Новый ключ сохраняем сразу: старый после продления может больше не работать.
@@ -98,7 +103,7 @@ async function refresh() {
 
 async function json(url, options) {
   const { response, text } = await request(url, options);
-  if (!response.ok) throw new Error(`${new URL(url).pathname}: HTTP ${response.status} ${text.slice(0, 300)}`);
+  if (!response.ok) throw new Error(`${new URL(url).pathname}: HTTP ${response.status} ${redact(text)}`);
 
   return { status: response.status, body: JSON.parse(text) };
 }
@@ -122,7 +127,7 @@ async function upload() {
   const headers = { authorization: `DPoP ${await refresh()}`, accept: 'application/json', 'x-requested-with': 'XMLHttpRequest' };
   const current = (await json(filterUrl, { headers })).body;
   // После login заливаем всегда: иначе проба не проверит саму запись.
-  if (process.argv[2] !== 'login' && rules(current.filter) === rules(fresh)) return console.log(`Фильтр на GGG уже свежий (${current.version}).`);
+  if (process.argv[2] !== 'login' && process.argv[2] !== 'force' && rules(current.filter) === rules(fresh)) return console.log(`Фильтр на GGG уже свежий (${current.version}).`);
 
   const { status } = await json(filterUrl, {
     method: 'POST',
