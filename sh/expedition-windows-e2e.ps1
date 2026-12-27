@@ -11,6 +11,9 @@ public static class Win {
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr window);
   [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string name, string title);
   [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint x, uint y, uint data, UIntPtr extra);
 }
 '@
 function Wait-Seconds($seconds) {
@@ -44,9 +47,13 @@ try {
   # The window arms the hotkey and the first price download takes a moment.
   Wait-Seconds 15
   $game.TopMost = $true
-  $game.Activate()
-  [void][Win]::SetForegroundWindow($game.Handle)
+  # Only a real click reliably takes the focus from the program that was just started.
+  $inside = $game.PointToScreen((New-Object System.Drawing.Point(600, 500)))
+  [void][Win]::SetCursorPos($inside.X, $inside.Y)
+  [Win]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
+  [Win]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
   Wait-Seconds 1
+  Write-Output "game is focused: $([Win]::GetForegroundWindow() -eq $game.Handle)"
   [Win]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero)
   [Win]::keybd_event(0x45, 0, 0, [UIntPtr]::Zero)
   [Win]::keybd_event(0x45, 0, 2, [UIntPtr]::Zero)
