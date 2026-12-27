@@ -14,24 +14,32 @@
       <table>
         <thead>
           <tr>
-            <th scope="col">Камень</th>
-            <th v-for="variant in gemVariants" :key="variant.key" scope="col">{{ variant.level }} уровень, {{ variant.quality }}% качества</th>
+            <th v-for="column in columns" :key="column.title" scope="col" :aria-sort="column.sort === sorted.by ? (sorted.down ? 'descending' : 'ascending') : undefined">
+              <button v-if="column.sort" @click="sortBy(column.sort)">
+                {{ column.title }}<component :is="column.sort !== sorted.by ? ArrowUpDown : sorted.down ? ArrowDown : ArrowUp" :size="13" aria-hidden="true" />
+              </button>
+              <template v-else>{{ column.title }}</template>
+            </th>
           </tr>
         </thead>
-        <tbody v-for="group in groups" :key="group.title">
-          <tr class="group">
-            <th colspan="3" scope="colgroup" :class="group.tone"><component :is="group.icon" :size="16" aria-hidden="true" />{{ group.title }} <small>{{ group.range }}</small></th>
-          </tr>
-          <tr v-for="row in group.rows" :key="row.name" class="gem" :class="{ first: row === rows[0] }">
-            <th scope="row"><ModTerm :en="row.name" :ru="row.ru" /></th>
-            <td v-for="variant in gemVariants" :key="variant.key">
+        <tbody>
+          <tr v-for="row in list" :key="row.name">
+            <th scope="row" class="name">
+              <img :src="icon(row.name)" alt="" width="36" height="36" draggable="false">
+              <span>
+                <ModTerm :en="row.name" :ru="row.ru" />
+                <small :title="gemMeta(row.name)?.tagsRu.join(', ')">{{ gemMeta(row.name)?.tags.slice(0, 3).join(', ') }}</small>
+              </span>
+            </th>
+            <td class="demand">
+              <span class="pill" :class="demand(row).tone" :title="demand(row).range"><component :is="demand(row).icon" :size="13" aria-hidden="true" />{{ demand(row).title }}</span>
+            </td>
+            <td v-for="variant in gemVariants" :key="variant.key" :data-label="`${variant.level} уровень, ${variant.quality}%`">
               <div class="cell">
-                <template v-if="row[variant.key]">
-                  <span class="offer" :title="`Лотов на трейде: ${row[variant.key]!.count}`">
-                    <b>×{{ roundShort(gemTimes(row[variant.key]!, kind)).toLocaleString('ru') }}</b>
-                    <span class="price">≈ <Money :unit="price(row[variant.key]!).unit" label>{{ price(row[variant.key]!).amount }}</Money></span>
-                  </span>
-                </template>
+                <span v-if="row[variant.key]" class="offer" :title="`Лотов на трейде: ${row[variant.key]!.count}`">
+                  <b>×{{ roundShort(gemTimes(row[variant.key]!, kind)).toLocaleString('ru') }}</b>
+                  <span class="price">≈ <Money :unit="price(row[variant.key]!).unit" label>{{ price(row[variant.key]!).amount }}</Money></span>
+                </span>
                 <span v-else class="none" :title="`Меньше ${gemSellers} продавцов с похожей ценой`">мало продавцов</span>
                 <a :href="gemTrade(row.name, variant)" target="_blank" rel="noopener" :aria-label="`Трейд: ${row.name}, ${variant.level} уровень, ${variant.quality}% качества`">на трейде<TradeMark /></a>
               </div>
@@ -44,10 +52,11 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowLeft, Flame, ThumbsUp, Trash2 } from 'lucide-vue-next';
+import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, Flame, ThumbsUp, Trash2 } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 
 import { approximatePrice, roundShort } from '../../studio/guides/approximate-price.ts';
+import meta from '../../data/gem-meta.json';
 import { gemBase, gemDate, gemLiked, gemSellers, gemTimes, gemTrade, gemVariants, gemWanted, topGems } from '../../studio/guides/gem-prices.ts';
 import type { GemKind, GemPrice, GemRow } from '../../studio/guides/gem-prices.ts';
 import ModTerm from '../shared/ModTerm.vue';
@@ -62,11 +71,37 @@ const kind = computed<GemKind>(() => spirit.value ? 'spirit' : 'skill');
 const rows = computed(() => topGems(kind.value));
 const price = (offer: GemPrice) => approximatePrice(gemTimes(offer, kind.value), base.value[kind.value], base.value.chaos);
 const main = (row: GemRow) => gemTimes(row.main!, kind.value);
-const groups = computed(() => [
-  { title: 'Все хотят', range: `от ×${gemWanted}`, icon: Flame, tone: 'hot', rows: rows.value.filter(row => main(row) >= gemWanted) },
-  { title: 'Хорошо берут', range: `×${gemLiked}–${gemWanted}`, icon: ThumbsUp, tone: 'good', rows: rows.value.filter(row => main(row) >= gemLiked && main(row) < gemWanted) },
-  { title: 'Мусор', range: `меньше ×${gemLiked}`, icon: Trash2, tone: 'junk', rows: rows.value.filter(row => main(row) < gemLiked) },
-].filter(group => group.rows.length > 0));
+const demand = (row: GemRow) => {
+  if (main(row) >= gemWanted) return { title: 'Все хотят', range: `от ×${gemWanted}`, icon: Flame, tone: 'hot' };
+  if (main(row) >= gemLiked) return { title: 'Хорошо берут', range: `×${gemLiked}–${gemWanted}`, icon: ThumbsUp, tone: 'good' };
+
+  return { title: 'Мусор', range: `меньше ×${gemLiked}`, icon: Trash2, tone: 'junk' };
+};
+
+type Sort = 'name' | 'main' | 'alt';
+
+const columns: { title: string, sort?: Sort }[] = [
+  { title: 'Камень', sort: 'name' },
+  { title: 'Спрос по цене' },
+  ...gemVariants.map(variant => ({ title: `${variant.level} уровень, ${variant.quality}% качества`, sort: variant.key })),
+];
+const sorted = ref<{ by: Sort, down: boolean }>({ by: 'main', down: true });
+// Prices start from the dearest, names from A. Gems without a price stay at the bottom either way.
+const sortBy = (by: Sort) => sorted.value = { by, down: sorted.value.by === by ? !sorted.value.down : by !== 'name' };
+const list = computed(() => {
+  const { by, down } = sorted.value;
+  const sign = down ? -1 : 1;
+
+  return [...rows.value].sort((a, b) => {
+    if (by === 'name') return sign * a.name.localeCompare(b.name);
+    if (!a[by] || !b[by]) return Number(!a[by]) - Number(!b[by]);
+
+    return sign * (a[by].amount - b[by].amount);
+  });
+});
+
+const gemMeta = (name: string) => (meta as Record<string, { icon: string, tags: string[], tagsRu: string[] }>)[name];
+const icon = (name: string) => import.meta.env.BASE_URL + 'gem-icons/' + gemMeta(name)?.icon;
 
 // The site refreshes market.json itself. The stored base prices stand in until it loads.
 const base = ref({ skill: gemBase.skill.divines, spirit: gemBase.spirit.divines, chaos: gemBase.chaos });
@@ -103,30 +138,48 @@ button[aria-pressed=true] { background: var(--accent); color: var(--canvas); }
 .kinds button:not([aria-pressed=true]) { background: transparent; }
 .back { display: grid; place-items: center; width: 44px; height: 44px; }
 .note { max-width: 900px; margin: 0 0 14px; color: var(--muted); }
-table { width: 100%; max-width: 900px; border-collapse: separate; border-spacing: 0 4px; }
-th, td { padding: 8px 14px; text-align: left; vertical-align: middle; }
-thead th { position: sticky; z-index: 1; top: 0; border-bottom: 1px solid var(--stroke); background: var(--well); font-size: 13px; line-height: 1.35; }
-thead th:not(:first-child) { width: 34%; }
-.group th { padding: 14px 0 2px; font-size: 14px; }
-.group svg { margin-right: 8px; vertical-align: -3px; }
-.group small { margin-left: 6px; color: var(--muted); font-size: 12px; font-weight: 400; }
+table { width: 100%; max-width: 1100px; border: 1px solid var(--stroke); border-collapse: separate; border-spacing: 0; border-radius: 16px; background: var(--card); }
+th, td { padding: 8px 14px; border-bottom: 1px solid var(--stroke); text-align: left; vertical-align: middle; }
+tbody tr:last-child > * { border-bottom: 0; }
+tbody tr:hover > * { background: var(--panel-raised); }
+thead th { position: sticky; z-index: 1; top: 0; background: var(--panel-raised); color: var(--muted); font-size: 12px; font-weight: 700; }
+thead th:first-child { border-radius: 15px 0 0; }
+thead th:last-child { border-radius: 0 15px 0 0; }
+thead th:nth-child(n + 3) { width: 29%; }
+thead button { display: inline-flex; align-items: center; gap: 6px; padding: 0; border-radius: 4px; background: none; color: inherit; font-weight: 700; text-align: left; }
+thead button:hover { background: none; color: var(--text); }
+.name { display: table-cell; font-weight: 700; }
+.name img { float: left; margin-right: 10px; border-radius: 8px; }
+.name span { display: block; overflow: hidden; line-height: 1.3; }
+.name small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
+.pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 8px; background: color-mix(in srgb, currentcolor 14%, transparent); font-size: 12px; font-weight: 700; white-space: nowrap; }
 .hot { color: #ff9d6b; }
 .good { color: var(--gain); }
 .junk { color: var(--muted); }
-.gem > * { background: var(--card); }
-.gem.first > * { background: var(--accent-wash); }
-.gem > :first-child { border-radius: 14px 0 0 14px; }
-.gem > :last-child { border-radius: 0 14px 14px 0; }
-.cell { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
-.offer { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
-.offer > b { color: var(--gold); font-size: 20px; font-variant-numeric: tabular-nums; }
+.cell { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.offer { display: inline-flex; align-items: center; gap: 10px; }
+.offer > b { min-width: 3.2em; color: var(--gold); font-size: 17px; font-variant-numeric: tabular-nums; text-align: right; }
 .price { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); font-size: 12px; white-space: nowrap; }
 .none { color: var(--muted); font-size: 12px; opacity: .7; }
 a { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; color: var(--text); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
-@container (max-width: 560px) {
-  th, td { padding: 8px 6px; }
-  .gem th { font-size: 13px; }
-  .cell { flex-direction: column; align-items: flex-start; }
+/* On a phone a row becomes a small block, and every price carries the title of its column. */
+@container (max-width: 760px) {
+  table, tbody { display: block; }
+  thead, thead tr { display: block; }
+  thead tr { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 14px; border-radius: 15px 15px 0 0; background: var(--panel-raised); }
+  thead th { display: block; position: static; padding: 0; border: 0; border-radius: 0; background: none; }
+  thead th:nth-child(n + 3) { width: auto; }
+  thead th:nth-child(2) { display: none; }
+  tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; padding: 10px 12px; border-bottom: 1px solid var(--stroke); }
+  tbody tr:last-child { border-bottom: 0; }
+  tbody tr > * { padding: 0; border: 0; }
+  tbody tr:hover > * { background: none; }
+  .name { display: block; }
+  .demand { align-self: center; justify-self: end; }
+  td[data-label]::before { content: attr(data-label); display: block; color: var(--muted); font-size: 11px; }
+  .cell { flex-direction: column; align-items: flex-start; gap: 0; }
+  .offer { flex-wrap: wrap; gap: 0 8px; }
+  .offer > b { min-width: 0; }
   a { margin-left: 0; padding: 4px 0; }
 }
 @media (max-width: 800px) { .gem-page { grid-area: 2 / 1; } }
