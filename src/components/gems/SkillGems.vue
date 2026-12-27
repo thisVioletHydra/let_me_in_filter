@@ -10,22 +10,35 @@
         <button class="back" title="Все предметы" aria-label="Все предметы" @click="emit('back')"><ArrowLeft :size="18" /></button>
       </header>
 
-      <p class="note">Во сколько раз дороже {{ gemBase[kind].name }} 20 уровня · 5 гнёзд · лоты на {{ gemDate }}, не продажи, минимум {{ gemSellers }} продавца</p>
-      <div v-for="group in groups" :key="group.title" class="group">
-        <h2 :class="group.tone"><component :is="group.icon" :size="16" aria-hidden="true" />{{ group.title }} <small>{{ group.range }}</small></h2>
-        <ol>
-          <li v-for="row in group.rows" :key="row.name" :class="{ hero: row === rows[0] }">
-            <b><ModTerm :en="row.name" :ru="row.ru" /></b>
-            <div v-for="variant in gemVariants" :key="variant.key" class="variant">
-              <a :href="gemTrade(row.name, variant)" target="_blank" rel="noopener" :aria-label="`Трейд: ${row.name} ${variant.label}`">{{ variant.label }}<TradeMark /></a>
-              <HotRate v-if="row[variant.key]" compact :times="gemTimes(row[variant.key]!, kind)" :base="base[kind]" :chaos="base.chaos">
-                <span class="lots">· лотов {{ row[variant.key]!.count }}</span>
-              </HotRate>
-              <span v-else class="none" title="мало лотов" aria-label="мало лотов">—</span>
-            </div>
-          </li>
-        </ol>
-      </div>
+      <p class="note">Множитель показывает, во сколько раз готовый камень с 5 гнёздами дороже обычного неогранённого камня 20 уровня ({{ gemBase[kind].name }}). По лотам на трейде на {{ gemDate }}.</p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Камень</th>
+            <th v-for="variant in gemVariants" :key="variant.key" scope="col">{{ variant.level }} уровень, {{ variant.quality }}% качества</th>
+          </tr>
+        </thead>
+        <tbody v-for="group in groups" :key="group.title">
+          <tr class="group">
+            <th colspan="3" scope="colgroup" :class="group.tone"><component :is="group.icon" :size="16" aria-hidden="true" />{{ group.title }} <small>{{ group.range }}</small></th>
+          </tr>
+          <tr v-for="row in group.rows" :key="row.name" class="gem" :class="{ first: row === rows[0] }">
+            <th scope="row"><ModTerm :en="row.name" :ru="row.ru" /></th>
+            <td v-for="variant in gemVariants" :key="variant.key">
+              <div class="cell">
+                <template v-if="row[variant.key]">
+                  <span class="offer" :title="`Лотов на трейде: ${row[variant.key]!.count}`">
+                    <b>×{{ roundShort(gemTimes(row[variant.key]!, kind)).toLocaleString('ru') }}</b>
+                    <span class="price">≈ <Money :unit="price(row[variant.key]!).unit" label>{{ price(row[variant.key]!).amount }}</Money></span>
+                  </span>
+                </template>
+                <span v-else class="none" :title="`Меньше ${gemSellers} продавцов с похожей ценой`">мало продавцов</span>
+                <a :href="gemTrade(row.name, variant)" target="_blank" rel="noopener" :aria-label="`Трейд: ${row.name}, ${variant.level} уровень, ${variant.quality}% качества`">на трейде<TradeMark /></a>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </section>
 </template>
@@ -34,10 +47,11 @@
 import { ArrowLeft, Flame, ThumbsUp, Trash2 } from 'lucide-vue-next';
 import { computed, onMounted, ref } from 'vue';
 
+import { approximatePrice, roundShort } from '../../studio/guides/approximate-price.ts';
 import { gemBase, gemDate, gemLiked, gemSellers, gemTimes, gemTrade, gemVariants, gemWanted, topGems } from '../../studio/guides/gem-prices.ts';
-import type { GemKind, GemRow } from '../../studio/guides/gem-prices.ts';
-import HotRate from '../shared/HotRate.vue';
+import type { GemKind, GemPrice, GemRow } from '../../studio/guides/gem-prices.ts';
 import ModTerm from '../shared/ModTerm.vue';
+import Money from '../shared/Money.vue';
 import TradeMark from '../shared/TradeMark.vue';
 
 const emit = defineEmits<{ back: [] }>();
@@ -46,6 +60,7 @@ const view = defineModel<string>({ required: true });
 const spirit = computed(() => view.value === 'spirit');
 const kind = computed<GemKind>(() => spirit.value ? 'spirit' : 'skill');
 const rows = computed(() => topGems(kind.value));
+const price = (offer: GemPrice) => approximatePrice(gemTimes(offer, kind.value), base.value[kind.value], base.value.chaos);
 const main = (row: GemRow) => gemTimes(row.main!, kind.value);
 const groups = computed(() => [
   { title: 'Все хотят', range: `от ×${gemWanted}`, icon: Flame, tone: 'hot', rows: rows.value.filter(row => main(row) >= gemWanted) },
@@ -87,25 +102,32 @@ button[aria-pressed=true] { background: var(--accent); color: var(--canvas); }
 .kinds button { padding: 8px 18px; font-weight: 600; }
 .kinds button:not([aria-pressed=true]) { background: transparent; }
 .back { display: grid; place-items: center; width: 44px; height: 44px; }
-.note { margin: 0; color: var(--muted); font-size: 12px; }
-.group { margin-top: 14px; }
-h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 14px; }
-h2 small { color: var(--muted); font-size: 12px; font-weight: 400; }
+.note { max-width: 900px; margin: 0 0 14px; color: var(--muted); }
+table { width: 100%; max-width: 900px; border-collapse: separate; border-spacing: 0 4px; }
+th, td { padding: 8px 14px; text-align: left; vertical-align: middle; }
+thead th { position: sticky; z-index: 1; top: 0; border-bottom: 1px solid var(--stroke); background: var(--well); font-size: 13px; line-height: 1.35; }
+thead th:not(:first-child) { width: 34%; }
+.group th { padding: 14px 0 2px; font-size: 14px; }
+.group svg { margin-right: 8px; vertical-align: -3px; }
+.group small { margin-left: 6px; color: var(--muted); font-size: 12px; font-weight: 400; }
 .hot { color: #ff9d6b; }
 .good { color: var(--gain); }
 .junk { color: var(--muted); }
-ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
-li { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, 120px); align-items: center; gap: 12px; padding: 10px 16px; border: 1px solid var(--stroke); border-radius: 16px; background: var(--card); }
-.variant { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-a { display: inline-flex; align-items: center; gap: 2px; padding: 8px 0; color: var(--accent); font-size: 12px; font-weight: 700; text-decoration: none; }
-.none { margin-left: auto; color: var(--muted); }
-.lots { color: var(--muted); }
-li.hero { border-color: transparent; background: var(--hero); }
-.hero :is(a, .none) { color: #e9e5ff; }
-@container (max-width: 860px) { ol { grid-template-columns: minmax(0, 1fr); } }
-@container (max-width: 440px) {
-  li { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 24px; }
-  li > b { grid-column: 1 / -1; }
+.gem > * { background: var(--card); }
+.gem.first > * { background: var(--accent-wash); }
+.gem > :first-child { border-radius: 14px 0 0 14px; }
+.gem > :last-child { border-radius: 0 14px 14px 0; }
+.cell { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 10px; }
+.offer { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+.offer > b { color: var(--gold); font-size: 20px; font-variant-numeric: tabular-nums; }
+.price { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.none { color: var(--muted); font-size: 12px; opacity: .7; }
+a { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; color: var(--text); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+@container (max-width: 560px) {
+  th, td { padding: 8px 6px; }
+  .gem th { font-size: 13px; }
+  .cell { flex-direction: column; align-items: flex-start; }
+  a { margin-left: 0; padding: 4px 0; }
 }
 @media (max-width: 800px) { .gem-page { grid-area: 2 / 1; } }
 </style>
