@@ -80,7 +80,7 @@ fn price(name: &str, market: &Market) -> Option<f64> {
     best.1
 }
 /// One row per reward. A reward with no quote says so instead of leaving a gap.
-/// The dearest row and everything worth a chaos or more is marked.
+/// Only the dearest row is marked; of equal ones, the first.
 pub fn evaluate(lines: &[Line], market: &Market) -> Vec<Row> {
     let values: Vec<(&Line, Option<f64>)> = lines
         .iter()
@@ -90,15 +90,17 @@ pub fn evaluate(lines: &[Line], market: &Market) -> Vec<Row> {
         })
         .collect();
     let max = values.iter().filter_map(|(_, v)| *v).fold(0., f64::max);
+    let best = values.iter().position(|(_, v)| *v == Some(max));
     values
         .into_iter()
-        .map(|(line, v)| Row {
+        .enumerate()
+        .map(|(i, (line, v))| Row {
             text: v.map_or_else(|| "нет цены".into(), |_| String::new()),
             chaos: v.map(|v| v * market.chaos),
             div: v,
             x: line.x,
             y: line.y,
-            best: v.is_some_and(|v| v == max || v * market.chaos >= 1.),
+            best: Some(i) == best,
         })
         .collect()
 }
@@ -133,6 +135,6 @@ fn rewards() {
     assert_eq!(price("Cheas Orb", &market), Some(0.01));
     market.prices.insert("Flux (Level 18)".into(), 1.);
     assert_eq!(price("Flux (Level 16)", &market), None);
-    // Everything worth a chaos or more is marked, not only the dearest row.
-    assert!(rows[0].best && rows[1].best && !rows[2].best);
+    // One row is marked, however much the others are worth.
+    assert!(rows[0].best && !rows[1].best && !rows[2].best);
 }
