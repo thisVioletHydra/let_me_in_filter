@@ -60,11 +60,16 @@ try {
   [Win]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
   Wait-Seconds 1
   Write-Output "game is focused: $([Win]::GetForegroundWindow() -eq $game.Handle)"
-  [Win]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero)
-  [Win]::keybd_event(0x45, 0, 0, [UIntPtr]::Zero)
-  [Win]::keybd_event(0x45, 0, 2, [UIntPtr]::Zero)
-  [Win]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
-  Wait-Seconds 8
+  # On a cold runner the window may not have armed the hotkey yet: press until it answers.
+  foreach ($attempt in 1..4) {
+    [Win]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero)
+    [Win]::keybd_event(0x45, 0, 0, [UIntPtr]::Zero)
+    [Win]::keybd_event(0x45, 0, 2, [UIntPtr]::Zero)
+    [Win]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
+    Wait-Seconds 4
+    if (Test-Path $log) { break }
+  }
+  Wait-Seconds 4
 
   # A plain $null would reach the API as an empty class name.
   $overlay = [Win]::FindWindow([NullString]::Value, 'Экспедиция · цены')

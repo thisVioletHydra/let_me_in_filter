@@ -17,7 +17,7 @@ const read = command => childProcess.execSync(command, { encoding: 'utf8' }).tri
 
 run(`pnpm tauri signer generate --ci -p "" -w "${work}/key"`);
 const key = await fsPromises.readFile(`${work}/key`, 'utf8');
-const pubkey = await fsPromises.readFile(`${work}/key.pub`, 'utf8').trim();
+const pubkey = (await fsPromises.readFile(`${work}/key.pub`, 'utf8')).trim();
 
 async function build(version) {
   await fsPromises.writeFile('e2e.conf.json', JSON.stringify({
@@ -28,7 +28,7 @@ async function build(version) {
   await fsPromises.rm(bundle, { recursive: true, force: true });
   run(`pnpm tauri build --config e2e.conf.json ${windows ? '' : '--bundles app'}`, { TAURI_SIGNING_PRIVATE_KEY: key, TAURI_SIGNING_PRIVATE_KEY_PASSWORD: '' });
   const folder = `${bundle}/${windows ? 'nsis' : 'macos'}`;
-  const name = await fsPromises.readdir(folder).find(file => file.endsWith(windows ? '-setup.exe' : '.app.tar.gz'));
+  const name = (await fsPromises.readdir(folder)).find(file => file.endsWith(windows ? '-setup.exe' : '.app.tar.gz'));
   const target = path.join(work, `${version}${windows ? '.exe' : '.tar.gz'}`);
   await fsPromises.copyFile(`${folder}/${name}`, target);
   return { target, signature: await fsPromises.readFile(`${folder}/${name}.sig`, 'utf8') };
@@ -46,7 +46,7 @@ if (windows) {
 const fresh = await build('9.0.2');
 
 const version = async () => windows
-  ? read(`powershell -NoProfile -Command "(Get-Item -LiteralPath (Join-Path $env:LOCALAPPDATA ((Get-ChildItem $env:LOCALAPPDATA -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'expedition.exe') } | Select-Object -First 1).Name + '\\expedition.exe'))).VersionInfo.ProductVersion"`)
+  ? read(`powershell -NoProfile -Command "(Get-Item -LiteralPath '${app}').VersionInfo.ProductVersion"`)
   : read(`/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "${path.join(work, 'Экспедиция.app', 'Contents', 'Info.plist')}"`);
 const running = () => {
   try {
