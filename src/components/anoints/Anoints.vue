@@ -8,19 +8,8 @@
 
       <div ref="bench" class="bench">
         <div class="altar">
-          <svg class="tree" viewBox="0 0 400 420" preserveAspectRatio="none" aria-hidden="true">
-            <!-- Шум мнёт ровные линии в кору. -->
-            <filter id="anoint-bark" x="-10%" y="-10%" width="120%" height="120%">
-              <feTurbulence type="fractalNoise" baseFrequency="0.05 0.035" numOctaves="3" seed="7" />
-              <feDisplacementMap in="SourceGraphic" scale="30" xChannelSelector="R" yChannelSelector="G" />
-            </filter>
-            <g filter="url(#anoint-bark)">
-              <g v-for="layer in ['wood', 'grain']" :key="layer" :class="layer">
-                <path v-for="(root, index) in roots" :key="index" :d="root[0]" :stroke-width="layer === 'wood' ? root[1] : root[1] / 5" />
-              </g>
-              <path class="blood" d="M92 196C130 215 160 200 182 232M308 196C268 218 244 202 218 236M180 150C200 170 210 168 224 150" />
-            </g>
-          </svg>
+          <!-- Фон отдельным слоем: чтобы поменять дерево, замени файл altar.webp (7:8, без гнёзд и надписей). -->
+          <img class="tree" :src="anointIcon('altar.webp')" alt="" draggable="false">
           <p class="plate" lang="en">Instilling</p>
           <div class="slots">
             <button
@@ -156,21 +145,6 @@ function take(passive: Passive): void {
   mix.value = [...passive.mix] as Mix;
   bench.value?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
-
-// Gnarled branches behind the slots: path and thickness.
-const roots: [string, number][] = [
-  ['M200 420C190 330 215 270 200 200S185 90 200 40', 70],
-  ['M190 410C130 380 90 400 0 415', 24],
-  ['M210 410C270 375 320 405 400 412', 24],
-  ['M190 340C120 320 140 230 66 196S30 120 12 96', 18],
-  ['M210 340C280 320 262 232 336 194S368 118 390 90', 18],
-  ['M195 190C150 150 100 160 70 100S60 50 30 36', 14],
-  ['M205 190C250 150 298 158 330 100S345 48 372 30', 14],
-  ['M198 90C170 60 130 70 112 24', 9],
-  ['M202 90C232 58 270 70 290 20', 9],
-  ['M150 300C100 290 70 320 24 300', 8],
-  ['M250 300C300 292 332 322 378 296', 8],
-];
 </script>
 
 <style scoped>
@@ -189,10 +163,7 @@ button:hover:not(:disabled) { background: var(--panel-raised); }
 .bench { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 16px; align-items: start; }
 /* Окно как в игре: свои цвета, это не тема сайта. */
 .altar { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; overflow: hidden; padding: 16px 16px 14px; border: 1px solid #5a4a35; border-radius: 16px; background: radial-gradient(120% 80% at 50% 45%, #2b1a14, #0f0b09 75%); }
-.tree { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; fill: none; stroke-linecap: round; }
-.wood { stroke: #3d3029; filter: drop-shadow(0 4px 0 #0a0706); }
-.grain { stroke: #665145; stroke-dasharray: 26 9 7 12; }
-.blood { stroke: #6e1418; stroke-width: 9; opacity: .8; }
+.tree { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .plate { min-width: 70%; padding: 4px 24px; border: 2px solid #8a744a; border-radius: 6px; background: linear-gradient(#f1ddb0, #b99a62); color: #2a1c0c; font: 600 22px/1.4 Georgia, serif; font-variant: small-caps; letter-spacing: 1px; text-align: center; box-shadow: 0 4px 14px #000a; }
 .slots { display: flex; gap: clamp(14px, 6cqw, 36px); margin: 46px 0 26px; }
 .slot, .amulet { display: grid; place-items: center; border: 2px solid #7d6a4a; border-radius: 8px; background: linear-gradient(#1b1512, #0c0a09); box-shadow: inset 0 0 18px #000, 0 4px 12px #000b; }
