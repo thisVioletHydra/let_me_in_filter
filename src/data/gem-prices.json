@@ -1,6 +1,7 @@
 {
   "league": "Conquerors of Wraeclast",
   "date": "26.12.2026",
+  "base": { "skill": { "name": "Uncut Skill Gem", "divines": 3.41 }, "spirit": { "name": "Uncut Spirit Gem", "divines": 3.27 }, "chaos": 25.7 },
   "rows": [
     {"name": "Eternal March", "ru": "Вечный марш", "kind": "skill", "main": {"amount": 175, "currency": "divine", "count": 6}, "alt": null},
     {"name": "Stampede", "ru": "Натиск", "kind": "skill", "main": {"amount": 21, "currency": "divine", "count": 8}, "alt": {"amount": 29, "currency": "divine", "count": 12}},
