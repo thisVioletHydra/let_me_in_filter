@@ -4,6 +4,7 @@
 // Использует внутреннее API сайта GGG: оно не документировано и может измениться без предупреждения.
 import childProcess from 'node:child_process';
 import process from 'node:process';
+import buffer from 'node:buffer';
 
 const origin = 'https://pathofexile2.com';
 const filterUrl = `${origin}/internal-api/item-filters/3r6EYvIX`;
@@ -141,12 +142,27 @@ async function upload() {
   console.log(`Обновлено: версия ${version}. ${origin}/item-filter/3r6EYvIX`);
 }
 
+// Сверка сохранённого ключа с тем, что в браузере: только длина и срок, без значения.
+function describeKey() {
+  const key = readKey();
+  const parts = key.split('.');
+  let until = 'не читается';
+  try {
+    const { exp } = JSON.parse(buffer.Buffer.from(parts[1], 'base64url').toString('utf8'));
+    until = `${new Date(exp * 1000).toLocaleString('ru-RU')}${exp * 1000 < Date.now() ? ' (истёк)' : ''}`;
+  } catch {
+    // Ключ обрезан или это не тот ключ.
+  }
+  console.log(`Длина: ${key.length}, частей через точку: ${parts.length}, действует до: ${until}`);
+}
+
 try {
   if (process.argv[2] === 'login') {
     saveKey(await askKey());
     console.log('Ключ сохранён в Связке ключей.');
   }
-  await upload();
+  if (process.argv[2] === 'check') describeKey();
+  else await upload();
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;
