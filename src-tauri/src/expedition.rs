@@ -131,5 +131,6 @@ fn rewards() {
     assert_eq!(price("Cheas Orb", &market), Some(0.01));
     market.prices.insert("Flux (Level 18)".into(), 1.);
     assert_eq!(price("Flux (Level 16)", &market), None);
-    assert!(rows[0].best && !rows[1].best && !rows[2].best);
+    // Everything worth a chaos or more is marked, not only the dearest row.
+    assert!(rows[0].best && rows[1].best && !rows[2].best);
 }
