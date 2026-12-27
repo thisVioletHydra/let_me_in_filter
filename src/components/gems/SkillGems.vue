@@ -14,9 +14,9 @@
       <table>
         <thead>
           <tr>
-            <th v-for="column in columns" :key="column.title" scope="col" :aria-sort="column.sort === sorted.by ? (sorted.down ? 'descending' : 'ascending') : undefined">
+            <th v-for="column in columns" :key="column.title" scope="col" :class="column.sort" :aria-sort="column.sort === sorted.by ? (sorted.down ? 'descending' : 'ascending') : undefined">
               <button v-if="column.sort" @click="sortBy(column.sort)">
-                {{ column.title }}<component :is="column.sort !== sorted.by ? ArrowUpDown : sorted.down ? ArrowDown : ArrowUp" :size="13" aria-hidden="true" />
+                <span class="title"><strong>{{ column.title }}</strong> <small v-if="column.extra">{{ column.extra }}</small></span><component :is="column.sort !== sorted.by ? ArrowUpDown : sorted.down ? ArrowDown : ArrowUp" :size="13" aria-hidden="true" />
               </button>
               <template v-else>{{ column.title }}</template>
             </th>
@@ -34,8 +34,9 @@
             <td class="demand">
               <span class="pill" :class="demand(row).tone" :title="demand(row).range"><component :is="demand(row).icon" :size="13" aria-hidden="true" />{{ demand(row).title }}</span>
             </td>
-            <td v-for="variant in gemVariants" :key="variant.key" :data-label="`${variant.level} уровень, ${variant.quality}%`">
+            <td v-for="variant in gemVariants" :key="variant.key" :class="variant.key">
               <div class="cell">
+                <span class="label" aria-hidden="true"><strong>{{ heads[variant.key].title }}</strong> <small>{{ heads[variant.key].extra }}</small></span>
                 <span v-if="row[variant.key]" class="offer" :title="`Лотов на трейде: ${row[variant.key]!.count}`">
                   <b>×{{ roundShort(gemTimes(row[variant.key]!, kind)).toLocaleString('ru') }}</b>
                   <span class="price">≈ <Money :unit="price(row[variant.key]!).unit" label>{{ price(row[variant.key]!).amount }}</Money></span>
@@ -80,10 +81,12 @@ const demand = (row: GemRow) => {
 
 type Sort = 'name' | 'main' | 'alt';
 
-const columns: { title: string, sort?: Sort }[] = [
+// Each price column is named by what sets it apart, the rest of the variant stays small beside it.
+const heads = { main: { title: '21 уровень', extra: '20% качества' }, alt: { title: '23% качества', extra: '20 уровень' } };
+const columns: { title: string, extra?: string, sort?: Sort }[] = [
   { title: 'Камень', sort: 'name' },
   { title: 'Спрос по цене' },
-  ...gemVariants.map(variant => ({ title: `${variant.level} уровень, ${variant.quality}% качества`, sort: variant.key })),
+  ...gemVariants.map(variant => ({ ...heads[variant.key], sort: variant.key })),
 ];
 const sorted = ref<{ by: Sort, down: boolean }>({ by: 'main', down: true });
 // Prices start from the dearest, names from A. Gems without a price stay at the bottom either way.
@@ -144,10 +147,23 @@ tbody tr:last-child > * { border-bottom: 0; }
 tbody tr:hover > * { background: var(--panel-raised); }
 thead th { position: sticky; z-index: 1; top: 0; background: var(--panel-raised); color: var(--muted); font-size: 12px; font-weight: 700; }
 thead th:first-child { border-radius: 15px 0 0; }
-thead th:last-child { border-radius: 0 15px 0 0; }
+thead th:last-child { border-radius: 0 12px 0 0; }
 thead th:nth-child(n + 3) { width: 29%; }
 thead button { display: inline-flex; align-items: center; gap: 6px; padding: 0; border-radius: 4px; background: none; color: inherit; font-weight: 700; text-align: left; }
 thead button:hover { background: none; color: var(--text); }
+.title strong { display: inline; color: var(--text); font-size: 13px; }
+.title small, .label small { color: var(--muted); font-size: 11px; font-weight: 400; }
+th.main .title strong, th.alt .title strong { font-size: 17px; }
+/* The two variants are two different columns: each has its own colour, edge and tint from the title down. */
+.main { --column: var(--accent); }
+.alt { --column: var(--gold); }
+:is(thead th, td):is(.main, .alt) { border-left: 6px solid var(--well); background: color-mix(in srgb, var(--column) 9%, var(--card)); }
+thead th:is(.main, .alt) { border-top: 3px solid var(--column); }
+th.main .title strong, .main .label strong { color: var(--column); }
+th.alt .title strong, .alt .label strong { color: var(--column); }
+tbody tr:hover > td:is(.main, .alt) { background: color-mix(in srgb, var(--column) 16%, var(--card)); }
+.label { display: none; }
+tbody tr:last-child > td:last-child { border-radius: 0 0 15px; }
 .name { display: table-cell; font-weight: 700; }
 .name img { float: left; margin-right: 10px; border-radius: 8px; }
 .name span { display: block; overflow: hidden; line-height: 1.3; }
@@ -167,7 +183,8 @@ a { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; colo
   table, tbody { display: block; }
   thead, thead tr { display: block; }
   thead tr { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 14px; border-radius: 15px 15px 0 0; background: var(--panel-raised); }
-  thead th { display: block; position: static; padding: 0; border: 0; border-radius: 0; background: none; }
+  thead th, thead th:is(.main, .alt) { display: block; position: static; padding: 0; border: 0; border-radius: 0; background: none; }
+  th.main .title strong, th.alt .title strong { font-size: 14px; }
   thead th:nth-child(n + 3) { width: auto; }
   thead th:nth-child(2) { display: none; }
   tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; padding: 10px 12px; border-bottom: 1px solid var(--stroke); }
@@ -176,7 +193,10 @@ a { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; colo
   tbody tr:hover > * { background: none; }
   .name { display: block; }
   .demand { align-self: center; justify-self: end; }
-  td[data-label]::before { content: attr(data-label); display: block; color: var(--muted); font-size: 11px; }
+  td:is(.main, .alt) { padding: 6px 10px; border: 0; border-top: 3px solid var(--column); border-radius: 0 0 10px 10px; }
+  .label { display: block; }
+  .label strong { font-size: 14px; }
+  .label small { display: block; }
   .cell { flex-direction: column; align-items: flex-start; gap: 0; }
   .offer { flex-wrap: wrap; gap: 0 8px; }
   .offer > b { min-width: 0; }
