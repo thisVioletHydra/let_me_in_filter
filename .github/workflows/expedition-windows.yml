@@ -56,3 +56,15 @@ jobs:
           }
           gh release upload expedition-windows Expedition-setup.exe --clobber
           if ($LASTEXITCODE -ne 0) { exit 1 }
+  # The Windows code sits next to the Mac one: make sure the Mac build still compiles.
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --locked
+      - run: pnpm desktop:build --bundles app
