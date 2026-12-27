@@ -3,6 +3,17 @@
 # Site: https://thisviolethydra.github.io/let_me_in_filter/
 # Follow in game: https://pathofexile2.com/item-filter/3r6EYvIX
 
+Show # Breach Splinter stack | Breach
+BaseType == "Breach Splinter"
+StackSize >= 3
+SetFontSize 36
+SetTextColor 255 255 255 255
+SetBorderColor 222 100 255 155
+SetBackgroundColor 100 15 120 244
+PlayAlertSound 2 100
+PlayEffect Purple
+MinimapIcon 2 Purple Circle
+
 Show # Basic currency | Currency
 Class == "Stackable Currency"
 BaseType == "Exalted Orb"

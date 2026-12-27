@@ -106,6 +106,22 @@ function mapCurrencyRules(pools: ReturnType<typeof marketPools>): string[] {
   ].join('\n'));
 }
 
+// A splinter is worth next to nothing on the market, so its price tier hides it on maps. A stack is still worth picking up.
+function breachSplinterRule(): string {
+  return [
+    'Show # Breach Splinter stack | Breach',
+    'BaseType == "Breach Splinter"',
+    'StackSize >= 3',
+    'SetFontSize 36',
+    'SetTextColor 255 255 255 255',
+    'SetBorderColor 222 100 255 155',
+    'SetBackgroundColor 100 15 120 244',
+    'PlayAlertSound 2 100',
+    'PlayEffect Purple',
+    'MinimapIcon 2 Purple Circle',
+  ].join('\n');
+}
+
 function rgba(color: string, opaque: number): string {
   const [red, green, blue, alpha] = color.slice(5, -1).split(', ');
 
@@ -267,5 +283,5 @@ export function renderFilter(market: Market, fallback: string): { filter: string
 
   blocks.push(...unpricedLineageRules(new Set(market.quotes.map(({ name }) => name))));
 
-  return { filter: styleForgemarks([header, ...mapCurrencyRules(pools), ...levelingCurrencyRules(lowCurrency), corruptedEssenceRule(market), ...blocks, withChaosSound(fallback, pools).trim(), ''].join('\n\n')), items };
+  return { filter: styleForgemarks([header, breachSplinterRule(), ...mapCurrencyRules(pools), ...levelingCurrencyRules(lowCurrency), corruptedEssenceRule(market), ...blocks, withChaosSound(fallback, pools).trim(), ''].join('\n\n')), items };
 }
