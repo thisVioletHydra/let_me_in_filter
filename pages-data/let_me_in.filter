@@ -14,6 +14,17 @@ PlayAlertSound 2 100
 PlayEffect Purple
 MinimapIcon 2 Purple Circle
 
+Show # Simulacrum Splinter stack | Fragments
+BaseType == "Simulacrum Splinter"
+StackSize >= 3
+SetFontSize 36
+SetTextColor 205 209 227 255
+SetBorderColor 152 157 167 255
+SetBackgroundColor 21 32 50 244
+PlayAlertSound 2 100
+PlayEffect Grey
+MinimapIcon 2 Grey Circle
+
 Show # Basic currency | Currency
 Class == "Stackable Currency"
 BaseType == "Exalted Orb"
