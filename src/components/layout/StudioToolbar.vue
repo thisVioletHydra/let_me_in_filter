@@ -51,6 +51,9 @@
       <a class="button online-link" :href="followUrl" target="_blank" rel="noopener" data-tip="Фильтр на сайте GGG: нажми там Follow, и обновления будут приходить в игру сами">
         <BellPlus :size="17" /><span class="online-long">Установить онлайн-фильтр</span><span class="online-short">Онлайн-фильтр</span>
       </a>
+      <a class="button app-link" :href="expeditionWindowsUrl" data-tip="Цены наград экспедиции поверх игры, по Alt+E. Установщик для Windows без подписи: в SmartScreen нажми «Подробнее», затем «Выполнить в любом случае»" aria-label="Скачать «Экспедицию» для Windows">
+        <MonitorDown :size="17" /><span>Экспедиция<span class="app-long"> для Windows</span></span>
+      </a>
       <button v-if="connected" class="button primary" :disabled="saving || loading" @click="save">
         {{ saving ? 'Записываю…' : 'Сохранить в игру' }}
       </button>
@@ -80,12 +83,12 @@
 import type { useStudioDocument } from '../../composables/use-studio-document.ts';
 import type { useStudioPrices } from '../../composables/use-studio-prices.ts';
 
-import { BellPlus, ClipboardCopy, Download, Menu, RotateCcw, Upload } from 'lucide-vue-next';
+import { BellPlus, ClipboardCopy, Download, Menu, MonitorDown, RotateCcw, Upload } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { mapChanges } from '../../studio/rules/map-changes.ts';
 import { baseRules } from '../../studio/rules/base-rules.ts';
 import { formatPrice, moneyIcons } from '../../composables/use-studio-prices.ts';
-import { followUrl } from '../../studio/catalog/public-links.ts';
+import { expeditionWindowsUrl, followUrl } from '../../studio/catalog/public-links.ts';
 
 const props = defineProps<{
   files: ReturnType<typeof useStudioDocument>,
@@ -170,6 +173,16 @@ const fileInput = ref<HTMLInputElement>();
 <style scoped>
 .online-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text); text-decoration: none; white-space: nowrap; }
 .online-link:hover { background: #465571; color: white; }
+.app-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text); text-decoration: none; white-space: nowrap; }
+.app-link:hover { background: #465571; color: white; }
+/* The header is full: the name shortens, then stays in the tooltip. */
+@media (max-width: 1700px) {
+  .topbar .app-link .app-long { display: none; }
+}
+@media (max-width: 1280px) {
+  .topbar .app-link span { display: none; }
+}
+#app:has(.workspace) .app-link span { display: none; }
 .topbar .online-link .online-long { display: inline; }
 .topbar .online-link .online-short { display: none; }
 @media (max-width: 900px) {
