@@ -6,10 +6,18 @@ on:
     paths: ['.github/workflows/expedition-scan.yml']
 permissions:
   contents: read
+  actions: read
 jobs:
   defender:
     runs-on: windows-latest
     steps:
+      # The file the publishing run built, to compare with what the release serves today.
+      - uses: actions/download-artifact@v4
+        with:
+          name: expedition-windows
+          run-id: '52100843954'
+          github-token: ${{ github.token }}
+          path: built
       - name: Scan the published installer and the installed program
         shell: pwsh
         run: |
@@ -19,6 +27,8 @@ jobs:
           $setup = Join-Path $dir 'Expedition-setup.exe'
           Invoke-WebRequest 'https://github.com/thisVioletHydra/let_me_in_filter/releases/download/expedition-windows/Expedition-setup.exe' -OutFile $setup
           Write-Output "sha256 $((Get-FileHash $setup).Hash.ToLower())"
+          $same = (Get-FileHash $setup).Hash -eq (Get-FileHash built/Expedition-setup.exe).Hash
+          Write-Output "release equals the built file: $same"
 
           Set-Service WinDefend -StartupType Automatic -ErrorAction SilentlyContinue
           Start-Service WinDefend -ErrorAction SilentlyContinue
