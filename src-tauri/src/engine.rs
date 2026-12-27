@@ -88,7 +88,8 @@ pub fn start(app: tauri::AppHandle) {
                 let result = read(&frame, &league);
                 let (rows, note) = match result {
                     Ok((rows, at)) => {
-                        let note = format!("{} цен · {league} · прайс от {at}", rows.len());
+                        let note =
+                            format!("{} строк наград · {league} · прайс от {at}", rows.len());
                         (rows, note)
                     }
                     Err(e) => (Vec::new(), e),

@@ -66,5 +66,5 @@ pub fn permission() {
     }
 }
 pub fn badge(text: &str) -> String {
-    serde_json::json!([{"text":text,"x":0.38,"y":0.12,"best":true}]).to_string()
+    serde_json::json!([{"text":text,"x":0.38,"y":0.12,"best":false}]).to_string()
 }

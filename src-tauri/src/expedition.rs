@@ -55,7 +55,7 @@ fn price(name: &str, market: &Market) -> Option<f64> {
     let digits = |s: &str| s.chars().filter(char::is_ascii_digit).collect::<String>();
     let limit = match wanted.len() {
         0..6 => 0,
-        6..12 => 1,
+        6..8 => 1,
         _ => 2,
     };
     let mut best = (limit + 1, None);
@@ -76,27 +76,27 @@ fn price(name: &str, market: &Market) -> Option<f64> {
     }
     best.1
 }
+/// One row per reward. A reward with no quote says so instead of leaving a gap.
+/// The dearest row and everything worth a chaos or more is marked.
 pub fn evaluate(lines: &[Line], market: &Market) -> Vec<Row> {
-    let mut values = Vec::new();
-    for line in lines {
-        let Some((q, name)) = reward(&line.text) else {
-            continue;
-        };
-        let Some(unit) = price(name, market) else {
-            continue;
-        };
-        if q > 0 {
-            values.push((line, unit * f64::from(q)))
-        }
-    }
-    let max = values.iter().map(|(_, v)| *v).fold(0., f64::max);
+    let values: Vec<(&Line, Option<f64>)> = lines
+        .iter()
+        .filter_map(|line| {
+            let (q, name) = reward(&line.text).filter(|(q, _)| *q > 0)?;
+            Some((line, price(name, market).map(|unit| unit * f64::from(q))))
+        })
+        .collect();
+    let max = values.iter().filter_map(|(_, v)| *v).fold(0., f64::max);
     values
         .into_iter()
         .map(|(line, v)| Row {
-            text: format!("{:.2} Chaos · {:.4} Div", v * market.chaos, v),
+            text: v.map_or_else(
+                || "нет цены".into(),
+                |v| format!("{:.2} Chaos · {:.4} Div", v * market.chaos, v),
+            ),
             x: line.x,
             y: line.y,
-            best: v == max,
+            best: v.is_some_and(|v| v == max || v * market.chaos >= 1.),
         })
         .collect()
 }
@@ -122,11 +122,14 @@ fn rewards() {
     assert!(visible(&lines));
     assert!(!visible(&lines[1..]));
     let rows = evaluate(&lines, &market);
-    assert_eq!(rows.len(), 2);
+    assert_eq!(rows.len(), 3);
+    assert_eq!(rows[2].text, "нет цены");
     assert_eq!(rows[0].text, "6.00 Chaos · 0.0600 Div");
     assert_eq!(reward("• 3 × Regal Orb"), Some((3, "Regal Orb")));
     assert_eq!(price("Regal Orh", &market), Some(0.02));
+    market.prices.insert("Chaos Orb".into(), 0.01);
+    assert_eq!(price("Cheas Orb", &market), Some(0.01));
     market.prices.insert("Flux (Level 18)".into(), 1.);
     assert_eq!(price("Flux (Level 16)", &market), None);
-    assert!(rows[0].best && !rows[1].best);
+    assert!(rows[0].best && !rows[1].best && !rows[2].best);
 }

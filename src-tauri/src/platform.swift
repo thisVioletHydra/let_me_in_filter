@@ -91,12 +91,14 @@ public func presentRows(_ id: UInt32, _ json: UnsafePointer<CChar>, _ seconds: D
     let label = NSTextField(labelWithString: row.text)
     label.font = .boldSystemFont(ofSize: 14)
     label.alignment = .center
-    label.textColor = .white
-    label.frame.size = NSSize(width: 160, height: 24)
+    // A profitable reward is bright yellow with dark text, readable at a glance.
+    label.textColor = row.best ? .black : .white
+    label.frame.size = NSSize(width: ceil(label.intrinsicContentSize.width) + 16, height: 24)
     label.wantsLayer = true
-    label.layer?.backgroundColor = NSColor(red: 0.04, green: 0.06, blue: 0.11, alpha: 0.92).cgColor
-    label.layer?.borderColor = NSColor(red: 0.5, green: 0.89, blue: 1, alpha: 1).cgColor
-    label.layer?.borderWidth = row.best ? 2 : 0
+    label.layer?.backgroundColor =
+      (row.best
+      ? NSColor(red: 1, green: 0.9, blue: 0, alpha: 1)
+      : NSColor(red: 0.04, green: 0.06, blue: 0.11, alpha: 0.92)).cgColor
     window.contentView?.addSubview(label)
   }
   panel = window
