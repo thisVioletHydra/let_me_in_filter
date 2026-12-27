@@ -217,9 +217,12 @@ BaseType == "Polished Bracers" "Blacksteel Gauntlets" "Tawhoan Tower Shield"
 ItemLevel >= 80
 Sockets >= 2
 Corrupted False
-SetBorderColor 49 153 97 244
-SetFontSize 40
-MinimapIcon 2 Green Diamond
+SetFontSize 44
+SetTextColor 8 240 190 255
+SetBorderColor 8 240 190 255
+SetBackgroundColor 47 0 74 255
+PlayAlertSound 7 100
+MinimapIcon 2 Purple Cross
 
 Show # Extra socket
 Rarity Normal
@@ -227,9 +230,12 @@ BaseType == "Warlord Cuirass"
 ItemLevel >= 80
 Sockets >= 3
 Corrupted False
-SetBorderColor 49 153 97 244
-SetFontSize 40
-MinimapIcon 2 Green Diamond
+SetFontSize 44
+SetTextColor 8 240 190 255
+SetBorderColor 8 240 190 255
+SetBackgroundColor 47 0 74 255
+PlayAlertSound 7 100
+MinimapIcon 2 Purple Cross
 
 Show # Extra socket
 Rarity Magic
@@ -237,9 +243,34 @@ BaseType == "Feathered Raiment"
 ItemLevel >= 80
 Sockets >= 3
 Corrupted False
-SetBorderColor 49 153 97 244
-SetFontSize 40
-MinimapIcon 2 Green Diamond
+SetFontSize 44
+SetTextColor 8 240 190 255
+SetBorderColor 8 240 190 255
+SetBackgroundColor 47 0 74 255
+PlayAlertSound 7 100
+MinimapIcon 2 Purple Cross
+
+Show # Extra socket | any base
+Rarity Normal Magic Rare
+Class == "Boots" "Gloves" "Helmets" "Tower Shields" "Crest Shields" "Targes" "Bucklers" "Foci" "Wands" "Sceptres" "One Hand Maces" "One Hand Swords" "Daggers" "Spears"
+Sockets >= 2
+SetFontSize 44
+SetTextColor 8 240 190 255
+SetBorderColor 8 240 190 255
+SetBackgroundColor 47 0 74 255
+PlayAlertSound 7 100
+MinimapIcon 2 Purple Cross
+
+Show # Extra socket | any base
+Rarity Normal Magic Rare
+Class == "Body Armours" "Bows" "Crossbows" "Quarterstaves" "Staves" "Two Hand Maces" "Two Hand Swords" "Talismans"
+Sockets >= 3
+SetFontSize 44
+SetTextColor 8 240 190 255
+SetBorderColor 8 240 190 255
+SetBackgroundColor 47 0 74 255
+PlayAlertSound 7 100
+MinimapIcon 2 Purple Cross
 
 Show # Magic bases | priority
 Rarity == Magic

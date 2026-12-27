@@ -35,14 +35,16 @@ for (const path of ['../../filter/data/originFilter.filter', '../../../pages-dat
       .flatMap((rule) => tags(rule, 'BaseType'));
     assert.deepEqual([...new Set(highlighted)].sort(), path.includes('pages-data') ? published : all);
     assert.doesNotMatch(header({ base: 'Freebooter Cap', itemClass: 'Helmets', rarity: 'Magic', itemLevel: 81 }), /craft bases|Magic bases/iu);
-    assert.doesNotMatch(header({ base: 'Iron Hat', itemClass: 'Helmets', sockets: 2 }), /Extra socket/u);
+    assert.equal(header({ base: 'Iron Hat', itemClass: 'Helmets', sockets: 2 }), 'Show # Extra socket | any base');
 
     // The purple frame belongs to priced recipes only.
     for (const rule of rules.filter((entry) => entry.lines.some((line) => line.includes('140 77 235')))) {
       assert.match(rule.header, /Magic bases|White craft bases/u);
     }
 
-    assert.equal(header({ rarity: 'Rare', identified: false, unidentifiedItemTier: 5, sockets: 3, quality: 25 }), 'Show # Equipment tier 5');
+    assert.equal(header({ rarity: 'Rare', identified: false, unidentifiedItemTier: 5, sockets: 2, quality: 25 }), 'Show # Equipment tier 5');
+    // A bow past its orb limit is exceptional, and that look wins over the tier.
+    assert.equal(header({ rarity: 'Rare', identified: false, unidentifiedItemTier: 5, sockets: 3 }), 'Show # Extra socket | any base');
     assert.doesNotMatch(header({ rarity: 'Unique', sockets: 3, quality: 25 }), /craft bases|Extra socket/iu);
   });
 }

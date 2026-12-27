@@ -119,7 +119,7 @@ const looks = computed(() => [
   { rule: data.value.tiers.SSS, sample: 'Ancestral Tiara', title: 'SSS: от 11 div', note: 'Вариант из списка выше. Белая и синяя считаются отдельно.' },
   { rule: data.value.tiers.SS, sample: 'Sirenscale Gloves', title: 'SS: от 2.2 div', note: 'Вариант из списка выше.' },
   { rule: data.value.tiers.S, sample: 'Imperial Greathelm', title: 'S: от 1 div', note: 'Вариант из списка выше.' },
-  { rule: data.value.extra, sample: 'Warlord Cuirass', title: 'Зелёная рамка: дешевле 1 div', note: 'Чего в списке нет, идёт по обычным правилам фильтра.' },
+  { rule: data.value.extra, sample: 'Warlord Cuirass', title: 'Бирюзовая: любая другая вещь с лишней дыркой', note: 'Любая база, уровень и редкость, в том числе варианты дешевле 1 div.' },
 ].flatMap(({ rule, ...look }) => rule ? [{ ...look, style: labelStyle(rule) }] : []));
 </script>
 

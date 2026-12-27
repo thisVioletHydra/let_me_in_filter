@@ -27,31 +27,41 @@ for (const path of ['../../filter/data/originFilter.filter', '../../../pages-dat
   test('sockets above the orb limit are ranked by class, base and count in ' + path, async () => {
     const { rules } = parseFilter(await fsPromises.readFile(new URL(path, import.meta.url), 'utf8'));
     const header = (change: Partial<Drop>) => previewDrop(rules, { ...drop, ...change }).rule.header;
+    const any = 'Show # Extra socket | any base';
 
     assert.equal(header({ sockets: 3, rarity: 'Rare' }), 'Show # Extra socket | SSS');
     assert.equal(header({ base: 'Ancestral Tiara' }), 'Show # Extra socket | SSS');
     assert.equal(header({ base: 'Sirenscale Gloves', itemClass: 'Gloves' }), 'Show # Extra socket | SS');
-    assert.doesNotMatch(header({}), /Extra socket/u);
-    assert.doesNotMatch(header({ base: 'Ancestral Tiara', rarity: 'Rare' }), /Extra socket/u);
+    assert.equal(header({}), any);
+    assert.equal(header({ base: 'Ancestral Tiara', rarity: 'Rare' }), any);
     assert.equal(header({ base: 'Imperial Greathelm', itemLevel: 80 }), 'Show # Extra socket | S');
     assert.equal(header({ base: 'Imperial Greathelm', rarity: 'Magic', itemLevel: 80 }), 'Show # Extra socket | SS');
-    assert.doesNotMatch(header({ base: 'Freebooter Cap' }), /Extra socket/u);
+    assert.equal(header({ base: 'Freebooter Cap' }), any);
     // Feathered Raiment: the white one is too cheap, the magic one still counts.
     const raiment = { base: 'Feathered Raiment', itemClass: 'Body Armours', sockets: 3 };
-    assert.doesNotMatch(header(raiment), /Extra socket(?! \| SSS)/u);
+    assert.equal(header(raiment), any);
     assert.equal(header({ ...raiment, rarity: 'Magic' }), 'Show # Extra socket');
     // Adherent Cuffs sell only as a magic item.
-    assert.doesNotMatch(header({ base: 'Adherent Cuffs', itemClass: 'Gloves' }), /Extra socket/u);
+    assert.equal(header({ base: 'Adherent Cuffs', itemClass: 'Gloves' }), any);
     assert.equal(header({ base: 'Adherent Cuffs', itemClass: 'Gloves', rarity: 'Magic' }), 'Show # Extra socket | S');
     assert.doesNotMatch(header({ base: 'Ancestral Tiara', sockets: 1 }), /Extra socket/u);
 
-    assert.doesNotMatch(header({ base: 'Ancestral Tiara', itemLevel: 79 }), /Extra socket/u);
+    assert.equal(header({ base: 'Ancestral Tiara', itemLevel: 79 }), any);
     assert.equal(header({ sockets: 3, itemLevel: 40 }), 'Show # Extra socket | SSS');
 
     const body = { base: 'Warlord Cuirass', itemClass: 'Body Armours', rarity: 'Magic' as const };
     assert.doesNotMatch(header(body), /Extra socket/u);
     assert.equal(header({ ...body, sockets: 3 }), 'Show # Extra socket | S');
     assert.equal(header({ ...body, sockets: 4 }), 'Show # Extra socket | SSS');
+
+    // Any cheap base with one socket over the orb limit shines, at any level and rarity.
+    for (const rarity of ['Normal', 'Magic', 'Rare'] as const) {
+      const low = { rarity, itemLevel: 3, areaLevel: 68 };
+      assert.equal(header({ ...low, base: 'Wooden Club', itemClass: 'One Hand Maces' }), any);
+      assert.equal(header({ ...low, base: 'Crude Bow', itemClass: 'Bows', sockets: 3 }), any);
+    }
+    // A two-handed weapon with two sockets is only what the orb gives.
+    assert.doesNotMatch(header({ base: 'Crude Bow', itemClass: 'Bows' }), /Extra socket/u);
   });
 }
 
