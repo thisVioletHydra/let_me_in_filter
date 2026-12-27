@@ -121,7 +121,8 @@ async function upload() {
   const version = await siteVersion();
   const headers = { authorization: `DPoP ${await refresh()}`, accept: 'application/json', 'x-requested-with': 'XMLHttpRequest' };
   const current = (await json(filterUrl, { headers })).body;
-  if (rules(current.filter) === rules(fresh)) return console.log(`Фильтр на GGG уже свежий (${current.version}).`);
+  // После login заливаем всегда: иначе проба не проверит саму запись.
+  if (process.argv[2] !== 'login' && rules(current.filter) === rules(fresh)) return console.log(`Фильтр на GGG уже свежий (${current.version}).`);
 
   const { status } = await json(filterUrl, {
     method: 'POST',
