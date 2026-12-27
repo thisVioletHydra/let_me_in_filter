@@ -30,11 +30,13 @@ fn plain(text: &str) -> String {
         .collect()
 }
 /// Splits "3x Regal Orb", also read as "3 X Regal Orb" or "3×Regal Orb".
+/// Windows OCR reads the digit 1 as "l" or "I", as in "lx Chaos Orb".
 fn reward(text: &str) -> Option<(u16, &str)> {
-    let text = text.trim_start_matches(|c: char| !c.is_alphanumeric());
-    let end = text.find(|c: char| !c.is_ascii_digit())?;
+    let text = text.trim_start_matches(|c: char| !c.is_alphanumeric() && c != '|');
+    let end = text.find(|c: char| !c.is_ascii_digit() && !"lI|".contains(c))?;
     let name = text[end..].trim_start().strip_prefix(['x', 'X', '×'])?;
-    Some((text[..end].parse().ok()?, name.trim()))
+    let count = text[..end].replace(['l', 'I', '|'], "1");
+    Some((count.parse().ok()?, name.trim()))
 }
 fn distance(a: &str, b: &str) -> usize {
     let mut row: Vec<usize> = (0..=b.len()).collect();
@@ -130,6 +132,9 @@ fn rewards() {
     assert_eq!((rows[2].text.as_str(), rows[2].div), ("нет цены", None));
     assert_eq!((rows[0].chaos, rows[0].div), (Some(6.), Some(0.06)));
     assert_eq!(reward("• 3 × Regal Orb"), Some((3, "Regal Orb")));
+    assert_eq!(reward("lx Chaos Orb"), Some((1, "Chaos Orb")));
+    assert_eq!(reward("IOx Regal Orb"), None);
+    assert_eq!(reward("l2x Regal Orb"), Some((12, "Regal Orb")));
     assert_eq!(price("Regal Orh", &market), Some(0.02));
     market.prices.insert("Chaos Orb".into(), 0.01);
     assert_eq!(price("Cheas Orb", &market), Some(0.01));

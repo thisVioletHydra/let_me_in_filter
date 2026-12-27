@@ -60,7 +60,8 @@ try {
   [Win]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
   Wait-Seconds 8
 
-  $overlay = [Win]::FindWindow($null, 'Экспедиция · цены')
+  # A plain $null would reach the API as an empty class name.
+  $overlay = [Win]::FindWindow([NullString]::Value, 'Экспедиция · цены')
   $shown = $overlay -ne [IntPtr]::Zero -and [Win]::IsWindowVisible($overlay)
   if (-not (Test-Path $log)) { throw 'Alt+E left no scan log' }
   $text = Get-Content $log -Raw -Encoding utf8
