@@ -1,6 +1,6 @@
 // The price of an ordinary tablet of each type, refreshed with the site. The hot list multiplies it by the frozen multiplier.
 // A failure only logs: the site keeps the prices stored in tablet-top.json.
-import fs from 'node:fs/promises';
+import fsPromises from 'node:fs/promises';
 import { isRecord } from './is-record.ts';
 
 const address = 'https://poe.ninja/poe2/api/economy/stash/current/item/overview?league=Conquerors%20of%20Wraeclast&type=PrecursorTablets';
@@ -24,7 +24,7 @@ try {
   const chaos = Number(body.core.rates.chaos);
   if (Object.keys(divine).length === 0 || !(chaos > 0)) throw new Error('no usable prices');
 
-  await fs.writeFile('pages-data/tablet-base.json', JSON.stringify({ chaos, divine }) + '\n');
+  await fsPromises.writeFile('pages-data/tablet-base.json', JSON.stringify({ chaos, divine }) + '\n');
   console.log(`Tablet base prices: ${Object.keys(divine).length} types.`);
 } catch (error) {
   console.warn('Tablet base prices were not refreshed:', error instanceof Error ? error.message : error);
