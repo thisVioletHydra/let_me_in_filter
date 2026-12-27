@@ -115,22 +115,22 @@ async function siteVersion() {
 const rules = (text) => text.replaceAll('\r', '').split('\n').slice(1).filter((line) => !line.startsWith('# League')).join('\n').trim();
 
 async function upload() {
-  const { response, text: filter } = await request(`${published}?x=${Date.now()}`);
-  if (!response.ok || !filter.startsWith('# let_me_in_filter')) throw new Error('Не удалось скачать фильтр с нашего сайта.');
+  const { response, text: fresh } = await request(`${published}?x=${Date.now()}`);
+  if (!response.ok || !fresh.startsWith('# let_me_in_filter')) throw new Error('Не удалось скачать фильтр с нашего сайта.');
 
   const version = await siteVersion();
   const headers = { authorization: `DPoP ${await refresh()}`, accept: 'application/json', 'x-requested-with': 'XMLHttpRequest' };
   const current = (await json(filterUrl, { headers })).body;
-  if (rules(current.filter) === rules(filter)) return console.log(`Фильтр на GGG уже свежий (${current.version}).`);
+  if (rules(current.filter) === rules(fresh)) return console.log(`Фильтр на GGG уже свежий (${current.version}).`);
 
   const { status } = await json(filterUrl, {
     method: 'POST',
     headers: { ...headers, 'content-type': 'application/json' },
-    body: JSON.stringify({ filter_name: current.filter_name, description: current.description, filter, realm: current.realm, version, public: current.public, type: current.type, should_validate: true }),
+    body: JSON.stringify({ filter_name: current.filter_name, description: current.description, filter: fresh, realm: current.realm, version, public: current.public, type: current.type, should_validate: true }),
   });
   // Ответ 200 ещё ничего не значит: перечитываем фильтр.
   const saved = (await json(filterUrl, { headers })).body;
-  if (saved.version !== version || rules(saved.filter) !== rules(filter)) throw new Error(`GGG ответил ${status}, но фильтр не обновился.`);
+  if (saved.version !== version || rules(saved.filter) !== rules(fresh)) throw new Error(`GGG ответил ${status}, но фильтр не обновился.`);
 
   console.log(`Обновлено: версия ${version}. ${origin}/item-filter/3r6EYvIX`);
 }
