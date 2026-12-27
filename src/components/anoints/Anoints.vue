@@ -64,11 +64,15 @@
       <label class="search">
         <Search :size="22" />
         <input v-model="query" type="search" placeholder="Свойство, эффект или эмоция…" aria-label="Поиск смазки">
-        <small aria-live="polite">{{ found.length }}</small>
+        <small aria-live="polite">{{ shown.length }}</small>
       </label>
 
+      <div class="kinds" role="group" aria-label="Категория свойства">
+        <button v-for="entry in chips" :key="entry.name" :aria-pressed="category === entry.value" @click="category = entry.value">{{ entry.name }} <small>{{ entry.count }}</small></button>
+      </div>
+
       <ul class="list">
-        <li v-for="passive in found.slice(0, limit)" :key="passive.name + passive.mix" :class="{ chosen: passive === result }" @click="take(passive)">
+        <li v-for="passive in shown.slice(0, limit)" :key="passive.name + passive.mix" :class="{ chosen: passive === result }" @click="take(passive)">
           <img :src="anointIcon(passive.icon)" alt="" width="40" height="40" loading="lazy">
           <div class="text">
             <b><ModTerm :en="passive.name" :ru="passive.ru" /></b>
@@ -80,7 +84,7 @@
           <CatalogPrice class="price" :divines="cost(passive.mix)" :rates="rates" />
         </li>
       </ul>
-      <button v-if="found.length > limit" class="more" @click="limit += 60">Показать ещё</button>
+      <div ref="tail" />
     </div>
   </section>
 </template>
@@ -91,9 +95,9 @@ import type { Market } from '#market/snapshot';
 import type { Mix, Passive } from '../../studio/guides/anoints.ts';
 
 import { ArrowLeft, Droplet, RotateCcw, Search } from 'lucide-vue-next';
-import { computed, ref, useTemplateRef, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 
-import { amulets, anointIcon, emotions, findPassives, instilled } from '../../studio/guides/anoints.ts';
+import { amulets, anointIcon, categories, emotions, findPassives, inCategory, instilled } from '../../studio/guides/anoints.ts';
 import CatalogPrice from '../catalog/CatalogPrice.vue';
 import ModTerm from '../shared/ModTerm.vue';
 
@@ -108,7 +112,23 @@ const limit = ref(60);
 const bench = useTemplateRef<HTMLElement>('bench');
 const result = computed(() => instilled(mix.value));
 const found = computed(() => findPassives(query.value));
-watch(query, () => limit.value = 60);
+const category = ref('');
+const shown = computed(() => found.value.filter((passive) => inCategory(passive, category.value)));
+const chips = computed(() => ['', ...categories].map((value) => ({ value, name: value || 'Все', count: found.value.filter((passive) => inCategory(passive, value)).length })));
+watch([query, category], () => limit.value = 60);
+// The list grows by itself as its end comes near.
+const tail = useTemplateRef<HTMLElement>('tail');
+const observer = new IntersectionObserver(([entry]) => {
+  if (!entry.isIntersecting || limit.value >= shown.value.length)
+    return;
+
+  limit.value += 60;
+  // Observing again reports the end once more if it is still in sight.
+  observer.unobserve(entry.target);
+  requestAnimationFrame(() => tail.value && observer.observe(tail.value));
+}, { rootMargin: '800px' });
+onMounted(() => observer.observe(tail.value!));
+onBeforeUnmount(() => observer.disconnect());
 
 const prices = computed(() => new Map(props.market?.quotes.map((quote) => [quote.name, quote.divines])));
 
@@ -199,6 +219,10 @@ button:hover:not(:disabled) { background: var(--panel-raised); }
 .search svg { flex: none; color: var(--accent); }
 .search small { color: var(--muted); }
 
+.kinds { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.kinds button { flex: none; padding: 6px 12px; border: 1px solid var(--stroke); font-size: 13px; white-space: nowrap; }
+.kinds button[aria-pressed=true] { border-color: var(--accent-solid); background: var(--accent-solid); color: white; }
+.kinds small { margin-left: 4px; opacity: .65; }
 .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
 .list li { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-content: center; align-items: center; gap: 4px 12px; padding: 10px 14px; border: 1px solid var(--stroke); border-radius: 14px; background: var(--card); cursor: pointer; }
 .list li:hover { background: var(--panel-raised); }
@@ -208,7 +232,6 @@ button:hover:not(:disabled) { background: var(--panel-raised); }
 .text p { color: var(--muted); font-size: 13px; white-space: pre-line; }
 .mix { display: flex; gap: 4px; padding: 4px; background: transparent; }
 .mix, .price { grid-column: 3; justify-self: end; }
-.more { display: block; margin: 12px auto 0; padding: 10px 22px; border: 1px solid var(--stroke); }
 
 @container (max-width: 820px) {
   .bench { grid-template-columns: minmax(0, 1fr); }
@@ -216,6 +239,7 @@ button:hover:not(:disabled) { background: var(--panel-raised); }
   .emotions { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
   .emotions button { font-size: 11px; }
   .list { grid-template-columns: minmax(0, 1fr); }
+  .kinds { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .list li > img, .text { grid-row: auto; }
   .text { grid-column: 2 / -1; }
   .mix { grid-column: 2; justify-self: start; }

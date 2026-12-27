@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fsPromises from 'node:fs/promises';
 import test from 'node:test';
-import { amulets, emotions, findPassives, instilled, passives } from '../../studio/guides/anoints.ts';
+import { amulets, categories, emotions, findPassives, inCategory, instilled, passives } from '../../studio/guides/anoints.ts';
 
 test('every mix gives one passive and the slot order matters', () => {
   assert.equal(new Set(passives.map((passive) => passive.mix.join())).size, passives.length);
@@ -14,6 +14,13 @@ test('search reads names, stats in both languages and emotions', () => {
   assert.ok(findPassives('утепленные ботинки').some((passive) => passive.name === 'Insulated Treads'));
   assert.ok(findPassives('armour evasion').length > 0);
   assert.ok(findPassives('contempt').every((passive) => passive.mix.some((index) => emotions[index].name.includes('Contempt'))));
+});
+
+test('every passive is in some category and every category has passives', () => {
+  for (const passive of passives)
+    assert.ok(categories.some((category) => inCategory(passive, category)), passive.name);
+  for (const category of categories)
+    assert.ok(passives.some((passive) => inCategory(passive, category)), category);
 });
 
 test('every picture is in the repository', async () => {
