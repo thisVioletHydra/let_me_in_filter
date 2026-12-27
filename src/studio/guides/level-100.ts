@@ -13,13 +13,14 @@ export const totals = [
 // Сколько опыта нужно с уровня level до следующего.
 export const need = (level: number) => totals[level] - totals[level - 1];
 
-// Монстры 81+ дают столько же базового опыта, что и 80, поэтому штраф считается от 80.
-const areaLevel = 80;
+// Уровни зоны: T15 79, T16 80, заражение и очищенная зона дают ещё по +1. «% за карту» замеряется на 80.
+export const areaLevels = [79, 80, 81, 82];
+const measuredArea = 80;
 
 // Доля опыта после штрафа за разницу уровней. Форма формулы взята из PoE1, степень 1,3 замерена сообществом:
 // в файлах игры формулы нет, поэтому это оценка.
-export function penalty(level: number): number {
-  const over = Math.max(0, level - areaLevel - 3 - Math.floor(level / 16));
+export function penalty(level: number, area = measuredArea): number {
+  const over = Math.max(0, level - area - 3 - Math.floor(level / 16));
 
   return ((level + 5) / (level + 5 + over ** 2.5)) ** 1.3;
 }
@@ -38,6 +39,7 @@ export type Run = {
   tablets: boolean,
   rune: boolean,
   omen: boolean,
+  area: number, // уровень зоны на картах
 };
 
 export type Step = { level: number, hours: number, total: number };
@@ -50,7 +52,7 @@ export function path(run: Run): Step[] {
   const steps: Step[] = [];
   let total = 0;
   for (let level = run.level; level < 100; level++) {
-    const rate = base * penalty(level) * bonus * 60 / run.minutes - run.deaths * loss * need(level);
+    const rate = base * penalty(level, run.area) * bonus * 60 / run.minutes - run.deaths * loss * need(level);
     const left = need(level) * (level === run.level ? 1 - run.filled / 100 : 1);
     const hours = rate > 0 ? left / rate : Infinity;
     total += hours;

@@ -9,9 +9,15 @@
       <form class="inputs" @submit.prevent>
         <label>Мой уровень<input v-model.number="level" type="number" min="90" max="99"></label>
         <label>Набрано, %<input v-model.number="filled" type="number" min="0" max="99"></label>
-        <label>% полоски за карту<input v-model.number="perMap" type="number" min="0.1" max="20" step="0.1"></label>
+        <label>% за карту на зоне 80<input v-model.number="perMap" type="number" min="0.1" max="20" step="0.1"></label>
         <label>Минут на карту<input v-model.number="minutes" type="number" min="1" max="30" step="0.5"></label>
         <label>Смертей в час<input v-model.number="deaths" type="number" min="0" max="20" step="0.25"></label>
+        <label>Уровень зоны<select v-model.number="area">
+          <option :value="79">79: T15</option>
+          <option :value="80">80: T16 или T15 заражённая</option>
+          <option :value="81">81: T16 заражённая</option>
+          <option :value="82">82: ещё и Cleansed</option>
+        </select></label>
       </form>
       <p class="note">«За карту» и «минуты» это оценка, а не средний замер: подставь свои с последней карты без табличек на опыт.</p>
 
@@ -25,7 +31,7 @@
 
       <div class="boosts">
         <label :class="{ on: tablets }">
-          <img :src="icon('tablet-irradiated')" alt=""><input v-model="tablets" type="checkbox">
+          <img :src="icon('tablet-delirium')" alt=""><input v-model="tablets" type="checkbox">
           <b>Таблички с опытом</b><em>+{{ tabletBonus * 100 }}%</em>
           <span>Три таблички по 12–18% <ModTerm en="increased Experience gain in Map" ru="увеличение получаемого опыта на карте" />.</span>
         </label>
@@ -56,8 +62,8 @@
         </article>
         <article>
           <img class="map" :src="icon('ref-waystone')" alt="">
-          <h3>Между ними T15–T16</h3>
-          <p>Карты с Breach или Abyss: там много мобов. На путевом камне бери <ModTerm en="Pack Size" ru="размер групп" />, больше магических и редких монстров. Выше T16 гнаться незачем: монстры 81+ дают столько же базового опыта, что и 80.</p>
+          <h3>Между ними T16</h3>
+          <p>Карты с Delirium, Breach или Abyss: там много мобов. На путевом камне бери <ModTerm en="Pack Size" ru="размер групп" />, больше магических и редких монстров. Чем выше зона, тем меньше штраф: T15 это 79, T16 (из T15 через Vaal Orb) 80, заражение даёт +1, очищенная зона иногда ещё +1. Базовый опыт монстров выше 80 не растёт, растёт только доля после штрафа: на 95 уровне зона 81 даёт примерно на 30% больше, чем 80.</p>
         </article>
       </div>
 
@@ -72,6 +78,11 @@
         <RegexField value="&quot;experience gain&quot;" tag="Скопировать ENG" />
         <RegexField value="&quot;получаемого опыта&quot;" tag="Скопировать RU" />
       </div>
+      <p>Delirium сам опыта не прибавляет, он даёт больше мобов (<ModTerm en="Delirium Monsters in Map have (15—30)% increased Pack Size" ru="группы монстров Делириума на (15–30)% больше" />), и в расчёт часов они не входят. Он самый опасный из трёх: если умираешь, убери его.</p>
+      <p>Если на Атласе взят узел Дориани <b>Disengaged Safeties</b> (области карт заражены), Irradiated Tablet не нужен. Без узла это вариант поспокойнее вместо Delirium:</p>
+      <div class="tablets">
+        <a :href="purchaseLink(calm)" target="_blank" rel="noopener"><img :src="icon(calm.icon)" alt="">{{ calm.type }}<TradeMark /></a>
+      </div>
 
       <h2>Как не терять</h2>
       <ul>
@@ -79,7 +90,7 @@
         <li>На 95+ не умирать важнее, чем бежать быстро. Убери из путевого камня свойства, от которых твой билд умирает.</li>
         <li>Без <b data-peek="Omen of Amelioration">Omen of Amelioration</b> в инвентаре на карту не заходи.</li>
       </ul>
-      <p class="note">Штраф за разницу уровней посчитан по формуле сообщества: в файлах игры её нет, поэтому дальние уровни это оценка. Опыт по уровням из <a href="https://poe2db.tw/us/Experience" target="_blank" rel="noopener">PoE2DB</a>, бонусы карты из <a href="https://poe2db.tw/us/Untainted_Paradise" target="_blank" rel="noopener">PoE2DB</a> и гайдов декабря 2026 (<a href="https://www.gamesteed.org/guide/path-of-exile-2-how-to-reach-level-100" target="_blank" rel="noopener">Gamesteed</a>, <a href="https://outof.games/realms/poe2/guides/576-how-to-juice-the-untainted-paradise-map-in-path-of-exile-2/" target="_blank" rel="noopener">Out of Games</a>).</p>
+      <p class="note">Штраф за разницу уровней посчитан по формуле сообщества: в файлах игры её нет, поэтому дальние уровни это оценка. Опыт по уровням из <a href="https://poe2db.tw/us/Experience" target="_blank" rel="noopener">PoE2DB</a>, бонусы карты из <a href="https://poe2db.tw/us/Untainted_Paradise" target="_blank" rel="noopener">PoE2DB</a> и гайдов декабря 2026 (<a href="https://www.gamesteed.org/guide/path-of-exile-2-how-to-reach-level-100" target="_blank" rel="noopener">Gamesteed</a>, <a href="https://epiccarry.com/blogs/poe-2-leveling-guide/" target="_blank" rel="noopener">Epiccarry</a>, <a href="https://outof.games/realms/poe2/guides/576-how-to-juice-the-untainted-paradise-map-in-path-of-exile-2/" target="_blank" rel="noopener">Out of Games</a>).</p>
     </div>
   </section>
 </template>
@@ -90,7 +101,7 @@ import type { Market } from '#market/snapshot';
 import { ArrowLeft, ChartNoAxesColumnIncreasing, Skull, Trophy } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
-import { deathLoss, need, omenLoss, path, runeBonus, tabletBonus, totals } from '../../studio/guides/level-100.ts';
+import { areaLevels, deathLoss, need, omenLoss, path, runeBonus, tabletBonus, totals } from '../../studio/guides/level-100.ts';
 import type { Run } from '../../studio/guides/level-100.ts';
 import { purchaseLink } from '../farm/purchase-link.ts';
 import ModTerm from '../shared/ModTerm.vue';
@@ -114,7 +125,7 @@ function saved(): Partial<Run> {
     return {};
   }
 }
-const start = { level: 90, filled: 0, perMap: 2, minutes: 5, deaths: 0.25, tablets: true, rune: false, omen: true, ...saved() };
+const start = { level: 90, filled: 0, perMap: 2, minutes: 5, deaths: 0.25, tablets: true, rune: false, omen: true, area: 80, ...saved() };
 const level = ref(start.level);
 const filled = ref(start.filled);
 const perMap = ref(start.perMap);
@@ -123,6 +134,7 @@ const deaths = ref(start.deaths);
 const tablets = ref(start.tablets);
 const rune = ref(start.rune);
 const omen = ref(start.omen);
+const area = ref(start.area);
 
 // A half-typed or empty field must not break the charts.
 const within = (value: unknown, min: number, max: number) => Math.min(max, Math.max(min, Number(value) || min));
@@ -135,6 +147,7 @@ const run = computed<Run>(() => ({
   tablets: tablets.value,
   rune: rune.value,
   omen: omen.value,
+  area: areaLevels.includes(area.value) ? area.value : 80,
 }));
 watch(run, value => {
   try {
@@ -176,7 +189,9 @@ const omenPrice = computed(() => {
 });
 // Trade ids of «increased Experience gain» from repoe-fork stat_translations.
 const experienceStats = [57434274, 3666934677];
-const tabletLinks = ['Irradiated', 'Breach', 'Abyss'].map(name => ({ label: name, type: `${name} Tablet`, price: '', anyStats: experienceStats, icon: `tablet-${name.toLowerCase()}` }));
+const tablet = (name: string) => ({ label: name, type: `${name} Tablet`, price: '', anyStats: experienceStats, icon: `tablet-${name.toLowerCase()}` });
+const tabletLinks = ['Delirium', 'Breach', 'Abyss'].map(tablet);
+const calm = tablet('Irradiated');
 </script>
 
 <style scoped>
@@ -192,7 +207,7 @@ a { color: var(--text); text-underline-offset: 3px; }
 .back { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 999px; background: var(--card); color: inherit; cursor: pointer; }
 .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .inputs label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
-.inputs input { box-sizing: border-box; width: 100%; padding: 8px 12px; border: 1px solid var(--stroke); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; font-size: 18px; font-weight: 700; }
+.inputs :is(input, select) { box-sizing: border-box; width: 100%; padding: 8px 12px; border: 1px solid var(--stroke); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; font-size: 18px; font-weight: 700; }
 .note { color: var(--muted); font-size: 12.5px; }
 .stats, .boosts, .places { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; margin: 14px 0; }
 .boosts label { display: grid; grid-template-columns: 1fr auto; align-content: start; gap: 6px 10px; padding: 16px 18px; border: 1px solid var(--stroke); border-radius: 20px; background: var(--card); cursor: pointer; }
