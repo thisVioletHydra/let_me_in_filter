@@ -1,4 +1,5 @@
 import { offers, stashQuery, universalTabletQuery } from '../../studio/guides/tablet-offers.ts';
+import { dearUniques, uniqueTabletQuery } from '../../studio/guides/tablet-uniques.ts';
 import { isPrefix, topRows } from '../../studio/guides/tablet-top.ts';
 
 import data from '../../data/tablet-mods.json' with { type: 'json' };
@@ -114,4 +115,18 @@ test('the common search skips the cheap Verisium mods', () => {
   // A runic modifier is only worth something in a pair.
   assert.equal(lights(universalTabletQuery('EN'), ['Expedition Tablet', 'Verisium Remnants have +30% chance to add an additional Runic Modifier in Map']), false);
   assert.ok(lights(universalTabletQuery('EN'), ['Expedition Tablet', 'Expeditions have +35% Surpassing chance to contain an additional Verisium Remnant']));
+});
+
+test('the unique search names every dear unique and no ordinary tablet', () => {
+  assert.ok(dearUniques.length > 0);
+  assert.ok(dearUniques.every(item => item.RU), 'a dear unique has no Russian name');
+
+  for (const lang of ['EN', 'RU'] as const) {
+    assert.ok(uniqueTabletQuery(lang).length <= 250);
+    for (const item of dearUniques)
+      assert.ok(lights(uniqueTabletQuery(lang), [item[lang]]), item[lang]);
+  }
+
+  assert.equal(lights(uniqueTabletQuery('EN'), ['Irradiated Tablet', ...common.map(mod => mod.en)]), false);
+  assert.equal(lights(uniqueTabletQuery('RU'), ['Заражённая плитка', ...junk]), false);
 });

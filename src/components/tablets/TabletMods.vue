@@ -10,7 +10,10 @@
         <button class="back" title="Все предметы" aria-label="Все предметы" @click="emit('back')"><ArrowLeft :size="18" /></button>
       </header>
 
-      <TabletUniques v-if="unique" :rates="rates" />
+      <template v-if="unique">
+        <TabletCopy type="unique" />
+        <TabletUniques :rates="rates" />
+      </template>
 
       <template v-else>
       <div class="pick">
