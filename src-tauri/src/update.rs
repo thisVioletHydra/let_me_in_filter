@@ -59,6 +59,7 @@ pub fn start(app: &AppHandle) {
         .and_then(|u| u.get("pubkey")?.as_str())
         .is_some_and(|key| !key.is_empty());
     if !keyed {
+        note("no public key in this build");
         return;
     }
     let app = app.clone();
@@ -72,12 +73,23 @@ pub fn start(app: &AppHandle) {
     });
 }
 
+/// Updates share the scan log, so a stuck one can be explained from the same file.
+fn note(text: &str) {
+    crate::engine::record(&format!("update: {text}"));
+}
+
 /// Offline or a broken release leaves the running version as it is.
 async fn look(app: &AppHandle, at_start: bool) {
-    let Ok(updater) = app.updater() else { return };
-    let Ok(Some(update)) = updater.check().await else {
-        return;
+    let found = match app.updater() {
+        Ok(updater) => updater.check().await,
+        Err(e) => Err(e),
     };
+    let update = match found {
+        Ok(Some(update)) => update,
+        Ok(None) => return,
+        Err(e) => return note(&format!("check failed: {e}")),
+    };
+    note(&format!("found {}", update.version));
     if READY
         .lock()
         .unwrap()
@@ -118,9 +130,12 @@ async fn look(app: &AppHandle, at_start: bool) {
             || {},
         )
         .await;
-    let Ok(bytes) = download else {
-        publish(app, "idle", "", 0);
-        return;
+    let bytes = match download {
+        Ok(bytes) => bytes,
+        Err(e) => {
+            publish(app, "idle", "", 0);
+            return note(&format!("download failed: {e}"));
+        }
     };
     if let Some((named, package)) = &files
         && std::fs::write(package, &bytes).is_ok()
@@ -144,6 +159,7 @@ fn install(app: &AppHandle, update: &Update, bytes: &[u8]) {
     let installed = mac::install(update, bytes);
     #[cfg(not(target_os = "macos"))]
     let installed = update.install(bytes).is_ok();
+    note(&format!("installed {}: {installed}", update.version));
     if installed {
         app.restart();
     }

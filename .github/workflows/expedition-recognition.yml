@@ -1,0 +1,58 @@
+name: Expedition recognition
+# Slow (installing Russian text recognition takes about 10 minutes), so it runs beside
+# the release, not before it, and only when reading the screen or item names change.
+on:
+  push:
+    branches: ['claude/project-thread-oe5eai', 'p/project-thread-nz6oy0']
+    paths:
+      - 'src-tauri/src/platform_windows.rs'
+      - 'src-tauri/src/expedition.rs'
+      - 'src-tauri/src/frame.rs'
+      - 'src-tauri/src/names.ru.json'
+      - 'src-tauri/tests-data/**'
+      - 'sh/expedition-windows-e2e.ps1'
+      - '.github/workflows/expedition-recognition.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  russian:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - uses: pnpm/action-setup@v4
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm desktop:build --no-bundle
+      - name: Add Russian text recognition
+        shell: pwsh
+        run: |
+          Add-WindowsCapability -Online -Name 'Language.OCR~~~ru-RU~0.0.1.0'
+      - name: The same with a Russian client
+        shell: pwsh
+        run: ./sh/expedition-windows-e2e.ps1 -App src-tauri/target/release/expedition.exe -Client ru
+      - name: Read a real screenshot of the Russian client at 1080p and 4K
+        shell: powershell
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          $source = [System.Drawing.Image]::FromFile("$PWD/src-tauri/tests-data/russian-list-1080p.png")
+          foreach ($shot in @{ Name = '1080p'; W = 1920; H = 1080 }, @{ Name = '4k'; W = 3840; H = 2160 }) {
+            $picture = New-Object System.Drawing.Bitmap($shot.W, $shot.H, [System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
+            $canvas = [System.Drawing.Graphics]::FromImage($picture)
+            $canvas.InterpolationMode = 'HighQualityBicubic'
+            $canvas.DrawImage($source, 0, 0, $shot.W, $shot.H)
+            $canvas.Dispose()
+            $picture.Save("$env:RUNNER_TEMP/$($shot.Name).bmp", [System.Drawing.Imaging.ImageFormat]::Bmp)
+          }
+          $env:EXPEDITION_SHOTS = "$env:RUNNER_TEMP\1080p.bmp;$env:RUNNER_TEMP\4k.bmp"
+          cargo test --manifest-path src-tauri/Cargo.toml --locked screenshot -- --ignored --nocapture
+          exit $LASTEXITCODE
+      # With both languages installed the Russian engine goes first: English must still read.
+      - name: English client with both languages installed
+        shell: pwsh
+        run: ./sh/expedition-windows-e2e.ps1 -App src-tauri/target/release/expedition.exe

@@ -82,6 +82,11 @@ console.log(`version now ${await version()}, running: ${running()}, checks: ${as
 run(windows ? 'taskkill /F /IM expedition.exe || exit 0' : 'pkill -x expedition || true');
 server.close();
 await fsPromises.rm('e2e.conf.json', { force: true });
-if (passed === false)
+if (passed === false) {
+  const log = windows
+    ? path.join(process.env.LOCALAPPDATA, 'Expedition', 'logs', 'scan.log')
+    : path.join(os.homedir(), 'Library', 'Logs', 'Expedition', 'scan.log');
+  console.log(await fsPromises.readFile(log, 'utf8').catch(() => 'no log'));
   throw new Error('The update did not install and restart');
+}
 console.log('update e2e passed');

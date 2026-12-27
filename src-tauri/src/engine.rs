@@ -50,7 +50,7 @@ pub fn log_dir() -> Option<std::path::PathBuf> {
     std::env::var_os(variable).map(|root| std::path::Path::new(&root).join(folder))
 }
 /// Appends one scan to `scan.log` in that folder, keeping the file small.
-fn record(entry: &str) {
+pub fn record(entry: &str) {
     use std::io::Write;
     let Some(dir) = log_dir() else {
         return;
