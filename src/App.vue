@@ -359,8 +359,8 @@ function showIssue(block: number): void {
 }
 /* The catalog header has no search field, so it still fits in one row here. The local mode has one more button and keeps two. */
 @media (min-width: 1061px) and (max-width: 1130px) {
-  #app:not(:has(.workspace)) .topbar:has(.button.primary[aria-label="Скачать .filter"]) { flex-wrap: nowrap; gap: 12px; padding-inline: 16px; }
-  #app:not(:has(.workspace)) .topbar:has(.button.primary[aria-label="Скачать .filter"]) .market-rates { order: 0; flex-basis: auto; gap: 14px; padding-top: 0; margin-inline: 0 auto; }
+  #app:not(:has(.workspace)) .topbar:has(.button.primary.online-link) { flex-wrap: nowrap; gap: 12px; padding-inline: 16px; }
+  #app:not(:has(.workspace)) .topbar:has(.button.primary.online-link) .market-rates { order: 0; flex-basis: auto; gap: 14px; padding-top: 0; margin-inline: 0 auto; }
 }
 /* Tighter gaps keep the header with the copy button in one row. */
 @media (min-width: 1131px) and (max-width: 1500px) {
