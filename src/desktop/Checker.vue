@@ -12,6 +12,8 @@
       <p v-else :key="presses" class="keys" :class="{ hit: presses }"><kbd>{{ modifier }}</kbd><span>+</span><kbd>E</kbd></p>
     </section>
 
+    <small class="build">{{ build }}</small>
+
     <div ref="menu" class="menu" :class="{ open: opened, late: !info.snapshot || age > 30 }" @keydown.esc="opened = false">
       <button class="burger" aria-label="Меню" :aria-expanded="opened" @click="opened = !opened"><Menu :size="20" /></button>
       <div class="sheet" :class="{ shown: opened || scan === 'failed' || error }">
@@ -42,6 +44,8 @@ import { onMounted, onUnmounted, ref } from 'vue';
 
 import TomeArt from './TomeArt.vue';
 
+declare const __BUILD__: string;
+const build = __BUILD__;
 const modifier = navigator.userAgent.includes('Windows') ? 'Alt' : '⌥ Option';
 const info = ref({ supported: false, enabled: false, allowed: false, message: '', snapshot: null as [string, string] | null });
 const age = ref(0);
@@ -194,6 +198,7 @@ header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .idle .tome { animation-play-state: paused; }
 
 .action { display: flex; justify-content: center; padding: 6px 0 34px; }
+.build { position: absolute; inset: auto 0 10px; font-size: 10px; color: var(--steel); opacity: 0.55; }
 .keys { display: flex; justify-content: center; align-items: center; gap: 10px; }
 
 .menu { position: absolute; z-index: 2; top: 10px; right: 10px; }

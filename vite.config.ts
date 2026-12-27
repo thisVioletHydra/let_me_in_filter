@@ -5,6 +5,7 @@ import { studioLocal } from '#studio/studio-local';
 import { defineConfig, loadEnv } from 'vite';
 
 import process from 'node:process';
+import { execFileSync } from 'node:child_process';
 import vue from '@vitejs/plugin-vue';
 
 export default defineConfig(({ mode }): UserConfig => {
@@ -23,6 +24,10 @@ export default defineConfig(({ mode }): UserConfig => {
     return {
       root: 'desktop',
       publicDir: false,
+      // Shown under the hotkey, so an outdated install is visible at a glance.
+      define: {
+        __BUILD__: JSON.stringify(`${execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { encoding: 'utf8' }).trim()} · ${new Date().toLocaleDateString('ru-RU')}`),
+      },
       plugins: [vue()],
       build: {
         outDir: '../dist-desktop',
