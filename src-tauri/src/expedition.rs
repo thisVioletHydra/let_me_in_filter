@@ -211,7 +211,9 @@ fn rewards() {
         y: 0.2,
     });
     assert!(visible(&lines));
-    assert!(!visible(&lines[1..]));
+    // Without the title two known rewards are enough, one is not.
+    assert!(visible(&lines[1..]));
+    assert!(!visible(&lines[2..]));
     let rows = evaluate(&lines, &market);
     assert_eq!(rows.len(), 3);
     assert_eq!((rows[2].text.as_str(), rows[2].div), ("нет цены", None));
