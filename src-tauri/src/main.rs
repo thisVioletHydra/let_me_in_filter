@@ -10,6 +10,8 @@ mod frame;
 mod platform;
 #[cfg(any(target_os = "macos", windows))]
 mod pricing;
+#[cfg(any(target_os = "macos", windows))]
+mod update;
 #[tauri::command]
 fn diagnostics() -> serde_json::Value {
     #[cfg(any(target_os = "macos", windows))]
@@ -33,19 +35,28 @@ fn main() {
     let builder = builder.invoke_handler(tauri::generate_handler![
         diagnostics,
         engine::select_league,
-        platform::permission
+        platform::permission,
+        update::update_state,
+        update::update_apply
     ]);
     #[cfg(not(any(target_os = "macos", windows)))]
     let builder = builder.invoke_handler(tauri::generate_handler![diagnostics]);
+    #[cfg(any(target_os = "macos", windows))]
+    let builder = builder
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .setup(|app| {
+            #[cfg(windows)]
+            platform::setup(app.handle())?;
+            update::start(app.handle());
+            Ok(())
+        });
     // The hidden price overlay is a window too: closing the main one must quit.
     #[cfg(windows)]
-    let builder = builder
-        .setup(|app| Ok(platform::setup(app.handle())?))
-        .on_window_event(|window, event| {
-            if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
-                use tauri::Manager;
-                window.app_handle().exit(0);
-            }
-        });
+    let builder = builder.on_window_event(|window, event| {
+        if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
+            use tauri::Manager;
+            window.app_handle().exit(0);
+        }
+    });
     builder.run(tauri::generate_context!()).expect("Expedition");
 }

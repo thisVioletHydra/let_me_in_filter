@@ -14,6 +14,14 @@
 
     <small class="build">{{ build }}</small>
 
+    <div v-if="update.stage !== 'idle'" class="update" role="status">
+      <button v-if="update.stage === 'ready'" type="button" :title="`Версия ${update.version} скачана`" @click="invoke('update_apply')">Обновить</button>
+      <template v-else>
+        <span>{{ update.stage === 'installing' ? 'Ставлю…' : `${update.version} · ${update.percent}%` }}</span>
+        <progress max="100" :value="update.percent" />
+      </template>
+    </div>
+
     <div ref="menu" class="menu" :class="{ open: opened, late: !info.snapshot || age > 30 }" @keydown.esc="opened = false">
       <button class="burger" aria-label="Меню" :aria-expanded="opened" @click="opened = !opened"><Menu :size="20" /></button>
       <div class="sheet" :class="{ shown: opened || scan === 'failed' || error }">
@@ -50,7 +58,7 @@ const modifier = navigator.userAgent.includes('Windows') ? 'Alt' : '⌥ Option';
 const info = ref({ supported: false, enabled: false, allowed: false, message: '', snapshot: null as [string, string] | null });
 const age = ref(0);
 const error = ref('');
-const league = ref('Conquerors of Wraeclast');
+const league = ref(localStorage.getItem('league') ?? 'Conquerors of Wraeclast');
 let timer: number | undefined;
 // Visible answer to the hotkey: pressed → found | failed → rest.
 const scan = ref<'rest' | 'pressed' | 'found' | 'failed'>('rest');
@@ -68,6 +76,9 @@ function press(event: PointerEvent): void {
 }
 let calm: number | undefined;
 let unlisten: (() => void) | undefined;
+// A newer build downloads by itself; the button installs it and restarts.
+const update = ref({ stage: 'idle' as 'idle' | 'downloading' | 'ready' | 'installing', version: '', percent: 0 });
+let unlistenUpdate: (() => void) | undefined;
 
 function react(stage: typeof scan.value): void {
   window.clearTimeout(calm);
@@ -105,6 +116,11 @@ onMounted(async () => {
   timer = window.setInterval(refresh, 1500);
   await refresh();
 
+  if (info.value.supported) {
+    unlistenUpdate = await listen<typeof update.value>('update', event => (update.value = event.payload));
+    update.value = await invoke<typeof update.value>('update_state');
+  }
+
   // The app has one job, so the hotkey is armed as soon as capture is allowed.
   if (info.value.allowed && !info.value.enabled)
     await apply();
@@ -114,6 +130,7 @@ onUnmounted(() => {
   window.clearInterval(timer);
   window.clearTimeout(calm);
   unlisten?.();
+  unlistenUpdate?.();
 });
 
 window.addEventListener('blur', () => document.body.classList.add('idle'));
@@ -122,6 +139,7 @@ window.addEventListener('focus', () => document.body.classList.remove('idle'));
 async function apply(): Promise<void> {
   try {
     await invoke('select_league', { league: league.value });
+    localStorage.setItem('league', league.value);
     error.value = '';
     saved.value = true;
     window.setTimeout(() => (saved.value = false), 900);
@@ -202,6 +220,11 @@ header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .keys { display: flex; justify-content: center; align-items: center; gap: 10px; }
 
 .menu { position: absolute; z-index: 2; top: 10px; right: 10px; }
+.update { position: absolute; z-index: 1; top: 12px; left: 12px; display: grid; gap: 3px; justify-items: start; font-size: 11px; color: var(--steel-light); }
+.update progress { width: 92px; height: 4px; appearance: none; background: #16213a; border: 0; border-radius: 2px; overflow: hidden; }
+.update progress::-webkit-progress-bar { background: #16213a; }
+.update progress::-webkit-progress-value { background: var(--frost); }
+.checker .update button { padding: 3px 10px; font-size: 12px; }
 .checker .menu .burger { display: grid; place-items: center; width: 34px; height: 34px; margin-left: auto; padding: 0; background: none; border: 0; color: var(--steel); opacity: 0.35; transition: opacity 0.15s, color 0.15s, scale 0.08s; }
 .checker .menu .burger:hover, .checker .menu.open .burger { opacity: 1; color: var(--steel-light); }
 .sheet { position: absolute; top: 40px; right: 0; width: 280px; box-sizing: border-box; padding: 4px 12px; text-align: left; background: rgb(9 13 23 / 96%); border: 1px solid #334460; border-radius: 8px; visibility: hidden; opacity: 0; transition: opacity 0.15s, visibility 0.15s; }

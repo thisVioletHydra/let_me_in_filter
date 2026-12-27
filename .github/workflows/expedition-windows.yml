@@ -1,4 +1,4 @@
-name: Expedition for Windows
+name: Expedition releases
 on:
   push:
     branches: ['claude/project-thread-oe5eai', 'p/project-thread-nz6oy0']
@@ -6,7 +6,7 @@ on:
       - 'src-tauri/**'
       - 'desktop/**'
       - 'src/desktop/**'
-      - 'sh/expedition-windows-e2e.ps1'
+      - 'sh/expedition-*'
       - '.github/workflows/expedition-windows.yml'
   workflow_dispatch:
 permissions:
@@ -14,6 +14,9 @@ permissions:
 concurrency:
   group: expedition-windows-${{ github.ref }}
   cancel-in-progress: true
+# Every build gets a higher number, so installed programs see it as newer.
+env:
+  EXPEDITION_VERSION: 1.1.${{ github.run_number }}
 jobs:
   build:
     runs-on: windows-latest
@@ -27,7 +30,18 @@ jobs:
       - run: pnpm check:types
       - run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --locked
       - run: cargo test --manifest-path src-tauri/Cargo.toml --locked
-      - run: pnpm desktop:build
+      - name: Build
+        shell: bash
+        env:
+          PUBKEY: ${{ vars.EXPEDITION_UPDATE_PUBKEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+        run: |
+          node sh/expedition-release.mjs config
+          pnpm desktop:build --config ci.conf.json
+          mkdir -p out
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe out/Expedition-setup.exe
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe.sig out/Expedition-setup.exe.sig 2>/dev/null || true
       - name: Read a stand-in reward list and show prices
         shell: pwsh
         run: ./sh/expedition-windows-e2e.ps1 -App src-tauri/target/release/expedition.exe
@@ -58,32 +72,17 @@ jobs:
       - name: English client with both languages installed
         shell: pwsh
         run: ./sh/expedition-windows-e2e.ps1 -App src-tauri/target/release/expedition.exe
-      - name: Name the installer
-        shell: pwsh
-        run: Copy-Item src-tauri/target/release/bundle/nsis/*-setup.exe Expedition-setup.exe
+      - name: An older build updates itself to a newer one
+        run: node sh/expedition-update-e2e.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: expedition-windows
           path: |
-            Expedition-setup.exe
+            out
             e2e-en
             e2e-ru
           if-no-files-found: warn
-      # The site links to this fixed release, so its download address never changes.
-      - name: Publish the installer
-        if: github.ref_name != 'p/project-thread-nz6oy0'
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release view expedition-windows 2>$null
-          if ($LASTEXITCODE -ne 0) {
-            gh release create expedition-windows --target $env:GITHUB_SHA --latest=false --title 'Экспедиция для Windows' --notes 'Цены наград Runeshape Combinations по Alt+E. Установщик не подписан: в SmartScreen нажмите «Подробнее» → «Выполнить в любом случае».'
-          }
-          gh release upload expedition-windows Expedition-setup.exe --clobber
-          if ($LASTEXITCODE -ne 0) { exit 1 }
-  # The Windows code sits next to the Mac one: make sure the Mac build still compiles.
   mac:
     runs-on: macos-latest
     steps:
@@ -94,4 +93,50 @@ jobs:
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
       - run: cargo test --manifest-path src-tauri/Cargo.toml --locked
-      - run: pnpm desktop:build --bundles app
+      - name: Build
+        env:
+          PUBKEY: ${{ vars.EXPEDITION_UPDATE_PUBKEY }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+        run: |
+          node sh/expedition-release.mjs config
+          pnpm desktop:build --bundles app --config ci.conf.json
+          mkdir -p out
+          built=src-tauri/target/release/bundle/macos
+          cp $built/*.app.tar.gz out/Expedition.app.tar.gz 2>/dev/null || true
+          cp $built/*.app.tar.gz.sig out/Expedition.app.tar.gz.sig 2>/dev/null || true
+      - name: An older build updates itself to a newer one
+        run: node sh/expedition-update-e2e.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: expedition-mac
+          path: out
+          if-no-files-found: ignore
+  # The site links to this fixed release, so its download address never changes.
+  publish:
+    needs: [build, mac]
+    # GitHub sometimes has no free Mac: Windows is published anyway.
+    if: always() && needs.build.result == 'success' && github.ref_name != 'p/project-thread-nz6oy0'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: expedition-windows
+          path: built
+      - uses: actions/download-artifact@v4
+        if: needs.mac.result == 'success'
+        # Without the update key the Mac job has no package to hand over.
+        continue-on-error: true
+        with:
+          name: expedition-mac
+          path: built/out
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node sh/expedition-release.mjs latest built/out
+          gh release view expedition-windows >/dev/null 2>&1 ||
+            gh release create expedition-windows --target "$GITHUB_SHA" --latest=false --title 'Экспедиция' --notes 'Цены наград экспедиции поверх игры.'
+          # The list of versions goes last, when the packages it names are already there.
+          find built/out -type f ! -name latest.json ! -name '*.sig' -print0 | xargs -0 gh release upload expedition-windows --clobber
+          if [ -f built/out/latest.json ]; then gh release upload expedition-windows built/out/latest.json --clobber; fi

@@ -26,7 +26,7 @@ export default defineConfig(({ mode }): UserConfig => {
       publicDir: false,
       // Shown under the hotkey, so an outdated install is visible at a glance.
       define: {
-        __BUILD__: JSON.stringify(`${childProcess.execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { encoding: 'utf8' }).trim()} · ${new Date().toLocaleDateString('ru-RU')}`),
+        __BUILD__: JSON.stringify(`${process.env.EXPEDITION_VERSION ? `${process.env.EXPEDITION_VERSION} · ` : ''}${childProcess.execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { encoding: 'utf8' }).trim()} · ${new Date().toLocaleDateString('ru-RU')}`),
       },
       plugins: [vue()],
       build: {
