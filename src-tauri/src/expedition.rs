@@ -100,10 +100,21 @@ fn reward(text: &str) -> Option<(u16, &str)> {
     {
         return Some((count, unnoted(name)));
     }
-    let text = unnoted(text);
-    let start = text.trim_end_matches(digit).len();
-    let name = text[..start].trim_end().strip_suffix(TIMES)?;
-    Some((count(&text[start..])?, name.trim()))
+    let bare = unnoted(text);
+    let start = bare.trim_end_matches(digit).len();
+    if let Some(name) = bare[..start].trim_end().strip_suffix(TIMES)
+        && let Some(count) = count(&bare[start..])
+    {
+        return Some((count, name.trim()));
+    }
+    // The Russian client writes the stack after the name: "Древняя руна тлена (1)".
+    let (name, stack) = text.strip_suffix(')')?.rsplit_once('(')?;
+    Some((count(stack.trim())?, unnoted(name)))
+}
+/// A reward that is a kind of item, not one item: it has no price of its own.
+fn any_of_a_kind(text: &str) -> bool {
+    let read = plain(text);
+    read.starts_with("уникальн") || read.starts_with("unique")
 }
 fn unnoted(name: &str) -> &str {
     let name = name.trim();
@@ -169,13 +180,26 @@ fn price(name: &str, market: &Market) -> Option<f64> {
 /// One row per reward. A reward with no quote says so instead of leaving a gap.
 /// Only the dearest row is marked; of equal ones, the first.
 pub fn evaluate(lines: &[Line], market: &Market) -> Vec<Row> {
-    let values: Vec<(&Line, Option<f64>)> = lines
+    let mut values: Vec<(&Line, Option<f64>)> = lines
         .iter()
-        .filter_map(|line| {
-            let (q, name) = reward(&line.text).filter(|(q, _)| *q > 0)?;
-            Some((line, price(name, market).map(|unit| unit * f64::from(q))))
+        .filter_map(|line| match reward(&line.text) {
+            Some((q, name)) if q > 0 => {
+                Some((line, price(name, market).map(|unit| unit * f64::from(q))))
+            }
+            _ => any_of_a_kind(&line.text).then_some((line, None)),
         })
         .collect();
+    // The list is right aligned: text ending elsewhere on the screen is not one of its rows.
+    let mut edges: Vec<f64> = values
+        .iter()
+        .filter(|(_, value)| value.is_some())
+        .map(|(line, _)| line.x)
+        .collect();
+    edges.sort_by(f64::total_cmp);
+    match edges.get(edges.len() / 2) {
+        Some(&edge) => values.retain(|(line, v)| v.is_some() || (line.x - edge).abs() < 0.02),
+        None => values.retain(|(line, _)| reward(&line.text).is_some()),
+    }
     let max = values.iter().filter_map(|(_, v)| *v).fold(0., f64::max);
     let best = values.iter().position(|(_, v)| *v == Some(max));
     values
@@ -244,6 +268,15 @@ fn russian() {
     assert_eq!(reward("14х Сфера хаоса"), Some((14, "Сфера хаоса")));
     assert_eq!(reward("Сфера хаоса ×14"), Some((14, "Сфера хаоса")));
     assert_eq!(reward("1x Сфера хаоса (3)"), Some((1, "Сфера хаоса")));
+    assert_eq!(
+        reward("Древняя руна тлена (l)"),
+        Some((1, "Древняя руна тлена"))
+    );
+    assert_eq!(
+        reward("Неогранённый камень умения (Уровень 19) (2)"),
+        Some((2, "Неогранённый камень умения (Уровень 19)"))
+    );
+    assert_eq!(reward("Древняя руна тлена"), None);
     // Latin "C", "a" and "c" inside Russian words.
     assert_eq!(price("Cфера хaоcа", &market), Some(0.01));
     assert_eq!(price("Студеный расплав", &market), Some(0.5));

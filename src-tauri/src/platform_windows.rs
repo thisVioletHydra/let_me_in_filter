@@ -16,8 +16,8 @@ use windows::Storage::Streams::DataWriter;
 use windows::Win32::Foundation::{HWND, POINT, RECT};
 use windows::Win32::Graphics::Gdi::{
     BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CAPTUREBLT, ClientToScreen, CreateCompatibleDC,
-    CreateDIBSection, DIB_RGB_COLORS, DeleteDC, DeleteObject, GetDC, HALFTONE, ReleaseDC, SRCCOPY,
-    SelectObject, SetStretchBltMode, StretchBlt,
+    CreateDIBSection, DIB_RGB_COLORS, DeleteDC, DeleteObject, GetDC, HALFTONE, HDC, ReleaseDC,
+    SRCCOPY, SelectObject, SetStretchBltMode, StretchBlt,
 };
 use windows::Win32::System::WinRT::{RO_INIT_MULTITHREADED, RoInitialize};
 use windows::Win32::UI::WindowsAndMessaging::{GetClientRect, GetForegroundWindow, GetWindowTextW};
@@ -88,8 +88,14 @@ fn game() -> Option<(u32, RECT)> {
 
 /// Copies a screen area into BGRA pixels, scaled to `width` × `height`.
 fn grab(area: RECT, width: i32, height: i32) -> Option<Vec<u8>> {
+    let screen = unsafe { GetDC(None::<HWND>) };
+    let pixels = copy(screen, area, width, height);
+    unsafe { ReleaseDC(None, screen) };
+    pixels
+}
+
+fn copy(screen: HDC, area: RECT, width: i32, height: i32) -> Option<Vec<u8>> {
     unsafe {
-        let screen = GetDC(None::<HWND>);
         let memory = CreateCompatibleDC(Some(screen));
         let info = BITMAPINFO {
             bmiHeader: BITMAPINFOHEADER {
@@ -133,7 +139,6 @@ fn grab(area: RECT, width: i32, height: i32) -> Option<Vec<u8>> {
             let _ = DeleteObject(bitmap.into());
         }
         let _ = DeleteDC(memory);
-        ReleaseDC(None, screen);
         pixels
     }
 }
@@ -176,18 +181,39 @@ fn recognize(
     )?;
     let mut lines = Vec::new();
     for line in engine.RecognizeAsync(&bitmap)?.join()?.Lines()? {
-        let (mut right, mut top, mut bottom) = (0f32, f32::MAX, 0f32);
+        // The OCR joins text at the same height across the screen, such as a list row
+        // and a tooltip beside it: a gap wider than the letters are tall splits them.
+        let mut piece: Option<(String, f32, f32, f32)> = None;
+        let mut push = |(text, right, top, bottom): (String, f32, f32, f32)| {
+            lines.push(Line {
+                text,
+                x: f64::from(right) / f64::from(width),
+                y: f64::from(top + bottom) / 2. / f64::from(height),
+            });
+        };
         for word in line.Words()? {
             let r = word.BoundingRect()?;
-            right = right.max(r.X + r.Width);
-            top = top.min(r.Y);
-            bottom = bottom.max(r.Y + r.Height);
+            let text = word.Text()?.to_string();
+            match &mut piece {
+                Some((joined, right, top, bottom))
+                    if r.X - *right <= 2. * (*bottom - *top).max(r.Height) =>
+                {
+                    joined.push(' ');
+                    joined.push_str(&text);
+                    *right = r.X + r.Width;
+                    *top = top.min(r.Y);
+                    *bottom = bottom.max(r.Y + r.Height);
+                }
+                _ => {
+                    if let Some(done) = piece.replace((text, r.X + r.Width, r.Y, r.Y + r.Height)) {
+                        push(done);
+                    }
+                }
+            }
         }
-        lines.push(Line {
-            text: line.Text()?.to_string(),
-            x: f64::from(right) / f64::from(width),
-            y: f64::from(top + bottom) / 2. / f64::from(height),
-        });
+        if let Some(done) = piece {
+            push(done);
+        }
     }
     Ok(lines)
 }
@@ -215,6 +241,38 @@ fn keep_frame(pixels: &[u8], width: i32, height: i32) {
     let _ = file.write_all(&head).and_then(|()| file.write_all(pixels));
 }
 
+/// Small interface text reads better enlarged, up to the largest image the OCR takes.
+fn scaled(width: i32, height: i32) -> Result<(i32, i32), String> {
+    let limit = f64::from(OcrEngine::MaxImageDimension().map_err(|e| e.message())?);
+    let scale = (limit / f64::from(width.max(height))).min(2.);
+    Ok((
+        (f64::from(width) * scale) as i32,
+        (f64::from(height) * scale) as i32,
+    ))
+}
+
+/// Reads the picture with each language until one shows the reward list.
+fn read(
+    engines: &[(usize, OcrEngine)],
+    pixels: &[u8],
+    width: i32,
+    height: i32,
+) -> Result<(Vec<Line>, bool), String> {
+    let mut lines = Vec::new();
+    for (language, engine) in engines {
+        let found = recognize(engine, pixels, width, height).map_err(|_| "Ошибка OCR")?;
+        if crate::expedition::visible(&found) {
+            LAST.store(*language, Ordering::SeqCst);
+            return Ok((found, true));
+        }
+        // The log keeps the first reading when neither language finds the list.
+        if lines.is_empty() {
+            lines = found;
+        }
+    }
+    Ok((lines, false))
+}
+
 /// A quiet capture follows prices already on screen: no placeholder and no saved frame.
 pub fn capture(quiet: bool) -> Result<Frame, String> {
     let engines = engines()?;
@@ -223,27 +281,10 @@ pub fn capture(quiet: bool) -> Result<Frame, String> {
         show(id, badge("Читаю награды…"), 8.);
     }
     let started = Instant::now();
-    let (w, h) = (area.right - area.left, area.bottom - area.top);
-    // Small interface text reads better enlarged, up to the largest image the OCR takes.
-    let limit = OcrEngine::MaxImageDimension().map_err(|e| e.message())? as f64;
-    let scale = (limit / f64::from(w.max(h))).min(2.);
-    let (width, height) = ((f64::from(w) * scale) as i32, (f64::from(h) * scale) as i32);
+    let (width, height) = scaled(area.right - area.left, area.bottom - area.top)?;
     let pixels = grab(area, width, height).ok_or("Не удалось снять окно PoE 2")?;
     let capture_ms = started.elapsed().as_millis() as u64;
-    let mut lines = Vec::new();
-    let mut listed = false;
-    for (language, engine) in &engines {
-        let read = recognize(engine, &pixels, width, height).map_err(|_| "Ошибка OCR")?;
-        listed = crate::expedition::visible(&read);
-        // The log keeps the first reading when neither language finds the list.
-        if listed || lines.is_empty() {
-            lines = read;
-        }
-        if listed {
-            LAST.store(*language, Ordering::SeqCst);
-            break;
-        }
-    }
+    let (lines, listed) = read(&engines, &pixels, width, height)?;
     let ocr_ms = started.elapsed().as_millis() as u64 - capture_ms;
     if !quiet {
         keep_frame(&pixels, width, height);
@@ -337,3 +378,63 @@ pub fn permitted() -> bool {
 }
 #[tauri::command]
 pub fn permission() {}
+
+/// A real screenshot of the Russian client through the same scaling and OCR as a capture.
+/// `EXPEDITION_SHOTS` lists BMP files; CI makes them from `tests-data/`.
+#[test]
+#[ignore = "needs Russian OCR and EXPEDITION_SHOTS"]
+fn screenshot() {
+    use windows::Win32::UI::WindowsAndMessaging::{
+        IMAGE_BITMAP, LR_CREATEDIBSECTION, LR_LOADFROMFILE, LoadImageW,
+    };
+    let market = crate::pricing::parse(include_str!("../../pages-data/market.json"))
+        .unwrap()
+        .market;
+    let shots = std::env::var("EXPEDITION_SHOTS").unwrap();
+    for path in shots.split(';') {
+        let (w, h): (i32, i32) = if path.contains("4k") {
+            (3840, 2160)
+        } else {
+            (1920, 1080)
+        };
+        let (width, height) = scaled(w, h).unwrap();
+        let pixels = unsafe {
+            let picture = LoadImageW(
+                None,
+                &HSTRING::from(path),
+                IMAGE_BITMAP,
+                0,
+                0,
+                LR_LOADFROMFILE | LR_CREATEDIBSECTION,
+            )
+            .unwrap();
+            let source = CreateCompatibleDC(None);
+            SelectObject(source, windows::Win32::Graphics::Gdi::HGDIOBJ(picture.0));
+            let area = RECT {
+                left: 0,
+                top: 0,
+                right: w,
+                bottom: h,
+            };
+            copy(source, area, width, height).unwrap()
+        };
+        let (lines, listed) = read(&engines().unwrap(), &pixels, width, height).unwrap();
+        println!("=== {path}: {width}x{height}, list found: {listed}");
+        for line in &lines {
+            println!("{:.3} {:.3} {}", line.x, line.y, line.text);
+        }
+        let rows = crate::expedition::evaluate(&lines, &market);
+        let json = serde_json::to_value(&rows).unwrap();
+        println!("{json}");
+        let rows = json.as_array().unwrap();
+        // Six runes with prices and the unique jewellery row without one, top to bottom.
+        assert_eq!(rows.len(), 7, "{path}");
+        for (i, row) in rows.iter().enumerate() {
+            let y = row["y"].as_f64().unwrap() * 1080.;
+            let expected = 172. + 47.3 * i as f64;
+            assert!((y - expected).abs() < 12., "{path}: row {i} at {y}");
+            assert!((row["x"].as_f64().unwrap() - 0.279).abs() < 0.01, "{path}");
+            assert_eq!(row["div"].is_null(), i == 6, "{path}: row {i}");
+        }
+    }
+}

@@ -24,14 +24,14 @@ struct Quote {
     divines: f64,
     gem_level: Option<u8>,
 }
-struct Cached {
+pub(crate) struct Cached {
     league: String,
     at: String,
-    market: Market,
+    pub(crate) market: Market,
 }
 static CACHE: Mutex<Option<Arc<Cached>>> = Mutex::new(None);
 
-fn parse(body: &str) -> Option<Cached> {
+pub(crate) fn parse(body: &str) -> Option<Cached> {
     let snapshot: Snapshot = serde_json::from_str(body).ok()?;
     let mut prices = HashMap::new();
     for quote in snapshot.quotes {

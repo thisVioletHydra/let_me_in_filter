@@ -32,7 +32,7 @@ $game.Location = New-Object System.Drawing.Point(20, 20)
 $y = 40
 $list = if ($Client -eq 'ru') {
   # No title: the rows alone must be enough.
-  '3x Сфера царей', '1x Сфера хаоса', '1x Божественная сфера', '2x Сфера возвышения'
+  'Сфера царей (3)', 'Сфера хаоса (1)', 'Божественная сфера (1)', 'Сфера возвышения (2)'
 } else {
   'Runeshape Combinations', '3x Regal Orb', '1x Chaos Orb', '1x Divine Orb', '2x Exalted Orb'
 }
