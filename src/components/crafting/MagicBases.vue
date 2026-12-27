@@ -28,7 +28,7 @@
             <h2>{{ special.title }}</h2>
             <p>{{ special.note }}</p>
             <CraftTree :key="current" :root="special.root" :market="market" :sprite-for="spriteFor" />
-            <PhysLinks v-if="phys" :base="phys" :league="league" :source="special.source" />
+            <PhysLinks v-if="phys ?? current === khanda.base" :base="phys ?? khanda" :league="league" :source="special.source" />
           </template>
           <template v-else>
           <h2>{{ routes.length > 1 ? 'Выбор стратегии' : 'Стратегия' }}</h2>
@@ -111,7 +111,7 @@ import type { CraftNode } from '../../data/craft-trees.ts';
 import { extractItem } from '#studio/preview/extractor';
 import { AlertTriangle, ChevronDown, ClipboardPaste, Copy, Diamond, ExternalLink, Scan, Share2, Star } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
-import { craftTrees, physBases, physTree } from '../../data/craft-trees.ts';
+import { craftTrees, khanda, khandaTree, physBases, physTree } from '../../data/craft-trees.ts';
 import { baseRecipe } from '../../studio/crafting/base-recipe.ts';
 import { craftNumbers } from '../../studio/crafting/earnings.ts';
 import { recipeTree } from '../../studio/crafting/recipe-tree.ts';
@@ -168,15 +168,17 @@ const physRoute = computed(() => phys.value ? physTree(phys.value) : undefined);
 // У этих баз нет других рецептов, поэтому дерево занимает всю страницу.
 const special = computed(() => {
   if (current.value === crossbow.base) return craftTrees[0];
+  if (current.value === khanda.base) return khandaTree;
 
   return bases.some(row => row.base === current.value) ? undefined : physRoute.value;
 });
-const parsed = computed(() => extractItem(raw.value, [...bases, ...targets, ...physBases, crossbow].flatMap(base => [base.base, base.ru])));
+const parsed = computed(() => extractItem(raw.value, [...bases, ...targets, ...physBases, crossbow, khanda].flatMap(base => [base.base, base.ru])));
 const target = computed(() => targets.find(row => row.base === parsed.value?.base || row.ru === parsed.value?.base));
 const match = computed(() => bases.find(base => base.base === parsed.value?.base || base.ru === parsed.value?.base));
 const active = computed(() => bases.find(row => row.base === current.value) ?? bases[0]);
 const single = computed(() => targets.find(row => row.base === current.value) ?? essenceCrafts.find(row => row.name === current.value));
 const item = computed(() => {
+  if (current.value === khanda.base) return khanda;
   if (special.value) return phys.value ?? crossbow;
 
   return targets.find(row => row.base === current.value) ?? active.value;
@@ -272,13 +274,13 @@ const share = useRecipeLink({
   mode,
   general,
   routes,
-  names: [...bases, ...targets, ...physBases, crossbow].map(row => row.base),
+  names: [...bases, ...targets, ...physBases, crossbow, khanda].map(row => row.base),
   select: name => selectBase(name, false),
   copy: text => void copy(text),
 });
 
 watch(parsed, result => {
-  const base = match.value ?? target.value ?? physBases.find(row => row.base === parsed.value?.base || row.ru === parsed.value?.base);
+  const base = match.value ?? target.value ?? [...physBases, khanda].find(row => row.base === parsed.value?.base || row.ru === parsed.value?.base);
 
   if (base) selectBase(base.base, result?.sample.rarity === 'Normal');
 }, { immediate: true });
@@ -320,6 +322,8 @@ const message = computed(() => {
   if (item === null || item === undefined) return 'Вставь описание целиком, включая редкость и уровень.';
 
   if (item.sample.corrupted) return 'Осквернённая база не подходит.';
+
+  if (current.value === khanda.base) return 'Это Khanda. Порядок крафта ниже, цен на неё в расчёте нет.';
 
   if (phys.value && base === undefined) return 'Подходит по базе. Нужен уровень предмета ' + phys.value.level + '+ и % физического урона T1–T3.';
 

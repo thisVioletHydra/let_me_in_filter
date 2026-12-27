@@ -10,9 +10,12 @@ const storageKey = 'loot.craft-bases.skip.v1';
 // Highlighted until the visitor decides otherwise: the finished item sells for at least this and the craft pays off.
 export const minSaleDiv = 1;
 
+// Bases the owner collects although there are no prices to count their craft with.
+export const unpricedBases = ['Khanda'];
+
 // Every base the filter can frame for crafting. A test keeps the list and the filter together.
-export const filterBases = earnings.map(row => row.base);
-export const defaultBases = earnings.filter(row => row.sale >= minSaleDiv && row.net > 0).map(row => row.base);
+export const filterBases = [...earnings.map(row => row.base), ...unpricedBases];
+export const defaultBases = [...earnings.filter(row => row.sale >= minSaleDiv && row.net > 0).map(row => row.base), ...unpricedBases];
 const defaultSkipped = filterBases.filter(base => !defaultBases.includes(base));
 
 // Unticked bases stay in the file as a commented out twin of their rule, so that they can be ticked again.

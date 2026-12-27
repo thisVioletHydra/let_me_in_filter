@@ -187,3 +187,64 @@ export function physTree({ base, ru, level, melee, source }: typeof physBases[nu
     },
   };
 }
+
+// Редкий двуручный меч. Порядок взят из гайда под Greatsword, свойства у двуручных мечей общие (PoE2DB).
+export const khanda = { base: 'Khanda', ru: 'Кханда', kind: 'sword', level: 81, hint: 'Редкий физ. меч под крафт' };
+
+export const khandaTree: CraftTree = {
+  title: 'Khanda · редкий физический меч',
+  note: 'Быстрый двуручный меч, удары разрушают броню. По урону самой базы Greatsword и Holy Longsword чуть сильнее. Цен на готовую Khanda у нас нет: окупится ли крафт, не посчитано.',
+  source: 'https://note.com/poe2note/n/n5ca2a43bf9f9?hl=en',
+  root: {
+    id: 'base',
+    use: [],
+    art: 'magic-bases/Khanda.webp',
+    title: 'Синяя Khanda',
+    result: 'Уровень предмета 81+, с префиксом % физического урона.',
+    find: [{ EN: '(135–179)% increased Physical Damage', RU: '(135–179)% увеличение физического урона' }],
+    details: [
+      'Купи синюю или сделай из белой: Perfect Orb of Transmutation и Perfect Orb of Augmentation.',
+      '170–179% выпадает только с 82 уровня предмета.',
+      'Нет % физического урона: продолжать незачем.',
+    ],
+    branches: [{ when: 'Шаг 1', node: {
+      id: 'essence',
+      use: ['Greater Essence of Abrasion'],
+      result: 'Станет редким, добавится плоский физический урон от 21–32 до 36–54.',
+      details: [
+        'ПКМ по сущности, потом ЛКМ по мечу.',
+        'Если на мече уже есть плоский физический урон, эта сущность не подойдёт.',
+      ],
+      branches: [{ when: 'Шаг 2', node: {
+        id: 'jawbone',
+        use: ['Omen of Sinistral Necromancy', 'Preserved Jawbone'],
+        result: 'Добавит осквернённый префикс. Выбери его в Well of Souls.',
+        details: ['Сначала активируй предзнаменование, чтобы добавился именно префикс.'],
+        branches: [{ when: 'Шаг 3', node: {
+          id: 'suffixes',
+          use: ['Omen of Greater Exaltation', 'Greater Exalted Orb'],
+          result: 'Два свойства разом. Ищем скорость атаки, уровни умений ближнего боя, крит.',
+          details: ['Свободный суффикс потом добивай обычным Exalted Orb.'],
+          branches: [
+            { when: 'Достаточно', node: {
+              id: 'done', use: [], title: 'Забираем', tone: 'good',
+              result: 'Вставь руны на % физического урона (Greater Iron Rune, 18%).',
+              details: [
+                'Гнёзда добавляет Artificer\'s Orb. Третье гнездо даёт только осквернение, а оно может испортить меч.',
+                'Перед Vaal Orb проверь цену похожих мечей.',
+              ],
+            } },
+            { when: 'Хочешь +3 к атакам', node: {
+              id: 'battle', use: ['Omen of Dextral Crystallisation', 'Perfect Essence of Battle'],
+              result: 'Заменит случайный суффикс на +3 к уровню всех умений атак.',
+              details: [
+                'На вещи одно ремесленное свойство. Для второго сначала нужна руна Astrid\'s Creativity в гнезде.',
+                'Предзнаменование бережёт префиксы: активируй его до сущности.',
+              ],
+            } },
+          ],
+        } }],
+      } }],
+    } }],
+  },
+};

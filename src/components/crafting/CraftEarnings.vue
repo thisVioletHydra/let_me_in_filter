@@ -49,11 +49,16 @@
             </td>
             <td v-else>—</td>
           </tr>
+          <tr v-for="base in unpricedBases" :key="base">
+            <td><input type="checkbox" :checked="selected.includes(base)" :aria-label="'Собирать ' + base" @change="toggle(base)"></td>
+            <td><button class="name" @click="emit('choose', base)"><span class="art"><img draggable="false" alt="" :src="art(base)"></span>{{ base }}</button></td>
+            <td colspan="3"><small class="thin">цен нет, прибыль не посчитана</small></td>
+          </tr>
         </tbody>
       </table>
     </div>
     <p>Расчёт по самым дешёвым объявлениям на {{ craftPriced }}, это не продажи. Где лотов меньше 10, цене веры мало. Шансы исходов приняты равными.</p>
-    <p>Снятые синие базы на картах скрываются. Галочки действуют на «Скачать .filter». В общем онлайн-фильтре всегда набор «От {{ minSaleDiv }} Div»: продажа от {{ minSaleDiv }} Div и крафт в плюсе.</p>
+    <p>Снятые синие базы на картах скрываются. Галочки действуют на «Скачать .filter». В общем онлайн-фильтре всегда набор «От {{ minSaleDiv }} Div»: продажа от {{ minSaleDiv }} Div и крафт в плюсе, плюс {{ unpricedBases.join(', ') }}.</p>
   </section>
 </template>
 
@@ -64,7 +69,7 @@ import { craftPriced } from '../../data/price-dates.ts';
 import { earnings } from '../../studio/crafting/earnings.ts';
 import { div } from '../../studio/crafting/materials.ts';
 import StatCard from '../shared/StatCard.vue';
-import { defaultBases, filterBases, minSaleDiv, saveCraftBases, skippedCraftBases } from '../../studio/rules/craft-bases.ts';
+import { defaultBases, filterBases, minSaleDiv, saveCraftBases, skippedCraftBases, unpricedBases } from '../../studio/rules/craft-bases.ts';
 
 defineProps<{ snapshot: boolean }>();
 const emit = defineEmits<{ choose: [name: string] }>();

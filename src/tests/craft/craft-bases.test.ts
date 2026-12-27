@@ -21,7 +21,7 @@ const drop: Drop = {
   identified: true,
 };
 
-const published = ['Attuned Wand', 'Blacksteel Sabatons', 'Dragonscale Boots', 'Elaborate Sandals', 'Ornate Knife', 'Plate Piercer', 'Siphoning Wand'];
+const published = ['Attuned Wand', 'Blacksteel Sabatons', 'Dragonscale Boots', 'Elaborate Sandals', 'Khanda', 'Ornate Knife', 'Plate Piercer', 'Siphoning Wand'];
 const all = [...published, 'Dueling Wand', 'Gemini Bow'].sort();
 
 for (const path of ['../../filter/data/originFilter.filter', '../../../pages-data/let_me_in.filter']) {
