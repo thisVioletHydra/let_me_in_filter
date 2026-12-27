@@ -31,10 +31,19 @@ function trade(row: Row) {
 }
 
 // 26.12.2026: 1 Div was 25.7 Chaos, the same day the prices were read.
-const chaos = (price: Row['price']) => price.currency === 'divine' ? price.amount * 25.7 : price.amount;
+const divines = (price: Row['price']) => price.currency === 'divine' ? price.amount : price.amount / 25.7;
+
+// How many times a tablet with these properties costs more than an ordinary tablet of its type.
+// It is frozen at the day it was measured, so it ages slower than a price does.
+const multiplier = (row: Row) => divines(row.price) / (snapshot.base.divine as Record<string, number>)[row.item];
+
+// From this many times «Все хотят», then «Хорошо берут», the rest is «Мусор».
+export const wanted = 20;
+export const liked = 8;
 
 export const topRows = snapshot.rows
-  .map(row => ({ ...row, url: trade(row), chaos: chaos(row.price) }))
-  .sort((a, b) => b.chaos - a.chaos);
+  .map(row => ({ ...row, url: trade(row), times: multiplier(row) }))
+  .sort((a, b) => b.times - a.times);
 
 export const topDate = snapshot.date;
+export const storedBase: { chaos: number, divine: Record<string, number> } = snapshot.base;

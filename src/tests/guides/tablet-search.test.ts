@@ -84,9 +84,19 @@ test('every ranked property has its English game wording', () => {
 
 test('the expensive list stays within two prefixes and two suffixes and lights its own tablet', () => {
   for (const [index, row] of topRows.entries()) {
-    assert.ok(index === 0 || topRows[index - 1].chaos >= row.chaos);
+    assert.ok(index === 0 || topRows[index - 1].times >= row.times);
     assert.ok(row.mods.filter(mod => isPrefix(mod.stat)).length <= 2);
     assert.ok(row.mods.filter(mod => !isPrefix(mod.stat)).length <= 2);
     for (const query of Object.values(row.regex)) assert.ok(query.length <= 250, query);
   }
+});
+
+test('the common search lights wanted pairs and not their halves', () => {
+  const runic = 'Веризиевые реликты с +30% шансом получить дополнительное руническое свойство';
+  const random = 'Карта обладает 1 дополнительными случайными свойствами';
+
+  assert.ok(lights(universalTabletQuery('RU'), ['Плитка Экспедиции', runic, random]));
+  assert.ok(lights(universalTabletQuery('RU'), ['Заражённая плитка', random]));
+  assert.equal(lights(universalTabletQuery('RU'), ['Плитка Экспедиции', runic]), false);
+  assert.equal(lights(universalTabletQuery('RU'), ['Плитка Ритуала', random]), false);
 });
