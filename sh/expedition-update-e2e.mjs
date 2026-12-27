@@ -10,7 +10,8 @@ import path from 'node:path';
 import process from 'node:process';
 
 const windows = process.platform === 'win32';
-const work = await fsPromises.mkdtemp(path.join(os.tmpdir(), 'update-'));
+// The updater refuses to run from a symlinked path, and the Mac temp folder is one.
+const work = await fsPromises.realpath(await fsPromises.mkdtemp(path.join(os.tmpdir(), 'update-')));
 const bundle = 'src-tauri/target/release/bundle';
 const run = (command, env = {}) => childProcess.execSync(command, { stdio: 'inherit', env: { ...process.env, ...env } });
 const read = command => childProcess.execSync(command, { encoding: 'utf8' }).trim();
