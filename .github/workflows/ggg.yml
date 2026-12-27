@@ -1,0 +1,60 @@
+# Заливает опубликованный фильтр в аккаунт на pathofexile2.com после каждой публикации сайта.
+# Отдельно от деплоя: отказ GGG виден красным запуском, но не мешает сайту.
+name: Upload filter to GGG
+
+on:
+  workflow_run:
+    workflows: ["Deploy static content to Pages"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Залить, даже если правила не изменились
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+# Ключ GGG меняется при каждом продлении: два запуска сразу его сломают.
+concurrency:
+  group: ggg
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    # Секреты доступны только этому окружению, а оно — только ветке main.
+    environment: ggg
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          package-manager-cache: false
+      - name: Restore the renewed key
+        uses: actions/cache/restore@v4
+        with:
+          path: .ggg-state
+          key: ggg-state-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ggg-state-
+      - name: Upload
+        run: node sh/ggg-upload.mjs ${{ inputs.force && 'force' || '' }}
+        env:
+          TZ: Asia/Bishkek
+          GITHUB_TOKEN: ${{ github.token }}
+          GGG_STATE_FILE: .ggg-state
+          GGG_STATE_KEY: ${{ secrets.GGG_STATE_KEY }}
+          GGG_REFRESH: ${{ secrets.GGG_REFRESH }}
+          GGG_COOKIE: ${{ secrets.GGG_COOKIE }}
+      # The old key stops working once renewed, so it is saved even when the upload fails.
+      - name: Save the renewed key
+        if: always() && hashFiles('.ggg-state') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .ggg-state
+          key: ggg-state-${{ github.run_id }}-${{ github.run_attempt }}

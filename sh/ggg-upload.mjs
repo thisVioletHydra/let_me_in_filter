@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-// Заливает опубликованный фильтр в аккаунт владельца на pathofexile2.com без браузера (только macOS).
-// Ключ обновления лежит в Связке ключей: `node ggg-upload.mjs login`, дальше `node ggg-upload.mjs`.
+// Заливает опубликованный фильтр в аккаунт владельца на pathofexile2.com без браузера.
+// Штатно запускается из .github/workflows/ggg.yml. Локально (macOS) ключ лежит в Связке ключей: `node ggg-upload.mjs login`.
 // Использует внутреннее API сайта GGG: оно не документировано и может измениться без предупреждения.
 import childProcess from 'node:child_process';
-import process from 'node:process';
 import buffer from 'node:buffer';
+import crypto from 'node:crypto';
+import fsPromises from 'node:fs/promises';
+import process from 'node:process';
 
 const origin = 'https://pathofexile2.com';
 const filterUrl = `${origin}/internal-api/item-filters/3r6EYvIX`;
@@ -14,8 +16,40 @@ const service = 'poe2-ggg-refresh';
 const cookieService = 'poe2-ggg-cookie';
 const sessionService = 'poe2-ggg-session';
 const agent = 'let-me-in-filter-upload';
+// В CI вместо Связки ключей: ключи из секретов, а новый ключ после продления — в зашифрованном файле.
+const stateFile = process.env.GGG_STATE_FILE;
+const seedNames = new Map([[service, 'GGG_REFRESH'], [cookieService, 'GGG_COOKIE']]);
 
-function readKey(name = service) {
+const seedHash = () => crypto.createHash('sha256').update(process.env.GGG_REFRESH ?? '').digest('hex');
+const stateKey = () => buffer.Buffer.from(process.env.GGG_STATE_KEY ?? '', 'base64');
+
+// Пустая строка, если файла нет или секрет GGG_REFRESH с тех пор заменили: тогда берётся он.
+async function readState() {
+  const saved = await fsPromises.readFile(stateFile, 'utf8').catch((error) => {
+    if (error.code === 'ENOENT') return '{}';
+
+    throw error;
+  });
+  const { seed, iv, tag, data } = JSON.parse(saved);
+  if (seed !== seedHash()) return '';
+
+  const decipher = crypto.createDecipheriv('aes-256-gcm', stateKey(), buffer.Buffer.from(iv, 'base64'));
+  decipher.setAuthTag(buffer.Buffer.from(tag, 'base64'));
+
+  return decipher.update(data, 'base64', 'utf8') + decipher.final('utf8');
+}
+
+async function writeState(key) {
+  const iv = crypto.randomBytes(12);
+  const cipher = crypto.createCipheriv('aes-256-gcm', stateKey(), iv);
+  const data = cipher.update(key, 'utf8', 'base64') + cipher.final('base64');
+  const state = { seed: seedHash(), iv: iv.toString('base64'), tag: cipher.getAuthTag().toString('base64'), data };
+  await fsPromises.writeFile(stateFile, JSON.stringify(state));
+}
+
+async function readKey(name = service) {
+  if (stateFile) return (name === service && await readState()) || (process.env[seedNames.get(name)] ?? '');
+
   let key = '';
   try {
     for (let part = 0; part < 8; part += 1) {
@@ -28,8 +62,10 @@ function readKey(name = service) {
 }
 
 // Значение идёт через stdin, чтобы не светиться в списке процессов; длинный ключ режется на части.
-function saveKey(key, name = service) {
+async function saveKey(key, name = service) {
   if (!/^[\w.~+/=-]+$/.test(key)) throw new Error('Это не похоже на ключ: в нём пробелы или кавычки.');
+
+  if (stateFile) return writeState(key);
 
   const parts = key.match(/.{1,1000}/g);
   const commands = parts.map((value, part) => `add-generic-password -U -s ${name} -a ${part} -w "${value}"`);
@@ -42,10 +78,9 @@ function saveKey(key, name = service) {
   }
 
   childProcess.execFileSync('security', ['-i'], { input: `${commands.join('\n')}\n`, stdio: ['pipe', 'ignore', 'inherit'] });
-  if (readKey(name) !== key) throw new Error('Ключ не сохранился в Связке ключей.');
+  if (await readKey(name) !== key) throw new Error('Ключ не сохранился в Связке ключей.');
 }
 
-// Связка ключей есть только на Mac. Для запуска в другом месте (например, в CI) достаточно заменить readKey и saveKey.
 // Обычный ввод Терминала обрезает строку на 1024 символах, поэтому читаем посимвольно и без эха.
 function askKey(label = '__POEREFRESH') {
   return new Promise((resolve, reject) => {
@@ -77,7 +112,7 @@ function askKey(label = '__POEREFRESH') {
 
 async function request(url, options = {}) {
   // Куку входа получает только сам сайт GGG. Куки Cloudflare скрипт не берёт.
-  const session = url.startsWith(`${origin}/`) ? readKey(cookieService) : '';
+  const session = url.startsWith(`${origin}/`) ? await readKey(cookieService) : '';
   const cookie = session ? { cookie: `POESESSID=${session}` } : {};
   const response = await fetch(url, { ...options, headers: { 'user-agent': agent, ...cookie, ...options.headers }, signal: AbortSignal.timeout(60_000) });
   const text = await response.text();
@@ -92,8 +127,8 @@ async function request(url, options = {}) {
 const redact = (text) => text.replace(/[\w.~+/=-]{40,}/g, '…').replace(/\s+/g, ' ').slice(0, 300);
 
 async function refresh() {
-  const key = readKey();
-  if (key === null || key === undefined) throw new Error('Ключа нет. Сначала: node ggg-upload.mjs login');
+  const key = await readKey();
+  if (key === '') throw new Error('Ключа нет. Сначала: node ggg-upload.mjs login');
 
   const { response, text } = await request(`${origin}/oauth/token`, {
     method: 'POST',
@@ -104,9 +139,16 @@ async function refresh() {
     throw new Error(`GGG не продлил вход: HTTP ${response.status} ${redact(text)}\nКлюч остался в Связке ключей: повторить можно без login.`);
   }
 
-  const session = JSON.parse(text);
+  let session;
+  try {
+    session = JSON.parse(text);
+  } catch {
+    // Текст ошибки разбора цитирует ответ, а в нём могут быть ключи: в лог он не идёт.
+    throw new Error('GGG ответил на продление не JSON.');
+  }
+
   // Новый ключ сохраняем сразу: старый после продления может больше не работать.
-  saveKey(session.refresh_token);
+  await saveKey(session.refresh_token);
 
   return session.access_token;
 }
@@ -119,7 +161,9 @@ async function json(url, options) {
 }
 
 async function siteVersion() {
-  const [run] = (await json(runs)).body.workflow_runs;
+  // Без токена у общих адресов GitHub Actions быстро кончается лимит API.
+  const token = process.env.GITHUB_TOKEN;
+  const [run] = (await json(runs, token ? { headers: { authorization: `Bearer ${token}` } } : {})).body.workflow_runs;
   const date = new Date(run.head_commit.timestamp);
   const pad = (value) => String(value).padStart(2, '0');
 
@@ -152,8 +196,8 @@ async function upload(accessToken = refresh) {
 }
 
 // Сверка сохранённого ключа с тем, что в браузере: только длина и срок, без значения.
-function describeKey() {
-  const key = readKey();
+async function describeKey() {
+  const key = await readKey();
   const parts = key.split('.');
   let until = 'не читается';
   try {
@@ -167,11 +211,11 @@ function describeKey() {
 
 // Две отдельные пробы: запись с готовым __POESESSION без продления и само продление с кукой входа.
 async function probe() {
-  saveKey(await askKey('__POESESSION'), sessionService);
+  await saveKey(await askKey('__POESESSION'), sessionService);
   const cookie = (await askKey('куки POESESSID (нет такой строки, введи -)')).replace(/^POESESSID=/, '');
-  if (cookie !== '-') saveKey(cookie, cookieService);
+  if (cookie !== '-') await saveKey(cookie, cookieService);
   const steps = [
-    ['Проба 1, запись фильтра с __POESESSION', () => upload(async () => readKey(sessionService))],
+    ['Проба 1, запись фильтра с __POESESSION', () => upload(() => readKey(sessionService))],
     ['Проба 2, продление входа', async () => {
       await refresh();
       console.log('Ключ продлён.');
@@ -190,11 +234,11 @@ async function probe() {
 
 try {
   if (process.argv[2] === 'login') {
-    saveKey(await askKey());
+    await saveKey(await askKey());
     console.log('Ключ сохранён в Связке ключей.');
   }
-  if (process.argv[2] === 'cookie') saveKey((await askKey('куки POESESSID')).replace(/^POESESSID=/, ''), cookieService);
-  if (process.argv[2] === 'check') describeKey();
+  if (process.argv[2] === 'cookie') await saveKey((await askKey('куки POESESSID')).replace(/^POESESSID=/, ''), cookieService);
+  if (process.argv[2] === 'check') await describeKey();
   else if (process.argv[2] === 'all') await probe();
   else await upload();
 } catch (error) {
