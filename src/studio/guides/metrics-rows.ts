@@ -1,4 +1,5 @@
 import { gemDate } from './gem-prices.ts';
+import { levelChecked } from './level-100.ts';
 import type { FarmRow, FarmVerdict, MetricRow, Stamp } from './metrics.ts';
 
 import { farmRows, readDate } from './metrics.ts';
@@ -39,6 +40,7 @@ export function metricRows(marketFetched: string | undefined, categories: string
     row('waystones', 'Путевые камни', [by('Сверка', waystones.checked)]),
     row('campaign', 'Награды кампании', [by('Сверка', campaign.checked)]),
     row('anoints', 'Смазка амулетов', [by('Данные', anoints.checked)]),
+    row('level', 'Получить 100 лвл', [by('Сверка', levelChecked)]),
     row('chance', 'Сфера удачи', [uniques, by('Сверка', chanceChecked)], 'Экипировка'),
     row('kulemak', 'Кольцо Кулемака', [by('Данные', dates.kulemak)]),
     row('affinity', 'Алмаз суверена', [by('Данные', dates.affinities)]),

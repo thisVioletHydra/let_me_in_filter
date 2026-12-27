@@ -81,6 +81,7 @@ jobs:
           cp -R public/magic-bases dist/magic-bases
           cp -R public/jewels dist/jewels
           cp -R public/anoint-icons dist/anoint-icons
+          cp -R public/level-guide dist/level-guide
           cp src/data/uniques.json dist/uniques.json
       # A broken build keeps the previous publication online.
       - name: Open every section in a browser

@@ -32,6 +32,7 @@
     <button :aria-pressed="group === 'Алмаз суверена'" @click="emit('open', 'Алмаз суверена')"><img :src="diamondIcon" alt="" draggable="false">Алмаз суверена</button>
     <hr>
     <button :aria-pressed="group === 'Стратегии фарма'" @click="emit('open', 'Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
+    <button :aria-pressed="group === 'Получить 100 лвл'" @click="emit('open', 'Получить 100 лвл')"><Trophy :size="18" /> Получить 100 лвл</button>
     <hr>
     <h3>Категории</h3>
     <template v-for="[name, entries] in categories" :key="name">
@@ -51,7 +52,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 
-import { Activity, ChartNoAxesColumnIncreasing, CircleDot, Diamond, Droplets, Flame, Gem, Layers, Shield, Sparkles, WandSparkles } from 'lucide-vue-next';
+import { Activity, ChartNoAxesColumnIncreasing, CircleDot, Diamond, Droplets, Flame, Gem, Layers, Shield, Sparkles, Trophy, WandSparkles } from 'lucide-vue-next';
 
 import commit from 'virtual:studio-commit';
 
