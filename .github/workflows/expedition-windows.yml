@@ -1,0 +1,58 @@
+name: Expedition for Windows
+on:
+  push:
+    branches: ['claude/project-thread-oe5eai', 'p/project-thread-nz6oy0']
+    paths:
+      - 'src-tauri/**'
+      - 'desktop/**'
+      - 'src/desktop/**'
+      - 'sh/expedition-windows-e2e.ps1'
+      - '.github/workflows/expedition-windows.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: expedition-windows-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:types
+      - run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --locked
+      - run: cargo test --manifest-path src-tauri/Cargo.toml --locked
+      - run: pnpm desktop:build
+      - name: Read a stand-in reward list and show prices
+        shell: pwsh
+        run: ./sh/expedition-windows-e2e.ps1 -App src-tauri/target/release/expedition.exe
+      - name: Name the installer
+        shell: pwsh
+        run: Copy-Item src-tauri/target/release/bundle/nsis/*-setup.exe Expedition-setup.exe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: expedition-windows
+          path: |
+            Expedition-setup.exe
+            scan.log
+            last.bmp
+          if-no-files-found: warn
+      # The site links to this fixed release, so its download address never changes.
+      - name: Publish the installer
+        if: github.ref_name != 'p/project-thread-nz6oy0'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view expedition-windows 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create expedition-windows --target $env:GITHUB_SHA --latest=false --title 'Экспедиция для Windows' --notes 'Цены наград Runeshape Combinations по Alt+E. Установщик не подписан: в SmartScreen нажмите «Подробнее» → «Выполнить в любом случае».'
+          }
+          gh release upload expedition-windows Expedition-setup.exe --clobber
+          if ($LASTEXITCODE -ne 0) { exit 1 }

@@ -1,0 +1,313 @@
+//! Windows side of the checker: the same calls as `platform.rs` gives the Mac.
+//! The game is copied from the screen with GDI, read by the built-in Windows OCR,
+//! and prices are drawn by a click-through window that is excluded from capture.
+use std::io::Write;
+use std::sync::{
+    OnceLock,
+    atomic::{AtomicU64, Ordering},
+};
+use std::time::{Duration, Instant};
+
+use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize};
+use windows::Globalization::Language;
+use windows::Graphics::Imaging::{BitmapPixelFormat, SoftwareBitmap};
+use windows::Media::Ocr::OcrEngine;
+use windows::Storage::Streams::DataWriter;
+use windows::Win32::Foundation::{HWND, POINT, RECT};
+use windows::Win32::Graphics::Gdi::{
+    BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CAPTUREBLT, ClientToScreen, CreateCompatibleDC,
+    CreateDIBSection, DIB_RGB_COLORS, DeleteDC, DeleteObject, GetDC, HALFTONE, ReleaseDC, SRCCOPY,
+    SelectObject, SetStretchBltMode, StretchBlt,
+};
+use windows::Win32::System::WinRT::{RO_INIT_MULTITHREADED, RoInitialize};
+use windows::Win32::UI::WindowsAndMessaging::{GetClientRect, GetForegroundWindow, GetWindowTextW};
+use windows::core::HSTRING;
+
+pub use crate::frame::{Frame, Line, badge};
+
+const NO_OCR: &str = "Нет английского распознавания Windows. Параметры → Время и язык → Язык и регион → Добавить язык → English (United States), затем перезапустите программу";
+
+static APP: OnceLock<AppHandle> = OnceLock::new();
+/// Every redraw starts a new generation, which ends the watcher of the previous one.
+static GENERATION: AtomicU64 = AtomicU64::new(0);
+
+/// Creates the price overlay. Call once, on the main thread.
+pub fn setup(app: &AppHandle) -> tauri::Result<()> {
+    let _ = APP.set(app.clone());
+    let overlay = tauri::WebviewWindowBuilder::new(
+        app,
+        "overlay",
+        tauri::WebviewUrl::App("overlay.html".into()),
+    )
+    .title("Экспедиция · цены")
+    .transparent(true)
+    .decorations(false)
+    .shadow(false)
+    .resizable(false)
+    .always_on_top(true)
+    .skip_taskbar(true)
+    .focused(false)
+    .focusable(false)
+    .visible(false)
+    // The OCR must read the game, never our own prices.
+    .content_protected(true)
+    .build()?;
+    overlay.set_ignore_cursor_events(true)
+}
+
+/// The focused game window and its client area in screen pixels.
+fn game() -> Option<(u32, RECT)> {
+    unsafe {
+        let window = GetForegroundWindow();
+        let mut title = [0u16; 64];
+        let length = GetWindowTextW(window, &mut title).max(0) as usize;
+        if String::from_utf16_lossy(&title[..length]) != "Path of Exile 2" {
+            return None;
+        }
+        let mut rect = RECT::default();
+        GetClientRect(window, &mut rect).ok()?;
+        let mut origin = POINT::default();
+        if !ClientToScreen(window, &mut origin).as_bool() || rect.right <= 300 {
+            return None;
+        }
+        Some((
+            window.0 as usize as u32,
+            RECT {
+                left: origin.x,
+                top: origin.y,
+                right: origin.x + rect.right,
+                bottom: origin.y + rect.bottom,
+            },
+        ))
+    }
+}
+
+/// Copies a screen area into BGRA pixels, scaled to `width` × `height`.
+fn grab(area: RECT, width: i32, height: i32) -> Option<Vec<u8>> {
+    unsafe {
+        let screen = GetDC(None::<HWND>);
+        let memory = CreateCompatibleDC(Some(screen));
+        let info = BITMAPINFO {
+            bmiHeader: BITMAPINFOHEADER {
+                biSize: size_of::<BITMAPINFOHEADER>() as u32,
+                biWidth: width,
+                // Negative height: rows go from the top down.
+                biHeight: -height,
+                biPlanes: 1,
+                biBitCount: 32,
+                biCompression: BI_RGB.0,
+                ..Default::default()
+            },
+            ..Default::default()
+        };
+        let mut bits = std::ptr::null_mut();
+        let mut pixels = None;
+        if let Ok(bitmap) =
+            CreateDIBSection(Some(memory), &info, DIB_RGB_COLORS, &mut bits, None, 0)
+        {
+            let previous = SelectObject(memory, bitmap.into());
+            SetStretchBltMode(memory, HALFTONE);
+            if StretchBlt(
+                memory,
+                0,
+                0,
+                width,
+                height,
+                Some(screen),
+                area.left,
+                area.top,
+                area.right - area.left,
+                area.bottom - area.top,
+                SRCCOPY | CAPTUREBLT,
+            )
+            .as_bool()
+            {
+                let size = width as usize * height as usize * 4;
+                pixels = Some(std::slice::from_raw_parts(bits.cast::<u8>(), size).to_vec());
+            }
+            SelectObject(memory, previous);
+            let _ = DeleteObject(bitmap.into());
+        }
+        let _ = DeleteDC(memory);
+        ReleaseDC(None, screen);
+        pixels
+    }
+}
+
+fn engine() -> Result<OcrEngine, String> {
+    // Every capture thread needs the runtime; a repeated call is harmless.
+    let _ = unsafe { RoInitialize(RO_INIT_MULTITHREADED) };
+    Language::CreateLanguage(&HSTRING::from("en-US"))
+        .and_then(|english| OcrEngine::TryCreateFromLanguage(&english))
+        // Without the English pack any Latin-script language of the user still reads item names.
+        .or_else(|_| {
+            let engine = OcrEngine::TryCreateFromUserProfileLanguages()?;
+            let tag = engine.RecognizerLanguage()?.LanguageTag()?.to_string();
+            let latin = ["en", "de", "fr", "es", "pt", "it", "pl", "nl"];
+            if latin.iter().any(|l| tag.starts_with(l)) {
+                Ok(engine)
+            } else {
+                Err(windows::core::Error::empty())
+            }
+        })
+        .map_err(|_| NO_OCR.into())
+}
+
+fn recognize(
+    engine: &OcrEngine,
+    pixels: &[u8],
+    width: i32,
+    height: i32,
+) -> windows::core::Result<Vec<Line>> {
+    let writer = DataWriter::new()?;
+    writer.WriteBytes(pixels)?;
+    let bitmap = SoftwareBitmap::CreateCopyFromBuffer(
+        &writer.DetachBuffer()?,
+        BitmapPixelFormat::Bgra8,
+        width,
+        height,
+    )?;
+    let mut lines = Vec::new();
+    for line in engine.RecognizeAsync(&bitmap)?.join()?.Lines()? {
+        let (mut right, mut top, mut bottom) = (0f32, f32::MAX, 0f32);
+        for word in line.Words()? {
+            let r = word.BoundingRect()?;
+            right = right.max(r.X + r.Width);
+            top = top.min(r.Y);
+            bottom = bottom.max(r.Y + r.Height);
+        }
+        lines.push(Line {
+            text: line.Text()?.to_string(),
+            x: f64::from(right) / f64::from(width),
+            y: f64::from(top + bottom) / 2. / f64::from(height),
+        });
+    }
+    Ok(lines)
+}
+
+/// The last scanned frame stays on this PC so a missed price can be reproduced.
+fn keep_frame(pixels: &[u8], width: i32, height: i32) {
+    let Some(dir) = crate::engine::log_dir() else {
+        return;
+    };
+    let _ = std::fs::create_dir_all(&dir);
+    let Ok(mut file) = std::fs::File::create(dir.join("last.bmp")) else {
+        return;
+    };
+    let mut head = Vec::with_capacity(54);
+    head.extend(b"BM");
+    head.extend((54 + pixels.len() as u32).to_le_bytes());
+    head.extend([0; 4]);
+    head.extend(54u32.to_le_bytes());
+    head.extend(40u32.to_le_bytes());
+    head.extend(width.to_le_bytes());
+    head.extend((-height).to_le_bytes());
+    head.extend(1u16.to_le_bytes());
+    head.extend(32u16.to_le_bytes());
+    head.extend([0; 24]);
+    let _ = file.write_all(&head).and_then(|()| file.write_all(pixels));
+}
+
+/// A quiet capture follows prices already on screen: no placeholder and no saved frame.
+pub fn capture(quiet: bool) -> Result<Frame, String> {
+    let engine = engine()?;
+    let (id, area) = game().ok_or("Path of Exile 2 вне фокуса")?;
+    if !quiet {
+        show(id, badge("Читаю награды…"), 8.);
+    }
+    let started = Instant::now();
+    let (w, h) = (area.right - area.left, area.bottom - area.top);
+    // Small interface text reads better enlarged, up to the largest image the OCR takes.
+    let limit = OcrEngine::MaxImageDimension().map_err(|e| e.message())? as f64;
+    let scale = (limit / f64::from(w.max(h))).min(2.);
+    let (width, height) = ((f64::from(w) * scale) as i32, (f64::from(h) * scale) as i32);
+    let pixels = grab(area, width, height).ok_or("Не удалось снять окно PoE 2")?;
+    let capture_ms = started.elapsed().as_millis() as u64;
+    let lines = recognize(&engine, &pixels, width, height).map_err(|_| "Ошибка OCR")?;
+    let ocr_ms = started.elapsed().as_millis() as u64 - capture_ms;
+    if !quiet {
+        keep_frame(&pixels, width, height);
+    }
+    Ok(Frame {
+        id,
+        width: width as u32,
+        height: height as u32,
+        lines,
+        capture_ms,
+        ocr_ms,
+    })
+}
+
+// The OCR engine loads its model on the first request. Pay that at launch.
+pub fn warm() {
+    std::thread::spawn(|| match engine() {
+        Ok(engine) => {
+            let _ = recognize(&engine, &vec![0; 640 * 360 * 4], 640, 360);
+        }
+        Err(e) => crate::engine::report(e),
+    });
+}
+
+/// Draws price rows over the game (`id`), or a message over the main screen (`id` 0).
+/// Empty rows hide the overlay. It also hides on a focus change, a moved game or a timeout.
+pub fn show(id: u32, json: String, seconds: f64) {
+    let generation = GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
+    let Some(app) = APP.get() else { return };
+    let Some(window) = app.get_webview_window("overlay") else {
+        return;
+    };
+    let place = |id: u32| -> Option<(i32, i32, u32, u32)> {
+        if id == 0 {
+            let screen = window.primary_monitor().ok().flatten()?;
+            let (at, size) = (screen.position(), screen.size());
+            return Some((at.x, at.y, size.width, size.height));
+        }
+        let (_, r) = game().filter(|(current, _)| *current == id)?;
+        Some((
+            r.left,
+            r.top,
+            (r.right - r.left) as u32,
+            (r.bottom - r.top) as u32,
+        ))
+    };
+    let Some(bounds) = place(id).filter(|_| json != "[]") else {
+        let _ = window.hide();
+        return;
+    };
+    let _ = window.set_position(PhysicalPosition::new(bounds.0, bounds.1));
+    let _ = window.set_size(PhysicalSize::new(bounds.2, bounds.3));
+    let _ = window.emit_to("overlay", "rows", json);
+    let _ = window.show();
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let started = Instant::now();
+        loop {
+            std::thread::sleep(Duration::from_millis(100));
+            if GENERATION.load(Ordering::SeqCst) != generation {
+                return;
+            }
+            let same = id == 0
+                || game().is_some_and(|(current, r)| {
+                    current == id && r.left == bounds.0 && r.top == bounds.1
+                });
+            if !same || started.elapsed().as_secs_f64() >= seconds {
+                break;
+            }
+        }
+        let handle = app.clone();
+        let _ = app.run_on_main_thread(move || {
+            if GENERATION.load(Ordering::SeqCst) == generation
+                && let Some(window) = handle.get_webview_window("overlay")
+            {
+                let _ = window.hide();
+            }
+        });
+    });
+}
+
+/// Windows asks no permission to copy the screen.
+pub fn permitted() -> bool {
+    true
+}
+#[tauri::command]
+pub fn permission() {}

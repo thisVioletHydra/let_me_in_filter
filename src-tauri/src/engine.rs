@@ -40,13 +40,21 @@ pub fn enabled() -> bool {
 pub fn status() -> String {
     STATUS.lock().unwrap().clone()
 }
-/// Appends one scan to ~/Library/Logs/Expedition/scan.log, keeping the file small.
+/// Where the scan log and the last frame live.
+pub fn log_dir() -> Option<std::path::PathBuf> {
+    let (variable, folder) = if cfg!(windows) {
+        ("LOCALAPPDATA", "Expedition/logs")
+    } else {
+        ("HOME", "Library/Logs/Expedition")
+    };
+    std::env::var_os(variable).map(|root| std::path::Path::new(&root).join(folder))
+}
+/// Appends one scan to `scan.log` in that folder, keeping the file small.
 fn record(entry: &str) {
     use std::io::Write;
-    let Some(home) = std::env::var_os("HOME") else {
+    let Some(dir) = log_dir() else {
         return;
     };
-    let dir = std::path::Path::new(&home).join("Library/Logs/Expedition");
     let path = dir.join("scan.log");
     let _ = std::fs::create_dir_all(&dir);
     if std::fs::metadata(&path).is_ok_and(|file| file.len() > 1_000_000) {

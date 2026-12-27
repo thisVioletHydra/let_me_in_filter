@@ -9,7 +9,7 @@
 
     <section class="action">
       <button v-if="info.supported && !info.allowed" @click="invoke('permission')">Разрешить запись экрана</button>
-      <p v-else :key="presses" class="keys" :class="{ hit: presses }"><kbd>⌥ Option</kbd><span>+</span><kbd>E</kbd></p>
+      <p v-else :key="presses" class="keys" :class="{ hit: presses }"><kbd>{{ modifier }}</kbd><span>+</span><kbd>E</kbd></p>
     </section>
 
     <div ref="menu" class="menu" :class="{ open: opened, late: !info.snapshot || age > 30 }" @keydown.esc="opened = false">
@@ -19,7 +19,7 @@
           <p class="row">
             <CircleHelp :size="16" />
             <span v-if="info.supported && !info.allowed">Включите «Экспедиция» в записи экрана и перезапустите программу.</span>
-            <span v-else>Откройте <b>Runeshape Combinations</b> и нажмите ⌥ Option + E.</span>
+            <span v-else>Откройте <b>Runeshape Combinations</b> и нажмите {{ modifier }} + E.</span>
           </p>
           <label class="row" :class="{ saved }"><Shield :size="16" /><input v-model="league" aria-label="Лига" @change="apply" @keydown.enter="apply"></label>
           <p class="row">
@@ -42,6 +42,7 @@ import { onMounted, onUnmounted, ref } from 'vue';
 
 import TomeArt from './TomeArt.vue';
 
+const modifier = navigator.userAgent.includes('Windows') ? 'Alt' : '⌥ Option';
 const info = ref({ supported: false, enabled: false, allowed: false, message: '', snapshot: null as [string, string] | null });
 const age = ref(0);
 const error = ref('');

@@ -1,9 +1,10 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Checker window only",
+  "description": "Checker and price overlay",
   "windows": [
-    "main"
+    "main",
+    "overlay"
   ],
   "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
 }

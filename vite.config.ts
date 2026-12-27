@@ -24,7 +24,12 @@ export default defineConfig(({ mode }): UserConfig => {
       root: 'desktop',
       publicDir: false,
       plugins: [vue()],
-      build: { outDir: '../dist-desktop', emptyOutDir: true },
+      build: {
+        outDir: '../dist-desktop',
+        emptyOutDir: true,
+        // Windows shows prices in a second page; the Mac build simply never opens it.
+        rollupOptions: { input: ['desktop/index.html', 'desktop/overlay.html'] },
+      },
       server: { host: '127.0.0.1', port: 5174, strictPort: true },
     };
   }

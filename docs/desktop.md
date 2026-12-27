@@ -1,6 +1,6 @@
 # Loot Studio Desktop
 
-Приложение для Mac — только чекер цен Expedition (`desktop/`, `src/desktop/`).
+Приложение для Mac и Windows: только чекер цен Expedition (`desktop/`, `src/desktop/`).
 Редактор фильтра живёт на сайте и в приложение не входит.
 
 Аудит 28cfd25. Vue 3, Vite 8, pnpm 12.29.0. Сохраняем App.vue, генератор фильтра,
@@ -21,6 +21,18 @@
    без OpenCV. Проверить котировки по лиге, суммы и пропуск неизвестных строк.
 5. Проверить Windows Graphics Capture, DPI и MSI.
 6. Проверить X11 и портал PipeWire на Wayland, упаковку и CI.
+
+## Windows
+
+Установщик собирает `.github/workflows/expedition-windows.yml` и кладёт в релиз
+[expedition-windows](https://github.com/thisVioletHydra/let_me_in_filter/releases/tag/expedition-windows).
+Запуск: Alt + E в Path of Exile 2 в режиме «Оконный полноэкранный» или «Оконный».
+
+Код Windows в `src-tauri/src/platform_windows.rs`: экран копируется через GDI, читает
+встроенный в Windows OCR (нужен английский пакет языка), плашки рисует прозрачное окно
+`src/desktop/Overlay.vue`, исключённое из захвата. Журнал и последний кадр лежат в
+`%LOCALAPPDATA%\Expedition\logs`. На Windows с настоящей игрой не проверялось; CI проверяет
+`sh/expedition-windows-e2e.ps1` на окне-заглушке с названием игры.
 
 ## Установка на этот Mac
 

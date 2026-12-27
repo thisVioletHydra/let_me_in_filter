@@ -1,22 +1,25 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 mod engine;
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 mod expedition;
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
+mod frame;
+#[cfg_attr(windows, path = "platform_windows.rs")]
+#[cfg(any(target_os = "macos", windows))]
 mod platform;
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", windows))]
 mod pricing;
 #[tauri::command]
 fn diagnostics() -> serde_json::Value {
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", windows))]
     return serde_json::json!({"supported":true,"message":engine::status(),"allowed":platform::permitted(),"enabled":engine::enabled(),"snapshot":pricing::info()});
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", windows)))]
     serde_json::json!({"supported":false,"message":"Захват пока недоступен"})
 }
 fn main() {
     let builder = tauri::Builder::default();
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", windows))]
     let builder = builder.plugin(
         tauri_plugin_global_shortcut::Builder::new()
             .with_handler(|app, _, event| {
@@ -26,13 +29,23 @@ fn main() {
             })
             .build(),
     );
-    #[cfg(target_os = "macos")]
+    #[cfg(any(target_os = "macos", windows))]
     let builder = builder.invoke_handler(tauri::generate_handler![
         diagnostics,
         engine::select_league,
         platform::permission
     ]);
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(not(any(target_os = "macos", windows)))]
     let builder = builder.invoke_handler(tauri::generate_handler![diagnostics]);
+    // The hidden price overlay is a window too: closing the main one must quit.
+    #[cfg(windows)]
+    let builder = builder
+        .setup(|app| Ok(platform::setup(app.handle())?))
+        .on_window_event(|window, event| {
+            if window.label() == "main" && matches!(event, tauri::WindowEvent::Destroyed) {
+                use tauri::Manager;
+                window.app_handle().exit(0);
+            }
+        });
     builder.run(tauri::generate_context!()).expect("Expedition");
 }
