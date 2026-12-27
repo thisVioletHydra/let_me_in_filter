@@ -11,13 +11,14 @@ const filterUrl = `${origin}/internal-api/item-filters/3r6EYvIX`;
 const published = 'https://thisviolethydra.github.io/let_me_in_filter/let_me_in.filter';
 const runs = 'https://api.github.com/repos/thisVioletHydra/let_me_in_filter/actions/workflows/static.yml/runs?status=success&per_page=1';
 const service = 'poe2-ggg-refresh';
+const cookieService = 'poe2-ggg-cookie';
 const agent = 'let-me-in-filter-upload';
 
-function readKey() {
+function readKey(name = service) {
   let key = '';
   try {
     for (let part = 0; part < 8; part += 1) {
-      key += childProcess.execFileSync('security', ['find-generic-password', '-s', service, '-a', String(part), '-w'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+      key += childProcess.execFileSync('security', ['find-generic-password', '-s', name, '-a', String(part), '-w'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
     }
   } catch {
   }
@@ -26,29 +27,29 @@ function readKey() {
 }
 
 // Значение идёт через stdin, чтобы не светиться в списке процессов; длинный ключ режется на части.
-function saveKey(key) {
+function saveKey(key, name = service) {
   if (!/^[\w.~+/=-]+$/.test(key)) throw new Error('Это не похоже на ключ: в нём пробелы или кавычки.');
 
   const parts = key.match(/.{1,1000}/g);
-  const commands = parts.map((value, part) => `add-generic-password -U -s ${service} -a ${part} -w "${value}"`);
+  const commands = parts.map((value, part) => `add-generic-password -U -s ${name} -a ${part} -w "${value}"`);
 
   for (let part = parts.length; part < 8; part += 1) {
     try {
-      childProcess.execFileSync('security', ['delete-generic-password', '-s', service, '-a', String(part)], { stdio: 'ignore' });
+      childProcess.execFileSync('security', ['delete-generic-password', '-s', name, '-a', String(part)], { stdio: 'ignore' });
     } catch {
     }
   }
 
   childProcess.execFileSync('security', ['-i'], { input: `${commands.join('\n')}\n`, stdio: ['pipe', 'ignore', 'inherit'] });
-  if (readKey() !== key) throw new Error('Ключ не сохранился в Связке ключей.');
+  if (readKey(name) !== key) throw new Error('Ключ не сохранился в Связке ключей.');
 }
 
 // Связка ключей есть только на Mac. Для запуска в другом месте (например, в CI) достаточно заменить readKey и saveKey.
 // Обычный ввод Терминала обрезает строку на 1024 символах, поэтому читаем посимвольно и без эха.
-function askKey() {
+function askKey(label = '__POEREFRESH') {
   return new Promise((resolve, reject) => {
     let value = '';
-    process.stdout.write('Вставь значение __POEREFRESH (не отобразится) и нажми Enter: ');
+    process.stdout.write(`Вставь значение ${label} (не отобразится) и нажми Enter: `);
     process.stdin.setRawMode(true);
     process.stdin.setEncoding('utf8');
     process.stdin.on('data', (chunk) => {
@@ -70,7 +71,10 @@ function askKey() {
 }
 
 async function request(url, options = {}) {
-  const response = await fetch(url, { ...options, headers: { 'user-agent': agent, ...options.headers }, signal: AbortSignal.timeout(60_000) });
+  // Куку входа получает только сам сайт GGG. Куки Cloudflare скрипт не берёт.
+  const session = url.startsWith(`${origin}/`) ? readKey(cookieService) : '';
+  const cookie = session ? { cookie: `POESESSID=${session}` } : {};
+  const response = await fetch(url, { ...options, headers: { 'user-agent': agent, ...cookie, ...options.headers }, signal: AbortSignal.timeout(60_000) });
   const text = await response.text();
   if (response.headers.has('cf-mitigated') || /<title>Just a moment/i.test(text)) {
     throw new Error(`Cloudflare не пускает скрипт (HTTP ${response.status}). Обходить не будем: заливай через браузер.`);
@@ -128,7 +132,7 @@ async function upload() {
   const headers = { authorization: `DPoP ${await refresh()}`, accept: 'application/json', 'x-requested-with': 'XMLHttpRequest' };
   const current = (await json(filterUrl, { headers })).body;
   // После login заливаем всегда: иначе проба не проверит саму запись.
-  if (process.argv[2] !== 'login' && process.argv[2] !== 'force' && rules(current.filter) === rules(fresh)) return console.log(`Фильтр на GGG уже свежий (${current.version}).`);
+  if (!['login', 'cookie', 'force'].includes(process.argv[2]) && rules(current.filter) === rules(fresh)) return console.log(`Фильтр на GGG уже свежий (${current.version}).`);
 
   const { status } = await json(filterUrl, {
     method: 'POST',
@@ -161,6 +165,7 @@ try {
     saveKey(await askKey());
     console.log('Ключ сохранён в Связке ключей.');
   }
+  if (process.argv[2] === 'cookie') saveKey((await askKey('куки POESESSID')).replace(/^POESESSID=/, ''), cookieService);
   if (process.argv[2] === 'check') describeKey();
   else await upload();
 } catch (error) {
