@@ -28,7 +28,9 @@ for (const path of ['../../filter/data/originFilter.filter', '../../../pages-dat
 
     for (const unidentifiedItemTier of [0, 1, 2]) {
       assert.equal(shown({ unidentifiedItemTier }), false);
-      assert.equal(shown({ unidentifiedItemTier, quality: 20, sockets: 2 }), false);
+      assert.equal(shown({ unidentifiedItemTier, quality: 20, sockets: 1 }), false);
+      // One socket over the orb limit shines whatever the tier.
+      assert.equal(shown({ unidentifiedItemTier, sockets: 2 }), true);
       assert.equal(shown({ unidentifiedItemTier, areaLevel: 64 }), true);
     }
 

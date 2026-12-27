@@ -151,6 +151,17 @@ export const corruptedEssenceActions = [
   'MinimapIcon 0 Red Star',
 ];
 
+// Expedition Logbooks wear the look the owner had in the first game, at any price and area level.
+export const logbookActions = [
+  'SetFontSize 43',
+  'SetTextColor 0 0 0 255',
+  'SetBorderColor 150 255 110 255',
+  'SetBackgroundColor 200 255 195 210',
+  'PlayAlertSound 10 100',
+  'PlayEffect Green',
+  'MinimapIcon 1 Green UpsideDownHouse',
+];
+
 export function skillGemActions(level: number): string[] {
   if (level >= 20) {
     return [

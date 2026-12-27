@@ -66,6 +66,10 @@ jobs:
       - name: Refresh currency exchange history
         timeout-minutes: 5
         run: pnpm exchange:update
+      # The price of an ordinary tablet for the hot list. It never fails the build.
+      - name: Refresh tablet base prices
+        timeout-minutes: 2
+        run: pnpm tablets:update
       - name: Build Loot Studio
         run: pnpm build --mode pages
       # The pages build serves pages-data, so the committed item icons are copied in alongside it.
@@ -76,6 +80,7 @@ jobs:
           cp -R public/farm-guides dist/farm-guides
           cp -R public/magic-bases dist/magic-bases
           cp -R public/jewels dist/jewels
+          cp -R public/anoint-icons dist/anoint-icons
           cp src/data/uniques.json dist/uniques.json
       # A broken build keeps the previous publication online.
       - name: Open every section in a browser

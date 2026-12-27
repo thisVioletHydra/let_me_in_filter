@@ -19,6 +19,7 @@
     "filter:check": "tsx src/filter/check.ts",
     "uniques:update": "tsx src/market/uniques.ts",
     "exchange:update": "tsx src/market/exchange-update.ts",
+    "tablets:update": "tsx src/market/tablet-base.ts",
     "prices:update": "sh sh/update-pages-prices.sh",
     "test:filter": "tsx --test src/tests/{filter,market,catalog,craft,guides}/*.test.ts",
     "check:types": "vue-tsc --noEmit",
@@ -26,6 +27,7 @@
     "lint": "oxlint .",
     "studio:base-names": "tsx src/studio/node/studio-base-names.ts",
     "studio:descriptions": "tsx src/studio/node/studio-descriptions.ts",
+    "studio:anoints": "tsx src/studio/node/studio-anoints.ts",
     "test:layout": "tsx --test src/tests/layout/*.test.ts",
     "check:smoke": "tsx src/studio/node/smoke.ts"
   },

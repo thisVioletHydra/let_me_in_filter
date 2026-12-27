@@ -1735,12 +1735,22 @@ MinimapIcon 2 Blue Square
 PlayAlertSound 2 55
 
 Show # Market tier C | Expedition
-BaseType == "Blazing Flux" "Chilling Flux" "Crackling Flux" "Expedition Logbook" "Thaumaturgic Flux (Level 20)"
+BaseType == "Blazing Flux" "Chilling Flux" "Crackling Flux" "Thaumaturgic Flux (Level 20)"
 SetFontSize 36
 SetTextColor 196 224 255 255
 SetBorderColor 92 129 177 255
 SetBackgroundColor 28 46 78 244
 MinimapIcon 2 Blue Square
+
+Show # Market tier C | Expedition
+BaseType == "Expedition Logbook"
+SetFontSize 43
+SetTextColor 0 0 0 255
+SetBorderColor 150 255 110 255
+SetBackgroundColor 200 255 195 210
+PlayAlertSound 10 100
+PlayEffect Green
+MinimapIcon 1 Green UpsideDownHouse
 
 Show # Market tier E | Expedition
 BaseType == "Thaumaturgic Flux (Level 13)" "Thaumaturgic Flux (Level 15)"
@@ -2330,9 +2340,12 @@ BaseType == "Polished Bracers" "Blacksteel Gauntlets" "Tawhoan Tower Shield"
 ItemLevel >= 80
 Sockets >= 2
 Corrupted False
-SetBorderColor 49 153 97 244
-SetFontSize 40
-MinimapIcon 2 Green Diamond
+SetFontSize 44
+SetTextColor 8 240 190 255
+SetBorderColor 8 240 190 255
+SetBackgroundColor 47 0 74 255
+PlayAlertSound 7 100
+MinimapIcon 2 Purple Cross
 
 Show # Extra socket
 Rarity Normal
@@ -2340,9 +2353,12 @@ BaseType == "Warlord Cuirass"
 ItemLevel >= 80
 Sockets >= 3
 Corrupted False
-SetBorderColor 49 153 97 244
-SetFontSize 40
-MinimapIcon 2 Green Diamond
+SetFontSize 44
+SetTextColor 8 240 190 255
+SetBorderColor 8 240 190 255
+SetBackgroundColor 47 0 74 255
+PlayAlertSound 7 100
+MinimapIcon 2 Purple Cross
 
 Show # Extra socket
 Rarity Magic
@@ -2350,9 +2366,34 @@ BaseType == "Feathered Raiment"
 ItemLevel >= 80
 Sockets >= 3
 Corrupted False
-SetBorderColor 49 153 97 244
-SetFontSize 40
-MinimapIcon 2 Green Diamond
+SetFontSize 44
+SetTextColor 8 240 190 255
+SetBorderColor 8 240 190 255
+SetBackgroundColor 47 0 74 255
+PlayAlertSound 7 100
+MinimapIcon 2 Purple Cross
+
+Show # Extra socket | any base
+Rarity Normal Magic Rare
+Class == "Boots" "Gloves" "Helmets" "Tower Shields" "Crest Shields" "Targes" "Bucklers" "Foci" "Wands" "Sceptres" "One Hand Maces" "One Hand Swords" "Daggers" "Spears"
+Sockets >= 2
+SetFontSize 44
+SetTextColor 8 240 190 255
+SetBorderColor 8 240 190 255
+SetBackgroundColor 47 0 74 255
+PlayAlertSound 7 100
+MinimapIcon 2 Purple Cross
+
+Show # Extra socket | any base
+Rarity Normal Magic Rare
+Class == "Body Armours" "Bows" "Crossbows" "Quarterstaves" "Staves" "Two Hand Maces" "Two Hand Swords" "Talismans"
+Sockets >= 3
+SetFontSize 44
+SetTextColor 8 240 190 255
+SetBorderColor 8 240 190 255
+SetBackgroundColor 47 0 74 255
+PlayAlertSound 7 100
+MinimapIcon 2 Purple Cross
 
 Show # Magic bases | priority
 Rarity == Magic
@@ -2836,13 +2877,13 @@ SetFontSize 36
 
 Show
 Class == "Expedition Logbook"
-PlayEffect Blue
-MinimapIcon 2 Blue UpsideDownHouse
+SetFontSize 43
+SetTextColor 0 0 0 255
+SetBorderColor 150 255 110 255
+SetBackgroundColor 200 255 195 210
 PlayAlertSound 10 100
-SetFontSize 36
-SetTextColor 186 218 255 255
-SetBorderColor 110 166 235 255
-SetBackgroundColor 13 27 56 244
+PlayEffect Green
+MinimapIcon 1 Green UpsideDownHouse
 
 Show
 BaseType == "Chaos Orb"

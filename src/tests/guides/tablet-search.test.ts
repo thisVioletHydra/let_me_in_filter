@@ -1,4 +1,5 @@
 import { offers, stashQuery, universalTabletQuery } from '../../studio/guides/tablet-offers.ts';
+import { dearUniques, uniqueTabletQuery } from '../../studio/guides/tablet-uniques.ts';
 import { isPrefix, topRows } from '../../studio/guides/tablet-top.ts';
 
 import data from '../../data/tablet-mods.json' with { type: 'json' };
@@ -84,9 +85,48 @@ test('every ranked property has its English game wording', () => {
 
 test('the expensive list stays within two prefixes and two suffixes and lights its own tablet', () => {
   for (const [index, row] of topRows.entries()) {
-    assert.ok(index === 0 || topRows[index - 1].chaos >= row.chaos);
+    assert.ok(index === 0 || topRows[index - 1].times >= row.times);
     assert.ok(row.mods.filter(mod => isPrefix(mod.stat)).length <= 2);
     assert.ok(row.mods.filter(mod => !isPrefix(mod.stat)).length <= 2);
     for (const query of Object.values(row.regex)) assert.ok(query.length <= 250, query);
   }
+});
+
+test('the common search lights wanted pairs and not their halves', () => {
+  const runic = 'Веризиевые реликты с +30% шансом получить дополнительное руническое свойство';
+  const random = 'Карта обладает 1 дополнительными случайными свойствами';
+
+  assert.ok(lights(universalTabletQuery('RU'), ['Плитка Экспедиции', runic, random]));
+  assert.ok(lights(universalTabletQuery('RU'), ['Заражённая плитка', random]));
+  assert.equal(lights(universalTabletQuery('RU'), ['Плитка Экспедиции', runic]), false);
+  assert.equal(lights(universalTabletQuery('RU'), ['Плитка Ритуала', random]), false);
+});
+
+// The tablet the owner showed: the search lit it, the trade asked 1 Chaos.
+test('the common search skips the cheap Verisium mods', () => {
+  const cheap = {
+    EN: ['Expedition Tablet', '33% increased Gold found in Map', '8% increased Rarity of Items found in Map', 'Map contains 18% increased number of Runic Monster Markers', 'Monsters from Verisium Remnants drop 25% increased Verisium'],
+    RU: ['Табличка Экспедиции', '25% увеличение количества веризия, выпадающего из монстров веризиевых реликтов'],
+  };
+
+  for (const lang of ['EN', 'RU'] as const)
+    assert.equal(lights(universalTabletQuery(lang), cheap[lang]), false, lang);
+
+  // A runic modifier is only worth something in a pair.
+  assert.equal(lights(universalTabletQuery('EN'), ['Expedition Tablet', 'Verisium Remnants have +30% chance to add an additional Runic Modifier in Map']), false);
+  assert.ok(lights(universalTabletQuery('EN'), ['Expedition Tablet', 'Expeditions have +35% Surpassing chance to contain an additional Verisium Remnant']));
+});
+
+test('the unique search names every dear unique and no ordinary tablet', () => {
+  assert.ok(dearUniques.length > 0);
+  assert.ok(dearUniques.every(item => item.RU), 'a dear unique has no Russian name');
+
+  for (const lang of ['EN', 'RU'] as const) {
+    assert.ok(uniqueTabletQuery(lang).length <= 250);
+    for (const item of dearUniques)
+      assert.ok(lights(uniqueTabletQuery(lang), [item[lang]]), item[lang]);
+  }
+
+  assert.equal(lights(uniqueTabletQuery('EN'), ['Irradiated Tablet', ...common.map(mod => mod.en)]), false);
+  assert.equal(lights(uniqueTabletQuery('RU'), ['Заражённая плитка', ...junk]), false);
 });

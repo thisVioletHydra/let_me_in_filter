@@ -2,6 +2,20 @@
  "league": "Conquerors of Wraeclast",
  "date": "26.12.2026",
  "uses": 10,
+ "base": {
+  "date": "27.12.2026",
+  "chaos": 24.92,
+  "divine": {
+   "Abyss Tablet": 0.3572,
+   "Ritual Tablet": 0.27,
+   "Delirium Tablet": 0.2408,
+   "Irradiated Tablet": 0.1204,
+   "Breach Tablet": 0.08026,
+   "Overseer Tablet": 0.08026,
+   "Temple Tablet": 0.04013,
+   "Expedition Tablet": 0.04013
+  }
+ },
  "rows": [
   {
    "item": "Ritual Tablet",
@@ -145,7 +159,7 @@
    "count": 1950,
    "regex": {
     "RU": "\"вый реликт\" \"дублир\"",
-    "EN": "\"verisium rem\" \"cate runic\""
+    "EN": "\"l verisium rem\" \"cate runic\""
    },
    "low": ""
   },

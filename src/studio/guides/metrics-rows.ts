@@ -5,6 +5,7 @@ import { farmRows, readDate } from './metrics.ts';
 import { chanceChecked, craftPriced } from '../../data/price-dates.ts';
 import { fetchedAt as uniquesFetched } from '../../data/uniques.json';
 
+import anoints from '../../data/anointments.json';
 import socketPrices from '../../data/socket-prices.json';
 import strategies from '../../data/farm-strategies.json';
 import tabletMods from '../../data/tablet-mods.json';
@@ -37,6 +38,7 @@ export function metricRows(marketFetched: string | undefined, categories: string
     row('progression', 'Что скрыто на картах', [market], 'Уровни карт'),
     row('waystones', 'Путевые камни', [by('Сверка', waystones.checked)]),
     row('campaign', 'Награды кампании', [by('Сверка', campaign.checked)]),
+    row('anoints', 'Смазка амулетов', [by('Данные', anoints.checked)]),
     row('chance', 'Сфера удачи', [uniques, by('Сверка', chanceChecked)], 'Экипировка'),
     row('kulemak', 'Кольцо Кулемака', [by('Данные', dates.kulemak)]),
     row('affinity', 'Алмаз суверена', [by('Данные', dates.affinities)]),

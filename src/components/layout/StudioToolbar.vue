@@ -45,12 +45,12 @@
     <slot name="back" />
     <div class="top-actions">
       <input ref="fileInput" type="file" accept=".filter,text/plain" hidden @change="importFilter">
-      <button class="button" :class="{ primary: !connected }" data-tip="Скачать фильтр с твоими настройками" aria-label="Скачать .filter" @click="exportFilter">
-        <Download :size="17" /><span>{{ connected ? 'Экспорт' : 'Скачать .filter' }}</span>
-      </button>
-      <a class="button online-link" :href="followUrl" target="_blank" rel="noopener" data-tip="Фильтр на сайте GGG: нажми там Follow, и обновления будут приходить в игру сами">
+      <a class="button online-link" :class="{ primary: !connected }" :href="followUrl" target="_blank" rel="noopener" data-tip="Фильтр на сайте GGG: нажми там Follow, и обновления будут приходить в игру сами">
         <BellPlus :size="17" /><span class="online-long">Установить онлайн-фильтр</span><span class="online-short">Онлайн-фильтр</span>
       </a>
+      <button class="button" data-tip="Скачать фильтр с твоими настройками" aria-label="Скачать .filter" @click="exportFilter">
+        <Download :size="17" /><span>{{ connected ? 'Экспорт' : 'Скачать .filter' }}</span>
+      </button>
       <a class="button app-link" :href="expeditionWindowsUrl" data-tip="Цены наград экспедиции поверх игры, по Alt+E. Установщик для Windows без подписи: в SmartScreen нажми «Подробнее», затем «Выполнить в любом случае»" aria-label="Скачать «Экспедицию» для Windows">
         <MonitorDown :size="17" /><span>Экспедиция<span class="app-long"> для Windows</span></span>
       </a>
@@ -171,8 +171,9 @@ const fileInput = ref<HTMLInputElement>();
 </script>
 
 <style scoped>
-.online-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text); text-decoration: none; white-space: nowrap; }
-.online-link:hover { background: #465571; color: white; }
+.online-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap; }
+.online-link:not(.primary) { color: var(--text); }
+.online-link:not(.primary):hover { background: #465571; color: white; }
 .app-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text); text-decoration: none; white-space: nowrap; }
 .app-link:hover { background: #465571; color: white; }
 /* The header is full: the name shortens, then stays in the tooltip. */

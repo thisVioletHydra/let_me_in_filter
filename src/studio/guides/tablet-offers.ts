@@ -48,13 +48,12 @@ export const offers = snapshot.offers.map(offer => {
   };
 }).sort((a, b) => b.divines - a.divines);
 
-// Each quoted group must match the item, even if the matches are on different lines.
-// Gold and unique league mods identify their own tablet. Only what is worth 10 Chaos or more.
-// A property that sells alone stands in both groups, the others need a partner:
-// one from the first group and one from the second.
+// Each quoted group must match some line of the item, the tablet name included.
+// A property that is wanted alone stands in both groups. A pair has one half in each group,
+// so «случайное свойство» lights a tablet only next to Irradiated, Depths, mirror shards, Wombgifts or a runic modifier.
 const universalTerms = {
-  RU: ['литк', 'ды дополн|вый реликт|10%.*крист|(19|20)%.*глуб|2[456]%.*ов зерк|(6.|70)%.*предзн|предзн|35%.*зол|20%.*ва предметов', 'ды дополн|вый реликт|10%.*крист|(19|20)%.*глуб|2[456]%.*ов зерк|(6.|70)%.*предзн|в жертву|для обновл|30%.*оп оск|60%.*сти пред'],
-  EN: ['tablet', 'allow rer|um rem|10%.*crystal|(19|20)%.*dept|2[456]%.*or sh|(6.|70)%.*omen|omen|35%.*gold f|20%.*ntity of items dr', 'allow rer|um rem|10%.*crystal|(19|20)%.*dept|2[456]%.*or sh|(6.|70)%.*omen|sacrif|^rerol|30%.*um spl|60%.*rarity of items dr'],
+  RU: ['литк', 'ды дополн|вый реликт|10%.*крист|предзн|20%.*ва предметов|ое рунич|зараж|глубин|ов зерк|даров утробы', 'ды дополн|вый реликт|10%.*крист|в жертву|для обновл|60%.*сти пред|случайн|при стабилизации'],
+  EN: ['tablet', 'allow rer|l verisium rem|10%.*crystal|omen|20%.*ntity of items dr|runic modif|irradiated|l depths|mirror sh|of wombg', 'allow rer|l verisium rem|10%.*crystal|sacrif|^rerol|60%.*rarity of items dr|random|when stabilised'],
 };
 
 export function universalTabletQuery(language: keyof typeof universalTerms) {

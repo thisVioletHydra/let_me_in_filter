@@ -33,9 +33,18 @@ export function gemTrade(name: string, { level, quality }: GemVariant): string {
 // whose dearest lot is at most 1.6 times its cheapest. Anything thinner is null in the data.
 export const gemSellers = 4;
 
+// What a finished gem is compared with: an uncut gem of level 20 on poe.ninja, stored for the day the lots were read.
+export const gemBase = snapshot.base;
+
+// From this many times «Все хотят», then «Хорошо берут», the rest is «Мусор».
+export const gemWanted = 4;
+export const gemLiked = 2;
+
+export const gemTimes = (price: GemPrice, kind: GemKind) => price.amount / snapshot.base[kind].divines;
+
 const worth = (price: GemPrice | null) => price?.amount ?? 0;
 
-// Ten most expensive of one kind by 21/20 (all prices are in divine). Gems priced like the tenth one stay, so a tie is not cut at random.
+// Ten most expensive of one kind by 21/20 (all prices are in divine, so the order by price is the order by multiplier). Gems priced like the tenth one stay, so a tie is not cut at random.
 export function topGems(kind: GemKind): GemRow[] {
   const sorted = snapshot.rows.filter(row => row.kind === kind).sort((a, b) => worth(b.main) - worth(a.main));
   const tenth = sorted[9] ?? sorted.at(-1);
