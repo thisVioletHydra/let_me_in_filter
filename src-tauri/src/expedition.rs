@@ -2,7 +2,10 @@ use crate::{platform::Line, pricing::Market};
 use serde::Serialize;
 #[derive(Serialize)]
 pub struct Row {
+    /// A message in place of a price; empty when there is one.
     pub text: String,
+    chaos: Option<f64>,
+    div: Option<f64>,
     x: f64,
     y: f64,
     best: bool,
@@ -12,7 +15,7 @@ pub fn same(a: &[Row], b: &[Row]) -> bool {
     a.len() == b.len()
         && a.iter()
             .zip(b)
-            .all(|(a, b)| a.text == b.text && (a.y - b.y).abs() < 0.004)
+            .all(|(a, b)| a.text == b.text && a.div == b.div && (a.y - b.y).abs() < 0.004)
 }
 pub fn visible(lines: &[Line]) -> bool {
     lines
@@ -90,10 +93,9 @@ pub fn evaluate(lines: &[Line], market: &Market) -> Vec<Row> {
     values
         .into_iter()
         .map(|(line, v)| Row {
-            text: v.map_or_else(
-                || "нет цены".into(),
-                |v| format!("{:.2} Chaos · {:.4} Div", v * market.chaos, v),
-            ),
+            text: v.map_or_else(|| "нет цены".into(), |_| String::new()),
+            chaos: v.map(|v| v * market.chaos),
+            div: v,
             x: line.x,
             y: line.y,
             best: v.is_some_and(|v| v == max || v * market.chaos >= 1.),
@@ -123,8 +125,8 @@ fn rewards() {
     assert!(!visible(&lines[1..]));
     let rows = evaluate(&lines, &market);
     assert_eq!(rows.len(), 3);
-    assert_eq!(rows[2].text, "нет цены");
-    assert_eq!(rows[0].text, "6.00 Chaos · 0.0600 Div");
+    assert_eq!((rows[2].text.as_str(), rows[2].div), ("нет цены", None));
+    assert_eq!((rows[0].chaos, rows[0].div), (Some(6.), Some(0.06)));
     assert_eq!(reward("• 3 × Regal Orb"), Some((3, "Regal Orb")));
     assert_eq!(price("Regal Orh", &market), Some(0.02));
     market.prices.insert("Chaos Orb".into(), 0.01);

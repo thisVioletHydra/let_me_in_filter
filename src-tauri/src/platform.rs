@@ -24,6 +24,7 @@ unsafe extern "C" {
     fn scan_game(quiet: bool) -> *mut c_char;
     fn free_scan(p: *mut c_char);
     fn warm_ocr();
+    fn set_icon(kind: i32, bytes: *const u8, count: usize);
     fn present_rows(id: u32, json: *const c_char, seconds: f64);
 }
 /// A quiet capture follows prices already on screen: no placeholder and no saved frame.
@@ -46,6 +47,14 @@ pub fn capture(quiet: bool) -> Result<Frame, String> {
     }
 }
 pub fn warm() {
+    let icons: [&[u8]; 2] = [
+        include_bytes!("money/chaos.webp"),
+        include_bytes!("money/divine.webp"),
+    ];
+    for (kind, icon) in (0..).zip(icons) {
+        // Swift copies the bytes before returning.
+        unsafe { set_icon(kind, icon.as_ptr(), icon.len()) }
+    }
     std::thread::spawn(|| unsafe { warm_ocr() });
 }
 pub fn show(id: u32, json: String, seconds: f64) {

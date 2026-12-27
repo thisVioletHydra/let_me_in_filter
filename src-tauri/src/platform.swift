@@ -84,23 +84,10 @@ public func presentRows(_ id: UInt32, _ json: UnsafePointer<CChar>, _ seconds: D
     for (label, row) in zip(window.contentView!.subviews, rows) {
       // A reward list at the right edge keeps its price on screen.
       let x = min(rect.width * row.x + 6, rect.width - label.frame.width - 6)
-      label.setFrameOrigin(NSPoint(x: x, y: rect.height * (1 - row.y) - 12))
+      label.setFrameOrigin(NSPoint(x: x, y: rect.height * (1 - row.y) - 14))
     }
   }
-  for row in rows {
-    let label = NSTextField(labelWithString: row.text)
-    label.font = .boldSystemFont(ofSize: 14)
-    label.alignment = .center
-    // A profitable reward is bright yellow with dark text, readable at a glance.
-    label.textColor = row.best ? .black : .white
-    label.frame.size = NSSize(width: ceil(label.intrinsicContentSize.width) + 16, height: 24)
-    label.wantsLayer = true
-    label.layer?.backgroundColor =
-      (row.best
-      ? NSColor(red: 1, green: 0.9, blue: 0, alpha: 1)
-      : NSColor(red: 0.04, green: 0.06, blue: 0.11, alpha: 0.92)).cgColor
-    window.contentView?.addSubview(label)
-  }
+  for row in rows { window.contentView?.addSubview(chip(row)) }
   panel = window
   panelID = id
   update()
@@ -110,8 +97,87 @@ public func presentRows(_ id: UInt32, _ json: UnsafePointer<CChar>, _ seconds: D
 
 private struct Row: Decodable {
   let text: String
+  let chaos, div: Double?
   let x, y: Double
   let best: Bool
+}
+
+private var icons: [Int32: NSImage] = [:]
+
+/// The site's orb icons: 0 is chaos, 1 is divine.
+@_cdecl("set_icon")
+public func setIcon(_ kind: Int32, _ bytes: UnsafePointer<UInt8>, _ count: Int) {
+  icons[kind] = NSImage(data: Data(bytes: bytes, count: count))
+}
+
+// Same rounding as the site: never three digits after the comma.
+private func amount(_ value: Double) -> (String, String) {
+  let format = NumberFormatter()
+  format.locale = Locale(identifier: "ru_RU")
+  format.numberStyle = .decimal
+  if value >= 1 {
+    format.maximumFractionDigits = value >= 100 ? 0 : value >= 10 ? 1 : 2
+  } else {
+    format.usesSignificantDigits = true
+    format.maximumSignificantDigits = 2
+  }
+  let text = format.string(from: NSNumber(value: value)) ?? ""
+  guard let comma = text.firstIndex(of: ",") else { return (text, "") }
+  return (String(text[..<comma]), String(text[comma...]))
+}
+
+/// A price as the site prints it: large whole part, small fraction, orb, short unit name.
+private func price(_ row: Row) -> NSAttributedString {
+  func colour(_ red: CGFloat, _ green: CGFloat, _ blue: CGFloat) -> NSColor {
+    row.best ? .black : NSColor(red: red / 255, green: green / 255, blue: blue / 255, alpha: 1)
+  }
+  let gold = colour(255, 209, 139)
+  let out = NSMutableAttributedString()
+  func write(_ text: String, _ size: CGFloat, _ weight: NSFont.Weight, _ color: NSColor) {
+    let font = NSFont.monospacedDigitSystemFont(ofSize: size, weight: weight)
+    out.append(
+      NSAttributedString(string: text, attributes: [.font: font, .foregroundColor: color]))
+  }
+  func money(_ value: Double, _ kind: Int32, _ name: String, _ color: NSColor) {
+    let (whole, fraction) = amount(value)
+    write(whole, 18, .heavy, gold)
+    write(fraction, 13, .bold, gold)
+    if let image = icons[kind] {
+      let attachment = NSTextAttachment()
+      attachment.image = image
+      attachment.bounds = CGRect(x: 0, y: -4, width: 19, height: 19)
+      write(" ", 8, .regular, gold)
+      out.append(NSAttributedString(attachment: attachment))
+    }
+    write(" " + name, 11, .heavy, color)
+  }
+  if let chaos = row.chaos { money(chaos, 0, "C", colour(157, 143, 255)) }
+  // Below a tenth of a divine the long tail says nothing that chaos does not.
+  if let div = row.div, div >= 0.1 {
+    write("   ", 11, .regular, gold)
+    money(div, 1, "DIV", colour(214, 181, 255))
+  }
+  if row.chaos == nil {
+    write(row.text, 13, .bold, row.best ? .black : .white)
+  }
+  return out
+}
+
+private func chip(_ row: Row) -> NSView {
+  let label = NSTextField(labelWithAttributedString: price(row))
+  let text = label.intrinsicContentSize
+  let chip = NSView(
+    frame: CGRect(x: 0, y: 0, width: ceil(text.width) + 18, height: 28))
+  chip.wantsLayer = true
+  chip.layer?.cornerRadius = 6
+  chip.layer?.backgroundColor =
+    (row.best
+    ? NSColor(red: 1, green: 0.9, blue: 0, alpha: 1)
+    : NSColor(red: 0.04, green: 0.06, blue: 0.11, alpha: 0.94)).cgColor
+  label.frame = CGRect(
+    x: 9 - 2, y: (28 - text.height) / 2, width: ceil(text.width) + 4, height: text.height)
+  chip.addSubview(label)
+  return chip
 }
 
 // The last scanned frame stays on this Mac so a missed price can be reproduced.

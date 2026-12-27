@@ -179,6 +179,6 @@ fn live() {
     let rows = crate::expedition::evaluate(&lines, &market);
     assert_eq!(rows.len(), 5);
     for row in rows {
-        println!("{}", row.text);
+        assert!(row.text.is_empty());
     }
 }
