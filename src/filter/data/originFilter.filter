@@ -1157,6 +1157,7 @@ Show
 Class == "Boots" "Gloves" "Helmets" "Body Armours"
 Rarity Rare Magic Normal
 Quality >= 1
+AreaLevel <= 79
 SetBorderColor 255 198 116 244
 SetFontSize 36
 
@@ -1169,6 +1170,7 @@ SetFontSize 36
 Show
 Rarity Rare Magic Normal
 Quality >= 1
+AreaLevel <= 79
 SetBorderColor 49 153 97 244
 SetFontSize 36
 
@@ -1176,6 +1178,13 @@ Show
 Class == "Life Flasks" "Mana Flasks"
 Rarity Magic Normal
 Quality >= 1
+AreaLevel <= 79
+SetBorderColor 49 153 97 244
+SetFontSize 36
+
+Show # Exceptional quality
+Rarity Rare Magic Normal
+Quality >= 21
 SetBorderColor 49 153 97 244
 SetFontSize 36
 
@@ -1205,6 +1214,7 @@ SetFontSize 36
 Show
 Rarity Normal Magic Rare
 Quality >= 1
+AreaLevel <= 79
 SetBorderColor 49 153 97 244
 SetFontSize 36
 
