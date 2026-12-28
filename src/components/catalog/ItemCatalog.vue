@@ -6,6 +6,7 @@
       :ring-icon="ringIcon" :diamond-icon="diamondIcon"
       @open="open" @toggle="toggleGroup" @subgroup="openCategory"
     />
+    <HomePage v-if="group === 'Главная'" @back="backHome" />
     <MetricsPage v-if="metrics" :market-fetched="market?.fetchedAt" :categories="categories.map(([name]) => name)" @back="backHome" @open="openMetric" />
     <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" :rates="rates" @back="backHome" />
     <KulemakRing v-if="kulemak" :icon="ringIcon" :rates="rates" @back="backHome" />
@@ -24,7 +25,7 @@
     <section v-show="!standalone" class="collection page-body">
       <div class="heading page-head">
         <select v-model="group" aria-label="Категория" @change="browse(group)">
-          <option>Уникальные</option><option>Базы под крафт</option><option>Diamond Jewels</option><option>Лишние дырки</option><option>Таблички</option><option>Камни умений</option><option>Стратегии фарма</option><option>Получить 100 лвл</option><option value="Экипировка">Сфера удачи</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option>Смазка амулетов</option><option value="Уровни карт">Что скрыто на картах</option><option>Метрики</option>
+          <option>Главная</option><option>Уникальные</option><option>Базы под крафт</option><option>Diamond Jewels</option><option>Лишние дырки</option><option>Таблички</option><option>Камни умений</option><option>Стратегии фарма</option><option>Получить 100 лвл</option><option value="Экипировка">Сфера удачи</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option>Смазка амулетов</option><option value="Уровни карт">Что скрыто на картах</option><option>Метрики</option>
           <option v-for="name in [...shortcuts.map(entry => entry.name), ...categories.map(([key]) => key)]" :key="name" :value="name">{{ name }}</option>
         </select>
         <h1>{{ category || group }}</h1><small aria-live="polite">{{ results.length }}</small>
@@ -108,6 +109,7 @@ import { useLinkedItem } from '../../composables/use-linked-item.ts';
 
 import CatalogPrice from './CatalogPrice.vue';
 import CatalogShelf from './CatalogShelf.vue';
+import HomePage from './HomePage.vue';
 import ItemDetail from './ItemDetail.vue';
 
 const props = defineProps<{
@@ -150,7 +152,7 @@ const diamond = computed(() => group.value === 'Алмаз суверена');
 const metrics = computed(() => group.value === 'Метрики');
 const chance = computed(() => group.value === 'Экипировка' && !equipment.value);
 // These sections bring their own page; every other one is the shared tile list with a detail card.
-const ownPages = new Set(['Уникальные', 'Стратегии фарма', 'Таблички', 'Камни умений', 'Смазка амулетов', 'Получить 100 лвл', 'Diamond Jewels', 'Путевые камни', 'Награды кампании']);
+const ownPages = new Set(['Главная', 'Уникальные', 'Стратегии фарма', 'Таблички', 'Камни умений', 'Смазка амулетов', 'Получить 100 лвл', 'Diamond Jewels', 'Путевые камни', 'Награды кампании']);
 const standalone = computed(() => ownPages.has(group.value) || chance.value || magic.value || sockets.value
   || progression.value || kulemak.value || diamond.value || metrics.value);
 const effect = ref('');

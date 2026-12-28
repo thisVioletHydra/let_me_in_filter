@@ -67,6 +67,11 @@ async function visit(browser: Browser): Promise<string[]> {
       await page.waitForURL(`${base}${to}`, { timeout: 15_000 });
     }
 
+    current = 'главная';
+    await page.getByRole('button', { name: 'Loot Studio' }).click();
+    await page.waitForURL(`${base}${slug('Главная')}`, { timeout: 15_000 });
+    await page.locator('.catalog .home h1').waitFor({ timeout: 15_000 });
+
     current = 'редактор';
     await page.getByRole('button', { name: 'Меню', exact: true }).click();
     await page.getByRole('button', { name: 'Редактор-конструктор' }).click();

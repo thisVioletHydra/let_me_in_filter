@@ -29,6 +29,9 @@ h3 { margin: 25px 10px 10px; font-size: 12px; color: var(--quiet); }
 .shelf .version a:hover { color: var(--text); }
 .shelf button { width: 100%; margin-bottom: 4px; min-height: 44px; gap: 13px; font-weight: 600; }
 .shelf small { margin-left: auto; }
+/* The brand is a button to the home screen, but looks like the title it was. */
+.shelf h2 .brand { width: auto; margin: 0 0 0 -12px; min-height: 0; gap: 10px; color: var(--text); font: inherit; }
+.shelf h2 .brand:hover { background: transparent; color: var(--accent); }
 .shelf img { width: 24px; height: 24px; object-fit: contain; }
 /* «Все предметы», «Избранное», «Недавние»: one row of icons, the name in an instant tooltip, the count in the corner. */
 .shelf .quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; flex-shrink: 0; }

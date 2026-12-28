@@ -1,6 +1,8 @@
 <template>
   <nav aria-label="Категории предметов" class="shelf">
-    <h2><Gem :size="23" /> Loot Studio</h2>
+    <h2>
+      <button type="button" class="brand" :aria-current="group === 'Главная' ? 'page' : undefined" @click="emit('open', 'Главная')"><Gem :size="23" /> Loot Studio</button>
+    </h2>
     <p v-if="commit" class="version">
       <a :href="`https://github.com/thisVioletHydra/let_me_in_filter/commit/${commit.hash}`" target="_blank" rel="noopener" title="Последнее обновление сайта">{{ commit.hash }}</a>
       · <time :datetime="commit.date">{{ updatedAt }}</time>
