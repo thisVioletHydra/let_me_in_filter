@@ -200,8 +200,8 @@ nodeTest('section and item addresses open directly, old # links move to them, Ba
   assert.equal(await title.textContent(), 'Divine Orb');
   await open('#group=vse-predmety&item=Chaos+Orb', 'item/chaos-orb');
   assert.equal(await title.textContent(), 'Chaos Orb');
-  await open('#group=%D0%92%D0%B0%D0%BB%D1%8E%D1%82%D0%B0', 'valyuta');
-  await open('#group=strategii-farma&category=delirium-3', 'strategii-farma/delirium/3');
+  await open('#group=%D0%92%D0%B0%D0%BB%D1%8E%D1%82%D0%B0', 'currency');
+  await open('#group=strategii-farma&category=delirium-3', 'farm/delirium/3');
   await page.locator('.farm-guides .reader').waitFor();
   await page.reload();
   await page.locator('.farm-guides .reader').waitFor();
@@ -211,7 +211,7 @@ nodeTest('section and item addresses open directly, old # links move to them, Ba
   await page.waitForURL(root);
   await page.locator('.shelf > button', { hasText: 'Уникальные' }).click();
   await page.locator('.uniques .entry').nth(2).click();
-  await page.waitForURL(`${root}unikalnye/item/**`);
+  await page.waitForURL(`${root}uniques/item/**`);
   const address = page.url();
   const name = await page.locator('.uniques aside h1 [lang=en]').textContent();
   await page.reload();

@@ -65,7 +65,7 @@ import Money from '../shared/Money.vue';
 import TradeMark from '../shared/TradeMark.vue';
 
 const emit = defineEmits<{ back: [] }>();
-// The address names the tab: /kamni-umeniy or /kamni-umeniy/spirit.
+// The address names the tab: /skill-gems or /skill-gems/spirit.
 const view = defineModel<string>({ required: true });
 const spirit = computed(() => view.value === 'spirit');
 const kind = computed<GemKind>(() => spirit.value ? 'spirit' : 'skill');

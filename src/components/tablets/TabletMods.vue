@@ -102,7 +102,7 @@ const ranked = [{ title: 'Префиксы', mods: data.prefixes }, { title: 'С
 const others = [{ title: 'Префиксы', mods: data.otherPrefixes }, { title: 'Суффиксы', mods: data.otherSuffixes }];
 const ownTypes = Object.keys(data.own) as (keyof typeof data.own)[];
 const selected = ref<keyof typeof data.own>('Abyss Tablet');
-// The address names the view: /tablichki, /tablichki/breach, /tablichki/unique.
+// The address names the view: /tablets, /tablets/breach, /tablets/unique.
 const view = defineModel<string>({ required: true });
 const unique = computed(() => view.value === 'unique');
 const type = computed(() => data.types.find(entry => shortName(entry.item).toLowerCase() === view.value)?.item ?? '');

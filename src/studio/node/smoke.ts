@@ -13,8 +13,11 @@ const base = 'http://smoke.test/let_me_in_filter/';
 const sections = ['Все предметы', 'Избранное', 'Недавние', 'Уникальные', 'Базы под крафт', 'Diamond Jewels', 'Лишние дырки', 'Таблички', 'Камни умений', 'Смазка амулетов', 'Уровни карт', 'Путевые камни', 'Награды кампании', 'Кольцо Кулемака', 'Алмаз суверена', 'Стратегии фарма', 'Получить 100 лвл', 'Метрики', 'Валюта', 'Экипировка'];
 // Ссылки прежнего вида с # уже разосланы: каждая должна открыть свой раздел по новому адресу.
 const oldLinks = [
-  ['#group=strategii-farma&category=delirium-3', 'strategii-farma/delirium/3'],
-  ['#group=unikalnye', 'unikalnye'],
+  ['#group=strategii-farma&category=delirium-3', 'farm/delirium/3'],
+  ['#group=unikalnye', 'uniques'],
+  // Адреса на транслите тоже разосланы.
+  ['glavnaya', 'home'],
+  ['kamni-umeniy/spirit', 'skill-gems/spirit'],
   ['#craft', 'craft'],
 ];
 const types: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };

@@ -12,8 +12,72 @@ function letter(char: string): string {
   return found === '.' ? '' : found;
 }
 
-// «Магические базы» → magicheskie-bazy, чтобы ссылка не превращалась в %D0%9C… при пересылке.
+// Разделы и подразделы называются в адресе по-английски. У нового раздела добавь имя сюда.
+const english: Record<string, string> = {
+  'Главная': 'home',
+  'Все предметы': 'all-items',
+  'Избранное': 'favorites',
+  'Недавние': 'recent',
+  'Уникальные': 'uniques',
+  'Лишние дырки': 'extra-sockets',
+  'Таблички': 'tablets',
+  'Камни умений': 'skill-gems',
+  'Смазка амулетов': 'anoints',
+  'Уровни карт': 'map-levels',
+  'Путевые камни': 'waystones',
+  'Награды кампании': 'campaign-rewards',
+  'Кольцо Кулемака': 'kulemak-ring',
+  'Алмаз суверена': 'sovereign-diamond',
+  'Стратегии фарма': 'farm',
+  'Получить 100 лвл': 'level-100',
+  'Метрики': 'metrics',
+  'Экипировка': 'chance',
+  'Карты и ключи': 'maps-and-keys',
+  'Валюта': 'currency',
+  'Материалы': 'materials',
+  'Камни': 'gems',
+  'Механики и награды': 'mechanics',
+  'Прочее': 'other',
+  'Скрытие': 'hidden',
+  'Реликвии и Барья': 'relics-and-barya',
+  'Начертанные Ультиматумы': 'inscribed-ultimatums',
+  'Таблички предтеч': 'precursor-tablets',
+  'Дары чрева': 'womb-gifts',
+  'Фрагменты': 'fragments',
+  'Соцветие': 'efflorescence',
+  'Предзнаменование': 'omen',
+  'Предзнаменования': 'omens',
+  'Сферы крафта': 'crafting-orbs',
+  'Обмен и редкости': 'exchange',
+  'Качество': 'quality',
+  'Гнёзда и самоцветы': 'sockets-and-jewels',
+  'Ваал и жертвоприношения': 'vaal',
+  'Осколки валюты': 'shards',
+  'Ключи': 'keys',
+  'Бездна': 'abyss',
+  'Неогранённые камни': 'uncut-gems',
+  'Камни духа': 'spirit-gems',
+  'Камни поддержки': 'support-gems',
+  'Камни наследия': 'lineage-gems',
+  'Эссенции': 'essences',
+  'Ядра душ': 'soul-cores',
+  'Идолы': 'idols',
+  'Руны': 'runes',
+  'Ритуал и знамения': 'ritual',
+  'Экспедиция': 'expedition',
+  'Делириум': 'delirium',
+  'Разлом и катализаторы': 'breach',
+  'Верисий и сплавы': 'verisium',
+  'Лиговая ковка': 'forgemarks',
+};
+
 export function slug(text: string): string {
+  return english[text] ?? transliterate(text);
+}
+
+// Названия вне списка пишутся латиницей, чтобы ссылка не превращалась в %D0%9C… при пересылке.
+// Так выглядели и все прежние адреса разделов: уже разосланные ссылки открываются по-прежнему.
+function transliterate(text: string): string {
   return [...text.toLowerCase()].map(letter).join('')
     .replace(/['’]/gu, '')
     .replace(/[^a-z0-9_]+/gu, '-')
@@ -24,5 +88,5 @@ export function slug(text: string): string {
 export function unslug(value: string, names: Iterable<string>): string {
   const list = [...names];
 
-  return list.find(name => name === value) ?? list.find(name => slug(name) === value) ?? value;
+  return list.find(name => name === value) ?? list.find(name => slug(name) === value) ?? list.find(name => transliterate(name) === value) ?? value;
 }
