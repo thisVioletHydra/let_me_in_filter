@@ -3,8 +3,7 @@
     <Gem :size="44" />
     <h1 id="home-title">Loot Studio</h1>
     <p>Лут-фильтр для Path of Exile 2 с допами: цены, крафт, таблички, камни и стратегии фарма.</p>
-    <!-- On phones the menu is hidden, so this is the way out. -->
-    <button type="button" class="button" @click="emit('back')">Все предметы</button>
+    <button type="button" class="button primary" @click="emit('back')">Начать</button>
   </section>
 </template>
 
@@ -19,9 +18,8 @@ const emit = defineEmits<{ back: [] }>();
 .home svg { flex-shrink: 0; color: var(--accent); }
 .home h1 { margin: 0; font-size: 40px; letter-spacing: -1px; }
 .home p { max-width: 420px; margin: 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
-.home .button { display: none; }
+.home .button { margin-top: 10px; padding-inline: 32px; }
 @media (max-width: 800px) {
   .home { grid-area: 2 / 1; }
-  .home .button { display: inline-flex; }
 }
 </style>
