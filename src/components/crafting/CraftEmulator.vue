@@ -1,5 +1,5 @@
 <template>
-  <section class="emulator" :data-update-blocked="busy || undefined" aria-labelledby="emulator-title" @pointerdown="leavePicker" @pointermove="track" @pointerleave="pointer = undefined" @keydown.esc="release" @contextmenu="held && ($event.preventDefault(), release())">
+  <section class="emulator" aria-labelledby="emulator-title" @pointerdown="leavePicker" @pointermove="track" @pointerleave="pointer = undefined" @keydown.esc="release" @contextmenu="held && ($event.preventDefault(), release())">
     <div class="inner page-body">
       <header class="page-head chips modes">
         <h1 id="emulator-title">Крафт</h1>
@@ -66,7 +66,7 @@
           <div class="chips" role="group" aria-label="Что применить">
             <button v-for="entry in tabs" :key="entry.name" :aria-pressed="tab === entry.name" @click="tab = entry.name">{{ entry.name }}</button>
           </div>
-          <input v-model="query" type="search" placeholder="Найти…" aria-label="Поиск валюты">
+          <input v-model="query" type="search" data-update-kept placeholder="Найти…" aria-label="Поиск валюты">
           <div class="grid">
             <button v-for="name in shown" :key="name" type="button" draggable="true" :data-peek="name" :aria-pressed="held === name"
               :class="{ wanted: wanted.includes(name) }" @pointerenter="hovered = name" @pointerleave="hovered = ''" @click="select(name)" @dblclick="use(name)" @dragstart="$event.dataTransfer?.setData('text/plain', name)">
@@ -137,6 +137,8 @@ import StepRibbon from './StepRibbon.vue';
 import TradeMark from '../shared/TradeMark.vue';
 import { lineKey, useCraftFeedback } from './craft-feedback.ts';
 import { choose, reveal } from '../../studio/crafting-sim/reveal.ts';
+import { keepCraft, readCraft } from './craft-session.ts';
+import type { Snapshot } from './craft-session.ts';
 
 const rarityNames = { normal: 'Обычный', magic: 'Магический', rare: 'Редкий', unique: 'Уникальный' };
 const props = defineProps<{ market: Market | undefined, spriteFor: (name: string) => string | undefined }>();
@@ -163,25 +165,26 @@ function pickPreset(entry: Preset): void {
   start(entry);
 }
 
+const stored = readCraft();
+// A preset that is gone from the new build takes its craft with it.
+const saved = stored?.preset === undefined || presets.some(entry => entry.id === stored.preset) ? stored : undefined;
 const classes = [...new Set(data.bases.map(base => base.cls))];
-const cls = ref('Ring');
+const cls = ref(saved?.cls ?? 'Ring');
 const bases = computed(() => data.bases.filter(base => base.cls === cls.value));
-const baseIndex = ref(Math.max(0, bases.value.findIndex(base => base.name === 'Breach Ring')));
-const level = ref(82);
+const baseIndex = ref(saved?.baseIndex ?? Math.max(0, bases.value.findIndex(base => base.name === 'Breach Ring')));
+const level = ref(saved?.level ?? 82);
 
-const preset = ref<Preset>();
-const at = ref(0);
-const item = shallowRef<Item>(newItem(bases.value[baseIndex.value]!, level.value));
-const held = ref('');
-const omens = ref<string[]>([]);
-const spent = ref<Record<string, number>>({});
-const message = ref('');
-const ok = ref(true);
+const preset = ref<Preset | undefined>(presets.find(entry => entry.id === saved?.preset));
+const at = ref(saved?.at ?? 0);
+const item = shallowRef<Item>(saved?.item ?? newItem(bases.value[baseIndex.value]!, level.value));
+const held = ref(saved?.held ?? '');
+const omens = ref<string[]>(saved?.omens ?? []);
+const spent = ref<Record<string, number>>(saved?.spent ?? {});
+const message = ref(saved?.message ?? '');
+const ok = ref(saved?.ok ?? true);
 const { marked, clear, changed } = useCraftFeedback();
 
-// What one step back restores. Items are never changed in place, so keeping them is enough.
-type Snapshot = { item: Item, at: number, omens: string[], spent: Record<string, number>, log: { name: string, total: number }[], attempts: number };
-const past = shallowRef<Snapshot[]>([]);
+const past = shallowRef<Snapshot[]>(saved?.past ?? []);
 function remember(): void {
   past.value = [...past.value, { item: item.value, at: at.value, omens: [...omens.value], spent: { ...spent.value }, log: log.value, attempts: attempts.value }];
 }
@@ -248,8 +251,8 @@ const tabs = computed(() => {
     { name: 'Руны', list: data.augments.filter(entry => entry.effects.some(effect => fits(effect.on, target))).map(entry => entry.name) },
   ];
 });
-const tab = ref('Сферы');
-const query = ref('');
+const tab = ref(saved?.tab ?? 'Сферы');
+const query = ref(saved?.query ?? '');
 const shown = computed(() => {
   const text = query.value.trim().toLowerCase();
   if (text)
@@ -294,7 +297,7 @@ function spend(names: string[]): void {
 }
 const priceOf = (name: string) => props.market?.quotes.find(quote => quote.name === name)?.divines;
 // Every thing used, thrown away attempts included, with the running bill.
-const log = shallowRef<{ name: string, total: number }[]>([]);
+const log = shallowRef<{ name: string, total: number }[]>(saved?.log ?? []);
 // The line starts at zero, so the chart keeps its place before the first use.
 const line = computed(() => [0, ...log.value.map(entry => entry.total)]);
 const logTip = (index: number) => {
@@ -397,10 +400,13 @@ const rows = computed(() => Object.entries(spent.value).map(([name, count]) => {
   return { name, count, cost: price === undefined ? undefined : price * count };
 }));
 const materials = computed(() => rows.value.reduce((sum, row) => sum + (row.cost ?? 0), 0));
-const attempts = ref(1);
-const basePrice = ref<number>();
-const busy = computed(() => Boolean(preset.value || past.value.length || held.value || omens.value.length
-  || basePrice.value !== undefined || item.value.base.name !== 'Breach Ring' || level.value !== 82));
+const attempts = ref(saved?.attempts ?? 1);
+const basePrice = ref<number | undefined>(saved?.basePrice);
+keepCraft(() => ({
+  preset: preset.value?.id, cls: cls.value, baseIndex: baseIndex.value, level: level.value,
+  item: item.value, at: at.value, omens: omens.value, spent: spent.value, log: log.value, attempts: attempts.value, past: past.value,
+  held: held.value, tab: tab.value, query: query.value, message: message.value, ok: ok.value, basePrice: basePrice.value,
+}));
 const baseCost = computed(() => (Number(basePrice.value) || 0) * attempts.value);
 const amount = (value: number) => value.toLocaleString('ru', { maximumFractionDigits: value < 1 ? 3 : 1 });
 const priceDate = computed(() => props.market === undefined ? '' : new Date(props.market.fetchedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }));

@@ -41,7 +41,7 @@ function loadStyle(href: string): Promise<HTMLLinkElement> {
 
 function interacting(): boolean {
   const blocked = document.querySelector('[data-update-blocked], dialog[open], .picker[open], input:focus, textarea:focus, select:focus');
-  const searches = document.querySelectorAll<HTMLInputElement>('input[type="search"]');
+  const searches = document.querySelectorAll<HTMLInputElement>('input[type="search"]:not([data-update-kept])');
 
   return document.hidden || blocked !== null || [...searches].some(input => input.value && input.getClientRects().length);
 }
