@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import nodeTest from 'node:test';
 import data from '../../data/craft-sim.json' with { type: 'json' };
 import type { CraftData } from '../../studio/crafting-sim/data.ts';
+import { brick } from '../../studio/crafting-sim/goal.ts';
+import type { GoalStep } from '../../studio/crafting-sim/goal.ts';
 import { apply } from '../../studio/crafting-sim/engine.ts';
 import { choose, reveal } from '../../studio/crafting-sim/reveal.ts';
 import { maxQuality, newItem } from '../../studio/crafting-sim/item.ts';
@@ -48,4 +50,38 @@ void nodeTest('every preset can be walked to the end', () => {
       assert.ok(item.mods.filter(mod => mod.affix === 'p').length <= 3 && item.mods.filter(mod => mod.affix === 's').length <= 3);
     }
   }
+});
+
+// Every preset must be winnable, and a lost one must be called before more currency goes into it.
+void nodeTest('every preset goal can be reached', () => {
+  for (const preset of presets as (Preset & { steps: GoalStep[] })[]) {
+    let wins = 0;
+    for (let seed = 1; seed <= 3000 && wins === 0; seed++) {
+      const random = seeded(seed * 104_729);
+      let item = newItem(base(preset.base), preset.level);
+      let done = 0;
+      while (done < preset.steps.length && brick(sim, item, preset.steps, done, random) === undefined) {
+        const step = preset.steps[done]! as GoalStep & { until?: string };
+        if (step.use === 'reveal') {
+          const shown = reveal(sim, item, [], random).item;
+          const picks = [0, 1, 2].map(index => choose(shown, index)).filter(next => !next.mods.some(mod => mod.hidden));
+          item = picks.find(next => brick(sim, next, preset.steps, done + 1, random) === undefined) ?? picks[0]!;
+        } else {
+          do item = apply(sim, item, step.use, step.omens ?? [], random).item;
+          while (step.until === 'quality' && item.quality < maxQuality(item));
+        }
+        done++;
+      }
+      if (done === preset.steps.length && brick(sim, item, preset.steps, done, random) === undefined)
+        wins++;
+    }
+    assert.ok(wins > 0, preset.title);
+  }
+});
+
+void nodeTest('an amulet without skill levels or spirit is lost before the Fracturing Orb', () => {
+  const steps = (presets as (Preset & { id: string, steps: GoalStep[] })[]).find(entry => entry.id === 'amulet-skills')!.steps;
+  const mana = sim.mods.find(mod => /to maximum Mana/u.test(mod.text))!;
+  const item = { ...newItem(base('Gold Amulet'), 75), rarity: 'rare' as const, mods: [{ ...mana, rolls: [100] }] };
+  assert.match(brick(sim, item, steps, 4) ?? '', /Уровней умений/u);
 });
