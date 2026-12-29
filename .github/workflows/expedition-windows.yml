@@ -1,7 +1,7 @@
 name: Expedition releases
 on:
   push:
-    branches: ['claude/project-thread-oe5eai', 'p/project-thread-nz6oy0']
+    branches: ['claude/project-thread-oe5eai']
     paths:
       - 'src-tauri/**'
       - 'desktop/**'
@@ -18,7 +18,8 @@ concurrency:
 env:
   EXPEDITION_VERSION: 1.1.${{ github.run_number }}
 jobs:
-  build:
+  # Beside the build, not before it: a release waits for the slower of the two, not for both in turn.
+  checks:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -31,8 +32,22 @@ jobs:
           workspaces: src-tauri
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:types
+      # The Rust build script wants the built page.
+      - run: pnpm exec vite build --mode desktop
       - run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --locked
       - run: cargo test --manifest-path src-tauri/Cargo.toml --locked
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - uses: pnpm/action-setup@v4
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: pnpm install --frozen-lockfile
       - name: Build
         shell: bash
         env:
@@ -70,7 +85,6 @@ jobs:
         with:
           workspaces: src-tauri
       - run: pnpm install --frozen-lockfile
-      - run: cargo test --manifest-path src-tauri/Cargo.toml --locked
       - name: Build
         env:
           PUBKEY: ${{ vars.EXPEDITION_UPDATE_PUBKEY }}
@@ -91,10 +105,29 @@ jobs:
           path: out
           if-no-files-found: ignore
   # The site links to this fixed release, so its download address never changes.
+  # Windows goes out as soon as it is ready: GitHub can keep a Mac waiting for long.
   publish:
-    needs: [build, mac]
-    # GitHub sometimes has no free Mac: Windows is published anyway.
-    if: always() && needs.build.result == 'success' && github.ref_name != 'p/project-thread-nz6oy0'
+    needs: [checks, build]
+    if: needs.checks.result == 'success' && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: expedition-windows
+          path: built
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          node sh/expedition-release.mjs latest built/out
+          gh release view expedition-windows >/dev/null 2>&1 ||
+            gh release create expedition-windows --target "$GITHUB_SHA" --latest=false --title 'Экспедиция' --notes 'Цены наград экспедиции поверх игры.'
+          # The list of versions goes last, when the packages it names are already there.
+          find built/out -type f ! -name latest.json ! -name '*.sig' -print0 | xargs -0 gh release upload expedition-windows --clobber
+          if [ -f built/out/latest.json ]; then gh release upload expedition-windows built/out/latest.json --clobber; fi
+  # The same release once more, now with the Mac package and both systems in the list.
+  publish-mac:
+    needs: [publish, mac]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -103,7 +136,6 @@ jobs:
           name: expedition-windows
           path: built
       - uses: actions/download-artifact@v4
-        if: needs.mac.result == 'success'
         # Without the update key the Mac job has no package to hand over.
         continue-on-error: true
         with:
