@@ -41,6 +41,13 @@ export function pickWeighted(data: CraftData, base: Base, list: PoolMod[], rando
 
 export type Share = { affix: 'p' | 's', text: string, ru?: string, share: number };
 
+// Weight 1 marks what does not roll from ordinary currency.
+function rollable(mod: PoolMod, base: Base, level: number, weight: number): boolean {
+  const spawns = (mod.spawn.find(([tag]) => base.tags.includes(tag))?.[1] ?? 0) > 0;
+
+  return spawns && !mod.abyss && mod.level <= level && weight > 1;
+}
+
 // Chance of each modifier group to be the one rolled on its side of an empty item.
 export function shares(mods: PoolMod[], weights: CraftWeights, base: Base, level: number): Share[] | undefined {
   const page = weights.pages[weightPage(base)];
@@ -50,8 +57,7 @@ export function shares(mods: PoolMod[], weights: CraftWeights, base: Base, level
   const groups = new Map<string, { affix: 'p' | 's', text: string, ru?: string, level: number, weight: number }>();
   for (const mod of mods) {
     const weight = page[weightKey(mod.affix, mod.group, mod.level, mod.text)];
-    // Weight 1 marks what does not roll from ordinary currency.
-    if (mod.abyss || weight === undefined || weight <= 1 || mod.level > level || (mod.spawn.find(([tag]) => base.tags.includes(tag))?.[1] ?? 0) <= 0)
+    if (weight === undefined || !rollable(mod, base, level, weight))
       continue;
 
     const key = `${mod.affix}|${mod.group}`;
