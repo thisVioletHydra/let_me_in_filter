@@ -20,7 +20,7 @@ const source = async <T>(file: string): Promise<T> => {
 const plain = (text: string) => text.replace(/\[(?:[^\]|]*\|)?([^\]]*)\]/gu, '$1');
 const shape = (text: string) => plain(text).toLowerCase().replace(/[—–]/gu, '-').replace(/\s+/gu, ' ');
 
-const classes = new Set(['Ring', 'Amulet', 'Belt', 'Body Armour', 'Helmet', 'Gloves', 'Boots', 'Shield', 'Buckler', 'Focus', 'Quiver', 'Wand', 'Staff', 'Sceptre', 'Bow', 'Crossbow', 'Spear', 'Warstaff', 'Talisman', 'One Hand Mace', 'Two Hand Mace']);
+const classes = new Set(['Ring', 'Amulet', 'Belt', 'Body Armour', 'Helmet', 'Gloves', 'Boots', 'Shield', 'Buckler', 'Focus', 'Quiver', 'Wand', 'Staff', 'Sceptre', 'Bow', 'Crossbow', 'Spear', 'Warstaff', 'Talisman', 'One Hand Mace', 'Two Hand Mace', 'One Hand Sword', 'Two Hand Sword', 'One Hand Axe', 'Two Hand Axe', 'Flail', 'Dagger', 'Claw']);
 const mods = await source<Record<string, RawMod>>('mods.json');
 const rawBases = await source<Record<string, RawBase>>('base_items.json');
 const rawAugments = await source<Record<string, RawAugment>>('augments.json');

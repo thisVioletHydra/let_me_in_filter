@@ -160,7 +160,7 @@ export function apply(data: CraftData, source: Item, name: string, omens: string
     case 'Artificer\'s Orb': {
       if (![...martial, ...armours, 'Wand', 'Staff'].includes(cls))
         return fail('Гнёзда бывают у оружия и брони.');
-      const most = cls === 'Body Armour' || ['Two Hand Mace', 'Warstaff', 'Bow', 'Crossbow', 'Staff'].includes(cls) ? 2 : 1;
+      const most = cls === 'Body Armour' || ['Two Hand Mace', 'Two Hand Sword', 'Two Hand Axe', 'Warstaff', 'Bow', 'Crossbow', 'Staff'].includes(cls) ? 2 : 1;
       if (item.sockets.length >= most)
         return fail('Больше гнёзд не добавить.');
       item.sockets.push(null);

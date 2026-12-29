@@ -5,8 +5,8 @@ export type Essence = { name: string, upgrade: boolean, fractured: boolean, effe
 export type Augment = { name: string, effects: { on: string, text: string, ru?: string }[] };
 export type CraftData = { checked: string, bases: Base[], mods: PoolMod[], essences: Essence[], augments: Augment[] };
 
-const oneHanded = ['One Hand Mace', 'Spear'];
-const twoHanded = ['Two Hand Mace', 'Warstaff', 'Talisman'];
+const oneHanded = ['One Hand Mace', 'One Hand Sword', 'One Hand Axe', 'Flail', 'Dagger', 'Claw', 'Spear'];
+const twoHanded = ['Two Hand Mace', 'Two Hand Sword', 'Two Hand Axe', 'Warstaff', 'Talisman'];
 const melee = [...oneHanded, ...twoHanded];
 export const martial = [...melee, 'Bow', 'Crossbow'];
 export const casterWeapons = ['Wand', 'Staff', 'Sceptre'];
