@@ -1,0 +1,39 @@
+name: Expedition Mac package
+# Signs a package built on the owner's Mac (sh/mac-expedition-publish.sh) and adds it to the
+# release, so a Mac update does not wait for GitHub to have a free Mac.
+on:
+  push:
+    branches: ['claude/project-thread-oe5eai']
+    paths: ['mac-release/package.txt']
+permissions:
+  contents: write
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Sign and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
+        run: |
+          read -r version sum < mac-release/package.txt
+          gh release download expedition-mac-staging -p Expedition.app.tar.gz
+          echo "$sum  Expedition.app.tar.gz" | sha256sum -c
+          gh release download expedition-windows -p latest.json
+          # One list names one version: the Mac package joins the Windows one it matches.
+          test "$(jq -r .version latest.json)" = "$version"
+          pnpm tauri signer sign Expedition.app.tar.gz >/dev/null
+          jq --rawfile signature Expedition.app.tar.gz.sig \
+            --arg url "https://github.com/$GITHUB_REPOSITORY/releases/download/expedition-windows/Expedition.app.tar.gz" \
+            '.platforms["darwin-aarch64"] = {signature: ($signature | rtrimstr("\n")), url: $url}' \
+            latest.json > new.json
+          mv new.json latest.json
+          gh release upload expedition-windows --clobber Expedition.app.tar.gz
+          gh release upload expedition-windows --clobber latest.json
