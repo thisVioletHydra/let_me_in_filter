@@ -13,6 +13,7 @@
     </Teleport>
     <HomePage v-if="group === 'Главная'" @back="backHome" />
     <MetricsPage v-if="metrics" :market-fetched="market?.fetchedAt" :categories="categories.map(([name]) => name)" @back="backHome" @open="openMetric" />
+    <CraftRules v-if="group === 'Правила крафта'" @back="backHome" />
     <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" :rates="rates" @back="backHome" />
     <KulemakRing v-if="kulemak" :icon="ringIcon" :rates="rates" @back="backHome" />
     <AffinityJewel v-if="diamond" :rates="rates" @back="backHome" />
@@ -31,7 +32,7 @@
     <section v-show="!standalone" class="collection page-body">
       <div class="heading page-head">
         <select v-model="group" aria-label="Категория" @change="browse(group)">
-          <option>Главная</option><option>Уникальные</option><option>Базы под крафт</option><option>Diamond Jewels</option><option>Лишние дырки</option><option>Таблички</option><option>Камни умений</option><option>Стратегии фарма</option><option>Крафт</option><option>Получить 100 лвл</option><option value="Экипировка">Сфера удачи</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option>Смазка амулетов</option><option value="Уровни карт">Что скрыто на картах</option><option>Метрики</option>
+          <option>Главная</option><option>Уникальные</option><option>Базы под крафт</option><option>Diamond Jewels</option><option>Лишние дырки</option><option>Таблички</option><option>Камни умений</option><option>Стратегии фарма</option><option>Крафт</option><option>Получить 100 лвл</option><option value="Экипировка">Сфера удачи</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option>Смазка амулетов</option><option value="Уровни карт">Что скрыто на картах</option><option>Метрики</option><option>Правила крафта</option>
           <option v-for="name in [...shortcuts.map(entry => entry.name), ...categories.map(([key]) => key)]" :key="name" :value="name">{{ name }}</option>
         </select>
         <h1>{{ category || group }}</h1><small aria-live="polite">{{ results.length }}</small>
@@ -139,6 +140,7 @@ const KulemakRing = defineAsyncComponent(() => import('../rings/KulemakRing.vue'
 const FarmGuides = defineAsyncComponent(() => import('../farm/FarmGuides.vue'));
 const TabletMods = defineAsyncComponent(() => import('../tablets/TabletMods.vue'));
 const SkillGems = defineAsyncComponent(() => import('../gems/SkillGems.vue'));
+const CraftRules = defineAsyncComponent(() => import('../crafting/CraftRules.vue'));
 const CraftEmulator = defineAsyncComponent(() => import('../crafting/CraftEmulator.vue'));
 const LevelGuide = defineAsyncComponent(() => import('../level/LevelGuide.vue'));
 const Anoints = defineAsyncComponent(() => import('../anoints/Anoints.vue'));
@@ -159,7 +161,7 @@ const diamond = computed(() => group.value === 'Алмаз суверена');
 const metrics = computed(() => group.value === 'Метрики');
 const chance = computed(() => group.value === 'Экипировка' && !equipment.value);
 // These sections bring their own page; every other one is the shared tile list with a detail card.
-const ownPages = new Set(['Главная', 'Уникальные', 'Стратегии фарма', 'Таблички', 'Камни умений', 'Смазка амулетов', 'Получить 100 лвл', 'Крафт', 'Diamond Jewels', 'Путевые камни', 'Награды кампании']);
+const ownPages = new Set(['Главная', 'Уникальные', 'Стратегии фарма', 'Таблички', 'Камни умений', 'Смазка амулетов', 'Получить 100 лвл', 'Крафт', 'Правила крафта', 'Diamond Jewels', 'Путевые камни', 'Награды кампании']);
 const standalone = computed(() => ownPages.has(group.value) || chance.value || magic.value || sockets.value
   || progression.value || kulemak.value || diamond.value || metrics.value);
 const effect = ref('');

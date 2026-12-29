@@ -32,6 +32,7 @@ const english: Record<string, string> = {
   'Крафт': 'crafting',
   'Получить 100 лвл': 'level-100',
   'Метрики': 'metrics',
+  'Правила крафта': 'crafting-rules',
   'Экипировка': 'chance',
   'Карты и ключи': 'maps-and-keys',
   'Валюта': 'currency',

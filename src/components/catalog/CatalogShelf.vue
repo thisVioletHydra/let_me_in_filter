@@ -49,13 +49,14 @@
     </template>
     <hr>
     <button :aria-pressed="group === 'Метрики'" @click="emit('open', 'Метрики')"><Activity :size="18" /> Метрики</button>
+    <button :aria-pressed="group === 'Правила крафта'" @click="emit('open', 'Правила крафта')"><BookText :size="18" /> Правила крафта</button>
   </nav>
 </template>
 
 <script setup lang="ts">
 import type { Component } from 'vue';
 
-import { Activity, ChartNoAxesColumnIncreasing, CircleDot, Diamond, Droplets, Flame, Gem, Hammer, Layers, Shield, Sparkles, Trophy, WandSparkles } from 'lucide-vue-next';
+import { Activity, BookText, ChartNoAxesColumnIncreasing, CircleDot, Diamond, Droplets, Flame, Gem, Hammer, Layers, Shield, Sparkles, Trophy, WandSparkles } from 'lucide-vue-next';
 
 import commit from 'virtual:studio-commit';
 
