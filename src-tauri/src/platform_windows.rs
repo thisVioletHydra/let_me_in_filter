@@ -23,7 +23,7 @@ use windows::Win32::System::WinRT::{RO_INIT_MULTITHREADED, RoInitialize};
 use windows::Win32::UI::WindowsAndMessaging::{GetClientRect, GetForegroundWindow, GetWindowTextW};
 use windows::core::HSTRING;
 
-pub use crate::frame::{Frame, Line, Reward, badge};
+pub use crate::frame::{Frame, Line, badge};
 
 const NO_OCR: &str = "Нет распознавания текста Windows. Параметры → Время и язык → Язык и регион → Добавить язык → язык клиента игры (Русский или English), затем перезапустите программу";
 const NO_RUSSIAN: &str = "Если игра на русском, добавьте в Windows русский язык (Параметры → Время и язык → Язык и регион) и перезапустите программу";
