@@ -44,7 +44,7 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
     const max = maxQuality(item);
     if (item.quality < max)
       return fail(`Сначала доведи качество до ${max}%.`);
-    if (item.quality >= max + 10)
+    if (item.quality >= Math.min(max + 10, 50))
       return fail('Выше уже некуда.');
     // Community estimate: the first use is safe, each percent over adds 5% to the risk.
     item.corrupted = random() < (item.quality - max) * 0.05;

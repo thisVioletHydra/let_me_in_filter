@@ -28,6 +28,12 @@ void nodeTest('a second essence stays impossible after other orbs, and opens onl
   assert.equal(verdicts([...start, 'Orb of Annulment', 'Perfect Essence of the Mind'])[3], 'sometimes');
 });
 
+void nodeTest('an infuser never takes quality above 50%', () => {
+  const steps = [...Array.from({ length: 9 }, () => ({ use: 'Flesh Catalyst' })), ...Array.from({ length: 6 }, () => ({ use: 'Vaal Catalysing Infuser' }))];
+  const checked = checkCraft(sim, 'Refined Breach Ring', 82, steps);
+  assert.equal(checked.at(-1)!.verdict, 'impossible');
+});
+
 void nodeTest('check_craft does not pass an item it does not know', () => {
   assert.equal(checkCraft(sim, 'Ruby Ring', 82, [{ use: 'Orb of Nothing' }])[0]!.verdict, 'unsupported');
 });
