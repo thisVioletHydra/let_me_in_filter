@@ -1,5 +1,5 @@
 // Everything that is not an orb: quality, abyss bones, fluxes, essences and augments.
-import { armours, casterWeapons, fits, jewellery, martial } from './data.ts';
+import { armours, augmentEffect, casterWeapons, fits, jewellery, martial } from './data.ts';
 import type { CraftData } from './data.ts';
 import { catalysts, maxQuality, pick, remove, roll, room, side } from './item.ts';
 import { isBound } from './bound.ts';
@@ -128,7 +128,7 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
 
   const augment = data.augments.find(entry => entry.name === name);
   if (augment) {
-    const effect = augment.effects.find(entry => fits(entry.on, cls));
+    const effect = augmentEffect(augment, cls);
     if (effect === undefined)
       return fail('Это не вставить в такой предмет.');
     if (item.sockets.length === 0)

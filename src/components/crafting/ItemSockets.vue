@@ -13,7 +13,7 @@
 import { Gem } from 'lucide-vue-next';
 import { computed } from 'vue';
 
-import { fits } from '../../studio/crafting-sim/data.ts';
+import { augmentEffect } from '../../studio/crafting-sim/data.ts';
 import type { CraftData } from '../../studio/crafting-sim/data.ts';
 import type { Item } from '../../studio/crafting-sim/item.ts';
 import ModTerm from '../shared/ModTerm.vue';
@@ -24,9 +24,9 @@ const augmentOf = (name: string) => props.data.augments.find(entry => entry.name
 const augment = computed(() => augmentOf(props.held) !== undefined);
 // What the augments give, among the properties of the item.
 const lines = computed(() => props.item.sockets.flatMap((name, index) => {
-  const effect = name ? augmentOf(name)?.effects.find(entry => fits(entry.on, props.item.base.cls)) : undefined;
+  const effect = name ? augmentEffect(augmentOf(name), props.item.base.cls) : undefined;
 
-  return effect ? [{ key: `${index}-${name}`, text: effect.text, ru: effect.ru ?? effect.text }] : [];
+  return effect ? [{ key: `${index}-${name}`, ...effect }] : [];
 }));
 // Anything but an augment passes on to the card under the socket.
 function press(event: MouseEvent, index: number): void {

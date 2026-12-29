@@ -1,8 +1,7 @@
 // What the card's numbers come to: the base, the local properties rolled on it and its quality.
 // Quality multiplies on its own, after the «increased» lines are summed (checked against PoE2DB uniques).
-import { casterWeapons } from './data.ts';
+import { augmentEffect, casterWeapons } from './data.ts';
 import type { CraftData } from './data.ts';
-import { fits } from './data.ts';
 import { modText, range } from './item.ts';
 import type { Item } from './item.ts';
 
@@ -17,7 +16,7 @@ function lines(data: CraftData, item: Item): string[] {
   const runes = item.sockets.flatMap((name) => {
     const rune = data.augments.find(entry => entry.name === name);
 
-    return rune?.effects.find(effect => fits(effect.on, item.base.cls))?.text ?? [];
+    return augmentEffect(rune, item.base.cls)?.text ?? [];
   });
 
   return [...item.base.implicits.map(middle), ...item.mods.filter(mod => !mod.hidden).map(mod => modText(item, mod)), ...runes]
@@ -46,12 +45,21 @@ export function itemStats(data: CraftData, item: Item): Stats | undefined {
   const quality = 1 + (item.catalyst ? 0 : item.quality) / 100;
   if (base.time) {
     const increased = total(list, /^(\d+)% increased Physical Damage$/u);
+    // Some bases carry elemental damage of their own, or turn part of the physical into it.
+    const [low, high] = added(list, 'Physical');
+    const scale = (1 + increased / 100) * quality;
+    const physical = [((base.damage?.[0] ?? 0) + low) * scale, ((base.damage?.[1] ?? 0) + high) * scale];
+    const share = (base.convert ?? []).reduce((sum, entry) => sum + entry.percent / 100, 0);
     const damage = (['Physical', 'Fire', 'Cold', 'Lightning', 'Chaos'] as const).map((type) => {
       let [min, max] = added(list, type);
       if (type === 'Physical') {
-        const scale = (1 + increased / 100) * quality;
-        min = Math.round(((base.damage?.[0] ?? 0) + min) * scale);
-        max = Math.round(((base.damage?.[1] ?? 0) + max) * scale);
+        min = Math.round(physical[0]! * (1 - share));
+        max = Math.round(physical[1]! * (1 - share));
+      } else {
+        const own = base.added?.find(entry => entry.type === type.toLowerCase());
+        const moved = (base.convert?.find(entry => entry.type === type.toLowerCase())?.percent ?? 0) / 100;
+        min += (own?.min ?? 0) + Math.round(physical[0]! * moved);
+        max += (own?.max ?? 0) + Math.round(physical[1]! * moved);
       }
 
       return { type, min, max };

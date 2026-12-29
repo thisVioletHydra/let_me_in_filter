@@ -6,7 +6,7 @@ import baseNames from '../../data/base-names.ru.json';
 
 import fsPromises from 'node:fs/promises';
 
-type RawMod = { domain: string, generation_type: string, required_level: number, groups: string[], text: string | null, implicit_tags: string[], spawn_weights: { tag: string, weight: number }[] };
+type RawMod = { domain: string, generation_type: string, stats?: { id: string, max: number }[], required_level: number, groups: string[], text: string | null, implicit_tags: string[], spawn_weights: { tag: string, weight: number }[] };
 type RawBase = { name: string, item_class: string, domain: string, release_state: string, tags: string[], implicits: string[], drop_level: number, visual_identity?: { dds_file: string }, properties?: RawProperties };
 type RawProperties = { physical_damage_min?: number, physical_damage_max?: number, attack_time?: number, critical_strike_chance?: number, armour?: { max: number }, evasion?: { max: number }, energy_shield?: { max: number } };
 type RawAugment = { type_id: string, categories: Record<string, { stat_text: string[] }> };
@@ -32,6 +32,41 @@ const augmentsRu = await source<Record<string, RawAugment>>('Russian/augments.mi
 const ruText = new Map(Object.entries(mods).flatMap(([id, mod]) => mod.text && modsRu[id]?.text ? [[mod, plain(modsRu[id].text)] as const] : []));
 const names = Object.fromEntries(Object.entries(baseNames.bases).map(([ru, en]) => [en, ru.charAt(0).toUpperCase() + ru.slice(1)]));
 const seen = new Set<string>();
+// Implicits without a text: the skill a base grants, and elemental damage built into a weapon.
+const granted: [RegExp, string, string][] = [
+  [/ShieldImplicitDisplayRaiseShield/u, 'Grants Skill: Raise Shield', 'Дарует умение: Поднять щит'],
+  [/Parry/u, 'Grants Skill: Parry', 'Дарует умение: Парирование'],
+  [/SpearImplicitDisplaySpearThrow/u, 'Grants Skill: Spear Throw', 'Дарует умение: Бросок копья'],
+];
+function implicitsOf(ids: string[]): { implicits: string[], implicitsRu: string[] } {
+  const lines = ids.flatMap((id) => {
+    const text = mods[id]?.text;
+    if (text)
+      return [{ en: plain(text), ru: plain(modsRu[id]?.text ?? text) }];
+
+    const skill = granted.find(([pattern]) => pattern.test(id));
+
+    return skill ? [{ en: skill[1], ru: skill[2] }] : [];
+  });
+
+  return { implicits: lines.map(line => line.en), implicitsRu: lines.map(line => line.ru) };
+}
+function builtIn(ids: string[]) {
+  const all = ids.flatMap(id => mods[id]?.text ? [] : mods[id]?.stats ?? []);
+  const value = (pattern: RegExp) => all.find(stat => pattern.test(stat.id))?.max;
+  const added = ['fire', 'cold', 'lightning', 'chaos'].flatMap((type) => {
+    const max = value(new RegExp(`hidden_added_maximum_${type}_damage`, 'u'));
+
+    return max ? [{ type, min: value(new RegExp(`hidden_added_minimum_${type}_damage`, 'u')) ?? 0, max }] : [];
+  });
+  const convert = ['fire', 'cold', 'lightning', 'chaos'].flatMap((type) => {
+    const percent = value(new RegExp(`base_damage_is_${type}$`, 'u'));
+
+    return percent ? [{ type, percent }] : [];
+  });
+
+  return { added: added.length ? added : undefined, convert: convert.length ? convert : undefined };
+}
 // Damage, speed and defences a base has before any property.
 function statsOf(raw: RawProperties = {}) {
   return {
@@ -64,7 +99,7 @@ const bases = Object.values(rawBases)
 
     return true;
   })
-  .map(base => ({ name: base.name, stats: statsOf(base.properties), art: artOf(base.visual_identity?.dds_file), cls: base.item_class, level: base.drop_level, tags: base.tags, ru: names[base.name], implicits: base.implicits.map(id => plain(mods[id]?.text ?? '')).filter(Boolean), implicitsRu: base.implicits.filter(id => mods[id]?.text).map(id => plain(modsRu[id]?.text ?? '')) }))
+  .map(base => ({ name: base.name, stats: { ...statsOf(base.properties), ...builtIn(base.implicits) }, art: artOf(base.visual_identity?.dds_file), cls: base.item_class, level: base.drop_level, tags: base.tags, ru: names[base.name], ...implicitsOf(base.implicits) }))
   .sort((a, b) => a.cls.localeCompare(b.cls) || a.level - b.level);
 
 const baseTags = new Set(bases.flatMap(base => base.tags));

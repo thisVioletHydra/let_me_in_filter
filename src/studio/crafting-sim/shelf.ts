@@ -1,5 +1,5 @@
 // What the emulator offers to use on an item of this class. Omens and bones live in the side column.
-import { armours, casterWeapons, fits, jewellery, martial } from './data.ts';
+import { armours, augmentEffect, casterWeapons, fits, jewellery, martial } from './data.ts';
 import type { CraftData } from './data.ts';
 import { catalysts } from './item.ts';
 
@@ -20,7 +20,7 @@ export type Shelf = { name: string, list: string[] };
 export function shelf(data: CraftData, target: string): Shelf[] {
   const suits = (entry: { name: string, effects: { on: string }[] }) => entry.effects.some(effect => fits(effect.on, target));
   // Each kind of socketable has its own group; plain runes open theirs.
-  const socketables = data.augments.filter(suits).sort((a, b) => Number(!a.name.endsWith(' Rune')) - Number(!b.name.endsWith(' Rune')));
+  const socketables = data.augments.filter(entry => augmentEffect(entry, target)).sort((a, b) => Number(!a.name.endsWith(' Rune')) - Number(!b.name.endsWith(' Rune')));
   const kinds = socketKinds.map(group => ({ name: group.name, list: socketables.filter(entry => group.kinds.includes(entry.kind)).map(entry => entry.name) }));
 
   return [
