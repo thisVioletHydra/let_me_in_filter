@@ -4,6 +4,8 @@ import data from '../../data/craft-sim.json' with { type: 'json' };
 import presets from '../../data/craft-presets.json' with { type: 'json' };
 import type { CraftData } from '../../studio/crafting-sim/data.ts';
 import { checkCraft } from '../../../tools/poe-craft/check.ts';
+import estimates from '../../data/craft-weights.json' with { type: 'json' };
+import { shares } from '../../studio/crafting-sim/weights.ts';
 
 const sim = data as unknown as CraftData;
 
@@ -36,4 +38,16 @@ void nodeTest('an infuser never takes quality above 50%', () => {
 
 void nodeTest('check_craft does not pass an item it does not know', () => {
   assert.equal(checkCraft(sim, 'Ruby Ring', 82, [{ use: 'Orb of Nothing' }])[0]!.verdict, 'unsupported');
+});
+
+void nodeTest('approximate weights cover ordinary bases and make heavy modifiers more common', () => {
+  const ring = sim.bases.find(base => base.name === 'Ruby Ring')!;
+  const list = shares(sim.mods, estimates, ring, 82)!;
+  const total = list.filter(row => row.affix === 'p').reduce((sum, row) => sum + row.share, 0);
+  assert.ok(Math.abs(total - 1) < 1e-9);
+
+  const suffixes = list.filter(row => row.affix === 's');
+  const fire = suffixes.find(row => row.text.includes('Fire Resistance'))!;
+  const chaos = suffixes.find(row => row.text.includes('Chaos Resistance'))!;
+  assert.ok(fire.share > chaos.share * 2);
 });

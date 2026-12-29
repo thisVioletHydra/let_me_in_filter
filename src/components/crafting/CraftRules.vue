@@ -5,6 +5,7 @@
       <button type="button" @click="emit('back')">← Все предметы</button>
     </header>
     <p class="lead">PoE 2, патч {{ data.patch }}, сверено {{ data.checked.split('-').reverse().join('.') }}.</p>
+    <CraftOdds />
     <table>
       <thead>
         <tr><th scope="col">Правило</th><th scope="col">Проверено</th><th scope="col">Источник</th></tr>
@@ -13,7 +14,7 @@
         <tr class="group"><th scope="rowgroup" colspan="3">{{ group }}</th></tr>
         <tr v-for="rule in rules" :key="rule.id">
           <td><ItemText :text="rule.text" /></td>
-          <td class="status" :class="{ weak: rule.status === 'не проверено' || rule.status === 'спорно' }">{{ rule.status }}</td>
+          <td class="status" :class="{ weak: approximate.has(rule.status) }">{{ approximate.has(rule.status) ? `приблизительно: ${rule.status}` : rule.status }}</td>
           <td class="sources">
             <template v-for="source in rule.sources" :key="source">
               <a v-if="source.startsWith('https://')" :href="source" target="_blank" rel="noreferrer">{{ host(source) }}</a>
@@ -30,9 +31,11 @@
 import data from '../../data/craft-rules.json';
 
 import ItemText from '../shared/ItemText.vue';
+import CraftOdds from './CraftOdds.vue';
 
 const emit = defineEmits<{ back: [] }>();
 const groups = Map.groupBy(data.rules, rule => rule.group);
+const approximate = new Set(['гайд', 'спорно', 'не проверено']);
 const host = (url: string) => new URL(url).hostname.replace(/^(?:www|beta)\./u, '');
 </script>
 

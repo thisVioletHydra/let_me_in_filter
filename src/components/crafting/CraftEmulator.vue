@@ -15,7 +15,7 @@
             <p v-if="!presetGroups.length" class="note">Ничего не нашлось.</p>
           </div>
         </details>
-        <RouterLink class="craft-version" to="/crafting-rules">Патч {{ rules.patch }} · свойства от {{ dataDate }} · {{ rules.rules.length }} правил</RouterLink>
+        <RouterLink class="craft-version" to="/crafting-rules">Патч {{ rules.patch }} · свойства от {{ dataDate }} · {{ rules.rules.length }} правил · шансы ≈</RouterLink>
         <button class="back" title="Все предметы" aria-label="Все предметы" @click="emit('back')"><ArrowLeft :size="18" /></button>
       </header>
 
@@ -144,6 +144,7 @@ import { RouterLink } from 'vue-router';
 import presets from '../../data/craft-presets.json';
 import rules from '../../data/craft-rules.json';
 import json from '../../data/craft-sim.json';
+import weights from '../../data/craft-weights.json';
 import { fits } from '../../studio/crafting-sim/data.ts';
 import type { CraftData } from '../../studio/crafting-sim/data.ts';
 import { apply } from '../../studio/crafting-sim/engine.ts';
@@ -163,7 +164,7 @@ import { choose, reveal } from '../../studio/crafting-sim/reveal.ts';
 
 const props = defineProps<{ market: Market | undefined, spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ back: [] }>();
-const data = json as unknown as CraftData;
+const data = { ...json, weights: weights.pages } as unknown as CraftData;
 // The date of the data itself, not of the site build: an old base must look old.
 const dataDate = new Date(data.checked).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
 const picker = ref<HTMLDetailsElement>();

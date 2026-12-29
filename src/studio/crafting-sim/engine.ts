@@ -2,6 +2,7 @@
 // Every roll is equally likely: the game does not publish modifier weights.
 import { armours, martial } from './data.ts';
 import type { CraftData } from './data.ts';
+import { pickWeighted } from './weights.ts';
 import { add, catalysts, make, modText, pick, pool, remove, roll, side } from './item.ts';
 import type { Item, Random, Result } from './item.ts';
 import { applyOther } from './materials.ts';
@@ -66,7 +67,7 @@ export function apply(data: CraftData, source: Item, name: string, omens: string
         const chosen = catalysed && matching.length && random() < 0.5 + item.quality / 100 ? matching : options;
         if (chosen.length === 0)
           break;
-        item.mods.push(make(pick(chosen, random), random));
+        item.mods.push(make(pickWeighted(data, item.base, chosen, random), random));
         added++;
       }
       if (added === 0)

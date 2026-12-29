@@ -1,5 +1,6 @@
 import type { CraftData, PoolMod } from './data.ts';
-import { make, pick, pool } from './item.ts';
+import { make, pool } from './item.ts';
+import { pickWeighted } from './weights.ts';
 import type { Item, Random, Result } from './item.ts';
 
 // The three choices of the Well of Souls; Omen of Abyssal Echoes rolls them once more.
@@ -17,7 +18,7 @@ export function reveal(data: CraftData, source: Item, omens: string[] = [], rand
   while (chosen.length < 3 && options.length) {
     // One choice out of the three comes from the abyss list when there is one.
     const abyss = options.filter(entry => entry.abyss);
-    const next = pick(!chosen.length && abyss.length ? abyss : options, random);
+    const next = pickWeighted(data, item.base, !chosen.length && abyss.length ? abyss : options, random);
     chosen.push(next);
     options.splice(0, options.length, ...options.filter(entry => entry.group !== next.group));
   }

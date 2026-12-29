@@ -1,5 +1,6 @@
 // The item of the craft emulator and what its modifiers are made of.
 import type { Affix, Base, CraftData, PoolMod } from './data.ts';
+import { pickWeighted } from './weights.ts';
 
 export type Mod = {
   affix: Affix, group: string, text: string, ru?: string, rolls: number[], level: number, tags: string[],
@@ -69,7 +70,7 @@ export function add(data: CraftData, item: Item, random: Random, minimum: number
   if (options.length === 0)
     return false;
 
-  item.mods.push(make(pick(options, random), random));
+  item.mods.push(make(pickWeighted(data, item.base, options, random), random));
 
   return true;
 }
