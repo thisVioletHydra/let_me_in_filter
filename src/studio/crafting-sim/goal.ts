@@ -1,42 +1,32 @@
-// When a preset is lost: its goal can no longer be reached, so going on only burns currency.
-import type { Affix, CraftData } from './data.ts';
+// When a preset is lost. A preset is data: its goal, its steps and the checkpoints of the steps that matter.
+// The rest is worked out from the item and the crafting rules, so a new preset needs no code.
+import type { CraftData, PoolMod } from './data.ts';
 import { apply } from './engine.ts';
-import { limit, modText } from './item.ts';
-import type { Item, Random } from './item.ts';
+import { modText, range } from './item.ts';
+import type { Item, Mod, Random } from './item.ts';
+import { sources } from './sources.ts';
 
-// What the item must hold once a step is done. `open` also accepts a free slot it could still land in.
-export type Need = { mod: string, why: string, min?: number, affix?: string, fractured?: boolean, open?: boolean, count?: number };
+// What the finished item is for: lines matching `mod`, at least `count` of them, with a first number of `min` or more.
+export type Goal = { mod: string, name: string, min?: number, affix?: string, count?: number };
+// A checkpoint: what must be on the item once the step is done, however possible it stays on paper.
+export type Need = Goal & { fractured?: boolean };
 export type GoalStep = { use: string, omens?: string[], need?: Need[] };
 
-function met(item: Item, need: Need): boolean {
-  const found = item.mods.filter((mod) => {
-    if (mod.hidden || (need.fractured && !mod.fractured))
-      return false;
+export const matches = (text: string, goal: Goal): boolean => new RegExp(goal.mod, 'u').test(text) && Number(/\d+/u.exec(text)?.[0] ?? 0) >= (goal.min ?? 0);
+export const best = (mod: PoolMod | { text: string }): string => mod.text.replace(range, (...found: string[]) => found[2]!);
 
-    if (need.affix !== undefined && mod.affix !== need.affix)
-      return false;
+function counts(item: Item, mod: Mod, need: Need): boolean {
+  if (mod.hidden || (need.fractured && mod.fractured !== true))
+    return false;
 
-    const text = modText(item, mod);
-
-    return new RegExp(need.mod, 'u').test(text) && Number(/\d+/u.exec(text)?.[0] ?? 0) >= (need.min ?? 0);
-  }).length >= (need.count ?? 1);
-  if (found || !need.open)
-    return found;
-
-  return item.mods.filter(mod => mod.affix === need.affix as Affix).length < limit(item);
+  return (need.affix === undefined || mod.affix === need.affix) && matches(modText(item, mod), need);
 }
 
-// Why the craft is lost after `done` steps, or nothing while it can still be finished.
-export function brick(data: CraftData, item: Item, steps: GoalStep[], done: number, random: Random = Math.random): string | undefined {
-  if (item.destroyed)
-    return 'Предмет уничтожен.';
-  const failed = steps[done - 1]?.need?.find(need => !met(item, need));
-  if (failed)
-    return failed.why;
-  const next = steps[done];
-  if (next === undefined || next.use === 'reveal')
-    return undefined;
-  // The next step refuses this item however the dice fall.
+const held = (item: Item, need: Need) => item.mods.filter(mod => counts(item, mod, need)).length;
+const wanted = (goal: Goal) => goal.count ?? 1;
+
+// The next step refuses this item however the dice fall.
+function refusal(data: CraftData, item: Item, next: GoalStep, random: Random): string | undefined {
   let message = '';
   for (let tries = 0; tries < 12; tries++) {
     const result = apply(data, item, next.use, next.omens ?? [], random);
@@ -46,4 +36,27 @@ export function brick(data: CraftData, item: Item, steps: GoalStep[], done: numb
   }
 
   return `${next.use} сюда уже не ляжет: ${message.charAt(0).toLowerCase()}${message.slice(1)}`;
+}
+
+function outOfReach(data: CraftData, item: Item, steps: GoalStep[], done: number, goal: Goal[]): string | undefined {
+  const lost = goal.find(entry => held(item, entry) + sources(data, item, steps.slice(done), entry) < wanted(entry));
+  if (lost === undefined)
+    return undefined;
+
+  return done < steps.length ? `Дальше по рецепту взять неоткуда: ${lost.name}.` : `Не вышло: ${lost.name}.`;
+}
+
+export type Preset = { steps: GoalStep[], goal?: Goal[] };
+
+// Why the craft is lost after `done` steps, or nothing while it can still be finished.
+export function brick(data: CraftData, item: Item, preset: Preset, done: number, random: Random = Math.random): string | undefined {
+  if (item.destroyed)
+    return 'Предмет уничтожен.';
+  const failed = preset.steps[done - 1]?.need?.find(need => held(item, need) < wanted(need));
+  if (failed)
+    return `Контрольная точка не пройдена: нет ${failed.name}.`;
+  const next = preset.steps[done];
+  const refused = next === undefined || next.use === 'reveal' ? undefined : refusal(data, item, next, random);
+
+  return refused ?? outOfReach(data, item, preset.steps, done, preset.goal ?? []);
 }

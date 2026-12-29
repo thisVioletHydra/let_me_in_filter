@@ -47,7 +47,7 @@
           </div>
 
           <div class="strip">
-            <StepRibbon v-if="preset" :steps="preset.steps" :at="at" :sprite-for="spriteFor" />
+            <StepRibbon v-if="preset" :steps="preset.steps" :at="at" :lost="Boolean(lost)" :sprite-for="spriteFor" />
             <div v-else class="base">
               <select v-model="cls" aria-label="Тип предмета"><option v-for="name in classes" :key="name">{{ name }}</option></select>
               <select v-model="baseIndex" aria-label="База"><option v-for="(entry, index) in bases" :key="index" :value="index">{{ entry.name }}</option></select>
@@ -260,7 +260,7 @@ const shown = computed(() => {
 
 const step = computed(() => preset.value?.steps[at.value]);
 const wanted = computed(() => step.value === undefined ? [] : [step.value.use, ...step.value.omens ?? []]);
-const lost = computed(() => preset.value === undefined ? undefined : brick(data, item.value, preset.value.steps, at.value));
+const lost = computed(() => preset.value === undefined ? undefined : brick(data, item.value, preset.value, at.value));
 // The tutorial opens the tab where the next thing lies.
 function follow(): void {
   const name = step.value?.use;
