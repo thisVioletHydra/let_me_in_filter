@@ -8,6 +8,7 @@ on:
       - 'src-tauri/src/platform_windows.rs'
       - 'src-tauri/src/expedition.rs'
       - 'src-tauri/src/frame.rs'
+      - 'src-tauri/src/runes.*'
       - 'src-tauri/src/names.ru.json'
       - 'src-tauri/tests-data/**'
       - 'sh/expedition-windows-e2e.ps1'

@@ -190,7 +190,7 @@ fn live() {
         x: 0.32,
         y: 0.2,
     });
-    let rows = crate::expedition::evaluate(&lines, &market);
+    let rows = crate::expedition::evaluate(&lines, &[], &market);
     assert_eq!(rows.len(), 5);
     for row in rows {
         assert!(row.text.is_empty());

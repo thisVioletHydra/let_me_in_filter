@@ -103,12 +103,13 @@ pub fn start(app: tauri::AppHandle) {
                     Err(e) => (Vec::new(), e),
                 };
                 let summary = format!(
-                    "Path of Exile 2 · {}×{} · захват {} ms · OCR {} ms · {} строк · {note}",
+                    "Path of Exile 2 · {}×{} · захват {} ms · OCR {} ms · {} строк · по рунам {} · {note}",
                     frame.width,
                     frame.height,
                     frame.capture_ms,
                     frame.ocr_ms,
-                    frame.lines.len()
+                    frame.lines.len(),
+                    frame.runes.len()
                 );
                 let text: Vec<&str> = frame.lines.iter().map(|line| line.text.as_str()).collect();
                 record(&format!("{summary}\n{}", text.join("\n")));
@@ -131,7 +132,7 @@ pub fn start(app: tauri::AppHandle) {
     });
 }
 fn read(frame: &platform::Frame, league: &str) -> Result<(Vec<expedition::Row>, String), String> {
-    if !expedition::visible(&frame.lines) {
+    if !expedition::visible(&frame.lines) && frame.runes.len() < 2 {
         return Err(
             "Список наград не найден. Откройте «Рунотворческие комбинации» (Runeshape Combinations) и нажмите горячую клавишу ещё раз"
                 .into(),
@@ -141,7 +142,10 @@ fn read(frame: &platform::Frame, league: &str) -> Result<(Vec<expedition::Row>, 
         return Err("Выберите лигу".into());
     }
     pricing::with_market(league, |market, at| {
-        (expedition::evaluate(&frame.lines, market), at.to_string())
+        (
+            expedition::evaluate(&frame.lines, &frame.runes, market),
+            at.to_string(),
+        )
     })
 }
 /// Draws the prices unless a later press has taken over the overlay. Empty rows hide it.

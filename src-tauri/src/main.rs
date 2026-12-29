@@ -10,6 +10,8 @@ mod frame;
 mod platform;
 #[cfg(any(target_os = "macos", windows))]
 mod pricing;
+#[cfg(any(windows, all(test, target_os = "macos")))]
+mod runes;
 #[cfg(any(target_os = "macos", windows))]
 mod update;
 #[tauri::command]

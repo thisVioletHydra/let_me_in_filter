@@ -1,4 +1,7 @@
-use crate::{platform::Line, pricing::Market};
+use crate::{
+    platform::{Line, Reward},
+    pricing::Market,
+};
 use serde::Serialize;
 use std::{collections::HashMap, sync::LazyLock};
 #[derive(Serialize)]
@@ -201,7 +204,8 @@ fn price(name: &str, market: &Market) -> Option<f64> {
 }
 /// One row per reward. A reward with no quote says so instead of leaving a gap.
 /// Only the dearest row is marked; of equal ones, the first.
-pub fn evaluate(lines: &[Line], market: &Market) -> Vec<Row> {
+/// A row read by its runes wins over the text read at the same height.
+pub fn evaluate(lines: &[Line], runes: &[Reward], market: &Market) -> Vec<Row> {
     let mut values: Vec<(&Line, Option<f64>)> = lines
         .iter()
         .filter_map(|line| match reward(&line.text) {
@@ -219,24 +223,34 @@ pub fn evaluate(lines: &[Line], market: &Market) -> Vec<Row> {
         .collect();
     edges.sort_by(f64::total_cmp);
     match edges.get(edges.len() / 2) {
-        Some(&edge) => values.retain(|(line, v)| {
-            v.is_some() || skill(&line.text) || (line.x - edge).abs() < 0.02
-        }),
+        Some(&edge) => values
+            .retain(|(line, v)| v.is_some() || skill(&line.text) || (line.x - edge).abs() < 0.02),
         None => values.retain(|(line, _)| reward(&line.text).is_some() || skill(&line.text)),
     }
     // The OCR can lose the last word of a gem name: its price tag stays at the list's edge.
     let right = values.iter().map(|(line, _)| line.x).fold(0., f64::max);
-    let max = values.iter().filter_map(|(_, v)| *v).fold(0., f64::max);
-    let best = values.iter().position(|(_, v)| *v == Some(max));
-    values
+    // (x, y, price) of every row.
+    let mut rows: Vec<(f64, f64, Option<f64>)> = values
         .into_iter()
+        .filter(|(line, _)| !runes.iter().any(|r| (r.y - line.y).abs() < 0.02))
+        .map(|(line, v)| (if skill(&line.text) { right } else { line.x }, line.y, v))
+        .collect();
+    // The table gives exact English names: no guessing at a neighbour's price.
+    rows.extend(runes.iter().map(|r| {
+        let unit = market.prices.get(&r.name);
+        (r.x, r.y, unit.map(|unit| unit * f64::from(r.count)))
+    }));
+    rows.sort_by(|a, b| a.1.total_cmp(&b.1));
+    let max = rows.iter().filter_map(|row| row.2).fold(0., f64::max);
+    let best = rows.iter().position(|row| row.2 == Some(max));
+    rows.into_iter()
         .enumerate()
-        .map(|(i, (line, v))| Row {
+        .map(|(i, (x, y, v))| Row {
             text: v.map_or_else(|| "нет цены".into(), |_| String::new()),
             chaos: v.map(|v| v * market.chaos),
             div: v,
-            x: if skill(&line.text) { right } else { line.x },
-            y: line.y,
+            x,
+            y,
             best: Some(i) == best,
         })
         .collect()
@@ -264,7 +278,7 @@ fn rewards() {
     // Without the title two known rewards are enough, one is not.
     assert!(visible(&lines[1..]));
     assert!(!visible(&lines[2..]));
-    let rows = evaluate(&lines, &market);
+    let rows = evaluate(&lines, &[], &market);
     assert_eq!(rows.len(), 3);
     assert_eq!((rows[2].text.as_str(), rows[2].div), ("нет цены", None));
     assert_eq!((rows[0].chaos, rows[0].div), (Some(6.), Some(0.06)));
@@ -277,6 +291,16 @@ fn rewards() {
     assert_eq!(price("Cheas Orb", &market), Some(0.01));
     market.prices.insert("Flux (Level 18)".into(), 1.);
     assert_eq!(price("Flux (Level 16)", &market), None);
+    // Runes replace the text of their row and add the ones the OCR missed.
+    let runes = [(0.2, 2), (0.5, 1)].map(|(y, count)| Reward {
+        name: "Regal Orb".into(),
+        count,
+        x: 0.5,
+        y,
+    });
+    let merged = evaluate(&lines[1..2], &runes, &market);
+    let values: Vec<_> = merged.iter().map(|row| row.div).collect();
+    assert_eq!(values, [Some(0.04), Some(0.02)]);
     // One row is marked, however much the others are worth.
     assert!(rows[0].best && !rows[1].best && !rows[2].best);
 }
@@ -335,7 +359,7 @@ fn russian() {
         "Уpовень умения 2О: Пустая оболочка",
     ]);
     assert!(visible(&gems));
-    assert_eq!(evaluate(&gems, &market).len(), 2);
+    assert_eq!(evaluate(&gems, &[], &market).len(), 2);
     // As Windows really read one long name.
     market.prices.insert("Руна памяти Сакаваля".into(), 2.);
     market.prices.insert("Руна разрушения Сакаваля".into(), 3.);

@@ -7,6 +7,9 @@ pub struct Frame {
     pub width: u32,
     pub height: u32,
     pub lines: Vec<Line>,
+    /// Rows recognised by their rune icons.
+    #[serde(default)]
+    pub runes: Vec<Reward>,
     #[serde(rename = "captureMs")]
     pub capture_ms: u64,
     #[serde(rename = "ocrMs")]
@@ -15,6 +18,15 @@ pub struct Frame {
 #[derive(Deserialize)]
 pub struct Line {
     pub text: String,
+    pub x: f64,
+    pub y: f64,
+}
+
+#[derive(Deserialize)]
+pub struct Reward {
+    /// English name, as the price list has it.
+    pub name: String,
+    pub count: u16,
     pub x: f64,
     pub y: f64,
 }

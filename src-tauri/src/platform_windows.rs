@@ -23,7 +23,7 @@ use windows::Win32::System::WinRT::{RO_INIT_MULTITHREADED, RoInitialize};
 use windows::Win32::UI::WindowsAndMessaging::{GetClientRect, GetForegroundWindow, GetWindowTextW};
 use windows::core::HSTRING;
 
-pub use crate::frame::{Frame, Line, badge};
+pub use crate::frame::{Frame, Line, Reward, badge};
 
 const NO_OCR: &str = "Нет распознавания текста Windows. Параметры → Время и язык → Язык и регион → Добавить язык → язык клиента игры (Русский или English), затем перезапустите программу";
 const NO_RUSSIAN: &str = "Если игра на русском, добавьте в Windows русский язык (Параметры → Время и язык → Язык и регион) и перезапустите программу";
@@ -284,11 +284,12 @@ pub fn capture(quiet: bool) -> Result<Frame, String> {
     let (width, height) = scaled(area.right - area.left, area.bottom - area.top)?;
     let pixels = grab(area, width, height).ok_or("Не удалось снять окно PoE 2")?;
     let capture_ms = started.elapsed().as_millis() as u64;
+    let runes = crate::runes::read(&pixels, width as usize, height as usize);
     let (lines, listed) = read(&engines, &pixels, width, height)?;
     let ocr_ms = started.elapsed().as_millis() as u64 - capture_ms;
     if !quiet {
         keep_frame(&pixels, width, height);
-        if !listed && engine(LANGUAGES[0]).is_none() {
+        if !listed && runes.len() < 2 && engine(LANGUAGES[0]).is_none() {
             crate::engine::report(NO_RUSSIAN.into());
             return Err(NO_RUSSIAN.into());
         }
@@ -298,6 +299,7 @@ pub fn capture(quiet: bool) -> Result<Frame, String> {
         width: width as u32,
         height: height as u32,
         lines,
+        runes,
         capture_ms,
         ocr_ms,
     })
@@ -423,7 +425,11 @@ fn screenshot() {
         for line in &lines {
             println!("{:.3} {:.3} {}", line.x, line.y, line.text);
         }
-        let rows = crate::expedition::evaluate(&lines, &market);
+        let runes = crate::runes::read(&pixels, width as usize, height as usize);
+        println!("{} rows by runes", runes.len());
+        assert_eq!(runes.len(), 7, "{path}");
+        // The text reader alone, as for a row the table does not have.
+        let rows = crate::expedition::evaluate(&lines, &[], &market);
         let json = serde_json::to_value(&rows).unwrap();
         println!("{json}");
         let rows = json.as_array().unwrap();
