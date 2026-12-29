@@ -40,14 +40,14 @@
             </p>
           </div>
 
-          <div class="stage" :style="{ '--tint': feedback.tint }">
-            <article :key="feedback.feel === 'new' ? feedback.id : 'card'" class="item" :class="[item.rarity, { gone: item.destroyed, arrive: feedback.feel === 'new' }]" tabindex="0" aria-label="Предмет: применить выбранное" @click="use(held)" @keydown.enter="use(held)" @dragover.prevent @drop.prevent="drop">
+          <div class="stage">
+            <article class="item" :class="[item.rarity, { gone: item.destroyed }]" tabindex="0" aria-label="Предмет: применить выбранное" @click="use(held)" @keydown.enter="use(held)" @dragover.prevent @drop.prevent="drop">
               <h2><ModTerm v-if="item.base.ru" :en="item.base.name" :ru="item.base.ru" /><template v-else>{{ item.base.name }}</template></h2>
-              <p class="meta">Item Level {{ item.level }}<template v-if="item.quality || item.catalyst"> · Quality <b :key="feedback.quality ? feedback.id : 0" :class="{ fresh: feedback.quality }">+{{ item.quality }}%</b> / {{ maxQuality(item) }}%</template><template v-if="item.catalyst"> · <span class="term" :data-peek="item.catalyst">{{ item.catalyst }}</span></template></p>
+              <p class="meta">Item Level {{ item.level }}<template v-if="item.quality || item.catalyst"> · Quality <b>+{{ item.quality }}%</b> / {{ maxQuality(item) }}%</template><template v-if="item.catalyst"> · <span class="term" :data-peek="item.catalyst">{{ item.catalyst }}</span></template></p>
               <p v-if="item.enchant" class="enchant">{{ item.enchant }}</p>
               <p v-for="(line, index) in item.base.implicits" :key="line" class="implicit"><ModTerm :en="line" :ru="item.base.implicitsRu[index] || line" /></p>
               <ul>
-                <li v-for="(mod, index) in item.mods" :key="feedback.lines.has(lineKey(item, mod)) ? `${index}-${feedback.id}` : index" :class="{ fresh: feedback.lines.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted }">
+                <li v-for="(mod, index) in item.mods" :key="index" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted }">
                   <small>{{ mod.affix === 'p' ? 'P' : 'S' }}</small>
                   <button v-if="mod.hidden" type="button" class="hidden-mod" @click.stop="open" @contextmenu.prevent.stop="open">Скрытое свойство: открыть</button>
                   <ModTerm v-else :en="modText(item, mod)" :ru="modText(item, mod, mod.ru ?? mod.text)" />
@@ -59,7 +59,6 @@
               <p v-if="item.mirrored" class="corrupted">Mirrored</p>
               <p v-if="item.destroyed" class="corrupted">Уничтожен</p>
             </article>
-            <i v-if="feedback.id && feedback.feel !== 'new'" :key="feedback.id" class="flash" :class="feedback.feel" aria-hidden="true" />
             <div v-if="options" class="reveal" role="group" aria-label="Выбери свойство">
               <button v-for="(option, index) in options" :key="index" type="button" @click="take(index)">{{ modText(item, option) }}<small>{{ modText(item, option, option.ru ?? '') }}</small></button>
               <button v-if="omens.includes('Omen of Abyssal Echoes') && !rerolled" type="button" class="again" @click="open">Перебросить</button>
@@ -70,11 +69,11 @@
           <p class="armed">
             <span v-for="omen in omens" :key="omen" class="term" :data-peek="omen">{{ omen }}</span>
           </p>
-          <p :key="feedback.id" class="message" :class="{ bad: !ok }" aria-live="polite">{{ message }}</p>
+          <p class="message" :class="{ bad: !ok }" aria-live="polite">{{ message }}</p>
           <div class="actions">
             <button type="button" :disabled="!past.length" title="Отменить последнее действие" @click="undo"><Undo2 :size="17" /> Шаг назад</button>
             <button type="button" title="Выбросить и начать с новой базы" @click="start(preset)"><Trash2 :size="17" /> Выбросить</button>
-            <span :key="materials + baseCost" class="cost fresh">≈ <Money unit="Divine">{{ amount(materials) }}</Money><template v-if="baseCost"> + базы <Money unit="Divine">{{ amount(baseCost) }}</Money></template></span>
+            <span class="cost">≈ <Money unit="Divine">{{ amount(materials) }}</Money><template v-if="baseCost"> + базы <Money unit="Divine">{{ amount(baseCost) }}</Money></template></span>
           </div>
         </div>
 
@@ -201,7 +200,7 @@ const omens = ref<string[]>([]);
 const spent = ref<Record<string, number>>({});
 const message = ref('');
 const ok = ref(true);
-const { feedback, feel, changed } = useCraftFeedback();
+const { marked, clear, changed } = useCraftFeedback();
 
 // What one step back restores. Items are never changed in place, so keeping them is enough.
 type Snapshot = { item: Item, at: number, omens: string[], spent: Record<string, number>, log: { name: string, total: number }[], attempts: number };
@@ -223,7 +222,7 @@ function undo(): void {
   message.value = '';
   ok.value = true;
   follow();
-  feel('back');
+  clear();
 }
 
 function fresh(): void {
@@ -249,13 +248,12 @@ function start(next: Preset | undefined): void {
   preset.value = next;
   fresh();
   follow();
-  feel('new');
+  clear();
 }
 watch(cls, () => (baseIndex.value = 0));
 watch([cls, baseIndex, level], () => {
   past.value = [];
   fresh();
-  feel('new');
 });
 
 const qualityNames = ['Blacksmith\'s Whetstone', 'Arcanist\'s Etcher', 'Armourer\'s Scrap', 'Vaal Catalysing Infuser', 'Vaal Blacksmith\'s Infuser', 'Vaal Armourer\'s Infuser', 'Vaal Arcanist\'s Infuser'];
@@ -346,7 +344,6 @@ function use(name: string): void {
     if (current.use !== name || missing.length) {
       ok.value = false;
       message.value = missing.length ? `Сначала включи: ${missing.join(', ')}.` : 'Сейчас по шагу нужно другое.';
-      feel('fail');
 
       return;
     }
@@ -355,12 +352,11 @@ function use(name: string): void {
   ok.value = result.ok;
   message.value = result.message;
   if (!result.ok) {
-    feel('fail');
 
     return;
   }
   remember();
-  changed(name, item.value, result.item);
+  changed(item.value, result.item);
   item.value = result.item;
   omens.value = omens.value.filter(omen => !result.used.includes(omen));
   spend([name, ...result.used]);
@@ -381,12 +377,11 @@ function open(): void {
   ok.value = result.ok;
   message.value = result.message;
   if (!result.ok) {
-    feel('fail');
 
     return;
   }
   remember();
-  changed('reveal', item.value, result.item, true);
+  changed(item.value, result.item);
   item.value = result.item;
   omens.value = omens.value.filter(omen => !result.used.includes(omen));
   spend(result.used);
@@ -394,7 +389,7 @@ function open(): void {
 function take(index: number): void {
   remember();
   const chosen = choose(item.value, index);
-  changed('reveal', item.value, chosen, true);
+  changed(item.value, chosen);
   item.value = chosen;
   message.value = 'Свойство открыто.';
   ok.value = true;
@@ -479,7 +474,7 @@ details input { width: 90px; }
 .reveal { display: grid; gap: 6px; margin-top: 10px; }
 .reveal button { color: #8fe08f; }
 .reveal .again { color: var(--text); }
-.message { height: 3em; overflow: auto; margin: 0 0 8px; animation: appear .25s ease-out; }
+.message { height: 3em; overflow: auto; margin: 0 0 8px; }
 .message.bad { color: #e8956a; }
 .actions { display: flex; min-height: 40px; justify-content: flex-start; align-items: center; gap: 10px; }
 .actions button:disabled { opacity: .4; cursor: default; }
@@ -492,44 +487,24 @@ details input { width: 90px; }
 .grid svg { flex: none; }
 /* Every block has a fixed height: nothing on the screen moves or resizes while crafting. */
 .slot { height: 72px; overflow: auto; margin-bottom: 8px; }
-.step { margin: 0; animation: appear .3s ease-out; }
+.step { margin: 0; }
 .step > * { margin-right: 6px; }
 .step .name { color: #f3e3c8; font-weight: 700; }
 .stage { position: relative; }
 .armed { display: flex; gap: 10px; height: 20px; margin: 6px 0 2px; overflow: auto hidden; color: var(--accent); font-size: 12px; white-space: nowrap; }
-.armed span { animation: appear .25s ease-out; }
 .bench { margin-top: 14px; }
 .list { height: 260px; overflow: auto; }
 .bill { height: 240px; overflow: auto; }
 .below { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; margin-top: 20px; align-items: start; }
-.reveal { position: absolute; inset: auto 8px 8px; max-height: calc(100% - 16px); overflow: auto; animation: appear .25s ease-out; }
+.reveal { position: absolute; inset: auto 8px 8px; max-height: calc(100% - 16px); overflow: auto; }
 .hand { position: fixed; top: 0; left: 0; z-index: 30; pointer-events: none; }
 .hand img { width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 2px 6px #000a); }
 .hand span { padding: 3px 8px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panel); font-size: 12px; white-space: nowrap; }
-/* Feedback is light, colour and opacity only: no shaking, jumping or scaling. */
-button:not(:disabled):active { filter: brightness(1.5); }
-button { transition: filter .08s, border-color .2s, background-color .2s; }
-.flash { position: absolute; inset: 0; border-radius: 14px; pointer-events: none; }
-.flash.use { animation: flash .45s ease-out forwards; }
-.flash.big { animation: glow .9s ease-out forwards; }
-.flash.fail { --tint: var(--loss); animation: ring .5s ease-out forwards; }
-.flash.back { --tint: var(--muted); animation: ring .35s ease-out forwards; }
-.item.arrive { animation: appear .35s ease-out; }
-li.fresh { border-radius: 6px; animation: line 1.4s ease-out; }
-b.fresh, .cost.fresh { animation: light .6s ease-out; }
-.message.bad { animation: none; }
-.emulator :deep(.chart circle:last-of-type) { animation: appear .5s ease-out; }
-@keyframes flash { from { background: color-mix(in srgb, var(--tint) 30%, transparent); box-shadow: 0 0 0 2px var(--tint); } to { background: transparent; box-shadow: 0 0 0 0 transparent; } }
-@keyframes glow { from { background: color-mix(in srgb, var(--tint) 45%, transparent); box-shadow: 0 0 0 3px var(--tint), 0 0 40px var(--tint); } to { background: transparent; box-shadow: 0 0 0 0 transparent; } }
-@keyframes ring { from { box-shadow: 0 0 0 3px var(--tint); } to { box-shadow: 0 0 0 0 transparent; } }
-@keyframes line { from { background: color-mix(in srgb, var(--tint) 45%, transparent); } to { background: transparent; } }
-@keyframes light { from { color: var(--gold); } }
-@keyframes appear { from { opacity: 0; } }
-/* Less motion: nothing moves or fades, the changed lines and a refused action stay marked. */
+/* Quiet answers only: no flashes, nothing scales or shakes. */
+.item li { transition: color .9s; }
+.item li.changed.changed { color: var(--gold); transition-duration: .2s; }
 @media (prefers-reduced-motion: reduce) {
-  .emulator *, .emulator :deep(.chart circle) { animation: none !important; transition: none !important; }
-  li.fresh { background: var(--accent-wash); }
-  .flash.fail { box-shadow: 0 0 0 2px var(--loss); }
+  .item li { transition: none; }
 }
 @container (max-width: 760px) { .below, .bench { grid-template-columns: minmax(0, 1fr); } .grid { height: 300px; } }
 @media (max-width: 800px) { .emulator { grid-area: 2 / 1; } }
