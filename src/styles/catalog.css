@@ -114,3 +114,27 @@ em { color: var(--text); font-style: normal; line-height: 1.55; }
   .heading .views { width: 100%; }
   .heading .views select { margin-right: auto; }
 }
+
+#sections {
+  margin: auto auto auto 0;
+  width: min(340px, 91vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: var(--canvas);
+  color: var(--text);
+  overflow: hidden;
+}
+#sections::backdrop { background: #040713ad; }
+#sections .close-sections {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  z-index: 1;
+  background: var(--panel-raised);
+  border-radius: 50%;
+}

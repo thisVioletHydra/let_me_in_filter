@@ -1,5 +1,8 @@
 <template>
   <StudioToolbar :files="files" :prices="prices">
+    <button v-if="browsing" class="sections-button" type="button" aria-label="Разделы" aria-haspopup="dialog" :disabled="!catalog" @click="catalog?.showSections()">
+      <LayoutGrid :size="19" /><span>Разделы</span>
+    </button>
     <label v-if="!browsing" class="search">
       <Search :size="19" />
       <input
@@ -88,7 +91,7 @@ import type { TierItem } from './market/price-tiers.ts';
 import type { FilterDocument } from '#filter/core/studio';
 
 import { parseFilter, tags } from '#filter/core/studio';
-import { ArrowLeft, Search, SlidersHorizontal } from 'lucide-vue-next';
+import { ArrowLeft, LayoutGrid, Search, SlidersHorizontal } from 'lucide-vue-next';
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, useTemplateRef, watch } from 'vue';
 import { useDropScene } from './composables/use-drop-scene.ts';
 import { useRuleActions } from './composables/use-rule-actions.ts';
@@ -324,6 +327,7 @@ function showIssue(block: number): void {
 </script>
 
 <style>
+.topbar .sections-button { display: none; }
 .catalog-loading { grid-area: 2 / 1 / 3 / -1; place-self: center; color: var(--muted); }
 @media (min-width: 1131px) {
   #app:has(.workspace) { --nav: clamp(320px, 22vw, 396px); }
@@ -378,5 +382,25 @@ function showIssue(block: number): void {
   #app:not(:has(.workspace)) { grid-template-columns: minmax(0, 1fr); }
   #app:not(:has(.workspace)) .topbar { grid-area: 1 / 1; padding: 8px 12px; }
   .topbar { flex-wrap: wrap; }
+  .topbar .sections-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 9px;
+    color: var(--text);
+    background: var(--panel-raised);
+    border: 1px solid var(--stroke);
+    border-radius: 22px;
+    font-size: 13px;
+  }
+}
+@media (min-width: 350px) and (max-width: 374px) {
+  .sections-button svg { display: none; }
+}
+@media (max-width: 349px) {
+  .sections-button span { display: none; }
 }
 </style>

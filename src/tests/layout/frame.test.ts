@@ -222,3 +222,32 @@ nodeTest('section and item addresses open directly, old # links move to them, Ba
   await page.waitForURL(root);
   await page.close();
 });
+
+nodeTest('first visit and section navigation on a phone', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 820 }, hasTouch: true });
+  const root = server.resolvedUrls!.local[0];
+
+  try {
+    await page.goto(root);
+    await page.locator('.home h1').waitFor();
+    await page.getByRole('button', { name: 'Начать', exact: true }).tap();
+    await page.waitForURL(root);
+    const sections = page.getByRole('button', { name: 'Разделы', exact: true });
+    const dialog = page.getByRole('dialog', { name: 'Разделы' });
+
+    for (const name of ['Уникальные', 'Стратегии фарма']) {
+      await sections.tap();
+      await dialog.getByRole('button', { name, exact: true }).tap();
+      await dialog.waitFor({ state: 'hidden' });
+      await page.waitForURL(root + slug(name));
+    }
+
+    await page.goto(root);
+    await page.waitForURL(root + slug('Стратегии фарма'));
+    await sections.tap();
+    await page.keyboard.press('Escape');
+    await dialog.waitFor({ state: 'hidden' });
+  } finally {
+    await page.close();
+  }
+});

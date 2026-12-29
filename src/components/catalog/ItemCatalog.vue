@@ -1,11 +1,16 @@
 <template>
   <main class="catalog" :class="{ inspecting }">
-    <CatalogShelf
-      :group="group" :category="category" :folded="folded" :equipment="equipment"
-      :groups="groups" :categories="categories" :shortcuts="shortcuts" :sprite-for="spriteFor"
-      :ring-icon="ringIcon" :diamond-icon="diamondIcon"
-      @open="open" @toggle="toggleGroup" @subgroup="openCategory"
-    />
+    <dialog id="sections" ref="sections" aria-label="Разделы" @close="inDialog = false" @click.self="sections?.close()">
+      <button type="button" class="close-sections" aria-label="Закрыть разделы" @click="sections?.close()"><X :size="20" /></button>
+    </dialog>
+    <Teleport defer to="#sections" :disabled="!inDialog">
+      <CatalogShelf
+        :group="group" :category="category" :folded="folded" :equipment="equipment"
+        :groups="groups" :categories="categories" :shortcuts="shortcuts" :sprite-for="spriteFor"
+        :ring-icon="ringIcon" :diamond-icon="diamondIcon"
+        @open="open($event); closeSections()" @toggle="toggleGroup($event); closeSections()" @subgroup="openCategory($event); closeSections()"
+      />
+    </Teleport>
     <HomePage v-if="group === 'Главная'" @back="backHome" />
     <MetricsPage v-if="metrics" :market-fetched="market?.fetchedAt" :categories="categories.map(([name]) => name)" @back="backHome" @open="openMetric" />
     <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" :rates="rates" @back="backHome" />
@@ -92,7 +97,7 @@ import type { Rule } from '#filter/core/studio';
 import type { TierItem } from '../../market/price-tiers.ts';
 import type { useRuleLibrary } from '../../composables/use-rule-library.ts';
 import type { CatalogItem } from '../../studio/catalog/catalog.ts';
-import { ChevronLeft, Clock3, Gem, LayoutGrid, List, Search, Star } from 'lucide-vue-next';
+import { ChevronLeft, Clock3, Gem, LayoutGrid, List, Search, Star, X } from 'lucide-vue-next';
 import { defineAsyncComponent, computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { marketGroup } from '#filter/core/studio';
 import { useCatalogHistory } from '../../composables/use-catalog-history.ts';
@@ -352,7 +357,25 @@ function navigate(event: KeyboardEvent): void {
   void nextTick(() => tiles.value?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' }));
 }
 
-defineExpose({ openItem, openCraft: () => open('Базы под крафт'), openRules: () => open('Уровни карт'), focus: () => {
+const sections = useTemplateRef<HTMLDialogElement>('sections');
+const inDialog = ref(false);
+
+async function showSections(): Promise<void> {
+  inDialog.value = true;
+  await nextTick();
+  sections.value?.showModal();
+}
+
+function closeSections(): void {
+  if (sections.value?.open) {
+    inspecting.value = false;
+    sections.value.close();
+  }
+}
+
+watch(() => router.currentRoute.value.path, () => sections.value?.close());
+
+defineExpose({ showSections, openItem, openCraft: () => open('Базы под крафт'), openRules: () => open('Уровни карт'), focus: () => {
   inspecting.value = false;
   void nextTick(() => {
     const view = areaView.value ?? chanceView.value ?? uniques.value;
