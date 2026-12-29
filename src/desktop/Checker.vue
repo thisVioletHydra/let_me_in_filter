@@ -22,6 +22,8 @@
       </template>
     </div>
 
+    <BugReport v-if="report" @close="report = false" />
+
     <div ref="menu" class="menu" :class="{ open: opened, late: !info.snapshot || age > 30 }" @keydown.esc="opened = false">
       <button class="burger" aria-label="Меню" :aria-expanded="opened" @click="opened = !opened"><Menu :size="20" /></button>
       <div class="sheet" :class="{ shown: opened || scan === 'failed' || error }">
@@ -38,6 +40,7 @@
             <span v-else>Ожидаем прайс…</span>
           </p>
         </template>
+        <p v-if="opened && info.supported" class="row"><Bug :size="16" /><button type="button" @click="report = true; opened = false">У меня баг</button></p>
         <p class="row state" role="status"><Eye :size="16" /><span>{{ error || info.message || 'Жду нажатия.' }}</span></p>
       </div>
     </div>
@@ -47,9 +50,10 @@
 <script setup lang="ts">
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import { CircleHelp, Coins, Eye, Menu, Shield } from 'lucide-vue-next';
+import { Bug, CircleHelp, Coins, Eye, Menu, Shield } from 'lucide-vue-next';
 import { onMounted, onUnmounted, ref } from 'vue';
 
+import BugReport from './BugReport.vue';
 import TomeArt from './TomeArt.vue';
 
 declare const __BUILD__: string;
@@ -65,6 +69,7 @@ const scan = ref<'rest' | 'pressed' | 'found' | 'failed'>('rest');
 const presses = ref(0);
 const saved = ref(false);
 const opened = ref(false);
+const report = ref(false);
 const menu = ref<HTMLElement>();
 
 // Every click answers with a ring; a click outside the menu also closes it.

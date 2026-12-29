@@ -111,8 +111,20 @@ pub fn start(app: tauri::AppHandle) {
                     frame.lines.len(),
                     frame.runes.len()
                 );
-                let text: Vec<&str> = frame.lines.iter().map(|line| line.text.as_str()).collect();
-                record(&format!("{summary}\n{}", text.join("\n")));
+                // Only the left part, where the list is: the log may end up in a bug report,
+                // and the rest of the screen has chat and names.
+                let edge = 600. * f64::from(frame.height) / 1080. / f64::from(frame.width);
+                let text: Vec<&str> = frame
+                    .lines
+                    .iter()
+                    .filter(|line| line.x < edge)
+                    .map(|line| line.text.as_str())
+                    .collect();
+                record(&format!(
+                    "{summary}\n{}\n{}",
+                    crate::report::LIST,
+                    text.join("\n")
+                ));
                 report(summary);
                 signal(&app, if rows.is_empty() { "failed" } else { "found" });
                 if rows.is_empty() {

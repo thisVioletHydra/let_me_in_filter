@@ -10,6 +10,8 @@ mod frame;
 mod platform;
 #[cfg(any(target_os = "macos", windows))]
 mod pricing;
+#[cfg(any(target_os = "macos", windows))]
+mod report;
 #[cfg(any(windows, all(test, target_os = "macos")))]
 mod runes;
 #[cfg(any(target_os = "macos", windows))]
@@ -39,7 +41,9 @@ fn main() {
         engine::select_league,
         platform::permission,
         update::update_state,
-        update::update_apply
+        update::update_apply,
+        report::report_preview,
+        report::report_submit
     ]);
     #[cfg(not(any(target_os = "macos", windows)))]
     let builder = builder.invoke_handler(tauri::generate_handler![diagnostics]);
