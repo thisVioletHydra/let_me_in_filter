@@ -29,8 +29,10 @@
 </template>
 
 <script setup lang="ts">
+import { useQuery } from '@tanstack/vue-query';
+import { jsonQuery } from '../../queries.ts';
 import { Flame, ThumbsUp, Trash2 } from 'lucide-vue-next';
-import { computed, onMounted, ref } from 'vue';
+import { computed } from 'vue';
 
 import icons from '../../data/extra-icons.json';
 import data from '../../data/tablet-mods.json';
@@ -51,17 +53,11 @@ const groups = computed(() => [
 ].filter(group => group.rows.length > 0));
 
 // Prices of an ordinary tablet are refreshed when the site is built. The stored ones stand in until they load.
-const base = ref(storedBase);
-onMounted(async () => {
-  try {
-    const response = await fetch(import.meta.env.BASE_URL + 'tablet-base.json');
-    if (!response.ok) return;
+const { data: fresh } = useQuery(jsonQuery('tablet-base.json'));
+const base = computed(() => {
+  const value = fresh.value as typeof storedBase | undefined;
 
-    const fresh = await response.json() as typeof storedBase;
-    base.value = { chaos: fresh.chaos, divine: { ...storedBase.divine, ...fresh.divine } };
-  } catch {
-    // Without the file the stored prices stay.
-  }
+  return value ? { chaos: value.chaos, divine: { ...storedBase.divine, ...value.divine } } : storedBase;
 });
 
 const names = new Map(data.types.map(entry => [entry.item, entry.name]));

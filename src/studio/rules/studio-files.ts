@@ -1,7 +1,8 @@
 import type { Market } from '#market/snapshot';
 
 import { isRecord } from '../../market/is-record.ts';
-import { readMarket } from '#market/snapshot';
+import { bootProgress } from '../../boot.ts';
+import { filterQuery, marketQuery, queryClient } from '../../queries.ts';
 
 type LocalFilter = {
   source: string,
@@ -40,18 +41,9 @@ export async function writeLocalFilter(payload: { source: string, revision: stri
 type PublishedFilter = { source: string, market: Market };
 
 export async function readPublishedFilter(): Promise<PublishedFilter> {
-  const base = import.meta.env.BASE_URL;
-  const [filterResponse, marketResponse] = await Promise.all([
-    // Pages caches files for minutes; revalidate so a fresh deploy shows up on the next load.
-    fetch(`${base}let_me_in.filter`, { cache: 'no-cache' }),
-    fetch(`${base}market.json`, { cache: 'no-cache' }),
-  ]);
-  if (filterResponse.ok === false || marketResponse.ok === false)
-    throw new Error('Не удалось загрузить опубликованный фильтр и цены.');
-
   const [source, market] = await Promise.all([
-    filterResponse.text(),
-    marketResponse.json().then(readMarket),
+    queryClient.fetchQuery({ ...filterQuery, staleTime: 0 }).finally(bootProgress),
+    queryClient.fetchQuery({ ...marketQuery, staleTime: 0 }).finally(bootProgress),
   ]);
 
   return { source, market };

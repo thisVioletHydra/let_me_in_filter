@@ -1,4 +1,6 @@
 allowBuilds:
   esbuild: true
+  # Only switches between Vue 2 and 3; the default is already Vue 3.
+  vue-demi: false
 minimumReleaseAgeExclude:
   - '@oxyhub/oxlint-plugin@0.7.4'

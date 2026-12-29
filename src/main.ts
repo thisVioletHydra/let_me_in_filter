@@ -1,4 +1,7 @@
+import { VueQueryPlugin } from '@tanstack/vue-query';
 import { createApp } from 'vue';
+import { queryClient } from './queries.ts';
+import { bootProgress } from './boot.ts';
 import { router } from './router.ts';
 import { watchRelease } from './watch-release.ts';
 
@@ -12,7 +15,7 @@ import './styles/page.css';
 import './styles/theme.css';
 
 function start(): void {
-  const app = createApp(App).use(router);
+  const app = createApp(App).use(router).use(VueQueryPlugin, { queryClient });
 
   function mount(): void {
     app.mount('#app');
@@ -33,6 +36,7 @@ const initial = window.lootRelease === undefined;
 window.lootRelease = { start, history: router.options.history, hash: commit?.hash };
 
 if (initial) {
+  bootProgress();
   start();
   if (import.meta.env.MODE === 'pages' && 'serviceWorker' in navigator)
     void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}unique-icons-sw.js`);

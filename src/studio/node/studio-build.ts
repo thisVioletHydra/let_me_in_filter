@@ -87,6 +87,15 @@ export function studioBuild(): Plugin {
 
       return { code: JSON.stringify(JSON.parse(code), (key, value: unknown) => unusedFields.has(key) ? undefined : value), map: null };
     },
+    // A stylesheet in <head> holds back the first frame until it arrives. After the loading screen it does not.
+    transformIndexHtml: {
+      order: 'post',
+      handler: (html) => {
+        const styles = html.match(/[ \t]*<link rel="stylesheet"[^>]*>\n?/gu) ?? [];
+
+        return styles.reduce((page, style) => page.replace(style, ''), html).replace('  </body>', () => `${styles.join('')}  </body>`);
+      },
+    },
     // The service worker reads this list to keep the current build available offline.
     generateBundle: function listOfflineFiles(_options, bundle) {
       const files = Object.keys(bundle).filter((name) => name.startsWith('assets/'));

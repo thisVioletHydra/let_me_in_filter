@@ -53,8 +53,10 @@
 </template>
 
 <script setup lang="ts">
+import { useQuery } from '@tanstack/vue-query';
+import { marketQuery } from '../../queries.ts';
 import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, Flame, ThumbsUp, Trash2 } from 'lucide-vue-next';
-import { computed, onMounted, ref } from 'vue';
+import { computed, ref } from 'vue';
 
 import { approximatePrice, roundShort } from '../../studio/guides/approximate-price.ts';
 import meta from '../../data/gem-meta.json';
@@ -107,23 +109,16 @@ const gemMeta = (name: string) => (meta as Record<string, { icon: string, tags: 
 const icon = (name: string) => import.meta.env.BASE_URL + 'gem-icons/' + gemMeta(name)?.icon;
 
 // The site refreshes market.json itself. The stored base prices stand in until it loads.
-const base = ref({ skill: gemBase.skill.divines, spirit: gemBase.spirit.divines, chaos: gemBase.chaos });
-onMounted(async () => {
-  try {
-    const response = await fetch(import.meta.env.BASE_URL + 'market.json', { cache: 'no-cache' });
-    if (!response.ok) return;
+const { data: market } = useQuery({ ...marketQuery, staleTime: 30 * 60_000 });
+const base = computed(() => {
+  const price = (name: string, level?: number) => market.value?.quotes.find(quote => quote.name === name && quote.gemLevel === level && quote.divines && quote.divines > 0)?.divines;
+  const chaos = price('Chaos Orb');
 
-    const { quotes } = await response.json() as { quotes: { name: string, divines: number, gemLevel?: number }[] };
-    const price = (name: string, level?: number) => quotes.find(quote => quote.name === name && quote.gemLevel === level && quote.divines > 0)?.divines;
-    const chaos = price('Chaos Orb');
-    base.value = {
-      skill: price(gemBase.skill.name, 20) ?? base.value.skill,
-      spirit: price(gemBase.spirit.name, 20) ?? base.value.spirit,
-      chaos: chaos ? 1 / chaos : base.value.chaos,
-    };
-  } catch {
-    // Without the file the stored prices stay.
-  }
+  return {
+    skill: price(gemBase.skill.name, 20) ?? gemBase.skill.divines,
+    spirit: price(gemBase.spirit.name, 20) ?? gemBase.spirit.divines,
+    chaos: chaos ? 1 / chaos : gemBase.chaos,
+  };
 });
 </script>
 

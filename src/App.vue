@@ -30,7 +30,6 @@
       </button>
     </template>
   </StudioToolbar>
-  <p v-if="browsing && !catalogReady" class="catalog-loading">Загрузка каталога…</p>
   <ItemCatalog v-if="catalogReady" v-show="browsing" ref="catalog" :rates="economy?.rates" :market="market" :rules="draft.rules" :library="library" :sprite-for="scene.spriteFor" @edit="editItem" />
   <main v-if="!browsing" class="workspace" :data-pane="mobilePane">
     <nav class="workspace-nav segmented full" aria-label="Области редактора">
@@ -101,6 +100,7 @@ import { useStudioDocument } from './composables/use-studio-document.ts';
 import { useStudioPrices } from './composables/use-studio-prices.ts';
 import { findItemQuote } from '#market/economy';
 import { router } from './router.ts';
+import { bootDone } from './boot.ts';
 import { itemContextKey } from './components/shared/item-context.ts';
 import { uniqueChips } from './components/shared/unique-chips.ts';
 import { describedItems, itemInfo } from './studio/catalog/studio-item-info.ts';
@@ -218,6 +218,7 @@ watch(files.loading, (loading) => {
     return;
 
   catalogReady.value = true;
+  void nextTick(bootDone);
   // The published or local filter replaces the rules after startup, so the saved rule is restored here.
   const rule = savedState.rule === undefined ? undefined : draft.value.rules[savedState.rule];
   if (rule)
@@ -329,7 +330,6 @@ function showIssue(block: number): void {
 
 <style>
 .topbar .sections-button { display: none; }
-.catalog-loading { grid-area: 2 / 1 / 3 / -1; place-self: center; color: var(--muted); }
 @media (min-width: 1131px) {
   #app:has(.workspace) { --nav: clamp(320px, 22vw, 396px); }
 }

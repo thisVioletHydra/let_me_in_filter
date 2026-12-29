@@ -2,7 +2,7 @@ import type { Ref } from 'vue';
 import type { Market } from '#market/snapshot';
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { readMarket } from '#market/snapshot';
+import { marketQuery, queryClient } from '../queries.ts';
 
 // GitHub Pages runs at :13 and :43 UTC (.github/workflows/static.yml).
 const minute = 60_000;
@@ -32,14 +32,7 @@ export function useMarketRefresh(market: Ref<Market | undefined>, pages: boolean
     fetching = true;
     retryAt = now.value + minute;
     try {
-      const response = await fetch(`${import.meta.env.BASE_URL}market.json`, {
-        cache: 'no-cache',
-        signal: AbortSignal.timeout(20_000),
-      });
-      if (!response.ok)
-        return;
-
-      const snapshot = readMarket(await response.json());
+      const snapshot = await queryClient.fetchQuery({ ...marketQuery, staleTime: 0 });
       if (market.value && Date.parse(snapshot.fetchedAt) > Date.parse(market.value.fetchedAt)) {
         market.value = snapshot;
         onUpdate?.();
