@@ -1,0 +1,24 @@
+{
+  "patch": "1.0",
+  "checked": "2026-12-29",
+  "rules": [
+    { "id": "rarity-limits", "status": "гайд", "text": "Обычный предмет без свойств, магический держит 1 префикс и 1 суффикс, редкий 3 и 3. Имплициты некоторых амулетов меняют эти числа.", "sources": ["https://mobalytics.gg/poe-2/guides/crafting-basics-part-1"] },
+    { "id": "one-per-group", "status": "не проверено", "text": "Два свойства из одной группы на одном предмете не встречаются.", "sources": [] },
+    { "id": "item-level", "status": "гайд", "text": "Уровень предмета ограничивает, какие тиры свойств могут выпасть.", "sources": ["https://mobalytics.gg/poe-2/guides/crafting-basics-part-1"] },
+    { "id": "one-crafted", "status": "гайд", "text": "Свойство от эссенции или сплава (crafted) на предмете может быть только одно. Вторую эссенцию на ту же вещь кинуть нельзя. Это слова игрока на форуме до патча 1.0, они совпадают с рецептами проекта.", "sources": ["https://www.pathofexile.com/forum/view-thread/3960848"] },
+    { "id": "essence-upgrade", "status": "текст игры", "text": "Lesser, обычные и Greater эссенции кидаются только на магический предмет: он становится редким с гарантированным свойством.", "sources": ["src/data/item-descriptions.en.json"] },
+    { "id": "essence-perfect", "status": "текст игры", "text": "Perfect и порченые эссенции и сплавы кидаются на редкий предмет: снимают случайное свойство и добавляют гарантированное. Омены Crystallisation выбирают, снимать префикс или суффикс.", "sources": ["src/data/item-descriptions.en.json"] },
+    { "id": "one-desecrated", "status": "гайд", "text": "Desecrated свойство на предмете может быть только одно.", "sources": ["https://www.pathofexile.com/forum/view-thread/3960848"] },
+    { "id": "bones", "status": "текст игры", "text": "Кости кидаются на редкий предмет: Jawbone на оружие и колчан, Rib на броню, Collarbone на кольцо, амулет и пояс. Gnawed только до уровня предмета 64, Ancient даёт свойство не ниже 40 уровня. Скрытое свойство потом открывают в Well of Souls, выбор из трёх.", "sources": ["src/data/item-descriptions.en.json"] },
+    { "id": "orb-targets", "status": "текст игры", "text": "Transmutation: обычный предмет становится магическим. Augmentation: добавляет свойство магическому. Regal: магический становится редким. Alchemy: обычный или магический становится редким с четырьмя свойствами. Exalted: добавляет свойство редкому. Chaos: на редком снимает одно и добавляет другое. Annulment: снимает одно.", "sources": ["src/data/item-descriptions.en.json"] },
+    { "id": "greater-perfect-orbs", "status": "гайд", "text": "Greater и Perfect сферы требуют минимальный уровень свойства: Transmutation и Augmentation 44 и 70, Regal, Exalted и Chaos 35 и 50.", "sources": ["https://pathofexile2guide.com/crafting-guide/"] },
+    { "id": "fracturing", "status": "гайд", "text": "Fracturing Orb: редкий предмет минимум с четырьмя свойствами, которые можно расколоть. Desecrated расколоть нельзя, и в эти четыре оно не входит.", "sources": ["https://www.exiledbench.com/blog/poe2-1-0-crafting-changes"] },
+    { "id": "quality-cap", "status": "гайд", "text": "Обычный потолок качества 20%, некоторые базы и свойства его поднимают, выше 50% не бывает.", "sources": ["https://www.exiledbench.com/blog/poe2-1-0-crafting-changes"] },
+    { "id": "catalysts", "status": "текст игры", "text": "Катализаторы дают качество только кольцам и амулетам, другой тип катализатора заменяет накопленное качество.", "sources": ["src/data/item-descriptions.en.json"] },
+    { "id": "omens", "status": "гайд", "text": "Омен действует на следующее подходящее действие и тратится. Sinistral значит префиксы, Dextral значит суффиксы.", "sources": ["https://pathofexile2guide.com/crafting-guide/"] },
+    { "id": "locked-item", "status": "не проверено", "text": "Порченый (corrupted), освящённый (sanctified) и отзеркаленный предмет обычным крафтом больше не меняется. Отдельные валюты для порченых вещей эмулятор не знает.", "sources": [] },
+    { "id": "weights", "status": "не проверено", "text": "Веса свойств игра не публикует. Эмулятор считает все свойства равновероятными, поэтому шансы и затраты по нему считать нельзя.", "sources": [] },
+    { "id": "emulator-guesses", "status": "не проверено", "text": "Упрощено или взято без надёжного источника: исходы Vaal Orb, риск осквернения у инфузеров, сколько гнёзд добавляет Artificer's Orb.", "sources": [] },
+    { "id": "emulator-gaps", "status": "не проверено", "text": "Эмулятор и check_craft не умеют: перековку на станке, самоцветы, таблички, камни, Perfect Flux, часть оменов (например Omen of Chance, Sovereign, Liege, Blackblooded).", "sources": [] }
+  ]
+}

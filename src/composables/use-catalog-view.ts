@@ -55,6 +55,9 @@ export function useCatalogView(groups: Ref<Map<string, { labels: Set<string> }>>
       return;
 
     const item = readItem();
+    if (linked.group === 'Все предметы' && !item)
+      writeStudioState({ catalogGroup: group.value, catalogCategory: category.value });
+
     void router.replace(item ? viewPath(group.value, '', item) : viewPath(group.value, category.value));
   });
 

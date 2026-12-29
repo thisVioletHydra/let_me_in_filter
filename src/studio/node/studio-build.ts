@@ -1,5 +1,7 @@
 import type { Plugin } from 'vite';
 
+import { writeSearchPages } from './search-pages.ts';
+
 import childProcess from 'node:child_process';
 import fsPromises from 'node:fs/promises';
 import path from 'node:path';
@@ -93,8 +95,10 @@ export function studioBuild(): Plugin {
     // GitHub Pages answers an unknown path with 404.html, so every section address opens the site.
     writeBundle: async function copyFallback({ dir }, bundle) {
       const page = bundle['index.html'];
-      if (dir && page?.type === 'asset')
+      if (dir && page?.type === 'asset') {
         await fsPromises.writeFile(path.join(dir, '404.html'), page.source);
+        await writeSearchPages(dir, typeof page.source === 'string' ? page.source : new TextDecoder().decode(page.source));
+      }
     },
     load: async function load(id) {
       const startup = Object.values(startupUniques).find((entry) => entry.id === id);

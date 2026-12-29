@@ -98,6 +98,9 @@ for (const width of [1728, 1280, 1024, 390]) {
 
     for (const section of catalogs) {
       await page.goto(`${server.resolvedUrls!.local[0]}${slug(section)}`);
+      if (section === 'Все предметы')
+        await page.waitForURL(server.resolvedUrls!.local[0]);
+
       await page.reload();
       const unique = section === 'Уникальные';
       const tiles = page.locator(unique ? '.uniques .entry' : '.tiles button');
@@ -141,11 +144,11 @@ nodeTest('a second click on the open subcategory keeps it, the breadcrumb opens 
   assert.equal(page.url(), address);
 
   await page.locator('.shelf button[data-tip="Все предметы"]').click();
-  await page.locator('.lookup input').fill('greater chaos orb');
-  await page.locator('.tiles button', { hasText: 'Greater Chaos Orb' }).click();
+  await page.locator('.lookup input').fill('divine orb');
+  await page.locator('.tiles button', { hasText: 'Divine Orb' }).click();
   await page.locator('.detail .crumbs a').last().click();
   await page.waitForURL(address);
-  assert.equal(await page.locator('.detail h1 [lang=en]').textContent(), 'Greater Chaos Orb');
+  assert.equal(await page.locator('.detail h1 [lang=en]').textContent(), 'Divine Orb');
   await page.close();
 });
 
