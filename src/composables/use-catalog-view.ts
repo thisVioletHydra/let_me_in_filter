@@ -27,7 +27,7 @@ export function useCatalogView(groups: Ref<Map<string, { labels: Set<string> }>>
   const savedView = readStudioState();
   const linked = resolveView(readView());
   const savedGroup = resolveView({ group: savedView.catalogGroup }).group;
-  const group = ref(linked.group ?? savedGroup ?? 'Все предметы');
+  const group = ref(linked.group ?? savedGroup ?? 'Главная');
   // Ссылка на раздел не должна подхватывать подраздел, сохранённый от другого раздела.
   const category = ref(linked.group ? linked.category ?? '' : savedView.catalogCategory ?? '');
   const folded = ref('');
@@ -55,6 +55,9 @@ export function useCatalogView(groups: Ref<Map<string, { labels: Set<string> }>>
       return;
 
     const item = readItem();
+    if (linked.group === 'Все предметы' && !item)
+      writeStudioState({ catalogGroup: group.value, catalogCategory: category.value });
+
     void router.replace(item ? viewPath(group.value, '', item) : viewPath(group.value, category.value));
   });
 

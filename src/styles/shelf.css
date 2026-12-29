@@ -51,3 +51,16 @@ h3 { margin: 25px 10px 10px; font-size: 12px; color: var(--quiet); }
 @media (max-width: 800px) {
   .shelf { display: none; }
 }
+.shortcut-name { display: none; }
+dialog .shelf {
+  display: block;
+  height: 100%;
+  overscroll-behavior: contain;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+dialog .shelf .quick { grid-template-columns: 1fr; gap: 2px; }
+dialog .shelf .quick button { height: 44px; justify-content: flex-start; padding: 0 12px; }
+dialog .shelf .quick small { position: static; margin-left: auto; font-size: 12px; }
+dialog .shortcut-name { display: inline; }
+dialog .quick [data-tip]::after { display: none; }
+dialog .subgroups button { min-height: 44px; }
