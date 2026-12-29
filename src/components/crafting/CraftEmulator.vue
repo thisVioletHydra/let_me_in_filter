@@ -61,6 +61,7 @@
 
           <p class="message" :class="{ bad: !ok }" aria-live="polite">{{ message }}</p>
           <div class="actions">
+            <button type="button" :disabled="!past.length" title="Отменить последнее действие" @click="undo"><Undo2 :size="17" /> Шаг назад</button>
             <button type="button" title="Выбросить и начать с новой базы" @click="start(preset)"><Trash2 :size="17" /> Выбросить</button>
             <span class="cost">≈ <Money unit="Divine">{{ amount(materials) }}</Money><template v-if="baseCost"> + базы <Money unit="Divine">{{ amount(baseCost) }}</Money></template></span>
           </div>
@@ -95,7 +96,7 @@
 <script setup lang="ts">
 import type { Market } from '#market/snapshot';
 
-import { ArrowLeft, Check, Gem, Trash2 } from 'lucide-vue-next';
+import { ArrowLeft, Check, Gem, Trash2, Undo2 } from 'lucide-vue-next';
 import { computed, ref, shallowRef, watch } from 'vue';
 
 import presets from '../../data/craft-presets.json';
@@ -134,6 +135,27 @@ const spent = ref<Record<string, number>>({});
 const message = ref('');
 const ok = ref(true);
 
+// What one step back restores. Items are never changed in place, so keeping them is enough.
+type Snapshot = { item: Item, at: number, omens: string[], spent: Record<string, number>, attempts: number };
+const past = shallowRef<Snapshot[]>([]);
+function remember(): void {
+  past.value = [...past.value, { item: item.value, at: at.value, omens: [...omens.value], spent: { ...spent.value }, attempts: attempts.value }];
+}
+function undo(): void {
+  const last = past.value.at(-1);
+  if (last === undefined)
+    return;
+  past.value = past.value.slice(0, -1);
+  item.value = last.item;
+  at.value = last.at;
+  omens.value = last.omens;
+  spent.value = last.spent;
+  attempts.value = last.attempts;
+  message.value = '';
+  ok.value = true;
+  follow();
+}
+
 function fresh(): void {
   const base = preset.value ? data.bases.find(entry => entry.name === preset.value!.base)! : bases.value[baseIndex.value] ?? bases.value[0]!;
   item.value = newItem(base, preset.value?.level ?? Math.min(100, Math.max(1, level.value || 1)));
@@ -147,7 +169,10 @@ function start(next: Preset | undefined): void {
   if (preset.value?.id !== next?.id) {
     spent.value = {};
     attempts.value = 1;
+    past.value = [];
   } else {
+    // A thrown away item can be taken back too.
+    remember();
     attempts.value++;
   }
   preset.value = next;
@@ -155,7 +180,10 @@ function start(next: Preset | undefined): void {
   follow();
 }
 watch(cls, () => (baseIndex.value = 0));
-watch([cls, baseIndex, level], fresh);
+watch([cls, baseIndex, level], () => {
+  past.value = [];
+  fresh();
+});
 
 const qualityNames = ['Blacksmith\'s Whetstone', 'Arcanist\'s Etcher', 'Armourer\'s Scrap', 'Vaal Catalysing Infuser', 'Vaal Blacksmith\'s Infuser', 'Vaal Armourer\'s Infuser', 'Vaal Arcanist\'s Infuser'];
 const orbs = ['Orb of Transmutation', 'Orb of Augmentation', 'Regal Orb', 'Exalted Orb', 'Chaos Orb'];
@@ -234,6 +262,7 @@ function use(name: string): void {
   message.value = result.message;
   if (!result.ok)
     return;
+  remember();
   item.value = result.item;
   omens.value = omens.value.filter(omen => !result.used.includes(omen));
   spend([name, ...result.used]);
@@ -255,11 +284,13 @@ function open(): void {
   message.value = result.message;
   if (!result.ok)
     return;
+  remember();
   item.value = result.item;
   omens.value = omens.value.filter(omen => !result.used.includes(omen));
   spend(result.used);
 }
 function take(index: number): void {
+  remember();
   item.value = choose(item.value, index);
   message.value = 'Свойство открыто.';
   ok.value = true;
@@ -301,7 +332,7 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .steps b { margin-right: 6px; color: #f3e3c8; }
 .term, .item :deep(.mod-term) { text-decoration: underline dashed; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: help; }
 .reveal small { display: block; color: var(--muted); }
-.cost { color: var(--muted); }
+.cost { margin-left: auto; color: var(--muted); }
 details p { margin: 4px 0; }
 details input { width: 90px; }
 .finish { font-weight: 700; }
@@ -337,7 +368,8 @@ details input { width: 90px; }
 .reveal .again { color: var(--text); }
 .message { min-height: 1.5em; margin: 8px 0; }
 .message.bad { color: #e8956a; }
-.actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 10px; }
+.actions button:disabled { opacity: .4; cursor: default; }
 .actions button { display: inline-flex; align-items: center; gap: 6px; }
 .stash { display: grid; gap: 10px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; max-height: 560px; overflow: auto; }
