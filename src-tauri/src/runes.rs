@@ -2,7 +2,7 @@
 //! The list hangs on the left of the game window and grows with its height, so every
 //! position here is in pixels of a 1080 line window. A row is its runes, looked up in
 //! the table of combinations; a row that is not there is left to the text reader.
-use crate::platform::Reward;
+use crate::frame::Reward;
 use std::{collections::HashMap, sync::LazyLock};
 
 /// Centre of the first icon, the step to the next and the right end of the reward names.

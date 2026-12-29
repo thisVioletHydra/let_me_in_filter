@@ -1,7 +1,4 @@
-use crate::{
-    platform::{Line, Reward},
-    pricing::Market,
-};
+use crate::{frame::Reward, platform::Line, pricing::Market};
 use serde::Serialize;
 use std::{collections::HashMap, sync::LazyLock};
 #[derive(Serialize)]
