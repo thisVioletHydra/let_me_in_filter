@@ -445,7 +445,7 @@ const baseLink = computed(() => purchaseLink({ label: item.value.base.name, type
 </script>
 
 <style scoped>
-.emulator { grid-area: 2 / 2 / 3 / -1; overflow: auto; scrollbar-gutter: stable; min-width: 0; min-height: 0; container-type: inline-size; color: var(--text); background: var(--well); font-size: 14px; line-height: 1.5; }
+.emulator { grid-area: 2 / 2 / 3 / -1; overflow: auto; scrollbar-gutter: stable; min-width: 0; min-height: 0; container-type: inline-size; color: var(--text); background: radial-gradient(ellipse at 12% 24%, #30233b77, transparent 48%), var(--well); font-size: 14px; line-height: 1.5; }
 .inner { max-width: 1320px; margin: 0 auto; padding: 14px clamp(16px, 2cqw, 32px) 64px; }
 h1 { margin: 0 8px 0 0; font-size: 22px; }
 #app .modes.page-head { justify-content: flex-start; gap: 8px; margin: 0; }
@@ -481,18 +481,35 @@ details input { width: 90px; }
 .bench { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 9fr) 230px; gap: 14px; margin-top: 12px; align-items: start; }
 .base { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; margin-bottom: 10px; }
 .base input { width: 62px; }
-.item { box-sizing: border-box; height: 290px; overflow: auto; scrollbar-width: thin; padding: 10px 14px; border: 2px solid #8a8a8a; border-radius: 14px; background: #07080d; text-align: center; cursor: pointer; }
-.item.magic { border-color: #8888ff; }
-.item.rare { border-color: #e6d36a; }
-.item.unique { border-color: #af6025; }
+.item {
+  --rim: #b59261;
+  --shade: transparent;
+  box-sizing: border-box;
+  height: 290px;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 10px 14px;
+  border: 1px solid var(--rim);
+  border-radius: 14px;
+  background: linear-gradient(var(--shade), var(--shade)), #060918 url('../../assets/forge.webp') center bottom / 100% 100% no-repeat;
+  box-shadow: inset 0 0 0 3px #080a16, inset 0 0 0 4px color-mix(in srgb, var(--rim) 50%, transparent), 0 6px 24px #0004;
+  text-align: center;
+  text-shadow: 0 1px 3px #000;
+  cursor: pointer;
+}
+.item:has(li, .sockets, .enchant, .corrupted, .implicit ~ .implicit) { --shade: #060916cf; }
+.item.magic { --rim: #8888ff; }
+.item.rare { --rim: #e6d36a; }
+.item.unique { --rim: #af6025; }
+.item:hover { box-shadow: inset 0 0 16px #ffc57429, 0 0 14px color-mix(in srgb, var(--rim) 25%, transparent); }
 .item.gone { opacity: .4; }
-.item h2 { margin: 0; font-size: 18px; }
+.item h2 { margin: 0; font-size: 18px; color: #ffe1ac; }
 .item.magic h2 { color: #8888ff; }
 .item.rare h2 { color: #e6d36a; }
 .item.unique h2 { color: #af6025; }
 .item p { margin: 4px 0; }
 .meta { color: var(--muted); font-size: 12.5px; }
-.implicit { padding-bottom: 6px; border-bottom: 1px solid var(--stroke); color: #b8c4ff; }
+.implicit { padding-bottom: 6px; border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, transparent, #c99d6099, transparent) 1; color: #c6ceff; }
 .item ul { margin: 6px 0; padding: 0; list-style: none; }
 .item li { position: relative; padding: 1px 16px; color: #a9b4ff; white-space: pre-line; }
 .item li small { position: absolute; left: 0; color: var(--muted); }
@@ -516,8 +533,10 @@ details input { width: 90px; }
 .stash { display: grid; gap: 10px; }
 .grid { align-content: start; height: 336px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; overflow: auto; }
 .grid button { display: flex; align-items: center; gap: 8px; text-align: left; font-size: 12.5px; line-height: 1.25; }
+.grid button:not([aria-pressed="true"]) { background: linear-gradient(115deg, #252b42, var(--card) 68%); }
+.grid button:hover { border-color: #c49b68; }
 .grid button.wanted { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-wash); }
-.grid img { flex: none; width: 28px; height: 28px; object-fit: contain; }
+.grid img { flex: none; width: 28px; height: 28px; object-fit: contain; filter: drop-shadow(0 2px 3px #0009); }
 .grid svg { flex: none; }
 /* Every block has a fixed height: nothing on the screen moves or resizes while crafting. */
 .slot { height: 63px; overflow: auto; margin-bottom: 4px; }
@@ -525,7 +544,7 @@ details input { width: 90px; }
 .step { margin: 0; }
 .step > * { margin-right: 6px; }
 .step .name { color: #f3e3c8; font-weight: 700; }
-.stage { position: relative; }
+.stage { position: relative; background: none; border-color: transparent; overflow: visible; }
 .omens { display: grid; gap: 4px; align-content: start; font-size: 12px; }
 .omens h2 { display: flex; justify-content: space-between; align-items: baseline; height: 20px; margin: 0; font-size: 13px; }
 .omens h2 small { color: var(--accent); font-weight: 400; }
