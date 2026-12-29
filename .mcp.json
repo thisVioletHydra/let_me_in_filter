@@ -1,5 +1,6 @@
 {
   "mcpServers": {
-    "poe-docs": { "command": "node", "args": ["tools/poe-docs/server.ts"] }
+    "poe-docs": { "command": "node", "args": ["tools/poe-docs/server.ts"] },
+    "poe-craft": { "command": "node", "args": ["tools/poe-craft/server.ts"] }
   }
 }

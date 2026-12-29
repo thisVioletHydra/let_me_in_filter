@@ -84,6 +84,14 @@ pnpm studio
 
 База наполняется руками: [правила GGG](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy) запрещают автоматический обход сайта. Откройте в браузере разделы [документации](https://www.pathofexile.com/developer/docs) (Overview, Authorization, API Reference, File Formats, Data Exports, Changelog) и сохраните каждый (⌘S, «только HTML») в `tools/poe-docs/pages/`. Имена файлов любые. Папка не коммитится. Чтобы обновить базу, сохраните страницы заново.
 
+### Правила крафта для агентов (MCP)
+
+`tools/poe-craft/server.ts` отдаёт агентам правила крафта PoE 2 и проверяет рецепты по шагам, в сеть не ходит. Настроен там же, где `poe-docs`: `.mcp.json` и `.codex/config.toml`.
+
+- `craft_rules`: правила из `src/data/craft-rules.json`, у каждого статус (`текст игры`, `гайд`, `не проверено`) и источник.
+- `check_craft`: прогоняет шаги через движок эмулятора и говорит, какой шаг невозможен и почему.
+- `find_mods`, `find_item`: свойства базы и что делает валюта.
+
 ### Проверки перед коммитом
 
 - `pnpm check:types` проверяет типы, включая неиспользуемые локальные переменные и параметры.

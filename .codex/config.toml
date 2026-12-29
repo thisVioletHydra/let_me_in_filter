@@ -2,3 +2,8 @@
 [mcp_servers.poe-docs]
 command = "node"
 args = ["tools/poe-docs/server.ts"]
+
+# Правила крафта PoE 2 и проверка рецептов, см. README.
+[mcp_servers.poe-craft]
+command = "node"
+args = ["tools/poe-craft/server.ts"]
