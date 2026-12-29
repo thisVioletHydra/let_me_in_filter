@@ -170,9 +170,11 @@ fn price(name: &str, market: &Market) -> Option<f64> {
     let limit = match length {
         0..6 => 0,
         6..8 => 1,
-        _ => 2,
+        8..18 => 2,
+        _ => 3,
     };
     let mut best = (limit + 1, None);
+    let mut second = limit + 1;
     for (quote, unit) in &market.prices {
         let candidate = plain(quote);
         if candidate == wanted {
@@ -185,12 +187,16 @@ fn price(name: &str, market: &Market) -> Option<f64> {
         }
         let d = distance(&wanted, &candidate);
         if d < best.0 {
+            second = best.0;
             best = (d, Some(*unit));
         } else if d == best.0 {
             best.1 = None;
+        } else {
+            second = second.min(d);
         }
     }
-    best.1
+    // Three slips in a long name count only when no other quote comes near.
+    best.1.filter(|_| best.0 < 3 || second > best.0 + 1)
 }
 /// One row per reward. A reward with no quote says so instead of leaving a gap.
 /// Only the dearest row is marked; of equal ones, the first.
@@ -212,9 +218,13 @@ pub fn evaluate(lines: &[Line], market: &Market) -> Vec<Row> {
         .collect();
     edges.sort_by(f64::total_cmp);
     match edges.get(edges.len() / 2) {
-        Some(&edge) => values.retain(|(line, v)| v.is_some() || (line.x - edge).abs() < 0.02),
+        Some(&edge) => values.retain(|(line, v)| {
+            v.is_some() || skill(&line.text) || (line.x - edge).abs() < 0.02
+        }),
         None => values.retain(|(line, _)| reward(&line.text).is_some() || skill(&line.text)),
     }
+    // The OCR can lose the last word of a gem name: its price tag stays at the list's edge.
+    let right = values.iter().map(|(line, _)| line.x).fold(0., f64::max);
     let max = values.iter().filter_map(|(_, v)| *v).fold(0., f64::max);
     let best = values.iter().position(|(_, v)| *v == Some(max));
     values
@@ -224,7 +234,7 @@ pub fn evaluate(lines: &[Line], market: &Market) -> Vec<Row> {
             text: v.map_or_else(|| "нет цены".into(), |_| String::new()),
             chaos: v.map(|v| v * market.chaos),
             div: v,
-            x: line.x,
+            x: if skill(&line.text) { right } else { line.x },
             y: line.y,
             best: Some(i) == best,
         })
@@ -325,5 +335,9 @@ fn russian() {
     ]);
     assert!(visible(&gems));
     assert_eq!(evaluate(&gems, &market).len(), 2);
+    // As Windows really read one long name.
+    market.prices.insert("Руна памяти Сакаваля".into(), 2.);
+    market.prices.insert("Руна разрушения Сакаваля".into(), 3.);
+    assert_eq!(price("Руна пакляти Сакавапя", &market), Some(2.));
     assert!(!skill("Уровень монстров: 80"));
 }
