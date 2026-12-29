@@ -29,9 +29,15 @@ async function serve(page: Page, problems: string[]): Promise<void> {
       return route.abort();
 
     const relative = decodeURIComponent(pathname.slice(new URL(base).pathname.length)) || 'index.html';
-    // Like GitHub Pages: an address that is not a file gets 404.html.
-    if (path.extname(relative) === '')
+    // GitHub Pages serves static directories before falling back to the SPA.
+    if (path.extname(relative) === '') {
+      const file = path.join('dist', relative, 'index.html');
+      const body = await fsPromises.readFile(file).catch(() => undefined);
+      if (body)
+        return route.fulfill({ status: 200, contentType: 'text/html', body });
+
       return route.fulfill({ status: 404, contentType: 'text/html', body: await fsPromises.readFile(path.join('dist', '404.html')) });
+    }
 
     try {
       const body = await fsPromises.readFile(path.join('dist', relative));
@@ -56,6 +62,15 @@ async function visit(browser: Browser): Promise<string[]> {
   await serve(page, problems);
 
   try {
+    for (const [route, name] of [['craft/dueling-wand/', 'Dueling Wand'], ['uniques/item/headhunter-heavy-belt/', 'Headhunter']]) {
+      current = route;
+      const response = await page.goto(base + route);
+      if (response?.status() !== 200 || !(await page.title()).includes(name))
+        throw new Error('Missing static page or title');
+
+      await page.locator('#app[data-v-app]').getByText(name, { exact: false }).first().waitFor({ timeout: 15_000 });
+    }
+
     for (const section of sections) {
       current = section;
       await page.goto(`${base}${slug(section)}`);
