@@ -106,7 +106,7 @@
           <ol v-else-if="log.length" class="steps" :start="Math.max(1, log.length - 7)">
             <li v-for="(entry, index) in log.slice(-8)" :key="index"><span class="term" :data-peek="entry.name">{{ entry.name }}</span></li>
           </ol>
-          <p v-if="preset?.source" class="note">Метод: <a :href="preset.source.url" target="_blank" rel="noopener">{{ preset.source.label }}</a>.</p>
+          <p v-if="preset?.source || preset?.note" class="note"><template v-if="preset.source">Метод: <a :href="preset.source.url" target="_blank" rel="noopener">{{ preset.source.label }}</a>. </template>{{ preset.note }}</p>
           </div>
           <div class="bill">
           <details v-if="spentTotal" class="note" open>
@@ -153,7 +153,7 @@ const props = defineProps<{ market: Market | undefined, spriteFor: (name: string
 const emit = defineEmits<{ back: [] }>();
 const data = json as unknown as CraftData;
 type Step = { use: string, text: string, omens?: string[], until?: string };
-type Preset = { id: string, title: string, base: string, level: number, source?: { label: string, url: string }, steps: Step[] };
+type Preset = { id: string, title: string, base: string, level: number, source?: { label: string, url: string }, note?: string, steps: Step[] };
 const guides: Preset[] = presets;
 
 // Presets are searched by title and base, and listed under the kind of item they make.
@@ -161,6 +161,7 @@ const kinds: Record<string, string> = {
   'Ring': 'Кольца', 'Amulet': 'Амулеты', 'Belt': 'Пояса', 'Body Armour': 'Нательные доспехи', 'Helmet': 'Шлемы', 'Gloves': 'Перчатки', 'Boots': 'Сапоги',
   'Shield': 'Щиты', 'Buckler': 'Баклеры', 'Focus': 'Фокусы', 'Quiver': 'Колчаны', 'Wand': 'Жезлы', 'Staff': 'Посохи', 'Sceptre': 'Скипетры', 'Bow': 'Луки',
   'Crossbow': 'Самострелы', 'Spear': 'Копья', 'Warstaff': 'Боевые посохи', 'Talisman': 'Талисманы', 'One Hand Mace': 'Одноручные булавы', 'Two Hand Mace': 'Двуручные булавы',
+  'One Hand Sword': 'Одноручные мечи', 'Two Hand Sword': 'Двуручные мечи', 'One Hand Axe': 'Одноручные топоры', 'Two Hand Axe': 'Двуручные топоры', 'Flail': 'Цепы', 'Dagger': 'Кинжалы', 'Claw': 'Когти',
 };
 const picker = ref<HTMLDetailsElement>();
 const presetQuery = ref('');

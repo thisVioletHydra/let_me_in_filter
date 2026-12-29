@@ -34,7 +34,8 @@
         "use": "reveal",
         "text": "Нажми правой кнопкой на скрытое свойство и выбери одно из трёх. Не повезло: жми на корзину и начинай заново."
       }
-    ]
+    ],
+    "note": "Порядок шагов составлен нами по правилам игры, не из гайда."
   },
   {
     "id": "ring-start",
@@ -85,6 +86,425 @@
       {
         "use": "reveal",
         "text": "Открой и выбери урон."
+      }
+    ]
+  },
+  {
+    "id": "amulet-skills",
+    "title": "Амулет на уровни умений",
+    "base": "Gold Amulet",
+    "level": 75,
+    "source": {
+      "label": "гайд Unstoppable",
+      "url": "https://unstoppablepoe.com/guides/craft-amulets/"
+    },
+    "note": "Шаги сокращены: добивка плохих свойств хаосом пропущена.",
+    "steps": [
+      {
+        "use": "Perfect Orb of Transmutation",
+        "text": "Белый амулет. Ищи уровни умений или дух: не выпало, выбрасывай и бери следующий."
+      },
+      {
+        "use": "Greater Orb of Augmentation",
+        "text": "Добавь второе свойство."
+      },
+      {
+        "use": "Regal Orb",
+        "text": "Сделай амулет редким."
+      },
+      {
+        "use": "Exalted Orb",
+        "omens": [
+          "Omen of Sinistral Exaltation"
+        ],
+        "text": "Нужно четыре свойства, чтобы расколоть. С оменом это будет префикс."
+      },
+      {
+        "use": "Fracturing Orb",
+        "text": "Закрепи одно из четырёх. Хорошо, если это уровни умений или дух, иначе начинай заново."
+      },
+      {
+        "use": "Essence of the Breach",
+        "omens": [
+          "Omen of Sinistral Crystallisation"
+        ],
+        "text": "Эссенция поднимает потолок качества до 40%. Омен бережёт суффиксы."
+      },
+      {
+        "use": "Reaver Catalyst",
+        "until": "quality",
+        "text": "Катализатор атак до упора: он поднимает уровни умений атак."
+      },
+      {
+        "use": "Ancient Collarbone",
+        "omens": [
+          "Omen of Dextral Necromancy"
+        ],
+        "text": "Кость добавит скрытый суффикс."
+      },
+      {
+        "use": "reveal",
+        "text": "Открой и бери атрибуты, сопротивления или редкость."
+      }
+    ]
+  },
+  {
+    "id": "belt-start",
+    "title": "Пояс на сопротивления",
+    "base": "Utility Belt",
+    "level": 71,
+    "source": {
+      "label": "гайд Unstoppable",
+      "url": "https://unstoppablepoe.com/guides/craft-belts/"
+    },
+    "steps": [
+      {
+        "use": "Orb of Transmutation",
+        "text": "Белый пояс. Оставляй только с сопротивлением, остальные в корзину."
+      },
+      {
+        "use": "Orb of Augmentation",
+        "text": "Добавь второе свойство, лучше жизнь или ещё сопротивление."
+      },
+      {
+        "use": "Greater Essence of Thawing",
+        "text": "Эссенцией добавь сопротивление, которого ещё нет. Есть холод: начни заново."
+      },
+      {
+        "use": "Exalted Orb",
+        "text": "Дальше обычные сферы вслепую."
+      },
+      {
+        "use": "Exalted Orb",
+        "text": "Ещё одна."
+      },
+      {
+        "use": "Exalted Orb",
+        "text": "Последняя: шесть свойств. Сравни сумму сопротивлений и жизнь."
+      }
+    ]
+  },
+  {
+    "id": "helmet-es",
+    "title": "Шлем на энергощит",
+    "base": "Ancestral Tiara",
+    "level": 80,
+    "source": {
+      "label": "гайд Unstoppable",
+      "url": "https://unstoppablepoe.com/guides/craft-helmets/"
+    },
+    "note": "Перековка на станке из гайда пропущена.",
+    "steps": [
+      {
+        "use": "Perfect Orb of Transmutation",
+        "text": "Оставляй энергощит, сопротивление, уровни приспешников или крит."
+      },
+      {
+        "use": "Perfect Orb of Augmentation",
+        "text": "Нужны два хороших свойства, иначе выбрасывай."
+      },
+      {
+        "use": "Greater Essence of Insulation",
+        "text": "Эссенция даст сопротивление огню и сделает шлем редким."
+      },
+      {
+        "use": "Greater Exalted Orb",
+        "omens": [
+          "Omen of Dextral Exaltation"
+        ],
+        "text": "Добей суффиксы."
+      },
+      {
+        "use": "Preserved Rib",
+        "text": "Кость займёт префикс."
+      },
+      {
+        "use": "reveal",
+        "text": "Бери энергощит, если нет, то жизнь."
+      },
+      {
+        "use": "Greater Exalted Orb",
+        "text": "Последний префикс."
+      }
+    ]
+  },
+  {
+    "id": "chest-defence",
+    "title": "Нательный доспех на защиту",
+    "base": "Assassin Garb",
+    "level": 79,
+    "source": {
+      "label": "гайд Unstoppable",
+      "url": "https://unstoppablepoe.com/guides/craft-chests/"
+    },
+    "note": "Перековка на станке из гайда пропущена.",
+    "steps": [
+      {
+        "use": "Perfect Orb of Transmutation",
+        "text": "Ищи префикс защиты или дух."
+      },
+      {
+        "use": "Perfect Orb of Augmentation",
+        "text": "Добавь суффикс: сопротивление или уклонение."
+      },
+      {
+        "use": "Greater Essence of Grounding",
+        "text": "Эссенция даст сопротивление молнии и сделает доспех редким."
+      },
+      {
+        "use": "Greater Exalted Orb",
+        "omens": [
+          "Omen of Greater Exaltation"
+        ],
+        "text": "Два свойства разом."
+      },
+      {
+        "use": "Preserved Rib",
+        "text": "Кость добавит скрытое свойство."
+      },
+      {
+        "use": "reveal",
+        "text": "Выбери лучшее из трёх."
+      },
+      {
+        "use": "Artificer's Orb",
+        "text": "Добавь гнездо."
+      },
+      {
+        "use": "Greater Iron Rune",
+        "text": "Вставь руну на защиту."
+      },
+      {
+        "use": "Armourer's Scrap",
+        "until": "quality",
+        "text": "Качество до 20%."
+      },
+      {
+        "use": "Vaal Armourer's Infuser",
+        "text": "Один раз поднять выше 20% безопасно, дальше есть риск осквернить."
+      }
+    ]
+  },
+  {
+    "id": "bow-phys",
+    "title": "Лук на физический урон",
+    "base": "Warmonger Bow",
+    "level": 82,
+    "source": {
+      "label": "гайд Unstoppable",
+      "url": "https://unstoppablepoe.com/guides/craft-bows/"
+    },
+    "note": "Омен властителя и замена суффиксов из гайда пропущены: эмулятор их не умеет. Четвёртое свойство перед расколом добавлено нами.",
+    "steps": [
+      {
+        "use": "Perfect Orb of Transmutation",
+        "text": "Белый лук. Ищи процент физического урона, иначе следующий."
+      },
+      {
+        "use": "Perfect Orb of Augmentation",
+        "text": "Второе свойство: скорость атаки, стрела или крит."
+      },
+      {
+        "use": "Greater Essence of Abrasion",
+        "text": "Эссенция добавит физический урон и сделает лук редким."
+      },
+      {
+        "use": "Perfect Exalted Orb",
+        "omens": [
+          "Omen of Sinistral Exaltation"
+        ],
+        "text": "Четвёртое свойство, префикс."
+      },
+      {
+        "use": "Exalted Orb",
+        "omens": [
+          "Omen of Dextral Exaltation"
+        ],
+        "text": "Для раскола нужно четыре свойства: добавь суффикс."
+      },
+      {
+        "use": "Fracturing Orb",
+        "text": "Закрепи одно из четырёх. Не то, что нужно: заново."
+      },
+      {
+        "use": "Preserved Jawbone",
+        "text": "Кость Бездны ради скорости атаки."
+      },
+      {
+        "use": "reveal",
+        "text": "Бери скорость атаки, если предложили."
+      },
+      {
+        "use": "Artificer's Orb",
+        "text": "Первое гнездо."
+      },
+      {
+        "use": "Artificer's Orb",
+        "text": "Второе гнездо."
+      },
+      {
+        "use": "Greater Iron Rune",
+        "text": "Руна на физический урон."
+      },
+      {
+        "use": "Greater Iron Rune",
+        "text": "И во второе гнездо."
+      },
+      {
+        "use": "Blacksmith's Whetstone",
+        "until": "quality",
+        "text": "Качество до 20%."
+      }
+    ]
+  },
+  {
+    "id": "crossbow-cheap",
+    "title": "Самострел, дешёвый путь",
+    "base": "Elegant Crossbow",
+    "level": 81,
+    "source": {
+      "label": "дерево из «Баз под крафт», свойства по PoE2DB",
+      "url": "https://poe2db.tw/us/Crossbows#ModifiersCalc"
+    },
+    "steps": [
+      {
+        "use": "Perfect Orb of Transmutation",
+        "text": "Ищи скорость атаки 17–19%."
+      },
+      {
+        "use": "Perfect Orb of Augmentation",
+        "text": "Второе свойство."
+      },
+      {
+        "use": "Greater Essence of Abrasion",
+        "text": "Добавит физический урон, самострел станет редким."
+      },
+      {
+        "use": "Exalted Orb",
+        "omens": [
+          "Omen of Sinistral Exaltation"
+        ],
+        "text": "Добавит префикс. Берём от 135% физического урона."
+      }
+    ]
+  },
+  {
+    "id": "crossbow-perfect",
+    "title": "Самострел, дороже и сильнее",
+    "base": "Elegant Crossbow",
+    "level": 81,
+    "source": {
+      "label": "дерево из «Баз под крафт», свойства по PoE2DB",
+      "url": "https://poe2db.tw/us/Crossbows#ModifiersCalc"
+    },
+    "steps": [
+      {
+        "use": "Perfect Orb of Transmutation",
+        "text": "Ищи скорость атаки 17–19%."
+      },
+      {
+        "use": "Perfect Orb of Augmentation",
+        "text": "Второе свойство."
+      },
+      {
+        "use": "Regal Orb",
+        "text": "Сделай редким."
+      },
+      {
+        "use": "Perfect Essence of Abrasion",
+        "omens": [
+          "Omen of Sinistral Crystallisation"
+        ],
+        "text": "Снимет префикс и даст 25–33% урона в дополнительный физический."
+      },
+      {
+        "use": "Exalted Orb",
+        "omens": [
+          "Omen of Sinistral Exaltation"
+        ],
+        "text": "Добавит префикс. Берём от 135% физического урона."
+      }
+    ]
+  },
+  {
+    "id": "khanda",
+    "title": "Khanda, редкий физический меч",
+    "base": "Khanda",
+    "level": 81,
+    "source": {
+      "label": "порядок из гайда под Greatsword (poe2note)",
+      "url": "https://note.com/poe2note/n/n5ca2a43bf9f9?hl=en"
+    },
+    "steps": [
+      {
+        "use": "Perfect Orb of Transmutation",
+        "text": "Нужен префикс с процентом физического урона."
+      },
+      {
+        "use": "Perfect Orb of Augmentation",
+        "text": "Второе свойство."
+      },
+      {
+        "use": "Greater Essence of Abrasion",
+        "text": "Добавит плоский физический урон, меч станет редким."
+      },
+      {
+        "use": "Preserved Jawbone",
+        "omens": [
+          "Omen of Sinistral Necromancy"
+        ],
+        "text": "Омен направит кость в префикс."
+      },
+      {
+        "use": "reveal",
+        "text": "Выбери префикс."
+      },
+      {
+        "use": "Greater Exalted Orb",
+        "omens": [
+          "Omen of Greater Exaltation"
+        ],
+        "text": "Два свойства разом: скорость атаки, уровни умений, крит."
+      }
+    ]
+  },
+  {
+    "id": "longsword",
+    "title": "Holy Longsword: синяя на продажу",
+    "base": "Holy Longsword",
+    "level": 82,
+    "source": {
+      "label": "дерево из «Баз под крафт», свойства по PoE2DB",
+      "url": "https://poe2db.tw/us/Two_Hand_Swords#ModifiersCalc"
+    },
+    "steps": [
+      {
+        "use": "Perfect Orb of Transmutation",
+        "text": "Нужен процент физического урона от 135%. Мимо: выбрасывай, следующая база дешевле."
+      },
+      {
+        "use": "Perfect Orb of Augmentation",
+        "text": "Второе свойство, в идеале уровни умений ближнего боя. Дальше ничего не кидай."
+      }
+    ]
+  },
+  {
+    "id": "knife",
+    "title": "Ornate Knife: синяя на продажу",
+    "base": "Ornate Knife",
+    "level": 82,
+    "source": {
+      "label": "дерево из «Баз под крафт», свойства по PoE2DB",
+      "url": "https://poe2db.tw/us/Daggers#ModifiersCalc"
+    },
+    "steps": [
+      {
+        "use": "Perfect Orb of Transmutation",
+        "text": "Нужен процент физического урона от 135%. Мимо: выбрасывай, следующая база дешевле."
+      },
+      {
+        "use": "Perfect Orb of Augmentation",
+        "text": "Второе свойство, в идеале уровни умений ближнего боя. Дальше ничего не кидай."
       }
     ]
   }

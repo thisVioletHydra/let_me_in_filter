@@ -20,6 +20,14 @@ void nodeTest('check_craft rejects a second essence on one item', () => {
   assert.deepEqual(checked.map(step => step.verdict), ['ok', 'ok', 'impossible', 'skipped']);
 });
 
+void nodeTest('a second essence stays impossible after other orbs, and opens only if the crafted mod was removed', () => {
+  const verdicts = (steps: string[]) => checkCraft(sim, 'Ruby Ring', 82, steps.map(use => ({ use }))).map(step => step.verdict);
+  const start = ['Orb of Transmutation', 'Greater Essence of the Mind'];
+  assert.equal(verdicts([...start, 'Exalted Orb', 'Chaos Orb', 'Perfect Essence of the Mind'])[4], 'sometimes');
+  assert.equal(verdicts([...start, 'Exalted Orb', 'Perfect Essence of the Mind'])[3], 'impossible');
+  assert.equal(verdicts([...start, 'Orb of Annulment', 'Perfect Essence of the Mind'])[3], 'sometimes');
+});
+
 void nodeTest('check_craft does not pass an item it does not know', () => {
   assert.equal(checkCraft(sim, 'Ruby Ring', 82, [{ use: 'Orb of Nothing' }])[0]!.verdict, 'unsupported');
 });
