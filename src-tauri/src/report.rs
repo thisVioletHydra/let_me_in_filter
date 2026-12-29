@@ -36,7 +36,7 @@ fn public(log: &str) -> String {
         if entry {
             listed = false;
         }
-        if entry || listed {
+        if entry || listed || line == LIST {
             out.push(line);
         }
         listed |= line == LIST;
