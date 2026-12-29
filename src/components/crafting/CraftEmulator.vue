@@ -446,9 +446,9 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .item:has(.art) { background: #070a18; }
 .halo { position: absolute; z-index: -1; top: 215px; left: 50%; width: 270px; height: 270px; transform: translate(-50%, -50%); pointer-events: none; }
 .halo::before, .halo::after { content: ''; position: absolute; inset: 0; border-radius: 50%; }
-.halo::before { background: radial-gradient(circle, color-mix(in srgb, var(--halo) 24%, transparent), color-mix(in srgb, var(--halo) 8%, transparent) 42%, transparent 68%); animation: breathe 5s ease-in-out infinite; }
+.halo::before { background: radial-gradient(circle, color-mix(in srgb, var(--halo) 34%, transparent), color-mix(in srgb, var(--halo) 14%, transparent) 42%, transparent 68%); animation: breathe 5s ease-in-out infinite; }
 .halo::after { inset: 34px; border: 1px solid color-mix(in srgb, var(--halo) 18%, transparent); box-shadow: 0 0 0 14px color-mix(in srgb, var(--halo) 3%, transparent); }
-.art { position: absolute; top: 50%; left: 50%; z-index: 1; max-width: 190px; max-height: 210px; min-width: 96px; object-fit: contain; transform: translate(-50%, -50%); filter: brightness(1.3) drop-shadow(0 0 2px color-mix(in srgb, var(--halo) 80%, transparent)) drop-shadow(0 6px 12px #000c); }
+.art { position: absolute; top: 50%; left: 50%; z-index: 1; max-width: 190px; max-height: 210px; min-width: 96px; object-fit: contain; transform: translate(-50%, -50%); filter: brightness(1.3) drop-shadow(0 6px 12px #000c); }
 .item:has(li, .enchant, .implicit ~ .implicit) .art { opacity: .4; }
 .item:has(li, .enchant, .implicit ~ .implicit) .halo { opacity: .55; }
 @keyframes breathe { 50% { opacity: .75; transform: scale(1.03); } }
