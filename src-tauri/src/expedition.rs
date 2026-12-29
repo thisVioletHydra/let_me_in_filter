@@ -173,8 +173,8 @@ fn price(name: &str, market: &Market) -> Option<f64> {
         8..18 => 2,
         _ => 3,
     };
-    let mut best = (limit + 1, None);
-    let mut second = limit + 1;
+    let mut best = (limit + 2, None);
+    let mut second = limit + 2;
     for (quote, unit) in &market.prices {
         let candidate = plain(quote);
         if candidate == wanted {
@@ -196,7 +196,8 @@ fn price(name: &str, market: &Market) -> Option<f64> {
         }
     }
     // Three slips in a long name count only when no other quote comes near.
-    best.1.filter(|_| best.0 < 3 || second > best.0 + 1)
+    best.1
+        .filter(|_| best.0 <= limit && (best.0 < 3 || second > best.0 + 1))
 }
 /// One row per reward. A reward with no quote says so instead of leaving a gap.
 /// Only the dearest row is marked; of equal ones, the first.
