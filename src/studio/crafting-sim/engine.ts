@@ -4,6 +4,7 @@ import { armours, martial } from './data.ts';
 import type { CraftData } from './data.ts';
 import { pickWeighted } from './weights.ts';
 import { add, catalysts, make, modText, pick, pool, remove, roll, side } from './item.ts';
+import { socketLimit } from './gear.ts';
 import type { Item, Random, Result } from './item.ts';
 import { applyOther } from './materials.ts';
 
@@ -172,8 +173,7 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
     case 'Artificer\'s Orb': {
       if (![...martial, ...armours, 'Wand', 'Staff'].includes(cls))
         return fail('Гнёзда бывают у оружия и брони.');
-      const most = cls === 'Body Armour' || ['Two Hand Mace', 'Two Hand Sword', 'Two Hand Axe', 'Warstaff', 'Bow', 'Crossbow', 'Staff'].includes(cls) ? 2 : 1;
-      if (item.sockets.length >= most)
+      if (item.sockets.length >= socketLimit(cls))
         return fail('Больше гнёзд не добавить.');
       item.sockets.push(null);
 

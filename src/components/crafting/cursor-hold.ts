@@ -1,6 +1,6 @@
 // The currency on the cursor behaves as in the game: one throw and the hand is free,
 // with Shift held it stays for the next throw until Shift is let go.
-import { onBeforeUnmount, onMounted } from 'vue';
+import { onBeforeUnmount, onMounted, shallowRef } from 'vue';
 import type { Ref } from 'vue';
 
 export function useCursorHold(held: Ref<string>): (keep: boolean) => void {
@@ -18,6 +18,16 @@ export function useCursorHold(held: Ref<string>): (keep: boolean) => void {
   onBeforeUnmount(() => window.removeEventListener('keyup', letGo));
 
   return thrown;
+}
+
+// Where the mouse is, for the picture that rides it; touch has no cursor to ride.
+export function usePointer() {
+  const pointer = shallowRef<{ x: number, y: number }>();
+  function track(event: PointerEvent): void {
+    pointer.value = event.pointerType === 'mouse' ? { x: event.clientX, y: event.clientY } : undefined;
+  }
+
+  return { pointer, track };
 }
 
 // Pictures are not for dragging away; currency buttons are, and they are not pictures.

@@ -9,7 +9,7 @@ export type Snapshot = { item: Item, at: number, omens: string[], spent: Record<
 
 export type CraftSession = Snapshot & {
   past: Snapshot[], preset: string | undefined, cls: string, baseIndex: number, level: number,
-  held: string, tab: string, query: string, message: string, ok: boolean, basePrice: number | undefined,
+  exceptional?: boolean, fullQuality?: boolean, held: string, tab: string, query: string, message: string, ok: boolean, basePrice: number | undefined,
 };
 
 // Raise the number when the stored shape changes: an older craft is then dropped, not misread.

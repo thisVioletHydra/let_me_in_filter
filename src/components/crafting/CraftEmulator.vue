@@ -15,6 +15,7 @@
             <p v-if="!presetGroups.length" class="note">Ничего не нашлось.</p>
           </div>
         </details>
+        <GearToggles v-model:exceptional="exceptional" v-model:quality="fullQuality" :cls="item.base.cls" />
         <RouterLink class="craft-version" to="/crafting-rules">База крафта {{ rules.patch }} · {{ dataDate }}</RouterLink>
         <button class="back" title="Все предметы" aria-label="Все предметы" @click="emit('back')"><ArrowLeft :size="18" /></button>
       </header>
@@ -104,7 +105,8 @@ import Money from '../shared/Money.vue';
 import CraftResult from './CraftResult.vue';
 import ModTier from './ModTier.vue';
 import { useOmenFeedback } from './omen-feedback.ts';
-import { keepPictures, useCursorHold } from './cursor-hold.ts';
+import { keepPictures, useCursorHold, usePointer } from './cursor-hold.ts';
+import GearToggles from './GearToggles.vue';
 import CraftHistory from './CraftHistory.vue';
 import CurrencyBoard from './CurrencyBoard.vue';
 import ResourcePanel from './ResourcePanel.vue';
@@ -112,6 +114,7 @@ import StepRibbon from './StepRibbon.vue';
 import { amount, useCraftBill } from './craft-bill.ts';
 import { lineKey, useCraftFeedback } from './craft-feedback.ts';
 import { choose, reveal } from '../../studio/crafting-sim/reveal.ts';
+import { useGear } from './gear-state.ts';
 import { keepCraft, readCraft } from './craft-session.ts';
 import type { Snapshot } from './craft-session.ts';
 
@@ -152,7 +155,8 @@ const level = ref(saved?.level ?? 82);
 
 const preset = ref<Preset | undefined>(presets.find(entry => entry.id === saved?.preset));
 const at = ref(saved?.at ?? 0);
-const item = shallowRef<Item>(saved?.item ?? newItem(bases.value[baseIndex.value]!, level.value));
+const { exceptional, fullQuality, dress, skipReady, onMark } = useGear(saved);
+const item = shallowRef<Item>(saved?.item ?? dress(newItem(bases.value[baseIndex.value]!, level.value)));
 const held = ref(saved?.held ?? '');
 const omens = ref<string[]>(saved?.omens ?? []);
 const spent = ref<Record<string, number>>(saved?.spent ?? {});
@@ -184,11 +188,15 @@ function undo(): void {
   clear();
 }
 
+const skip = () => skipReady(item.value, preset.value?.steps ?? [], at);
+onMark(item, () => (skip(), follow()));
+
 function fresh(): void {
   forget();
   const base = preset.value ? data.bases.find(entry => entry.name === preset.value!.base)! : bases.value[baseIndex.value] ?? bases.value[0]!;
-  item.value = newItem(base, preset.value?.level ?? Math.min(100, Math.max(1, level.value || 1)));
+  item.value = dress(newItem(base, preset.value?.level ?? Math.min(100, Math.max(1, level.value || 1))));
   at.value = 0;
+  skip();
   omens.value = [];
   message.value = '';
   ok.value = true;
@@ -251,13 +259,8 @@ function follow(): void {
   held.value = held.value === name ? name : '';
 }
 
-const pointer = shallowRef<{ x: number, y: number }>();
-function track(event: PointerEvent): void {
-  pointer.value = event.pointerType === 'mouse' ? { x: event.clientX, y: event.clientY } : undefined;
-}
-function release(): void {
-  held.value = '';
-}
+const { pointer, track } = usePointer();
+const release = () => (held.value = '');
 function select(name: string): void {
   if (name.startsWith('Omen'))
     omens.value = omens.value.includes(name) ? omens.value.filter(entry => entry !== name) : [...omens.value, name];
@@ -280,6 +283,7 @@ function advance(used: string): void {
   if (current?.use !== used || unfinished)
     return;
   at.value++;
+  skip();
   follow();
 }
 
@@ -369,7 +373,7 @@ const basePrice = ref<number | undefined>(saved?.basePrice);
 keepCraft(() => ({
   preset: preset.value?.id, cls: cls.value, baseIndex: baseIndex.value, level: level.value,
   item: item.value, at: at.value, omens: omens.value, spent: spent.value, log: log.value, attempts: attempts.value, burned: burned.value, past: past.value,
-  held: held.value, tab: tab.value, query: query.value, message: message.value, ok: ok.value, basePrice: basePrice.value,
+  exceptional: exceptional.value, fullQuality: fullQuality.value, held: held.value, tab: tab.value, query: query.value, message: message.value, ok: ok.value, basePrice: basePrice.value,
 }));
 const price = computed(() => Number(basePrice.value) || 0);
 const baseLink = computed(() => purchaseLink({ label: item.value.base.name, type: item.value.base.name, price: '' }));
@@ -403,6 +407,7 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .preset-menu h2 { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
 .preset-menu button { text-align: left; }
 .note { color: var(--muted); font-size: 12.5px; }
+@container (max-width: 760px) { .modes { flex-wrap: wrap; } }
 .craft-version { min-width: 0; margin: 0 20px 0 auto; overflow: hidden; color: var(--muted); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
 .bench { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 9fr) 210px; gap: 14px; margin-top: 12px; align-items: start; }
 /* Clicking fast must not select the words on the card, the currency or the steps. */
@@ -438,12 +443,12 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .item:has(.art) { background: #070a18; }
 .halo { position: absolute; z-index: -1; top: 215px; left: 50%; width: 270px; height: 270px; transform: translate(-50%, -50%); pointer-events: none; }
 .halo::before, .halo::after { content: ''; position: absolute; inset: 0; border-radius: 50%; }
-.halo::before { background: radial-gradient(circle, color-mix(in srgb, var(--halo) 46%, transparent), color-mix(in srgb, var(--halo) 16%, transparent) 42%, transparent 68%); animation: breathe 5s ease-in-out infinite; }
-.halo::after { inset: 34px; border: 1px solid color-mix(in srgb, var(--halo) 34%, transparent); box-shadow: 0 0 0 14px color-mix(in srgb, var(--halo) 5%, transparent); }
+.halo::before { background: radial-gradient(circle, color-mix(in srgb, var(--halo) 24%, transparent), color-mix(in srgb, var(--halo) 8%, transparent) 42%, transparent 68%); animation: breathe 5s ease-in-out infinite; }
+.halo::after { inset: 34px; border: 1px solid color-mix(in srgb, var(--halo) 18%, transparent); box-shadow: 0 0 0 14px color-mix(in srgb, var(--halo) 3%, transparent); }
 .art { position: absolute; top: 50%; left: 50%; z-index: 1; max-width: 190px; max-height: 210px; min-width: 96px; object-fit: contain; transform: translate(-50%, -50%); filter: brightness(1.3) drop-shadow(0 0 2px color-mix(in srgb, var(--halo) 80%, transparent)) drop-shadow(0 6px 12px #000c); }
-.item:has(li, .sockets, .enchant, .implicit ~ .implicit) .art { opacity: .4; }
-.item:has(li, .sockets, .enchant, .implicit ~ .implicit) .halo { opacity: .55; }
-@keyframes breathe { 50% { opacity: .65; transform: scale(1.06); } }
+.item:has(li, .enchant, .implicit ~ .implicit) .art { opacity: .4; }
+.item:has(li, .enchant, .implicit ~ .implicit) .halo { opacity: .55; }
+@keyframes breathe { 50% { opacity: .75; transform: scale(1.03); } }
 @media (prefers-reduced-motion: reduce) {
   .halo::before { animation: none; }
 }
