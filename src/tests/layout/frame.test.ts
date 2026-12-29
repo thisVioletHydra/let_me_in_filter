@@ -145,7 +145,7 @@ nodeTest('a second click on the open subcategory keeps it, the breadcrumb opens 
 
   await page.locator('.shelf button[data-tip="Все предметы"]').click();
   await page.locator('.lookup input').fill('divine orb');
-  await page.locator('.tiles button', { hasText: 'Divine Orb' }).click();
+  await page.locator('.tiles button[data-peek="Divine Orb"]').click();
   await page.locator('.detail .crumbs a').last().click();
   await page.waitForURL(address);
   assert.equal(await page.locator('.detail h1 [lang=en]').textContent(), 'Divine Orb');
