@@ -27,6 +27,7 @@
               <div v-if="art" class="halo" aria-hidden="true"><img class="art" :src="`${baseUrl}base-art/${art}`" alt="" draggable="false"></div>
               <h2><ModTerm v-if="item.base.ru" :en="item.base.name" :ru="item.base.ru" /><template v-else>{{ item.base.name }}</template></h2>
               <p class="meta"><b class="rarity">{{ rarityNames[item.rarity] }}</b><b v-if="item.corrupted" class="corrupted"> · осквернён</b> · Item Level {{ item.level }}<template v-if="item.quality || item.catalyst"> · Quality <b>+{{ item.quality }}%</b> / {{ maxQuality(item) }}%</template><template v-if="item.catalyst"> · <span class="term" :data-peek="item.catalyst">{{ item.catalyst }}</span></template></p>
+              <ItemStats :data="data" :item="item" />
               <p v-if="item.enchant" class="enchant">{{ item.enchant }}</p>
               <p v-for="(line, index) in item.base.implicits" :key="line" class="implicit"><ModTerm :en="line" :ru="item.base.implicitsRu[index] || line" /></p>
               <ul>
@@ -106,6 +107,7 @@ import CraftResult from './CraftResult.vue';
 import ModTier from './ModTier.vue';
 import { useOmenFeedback } from './omen-feedback.ts';
 import { keepPictures, useCursorHold, usePointer } from './cursor-hold.ts';
+import ItemStats from './ItemStats.vue';
 import GearToggles from './GearToggles.vue';
 import CraftHistory from './CraftHistory.vue';
 import CurrencyBoard from './CurrencyBoard.vue';

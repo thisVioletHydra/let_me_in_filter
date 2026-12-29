@@ -1,5 +1,5 @@
 export type Affix = 'p' | 's';
-export type Base = { name: string, art?: string, cls: string, level: number, tags: string[], implicits: string[], ru?: string, implicitsRu: string[] };
+export type Base = { name: string, art?: string, stats?: { damage?: number[], time?: number, crit?: number, armour?: number, evasion?: number, shield?: number }, cls: string, level: number, tags: string[], implicits: string[], ru?: string, implicitsRu: string[] };
 export type PoolMod = { affix: Affix, level: number, group: string, text: string, ru?: string, tags: string[], spawn: [string, number][], abyss?: boolean };
 export type Essence = { name: string, upgrade: boolean, fractured: boolean, effects: { on: string, text: string, ru?: string, affix: Affix | null, group: string, tags: string[] }[] };
 export type Augment = { name: string, kind: string, art?: string, effects: { on: string, text: string, ru?: string }[] };

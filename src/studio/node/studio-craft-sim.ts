@@ -7,7 +7,8 @@ import baseNames from '../../data/base-names.ru.json';
 import fsPromises from 'node:fs/promises';
 
 type RawMod = { domain: string, generation_type: string, required_level: number, groups: string[], text: string | null, implicit_tags: string[], spawn_weights: { tag: string, weight: number }[] };
-type RawBase = { name: string, item_class: string, domain: string, release_state: string, tags: string[], implicits: string[], drop_level: number, visual_identity?: { dds_file: string } };
+type RawBase = { name: string, item_class: string, domain: string, release_state: string, tags: string[], implicits: string[], drop_level: number, visual_identity?: { dds_file: string }, properties?: RawProperties };
+type RawProperties = { physical_damage_min?: number, physical_damage_max?: number, attack_time?: number, critical_strike_chance?: number, armour?: { max: number }, evasion?: { max: number }, energy_shield?: { max: number } };
 type RawAugment = { type_id: string, categories: Record<string, { stat_text: string[] }> };
 
 const source = async <T>(file: string): Promise<T> => {
@@ -31,6 +32,14 @@ const augmentsRu = await source<Record<string, RawAugment>>('Russian/augments.mi
 const ruText = new Map(Object.entries(mods).flatMap(([id, mod]) => mod.text && modsRu[id]?.text ? [[mod, plain(modsRu[id].text)] as const] : []));
 const names = Object.fromEntries(Object.entries(baseNames.bases).map(([ru, en]) => [en, ru.charAt(0).toUpperCase() + ru.slice(1)]));
 const seen = new Set<string>();
+// Damage, speed and defences a base has before any property.
+function statsOf(raw: RawProperties = {}) {
+  return {
+    damage: raw.physical_damage_max ? [raw.physical_damage_min ?? 0, raw.physical_damage_max] : undefined,
+    time: raw.attack_time ?? undefined, crit: raw.critical_strike_chance ?? undefined,
+    armour: raw.armour?.max, evasion: raw.evasion?.max, shield: raw.energy_shield?.max,
+  };
+}
 // The game's own picture of a base, mirrored by repoe-fork; one file serves the bases that share it.
 const pictures = new Map<string, string>();
 function artOf(dds: string | undefined): string | undefined {
@@ -55,7 +64,7 @@ const bases = Object.values(rawBases)
 
     return true;
   })
-  .map(base => ({ name: base.name, art: artOf(base.visual_identity?.dds_file), cls: base.item_class, level: base.drop_level, tags: base.tags, ru: names[base.name], implicits: base.implicits.map(id => plain(mods[id]?.text ?? '')).filter(Boolean), implicitsRu: base.implicits.filter(id => mods[id]?.text).map(id => plain(modsRu[id]?.text ?? '')) }))
+  .map(base => ({ name: base.name, stats: statsOf(base.properties), art: artOf(base.visual_identity?.dds_file), cls: base.item_class, level: base.drop_level, tags: base.tags, ru: names[base.name], implicits: base.implicits.map(id => plain(mods[id]?.text ?? '')).filter(Boolean), implicitsRu: base.implicits.filter(id => mods[id]?.text).map(id => plain(modsRu[id]?.text ?? '')) }))
   .sort((a, b) => a.cls.localeCompare(b.cls) || a.level - b.level);
 
 const baseTags = new Set(bases.flatMap(base => base.tags));
