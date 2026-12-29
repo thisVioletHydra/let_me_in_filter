@@ -1,5 +1,6 @@
 import type { Ref } from 'vue';
 
+import { startMetrika } from '#studio/metrika';
 import { onMounted, ref, watch } from 'vue';
 import { readItem, readRecipe, readView, router } from '../router.ts';
 import { craftGroup, viewPath } from '../studio/catalog/catalog-route.ts';
@@ -50,15 +51,17 @@ export function useCatalogView(groups: Ref<Map<string, { labels: Set<string> }>>
   });
 
   // The address is rewritten in place to the short form and to the section actually shown.
-  onMounted(() => {
-    if (readRecipe())
-      return;
+  onMounted(async () => {
+    if (readRecipe() === undefined) {
+      const item = readItem();
+      if (linked.group === 'Все предметы' && !item)
+        writeStudioState({ catalogGroup: group.value, catalogCategory: category.value });
 
-    const item = readItem();
-    if (linked.group === 'Все предметы' && !item)
-      writeStudioState({ catalogGroup: group.value, catalogCategory: category.value });
+      await router.replace(item ? viewPath(group.value, '', item) : viewPath(group.value, category.value));
+    }
 
-    void router.replace(item ? viewPath(group.value, '', item) : viewPath(group.value, category.value));
+    if (import.meta.env.MODE === 'pages' && location.origin === 'https://thisviolethydra.github.io')
+      startMetrika(router);
   });
 
   return { group, category, folded };
