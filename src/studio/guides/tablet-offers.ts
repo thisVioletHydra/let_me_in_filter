@@ -61,3 +61,10 @@ export function universalTabletQuery(language: keyof typeof universalTerms) {
 
   return `${tablet} "${first}" "${second}"`;
 }
+
+// A whole tablet has 10 uses or more (up to 18). The game line: «10 uses remaining», «Осталось зарядов: 10».
+const wholeTerms = { RU: '"ов: 1[0-8]"', EN: '"(1[0-8]) use"' };
+
+export function wholeOnly(query: string, language: keyof typeof wholeTerms, whole: boolean) {
+  return whole && query ? `${query} ${wholeTerms[language]}` : query;
+}

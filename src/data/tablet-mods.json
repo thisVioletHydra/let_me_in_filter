@@ -368,7 +368,13 @@
           "RU": "дополнительного криста"
         },
         "en": "#% chance to gain an additional Crystal from Vaal Beacons in Map"
-      }
+      },
+      {"ru": "Размер групп монстров у маяков Ваал", "roll": "10–30%", "search": {"EN": "size for monsters around", "RU": "размера групп монстров вокруг"}, "en": "#% increased Pack Size for Monsters around Vaal Beacons in Map"},
+      {"ru": "Дополнительные группы у маяков Ваал", "roll": "1", "search": {"EN": "\\d extra pack", "RU": "ые группы монстров вокруг"}, "en": "# extra packs of Monsters around Vaal Beacons in Map"},
+      {"ru": "Шанс дополнительных групп у маяков Ваал", "roll": "30–60%", "search": {"EN": "for an extra pack", "RU": "появления дополнительных групп"}, "en": "#% chance for an extra packs of Monsters around Vaal Beacons in Map"},
+      {"ru": "Маяки Ваал призывают больше монстров", "roll": "25–50%", "search": {"EN": "summon additional", "RU": "призвать дополнительных мон"}, "en": "#% increased chance Vaal Beacons summon additional Monsters in Map"},
+      {"ru": "Уникальный монстр маяков Ваал", "roll": "10–25%", "search": {"EN": "beacon unique", "RU": "уникального монстра маяков"}, "en": "#% chance to add a Vaal Beacon Unique Monster to the Map"},
+      {"ru": "Редкие сундуки маяков Ваал", "roll": "30–60%", "search": {"EN": "beacon chests", "RU": "сундуки маяков"}, "en": "#% increased chance Vaal Beacon Chests are Rare in Map"}
     ],
     "Abyss Tablet": [
       {

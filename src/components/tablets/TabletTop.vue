@@ -17,8 +17,8 @@
           </div>
           <div class="actions">
             <span>Скопировать регексп</span>
-            <RegexField :value="row.regex.EN" tag="Английский клиент" />
-            <RegexField :value="row.regex.RU" tag="Русский клиент" />
+            <RegexField :value="wholeOnly(row.regex.EN, 'EN', whole)" tag="Английский клиент" />
+            <RegexField :value="wholeOnly(row.regex.RU, 'RU', whole)" tag="Русский клиент" />
             <a :href="row.url" target="_blank" rel="noopener">Трейд<TradeMark /></a>
           </div>
         </li>
@@ -34,6 +34,7 @@ import { computed, onMounted, ref } from 'vue';
 
 import icons from '../../data/extra-icons.json';
 import data from '../../data/tablet-mods.json';
+import { wholeOnly } from '../../studio/guides/tablet-offers.ts';
 import { isPrefix, liked, storedBase, topDate, topRows, wanted } from '../../studio/guides/tablet-top.ts';
 import HotRate from '../shared/HotRate.vue';
 import ModTerm from '../shared/ModTerm.vue';
@@ -41,7 +42,7 @@ import RegexField from '../shared/RegexField.vue';
 import TradeMark from '../shared/TradeMark.vue';
 
 // An empty type means all tablets.
-const { type } = defineProps<{ type: string }>();
+const { type, whole } = defineProps<{ type: string, whole: boolean }>();
 const rows = computed(() => topRows.filter(row => type === '' || row.item === type));
 const groups = computed(() => [
   { title: 'Все хотят', range: `от ×${wanted}`, icon: Flame, tone: 'hot', fold: false, rows: rows.value.filter(row => row.times >= wanted) },

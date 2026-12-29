@@ -1,4 +1,4 @@
-import { offers, stashQuery, universalTabletQuery } from '../../studio/guides/tablet-offers.ts';
+import { offers, stashQuery, universalTabletQuery, wholeOnly } from '../../studio/guides/tablet-offers.ts';
 import { dearUniques, uniqueTabletQuery } from '../../studio/guides/tablet-uniques.ts';
 import { isPrefix, topRows } from '../../studio/guides/tablet-top.ts';
 
@@ -75,6 +75,7 @@ test('Ritual searches light up the tablet that sells and skip the junk one', () 
 
 test('every search fits the game field', () => {
   const queries = data.guide.ranks.flatMap(rank => Object.values(rank.regex)).filter(Boolean);
+
   for (const query of [...queries, universalTabletQuery('RU'), universalTabletQuery('EN')])
     assert.ok(query.length <= 250, query);
 });
@@ -88,6 +89,7 @@ test('the expensive list stays within two prefixes and two suffixes and lights i
     assert.ok(index === 0 || topRows[index - 1].times >= row.times);
     assert.ok(row.mods.filter(mod => isPrefix(mod.stat)).length <= 2);
     assert.ok(row.mods.filter(mod => !isPrefix(mod.stat)).length <= 2);
+
     for (const query of Object.values(row.regex)) assert.ok(query.length <= 250, query);
   }
 });
@@ -123,10 +125,44 @@ test('the unique search names every dear unique and no ordinary tablet', () => {
 
   for (const lang of ['EN', 'RU'] as const) {
     assert.ok(uniqueTabletQuery(lang).length <= 250);
+
     for (const item of dearUniques)
       assert.ok(lights(uniqueTabletQuery(lang), [item[lang]]), item[lang]);
   }
 
   assert.equal(lights(uniqueTabletQuery('EN'), ['Irradiated Tablet', ...common.map(mod => mod.en)]), false);
   assert.equal(lights(uniqueTabletQuery('RU'), ['Заражённая плитка', ...junk]), false);
+});
+
+test('the whole-tablet filter fits every search and skips a used tablet', () => {
+  for (const lang of ['EN', 'RU'] as const) {
+    const queries = [universalTabletQuery(lang), ...data.guide.ranks.map(rank => rank.regex[lang]), ...topRows.map(row => row.regex[lang])];
+
+    for (const query of queries.filter(Boolean))
+      assert.ok(wholeOnly(query, lang, true).length <= 250, query);
+  }
+
+  for (const [lang, line] of [['EN', '# uses remaining'], ['RU', 'Осталось зарядов: #']] as const) {
+    const query = wholeOnly('"x"', lang, true);
+    assert.ok(lights(query, ['x', line.replace('#', '10')]) && lights(query, ['x', line.replace('#', '18')]));
+    assert.equal(lights(query, ['x', line.replace('#', '9')]), false);
+  }
+});
+
+test('each Temple property search finds its own line only', () => {
+  const temple = data.own['Temple Tablet'];
+  const russian = [
+    '7% шанс получения дополнительного кристала от маяков ваал на карте',
+    '20% увеличение размера групп монстров вокруг маяков ваал на карте',
+    '1 дополнительные группы монстров вокруг маяков ваал на карте',
+    '40% шанс появления дополнительных групп монстров вокруг маяков ваал на карте',
+    'Маяки ваал на карте с увеличенным на 30% шансом могут призвать дополнительных монстров',
+    '15% шанс добавить уникального монстра маяков ваал на карту',
+    'Сундуки маяков ваал на карте с увеличенным на 40% шансом будут редкими',
+  ];
+
+  for (const mod of temple) {
+    assert.equal(temple.filter(other => new RegExp(mod.search.EN, 'iu').test(other.en.replaceAll('#', '1'))).length, 1, mod.search.EN);
+    assert.equal(russian.filter(line => new RegExp(mod.search.RU, 'iu').test(line)).length, 1, mod.search.RU);
+  }
 });

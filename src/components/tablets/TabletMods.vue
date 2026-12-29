@@ -24,10 +24,11 @@
           <span>{{ shortName(entry.item) }}</span>
         </button>
       </div>
-      <TabletCopy :type="type" />
+      <TabletCopy :type="type" :whole="whole" />
+      <label class="whole" title="Добавляет в регулярку «10 зарядов и больше»"><input v-model="whole" type="checkbox"> только целые</label>
       </div>
 
-      <TabletTop :type="type" />
+      <TabletTop :type="type" :whole="whole" />
       <TabletSieve :type="type" />
       <details class="all-mods">
         <summary>Замеры обычных сочетаний</summary>
@@ -106,6 +107,7 @@ const selected = ref<keyof typeof data.own>('Abyss Tablet');
 const view = defineModel<string>({ required: true });
 const unique = computed(() => view.value === 'unique');
 const type = computed(() => data.types.find(entry => shortName(entry.item).toLowerCase() === view.value)?.item ?? '');
+const whole = ref(false);
 const copied = ref('');
 
 async function copy(text: string): Promise<void> {
@@ -149,6 +151,7 @@ summary { cursor: pointer; color: var(--accent); margin-bottom: 14px; }
 .types button { display: grid; justify-items: center; align-content: center; gap: 4px; width: 92px; min-height: 80px; padding: 8px 4px; border-radius: 22px; font-size: 11.5px; font-weight: 600; }
 .types img { width: 34px; height: 40px; object-fit: contain; }
 .all-mods { margin-top: 28px; }
+.whole { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
 @container (max-width: 700px) { .columns, .wide { grid-template-columns: minmax(0, 1fr); } .types button { width: 76px; border-radius: 16px; } }
 @media (max-width: 800px) { .tablet-page { grid-area: 2 / 1; } }
 </style>

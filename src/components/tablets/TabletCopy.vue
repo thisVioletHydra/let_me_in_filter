@@ -1,7 +1,7 @@
 <template>
   <div v-if="query" class="copy" :class="{ row: type === 'unique' }">
-    <RegexField :value="query.EN" tag="Скопировать ENG" />
-    <RegexField :value="query.RU" tag="Скопировать RU" />
+    <RegexField :value="wholeOnly(query.EN, 'EN', whole)" tag="Скопировать ENG" />
+    <RegexField :value="wholeOnly(query.RU, 'RU', whole)" tag="Скопировать RU" />
   </div>
 </template>
 
@@ -9,12 +9,12 @@
 import { computed } from 'vue';
 
 import data from '../../data/tablet-mods.json';
-import { universalTabletQuery } from '../../studio/guides/tablet-offers.ts';
+import { universalTabletQuery, wholeOnly } from '../../studio/guides/tablet-offers.ts';
 import { uniqueTabletQuery } from '../../studio/guides/tablet-uniques.ts';
 import RegexField from '../shared/RegexField.vue';
 
 // The stash search for what is on screen. An empty type means all tablets, «unique» the dear uniques.
-const { type } = defineProps<{ type: string }>();
+const { type, whole = false } = defineProps<{ type: string, whole?: boolean }>();
 const query = computed(() => {
   if (type === 'unique') return { RU: uniqueTabletQuery('RU'), EN: uniqueTabletQuery('EN') };
 
