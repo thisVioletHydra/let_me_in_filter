@@ -6,7 +6,7 @@ import { craftGroup, viewPath } from '../studio/catalog/catalog-route.ts';
 import { unslug } from '../studio/catalog/slug.ts';
 import { readStudioState, writeStudioState } from './use-studio-state.ts';
 
-const fixedSections = ['Главная', 'Все предметы', 'Избранное', 'Недавние', 'Уникальные', craftGroup, 'Diamond Jewels', 'Лишние дырки', 'Таблички', 'Камни умений', 'Стратегии фарма', 'Получить 100 лвл', 'Кольцо Кулемака', 'Алмаз суверена', 'Смазка амулетов', 'Уровни карт', 'Путевые камни', 'Награды кампании', 'Мои базы', 'Крафт-дерево', 'Магические базы', 'Метрики'];
+const fixedSections = ['Главная', 'Все предметы', 'Избранное', 'Недавние', 'Уникальные', craftGroup, 'Diamond Jewels', 'Лишние дырки', 'Таблички', 'Камни умений', 'Стратегии фарма', 'Получить 100 лвл', 'Крафт', 'Кольцо Кулемака', 'Алмаз суверена', 'Смазка амулетов', 'Уровни карт', 'Путевые камни', 'Награды кампании', 'Мои базы', 'Крафт-дерево', 'Магические базы', 'Метрики'];
 
 // The section lives in the address path (/<section>/<category>) so links and Back work.
 // On the root address, the last saved section is used. Names in links are written in Latin letters.

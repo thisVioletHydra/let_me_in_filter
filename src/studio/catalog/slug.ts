@@ -29,6 +29,7 @@ const english: Record<string, string> = {
   'Кольцо Кулемака': 'kulemak-ring',
   'Алмаз суверена': 'sovereign-diamond',
   'Стратегии фарма': 'farm',
+  'Крафт': 'crafting',
   'Получить 100 лвл': 'level-100',
   'Метрики': 'metrics',
   'Экипировка': 'chance',

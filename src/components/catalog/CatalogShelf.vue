@@ -26,6 +26,7 @@
     <button :aria-pressed="group === 'Уровни карт'" @click="emit('open', 'Уровни карт')"><ChartNoAxesColumnIncreasing :size="18" /> Что скрыто на картах</button>
     <hr>
     <h3>Крафт</h3>
+    <button :aria-pressed="group === 'Крафт'" @click="emit('open', 'Крафт')"><Hammer :size="18" /> Как крафтить</button>
     <button :aria-pressed="group === 'Экипировка'" @click="emit('open', 'Экипировка')"><img v-if="spriteFor('Orb of Chance')" :src="spriteFor('Orb of Chance')" alt="" draggable="false"><Gem v-else :size="18" />Сфера удачи</button>
     <div v-if="group === 'Экипировка' && equipment" class="subgroups">
       <button v-for="label in groups.get(group)?.labels" :key="label" :aria-pressed="category === label" @click="emit('subgroup', label)">{{ label }}</button>
@@ -54,7 +55,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 
-import { Activity, ChartNoAxesColumnIncreasing, CircleDot, Diamond, Droplets, Flame, Gem, Layers, Shield, Sparkles, Trophy, WandSparkles } from 'lucide-vue-next';
+import { Activity, ChartNoAxesColumnIncreasing, CircleDot, Diamond, Droplets, Flame, Gem, Hammer, Layers, Shield, Sparkles, Trophy, WandSparkles } from 'lucide-vue-next';
 
 import commit from 'virtual:studio-commit';
 

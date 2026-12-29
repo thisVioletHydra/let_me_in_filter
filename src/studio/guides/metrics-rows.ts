@@ -11,6 +11,7 @@ import socketPrices from '../../data/socket-prices.json';
 import strategies from '../../data/farm-strategies.json';
 import tabletMods from '../../data/tablet-mods.json';
 import tabletOffers from '../../data/tablet-offers.json';
+import crafting from '../../data/crafting-guide.json';
 import waystones from '../../data/waystone-mods.json';
 import campaign from '../../data/campaign-rewards.json';
 import dates from 'virtual:studio-data-dates';
@@ -40,6 +41,7 @@ export function metricRows(marketFetched: string | undefined, categories: string
     row('waystones', 'Путевые камни', [by('Сверка', waystones.checked)]),
     row('campaign', 'Награды кампании', [by('Сверка', campaign.checked)]),
     row('anoints', 'Смазка амулетов', [by('Данные', anoints.checked)]),
+    row('crafting', 'Крафт', [by('Сверка', crafting.checked)]),
     row('level', 'Получить 100 лвл', [by('Сверка', levelChecked)]),
     row('chance', 'Сфера удачи', [uniques, by('Сверка', chanceChecked)], 'Экипировка'),
     row('kulemak', 'Кольцо Кулемака', [by('Данные', dates.kulemak)]),
