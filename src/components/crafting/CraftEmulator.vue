@@ -23,6 +23,7 @@
         <div class="side">
           <div class="stage">
             <article class="item" :class="[item.rarity, { gone: item.destroyed }]" tabindex="0" aria-label="Предмет: применить выбранное" @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
+              <img v-if="art" class="art" :src="`${baseUrl}base-art/${art}`" alt="" draggable="false">
               <h2><ModTerm v-if="item.base.ru" :en="item.base.name" :ru="item.base.ru" /><template v-else>{{ item.base.name }}</template></h2>
               <p class="meta"><b class="rarity">{{ rarityNames[item.rarity] }}</b><b v-if="item.corrupted" class="corrupted"> · осквернён</b> · Item Level {{ item.level }}<template v-if="item.quality || item.catalyst"> · Quality <b>+{{ item.quality }}%</b> / {{ maxQuality(item) }}%</template><template v-if="item.catalyst"> · <span class="term" :data-peek="item.catalyst">{{ item.catalyst }}</span></template></p>
               <p v-if="item.enchant" class="enchant">{{ item.enchant }}</p>
@@ -114,6 +115,7 @@ import { choose, reveal } from '../../studio/crafting-sim/reveal.ts';
 import { keepCraft, readCraft } from './craft-session.ts';
 import type { Snapshot } from './craft-session.ts';
 
+const baseUrl = import.meta.env.BASE_URL;
 const rarityNames = { normal: 'Обычный', magic: 'Магический', rare: 'Редкий', unique: 'Уникальный' };
 const props = defineProps<{ market: Market | undefined, spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ back: [] }>();
@@ -229,6 +231,8 @@ const resize = () => (roomy.value = large.matches);
 large.addEventListener('change', resize);
 onBeforeUnmount(() => large.removeEventListener('change', resize));
 
+// A craft saved by an older build has a base without a picture, so it is looked up by name.
+const art = computed(() => item.value.base.art ?? data.bases.find(base => base.name === item.value.base.name)?.art);
 const ordered = computed(() => [...item.value.mods].sort((a, b) => a.affix.localeCompare(b.affix)));
 const step = computed(() => preset.value?.steps[at.value]);
 const wanted = computed(() => step.value === undefined ? [] : [step.value.use, ...step.value.omens ?? []]);
@@ -421,6 +425,10 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
   cursor: pointer;
 }
 .item:has(li, .sockets, .enchant, .corrupted, .implicit ~ .implicit) { --shade: #060916cf; }
+/* The base on the anvil, behind the words; it steps back once there is much to read. */
+.item { position: relative; isolation: isolate; }
+.art { position: absolute; z-index: -1; top: 205px; left: 50%; max-width: 70%; max-height: 190px; transform: translate(-50%, -50%); filter: drop-shadow(0 6px 14px #000c); pointer-events: none; }
+.item:has(li, .sockets, .enchant, .corrupted, .implicit ~ .implicit) .art { opacity: .3; }
 .item.magic { --rim: #8888ff; }
 .item.rare { --rim: #e6d36a; }
 .item.unique { --rim: #af6025; }

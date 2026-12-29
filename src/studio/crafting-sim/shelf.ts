@@ -7,18 +7,27 @@ const qualityNames = ['Blacksmith\'s Whetstone', 'Arcanist\'s Etcher', 'Armourer
 const orbs = ['Orb of Transmutation', 'Orb of Augmentation', 'Regal Orb', 'Exalted Orb', 'Chaos Orb'];
 const boneKinds: Record<string, string[]> = { Jawbone: [...martial, ...casterWeapons, 'Quiver'], Rib: armours, Collarbone: [...jewellery, 'Belt'] };
 
+const socketKinds = [
+  { name: 'Руны', kinds: ['Rune'] },
+  { name: 'Ядра душ', kinds: ['SoulCore'] },
+  { name: 'Идолы', kinds: ['Idol'] },
+  { name: 'Другое', kinds: ['AbyssalEye', 'CongealedMist'] },
+];
+export const socketNames = socketKinds.map(group => group.name);
+
 export type Shelf = { name: string, list: string[] };
 
 export function shelf(data: CraftData, target: string): Shelf[] {
   const suits = (entry: { name: string, effects: { on: string }[] }) => entry.effects.some(effect => fits(effect.on, target));
-  // Plain runes first, the rest of the socketables after them.
-  const runes = data.augments.filter(suits).map(entry => entry.name).sort((a, b) => Number(!a.endsWith(' Rune')) - Number(!b.endsWith(' Rune')));
+  // Each kind of socketable has its own group; plain runes open theirs.
+  const socketables = data.augments.filter(suits).sort((a, b) => Number(!a.name.endsWith(' Rune')) - Number(!b.name.endsWith(' Rune')));
+  const kinds = socketKinds.map(group => ({ name: group.name, list: socketables.filter(entry => group.kinds.includes(entry.kind)).map(entry => entry.name) }));
 
   return [
     { name: 'Сферы', list: [...orbs.flatMap(orb => [orb, `Greater ${orb}`, `Perfect ${orb}`]), 'Orb of Alchemy', 'Orb of Annulment', 'Divine Orb', 'Fracturing Orb', 'Orb of Chance', 'Vaal Orb', 'Artificer\'s Orb', 'Mirror of Kalandra', 'Blazing Flux', 'Chilling Flux', 'Crackling Flux'] },
     { name: 'Эссенции', list: data.essences.filter(suits).map(entry => entry.name) },
     { name: 'Качество', list: [...Object.keys(catalysts), ...qualityNames] },
-    { name: 'Руны', list: runes },
+    ...kinds.filter(group => group.name === 'Руны' || group.list.length),
   ];
 }
 

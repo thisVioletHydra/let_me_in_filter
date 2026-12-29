@@ -7,8 +7,8 @@ import baseNames from '../../data/base-names.ru.json';
 import fsPromises from 'node:fs/promises';
 
 type RawMod = { domain: string, generation_type: string, required_level: number, groups: string[], text: string | null, implicit_tags: string[], spawn_weights: { tag: string, weight: number }[] };
-type RawBase = { name: string, item_class: string, domain: string, release_state: string, tags: string[], implicits: string[], drop_level: number };
-type RawAugment = { categories: Record<string, { stat_text: string[] }> };
+type RawBase = { name: string, item_class: string, domain: string, release_state: string, tags: string[], implicits: string[], drop_level: number, visual_identity?: { dds_file: string } };
+type RawAugment = { type_id: string, categories: Record<string, { stat_text: string[] }> };
 
 const source = async <T>(file: string): Promise<T> => {
   const response = await fetch(`https://repoe-fork.github.io/poe2/${file}`);
@@ -31,6 +31,18 @@ const augmentsRu = await source<Record<string, RawAugment>>('Russian/augments.mi
 const ruText = new Map(Object.entries(mods).flatMap(([id, mod]) => mod.text && modsRu[id]?.text ? [[mod, plain(modsRu[id].text)] as const] : []));
 const names = Object.fromEntries(Object.entries(baseNames.bases).map(([ru, en]) => [en, ru.charAt(0).toUpperCase() + ru.slice(1)]));
 const seen = new Set<string>();
+// The game's own picture of a base, mirrored by repoe-fork; one file serves the bases that share it.
+const pictures = new Map<string, string>();
+function artOf(dds: string | undefined): string | undefined {
+  if (dds === undefined)
+    return undefined;
+
+  const path = dds.replace(/\.dds$/u, '.webp');
+  const file = path.replace('Art/2DItems/', '').replaceAll('/', '-');
+  pictures.set(file, path);
+
+  return file;
+}
 const bases = Object.values(rawBases)
   .map(base => ({ ...base, item_class: base.item_class === 'TowerShield' || base.item_class.endsWith('Shield') || base.item_class === 'Targe' ? 'Shield' : base.item_class }))
   .filter(base => base.release_state === 'released' && base.domain === 'item' && classes.has(base.item_class) && !base.name.startsWith('['))
@@ -43,7 +55,7 @@ const bases = Object.values(rawBases)
 
     return true;
   })
-  .map(base => ({ name: base.name, cls: base.item_class, level: base.drop_level, tags: base.tags, ru: names[base.name], implicits: base.implicits.map(id => plain(mods[id]?.text ?? '')).filter(Boolean), implicitsRu: base.implicits.filter(id => mods[id]?.text).map(id => plain(modsRu[id]?.text ?? '')) }))
+  .map(base => ({ name: base.name, art: artOf(base.visual_identity?.dds_file), cls: base.item_class, level: base.drop_level, tags: base.tags, ru: names[base.name], implicits: base.implicits.map(id => plain(mods[id]?.text ?? '')).filter(Boolean), implicitsRu: base.implicits.filter(id => mods[id]?.text).map(id => plain(modsRu[id]?.text ?? '')) }))
   .sort((a, b) => a.cls.localeCompare(b.cls) || a.level - b.level);
 
 const baseTags = new Set(bases.flatMap(base => base.tags));
@@ -80,8 +92,22 @@ const essences = Object.entries(descriptions as Record<string, { stats: string[]
 const augments = Object.entries(rawAugments).filter(([, augment]) => augment.categories).flatMap(([id, augment]) => {
   const name = rawBases[id]?.name;
 
-  return name && !name.startsWith('[') ? [{ name, effects: Object.entries(augment.categories).map(([on, value]) => ({ on, text: (value.stat_text ?? []).map(plain).join('\n'), ru: augmentsRu[id]?.categories?.[on]?.stat_text?.map(plain).join('\n') })) }] : [];
+  return name && !name.startsWith('[') ? [{ name, kind: augment.type_id, effects: Object.entries(augment.categories).map(([on, value]) => ({ on, text: (value.stat_text ?? []).map(plain).join('\n'), ru: augmentsRu[id]?.categories?.[on]?.stat_text?.map(plain).join('\n') })) }] : [];
 });
+
+const artFolder = new URL('../../../public/base-art/', import.meta.url);
+await fsPromises.mkdir(artFolder, { recursive: true });
+const have = new Set(await fsPromises.readdir(artFolder));
+for (const [file, path] of pictures) {
+  if (have.has(file))
+    continue;
+
+  const response = await fetch(`https://repoe-fork.github.io/poe2/${path}`);
+  if (response.ok)
+    await fsPromises.writeFile(new URL(file, artFolder), new Uint8Array(await response.arrayBuffer()));
+  else
+    console.warn(`no picture: ${path}`);
+}
 
 const checked = new Date().toISOString().slice(0, 10);
 await fsPromises.writeFile('src/data/craft-sim.json', `${JSON.stringify({ checked, bases, mods: pool, essences, augments })}\n`);

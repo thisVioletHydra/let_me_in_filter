@@ -1,8 +1,8 @@
 export type Affix = 'p' | 's';
-export type Base = { name: string, cls: string, level: number, tags: string[], implicits: string[], ru?: string, implicitsRu: string[] };
+export type Base = { name: string, art?: string, cls: string, level: number, tags: string[], implicits: string[], ru?: string, implicitsRu: string[] };
 export type PoolMod = { affix: Affix, level: number, group: string, text: string, ru?: string, tags: string[], spawn: [string, number][], abyss?: boolean };
 export type Essence = { name: string, upgrade: boolean, fractured: boolean, effects: { on: string, text: string, ru?: string, affix: Affix | null, group: string, tags: string[] }[] };
-export type Augment = { name: string, effects: { on: string, text: string, ru?: string }[] };
+export type Augment = { name: string, kind: string, effects: { on: string, text: string, ru?: string }[] };
 export type CraftData = { checked: string, bases: Base[], mods: PoolMod[], essences: Essence[], augments: Augment[], weights?: Record<string, Record<string, number>> };
 
 const oneHanded = ['One Hand Mace', 'One Hand Sword', 'One Hand Axe', 'Flail', 'Dagger', 'Claw', 'Spear'];

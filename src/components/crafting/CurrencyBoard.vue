@@ -5,7 +5,10 @@
     </div>
     <input v-model="query" type="search" data-update-kept placeholder="Найти…" aria-label="Поиск валюты">
     <div v-for="section in sections" :key="section.name" class="section" :class="section.kind">
-      <h2 v-if="roomy && section.kind !== 'named'">{{ section.name }}</h2>
+      <div v-if="section.chips" class="chips small" role="group" aria-label="Вставки">
+        <button v-for="entry in section.chips" :key="entry.name" type="button" :aria-pressed="section.name === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="tab = entry.name">{{ entry.name }}</button>
+      </div>
+      <h2 v-else-if="roomy && section.kind !== 'named'">{{ section.name }}</h2>
       <p v-if="!section.list.length">{{ query ? 'Не найдено.' : 'Для этой базы нет.' }}</p>
       <div v-else class="grid">
         <button v-for="name in section.list" :key="name" type="button" draggable="true" :data-peek="name" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name) }"
@@ -20,7 +23,9 @@
 <script setup lang="ts">
 // The currency in the middle. A small window has tabs, a large one shows every group at once.
 import { Gem } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { computed, ref, watch } from 'vue';
+
+import { socketNames } from '../../studio/crafting-sim/shelf.ts';
 
 import type { Shelf } from '../../studio/crafting-sim/shelf.ts';
 
@@ -29,8 +34,13 @@ const emit = defineEmits<{ take: [name: string], use: [name: string], hover: [na
 const tab = defineModel<string>('tab', { required: true });
 const query = defineModel<string>('query', { required: true });
 
-// A large window keeps the small groups in sight and tabs only the two big ones.
-const below = ['Качество', 'Руны'];
+// A large window keeps quality and the socketables in sight below the two big groups.
+const below = ['Качество', ...socketNames];
+const socket = ref('Руны');
+watch(tab, (name) => {
+  if (socketNames.includes(name))
+    socket.value = name;
+}, { immediate: true });
 const tabbed = computed(() => props.roomy ? props.shelves.filter(entry => !below.includes(entry.name)) : props.shelves);
 const opened = computed(() => tabbed.value.some(entry => entry.name === tab.value) ? tab.value : 'Сферы');
 const sections = computed(() => {
@@ -39,12 +49,20 @@ const sections = computed(() => {
   if (props.roomy) {
     const top = text ? found(tabbed.value.flatMap(entry => entry.list)) : tabbed.value.find(entry => entry.name === opened.value)!.list;
 
-    return [{ name: opened.value, kind: 'named', list: top }, ...props.shelves.filter(entry => below.includes(entry.name)).map(entry => ({ name: entry.name, kind: entry.name === 'Руны' ? 'icons rest' : 'icons', list: found(entry.list) }))];
+    const sockets = props.shelves.filter(entry => socketNames.includes(entry.name));
+    const shown = sockets.find(entry => entry.name === socket.value) ?? sockets[0]!;
+    const quality = props.shelves.find(entry => entry.name === 'Качество')!;
+
+    return [
+      { name: opened.value, kind: 'named', list: top },
+      { name: quality.name, kind: 'icons', list: found(quality.list) },
+      { name: shown.name, kind: 'icons rest', chips: sockets, list: found(text ? sockets.flatMap(entry => entry.list) : shown.list) },
+    ];
   }
   // The search of the tabbed view looks everywhere, the side column included.
   const list = text ? found([...props.shelves.flatMap(entry => entry.list), ...props.extra]) : props.shelves.find(entry => entry.name === tab.value)?.list ?? [];
 
-  return [{ name: tab.value, kind: 'named', list }];
+  return [{ name: tab.value, kind: 'named', list, chips: undefined }];
 });
 </script>
 
@@ -56,6 +74,8 @@ button[aria-pressed="true"] { border-color: var(--accent); background: var(--acc
 .chips button.wanted { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-wash); }
 input { min-width: 0; padding: 7px 10px; flex: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.small { gap: 6px; margin-bottom: 6px; }
+.small button { padding: 3px 10px; font-size: 12.5px; }
 h2 { margin: 0 0 4px; font-size: 13px; }
 p { margin: 0; color: var(--muted); font-size: 12px; }
 .grid { display: grid; align-content: start; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
