@@ -28,6 +28,7 @@
     "studio:base-names": "tsx src/studio/node/studio-base-names.ts",
     "studio:descriptions": "tsx src/studio/node/studio-descriptions.ts",
     "studio:anoints": "tsx src/studio/node/studio-anoints.ts",
+    "studio:craft-sim": "tsx src/studio/node/studio-craft-sim.ts",
     "test:layout": "tsx --test src/tests/layout/*.test.ts",
     "check:smoke": "tsx src/studio/node/smoke.ts"
   },

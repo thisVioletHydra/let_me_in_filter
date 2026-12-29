@@ -1,0 +1,88 @@
+// `pnpm studio:craft-sim` rebuilds the emulator data: bases, modifier pools and augments from repoe-fork,
+// essence and alloy effects from the committed item descriptions.
+import descriptions from '../../data/item-descriptions.en.json';
+import russian from '../../data/item-descriptions.ru.json';
+import baseNames from '../../data/base-names.ru.json';
+
+import fsPromises from 'node:fs/promises';
+
+type RawMod = { domain: string, generation_type: string, required_level: number, groups: string[], text: string | null, implicit_tags: string[], spawn_weights: { tag: string, weight: number }[] };
+type RawBase = { name: string, item_class: string, domain: string, release_state: string, tags: string[], implicits: string[], drop_level: number };
+type RawAugment = { categories: Record<string, { stat_text: string[] }> };
+
+const source = async <T>(file: string): Promise<T> => {
+  const response = await fetch(`https://repoe-fork.github.io/poe2/${file}`);
+  if (!response.ok)
+    throw new Error(`${file}: ${response.status}`);
+
+  return await response.json() as T;
+};
+const plain = (text: string) => text.replace(/\[(?:[^\]|]*\|)?([^\]]*)\]/gu, '$1');
+const shape = (text: string) => plain(text).toLowerCase().replace(/[—–]/gu, '-').replace(/\s+/gu, ' ');
+
+const classes = new Set(['Ring', 'Amulet', 'Belt', 'Body Armour', 'Helmet', 'Gloves', 'Boots', 'Shield', 'Buckler', 'Focus', 'Quiver', 'Wand', 'Staff', 'Sceptre', 'Bow', 'Crossbow', 'Spear', 'Warstaff', 'Talisman', 'One Hand Mace', 'Two Hand Mace']);
+const mods = await source<Record<string, RawMod>>('mods.json');
+const rawBases = await source<Record<string, RawBase>>('base_items.json');
+const rawAugments = await source<Record<string, RawAugment>>('augments.json');
+
+// The Russian client's data carries the same ids, so every line has its translation.
+const modsRu = await source<Record<string, RawMod>>('Russian/mods.min.json');
+const augmentsRu = await source<Record<string, RawAugment>>('Russian/augments.min.json');
+const ruText = new Map(Object.entries(mods).flatMap(([id, mod]) => mod.text && modsRu[id]?.text ? [[mod, plain(modsRu[id].text)] as const] : []));
+const names = Object.fromEntries(Object.entries(baseNames.bases).map(([ru, en]) => [en, ru.charAt(0).toUpperCase() + ru.slice(1)]));
+const seen = new Set<string>();
+const bases = Object.values(rawBases)
+  .map(base => ({ ...base, item_class: base.item_class === 'TowerShield' || base.item_class.endsWith('Shield') || base.item_class === 'Targe' ? 'Shield' : base.item_class }))
+  .filter(base => base.release_state === 'released' && base.domain === 'item' && classes.has(base.item_class) && !base.name.startsWith('['))
+  .filter((base) => {
+    const key = `${base.name}|${base.implicits.join()}`;
+    if (seen.has(key))
+      return false;
+
+    seen.add(key);
+
+    return true;
+  })
+  .map(base => ({ name: base.name, cls: base.item_class, level: base.drop_level, tags: base.tags, ru: names[base.name], implicits: base.implicits.map(id => plain(mods[id]?.text ?? '')).filter(Boolean), implicitsRu: base.implicits.filter(id => mods[id]?.text).map(id => plain(modsRu[id]?.text ?? '')) }))
+  .sort((a, b) => a.cls.localeCompare(b.cls) || a.level - b.level);
+
+const baseTags = new Set(bases.flatMap(base => base.tags));
+const pool = Object.values(mods)
+  .filter(mod => (mod.domain === 'item' || mod.domain === 'desecrated') && (mod.generation_type === 'prefix' || mod.generation_type === 'suffix') && mod.text)
+  // Only the tags some base can have decide, in the game's order; the first match wins.
+  .map(mod => ({ mod, spawn: mod.spawn_weights.filter(entry => baseTags.has(entry.tag)).map(entry => [entry.tag, entry.weight] as const) }))
+  .filter(({ spawn }) => spawn.some(([, weight]) => weight > 0))
+  .map(({ mod, spawn }) => ({ affix: mod.generation_type === 'prefix' ? 'p' : 's', level: mod.required_level, group: mod.groups[0] ?? '', text: plain(mod.text!), ru: ruText.get(mod), tags: mod.implicit_tags, spawn, ...mod.domain === 'desecrated' ? { abyss: true } : {} }));
+
+// An essence writes its modifier as text; the same text among the mods tells prefix from suffix.
+const known = new Map(Object.values(mods).filter(mod => mod.text && (mod.generation_type === 'prefix' || mod.generation_type === 'suffix')).map(mod => [shape(mod.text!), mod]));
+const essences = Object.entries(descriptions as Record<string, { stats: string[] }>)
+  .filter(([name]) => /Essence|Alloy$/u.test(name))
+  .map(([name, info]) => ({
+    name,
+    upgrade: (info.stats[0] ?? '').startsWith('Upgrades'),
+    fractured: (info.stats[0] ?? '').includes('Fractured'),
+    effects: info.stats.slice(1).flatMap((line) => {
+      const split = line.indexOf(':');
+      if (split < 0)
+        return [];
+
+      const text = line.slice(split + 1).trim();
+      const mod = known.get(shape(text));
+
+      const translated = (russian as Record<string, { stats: string[] }>)[name]?.stats[info.stats.indexOf(line)];
+
+      return [{ on: line.slice(0, split), text, ru: translated?.slice(translated.indexOf(':') + 1).trim(), affix: mod ? mod.generation_type === 'prefix' ? 'p' : 's' : null, group: mod?.groups[0] ?? name, tags: mod?.implicit_tags ?? [] }];
+    }),
+  }))
+  .filter(essence => essence.effects.length);
+
+const augments = Object.entries(rawAugments).filter(([, augment]) => augment.categories).flatMap(([id, augment]) => {
+  const name = rawBases[id]?.name;
+
+  return name && !name.startsWith('[') ? [{ name, effects: Object.entries(augment.categories).map(([on, value]) => ({ on, text: (value.stat_text ?? []).map(plain).join('\n'), ru: augmentsRu[id]?.categories?.[on]?.stat_text?.map(plain).join('\n') })) }] : [];
+});
+
+const checked = new Date().toISOString().slice(0, 10);
+await fsPromises.writeFile('src/data/craft-sim.json', `${JSON.stringify({ checked, bases, mods: pool, essences, augments })}\n`);
+console.log(`${bases.length} bases, ${pool.length} mods, ${essences.length} essences, ${augments.length} augments`);

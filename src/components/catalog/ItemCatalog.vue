@@ -14,7 +14,7 @@
     <FarmGuides v-model="category" :market="market" :rates="rates" v-if="group === 'Стратегии фарма'" :known="knownNames" :sprite-for="spriteFor" @back="backHome" @open="openItem" />
     <TabletMods v-model="category" v-if="group === 'Таблички'" :rates="rates" @back="backHome" />
     <SkillGems v-model="category" v-if="group === 'Камни умений'" @back="backHome" />
-    <CraftingGuide v-if="group === 'Крафт'" @back="backHome" />
+    <CraftEmulator v-if="group === 'Крафт'" :market="market" :sprite-for="spriteFor" @back="backHome" />
     <LevelGuide v-if="group === 'Получить 100 лвл'" :market="market" :sprite-for="spriteFor" @back="backHome" />
     <Anoints v-if="group === 'Смазка амулетов'" :market="market" :rates="rates" @back="backHome" />
     <MagicBases v-if="magic" :market="market" :sprite-for="spriteFor" :league="market?.league" @back="backHome" />
@@ -134,7 +134,7 @@ const KulemakRing = defineAsyncComponent(() => import('../rings/KulemakRing.vue'
 const FarmGuides = defineAsyncComponent(() => import('../farm/FarmGuides.vue'));
 const TabletMods = defineAsyncComponent(() => import('../tablets/TabletMods.vue'));
 const SkillGems = defineAsyncComponent(() => import('../gems/SkillGems.vue'));
-const CraftingGuide = defineAsyncComponent(() => import('../crafting/CraftingGuide.vue'));
+const CraftEmulator = defineAsyncComponent(() => import('../crafting/CraftEmulator.vue'));
 const LevelGuide = defineAsyncComponent(() => import('../level/LevelGuide.vue'));
 const Anoints = defineAsyncComponent(() => import('../anoints/Anoints.vue'));
 const ChanceCatalog = defineAsyncComponent(() => import('../chance/ChanceCatalog.vue'));

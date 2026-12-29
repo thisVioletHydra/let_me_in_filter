@@ -1,0 +1,91 @@
+[
+  {
+    "id": "ring-40",
+    "title": "Кольцо на 40% качества",
+    "base": "Breach Ring",
+    "level": 82,
+    "steps": [
+      {
+        "use": "Neural Catalyst",
+        "until": "quality",
+        "text": "Кидай катализатор в белое кольцо, пока качество не дойдёт до 40%. У Breach Ring потолок выше обычных 20%."
+      },
+      {
+        "use": "Orb of Transmutation",
+        "text": "Сделай кольцо магическим."
+      },
+      {
+        "use": "Greater Essence of the Mind",
+        "text": "Кинь эссенцию: кольцо станет редким и получит много маны, катализатор её усиливает."
+      },
+      {
+        "use": "Exalted Orb",
+        "text": "Добавь свойство."
+      },
+      {
+        "use": "Exalted Orb",
+        "text": "И ещё одно."
+      },
+      {
+        "use": "Preserved Collarbone",
+        "text": "Кинь кость из Бездны: появится скрытое свойство."
+      },
+      {
+        "use": "reveal",
+        "text": "Нажми правой кнопкой на скрытое свойство и выбери одно из трёх. Не повезло: жми на корзину и начинай заново."
+      }
+    ]
+  },
+  {
+    "id": "ring-start",
+    "title": "Кольцо на урон атак, старт лиги",
+    "base": "Ruby Ring",
+    "level": 75,
+    "source": {
+      "label": "гайд Unstoppable",
+      "url": "https://unstoppablepoe.com/guides/craft-rings/"
+    },
+    "steps": [
+      {
+        "use": "Orb of Transmutation",
+        "text": "Белую базу с сопротивлением сделай магической."
+      },
+      {
+        "use": "Perfect Orb of Augmentation",
+        "text": "Добавь второе свойство сильной сферой. Дальше вкладывайся только в кольца с уроном или сопротивлениями."
+      },
+      {
+        "use": "Greater Essence of Thawing",
+        "text": "Эссенцией закрепи сопротивление, которого на кольце ещё нет."
+      },
+      {
+        "use": "Uul-Netol's Catalyst",
+        "until": "quality",
+        "text": "Подними качество катализатором физического урона: чем выше качество, тем выше шанс нужного свойства."
+      },
+      {
+        "use": "Greater Exalted Orb",
+        "omens": [
+          "Omen of Catalysing Exaltation",
+          "Omen of Sinistral Exaltation"
+        ],
+        "text": "Включи два омена и кинь сферу: в префикс должен прийти физический урон. Качество сгорит."
+      },
+      {
+        "use": "Exalted Orb",
+        "omens": [
+          "Omen of Dextral Exaltation"
+        ],
+        "text": "Добей суффикс."
+      },
+      {
+        "use": "Preserved Collarbone",
+        "text": "Скрытое свойство займёт свободный префикс."
+      },
+      {
+        "use": "reveal",
+        "text": "Открой и выбери урон."
+      }
+    ]
+  }
+]

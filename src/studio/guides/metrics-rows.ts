@@ -11,7 +11,7 @@ import socketPrices from '../../data/socket-prices.json';
 import strategies from '../../data/farm-strategies.json';
 import tabletMods from '../../data/tablet-mods.json';
 import tabletOffers from '../../data/tablet-offers.json';
-import crafting from '../../data/crafting-guide.json';
+import crafting from '../../data/craft-sim.json';
 import waystones from '../../data/waystone-mods.json';
 import campaign from '../../data/campaign-rewards.json';
 import dates from 'virtual:studio-data-dates';

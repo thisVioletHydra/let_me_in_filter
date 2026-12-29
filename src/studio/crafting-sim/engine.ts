@@ -1,0 +1,175 @@
+// The rules of the craft emulator. Pure functions: an item goes in, a changed copy comes out.
+// Every roll is equally likely: the game does not publish modifier weights.
+import { armours, martial } from './data.ts';
+import type { CraftData } from './data.ts';
+import { add, catalysts, make, modText, pick, pool, remove, roll, side } from './item.ts';
+import type { Item, Random, Result } from './item.ts';
+import { applyOther } from './materials.ts';
+
+export function apply(data: CraftData, source: Item, name: string, omens: string[] = [], random: Random = Math.random): Result {
+  const item = structuredClone(source);
+  const used: string[] = [];
+  const fail = (message: string): Result => ({ item: source, message, ok: false, used: [] });
+  const done = (message: string): Result => ({ item, message, ok: true, used });
+  const has = (omen: string) => omens.includes(omen) && used.push(omen) > 0;
+  const cls = item.base.cls;
+
+  if (item.destroyed)
+    return fail('Предмета больше нет: выброси его и возьми новый.');
+  if (item.corrupted || item.sanctified || item.mirrored)
+    return fail('Этот предмет уже нельзя изменить.');
+
+  const tier = /^(Greater|Perfect) (Orb of Transmutation|Orb of Augmentation|Regal Orb|Exalted Orb|Chaos Orb)$/u.exec(name);
+  const orb = tier?.[2] ?? name;
+  const minimum = tier ? ({
+    'Orb of Transmutation': [44, 70], 'Orb of Augmentation': [44, 70], 'Regal Orb': [35, 50], 'Exalted Orb': [35, 50], 'Chaos Orb': [35, 50],
+  }[orb]![tier[1] === 'Greater' ? 0 : 1]!) : 0;
+
+  switch (orb) {
+    case 'Orb of Transmutation':
+      if (item.rarity !== 'normal')
+        return fail('Нужен обычный (белый) предмет.');
+      item.rarity = 'magic';
+
+      return add(data, item, random, minimum) ? done('Предмет стал магическим.') : fail('Подходящих свойств нет: мал уровень предмета.');
+    case 'Orb of Augmentation':
+      if (item.rarity !== 'magic')
+        return fail('Нужен магический предмет.');
+
+      return add(data, item, random, minimum) ? done('Добавлено свойство.') : fail('Свободного места нет.');
+    case 'Regal Orb':
+      if (item.rarity !== 'magic')
+        return fail('Нужен магический предмет.');
+      item.rarity = 'rare';
+      add(data, item, random, minimum);
+
+      return done('Предмет стал редким.');
+    case 'Orb of Alchemy':
+      if (item.rarity !== 'normal' && item.rarity !== 'magic')
+        return fail('Нужен обычный или магический предмет.');
+      item.rarity = 'rare';
+      item.mods = item.mods.filter(mod => mod.fractured);
+      while (item.mods.length < 4 && add(data, item, random, 0));
+
+      return done('Редкий с четырьмя свойствами.');
+    case 'Exalted Orb': {
+      if (item.rarity !== 'rare')
+        return fail('Нужен редкий предмет.');
+      const affix = side(omens, 'Exaltation', used);
+      const count = has('Omen of Greater Exaltation') ? 2 : 1;
+      const catalysed = item.quality > 0 && catalysts[item.catalyst] && has('Omen of Catalysing Exaltation');
+      let added = 0;
+      for (let turn = 0; turn < count; turn++) {
+        const options = pool(data, item, undefined, minimum).filter(mod => affix === undefined || mod.affix === affix);
+        const matching = options.filter(mod => catalysts[item.catalyst]?.some(tag => mod.tags.includes(tag)));
+        // Catalysing Exaltation trades all quality for better odds of the catalyst's type.
+        const chosen = catalysed && matching.length && random() < 0.5 + item.quality / 100 ? matching : options;
+        if (chosen.length === 0)
+          break;
+        item.mods.push(make(pick(chosen, random), random));
+        added++;
+      }
+      if (added === 0)
+        return fail('Свободного места для такого свойства нет.');
+      if (catalysed)
+        item.quality = 0;
+
+      return done(added > 1 ? 'Добавлено два свойства.' : 'Добавлено свойство.');
+    }
+    case 'Chaos Orb': {
+      if (item.rarity !== 'rare')
+        return fail('Нужен редкий предмет.');
+      const affix = side(omens, 'Erasure', used);
+      const removed = remove(item, random, mod => affix === undefined || mod.affix === affix, has('Omen of Whittling'));
+      if (removed === undefined)
+        return fail('Нечего снимать.');
+      add(data, item, random, minimum);
+
+      return done('Одно свойство заменено.');
+    }
+    case 'Orb of Annulment': {
+      const affix = side(omens, 'Annulment', used);
+      const light = has('Omen of Light');
+
+      return remove(item, random, mod => (affix === undefined || mod.affix === affix) && (!light || mod.desecrated === true))
+        ? done('Свойство снято.')
+        : fail('Нечего снимать.');
+    }
+    case 'Divine Orb': {
+      if (item.mods.length === 0)
+        return fail('На предмете нет свойств.');
+      const sanctify = item.rarity === 'rare' && has('Omen of Sanctification');
+      for (const mod of item.mods.filter(entry => !entry.fractured && !entry.hidden)) {
+        mod.rolls = roll(mod.text, random);
+        // Sanctifying multiplies each value by 0.8–1.2 and locks the item.
+        if (sanctify) {
+          const scale = 0.8 + random() * 0.4;
+          mod.rolls = mod.rolls.map(value => Math.round(value * scale));
+        }
+      }
+      if (sanctify)
+        item.sanctified = true;
+
+      return done(sanctify ? 'Предмет освящён: больше его не изменить.' : 'Числа переброшены.');
+    }
+    case 'Fracturing Orb': {
+      const options = item.mods.filter(mod => !mod.desecrated);
+      if (item.rarity !== 'rare' || options.length < 4 || item.mods.some(mod => mod.fractured && !mod.crafted))
+        return fail('Нужен редкий предмет с четырьмя свойствами (без Desecrated) и без расколотых.');
+      pick(options, random).fractured = true;
+
+      return done('Свойство закреплено навсегда.');
+    }
+    case 'Orb of Chance':
+      if (item.rarity !== 'normal')
+        return fail('Нужен обычный (белый) предмет.');
+      if (random() < 0.05)
+        item.rarity = 'unique';
+      else
+        item.destroyed = true;
+
+      return done(item.destroyed ? 'Предмет уничтожен.' : 'Повезло: предмет стал уникальным!');
+    case 'Vaal Orb': {
+      item.corrupted = true;
+      const outcome = Math.floor(random() * 4);
+      if (outcome === 1 && item.rarity === 'rare' && remove(item, random, () => true)) {
+        add(data, item, random, 0);
+
+        return done('Порча: одно свойство заменено.');
+      }
+      if (outcome === 2 && (martial.includes(cls) || armours.includes(cls))) {
+        item.sockets.push(null);
+
+        return done('Порча: появилось гнездо.');
+      }
+      if (outcome === 3) {
+        const options = pool(data, { ...item, mods: [] }, 's').filter(mod => mod.level <= 45);
+        if (options.length) {
+          item.enchant = modText(item, make(pick(options, random), random));
+
+          return done('Порча: добавилось зачарование.');
+        }
+      }
+
+      return done('Порча: ничего не изменилось.');
+    }
+    case 'Mirror of Kalandra':
+      item.mirrored = true;
+
+      return done('Получена зеркальная копия: её изменить нельзя.');
+    case 'Artificer\'s Orb': {
+      if (![...martial, ...armours, 'Wand', 'Staff'].includes(cls))
+        return fail('Гнёзда бывают у оружия и брони.');
+      const most = cls === 'Body Armour' || ['Two Hand Mace', 'Warstaff', 'Bow', 'Crossbow', 'Staff'].includes(cls) ? 2 : 1;
+      if (item.sockets.length >= most)
+        return fail('Больше гнёзд не добавить.');
+      item.sockets.push(null);
+
+      return done('Добавлено гнездо.');
+    }
+    case 'Perfect Flux':
+      return fail('Perfect Flux меняет уровень умений, в эмуляторе его нет.');
+  }
+
+  return applyOther(data, source, name, omens, random);
+}

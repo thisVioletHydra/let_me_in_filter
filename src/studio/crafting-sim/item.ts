@@ -1,0 +1,100 @@
+// The item of the craft emulator and what its modifiers are made of.
+import type { Affix, Base, CraftData, PoolMod } from './data.ts';
+
+export type Mod = {
+  affix: Affix, group: string, text: string, ru?: string, rolls: number[], level: number, tags: string[],
+  fractured?: boolean, crafted?: boolean, desecrated?: boolean, hidden?: boolean, options?: Mod[], rerolled?: boolean,
+};
+export type Item = {
+  base: Base, level: number, rarity: 'normal' | 'magic' | 'rare' | 'unique', mods: Mod[],
+  quality: number, catalyst: string, sockets: (string | null)[], enchant?: string,
+  corrupted?: boolean, sanctified?: boolean, mirrored?: boolean, destroyed?: boolean,
+};
+export type Result = { item: Item, message: string, ok: boolean, used: string[] };
+export type Random = () => number;
+export const catalysts: Record<string, string[]> = {
+  'Flesh Catalyst': ['life'], 'Neural Catalyst': ['mana'], 'Carapace Catalyst': ['defences'], 'Reaver Catalyst': ['attack'],
+  'Sibilant Catalyst': ['caster'], 'Skittering Catalyst': ['speed'], 'Adaptive Catalyst': ['attribute'], 'Uul-Netol\'s Catalyst': ['physical'],
+  'Xoph\'s Catalyst': ['fire'], 'Tul\'s Catalyst': ['cold'], 'Esh\'s Catalyst': ['lightning'], 'Chayula\'s Catalyst': ['chaos'], 'Necrotic Catalyst': ['minion'],
+};
+
+export function newItem(base: Base, level: number): Item {
+  return { base, level, rarity: 'normal', mods: [], quality: 0, catalyst: '', sockets: [] };
+}
+
+export const pick = <T>(list: T[], random: Random): T => list[Math.floor(random() * list.length)]!;
+export const range = /\((-?\d+(?:\.\d+)?)[—–-](-?\d+(?:\.\d+)?)\)/gu;
+
+export function roll(text: string, random: Random): number[] {
+  return [...text.matchAll(range)].map(([, low, high]) => {
+    const step = low!.includes('.') || high!.includes('.') ? 10 : 1;
+
+    return (Math.floor(random() * (Math.round((Number(high) - Number(low)) * step) + 1)) + Math.round(Number(low) * step)) / step;
+  });
+}
+
+// The line as the game shows it: rolled numbers, raised by matching catalyst quality.
+export function modText(item: Item, mod: Mod, text = mod.text): string {
+  let index = 0;
+  const rolled = text.replace(range, () => String(mod.rolls[index++]));
+  if (catalysts[item.catalyst]?.some(tag => mod.tags.includes(tag)) !== true)
+    return rolled;
+
+  return rolled.replace(/\d+(?:\.\d+)?/gu, value => String(Math.floor(Number(value) * (1 + item.quality / 100) * 10 + 1e-6) / 10).replace(/\.\d$/u, end => value.includes('.') ? end : ''));
+}
+
+export function maxQuality(item: Item): number {
+  const lines = [...item.base.implicits, ...item.mods.filter(mod => !mod.hidden).map(mod => mod.text)];
+
+  return lines.reduce((total, line) => total + Number(/^\+(\d+)% to Maximum Quality$/u.exec(line)?.[1] ?? 0), 20);
+}
+
+export function limit(item: Item): number {
+  return item.rarity === 'rare' ? 3 : item.rarity === 'magic' ? 1 : 0;
+}
+export const room = (item: Item, affix: Affix) => item.mods.filter(mod => mod.affix === affix).length < limit(item);
+
+export function pool(data: CraftData, item: Item, affix?: Affix, minimum = 0, abyss = false): PoolMod[] {
+  const taken = new Set(item.mods.map(mod => mod.group));
+
+  return data.mods.filter(mod => (abyss || !mod.abyss) && mod.level <= item.level && mod.level >= minimum && !taken.has(mod.group)
+    && (affix === undefined ? room(item, mod.affix) : mod.affix === affix)
+    && (mod.spawn.find(([tag]) => item.base.tags.includes(tag))?.[1] ?? 0) > 0);
+}
+
+export const make = (mod: PoolMod, random: Random): Mod => ({ affix: mod.affix, group: mod.group, text: mod.text, ru: mod.ru, level: mod.level, tags: mod.tags, rolls: roll(mod.text, random) });
+
+export function add(data: CraftData, item: Item, random: Random, minimum: number, affix?: Affix): boolean {
+  const options = pool(data, item, undefined, minimum).filter(mod => affix === undefined || mod.affix === affix);
+  if (options.length === 0)
+    return false;
+
+  item.mods.push(make(pick(options, random), random));
+
+  return true;
+}
+
+export function remove(item: Item, random: Random, allowed: (mod: Mod) => boolean, lowest = false): Mod | undefined {
+  const options = item.mods.filter(mod => !mod.fractured && allowed(mod));
+  if (options.length === 0)
+    return undefined;
+
+  const found = lowest ? [...options].sort((a, b) => a.level - b.level)[0]! : pick(options, random);
+  item.mods.splice(item.mods.indexOf(found), 1);
+
+  return found;
+}
+
+// The omen of the pair that is switched on limits the action to prefixes or suffixes.
+export function side(omens: string[], family: string, used: string[]): Affix | undefined {
+  for (const [word, affix] of [['Sinistral', 'p'], ['Dextral', 's']] as const) {
+    const name = `Omen of ${word} ${family}`;
+    if (omens.includes(name)) {
+      used.push(name);
+
+      return affix;
+    }
+  }
+
+  return undefined;
+}
