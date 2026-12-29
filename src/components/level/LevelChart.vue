@@ -2,7 +2,7 @@
   <figure class="chart">
     <figcaption>
       <h2>{{ title }}</h2>
-      <span v-for="line in series" :key="line.name" class="key"><i :class="line.tone" />{{ line.name }}</span>
+      <span v-for="line in series" v-show="line.name" :key="line.name" class="key"><i :class="line.tone" />{{ line.name }}</span>
     </figcaption>
     <p class="readout" aria-live="polite">{{ readout }}</p>
     <svg :viewBox="`0 0 ${width} ${height}`" role="img" :aria-label="title" @pointerleave="active = undefined">
@@ -35,24 +35,25 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
-const { series, labels, tip, bars = false } = defineProps<{
+const { series, labels, tip, bars = false, height = 240 } = defineProps<{
   title: string,
   labels: string[],
   series: { name?: string, tone: 'base' | 'chosen', values: number[] }[],
   tip: (at: number) => string,
   bars?: boolean,
+  height?: number,
 }>();
 const width = 720;
-const height = 240;
 const left = 46;
 const bottom = 24;
 const active = ref<number>();
 // The top of the scale is a round number at or above the largest finite value.
 const max = computed(() => {
-  const top = Math.max(1, ...series.flatMap(line => line.values).filter(Number.isFinite));
+  // A chart of zeros still needs a scale.
+  const top = Math.max(0, ...series.flatMap(line => line.values).filter(Number.isFinite)) || 1;
   const unit = 10 ** Math.floor(Math.log10(top));
 
-  return [1, 2, 4, 5, 8, 10].map(times => times * unit).find(value => value >= top)!;
+  return [1, 2, 4, 5, 8, 10].map(times => times * unit).find(value => value >= top) ?? 10 * unit;
 });
 const step = computed(() => (width - left - 8) / labels.length);
 const barWidth = computed(() => Math.max(2, step.value * (labels.length > 20 ? .7 : .55)));

@@ -6,26 +6,44 @@
         <button class="back" title="Все предметы" aria-label="Все предметы" @click="emit('back')"><ArrowLeft :size="18" /></button>
       </header>
 
-      <div class="chips" role="group" aria-label="Пресеты">
-        <button :aria-pressed="!preset" @click="start(undefined)">Свободный крафт</button>
-        <button v-for="entry in guides" :key="entry.id" :aria-pressed="preset?.id === entry.id" @click="start(entry)">{{ entry.title }}</button>
+      <div class="chips">
+        <button type="button" :aria-pressed="!preset" @click="start(undefined)">Свободный крафт</button>
+        <details ref="picker" class="picker" @keydown.esc="closePicker">
+          <summary :class="{ on: preset }">{{ preset?.title ?? 'Пресеты' }}<ChevronDown :size="16" /></summary>
+          <div class="menu">
+            <input v-model="presetQuery" type="search" placeholder="Найти пресет…" aria-label="Поиск пресета">
+            <template v-for="group in presetGroups" :key="group.cls">
+              <h2>{{ group.name }}</h2>
+              <button v-for="entry in group.list" :key="entry.id" type="button" :aria-pressed="preset?.id === entry.id" @click="pickPreset(entry)">{{ entry.title }}</button>
+            </template>
+            <p v-if="!presetGroups.length" class="note">Ничего не нашлось.</p>
+          </div>
+        </details>
       </div>
 
-      <ol v-if="preset" class="steps">
-        <li v-for="(step, index) in preset.steps" :key="index" :class="{ done: index < at, now: index === at }" :aria-current="index === at ? 'step' : undefined">
-          <Check v-if="index < at" :size="14" />
-          <span>
-            <template v-if="index === at">
-              <b v-if="step.use !== 'reveal'" class="term" :data-peek="step.use">{{ step.use }}</b>
-              <b v-for="omen in step.omens ?? []" :key="omen" class="term" :data-peek="omen">+ {{ omen }}</b>
-              <ItemText :text="step.text" />
-            </template>
-            <template v-else>{{ step.use === 'reveal' ? 'Открыть свойство' : step.use }}</template>
-          </span>
-        </li>
-      </ol>
-      <p v-if="preset && at >= preset.steps.length" class="finish">Готово. Сравни результат и попробуй ещё раз через корзину.</p>
-      <p v-if="preset?.source" class="note">Метод: <a :href="preset.source.url" target="_blank" rel="noopener">{{ preset.source.label }}</a>.</p>
+      <div class="top">
+        <div>
+          <ol v-if="preset" class="steps">
+            <li v-for="(step, index) in preset.steps" :key="index" :class="{ done: index < at, now: index === at }" :aria-current="index === at ? 'step' : undefined">
+              <Check v-if="index < at" :size="14" />
+              <span>
+                <template v-if="index === at">
+                  <b v-if="step.use !== 'reveal'" class="term" :data-peek="step.use">{{ step.use }}</b>
+                  <b v-for="omen in step.omens ?? []" :key="omen" class="term" :data-peek="omen">+ {{ omen }}</b>
+                  <ItemText :text="step.text" />
+                </template>
+                <template v-else>{{ step.use === 'reveal' ? 'Открыть свойство' : step.use }}</template>
+              </span>
+            </li>
+          </ol>
+          <ol v-else-if="log.length" class="steps" :start="Math.max(1, log.length - 7)">
+            <li v-for="(entry, index) in log.slice(-8)" :key="index"><span class="term" :data-peek="entry.name">{{ entry.name }}</span></li>
+          </ol>
+          <p v-if="preset && at >= preset.steps.length" class="finish">Готово. Сравни результат и попробуй ещё раз через корзину.</p>
+          <p v-if="preset?.source" class="note">Метод: <a :href="preset.source.url" target="_blank" rel="noopener">{{ preset.source.label }}</a>.</p>
+        </div>
+        <LevelChart v-if="log.length" title="Потрачено, divine" :height="160" :labels="log.map((_, index) => String(index + 1))" :series="[{ tone: 'chosen', values: log.map(entry => entry.total) }]" :tip="logTip" />
+      </div>
 
       <div class="bench">
         <div class="side">
@@ -65,7 +83,7 @@
             <button type="button" title="Выбросить и начать с новой базы" @click="start(preset)"><Trash2 :size="17" /> Выбросить</button>
             <span class="cost">≈ <Money unit="Divine">{{ amount(materials) }}</Money><template v-if="baseCost"> + базы <Money unit="Divine">{{ amount(baseCost) }}</Money></template></span>
           </div>
-          <details v-if="spentTotal" class="note">
+          <details v-if="spentTotal" class="note" open>
             <summary>Расчёт: {{ spentTotal }} шт., баз {{ attempts }}</summary>
             <p v-for="row in rows" :key="row.name"><span class="term" :data-peek="row.name">{{ row.name }}</span> ×{{ row.count }}: <Money v-if="row.cost !== undefined" unit="Divine">{{ amount(row.cost) }}</Money><template v-else>цены нет, в сумму не входит</template></p>
             <label>Цена одной базы, divine <input v-model.number="basePrice" type="number" min="0" step="0.1"></label>
@@ -88,7 +106,6 @@
         </div>
       </div>
 
-      <p class="note">Выбери предмет справа и нажми на кольцо, или перетащи; двойной клик применяет сразу. Омены включаются нажатием. Все свойства выпадают с равным шансом: настоящих весов игра не публикует, а Vaal Orb и качество упрощены. Свойства из <a href="https://repoe-fork.github.io/poe2/" target="_blank" rel="noopener">repoe-fork</a>, эссенции и руны из описаний предметов.</p>
     </div>
   </section>
 </template>
@@ -96,7 +113,7 @@
 <script setup lang="ts">
 import type { Market } from '#market/snapshot';
 
-import { ArrowLeft, Check, Gem, Trash2, Undo2 } from 'lucide-vue-next';
+import { ArrowLeft, Check, ChevronDown, Gem, Trash2, Undo2 } from 'lucide-vue-next';
 import { computed, ref, shallowRef, watch } from 'vue';
 
 import presets from '../../data/craft-presets.json';
@@ -109,6 +126,7 @@ import type { Item } from '../../studio/crafting-sim/item.ts';
 import { purchaseLink } from '../farm/purchase-link.ts';
 import ItemText from '../shared/ItemText.vue';
 import ModTerm from '../shared/ModTerm.vue';
+import LevelChart from '../level/LevelChart.vue';
 import Money from '../shared/Money.vue';
 import TradeMark from '../shared/TradeMark.vue';
 import { choose, reveal } from '../../studio/crafting-sim/reveal.ts';
@@ -119,6 +137,31 @@ const data = json as unknown as CraftData;
 type Step = { use: string, text: string, omens?: string[], until?: string };
 type Preset = { id: string, title: string, base: string, level: number, source?: { label: string, url: string }, steps: Step[] };
 const guides: Preset[] = presets;
+
+// Presets are searched by title and base, and listed under the kind of item they make.
+const kinds: Record<string, string> = {
+  'Ring': 'Кольца', 'Amulet': 'Амулеты', 'Belt': 'Пояса', 'Body Armour': 'Нательные доспехи', 'Helmet': 'Шлемы', 'Gloves': 'Перчатки', 'Boots': 'Сапоги',
+  'Shield': 'Щиты', 'Buckler': 'Баклеры', 'Focus': 'Фокусы', 'Quiver': 'Колчаны', 'Wand': 'Жезлы', 'Staff': 'Посохи', 'Sceptre': 'Скипетры', 'Bow': 'Луки',
+  'Crossbow': 'Самострелы', 'Spear': 'Копья', 'Warstaff': 'Боевые посохи', 'Talisman': 'Талисманы', 'One Hand Mace': 'Одноручные булавы', 'Two Hand Mace': 'Двуручные булавы',
+};
+const picker = ref<HTMLDetailsElement>();
+const presetQuery = ref('');
+const presetGroups = computed(() => {
+  const text = presetQuery.value.trim().toLowerCase();
+  const found = guides.filter(entry => `${entry.title} ${entry.base}`.toLowerCase().includes(text));
+  const groups = Map.groupBy(found, entry => data.bases.find(base => base.name === entry.base)!.cls);
+
+  return [...groups].map(([cls, list]) => ({ cls, name: kinds[cls] ?? cls, list }));
+});
+function closePicker(): void {
+  if (picker.value !== undefined)
+    picker.value.open = false;
+}
+function pickPreset(entry: Preset): void {
+  closePicker();
+  presetQuery.value = '';
+  start(entry);
+}
 
 const classes = [...new Set(data.bases.map(base => base.cls))];
 const cls = ref('Ring');
@@ -136,10 +179,10 @@ const message = ref('');
 const ok = ref(true);
 
 // What one step back restores. Items are never changed in place, so keeping them is enough.
-type Snapshot = { item: Item, at: number, omens: string[], spent: Record<string, number>, attempts: number };
+type Snapshot = { item: Item, at: number, omens: string[], spent: Record<string, number>, log: { name: string, total: number }[], attempts: number };
 const past = shallowRef<Snapshot[]>([]);
 function remember(): void {
-  past.value = [...past.value, { item: item.value, at: at.value, omens: [...omens.value], spent: { ...spent.value }, attempts: attempts.value }];
+  past.value = [...past.value, { item: item.value, at: at.value, omens: [...omens.value], spent: { ...spent.value }, log: log.value, attempts: attempts.value }];
 }
 function undo(): void {
   const last = past.value.at(-1);
@@ -150,6 +193,7 @@ function undo(): void {
   at.value = last.at;
   omens.value = last.omens;
   spent.value = last.spent;
+  log.value = last.log;
   attempts.value = last.attempts;
   message.value = '';
   ok.value = true;
@@ -168,6 +212,7 @@ function start(next: Preset | undefined): void {
   // Trashed attempts stay in the bill until another preset is chosen.
   if (preset.value?.id !== next?.id) {
     spent.value = {};
+    log.value = [];
     attempts.value = 1;
     past.value = [];
   } else {
@@ -230,9 +275,20 @@ function select(name: string): void {
 }
 
 function spend(names: string[]): void {
-  for (const name of names)
+  for (const name of names) {
     spent.value[name] = (spent.value[name] ?? 0) + 1;
+    // Something without a market price adds nothing to the line.
+    log.value = [...log.value, { name, total: (log.value.at(-1)?.total ?? 0) + (priceOf(name) ?? 0) }];
+  }
 }
+const priceOf = (name: string) => props.market?.quotes.find(quote => quote.name === name)?.divines;
+// Every thing used, thrown away attempts included, with the running bill.
+const log = shallowRef<{ name: string, total: number }[]>([]);
+const logTip = (index: number) => {
+  const entry = log.value[index];
+
+  return entry === undefined ? '' : `${index + 1}. ${entry.name}: всего ${amount(entry.total)} divine`;
+};
 
 function advance(used: string): void {
   const current = step.value;
@@ -299,7 +355,7 @@ function take(index: number): void {
 
 const spentTotal = computed(() => Object.values(spent.value).reduce((sum, count) => sum + count, 0));
 const rows = computed(() => Object.entries(spent.value).map(([name, count]) => {
-  const price = props.market?.quotes.find(quote => quote.name === name)?.divines;
+  const price = priceOf(name);
 
   return { name, count, cost: price === undefined ? undefined : price * count };
 }));
@@ -335,7 +391,16 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .cost { margin-left: auto; color: var(--muted); }
 details p { margin: 4px 0; }
 details input { width: 90px; }
+.picker { position: relative; }
+.picker summary { display: flex; align-items: center; gap: 6px; border: 1px solid var(--stroke); border-radius: 12px; background: var(--card); padding: 6px 12px; cursor: pointer; list-style: none; }
+.picker summary.on { border-color: var(--accent); background: var(--accent-wash); }
+.menu { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; display: grid; gap: 6px; width: min(340px, calc(100vw - 40px)); max-height: 60vh; overflow: auto; padding: 10px; border: 1px solid var(--stroke); border-radius: 14px; background: var(--panel); }
+.menu input { box-sizing: border-box; width: 100%; max-width: none; }
+.menu h2 { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+.menu button { text-align: left; }
 .finish { font-weight: 700; }
+.top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; margin-top: 14px; align-items: start; }
+.top .steps { margin-top: 0; }
 .note { color: var(--muted); font-size: 12.5px; }
 .bench { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; margin-top: 16px; align-items: start; }
 .base { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; margin-bottom: 10px; }
@@ -377,6 +442,6 @@ details input { width: 90px; }
 .grid button.wanted { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-wash); }
 .grid img { flex: none; width: 28px; height: 28px; object-fit: contain; }
 .grid svg { flex: none; }
-@container (max-width: 760px) { .bench { grid-template-columns: minmax(0, 1fr); } .grid { max-height: 320px; } }
+@container (max-width: 760px) { .top, .bench { grid-template-columns: minmax(0, 1fr); } .grid { max-height: 320px; } }
 @media (max-width: 800px) { .emulator { grid-area: 2 / 1; } }
 </style>

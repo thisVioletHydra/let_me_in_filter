@@ -56,7 +56,7 @@ pnpm prices:update
 
 [Изменения фильтров GGG в 1.0](https://pathofexile2.com/news/1420) · [API poe.ninja](https://poe.ninja/docs/api)
 
-Иллюстрации: Grinding Gear Games, PoE2 Wiki, Fextralife Wiki, PoE2DB. [Источники изображений](public/farm-guides/sources.json).
+Иллюстрации: Grinding Gear Games, PoE2 Wiki, Fextralife Wiki, PoE2DB. [Источники изображений](public/farm-guides/sources.json). Свойства и руны эмулятора крафта: [repoe-fork](https://repoe-fork.github.io/poe2/).
 
 ## Локальный редактор
 
