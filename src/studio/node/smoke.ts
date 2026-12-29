@@ -68,7 +68,7 @@ async function visit(browser: Browser): Promise<string[]> {
       if (response?.status() !== 200 || !(await page.title()).includes(name))
         throw new Error('Missing static page or title');
 
-      await page.locator('#app[data-v-app]').getByText(name, { exact: false }).first().waitFor({ timeout: 15_000 });
+      await page.waitForFunction(text => document.querySelector('#app[data-v-app]') && document.body.innerText.includes(text), name, { timeout: 15_000 });
     }
 
     for (const section of sections) {
