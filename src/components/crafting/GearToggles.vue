@@ -1,20 +1,24 @@
 <template>
   <div class="gear" role="group" aria-label="База">
-    <label :class="{ off: !sockets }" :title="sockets ? `Дырок сверх обычного максимума: одна, всего ${limit + 1}` : 'На этой базе дырок не бывает'">
-      <input v-model="exceptional" type="checkbox" :disabled="!sockets"> Exceptional (исключительный)
-    </label>
-    <label :class="{ off: !plain }" :title="plain ? 'Каждая новая вещь сразу с качеством 20%, в траты не идёт' : 'Здесь качество дают только катализаторы: кинь нужный вид'">
-      <input v-model="quality" type="checkbox" :disabled="!plain"> Макс. качество 20%
-    </label>
+    <button type="button" :aria-pressed="exceptional && sockets" :aria-disabled="!sockets" :title="sockets ? `Дырок на одну больше обычного максимума: всего ${limit + 1}` : 'На этой базе дырок не бывает'" @click="sockets && (exceptional = !exceptional)">
+      <img v-if="spriteFor('Artificer\'s Orb')" :src="spriteFor('Artificer\'s Orb')" alt=""><CircleDot v-else :size="20" />
+      <span>Exceptional<small>исключительный</small></span>
+    </button>
+    <button type="button" :aria-pressed="quality && plain" :aria-disabled="!plain" :title="plain ? 'Каждая новая вещь сразу с качеством 20%, в траты не идёт' : 'Здесь качество дают только катализаторы: кинь нужный вид'" @click="plain && (quality = !quality)">
+      <img v-if="spriteFor('Blacksmith\'s Whetstone')" :src="spriteFor('Blacksmith\'s Whetstone')" alt=""><Gem v-else :size="20" />
+      <span>Макс. качество<small>20%</small></span>
+    </button>
   </div>
 </template>
 
 <script setup lang="ts">
+// Two switches of the base, framed in orange when on, as the omens are.
+import { CircleDot, Gem } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 import { hasPlainQuality, socketLimit } from '../../studio/crafting-sim/gear.ts';
 
-const props = defineProps<{ cls: string }>();
+const props = defineProps<{ cls: string, spriteFor: (name: string) => string | undefined }>();
 const exceptional = defineModel<boolean>('exceptional', { required: true });
 const quality = defineModel<boolean>('quality', { required: true });
 const limit = computed(() => socketLimit(props.cls));
@@ -23,8 +27,11 @@ const plain = computed(() => hasPlainQuality(props.cls));
 </script>
 
 <style scoped>
-.gear { display: flex; flex: none; gap: 14px; font-size: 13px; }
-label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; }
-input { margin: 0; accent-color: var(--accent); }
-.off { opacity: .45; cursor: help; }
+.gear { display: flex; flex: none; gap: 8px; }
+button { display: flex; align-items: center; gap: 8px; height: 40px; padding: 2px 12px 2px 8px; border: 2px solid var(--stroke); border-radius: 12px; background: var(--card); color: inherit; font: inherit; font-size: 13px; line-height: 1.15; text-align: left; white-space: nowrap; cursor: pointer; }
+button:hover { border-color: #c49b68; }
+button[aria-pressed="true"] { border-color: #f08a24; background: #f08a2422; box-shadow: 0 0 0 1px #f08a24; }
+button[aria-disabled="true"] { border-color: var(--stroke); opacity: .45; cursor: help; }
+small { display: block; color: var(--muted); font-size: 10.5px; }
+img { width: 28px; height: 28px; object-fit: contain; }
 </style>

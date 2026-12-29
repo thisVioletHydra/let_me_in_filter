@@ -15,7 +15,7 @@
             <p v-if="!presetGroups.length" class="note">Ничего не нашлось.</p>
           </div>
         </details>
-        <GearToggles v-model:exceptional="exceptional" v-model:quality="fullQuality" :cls="item.base.cls" />
+        <GearToggles v-model:exceptional="exceptional" v-model:quality="fullQuality" :cls="item.base.cls" :sprite-for="icon" />
         <RouterLink class="craft-version" to="/crafting-rules">База крафта {{ rules.patch }} · {{ dataDate }}</RouterLink>
         <button class="back" title="Все предметы" aria-label="Все предметы" @click="emit('back')"><ArrowLeft :size="18" /></button>
       </header>
@@ -23,7 +23,7 @@
       <div class="bench" :class="{ roomy }">
         <div class="side">
           <div class="stage">
-            <article class="item" :class="[item.rarity, { gone: item.destroyed, socketed: item.sockets.length }]" tabindex="0" aria-label="Предмет: применить выбранное" @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
+            <article class="item" :class="[item.rarity, { gone: item.destroyed, socketed: item.sockets.length }]" tabindex="0" aria-label="Предмет: применить выбранное" @mousedown.prevent @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
               <div v-if="art" class="halo" aria-hidden="true"><img class="art" :src="`${baseUrl}base-art/${art}`" alt="" draggable="false"></div>
               <h2><ModTerm v-if="item.base.ru" :en="item.base.name" :ru="item.base.ru" /><template v-else>{{ item.base.name }}</template></h2>
               <p class="meta"><b class="rarity">{{ rarityNames[item.rarity] }}</b><b v-if="item.corrupted" class="corrupted"> · осквернён</b> · Item Level {{ item.level }}<template v-if="item.quality || item.catalyst"> · Quality <b>+{{ item.quality }}%</b> / {{ maxQuality(item) }}%</template><template v-if="item.catalyst"> · <span class="term" :data-peek="item.catalyst">{{ item.catalyst }}</span></template></p>
@@ -458,7 +458,10 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .item.magic { --rim: #8888ff; }
 .item.rare { --rim: #e6d36a; }
 .item.unique { --rim: #af6025; }
-.item:hover { box-shadow: inset 0 0 16px #ffc57429, 0 0 14px color-mix(in srgb, var(--rim) 25%, transparent); }
+/* The card does not change under the mouse: no hover, and a click never focuses it (nor does Shift after one).
+   The thin outline is for the keyboard only. */
+.item:focus { outline: none; }
+.item:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
 .item.gone { opacity: .4; }
 .rarity { color: #fff; }
 .item.magic .rarity { color: #8888ff; }
