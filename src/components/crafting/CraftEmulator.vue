@@ -148,7 +148,8 @@ import { fits } from '../../studio/crafting-sim/data.ts';
 import type { CraftData } from '../../studio/crafting-sim/data.ts';
 import { apply } from '../../studio/crafting-sim/engine.ts';
 import { brick } from '../../studio/crafting-sim/goal.ts';
-import type { GoalStep } from '../../studio/crafting-sim/goal.ts';
+import { groupPresets } from '#studio/crafting-sim/presets';
+import type { Preset } from '#studio/crafting-sim/presets';
 import { catalysts, maxQuality, modText, newItem } from '../../studio/crafting-sim/item.ts';
 import type { Item } from '../../studio/crafting-sim/item.ts';
 import { purchaseLink } from '../farm/purchase-link.ts';
@@ -165,26 +166,10 @@ const emit = defineEmits<{ back: [] }>();
 const data = json as unknown as CraftData;
 // The date of the data itself, not of the site build: an old base must look old.
 const dataDate = new Date(data.checked).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
-type Step = GoalStep & { text: string, until?: string };
-type Preset = { id: string, title: string, base: string, level: number, source?: { label: string, url: string }, note?: string, steps: Step[] };
-const guides: Preset[] = presets;
-
-// Presets are searched by title and base, and listed under the kind of item they make.
-const kinds: Record<string, string> = {
-  'Ring': 'Кольца', 'Amulet': 'Амулеты', 'Belt': 'Пояса', 'Body Armour': 'Нательные доспехи', 'Helmet': 'Шлемы', 'Gloves': 'Перчатки', 'Boots': 'Сапоги',
-  'Shield': 'Щиты', 'Buckler': 'Баклеры', 'Focus': 'Фокусы', 'Quiver': 'Колчаны', 'Wand': 'Жезлы', 'Staff': 'Посохи', 'Sceptre': 'Скипетры', 'Bow': 'Луки',
-  'Crossbow': 'Самострелы', 'Spear': 'Копья', 'Warstaff': 'Боевые посохи', 'Talisman': 'Талисманы', 'One Hand Mace': 'Одноручные булавы', 'Two Hand Mace': 'Двуручные булавы',
-  'One Hand Sword': 'Одноручные мечи', 'Two Hand Sword': 'Двуручные мечи', 'One Hand Axe': 'Одноручные топоры', 'Two Hand Axe': 'Двуручные топоры', 'Flail': 'Цепы', 'Dagger': 'Кинжалы', 'Claw': 'Когти',
-};
 const picker = ref<HTMLDetailsElement>();
 const presetQuery = ref('');
-const presetGroups = computed(() => {
-  const text = presetQuery.value.trim().toLowerCase();
-  const found = guides.filter(entry => `${entry.title} ${entry.base}`.toLowerCase().includes(text));
-  const groups = Map.groupBy(found, entry => data.bases.find(base => base.name === entry.base)!.cls);
+const presetGroups = computed(() => groupPresets({ presets, bases: data.bases, query: presetQuery.value }));
 
-  return [...groups].map(([cls, list]) => ({ cls, name: kinds[cls] ?? cls, list }));
-});
 function closePicker(): void {
   if (picker.value !== undefined)
     picker.value.open = false;

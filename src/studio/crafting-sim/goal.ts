@@ -10,8 +10,12 @@ export type GoalStep = { use: string, omens?: string[], need?: Need[] };
 
 function met(item: Item, need: Need): boolean {
   const found = item.mods.filter((mod) => {
-    if (mod.hidden || (need.affix !== undefined && mod.affix !== need.affix) || (need.fractured && !mod.fractured))
+    if (mod.hidden || (need.fractured && !mod.fractured))
       return false;
+
+    if (need.affix !== undefined && mod.affix !== need.affix)
+      return false;
+
     const text = modText(item, mod);
 
     return new RegExp(need.mod, 'u').test(text) && Number(/\d+/u.exec(text)?.[0] ?? 0) >= (need.min ?? 0);
