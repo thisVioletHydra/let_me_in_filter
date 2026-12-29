@@ -1,7 +1,7 @@
 import type { Ref } from 'vue';
 
 import { startMetrika } from '#studio/metrika';
-import { onMounted, ref, watch } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { readItem, readRecipe, readView, router } from '../router.ts';
 import { craftGroup, viewPath } from '../studio/catalog/catalog-route.ts';
 import { unslug } from '../studio/catalog/slug.ts';
@@ -51,6 +51,8 @@ export function useCatalogView(groups: Ref<Map<string, { labels: Set<string> }>>
   });
 
   // The address is rewritten in place to the short form and to the section actually shown.
+  let stopTracking: (() => void) | undefined;
+  onBeforeUnmount(() => stopTracking?.());
   onMounted(async () => {
     if (readRecipe() === undefined) {
       const item = readItem();
@@ -61,7 +63,7 @@ export function useCatalogView(groups: Ref<Map<string, { labels: Set<string> }>>
     }
 
     if (import.meta.env.MODE === 'pages' && location.origin === 'https://thisviolethydra.github.io')
-      startMetrika(router);
+      stopTracking = startMetrika(router);
   });
 
   return { group, category, folded };

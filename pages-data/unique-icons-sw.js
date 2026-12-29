@@ -49,6 +49,11 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(self.clients.claim().then(prepareOffline).catch(() => undefined));
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data === 'refresh-offline')
+    event.waitUntil(prepareOffline());
+});
+
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin || !url.href.startsWith(scope))

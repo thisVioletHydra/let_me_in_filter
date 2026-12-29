@@ -1,6 +1,8 @@
 import { createApp } from 'vue';
 import { router } from './router.ts';
+import { watchRelease } from './watch-release.ts';
 
+import commit from 'virtual:studio-commit';
 import App from './App.vue';
 
 import '@fontsource-variable/manrope/index.css';
@@ -9,11 +11,29 @@ import './styles/midnight.css';
 import './styles/page.css';
 import './styles/theme.css';
 
-// Сначала разбирается адрес, чтобы нужный раздел открылся сразу.
-const app = createApp(App).use(router);
-const mount = () => app.mount('#app');
-void router.isReady().then(mount, mount);
+function start(): void {
+  const app = createApp(App).use(router);
 
-// The published site works offline and keeps icons in the browser; see pages-data/unique-icons-sw.js.
-if (import.meta.env.MODE === 'pages' && 'serviceWorker' in navigator)
-  void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}unique-icons-sw.js`);
+  function mount(): void {
+    app.mount('#app');
+    if (import.meta.env.MODE === 'pages') {
+      watchRelease((history) => {
+        app.unmount();
+        if (history !== router.options.history)
+          router.options.history.destroy();
+      });
+    }
+  }
+
+  void router.isReady().then(mount, mount);
+}
+
+// A newly imported entry waits for the running app to finish switching its styles.
+const initial = window.lootRelease === undefined;
+window.lootRelease = { start, history: router.options.history, hash: commit?.hash };
+
+if (initial) {
+  start();
+  if (import.meta.env.MODE === 'pages' && 'serviceWorker' in navigator)
+    void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}unique-icons-sw.js`);
+}

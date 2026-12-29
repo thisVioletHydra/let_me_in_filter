@@ -1,5 +1,5 @@
 <template>
-  <StudioToolbar :files="files" :prices="prices">
+  <StudioToolbar :files="files" :prices="prices" :data-update-blocked="updateBlocked || undefined">
     <button v-if="browsing" class="sections-button" type="button" aria-label="Разделы" aria-haspopup="dialog" :disabled="!catalog" @click="catalog?.showSections()">
       <LayoutGrid :size="19" /><span>Разделы</span>
     </button>
@@ -212,6 +212,7 @@ function navigateSearch(event: KeyboardEvent): void {
 const files = useStudioDocument({ draft, library, notify, confirmAction, pages });
 const { economy, economyUnit, market, source, syntaxErrors, syntaxIssues } = files;
 const catalogReady = ref(false);
+const updateBlocked = computed(() => !browsing.value || !catalogReady.value || files.dirty.value || files.saving.value);
 watch(files.loading, (loading) => {
   if (loading)
     return;

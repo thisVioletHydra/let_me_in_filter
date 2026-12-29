@@ -90,6 +90,14 @@ async function visit(browser: Browser): Promise<string[]> {
     await page.waitForURL(`${base}${slug('Главная')}`, { timeout: 15_000 });
     await page.locator('.catalog .home h1').waitFor({ timeout: 15_000 });
 
+    current = 'проверка обновления';
+    const release = page.waitForResponse(`${base}release.json?*`, { timeout: 5000 });
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    const metadata = await (await release).text();
+    const hash = await page.locator('.shelf .version a').textContent({ timeout: 5000 });
+    if (!hash || !metadata.includes(JSON.stringify(hash)))
+      throw new Error('Published release does not match the running build');
+
     current = 'редактор';
     await page.getByRole('button', { name: 'Меню', exact: true }).click();
     await page.getByRole('button', { name: 'Редактор-конструктор' }).click();

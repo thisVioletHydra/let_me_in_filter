@@ -97,7 +97,19 @@ export function studioBuild(): Plugin {
       const page = bundle['index.html'];
       if (dir && page?.type === 'asset') {
         await fsPromises.writeFile(path.join(dir, '404.html'), page.source);
-        await writeSearchPages(dir, typeof page.source === 'string' ? page.source : new TextDecoder().decode(page.source));
+        const html = typeof page.source === 'string' ? page.source : new TextDecoder().decode(page.source);
+        const entry = Object.values(bundle).find(file => file.type === 'chunk' && file.isEntry);
+        const styles = [...html.matchAll(/<link rel="stylesheet"[^>]*href="[^"]*\/(assets\/[^"]+\.css)"/gu)].map(match => match[1]);
+        const commit = await lastCommit();
+        if (!entry || !styles.length)
+          throw new Error('Missing entry or styles for live updates');
+
+        if (commit) {
+          const release = { hash: commit.hash, entry: entry.fileName, styles };
+          await fsPromises.writeFile(path.join(dir, 'release.json'), JSON.stringify(release));
+        }
+
+        await writeSearchPages(dir, html);
       }
     },
     load: async function load(id) {

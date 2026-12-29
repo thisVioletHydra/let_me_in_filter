@@ -1,5 +1,5 @@
 <template>
-  <section class="emulator" aria-labelledby="emulator-title" @pointerdown="leavePicker" @pointermove="track" @pointerleave="pointer = undefined" @keydown.esc="release" @contextmenu="held && ($event.preventDefault(), release())">
+  <section class="emulator" :data-update-blocked="busy || undefined" aria-labelledby="emulator-title" @pointerdown="leavePicker" @pointermove="track" @pointerleave="pointer = undefined" @keydown.esc="release" @contextmenu="held && ($event.preventDefault(), release())">
     <div class="inner page-body">
       <header class="page-head chips modes">
         <h1 id="emulator-title">Крафт</h1>
@@ -424,6 +424,8 @@ const rows = computed(() => Object.entries(spent.value).map(([name, count]) => {
 const materials = computed(() => rows.value.reduce((sum, row) => sum + (row.cost ?? 0), 0));
 const attempts = ref(1);
 const basePrice = ref<number>();
+const busy = computed(() => Boolean(preset.value || past.value.length || held.value || omens.value.length
+  || basePrice.value !== undefined || item.value.base.name !== 'Breach Ring' || level.value !== 82));
 const baseCost = computed(() => (Number(basePrice.value) || 0) * attempts.value);
 const amount = (value: number) => value.toLocaleString('ru', { maximumFractionDigits: value < 1 ? 3 : 1 });
 const priceDate = computed(() => props.market === undefined ? '' : new Date(props.market.fetchedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }));
