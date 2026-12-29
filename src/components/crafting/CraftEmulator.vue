@@ -15,56 +15,44 @@
             <p v-if="!presetGroups.length" class="note">Ничего не нашлось.</p>
           </div>
         </details>
-        <RouterLink class="craft-version" to="/crafting-rules">Патч {{ rules.patch }} · свойства от {{ dataDate }} · {{ rules.rules.length }} правил · шансы ≈</RouterLink>
+        <RouterLink class="craft-version" to="/crafting-rules">База крафта {{ rules.patch }} · {{ dataDate }}</RouterLink>
         <button class="back" title="Все предметы" aria-label="Все предметы" @click="emit('back')"><ArrowLeft :size="18" /></button>
       </header>
 
       <div class="bench">
         <div class="side">
-          <div class="slot">
-            <div v-if="!preset" class="base">
-            <select v-model="cls" aria-label="Тип предмета"><option v-for="name in classes" :key="name">{{ name }}</option></select>
-            <select v-model="baseIndex" aria-label="База"><option v-for="(entry, index) in bases" :key="index" :value="index">{{ entry.name }}</option></select>
-            <label>ур. <input v-model.number="level" type="number" min="1" max="100" aria-label="Уровень предмета"></label>
-            </div>
-            <p v-else :key="at" class="step" aria-live="polite">
-              <template v-if="lost"><b class="lost">Брик, начинай заново.</b> {{ lost }}</template>
-              <template v-else-if="step">
-                <b>{{ at + 1 }}/{{ preset.steps.length }}</b>
-                <span v-if="step.use !== 'reveal'" class="term name" :data-peek="step.use">{{ step.use }}</span>
-                <span v-for="omen in step.omens ?? []" :key="omen" class="term name" :data-peek="omen">+ {{ omen }}</span>
-                <ItemText :text="step.text" />
-              </template>
-              <b v-else>Готово. Сравни результат и попробуй ещё раз через корзину.</b>
-            </p>
-          </div>
-
-          <p class="message" :class="{ bad: !ok }" aria-live="polite">{{ message }}</p>
-
           <div class="stage">
-            <article class="item" :class="[item.rarity, { gone: item.destroyed }]" tabindex="0" aria-label="Предмет: применить выбранное" @click="use(held)" @keydown.enter="use(held)" @dragover.prevent @drop.prevent="drop">
+            <article class="item" :class="[item.rarity, { gone: item.destroyed }]" tabindex="0" aria-label="Предмет: применить выбранное" @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
               <h2><ModTerm v-if="item.base.ru" :en="item.base.name" :ru="item.base.ru" /><template v-else>{{ item.base.name }}</template></h2>
-              <p class="meta">Item Level {{ item.level }}<template v-if="item.quality || item.catalyst"> · Quality <b>+{{ item.quality }}%</b> / {{ maxQuality(item) }}%</template><template v-if="item.catalyst"> · <span class="term" :data-peek="item.catalyst">{{ item.catalyst }}</span></template></p>
+              <p class="meta"><b class="rarity">{{ rarityNames[item.rarity] }}</b><b v-if="item.corrupted" class="corrupted"> · осквернён</b> · Item Level {{ item.level }}<template v-if="item.quality || item.catalyst"> · Quality <b>+{{ item.quality }}%</b> / {{ maxQuality(item) }}%</template><template v-if="item.catalyst"> · <span class="term" :data-peek="item.catalyst">{{ item.catalyst }}</span></template></p>
               <p v-if="item.enchant" class="enchant">{{ item.enchant }}</p>
               <p v-for="(line, index) in item.base.implicits" :key="line" class="implicit"><ModTerm :en="line" :ru="item.base.implicitsRu[index] || line" /></p>
               <ul>
                 <li v-for="(mod, index) in item.mods" :key="index" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted }">
-                  <small>{{ mod.affix === 'p' ? 'P' : 'S' }}</small>
+                  <ModTier class="affix" :data="data" :item="item" :mod="mod" />
                   <button v-if="mod.hidden" type="button" class="hidden-mod" @click.stop="open" @contextmenu.prevent.stop="open">Скрытое свойство: открыть</button>
                   <ModTerm v-else :en="modText(item, mod)" :ru="modText(item, mod, mod.ru ?? mod.text)" />
                 </li>
               </ul>
               <p v-if="item.sockets.length" class="sockets"><span v-for="(rune, index) in item.sockets" :key="index" :data-peek="rune ?? undefined" :class="{ term: rune }">{{ rune ?? 'пустое гнездо' }}</span></p>
-              <p v-if="item.corrupted" class="corrupted">Corrupted</p>
               <p v-if="item.sanctified" class="corrupted">Sanctified</p>
               <p v-if="item.mirrored" class="corrupted">Mirrored</p>
               <p v-if="item.destroyed" class="corrupted">Уничтожен</p>
             </article>
-            <div v-if="options" class="reveal" role="group" aria-label="Выбери свойство">
-              <button v-for="(option, index) in options" :key="index" type="button" @click="take(index)">{{ modText(item, option) }}<small>{{ modText(item, option, option.ru ?? '') }}</small></button>
+            <div v-if="options && !lost" class="reveal" role="group" aria-label="Выбери свойство">
+              <button v-for="(option, index) in options" :key="index" type="button" @click="take(index)"><ModTier :data="data" :item="item" :mod="option" /> {{ modText(item, option) }}<small>{{ modText(item, option, option.ru ?? '') }}</small></button>
               <button v-if="omens.includes('Omen of Abyssal Echoes') && !rerolled" type="button" class="again" @click="open">Перебросить</button>
             </div>
+            <CraftResult v-else :message="message" :ok="ok" :lost="lost" :outcome="outcome" :sprite-for="spriteFor" @trash="start(preset)" />
+          </div>
 
+          <div class="strip">
+            <StepRibbon v-if="preset" :steps="preset.steps" :at="at" :sprite-for="spriteFor" />
+            <div v-else class="base">
+              <select v-model="cls" aria-label="Тип предмета"><option v-for="name in classes" :key="name">{{ name }}</option></select>
+              <select v-model="baseIndex" aria-label="База"><option v-for="(entry, index) in bases" :key="index" :value="index">{{ entry.name }}</option></select>
+              <label>ур. <input v-model.number="level" type="number" min="1" max="100" aria-label="Уровень предмета"></label>
+            </div>
           </div>
 
           <div class="actions">
@@ -81,36 +69,19 @@
           <input v-model="query" type="search" placeholder="Найти…" aria-label="Поиск валюты">
           <div class="grid">
             <button v-for="name in shown" :key="name" type="button" draggable="true" :data-peek="name" :aria-pressed="held === name"
-              :class="{ wanted: wanted.includes(name) }" @click="select(name)" @dblclick="use(name)" @dragstart="$event.dataTransfer?.setData('text/plain', name)">
+              :class="{ wanted: wanted.includes(name) }" @pointerenter="hovered = name" @pointerleave="hovered = ''" @click="select(name)" @dblclick="use(name)" @dragstart="$event.dataTransfer?.setData('text/plain', name)">
               <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else :size="22" /><span class="term">{{ name }}</span>
             </button>
           </div>
         </div>
 
-        <div class="omens" role="group" aria-label="Омены">
-          <h2>Омены<small v-if="omens.length">включено: {{ omens.length }}</small></h2>
-          <div v-for="family in omenFamilies" :key="family" class="pair">
-            <span>{{ family }}</span>
-            <button v-for="[side, label] in sides" :key="side" type="button" :data-peek="`Omen of ${side} ${family}`" :aria-pressed="omens.includes(`Omen of ${side} ${family}`)"
-              :class="{ wanted: wanted.includes(`Omen of ${side} ${family}`) }" @click="select(`Omen of ${side} ${family}`)">{{ label }}<i class="switch" aria-hidden="true" /></button>
-          </div>
-          <button v-for="name in omenSingles" :key="name" type="button" :data-peek="`Omen of ${name}`" :aria-pressed="omens.includes(`Omen of ${name}`)"
-            :class="{ wanted: wanted.includes(`Omen of ${name}`) }" @click="select(`Omen of ${name}`)">{{ name }}<i class="switch" aria-hidden="true" /></button>
-        </div>
+        <OmenPanel :on="omens" :wanted="wanted" :fires="fires" :fired="fired" :sprite-for="spriteFor" @toggle="select" />
       </div>
 
       <div class="below">
         <div>
           <div class="list">
-          <ol v-if="preset" class="steps">
-            <li v-for="(step, index) in preset.steps" :key="index" :class="{ done: index < at, now: index === at }" :aria-current="index === at ? 'step' : undefined">
-              <Check v-if="index < at" :size="14" />
-              <span>
-                {{ step.use === 'reveal' ? 'Открыть свойство' : step.use }}
-              </span>
-            </li>
-          </ol>
-          <ol v-else-if="log.length" class="steps" :start="Math.max(1, log.length - 7)">
+          <ol v-if="!preset && log.length" class="steps" :start="Math.max(1, log.length - 7)">
             <li v-for="(entry, index) in log.slice(-8)" :key="index"><span class="term" :data-peek="entry.name">{{ entry.name }}</span></li>
           </ol>
           <p v-if="preset?.source || preset?.note" class="note"><template v-if="preset.source">Метод: <a :href="preset.source.url" target="_blank" rel="noopener">{{ preset.source.label }}</a>. </template>{{ preset.note }}</p>
@@ -137,7 +108,7 @@
 <script setup lang="ts">
 import type { Market } from '#market/snapshot';
 
-import { ArrowLeft, Check, ChevronDown, Gem, Trash2, Undo2 } from 'lucide-vue-next';
+import { ArrowLeft, ChevronDown, Gem, Trash2, Undo2 } from 'lucide-vue-next';
 import { computed, ref, shallowRef, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 
@@ -154,19 +125,25 @@ import type { Preset } from '#studio/crafting-sim/presets';
 import { catalysts, maxQuality, modText, newItem } from '../../studio/crafting-sim/item.ts';
 import type { Item } from '../../studio/crafting-sim/item.ts';
 import { purchaseLink } from '../farm/purchase-link.ts';
-import ItemText from '../shared/ItemText.vue';
 import ModTerm from '../shared/ModTerm.vue';
 import LevelChart from '../level/LevelChart.vue';
 import Money from '../shared/Money.vue';
+import CraftResult from './CraftResult.vue';
+import ModTier from './ModTier.vue';
+import { useOmenFeedback } from './omen-feedback.ts';
+import { useCursorHold } from './cursor-hold.ts';
+import OmenPanel from './OmenPanel.vue';
+import StepRibbon from './StepRibbon.vue';
 import TradeMark from '../shared/TradeMark.vue';
 import { lineKey, useCraftFeedback } from './craft-feedback.ts';
 import { choose, reveal } from '../../studio/crafting-sim/reveal.ts';
 
+const rarityNames = { normal: 'Обычный', magic: 'Магический', rare: 'Редкий', unique: 'Уникальный' };
 const props = defineProps<{ market: Market | undefined, spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ back: [] }>();
 const data = { ...json, weights: weights.pages } as unknown as CraftData;
 // The date of the data itself, not of the site build: an old base must look old.
-const dataDate = new Date(data.checked).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+const dataDate = new Date(data.checked).toLocaleDateString('ru-RU');
 const picker = ref<HTMLDetailsElement>();
 const presetQuery = ref('');
 const presetGroups = computed(() => groupPresets({ presets, bases: data.bases, query: presetQuery.value }));
@@ -209,6 +186,7 @@ function remember(): void {
   past.value = [...past.value, { item: item.value, at: at.value, omens: [...omens.value], spent: { ...spent.value }, log: log.value, attempts: attempts.value }];
 }
 function undo(): void {
+  forget();
   const last = past.value.at(-1);
   if (last === undefined)
     return;
@@ -226,6 +204,7 @@ function undo(): void {
 }
 
 function fresh(): void {
+  forget();
   const base = preset.value ? data.bases.find(entry => entry.name === preset.value!.base)! : bases.value[baseIndex.value] ?? bases.value[0]!;
   item.value = newItem(base, preset.value?.level ?? Math.min(100, Math.max(1, level.value || 1)));
   at.value = 0;
@@ -258,9 +237,6 @@ watch([cls, baseIndex, level], () => {
 
 const qualityNames = ['Blacksmith\'s Whetstone', 'Arcanist\'s Etcher', 'Armourer\'s Scrap', 'Vaal Catalysing Infuser', 'Vaal Blacksmith\'s Infuser', 'Vaal Armourer\'s Infuser', 'Vaal Arcanist\'s Infuser'];
 const orbs = ['Orb of Transmutation', 'Orb of Augmentation', 'Regal Orb', 'Exalted Orb', 'Chaos Orb'];
-const omenFamilies = ['Exaltation', 'Erasure', 'Annulment', 'Crystallisation', 'Necromancy'];
-const sides = [['Sinistral', 'префикс'], ['Dextral', 'суффикс']] as const;
-const omenSingles = ['Greater Exaltation', 'Catalysing Exaltation', 'Whittling', 'Light', 'Sanctification', 'Abyssal Echoes'];
 const tabs = computed(() => {
   const target = item.value.base.cls;
 
@@ -336,16 +312,11 @@ function advance(used: string): void {
   follow();
 }
 
-// An omen that fired switches itself off, and the result says so.
-function burn(used: string[]): void {
-  const burnt = used.filter(name => omens.value.includes(name));
-  if (burnt.length === 0)
-    return;
-  omens.value = omens.value.filter(omen => !burnt.includes(omen));
-  message.value += ` Потрачен и выключен: ${burnt.join(', ')}.`;
-}
+const { hovered, fires, fired, outcome, forget, thrown } = useOmenFeedback(data, item, omens, () => held.value || (step.value?.use ?? ''));
 
-function use(name: string): void {
+const afterThrow = useCursorHold(held);
+
+function use(name: string, keep = false): void {
   if (name === '')
     return;
   if (lost.value !== undefined) {
@@ -366,6 +337,7 @@ function use(name: string): void {
     }
   }
   const result = apply(data, item.value, name, omens.value);
+  forget();
   ok.value = result.ok;
   message.value = result.message;
   if (!result.ok) {
@@ -374,9 +346,10 @@ function use(name: string): void {
   }
   remember();
   changed(item.value, result.item);
+  thrown(name, result.used, result.item);
   item.value = result.item;
-  burn(result.used);
   spend([name, ...result.used]);
+  afterThrow(keep);
   advance(name);
 }
 
@@ -393,6 +366,7 @@ function open(): void {
   if (lost.value !== undefined)
     return;
   const result = reveal(data, item.value, omens.value);
+  forget();
   ok.value = result.ok;
   message.value = result.message;
   if (!result.ok) {
@@ -401,11 +375,12 @@ function open(): void {
   }
   remember();
   changed(item.value, result.item);
+  omens.value = omens.value.filter(omen => !result.used.includes(omen));
   item.value = result.item;
-  burn(result.used);
   spend(result.used);
 }
 function take(index: number): void {
+  forget();
   remember();
   const chosen = choose(item.value, index);
   changed(item.value, chosen);
@@ -445,9 +420,6 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .back { display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 999px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .steps { display: grid; gap: 4px; margin: 0; padding-left: 26px; color: var(--muted); }
-.steps li.now { color: var(--text); font-weight: 700; }
-.steps li.done { opacity: .6; }
-.steps svg { margin-right: 6px; vertical-align: -2px; }
 .term, .item :deep(.mod-term) { text-decoration: underline dashed; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: help; }
 .reveal small { display: block; color: var(--muted); }
 .cost { margin-left: auto; overflow: hidden; color: var(--muted); white-space: nowrap; }
@@ -465,18 +437,22 @@ details input { width: 90px; }
 .preset-menu h2 { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
 .preset-menu button { text-align: left; }
 .note { color: var(--muted); font-size: 12.5px; }
-.craft-version { min-width: 0; margin-left: auto; overflow: hidden; color: var(--muted); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
-.bench { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 9fr) 230px; gap: 14px; margin-top: 12px; align-items: start; }
-.base { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; margin-bottom: 10px; }
+.craft-version { min-width: 0; margin: 0 20px 0 auto; overflow: hidden; color: var(--muted); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+.bench { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 9fr) 210px; gap: 14px; margin-top: 12px; align-items: start; }
+/* Clicking fast must not select the words on the card, the currency or the steps. */
+.bench { -webkit-user-select: none; user-select: none; }
+.base { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; }
+/* The same height with a recipe and without, so the buttons under it stay put. */
+.strip { height: 113px; margin-top: 8px; }
 .base input { width: 62px; }
 .item {
   --rim: #b59261;
   --shade: transparent;
   box-sizing: border-box;
-  height: 290px;
+  height: 366px;
   overflow: auto;
   scrollbar-width: thin;
-  padding: 10px 14px;
+  padding: 10px 14px 74px;
   border: 1px solid var(--rim);
   border-radius: 14px;
   background: linear-gradient(var(--shade), var(--shade)), #060918 url('../../assets/forge.webp') center bottom / 100% 100% no-repeat;
@@ -491,6 +467,10 @@ details input { width: 90px; }
 .item.unique { --rim: #af6025; }
 .item:hover { box-shadow: inset 0 0 16px #ffc57429, 0 0 14px color-mix(in srgb, var(--rim) 25%, transparent); }
 .item.gone { opacity: .4; }
+.rarity { color: #fff; }
+.item.magic .rarity { color: #8888ff; }
+.item.rare .rarity { color: #e6d36a; }
+.item.unique .rarity { color: #af6025; }
 .item h2 { margin: 0; font-size: 18px; color: #ffe1ac; }
 .item.magic h2 { color: #8888ff; }
 .item.rare h2 { color: #e6d36a; }
@@ -499,8 +479,8 @@ details input { width: 90px; }
 .meta { color: var(--muted); font-size: 12.5px; }
 .implicit { padding-bottom: 6px; border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, transparent, #c99d6099, transparent) 1; color: #c6ceff; }
 .item ul { margin: 6px 0; padding: 0; list-style: none; }
-.item li { position: relative; padding: 1px 16px; color: #a9b4ff; white-space: pre-line; }
-.item li small { position: absolute; left: 0; color: var(--muted); }
+.item li { position: relative; padding: 1px 28px; color: #a9b4ff; white-space: pre-line; }
+.item li .affix { position: absolute; left: 0; }
 .item li.fractured { color: #c9b98b; }
 .item li.desecrated { color: #8fe08f; }
 .item li.crafted:not(.fractured) { color: #b4d8ff; }
@@ -512,39 +492,20 @@ details input { width: 90px; }
 .reveal { display: grid; gap: 6px; margin-top: 10px; }
 .reveal button { color: #8fe08f; }
 .reveal .again { color: var(--text); }
-.message { height: 3em; overflow: auto; margin: 0 0 4px; }
-.message.bad { color: #e8956a; }
 .actions { display: flex; min-height: 40px; margin-top: 8px; justify-content: flex-start; align-items: center; gap: 10px; }
 .actions button.primary { border-color: #e8956a; color: #e8956a; }
 .actions button:disabled { opacity: .4; cursor: default; }
 .actions button { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
 .stash { display: grid; gap: 10px; }
-.grid { align-content: start; height: 336px; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; overflow: auto; }
-.grid button { display: flex; align-items: center; gap: 8px; text-align: left; font-size: 12.5px; line-height: 1.25; }
+.grid { align-content: start; height: clamp(340px, 100dvh - 260px, 640px); padding-bottom: 22px; mask-image: linear-gradient(#000 calc(100% - 30px), transparent); display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; overflow: auto; }
+.grid button { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 3px 8px; text-align: left; font-size: 12.5px; line-height: 1.25; }
 .grid button:not([aria-pressed="true"]) { background: linear-gradient(115deg, #252b42, var(--card) 68%); }
 .grid button:hover { border-color: #c49b68; }
 .grid button.wanted { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-wash); }
-.grid img { flex: none; width: 28px; height: 28px; object-fit: contain; filter: drop-shadow(0 2px 3px #0009); }
+.grid img { flex: none; width: 26px; height: 26px; object-fit: contain; filter: drop-shadow(0 2px 3px #0009); }
 .grid svg { flex: none; }
 /* Every block has a fixed height: nothing on the screen moves or resizes while crafting. */
-.slot { height: 63px; overflow: auto; margin-bottom: 4px; }
-.lost { color: #e8956a; }
-.step { margin: 0; }
-.step > * { margin-right: 6px; }
-.step .name { color: #f3e3c8; font-weight: 700; }
 .stage { position: relative; background: none; border-color: transparent; overflow: visible; }
-.omens { display: grid; gap: 4px; align-content: start; font-size: 12px; }
-.omens h2 { display: flex; justify-content: space-between; align-items: baseline; height: 20px; margin: 0; font-size: 13px; }
-.omens h2 small { color: var(--accent); font-weight: 400; }
-.omens button { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 28px; padding: 3px 7px; border-radius: 8px; text-align: left; }
-.switch { position: relative; flex: none; width: 32px; height: 16px; border-radius: 999px; background: var(--stroke); }
-.switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: var(--muted); }
-button[aria-pressed="true"] .switch { background: var(--accent); }
-button[aria-pressed="true"] .switch::after { left: 18px; background: var(--text); }
-button[aria-pressed="true"] .switch::before { content: 'вкл'; position: absolute; top: 1px; left: 3px; color: var(--text); font-size: 9px; font-style: normal; line-height: 14px; }
-.omens button.wanted { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-wash); }
-.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
-.pair span { grid-column: 1 / -1; color: var(--muted); line-height: 1.2; }
 .list { height: 260px; overflow: auto; }
 .bill { height: 240px; overflow: auto; }
 .below { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; margin-top: 20px; align-items: start; }
@@ -560,9 +521,8 @@ button[aria-pressed="true"] .switch::before { content: 'вкл'; position: absol
 }
 @container (max-width: 940px) {
   .bench { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
-  .omens { grid-column: 1 / -1; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); align-items: end; }
-  .omens h2, .pair { grid-column: 1 / -1; }
+  .bench > :last-child { grid-column: 1 / -1; }
 }
-@container (max-width: 760px) { .below, .bench { grid-template-columns: minmax(0, 1fr); } .grid { height: 300px; } .modes { flex-wrap: wrap; } .craft-version { order: 5; margin-left: 0; } .back { order: 6; margin-left: auto; } .picker { flex: 1 1 100%; } .picker summary { justify-content: space-between; } }
+@container (max-width: 760px) { .below, .bench { grid-template-columns: minmax(0, 1fr); } .grid { height: 300px; } .modes { flex-wrap: wrap; } .craft-version { order: 5; margin: 0; } .back { order: 6; margin-left: auto; } .picker { flex: 1 1 100%; } .picker summary { justify-content: space-between; } }
 @media (max-width: 800px) { .emulator { grid-area: 2 / 1; } }
 </style>

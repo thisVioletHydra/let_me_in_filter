@@ -7,7 +7,18 @@ import { add, catalysts, make, modText, pick, pool, remove, roll, side } from '.
 import type { Item, Random, Result } from './item.ts';
 import { applyOther } from './materials.ts';
 
+const rarities = { normal: 'обычный', magic: 'магический', rare: 'редкий', unique: 'уникальный' };
+
+// A refusal over rarity also says what the item is now.
 export function apply(data: CraftData, source: Item, name: string, omens: string[] = [], random: Random = Math.random): Result {
+  const result = act(data, source, name, omens, random);
+  if (result.ok || !/^Нужен (?:обычный|магический|редкий)[^.]*\.$/u.test(result.message))
+    return result;
+
+  return { ...result, message: `${result.message.slice(0, -1)}, а этот ${rarities[source.rarity]}.` };
+}
+
+function act(data: CraftData, source: Item, name: string, omens: string[], random: Random): Result {
   const item = structuredClone(source);
   const used: string[] = [];
   const fail = (message: string): Result => ({ item: source, message, ok: false, used: [] });
