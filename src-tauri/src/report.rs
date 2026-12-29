@@ -1,14 +1,15 @@
 //! «У меня баг»: what the user wrote, the log and the list from the last scan.
-//! Nothing leaves the computer by itself: the user sees the report, a file is saved to the
-//! desktop and a new GitHub issue opens in the browser for them to check and submit.
+//! Nothing leaves the computer by itself: the user sees the report, then a filled-in GitHub
+//! issue opens in the browser for them to add a screenshot and submit.
 //! No token is kept in the program, anyone could take it out.
-use std::io::Write;
 use std::path::{Path, PathBuf};
 
 use tauri::{AppHandle, Manager};
 
 const ISSUES: &str = "https://github.com/thisVioletHydra/let_me_in_filter/issues/new";
-const FILE: &str = "expedition-report.zip";
+const PICTURE: &str = "expedition-list.png";
+/// Longest encoded issue body: GitHub refuses much longer addresses.
+const ROOM: usize = 6000;
 /// The newest part of the log that goes into a report.
 const LOG_TAIL: usize = 60_000;
 /// Marks the recognised text of the list; anything else read from the screen stays home.
@@ -17,6 +18,8 @@ pub const LIST: &str = "список:";
 #[derive(serde::Serialize)]
 pub struct Preview {
     info: String,
+    /// What the program last said about a scan.
+    said: String,
     log: String,
     /// The list from the last scan as a data URL.
     picture: Option<String>,
@@ -185,23 +188,10 @@ fn picture() -> Option<Vec<u8>> {
 pub fn report_preview(app: AppHandle) -> Preview {
     Preview {
         info: info(&app),
+        said: anonymous(&crate::engine::status()),
         log: log(),
         picture: picture().map(|png| format!("data:image/png;base64,{}", base64(&png))),
     }
-}
-
-fn archive(text: &str, picture: Option<Vec<u8>>) -> Result<Vec<u8>, String> {
-    let mut zip = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
-    let options = zip::write::SimpleFileOptions::default();
-    let mut add = |name: &str, bytes: &[u8]| -> Result<(), String> {
-        zip.start_file(name, options).map_err(|e| e.to_string())?;
-        zip.write_all(bytes).map_err(|e| e.to_string())
-    };
-    add("report.txt", text.as_bytes())?;
-    if let Some(png) = picture {
-        add("list.png", &png)?;
-    }
-    Ok(zip.finish().map_err(|e| e.to_string())?.into_inner())
 }
 
 fn reveal(path: &Path) {
@@ -216,54 +206,104 @@ fn reveal(path: &Path) {
         .spawn();
 }
 
-/// A browser address with the issue already written. Addresses have a length limit,
-/// so the log stays in the attached file.
-fn issue(message: &str, info: &str) -> String {
-    let encode = |text: &str| {
-        text.bytes()
-            .map(|b| match b {
-                b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' => {
-                    char::from(b).to_string()
-                }
-                _ => format!("%{b:02X}"),
-            })
-            .collect::<String>()
+fn encode(text: &str) -> String {
+    text.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' => {
+                char::from(b).to_string()
+            }
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}
+
+/// The text of the issue: the user's words, what the program said and as many of the newest
+/// log lines as the address has room for.
+fn body(message: &str, info: &str, said: &str, log: &str) -> String {
+    let message: String = message.chars().take(400).collect();
+    let said: String = said.chars().take(250).collect();
+    let head = format!(
+        "### Что произошло\n{message}\n\n### Что написала программа\n{said}\n{info}\n\n### Журнал\n```\n"
+    );
+    let tail = "```\n\n### Скрин\nПеретащите сюда скрин игры и нажмите «Submit new issue».\n";
+    let mut room = ROOM.saturating_sub(encode(&head).len() + encode(tail).len());
+    let mut lines = Vec::new();
+    for line in log.lines().rev() {
+        let size = encode(line).len() + 3;
+        if size > room {
+            break;
+        }
+        room -= size;
+        lines.push(line);
+    }
+    lines.reverse();
+    format!("{head}{}\n{tail}", lines.join("\n"))
+}
+
+#[cfg(windows)]
+fn open(url: &str) -> bool {
+    use windows::Win32::UI::Shell::ShellExecuteW;
+    use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+    use windows::core::{HSTRING, PCWSTR, w};
+    let result = unsafe {
+        ShellExecuteW(
+            None,
+            w!("open"),
+            &HSTRING::from(url),
+            PCWSTR::null(),
+            PCWSTR::null(),
+            SW_SHOWNORMAL,
+        )
     };
-    let message: String = message.chars().take(900).collect();
-    let body = format!("{message}\n\n{info}\n\nПеретащите сюда файл {FILE} с рабочего стола.");
-    format!(
-        "{ISSUES}?title={}&body={}",
-        encode("Экспедиция: у меня баг"),
-        encode(&body)
-    )
+    // The documented success test of this old call.
+    result.0 as usize > 32
+}
+#[cfg(not(windows))]
+fn open(url: &str) -> bool {
+    std::process::Command::new("/usr/bin/open")
+        .arg(url)
+        .status()
+        .is_ok_and(|status| status.success())
 }
 
-fn open(url: &str) -> std::io::Result<std::process::Child> {
-    #[cfg(windows)]
-    return std::process::Command::new("rundll32")
-        .args(["url.dll,FileProtocolHandler", url])
-        .spawn();
-    #[cfg(not(windows))]
-    std::process::Command::new("/usr/bin/open").arg(url).spawn()
-}
-
-/// Saves the report to the desktop and opens the issue. Says what to do next.
+/// Opens the filled-in issue and leaves the list picture on the desktop. Says what to do next.
 #[tauri::command(async)]
 pub fn report_submit(app: AppHandle, message: String) -> Result<String, String> {
-    let message: String = message.chars().take(2000).collect();
-    let info = info(&app);
-    let text = format!("{info}\n\nЧто произошло:\n{message}\n\nЖурнал:\n{}", log());
-    let folder: PathBuf = app.path().desktop_dir().map_err(|e| e.to_string())?;
-    let path = folder.join(FILE);
-    std::fs::write(&path, archive(&text, picture())?)
-        .map_err(|e| format!("Не удалось сохранить отчёт: {e}"))?;
-    reveal(&path);
-    Ok(match open(&issue(&message, &info)) {
-        Ok(_) => format!(
-            "В браузере открылся новый issue. Перетащите в него {FILE} с рабочего стола и нажмите «Submit new issue»."
-        ),
-        Err(_) => format!("Браузер не открылся. Отчёт на рабочем столе: {FILE}, перешлите его."),
-    })
+    let first: String = message
+        .lines()
+        .next()
+        .unwrap_or_default()
+        .chars()
+        .take(60)
+        .collect();
+    let title = format!("Баг «Экспедиции» {}: {first}", app.package_info().version);
+    let text = body(
+        &message,
+        &info(&app),
+        &anonymous(&crate::engine::status()),
+        &log(),
+    );
+    let url = format!("{ISSUES}?title={}&body={}", encode(&title), encode(&text));
+    let saved = picture().and_then(|png| {
+        let path: PathBuf = app.path().desktop_dir().ok()?.join(PICTURE);
+        std::fs::write(&path, png).ok()?;
+        Some(path)
+    });
+    let opened = open(&url);
+    if let Some(path) = &saved {
+        reveal(path);
+    }
+    if !opened {
+        return Err("Браузер не открылся. Отчёт скопирован, вставьте его в новый issue.".into());
+    }
+    let screenshot = if saved.is_some() {
+        format!("Приложите свой скрин или {PICTURE} с рабочего стола")
+    } else {
+        "Приложите скрин игры".into()
+    };
+    Ok(format!(
+        "В браузере открылся issue. {screenshot} и нажмите «Submit new issue»."
+    ))
 }
 
 #[test]
@@ -275,4 +315,12 @@ fn private() {
     );
     assert_eq!(base64(b"Ma"), "TWE=");
     assert_eq!(base64(b"Man"), "TWFu");
+}
+
+#[test]
+fn issue_fits() {
+    let log: String = (0..500).map(|i| format!("{i} строка журнала\n")).collect();
+    let text = body("Не видит список", "Экспедиция 1", "Меню не найдено", &log);
+    assert!(encode(&text).len() <= ROOM + 100);
+    assert!(text.contains("499 строка") && !text.contains("\n1 строка"));
 }

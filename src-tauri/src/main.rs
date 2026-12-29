@@ -42,6 +42,7 @@ fn main() {
         platform::permission,
         update::update_state,
         update::update_apply,
+        update::update_check,
         report::report_preview,
         report::report_submit
     ]);

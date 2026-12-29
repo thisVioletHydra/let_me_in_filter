@@ -40,6 +40,8 @@
             <span v-else>Ожидаем прайс…</span>
           </p>
         </template>
+        <p v-if="opened && info.supported" class="row"><RefreshCw :size="16" /><button type="button" @click="check">Проверить обновления</button></p>
+        <p v-if="opened && checked" class="row" role="status">{{ checked }}</p>
         <p v-if="opened && info.supported" class="row"><Bug :size="16" /><button type="button" @click="report = true; opened = false">У меня баг</button></p>
         <p class="row state" role="status"><Eye :size="16" /><span>{{ error || info.message || 'Жду нажатия.' }}</span></p>
       </div>
@@ -50,7 +52,7 @@
 <script setup lang="ts">
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import { Bug, CircleHelp, Coins, Eye, Menu, Shield } from 'lucide-vue-next';
+import { Bug, CircleHelp, Coins, Eye, Menu, RefreshCw, Shield } from 'lucide-vue-next';
 import { onMounted, onUnmounted, ref } from 'vue';
 
 import BugReport from './BugReport.vue';
@@ -70,6 +72,13 @@ const presses = ref(0);
 const saved = ref(false);
 const opened = ref(false);
 const report = ref(false);
+const checked = ref('');
+
+// Every press answers; the program itself asks GitHub at most once in five minutes.
+async function check(): Promise<void> {
+  checked.value ||= 'Проверяю…';
+  checked.value = await invoke<string>('update_check');
+}
 const menu = ref<HTMLElement>();
 
 // Every click answers with a ring; a click outside the menu also closes it.

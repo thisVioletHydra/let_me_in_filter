@@ -3,8 +3,9 @@
     <textarea v-model="message" aria-label="Что произошло" placeholder="Что произошло?" maxlength="2000" rows="3" />
 
     <template v-if="preview">
-      <p>Отчёт увидят все: репозиторий на GitHub открытый. Вместе с текстом в нём:</p>
-      <pre>{{ preview.info }}</pre>
+      <p>Issue увидят все: репозиторий на GitHub открытый. Вместе с текстом в нём:</p>
+      <pre>{{ preview.said }}
+{{ preview.info }}</pre>
       <img v-if="preview.picture" :src="preview.picture" alt="Список наград с последнего сканирования">
       <p v-else>Снимка списка пока нет: откройте список и нажмите горячую клавишу.</p>
       <details>
@@ -27,7 +28,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { onMounted, ref } from 'vue';
 
 const emit = defineEmits<{ close: [] }>();
-const preview = ref<{ info: string; log: string; picture: string | null }>();
+const preview = ref<{ info: string; said: string; log: string; picture: string | null }>();
 const message = ref('');
 const result = ref('');
 const busy = ref(false);
@@ -36,6 +37,10 @@ onMounted(async () => (preview.value = await invoke('report_preview')));
 
 async function submit(): Promise<void> {
   busy.value = true;
+
+  // The address holds only the end of the log: the whole report waits in the clipboard.
+  const { info, said, log } = preview.value!;
+  await navigator.clipboard.writeText(`${message.value}\n\n${said}\n${info}\n\n${log}`).catch(() => {});
 
   try {
     result.value = await invoke<string>('report_submit', { message: message.value });

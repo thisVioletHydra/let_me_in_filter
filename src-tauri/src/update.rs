@@ -3,14 +3,19 @@
 //! next start. The program never restarts on its own while it is running.
 //! Only packages signed with our updater key are installed.
 use std::path::PathBuf;
-use std::sync::Mutex;
-use std::time::Duration;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, mpsc};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
 const EVERY: Duration = Duration::from_secs(1800);
+/// The button asks GitHub no more often than this, however often it is pressed.
+const COOLDOWN: u64 = 300;
+/// One check at a time, so a package is not downloaded twice.
+static LOOKING: AtomicBool = AtomicBool::new(false);
 
 #[derive(Clone, Serialize)]
 pub struct State {
@@ -49,16 +54,18 @@ fn saved(app: &AppHandle) -> Option<(PathBuf, PathBuf)> {
     Some((dir.join("version"), dir.join("package")))
 }
 
-pub fn start(app: &AppHandle) {
-    // A build without the public key cannot verify anything, so it does not look.
-    let keyed = app
-        .config()
+fn keyed(app: &AppHandle) -> bool {
+    app.config()
         .plugins
         .0
         .get("updater")
         .and_then(|u| u.get("pubkey")?.as_str())
-        .is_some_and(|key| !key.is_empty());
-    if !keyed {
+        .is_some_and(|key| !key.is_empty())
+}
+
+pub fn start(app: &AppHandle) {
+    // A build without the public key cannot verify anything, so it does not look.
+    if !keyed(app) {
         note("no public key in this build");
         return;
     }
@@ -66,7 +73,7 @@ pub fn start(app: &AppHandle) {
     std::thread::spawn(move || {
         let mut at_start = true;
         loop {
-            tauri::async_runtime::block_on(look(&app, at_start));
+            tauri::async_runtime::block_on(look(&app, at_start, None));
             at_start = false;
             std::thread::sleep(EVERY);
         }
@@ -78,17 +85,86 @@ fn note(text: &str) {
     crate::engine::record(&format!("update: {text}"));
 }
 
+fn now() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |time| time.as_secs())
+}
+
+/// The answer of the last check is kept on disk, so a restart does not end the cooldown.
+/// It belongs to the version that asked: an updated program asks again.
+fn remember(app: &AppHandle, answer: &str) {
+    if let Some((named, _)) = saved(app) {
+        let line = format!("{}\n{}\n{answer}", now(), app.package_info().version);
+        let _ = std::fs::write(named.with_file_name("checked"), line);
+    }
+}
+
+/// The last answer and how many seconds old it is.
+fn remembered(app: &AppHandle) -> Option<(u64, String)> {
+    let (named, _) = saved(app)?;
+    let text = std::fs::read_to_string(named.with_file_name("checked")).ok()?;
+    let mut lines = text.splitn(3, '\n');
+    let at: u64 = lines.next()?.parse().ok()?;
+    if lines.next()? != app.package_info().version.to_string() {
+        return None;
+    }
+    Some((now().saturating_sub(at), lines.next()?.into()))
+}
+
+/// The button: checks now, or repeats the last answer during the cooldown.
+#[tauri::command(async)]
+pub fn update_check(app: AppHandle) -> String {
+    if !keyed(&app) {
+        return "Эта сборка сама не обновляется".into();
+    }
+    if let Some((age, answer)) = remembered(&app)
+        && age < COOLDOWN
+    {
+        return answer;
+    }
+    let (tell, told) = mpsc::channel();
+    // The download that may follow goes on after the answer.
+    std::thread::spawn(move || tauri::async_runtime::block_on(look(&app, false, Some(tell))));
+    told.recv_timeout(Duration::from_secs(30))
+        .unwrap_or_else(|_| "Проверяю…".into())
+}
+
+struct Looking;
+impl Drop for Looking {
+    fn drop(&mut self) {
+        LOOKING.store(false, Ordering::SeqCst);
+    }
+}
+
 /// Offline or a broken release leaves the running version as it is.
-async fn look(app: &AppHandle, at_start: bool) {
+async fn look(app: &AppHandle, at_start: bool, tell: Option<mpsc::Sender<String>>) {
+    if LOOKING.swap(true, Ordering::SeqCst) {
+        return;
+    }
+    let _looking = Looking;
+    let answer = |text: String| {
+        remember(app, &text);
+        if let Some(tell) = &tell {
+            let _ = tell.send(text);
+        }
+    };
     let found = match app.updater() {
         Ok(updater) => updater.check().await,
         Err(e) => Err(e),
     };
     let update = match found {
         Ok(Some(update)) => update,
-        Ok(None) => return,
-        Err(e) => return note(&format!("check failed: {e}")),
+        Ok(None) => {
+            let version = app.package_info().version.to_string();
+            return answer(format!("Стоит последняя версия {version}"));
+        }
+        Err(e) => {
+            answer("Не удалось проверить, попробуйте позже".into());
+            return note(&format!("check failed: {e}"));
+        }
     };
+    answer(format!("Есть версия {}", update.version));
     note(&format!("found {}", update.version));
     if READY
         .lock()
