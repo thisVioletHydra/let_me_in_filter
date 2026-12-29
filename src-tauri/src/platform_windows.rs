@@ -427,14 +427,26 @@ fn screenshot() {
         let json = serde_json::to_value(&rows).unwrap();
         println!("{json}");
         let rows = json.as_array().unwrap();
-        // Six runes with prices and the unique jewellery row without one, top to bottom.
-        assert_eq!(rows.len(), 7, "{path}");
-        for (i, row) in rows.iter().enumerate() {
+        // Where each row is at 1080p, top to bottom, and whether it has a price.
+        let expected: Vec<(f64, bool)> = if path.contains("skills") {
+            // Six skill gems, which nobody quotes, and one rune.
+            [209., 290., 371., 452., 533., 614., 659.]
+                .into_iter()
+                .enumerate()
+                .map(|(i, y)| (y, i == 6))
+                .collect()
+        } else {
+            // Six runes and the unique jewellery row without a price.
+            (0..7)
+                .map(|i| (172. + 47.3 * f64::from(i), i != 6))
+                .collect()
+        };
+        assert_eq!(rows.len(), expected.len(), "{path}");
+        for (i, (row, (at, priced))) in rows.iter().zip(expected).enumerate() {
             let y = row["y"].as_f64().unwrap() * 1080.;
-            let expected = 172. + 47.3 * i as f64;
-            assert!((y - expected).abs() < 12., "{path}: row {i} at {y}");
+            assert!((y - at).abs() < 12., "{path}: row {i} at {y}");
             assert!((row["x"].as_f64().unwrap() - 0.279).abs() < 0.01, "{path}");
-            assert_eq!(row["div"].is_null(), i == 6, "{path}: row {i}");
+            assert_eq!(!row["div"].is_null(), priced, "{path}: row {i}");
         }
     }
 }

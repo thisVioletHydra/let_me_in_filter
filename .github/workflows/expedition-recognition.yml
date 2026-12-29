@@ -40,16 +40,20 @@ jobs:
         shell: powershell
         run: |
           Add-Type -AssemblyName System.Drawing
-          $source = [System.Drawing.Image]::FromFile("$PWD/src-tauri/tests-data/russian-list-1080p.png")
-          foreach ($shot in @{ Name = '1080p'; W = 1920; H = 1080 }, @{ Name = '4k'; W = 3840; H = 2160 }) {
-            $picture = New-Object System.Drawing.Bitmap($shot.W, $shot.H, [System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
-            $canvas = [System.Drawing.Graphics]::FromImage($picture)
-            $canvas.InterpolationMode = 'HighQualityBicubic'
-            $canvas.DrawImage($source, 0, 0, $shot.W, $shot.H)
-            $canvas.Dispose()
-            $picture.Save("$env:RUNNER_TEMP/$($shot.Name).bmp", [System.Drawing.Imaging.ImageFormat]::Bmp)
+          $shots = foreach ($list in 'list', 'skills') {
+            $source = [System.Drawing.Image]::FromFile("$PWD/src-tauri/tests-data/russian-$list-1080p.png")
+            foreach ($shot in @{ Name = '1080p'; W = 1920; H = 1080 }, @{ Name = '4k'; W = 3840; H = 2160 }) {
+              $picture = New-Object System.Drawing.Bitmap($shot.W, $shot.H, [System.Drawing.Imaging.PixelFormat]::Format24bppRgb)
+              $canvas = [System.Drawing.Graphics]::FromImage($picture)
+              $canvas.InterpolationMode = 'HighQualityBicubic'
+              $canvas.DrawImage($source, 0, 0, $shot.W, $shot.H)
+              $canvas.Dispose()
+              $path = "$env:RUNNER_TEMP\$list-$($shot.Name).bmp"
+              $picture.Save($path, [System.Drawing.Imaging.ImageFormat]::Bmp)
+              $path
+            }
           }
-          $env:EXPEDITION_SHOTS = "$env:RUNNER_TEMP\1080p.bmp;$env:RUNNER_TEMP\4k.bmp"
+          $env:EXPEDITION_SHOTS = $shots -join ';'
           cargo test --manifest-path src-tauri/Cargo.toml --locked screenshot -- --ignored --nocapture
           exit $LASTEXITCODE
       # With both languages installed the Russian engine goes first: English must still read.

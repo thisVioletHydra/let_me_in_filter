@@ -20,7 +20,8 @@ pub fn same(a: &[Row], b: &[Row]) -> bool {
 }
 /// Window title of the reward list, in the clients the checker reads.
 const TITLES: [&str; 2] = ["Runeshape Combinations", "Рунотворческие комбинации"];
-/// The list is open: its title is readable, or two rows are rewards we know by name.
+/// The list is open: its title is readable, or two rows are rewards we know by name
+/// or skill gems.
 /// The title is in an ornate font, so the rows alone must be enough.
 pub fn visible(lines: &[Line]) -> bool {
     lines.iter().any(|line| {
@@ -31,8 +32,10 @@ pub fn visible(lines: &[Line]) -> bool {
         })
     }) || lines
         .iter()
-        .filter_map(|line| reward(&line.text))
-        .filter(|(_, name)| price(name, known()).is_some())
+        .filter(|line| {
+            skill(&line.text)
+                || reward(&line.text).is_some_and(|(_, name)| price(name, known()).is_some())
+        })
         .count()
         >= 2
 }
@@ -121,6 +124,13 @@ fn any_of_a_kind(text: &str) -> bool {
     let read = plain(text);
     read.starts_with("уникальн") || read.starts_with("unique")
 }
+/// A skill gem of a given level, written without a stack size:
+/// "Уровень умения 20: Дождь клинков". Nobody quotes these.
+fn skill(text: &str) -> bool {
+    let read = plain(text);
+    let head: String = read.chars().take(13).collect();
+    distance(&head, "уровеньумения") <= 2 || read.starts_with("skilllevel")
+}
 fn unnoted(name: &str) -> &str {
     let name = name.trim();
     match name.rsplit_once('(') {
@@ -191,7 +201,7 @@ pub fn evaluate(lines: &[Line], market: &Market) -> Vec<Row> {
             Some((q, name)) if q > 0 => {
                 Some((line, price(name, market).map(|unit| unit * f64::from(q))))
             }
-            _ => any_of_a_kind(&line.text).then_some((line, None)),
+            _ => (any_of_a_kind(&line.text) || skill(&line.text)).then_some((line, None)),
         })
         .collect();
     // The list is right aligned: text ending elsewhere on the screen is not one of its rows.
@@ -203,7 +213,7 @@ pub fn evaluate(lines: &[Line], market: &Market) -> Vec<Row> {
     edges.sort_by(f64::total_cmp);
     match edges.get(edges.len() / 2) {
         Some(&edge) => values.retain(|(line, v)| v.is_some() || (line.x - edge).abs() < 0.02),
-        None => values.retain(|(line, _)| reward(&line.text).is_some()),
+        None => values.retain(|(line, _)| reward(&line.text).is_some() || skill(&line.text)),
     }
     let max = values.iter().filter_map(|(_, v)| *v).fold(0., f64::max);
     let best = values.iter().position(|(_, v)| *v == Some(max));
@@ -308,4 +318,12 @@ fn russian() {
     assert!(visible(&lines(&["1x Сфера хаоса", "2x Сфера алхимии"])));
     assert!(visible(&lines(&["1x Chaos Orb", "2x Regal Orb"])));
     assert!(!visible(&lines(&["1x Сфера хаоса", "Валютный обмен"])));
+    // A list of skill gems only, with a title the OCR could not read.
+    let gems = lines(&[
+        "Уровень умения 20: Дождь клинков",
+        "Уpовень умения 2О: Пустая оболочка",
+    ]);
+    assert!(visible(&gems));
+    assert_eq!(evaluate(&gems, &market).len(), 2);
+    assert!(!skill("Уровень монстров: 80"));
 }
