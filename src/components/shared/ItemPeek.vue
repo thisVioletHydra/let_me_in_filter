@@ -10,7 +10,7 @@
         </div>
       </header>
       <ul v-if="content.lines.length">
-        <li v-for="(line, index) in content.lines" :key="index">
+        <li v-for="(line, index) in content.lines" :key="index" :class="{ own: 'own' in line && line.own }">
           <p v-if="line.ru" lang="ru">{{ line.ru }}</p>
           <p v-if="line.en" lang="en">{{ line.en }}</p>
         </li>
@@ -26,6 +26,9 @@
 import { computed, inject, nextTick, shallowRef, useTemplateRef, watch } from 'vue';
 import { itemLines, itemUsage } from '../../studio/catalog/item-card.ts';
 import { itemInfo, itemInfoEn } from '../../studio/catalog/studio-item-info.ts';
+import { fits } from '../../studio/crafting-sim/data.ts';
+import { kindsRu, targetsRu } from './augment-words.ts';
+import type { AugmentText } from './augment-words.ts';
 import { itemContextKey } from './item-context.ts';
 import { englishName } from './item-names.ts';
 import { peek, peekId } from './item-peek.ts';
@@ -76,12 +79,34 @@ function commonPeek(name: string) {
   };
 }
 
+// Runes, soul cores and idols have their own list of effects, one line per kind of equipment.
+const augments = shallowRef<Record<string, AugmentText | undefined>>();
+watch(shown, (current) => {
+  if (current && augments.value === undefined)
+    void import('../../data/augment-texts.json').then((loaded) => {
+      augments.value = loaded.default;
+    }).catch(() => undefined);
+});
+function augmentPeek(name: string, augment: AugmentText) {
+  // The line for the item at hand goes first and stands out.
+  const cls = peek.value?.anchor.dataset.peekFor ?? '';
+  const own = (on: string) => cls !== '' && fits(on, cls);
+  const lines = [...augment.lines].sort((a, b) => Number(own(b.on)) - Number(own(a.on)))
+    .map(line => ({ en: `${line.on}: ${line.en}`, ru: `${targetsRu[line.on] ?? line.on}: ${line.ru}`, own: own(line.on) }));
+
+  return { name, ru: augment.ru ?? undefined, kind: { en: undefined, ru: kindsRu[augment.kind] }, lines, more: 0, divines: ctx?.priceOf(name), icon: ctx?.spriteFor(name) };
+}
+
 // The same texts the item card of the catalog shows, cut down to a few lines.
 const content = computed(() => {
   if (shown.value === undefined)
     return undefined;
 
   const { name } = shown.value;
+  const augment = shown.value.unique ? undefined : augments.value?.[name];
+  if (augment)
+    return augmentPeek(name, augment);
+
   const own = shown.value.unique ? unique.value?.uniquePeek(name) : commonPeek(name);
   if (own === undefined)
     return undefined;
@@ -152,6 +177,7 @@ ul { display: grid; gap: 6px; margin: 0; padding: 8px 0 0; list-style: none; bor
 p { margin: 0; white-space: pre-line; }
 [lang=en] + p, li p[lang=en] { color: var(--muted); }
 li p[lang=en]:only-child { color: var(--text); }
+li.own { padding-left: 6px; border-left: 2px solid var(--gold); }
 .more { font-size: 11px; color: var(--muted); }
 .price { font-weight: 700; }
 </style>

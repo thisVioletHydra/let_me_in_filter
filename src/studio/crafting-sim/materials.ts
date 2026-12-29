@@ -3,6 +3,7 @@ import { armours, augmentEffect, casterWeapons, fits, jewellery, martial } from 
 import type { CraftData } from './data.ts';
 import { catalysts, maxQuality, pick, remove, roll, room, side } from './item.ts';
 import { isBound } from './bound.ts';
+import { transform } from './transform.ts';
 import type { Item, Random, Result } from './item.ts';
 
 const qualityCurrency: Record<string, string[]> = { 'Blacksmith\'s Whetstone': martial, 'Arcanist\'s Etcher': casterWeapons, 'Armourer\'s Scrap': armours };
@@ -141,6 +142,9 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
     if (old && isBound(old))
       return fail(`${old} не заменить: эта вставка остаётся в гнезде навсегда.`);
     item.sockets[target] = name;
+    const rewritten = transform(data, item, name, random);
+    if (rewritten)
+      return done(`Вставлено в гнездо, свойств переписано: ${rewritten}.`);
     if (old)
       return done(`${old} уничтожена, вставлено новое.`);
 

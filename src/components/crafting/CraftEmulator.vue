@@ -23,8 +23,9 @@
       <div class="bench" :class="{ roomy }">
         <div class="side">
           <div class="stage">
-            <article class="item" :class="[item.rarity, { gone: item.destroyed, socketed: item.sockets.length }]" tabindex="0" aria-label="Предмет: применить выбранное" @mousedown.prevent @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
+            <article ref="card" class="item" :class="[item.rarity, { gone: item.destroyed, socketed: item.sockets.length }]" tabindex="0" aria-label="Предмет: применить выбранное" @mousedown.prevent @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
               <div v-if="art" class="halo" aria-hidden="true"><img class="art" :src="`${baseUrl}base-art/${art}`" alt="" draggable="false"></div>
+              <div ref="words" class="words">
               <h2><ModTerm v-if="item.base.ru" :en="item.base.name" :ru="item.base.ru" /><template v-else>{{ item.base.name }}</template></h2>
               <p class="meta"><b class="rarity">{{ rarityNames[item.rarity] }}</b><b v-if="item.corrupted" class="corrupted"> · осквернён</b> · Item Level {{ item.level }}<template v-if="item.quality || item.catalyst"> · Quality <b>+{{ item.quality }}%</b> / {{ maxQuality(item) }}%</template><template v-if="item.catalyst"> · <span class="term" :data-peek="item.catalyst">{{ item.catalyst }}</span></template></p>
               <ItemStats :data="data" :item="item" />
@@ -41,6 +42,7 @@
               <p v-if="item.sanctified" class="corrupted">Sanctified</p>
               <p v-if="item.mirrored" class="corrupted">Mirrored</p>
               <p v-if="item.destroyed" class="corrupted">Уничтожен</p>
+              </div>
             </article>
             <div v-if="options && !lost" class="reveal" role="group" aria-label="Выбери свойство">
               <button v-for="(option, index) in options" :key="index" type="button" @click="take(index)"><ModTier :data="data" :item="item" :mod="option" /> {{ modText(item, option) }}<small>{{ modText(item, option, option.ru ?? '') }}</small></button>
@@ -51,11 +53,7 @@
 
           <div class="strip">
             <StepRibbon v-if="preset" :steps="preset.steps" :at="at" :lost="Boolean(lost)" :sprite-for="icon" />
-            <div v-else class="base">
-              <select v-model="cls" aria-label="Тип предмета"><option v-for="name in classes" :key="name">{{ name }}</option></select>
-              <select v-model="baseIndex" aria-label="База"><option v-for="(entry, index) in bases" :key="index" :value="index">{{ entry.name }}</option></select>
-              <label>ур. <input v-model.number="level" type="number" min="1" max="100" aria-label="Уровень предмета"></label>
-            </div>
+            <BasePicker v-else v-model:level="level" :bases="data.bases" :current="bases[baseIndex] ?? bases[0]!" @pick="pickBase" />
           </div>
 
           <div class="actions">
@@ -65,7 +63,7 @@
           </div>
         </div>
 
-        <CurrencyBoard v-model:tab="tab" v-model:query="query" class="stash" :shelves="tabs" :extra="bones" :roomy="roomy" :held="held" :wanted="wanted" :sprite-for="icon"
+        <CurrencyBoard v-model:tab="tab" v-model:query="query" class="stash" :shelves="tabs" :extra="bones" :cls="item.base.cls" :roomy="roomy" :held="held" :wanted="wanted" :sprite-for="icon"
           @take="select" @use="use" @hover="hovered = $event" />
 
         <ResourcePanel class="resources" :omens="omens" :wanted="wanted" :fires="fires" :fired="fired" :held="held" :bones="bones" :sprite-for="icon"
@@ -85,14 +83,14 @@
 import type { Market } from '#market/snapshot';
 
 import { ArrowLeft, ChevronDown, Trash2, Undo2 } from 'lucide-vue-next';
-import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
+import { computed, ref, shallowRef, watch, useTemplateRef } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import presets from '../../data/craft-presets.json';
 import rules from '../../data/craft-rules.json';
 import json from '../../data/craft-sim.json';
 import weights from '../../data/craft-weights.json';
-import type { CraftData } from '../../studio/crafting-sim/data.ts';
+import type { Base, CraftData } from '../../studio/crafting-sim/data.ts';
 import { apply } from '../../studio/crafting-sim/engine.ts';
 import { bonesFor, shelf } from '../../studio/crafting-sim/shelf.ts';
 import { brick } from '../../studio/crafting-sim/goal.ts';
@@ -103,6 +101,8 @@ import type { Item } from '../../studio/crafting-sim/item.ts';
 import { purchaseLink } from '../farm/purchase-link.ts';
 import ModTerm from '../shared/ModTerm.vue';
 import Money from '../shared/Money.vue';
+import { useCardFit, useRoomy } from './card-fit.ts';
+import BasePicker from './BasePicker.vue';
 import CraftResult from './CraftResult.vue';
 import ModTier from './ModTier.vue';
 import { useOmenFeedback } from './omen-feedback.ts';
@@ -150,7 +150,6 @@ function pickPreset(entry: Preset): void {
 const stored = readCraft();
 // A preset that is gone from the new build takes its craft with it.
 const saved = stored?.preset === undefined || presets.some(entry => entry.id === stored.preset) ? stored : undefined;
-const classes = [...new Set(data.bases.map(base => base.cls))];
 const cls = ref(saved?.cls ?? 'Ring');
 const bases = computed(() => data.bases.filter(base => base.cls === cls.value));
 const baseIndex = ref(saved?.baseIndex ?? Math.max(0, bases.value.findIndex(base => base.name === 'Breach Ring')));
@@ -225,7 +224,10 @@ function start(next: Preset | undefined): void {
   follow();
   clear();
 }
-watch(cls, () => (baseIndex.value = 0));
+function pickBase(base: Base): void {
+  cls.value = base.cls;
+  baseIndex.value = bases.value.findIndex(entry => entry.name === base.name);
+}
 watch([cls, baseIndex, level], () => {
   past.value = [];
   fresh();
@@ -235,17 +237,14 @@ const tabs = computed(() => shelf(data, item.value.base.cls));
 const bones = computed(() => bonesFor(item.value.base.cls));
 const tab = ref(saved?.tab ?? 'Сферы');
 const query = ref(saved?.query ?? '');
-// A large window shows every group at once and keeps the history in sight.
-const large = window.matchMedia('(min-width: 1500px) and (min-height: 820px)');
-const roomy = ref(large.matches);
-const resize = () => (roomy.value = large.matches);
-large.addEventListener('change', resize);
-onBeforeUnmount(() => large.removeEventListener('change', resize));
-
+const roomy = useRoomy();
 // Socketables that poe.ninja has no picture of use the game's own one.
 const augmentArt = new Map(data.augments.flatMap(entry => entry.art ? [[entry.name, `${baseUrl}base-art/${entry.art}`] as const] : []));
 const icon = (name: string) => props.spriteFor(name) ?? augmentArt.get(name);
 // A craft saved by an older build has a base without a picture, so it is looked up by name.
+const card = useTemplateRef<HTMLElement>('card');
+const words = useTemplateRef<HTMLElement>('words');
+useCardFit(card, words);
 const art = computed(() => item.value.base.art ?? data.bases.find(base => base.name === item.value.base.name)?.art);
 const ordered = computed(() => [...item.value.mods].sort((a, b) => a.affix.localeCompare(b.affix)));
 const step = computed(() => preset.value?.steps[at.value]);
@@ -415,18 +414,15 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .bench { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 9fr) 210px; gap: 14px; margin-top: 12px; align-items: start; }
 /* Clicking fast must not select the words on the card, the currency or the steps. */
 .bench { -webkit-user-select: none; user-select: none; }
-.base { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; }
 /* The same height with a recipe and without, so the buttons under it stay put. */
 .strip { height: 113px; margin-top: 8px; }
-.base input { width: 62px; }
 .item {
   --rim: #b59261;
   --shade: transparent;
   box-sizing: border-box;
-  height: 366px;
-  overflow: auto;
-  scrollbar-width: thin;
-  padding: 10px 14px 74px;
+  height: max(366px, min(440px, 100dvh - 440px));
+  overflow: hidden;
+  padding: 8px 14px 52px;
   border: 1px solid var(--rim);
   border-radius: 14px;
   background: linear-gradient(var(--shade), var(--shade)), #060918 url('../../assets/forge.webp') center bottom / 100% 100% no-repeat;
@@ -471,12 +467,15 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .item.magic h2 { color: #8888ff; }
 .item.rare h2 { color: #e6d36a; }
 .item.unique h2 { color: #af6025; }
-.item p { margin: 4px 0; }
+.item p { margin: 2px 0; }
+.words { display: flow-root; }
 .meta { color: var(--muted); font-size: 12.5px; }
 .implicit { padding-bottom: 6px; border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, transparent, #c99d6099, transparent) 1; color: #c6ceff; }
-.item ul { margin: 6px 0; padding: 0; list-style: none; }
-.item li { position: relative; padding: 2px 100px 2px 6px; color: #a9b4ff; white-space: pre-line; }
-.item li .affix { position: absolute; top: 50%; right: 0; width: 96px; transform: translateY(-50%); }
+.item ul { margin: 4px 0; padding: 0; list-style: none; }
+/* The mark has a column of its own, as wide as its ranges: words and numbers never overlap. */
+.item li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; padding: 1px 0 1px 6px; color: #a9b4ff; white-space: pre-line; }
+.item li > * { grid-area: 1 / 1; }
+.item li > .affix { grid-area: 1 / 2; min-width: 96px; }
 .item li.fractured { color: #c9b98b; }
 .item li.desecrated { color: #8fe08f; }
 .item li.crafted:not(.fractured) { color: #b4d8ff; }
@@ -486,7 +485,6 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 /* Room for the column of sockets at the left edge, so it covers no words. */
 .item.socketed { padding-left: 58px; padding-right: 8px; }
 .item.socketed ul { margin: 2px 0; font-size: 12.5px; line-height: 1.3; }
-.item.socketed li { padding-right: 92px; }
 .reveal { display: grid; gap: 6px; margin-top: 10px; }
 .reveal button { color: #8fe08f; }
 .reveal .again { color: var(--text); }

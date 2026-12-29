@@ -154,5 +154,13 @@ for (const [file, path] of pictures) {
 }
 
 const checked = new Date().toISOString().slice(0, 10);
+// What the mini card says about each augment, so no socketable opens an empty one.
+const namesRu = await source<Record<string, { name: string }>>('Russian/base_items.min.json');
+const russianNames = new Map(Object.entries(rawBases).map(([id, base]) => [base.name, namesRu[id]?.name]));
+const texts = Object.fromEntries(augments.map(entry => [entry.name, {
+  ru: russianNames.get(entry.name), kind: entry.kind,
+  lines: entry.effects.filter(effect => effect.text).map(effect => ({ on: effect.on, en: effect.text, ru: effect.ru ?? effect.text })),
+}]));
+await fsPromises.writeFile('src/data/augment-texts.json', `${JSON.stringify(texts)}\n`);
 await fsPromises.writeFile('src/data/craft-sim.json', `${JSON.stringify({ checked, bases, mods: pool, essences, augments })}\n`);
 console.log(`${bases.length} bases, ${pool.length} mods, ${essences.length} essences, ${augments.length} augments`);

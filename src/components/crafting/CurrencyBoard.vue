@@ -11,7 +11,7 @@
       <h2 v-else-if="roomy && section.kind !== 'named'">{{ section.name }}</h2>
       <p v-if="!section.list.length">{{ query ? 'Не найдено.' : 'Для этой базы нет.' }}</p>
       <div v-else class="grid">
-        <button v-for="name in section.list" :key="name" type="button" draggable="true" :data-peek="name" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name) }"
+        <button v-for="name in section.list" :key="name" type="button" draggable="true" :data-peek="name" :data-peek-for="cls" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name) }"
           @pointerenter="emit('hover', name)" @pointerleave="emit('hover', '')" @click="emit('take', name)" @dblclick="emit('use', name)" @dragstart="$event.dataTransfer?.setData('text/plain', name)">
           <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else :size="22" /><span v-if="section.kind === 'named'" class="term">{{ name }}</span>
         </button>
@@ -29,7 +29,7 @@ import { socketNames } from '../../studio/crafting-sim/shelf.ts';
 
 import type { Shelf } from '../../studio/crafting-sim/shelf.ts';
 
-const props = defineProps<{ shelves: Shelf[], extra: string[], roomy: boolean, held: string, wanted: string[], spriteFor: (name: string) => string | undefined }>();
+const props = defineProps<{ cls: string, shelves: Shelf[], extra: string[], roomy: boolean, held: string, wanted: string[], spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ take: [name: string], use: [name: string], hover: [name: string] }>();
 const tab = defineModel<string>('tab', { required: true });
 const query = defineModel<string>('query', { required: true });

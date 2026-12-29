@@ -27,7 +27,7 @@ const emit = defineEmits<{ trash: [] }>();
 
 <style scoped>
 /* Laid over the foot of the card, so it never moves anything. */
-.result { position: absolute; inset: auto 8px 8px; max-height: 64px; overflow: auto; margin: 0; padding: 6px 10px; border-radius: 10px; background: #0b0e1ae6; text-align: center; }
+.result { position: absolute; inset: auto 8px 8px; max-height: 46px; overflow: auto; margin: 0; padding: 4px 10px; font-size: 12.5px; line-height: 1.4; border-radius: 10px; background: #0b0e1ae6; text-align: center; }
 .result.bad { color: #e8956a; }
 .lost { display: flex; align-items: center; gap: 10px; max-height: 96px; border: 2px solid #e8956a; text-align: left; }
 .lost p { flex: 1; margin: 0; font-size: 12.5px; line-height: 1.35; }

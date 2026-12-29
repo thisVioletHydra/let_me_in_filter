@@ -1,7 +1,7 @@
 <template>
   <p v-if="lines.length" class="runed"><ModTerm v-for="line in lines" :key="line.key" :en="line.text" :ru="line.ru" /></p>
   <div v-if="item.sockets.length" class="column" :class="{ pick: augment }" role="group" aria-label="Гнёзда">
-    <button v-for="(name, index) in item.sockets" :key="index" type="button" :class="{ filled: name }" :data-peek="name ?? undefined"
+    <button v-for="(name, index) in item.sockets" :key="index" type="button" :class="{ filled: name }" :data-peek="name ?? undefined" :data-peek-for="item.base.cls"
       :aria-label="name ?? 'Пустое гнездо'" :title="name ? undefined : 'Пустое гнездо'" @click="press($event, index)" @dragover.prevent @drop.prevent.stop="drop($event, index)">
       <img v-if="name && spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else-if="name" :size="22" />
     </button>
@@ -44,7 +44,7 @@ function drop(event: DragEvent, index: number): void {
 
 <style scoped>
 /* Side by side: a card with three augments and six properties still fits. */
-.runed { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; margin: 2px 0; color: #9fd8ff; font-size: 12px; line-height: 1.3; white-space: pre-line; }
+.runed { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; margin: 1px 0; color: #9fd8ff; font-size: 11.5px; line-height: 1.25; white-space: pre-line; }
 .column { position: absolute; top: 88px; left: 9px; display: grid; gap: 8px; }
 button { display: grid; place-items: center; width: 44px; height: 44px; padding: 3px; border: 2px solid #6b5a3d; border-radius: 50%; background: radial-gradient(circle, #05060c 45%, #262130); color: inherit; box-shadow: inset 0 2px 6px #000; cursor: help; }
 button.filled { border-color: #b59261; }

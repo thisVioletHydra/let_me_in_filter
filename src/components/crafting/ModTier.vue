@@ -25,9 +25,9 @@ small { display: inline-flex; align-items: center; justify-content: flex-start; 
 b { min-width: 24px; font-size: 13.5px; font-weight: 800; }
 .p b { color: #ff7a7a; }
 .s b { color: #6fb8ff; }
-.ranges { display: flex; flex-direction: column; color: var(--text); }
-/* Two ranges stack and must still fit one line of the card. */
-.ranges.two { font-size: 10px; line-height: 1.1; }
+.ranges { display: flex; gap: 3px; color: var(--text); }
+/* Both ranges of a line with two values stand side by side. */
+.ranges.two { font-size: 11px; }
 .weak .ranges { color: var(--muted); }
 .weak b { opacity: .7; }
 /* The first tier stands out in gold, whichever side it is on. */

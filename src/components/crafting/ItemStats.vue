@@ -26,7 +26,7 @@ const names = { Physical: 'Физический урон', Fire: 'Урон от 
 </script>
 
 <style scoped>
-.stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; margin: 4px 0; color: var(--muted); font-size: 12px; }
+.stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 8px; margin: 2px 0; color: var(--muted); font-size: 11.5px; line-height: 1.35; }
 b { color: #fff; }
 .fire b { color: #ff7a5c; }
 .cold b { color: #6fb8ff; }
