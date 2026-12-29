@@ -28,22 +28,26 @@
       <button class="burger" aria-label="Меню" :aria-expanded="opened" @click="opened = !opened"><Menu :size="20" /></button>
       <div class="sheet" :class="{ shown: opened || scan === 'failed' || error }">
         <template v-if="opened">
-          <p class="row">
-            <CircleHelp :size="16" />
-            <span v-if="info.supported && !info.allowed">Включите «Экспедиция» в записи экрана и перезапустите программу.</span>
-            <span v-else>Откройте <b>Runeshape Combinations</b> и нажмите {{ modifier }} + E.</span>
+          <label class="item" :class="{ saved }">
+            <Shield :size="16" /><span>Лига</span>
+            <input v-model="league" aria-label="Лига" @change="apply" @keydown.enter="apply">
+          </label>
+          <p class="item">
+            <Coins :size="16" /><span>Прайс</span>
+            <span class="value" :class="{ warn: age > 30 }">{{ price }}</span>
           </p>
-          <label class="row" :class="{ saved }"><Shield :size="16" /><input v-model="league" aria-label="Лига" @change="apply" @keydown.enter="apply"></label>
-          <p class="row">
-            <Coins :size="16" />
-            <span v-if="info.snapshot">Прайс {{ age }} мин назад<template v-if="age > 30"> · задерживается</template></span>
-            <span v-else>Ожидаем прайс…</span>
-          </p>
+          <template v-if="info.supported">
+            <button type="button" class="item" :title="checked || 'Проверить обновления'" @click="check">
+              <RefreshCw :size="16" /><span>Проверить обновления</span>
+              <span class="value" role="status">{{ version }}</span>
+            </button>
+            <button type="button" class="item" @click="report = true; opened = false">
+              <Bug :size="16" /><span>У меня баг</span>
+              <ChevronRight :size="16" />
+            </button>
+          </template>
         </template>
-        <p v-if="opened && info.supported" class="row"><RefreshCw :size="16" /><button type="button" @click="check">Проверить обновления</button></p>
-        <p v-if="opened && checked" class="row" role="status">{{ checked }}</p>
-        <p v-if="opened && info.supported" class="row"><Bug :size="16" /><button type="button" @click="report = true; opened = false">У меня баг</button></p>
-        <p class="row state" role="status"><Eye :size="16" /><span>{{ error || info.message || 'Жду нажатия.' }}</span></p>
+        <p class="state" :class="{ error }" role="status" :title="state">{{ state }}</p>
       </div>
     </div>
   </main>
@@ -52,8 +56,8 @@
 <script setup lang="ts">
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import { Bug, CircleHelp, Coins, Eye, Menu, RefreshCw, Shield } from 'lucide-vue-next';
-import { onMounted, onUnmounted, ref } from 'vue';
+import { Bug, ChevronRight, Coins, Menu, RefreshCw, Shield } from 'lucide-vue-next';
+import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 import BugReport from './BugReport.vue';
 import TomeArt from './TomeArt.vue';
@@ -61,7 +65,7 @@ import TomeArt from './TomeArt.vue';
 declare const __BUILD__: string;
 const build = __BUILD__;
 const modifier = navigator.userAgent.includes('Windows') ? 'Alt' : '⌥ Option';
-const info = ref({ supported: false, enabled: false, allowed: false, message: '', snapshot: null as [string, string] | null });
+const info = ref({ supported: false, enabled: false, allowed: false, message: '', version: '', snapshot: null as [string, string] | null });
 const age = ref(0);
 const error = ref('');
 const league = ref(localStorage.getItem('league') ?? 'Conquerors of Wraeclast');
@@ -79,6 +83,32 @@ async function check(): Promise<void> {
   checked.value ||= 'Проверяю…';
   checked.value = await invoke<string>('update_check');
 }
+
+// The row has room for a few words; the whole answer is in its tooltip.
+const version = computed(() => {
+  const answer = checked.value;
+
+  if (answer.startsWith('Есть версия '))
+    return `есть ${answer.slice('Есть версия '.length)}`;
+
+  if (answer.startsWith('Стоит'))
+    return 'свежая';
+
+  if (answer.startsWith('Проверяю'))
+    return 'проверяю…';
+
+  return answer === '' ? info.value.version : 'не вышло';
+});
+const price = computed(() => (info.value.snapshot ? `${age.value} мин назад` : 'ждём…'));
+const state = computed(() => {
+  if (error.value !== '')
+    return error.value;
+
+  if (info.value.supported && !info.value.allowed)
+    return 'Включите «Экспедиция» в записи экрана и перезапустите программу.';
+
+  return info.value.message || `Откройте список наград и нажмите ${modifier} + E.`;
+});
 const menu = ref<HTMLElement>();
 
 // Every click answers with a ring; a click outside the menu also closes it.
@@ -241,10 +271,20 @@ header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .checker .update button { padding: 3px 10px; font-size: 12px; }
 .checker .menu .burger { display: grid; place-items: center; width: 34px; height: 34px; margin-left: auto; padding: 0; background: none; border: 0; color: var(--steel); opacity: 0.35; transition: opacity 0.15s, color 0.15s, scale 0.08s; }
 .checker .menu .burger:hover, .checker .menu.open .burger { opacity: 1; color: var(--steel-light); }
-.sheet { position: absolute; top: 40px; right: 0; width: 280px; box-sizing: border-box; padding: 4px 12px; text-align: left; background: rgb(9 13 23 / 96%); border: 1px solid #334460; border-radius: 8px; visibility: hidden; opacity: 0; transition: opacity 0.15s, visibility 0.15s; }
+.sheet { position: absolute; top: 40px; right: 0; width: 300px; box-sizing: border-box; padding: 4px; text-align: left; font-size: 13px; background: rgb(9 13 23 / 97%); border: 1px solid #334460; border-radius: 8px; visibility: hidden; opacity: 0; transition: opacity 0.15s, visibility 0.15s; }
 .sheet.shown { visibility: visible; opacity: 1; }
-.checker .row { display: flex; align-items: center; gap: 10px; margin: 10px 0; }
-.row svg { flex: none; color: var(--steel); }
+/* Every row is the same: icon, name, then its value or an arrow at the right edge. */
+.checker .sheet .item { display: grid; grid-template-columns: 16px auto minmax(0, 1fr); align-items: center; gap: 10px; box-sizing: border-box; width: 100%; height: 38px; margin: 0; padding: 0 10px; font: inherit; color: inherit; text-align: left; background: none; border: 0; border-radius: 5px; }
+.item > :last-child { justify-self: end; }
+.item svg { color: var(--steel); }
+.checker .sheet button.item:hover { background: #16213a; filter: none; }
+.checker .sheet button.item:active { scale: 1; background: #1d2b4a; }
+.value { overflow: hidden; max-width: 100%; white-space: nowrap; text-overflow: ellipsis; color: var(--steel); font-variant-numeric: tabular-nums; }
+.value.warn { color: #e8c27a; }
+.checker .sheet .item input { box-sizing: border-box; width: 100%; padding: 3px 8px; text-align: right; text-overflow: ellipsis; }
+.checker .sheet .state { display: -webkit-box; overflow: hidden; margin: 0; padding: 8px 10px 6px; min-height: 3em; font-size: 11px; line-height: 1.5; color: var(--steel); overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.sheet .item + .state { border-top: 1px solid #1f2b42; margin-top: 4px; }
+.checker .sheet .state.error { color: #ffb0ba; -webkit-line-clamp: 6; }
 .checker kbd {
   padding: 4px 14px;
   font: 18px 'Alegreya SC', serif;
@@ -281,7 +321,8 @@ header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 [data-scan='found'] .relic { animation: found 0.9s ease-out; }
 @keyframes found { 25% { filter: brightness(2.2) drop-shadow(0 0 34px var(--frost)); scale: 1.12; } }
 [data-scan='failed'] .relic, [data-scan='failed'] .action { animation: shake 0.45s; }
-[data-scan='failed'] .sheet { border-color: #ff7a8a; color: #ffb0ba; }
+[data-scan='failed'] .sheet { border-color: #ff7a8a; }
+.checker[data-scan='failed'] .sheet .state { color: #ffb0ba; -webkit-line-clamp: 6; }
 .checker[data-scan='pressed'] .burger, .checker[data-scan='found'] .burger { opacity: 1; color: var(--frost); }
 .checker[data-scan='failed'] .burger { opacity: 1; color: #ff7a8a; }
 @keyframes shake { 20%, 60% { translate: -9px 0; } 40%, 80% { translate: 9px 0; } }

@@ -17,11 +17,14 @@ mod runes;
 #[cfg(any(target_os = "macos", windows))]
 mod update;
 #[tauri::command]
-fn diagnostics() -> serde_json::Value {
+fn diagnostics(app: tauri::AppHandle) -> serde_json::Value {
     #[cfg(any(target_os = "macos", windows))]
-    return serde_json::json!({"supported":true,"message":engine::status(),"allowed":platform::permitted(),"enabled":engine::enabled(),"snapshot":pricing::info()});
+    return serde_json::json!({"supported":true,"message":engine::status(),"allowed":platform::permitted(),"enabled":engine::enabled(),"version":app.package_info().version.to_string(),"snapshot":pricing::info()});
     #[cfg(not(any(target_os = "macos", windows)))]
-    serde_json::json!({"supported":false,"message":"Захват пока недоступен"})
+    {
+        let _ = app;
+        serde_json::json!({"supported":false,"message":"Захват пока недоступен"})
+    }
 }
 fn main() {
     let builder = tauri::Builder::default();
