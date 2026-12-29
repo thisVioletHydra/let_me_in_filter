@@ -58,7 +58,7 @@
           <div class="actions">
             <button type="button" :disabled="!past.length" title="Отменить последнее действие" @click="undo"><Undo2 :size="17" /> Шаг назад</button>
             <button type="button" :class="{ primary: lost }" title="Выбросить и начать с новой базы" @click="start(preset)"><Trash2 :size="17" /> Выбросить</button>
-            <span class="cost">≈ <Money unit="Divine">{{ amount(materials) }}</Money><template v-if="baseCost"> + базы <Money unit="Divine">{{ amount(baseCost) }}</Money></template></span>
+            <span class="cost">≈ <Money unit="Divine">{{ amount(materials) }}</Money><template v-if="price"> + база <Money unit="Divine">{{ amount(price) }}</Money></template><small v-if="attempts > 1">всего <Money unit="Divine">{{ amount(burned + materials + price * attempts) }}</Money></small><small v-if="attempts > 1">попыток {{ attempts }}</small></span>
           </div>
         </div>
 
@@ -68,7 +68,7 @@
         <ResourcePanel class="resources" :omens="omens" :wanted="wanted" :fires="fires" :fired="fired" :held="held" :bones="bones" :sprite-for="spriteFor"
           @take="select" @use="use" @hover="hovered = $event" />
 
-        <CraftHistory v-model:price="basePrice" class="below" :log="log" :bill="{ total: spentTotal, attempts, rows, date: priceDate, link: baseLink }" :source="preset?.source" :note="preset?.note" :roomy="roomy" :sprite-for="spriteFor" />
+        <CraftHistory v-model:price="basePrice" class="below" :log="log" :bill="{ total: spentTotal, rows, date: priceDate, link: baseLink }" :source="preset?.source" :note="preset?.note" :roomy="roomy" :sprite-for="spriteFor" />
       </div>
     </div>
     <div v-if="held && pointer" class="hand" :style="{ transform: `translate(${pointer.x + 12}px, ${pointer.y + 12}px)` }" aria-hidden="true">
@@ -161,7 +161,7 @@ const { marked, clear, changed } = useCraftFeedback();
 
 const past = shallowRef<Snapshot[]>(saved?.past ?? []);
 function remember(): void {
-  past.value = [...past.value, { item: item.value, at: at.value, omens: [...omens.value], spent: { ...spent.value }, log: log.value, attempts: attempts.value }];
+  past.value = [...past.value, { item: item.value, at: at.value, omens: [...omens.value], spent: { ...spent.value }, log: log.value, attempts: attempts.value, burned: burned.value }];
 }
 function undo(): void {
   forget();
@@ -175,6 +175,7 @@ function undo(): void {
   spent.value = last.spent;
   log.value = last.log;
   attempts.value = last.attempts;
+  burned.value = last.burned ?? 0;
   message.value = '';
   ok.value = true;
   follow();
@@ -191,17 +192,21 @@ function fresh(): void {
   ok.value = true;
 }
 function start(next: Preset | undefined): void {
-  // Trashed attempts stay in the bill until another preset is chosen.
   if (preset.value?.id !== next?.id) {
-    spent.value = {};
-    log.value = [];
     attempts.value = 1;
+    burned.value = 0;
     past.value = [];
   } else {
-    // A thrown away item can be taken back too.
+    // A thrown away item can be taken back too, with its bill.
     remember();
-    attempts.value++;
+    // The new item starts at zero; what the thrown ones cost stays in the small total.
+    if (spentTotal.value) {
+      attempts.value++;
+      burned.value += log.value.at(-1)?.total ?? 0;
+    }
   }
+  spent.value = {};
+  log.value = [];
   preset.value = next;
   fresh();
   follow();
@@ -260,7 +265,7 @@ function spend(names: string[], got?: string): void {
     log.value = [...log.value, { name, total: (log.value.at(-1)?.total ?? 0) + (priceOf(name) ?? 0), ...name === names[0] && got ? { got } : {} }];
   }
 }
-// Every thing used, thrown away attempts included, with the running bill.
+// Every thing used on this item, with the running bill.
 const log = shallowRef<{ name: string, total: number, got?: string }[]>(saved?.log ?? []);
 function advance(used: string): void {
   const current = step.value;
@@ -352,13 +357,14 @@ function take(index: number): void {
 }
 
 const attempts = ref(saved?.attempts ?? 1);
+const burned = ref(saved?.burned ?? 0);
 const basePrice = ref<number | undefined>(saved?.basePrice);
 keepCraft(() => ({
   preset: preset.value?.id, cls: cls.value, baseIndex: baseIndex.value, level: level.value,
-  item: item.value, at: at.value, omens: omens.value, spent: spent.value, log: log.value, attempts: attempts.value, past: past.value,
+  item: item.value, at: at.value, omens: omens.value, spent: spent.value, log: log.value, attempts: attempts.value, burned: burned.value, past: past.value,
   held: held.value, tab: tab.value, query: query.value, message: message.value, ok: ok.value, basePrice: basePrice.value,
 }));
-const baseCost = computed(() => (Number(basePrice.value) || 0) * attempts.value);
+const price = computed(() => Number(basePrice.value) || 0);
 const baseLink = computed(() => purchaseLink({ label: item.value.base.name, type: item.value.base.name, price: '' }));
 </script>
 
@@ -376,7 +382,8 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .term, .item :deep(.mod-term) { text-decoration: underline dashed; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: help; }
 .reveal small { display: block; color: var(--muted); }
-.cost { margin-left: auto; overflow: hidden; color: var(--muted); white-space: nowrap; }
+.cost small { display: block; font-size: 11px; }
+.cost { margin-left: auto; line-height: 1.15; overflow: hidden; color: var(--muted); white-space: nowrap; }
 .modes { position: relative; flex-wrap: nowrap; align-items: center; }
 .modes > button { flex: none; white-space: nowrap; }
 .picker { min-width: 0; }
@@ -444,7 +451,7 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .reveal { display: grid; gap: 6px; margin-top: 10px; }
 .reveal button { color: #8fe08f; }
 .reveal .again { color: var(--text); }
-.actions { display: flex; min-height: 40px; margin-top: 8px; justify-content: flex-start; align-items: center; gap: 10px; }
+.actions { display: flex; height: 46px; margin-top: 8px; justify-content: flex-start; align-items: center; gap: 10px; }
 .actions button.primary { border-color: #e8956a; color: #e8956a; }
 .actions button:disabled { opacity: .4; cursor: default; }
 .actions button { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }

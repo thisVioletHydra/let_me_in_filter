@@ -5,7 +5,7 @@ import { watch } from 'vue';
 import type { Item } from '../../studio/crafting-sim/item.ts';
 
 // What one step back restores. Items are never changed in place, so keeping them is enough.
-export type Snapshot = { item: Item, at: number, omens: string[], spent: Record<string, number>, log: { name: string, total: number }[], attempts: number };
+export type Snapshot = { item: Item, at: number, omens: string[], spent: Record<string, number>, log: { name: string, total: number }[], attempts: number, burned?: number };
 
 export type CraftSession = Snapshot & {
   past: Snapshot[], preset: string | undefined, cls: string, baseIndex: number, level: number,

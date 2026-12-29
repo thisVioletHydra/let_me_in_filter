@@ -12,7 +12,7 @@
     <div class="spending">
       <LevelChart title="Потрачено, divine" :height="roomy ? 150 : 160" :width="roomy ? 230 : 720" :labels="line.map((_, index) => String(index))" :series="[{ tone: 'chosen', values: line }]" :tip="tip" />
       <details v-if="bill.total" class="note" :open="!roomy">
-        <summary>Расчёт: {{ bill.total }} шт., баз {{ bill.attempts }}</summary>
+        <summary>Расчёт: {{ bill.total }} шт.</summary>
         <p v-for="row in bill.rows" :key="row.name"><span class="term" :data-peek="row.name">{{ row.name }}</span> ×{{ row.count }}: <Money v-if="row.cost !== undefined" unit="Divine">{{ amount(row.cost) }}</Money><template v-else>цены нет, в сумму не входит</template></p>
         <label>Цена одной базы, divine <input v-model.number="price" type="number" min="0" step="0.1"></label>
         <p><a :href="bill.link" target="_blank" rel="noopener">Цена базы на трейде<TradeMark /></a></p>
@@ -33,7 +33,7 @@ import { amount } from './craft-bill.ts';
 
 const props = defineProps<{
   log: { name: string, total: number, got?: string }[],
-  bill: { total: number, attempts: number, rows: { name: string, count: number, cost: number | undefined }[], date: string, link: string },
+  bill: { total: number, rows: { name: string, count: number, cost: number | undefined }[], date: string, link: string },
   source: { label: string, url: string } | undefined, note: string | undefined, roomy: boolean, spriteFor: (name: string) => string | undefined,
 }>();
 const price = defineModel<number | undefined>('price');
