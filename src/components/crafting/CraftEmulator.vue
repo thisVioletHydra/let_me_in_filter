@@ -1,5 +1,5 @@
 <template>
-  <section class="emulator" aria-labelledby="emulator-title" @pointerdown="leavePicker" @pointermove="track" @pointerleave="pointer = undefined" @keydown.esc="release" @contextmenu="held && ($event.preventDefault(), release())">
+  <section class="emulator" @dragstart="keepPictures" aria-labelledby="emulator-title" @pointerdown="leavePicker" @pointermove="track" @pointerleave="pointer = undefined" @keydown.esc="release" @contextmenu="held && ($event.preventDefault(), release())">
     <div class="inner page-body">
       <header class="page-head chips modes">
         <h1 id="emulator-title">Крафт</h1>
@@ -28,7 +28,7 @@
               <p v-if="item.enchant" class="enchant">{{ item.enchant }}</p>
               <p v-for="(line, index) in item.base.implicits" :key="line" class="implicit"><ModTerm :en="line" :ru="item.base.implicitsRu[index] || line" /></p>
               <ul>
-                <li v-for="(mod, index) in item.mods" :key="index" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted }">
+                <li v-for="(mod, index) in ordered" :key="index" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted }">
                   <ModTier class="affix" :data="data" :item="item" :mod="mod" />
                   <button v-if="mod.hidden" type="button" class="hidden-mod" @click.stop="open" @contextmenu.prevent.stop="open">Скрытое свойство: открыть</button>
                   <ModTerm v-else :en="modText(item, mod)" :ru="modText(item, mod, mod.ru ?? mod.text)" />
@@ -101,6 +101,7 @@
     </div>
     <div v-if="held && pointer" class="hand" :style="{ transform: `translate(${pointer.x + 12}px, ${pointer.y + 12}px)` }" aria-hidden="true">
       <img v-if="spriteFor(held)" :src="spriteFor(held)" alt=""><span v-else>{{ held }}</span>
+      <small>Shift: кидать подряд</small>
     </div>
   </section>
 </template>
@@ -131,10 +132,11 @@ import Money from '../shared/Money.vue';
 import CraftResult from './CraftResult.vue';
 import ModTier from './ModTier.vue';
 import { useOmenFeedback } from './omen-feedback.ts';
-import { useCursorHold } from './cursor-hold.ts';
+import { keepPictures, useCursorHold } from './cursor-hold.ts';
 import OmenPanel from './OmenPanel.vue';
 import StepRibbon from './StepRibbon.vue';
 import TradeMark from '../shared/TradeMark.vue';
+import { amount, useCraftBill } from './craft-bill.ts';
 import { lineKey, useCraftFeedback } from './craft-feedback.ts';
 import { choose, reveal } from '../../studio/crafting-sim/reveal.ts';
 import { keepCraft, readCraft } from './craft-session.ts';
@@ -180,6 +182,7 @@ const item = shallowRef<Item>(saved?.item ?? newItem(bases.value[baseIndex.value
 const held = ref(saved?.held ?? '');
 const omens = ref<string[]>(saved?.omens ?? []);
 const spent = ref<Record<string, number>>(saved?.spent ?? {});
+const { priceOf, spentTotal, rows, materials, priceDate } = useCraftBill(() => props.market, spent);
 const message = ref(saved?.message ?? '');
 const ok = ref(saved?.ok ?? true);
 const { marked, clear, changed } = useCraftFeedback();
@@ -261,6 +264,7 @@ const shown = computed(() => {
   return tabs.value.find(entry => entry.name === tab.value)!.list;
 });
 
+const ordered = computed(() => [...item.value.mods].sort((a, b) => a.affix.localeCompare(b.affix)));
 const step = computed(() => preset.value?.steps[at.value]);
 const wanted = computed(() => step.value === undefined ? [] : [step.value.use, ...step.value.omens ?? []]);
 const lost = computed(() => preset.value === undefined ? undefined : brick(data, item.value, preset.value, at.value));
@@ -271,7 +275,8 @@ function follow(): void {
   if (found)
     tab.value = found.name;
   query.value = '';
-  held.value = '';
+  // With Shift the hand stays full while the next step asks for the same thing.
+  held.value = held.value === name ? name : '';
 }
 
 const pointer = shallowRef<{ x: number, y: number }>();
@@ -295,7 +300,6 @@ function spend(names: string[]): void {
     log.value = [...log.value, { name, total: (log.value.at(-1)?.total ?? 0) + (priceOf(name) ?? 0) }];
   }
 }
-const priceOf = (name: string) => props.market?.quotes.find(quote => quote.name === name)?.divines;
 // Every thing used, thrown away attempts included, with the running bill.
 const log = shallowRef<{ name: string, total: number }[]>(saved?.log ?? []);
 // The line starts at zero, so the chart keeps its place before the first use.
@@ -393,13 +397,6 @@ function take(index: number): void {
   advance('reveal');
 }
 
-const spentTotal = computed(() => Object.values(spent.value).reduce((sum, count) => sum + count, 0));
-const rows = computed(() => Object.entries(spent.value).map(([name, count]) => {
-  const price = priceOf(name);
-
-  return { name, count, cost: price === undefined ? undefined : price * count };
-}));
-const materials = computed(() => rows.value.reduce((sum, row) => sum + (row.cost ?? 0), 0));
 const attempts = ref(saved?.attempts ?? 1);
 const basePrice = ref<number | undefined>(saved?.basePrice);
 keepCraft(() => ({
@@ -408,8 +405,6 @@ keepCraft(() => ({
   held: held.value, tab: tab.value, query: query.value, message: message.value, ok: ok.value, basePrice: basePrice.value,
 }));
 const baseCost = computed(() => (Number(basePrice.value) || 0) * attempts.value);
-const amount = (value: number) => value.toLocaleString('ru', { maximumFractionDigits: value < 1 ? 3 : 1 });
-const priceDate = computed(() => props.market === undefined ? '' : new Date(props.market.fetchedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }));
 const baseLink = computed(() => purchaseLink({ label: item.value.base.name, type: item.value.base.name, price: '' }));
 </script>
 
@@ -485,8 +480,8 @@ details input { width: 90px; }
 .meta { color: var(--muted); font-size: 12.5px; }
 .implicit { padding-bottom: 6px; border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, transparent, #c99d6099, transparent) 1; color: #c6ceff; }
 .item ul { margin: 6px 0; padding: 0; list-style: none; }
-.item li { position: relative; padding: 1px 28px; color: #a9b4ff; white-space: pre-line; }
-.item li .affix { position: absolute; left: 0; }
+.item li { position: relative; padding: 2px 100px 2px 6px; color: #a9b4ff; white-space: pre-line; }
+.item li .affix { position: absolute; top: 50%; right: 0; width: 96px; transform: translateY(-50%); }
 .item li.fractured { color: #c9b98b; }
 .item li.desecrated { color: #8fe08f; }
 .item li.crafted:not(.fractured) { color: #b4d8ff; }
@@ -518,6 +513,7 @@ details input { width: 90px; }
 .reveal { position: absolute; inset: auto 8px 8px; max-height: calc(100% - 16px); overflow: auto; }
 .hand { position: fixed; top: 0; left: 0; z-index: 30; pointer-events: none; }
 .hand img { width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 2px 6px #000a); }
+.hand small { display: block; width: max-content; margin-top: 2px; padding: 2px 8px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panel); color: var(--text); font-size: 11.5px; }
 .hand span { padding: 3px 8px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panel); font-size: 12px; white-space: nowrap; }
 /* Quiet answers only: no flashes, nothing scales or shakes. */
 .item li { transition: color .9s; }

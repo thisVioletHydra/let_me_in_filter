@@ -19,3 +19,9 @@ export function useCursorHold(held: Ref<string>): (keep: boolean) => void {
 
   return thrown;
 }
+
+// Pictures are not for dragging away; currency buttons are, and they are not pictures.
+export function keepPictures(event: DragEvent): void {
+  if (event.target instanceof HTMLImageElement)
+    event.preventDefault();
+}

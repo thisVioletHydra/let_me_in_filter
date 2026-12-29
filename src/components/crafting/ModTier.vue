@@ -1,22 +1,34 @@
 <template>
-  <small :class="{ top: found?.tier === 1, high: found && found.tier > 1 && found.tier <= 3 }" :title="found ? tierHint(found, item.level) : undefined">{{ affix }}{{ found?.tier }}</small>
+  <small :class="[mod.affix, { top: found?.tier === 1, weak: found && found.tier > 3 }]" :title="found ? tierHint(found, item.level) : undefined">
+    <b>{{ mod.affix === 'p' ? 'P' : 'S' }}{{ found?.tier }}</b>
+    <span class="ranges"><span v-for="(entry, index) in ranges" :key="index">[{{ entry }}]</span></span>
+  </small>
 </template>
 
 <script setup lang="ts">
-// Prefix or suffix with its tier: the first one stands out, weak ones stay dim.
+// The mark of the trade site: P red or S blue with the tier, and the values that tier rolls.
 import { computed } from 'vue';
 
+import { range } from '../../studio/crafting-sim/item.ts';
 import type { CraftData } from '../../studio/crafting-sim/data.ts';
 import type { Item, Mod } from '../../studio/crafting-sim/item.ts';
 import { tierHint, tierOf } from '../../studio/crafting-sim/tiers.ts';
 
 const props = defineProps<{ data: CraftData, item: Item, mod: Mod }>();
-const affix = computed(() => props.mod.affix === 'p' ? 'P' : 'S');
 const found = computed(() => tierOf(props.data, props.item, props.mod));
+// A line without a tier (essence, desecrated) still shows what it rolls.
+const ranges = computed(() => found.value?.ranges ?? [...props.mod.text.matchAll(range)].map(([, low, high]) => `${low}—${high}`));
 </script>
 
 <style scoped>
-small { min-width: 26px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: left; cursor: help; opacity: .65; }
-small.high { color: var(--text); opacity: 1; }
-small.top { color: var(--gold); font-weight: 800; opacity: 1; }
+small { display: inline-flex; align-items: center; justify-content: flex-start; gap: 5px; font-size: 12.5px; font-variant-numeric: tabular-nums; line-height: 1.15; text-align: left; white-space: nowrap; cursor: help; }
+b { min-width: 24px; font-size: 13.5px; font-weight: 800; }
+.p b { color: #ff7a7a; }
+.s b { color: #6fb8ff; }
+.ranges { display: flex; flex-direction: column; color: var(--text); }
+.weak .ranges { color: var(--muted); }
+.weak b { opacity: .7; }
+/* The first tier stands out in gold, whichever side it is on. */
+.top { margin-left: -4px; padding-left: 4px; border-radius: 6px; background: #d9a5202e; box-shadow: inset 0 0 0 1px var(--gold); }
+.top .ranges { color: var(--gold); font-weight: 700; }
 </style>
