@@ -34,7 +34,7 @@ const emit = defineEmits<{ take: [name: string], use: [name: string], hover: [na
 const tab = defineModel<string>('tab', { required: true });
 const query = defineModel<string>('query', { required: true });
 
-// A large window keeps quality and the socketables in sight below the two big groups.
+// A large window keeps the socketables and, at the bottom, quality in sight below the two big groups.
 const below = ['Качество', ...socketNames];
 const socket = ref('Руны');
 watch(tab, (name) => {
@@ -55,8 +55,8 @@ const sections = computed(() => {
 
     return [
       { name: opened.value, kind: 'named', list: top },
-      { name: quality.name, kind: 'icons', list: found(quality.list) },
       { name: shown.name, kind: 'icons rest', chips: sockets, list: found(text ? sockets.flatMap(entry => entry.list) : shown.list) },
+      { name: quality.name, kind: 'icons', list: found(quality.list) },
     ];
   }
   // The search of the tabbed view looks everywhere, the side column included.

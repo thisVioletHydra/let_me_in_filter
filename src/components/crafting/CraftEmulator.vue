@@ -23,7 +23,7 @@
         <div class="side">
           <div class="stage">
             <article class="item" :class="[item.rarity, { gone: item.destroyed }]" tabindex="0" aria-label="Предмет: применить выбранное" @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
-              <img v-if="art" class="art" :src="`${baseUrl}base-art/${art}`" alt="" draggable="false">
+              <div v-if="art" class="halo" aria-hidden="true"><img class="art" :src="`${baseUrl}base-art/${art}`" alt="" draggable="false"></div>
               <h2><ModTerm v-if="item.base.ru" :en="item.base.name" :ru="item.base.ru" /><template v-else>{{ item.base.name }}</template></h2>
               <p class="meta"><b class="rarity">{{ rarityNames[item.rarity] }}</b><b v-if="item.corrupted" class="corrupted"> · осквернён</b> · Item Level {{ item.level }}<template v-if="item.quality || item.catalyst"> · Quality <b>+{{ item.quality }}%</b> / {{ maxQuality(item) }}%</template><template v-if="item.catalyst"> · <span class="term" :data-peek="item.catalyst">{{ item.catalyst }}</span></template></p>
               <p v-if="item.enchant" class="enchant">{{ item.enchant }}</p>
@@ -44,11 +44,11 @@
               <button v-for="(option, index) in options" :key="index" type="button" @click="take(index)"><ModTier :data="data" :item="item" :mod="option" /> {{ modText(item, option) }}<small>{{ modText(item, option, option.ru ?? '') }}</small></button>
               <button v-if="omens.includes('Omen of Abyssal Echoes') && !rerolled" type="button" class="again" @click="open">Перебросить</button>
             </div>
-            <CraftResult v-else :message="message" :ok="ok" :lost="lost" :outcome="outcome" :sprite-for="spriteFor" @trash="start(preset)" />
+            <CraftResult v-else :message="message" :ok="ok" :lost="lost" :outcome="outcome" :sprite-for="icon" @trash="start(preset)" />
           </div>
 
           <div class="strip">
-            <StepRibbon v-if="preset" :steps="preset.steps" :at="at" :lost="Boolean(lost)" :sprite-for="spriteFor" />
+            <StepRibbon v-if="preset" :steps="preset.steps" :at="at" :lost="Boolean(lost)" :sprite-for="icon" />
             <div v-else class="base">
               <select v-model="cls" aria-label="Тип предмета"><option v-for="name in classes" :key="name">{{ name }}</option></select>
               <select v-model="baseIndex" aria-label="База"><option v-for="(entry, index) in bases" :key="index" :value="index">{{ entry.name }}</option></select>
@@ -63,17 +63,17 @@
           </div>
         </div>
 
-        <CurrencyBoard v-model:tab="tab" v-model:query="query" class="stash" :shelves="tabs" :extra="bones" :roomy="roomy" :held="held" :wanted="wanted" :sprite-for="spriteFor"
+        <CurrencyBoard v-model:tab="tab" v-model:query="query" class="stash" :shelves="tabs" :extra="bones" :roomy="roomy" :held="held" :wanted="wanted" :sprite-for="icon"
           @take="select" @use="use" @hover="hovered = $event" />
 
-        <ResourcePanel class="resources" :omens="omens" :wanted="wanted" :fires="fires" :fired="fired" :held="held" :bones="bones" :sprite-for="spriteFor"
+        <ResourcePanel class="resources" :omens="omens" :wanted="wanted" :fires="fires" :fired="fired" :held="held" :bones="bones" :sprite-for="icon"
           @take="select" @use="use" @hover="hovered = $event" />
 
-        <CraftHistory v-model:price="basePrice" class="below" :log="log" :bill="{ total: spentTotal, rows, date: priceDate, link: baseLink }" :source="preset?.source" :note="preset?.note" :roomy="roomy" :sprite-for="spriteFor" />
+        <CraftHistory v-model:price="basePrice" class="below" :log="log" :bill="{ total: spentTotal, rows, date: priceDate, link: baseLink }" :source="preset?.source" :note="preset?.note" :roomy="roomy" :sprite-for="icon" />
       </div>
     </div>
     <div v-if="held && pointer" class="hand" :style="{ transform: `translate(${pointer.x + 12}px, ${pointer.y + 12}px)` }" aria-hidden="true">
-      <img v-if="spriteFor(held)" :src="spriteFor(held)" alt=""><span v-else>{{ held }}</span>
+      <img v-if="icon(held)" :src="icon(held)" alt=""><span v-else>{{ held }}</span>
       <small>Shift: кидать подряд</small>
     </div>
   </section>
@@ -231,6 +231,9 @@ const resize = () => (roomy.value = large.matches);
 large.addEventListener('change', resize);
 onBeforeUnmount(() => large.removeEventListener('change', resize));
 
+// Socketables that poe.ninja has no picture of use the game's own one.
+const augmentArt = new Map(data.augments.flatMap(entry => entry.art ? [[entry.name, `${baseUrl}base-art/${entry.art}`] as const] : []));
+const icon = (name: string) => props.spriteFor(name) ?? augmentArt.get(name);
 // A craft saved by an older build has a base without a picture, so it is looked up by name.
 const art = computed(() => item.value.base.art ?? data.bases.find(base => base.name === item.value.base.name)?.art);
 const ordered = computed(() => [...item.value.mods].sort((a, b) => a.affix.localeCompare(b.affix)));
@@ -425,10 +428,25 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
   cursor: pointer;
 }
 .item:has(li, .sockets, .enchant, .corrupted, .implicit ~ .implicit) { --shade: #060916cf; }
-/* The base on the anvil, behind the words; it steps back once there is much to read. */
-.item { position: relative; isolation: isolate; }
-.art { position: absolute; z-index: -1; top: 205px; left: 50%; max-width: 70%; max-height: 190px; transform: translate(-50%, -50%); filter: drop-shadow(0 6px 14px #000c); pointer-events: none; }
-.item:has(li, .sockets, .enchant, .corrupted, .implicit ~ .implicit) .art { opacity: .3; }
+/* The base itself in a soft halo of its rarity, behind the words; it steps back once there is much to read.
+   The anvil of the card's background is left for a base without a picture. */
+.item { position: relative; isolation: isolate; --halo: #cfd6e6; }
+.item.magic { --halo: #6f7bff; }
+.item.rare { --halo: #f0cf55; }
+.item.unique { --halo: #e07a35; }
+.item:has(.corrupted) { --halo: #e0453f; }
+.item:has(.art) { background: #070a18; }
+.halo { position: absolute; z-index: -1; top: 215px; left: 50%; width: 270px; height: 270px; transform: translate(-50%, -50%); pointer-events: none; }
+.halo::before, .halo::after { content: ''; position: absolute; inset: 0; border-radius: 50%; }
+.halo::before { background: radial-gradient(circle, color-mix(in srgb, var(--halo) 46%, transparent), color-mix(in srgb, var(--halo) 16%, transparent) 42%, transparent 68%); animation: breathe 5s ease-in-out infinite; }
+.halo::after { inset: 34px; border: 1px solid color-mix(in srgb, var(--halo) 34%, transparent); box-shadow: 0 0 0 14px color-mix(in srgb, var(--halo) 5%, transparent); }
+.art { position: absolute; top: 50%; left: 50%; z-index: 1; max-width: 190px; max-height: 210px; min-width: 96px; object-fit: contain; transform: translate(-50%, -50%); filter: brightness(1.3) drop-shadow(0 0 2px color-mix(in srgb, var(--halo) 80%, transparent)) drop-shadow(0 6px 12px #000c); }
+.item:has(li, .sockets, .enchant, .implicit ~ .implicit) .art { opacity: .4; }
+.item:has(li, .sockets, .enchant, .implicit ~ .implicit) .halo { opacity: .55; }
+@keyframes breathe { 50% { opacity: .65; transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) {
+  .halo::before { animation: none; }
+}
 .item.magic { --rim: #8888ff; }
 .item.rare { --rim: #e6d36a; }
 .item.unique { --rim: #af6025; }

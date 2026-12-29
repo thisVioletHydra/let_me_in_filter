@@ -92,7 +92,7 @@ const essences = Object.entries(descriptions as Record<string, { stats: string[]
 const augments = Object.entries(rawAugments).filter(([, augment]) => augment.categories).flatMap(([id, augment]) => {
   const name = rawBases[id]?.name;
 
-  return name && !name.startsWith('[') ? [{ name, kind: augment.type_id, effects: Object.entries(augment.categories).map(([on, value]) => ({ on, text: (value.stat_text ?? []).map(plain).join('\n'), ru: augmentsRu[id]?.categories?.[on]?.stat_text?.map(plain).join('\n') })) }] : [];
+  return name && !name.startsWith('[') ? [{ name, kind: augment.type_id, art: artOf(rawBases[id]?.visual_identity?.dds_file), effects: Object.entries(augment.categories).map(([on, value]) => ({ on, text: (value.stat_text ?? []).map(plain).join('\n'), ru: augmentsRu[id]?.categories?.[on]?.stat_text?.map(plain).join('\n') })) }] : [];
 });
 
 const artFolder = new URL('../../../public/base-art/', import.meta.url);
