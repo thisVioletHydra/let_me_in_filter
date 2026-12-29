@@ -23,13 +23,14 @@
       <div class="bench" :class="{ roomy }">
         <div class="side">
           <div class="stage">
-            <article class="item" :class="[item.rarity, { gone: item.destroyed }]" tabindex="0" aria-label="Предмет: применить выбранное" @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
+            <article class="item" :class="[item.rarity, { gone: item.destroyed, socketed: item.sockets.length }]" tabindex="0" aria-label="Предмет: применить выбранное" @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
               <div v-if="art" class="halo" aria-hidden="true"><img class="art" :src="`${baseUrl}base-art/${art}`" alt="" draggable="false"></div>
               <h2><ModTerm v-if="item.base.ru" :en="item.base.name" :ru="item.base.ru" /><template v-else>{{ item.base.name }}</template></h2>
               <p class="meta"><b class="rarity">{{ rarityNames[item.rarity] }}</b><b v-if="item.corrupted" class="corrupted"> · осквернён</b> · Item Level {{ item.level }}<template v-if="item.quality || item.catalyst"> · Quality <b>+{{ item.quality }}%</b> / {{ maxQuality(item) }}%</template><template v-if="item.catalyst"> · <span class="term" :data-peek="item.catalyst">{{ item.catalyst }}</span></template></p>
               <ItemStats :data="data" :item="item" />
               <p v-if="item.enchant" class="enchant">{{ item.enchant }}</p>
               <p v-for="(line, index) in item.base.implicits" :key="line" class="implicit"><ModTerm :en="line" :ru="item.base.implicitsRu[index] || line" /></p>
+              <ItemSockets :data="data" :item="item" :held="held" :sprite-for="icon" @put="(name, socket, keep) => use(name, keep, socket)" />
               <ul>
                 <li v-for="(mod, index) in ordered" :key="index" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted }">
                   <ModTier class="affix" :data="data" :item="item" :mod="mod" />
@@ -37,7 +38,6 @@
                   <ModTerm v-else :en="modText(item, mod)" :ru="modText(item, mod, mod.ru ?? mod.text)" />
                 </li>
               </ul>
-              <p v-if="item.sockets.length" class="sockets"><span v-for="(rune, index) in item.sockets" :key="index" :data-peek="rune ?? undefined" :class="{ term: rune }">{{ rune ?? 'пустое гнездо' }}</span></p>
               <p v-if="item.sanctified" class="corrupted">Sanctified</p>
               <p v-if="item.mirrored" class="corrupted">Mirrored</p>
               <p v-if="item.destroyed" class="corrupted">Уничтожен</p>
@@ -107,6 +107,7 @@ import CraftResult from './CraftResult.vue';
 import ModTier from './ModTier.vue';
 import { useOmenFeedback } from './omen-feedback.ts';
 import { keepPictures, useCursorHold, usePointer } from './cursor-hold.ts';
+import ItemSockets from './ItemSockets.vue';
 import ItemStats from './ItemStats.vue';
 import GearToggles from './GearToggles.vue';
 import CraftHistory from './CraftHistory.vue';
@@ -293,7 +294,7 @@ const { hovered, fires, fired, outcome, forget, thrown } = useOmenFeedback(data,
 
 const afterThrow = useCursorHold(held);
 
-function use(name: string, keep = false): void {
+function use(name: string, keep = false, socket?: number): void {
   if (name === '')
     return;
   if (lost.value !== undefined) {
@@ -313,7 +314,7 @@ function use(name: string, keep = false): void {
       return;
     }
   }
-  const result = apply(data, item.value, name, omens.value);
+  const result = apply(data, item.value, name, omens.value, undefined, socket);
   forget();
   ok.value = result.ok;
   message.value = result.message;
@@ -434,7 +435,7 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
   text-shadow: 0 1px 3px #000;
   cursor: pointer;
 }
-.item:has(li, .sockets, .enchant, .corrupted, .implicit ~ .implicit) { --shade: #060916cf; }
+.item:has(li, .enchant, .corrupted, .implicit ~ .implicit) { --shade: #060916cf; }
 /* The base itself in a soft halo of its rarity, behind the words; it steps back once there is much to read.
    The anvil of the card's background is left for a base without a picture. */
 .item { position: relative; isolation: isolate; --halo: #cfd6e6; }
@@ -479,8 +480,10 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .hidden-mod { border-color: #4c8a4c; color: #8fe08f; }
 .enchant { color: #b4b4ff; }
 .corrupted { color: #e05a5a; font-weight: 700; }
-.sockets { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
-.sockets span { padding: 2px 10px; border: 1px solid var(--stroke); border-radius: 999px; font-size: 12px; }
+/* Room for the column of sockets at the left edge, so it covers no words. */
+.item.socketed { padding-left: 58px; padding-right: 8px; }
+.item.socketed ul { margin: 2px 0; font-size: 12.5px; line-height: 1.3; }
+.item.socketed li { padding-right: 92px; }
 .reveal { display: grid; gap: 6px; margin-top: 10px; }
 .reveal button { color: #8fe08f; }
 .reveal .again { color: var(--text); }

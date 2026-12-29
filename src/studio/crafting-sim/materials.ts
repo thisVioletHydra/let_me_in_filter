@@ -2,6 +2,7 @@
 import { armours, casterWeapons, fits, jewellery, martial } from './data.ts';
 import type { CraftData } from './data.ts';
 import { catalysts, maxQuality, pick, remove, roll, room, side } from './item.ts';
+import { isBound } from './bound.ts';
 import type { Item, Random, Result } from './item.ts';
 
 const qualityCurrency: Record<string, string[]> = { 'Blacksmith\'s Whetstone': martial, 'Arcanist\'s Etcher': casterWeapons, 'Armourer\'s Scrap': armours };
@@ -9,7 +10,7 @@ const infusers: Record<string, string[]> = { 'Vaal Catalysing Infuser': jeweller
 const bones: Record<string, string[]> = { Jawbone: [...martial, ...casterWeapons, 'Quiver'], Rib: armours, Collarbone: [...jewellery, 'Belt'] };
 const elements: Record<string, string> = { 'Blazing Flux': 'Fire', 'Chilling Flux': 'Cold', 'Crackling Flux': 'Lightning' };
 
-export function applyOther(data: CraftData, source: Item, name: string, omens: string[], random: Random): Result {
+export function applyOther(data: CraftData, source: Item, name: string, omens: string[], random: Random, socket?: number): Result {
   const item = structuredClone(source);
   const used: string[] = [];
   const fail = (message: string): Result => ({ item: source, message, ok: false, used: [] });
@@ -132,8 +133,16 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
       return fail('Это не вставить в такой предмет.');
     if (item.sockets.length === 0)
       return fail('Нет гнезда: сначала Artificer\'s Orb.');
-    const empty = item.sockets.indexOf(null);
-    item.sockets[empty < 0 ? 0 : empty] = name;
+    // Without a chosen socket only an empty one is filled: nothing is replaced unasked.
+    const target = socket ?? item.sockets.indexOf(null);
+    if (target < 0)
+      return fail('Пустых гнёзд нет: нажми на то гнездо, вставку в котором заменить.');
+    const old = item.sockets[target];
+    if (old && isBound(old))
+      return fail(`${old} не заменить: эта вставка остаётся в гнезде навсегда.`);
+    item.sockets[target] = name;
+    if (old)
+      return done(`${old} уничтожена, вставлено новое.`);
 
     return done('Вставлено в гнездо.');
   }

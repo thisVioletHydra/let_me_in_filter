@@ -3,6 +3,7 @@ import nodeTest from 'node:test';
 
 import json from '../../data/craft-sim.json' with { type: 'json' };
 import type { CraftData } from '../../studio/crafting-sim/data.ts';
+import { apply } from '../../studio/crafting-sim/engine.ts';
 import { newItem } from '../../studio/crafting-sim/item.ts';
 import { itemStats } from '../../studio/crafting-sim/stats.ts';
 
@@ -28,4 +29,16 @@ void nodeTest('quality and flat lines raise the defence of the base', () => {
   const chest = itemStats(data, item('Rusted Cuirass', ['+10 to Armour', '50% increased Armour']));
   assert.ok(chest?.kind === 'armour');
   assert.equal(chest.armour, Math.round(55 * 1.5 * 1.2));
+});
+
+void nodeTest('an augment goes into the chosen socket and a bound one stays', () => {
+  const sword = { ...newItem(data.bases.find(base => base.name === 'Corroded Longsword')!, 82), sockets: [null, null] as (string | null)[] };
+  const put = (item: typeof sword, name: string, socket?: number) => apply(data, item, name, [], Math.random, socket);
+  const first = put(sword, 'Iron Rune').item;
+  const full = put(first, 'Desert Rune').item;
+  assert.deepEqual(full.sockets, ['Iron Rune', 'Desert Rune']);
+  assert.equal(put(full, 'Glacial Rune').ok, false);
+  assert.deepEqual(put(full, 'Glacial Rune', 1).item.sockets, ['Iron Rune', 'Glacial Rune']);
+  assert.equal(put({ ...full, sockets: ['Passion of Aldur'] }, 'Iron Rune', 0).ok, false);
+  assert.equal(put({ ...sword, corrupted: true }, 'Iron Rune').ok, true);
 });

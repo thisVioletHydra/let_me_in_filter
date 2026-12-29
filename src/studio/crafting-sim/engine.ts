@@ -11,15 +11,22 @@ import { applyOther } from './materials.ts';
 const rarities = { normal: 'обычный', magic: 'магический', rare: 'редкий', unique: 'уникальный' };
 
 // A refusal over rarity also says what the item is now.
-export function apply(data: CraftData, source: Item, name: string, omens: string[] = [], random: Random = Math.random): Result {
-  const result = act(data, source, name, omens, random);
+export function apply(data: CraftData, source: Item, name: string, omens: string[] = [], random: Random = Math.random, socket?: number): Result {
+  const result = act(data, source, name, omens, random, socket);
   if (result.ok || !/^Нужен (?:обычный|магический|редкий)[^.]*\.$/u.test(result.message))
     return result;
 
   return { ...result, message: `${result.message.slice(0, -1)}, а этот ${rarities[source.rarity]}.` };
 }
 
-function act(data: CraftData, source: Item, name: string, omens: string[], random: Random): Result {
+function locked(data: CraftData, item: Item, name: string): boolean {
+  if (item.sanctified || item.mirrored)
+    return true;
+
+  return item.corrupted === true && data.augments.every(entry => entry.name !== name);
+}
+
+function act(data: CraftData, source: Item, name: string, omens: string[], random: Random, socket?: number): Result {
   const item = structuredClone(source);
   const used: string[] = [];
   const fail = (message: string): Result => ({ item: source, message, ok: false, used: [] });
@@ -29,7 +36,8 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
 
   if (item.destroyed)
     return fail('Предмета больше нет: выброси его и возьми новый.');
-  if (item.corrupted || item.sanctified || item.mirrored)
+  // Corruption closes the item, yet the sockets it has still take augments.
+  if (locked(data, item, name))
     return fail('Этот предмет уже нельзя изменить.');
 
   const tier = /^(Greater|Perfect) (Orb of Transmutation|Orb of Augmentation|Regal Orb|Exalted Orb|Chaos Orb)$/u.exec(name);
@@ -183,5 +191,5 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
       return fail('Perfect Flux меняет уровень умений, в эмуляторе его нет.');
   }
 
-  return applyOther(data, source, name, omens, random);
+  return applyOther(data, source, name, omens, random, socket);
 }
