@@ -19,7 +19,7 @@
         <button class="back" title="Все предметы" aria-label="Все предметы" @click="emit('back')"><ArrowLeft :size="18" /></button>
       </header>
 
-      <div class="bench">
+      <div class="bench" :class="{ roomy }">
         <div class="side">
           <div class="stage">
             <article class="item" :class="[item.rarity, { gone: item.destroyed }]" tabindex="0" aria-label="Предмет: применить выбранное" @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
@@ -62,41 +62,13 @@
           </div>
         </div>
 
-        <div class="stash">
-          <div class="chips" role="group" aria-label="Что применить">
-            <button v-for="entry in tabs" :key="entry.name" :aria-pressed="tab === entry.name" @click="tab = entry.name">{{ entry.name }}</button>
-          </div>
-          <input v-model="query" type="search" data-update-kept placeholder="Найти…" aria-label="Поиск валюты">
-          <div class="grid">
-            <button v-for="name in shown" :key="name" type="button" draggable="true" :data-peek="name" :aria-pressed="held === name"
-              :class="{ wanted: wanted.includes(name) }" @pointerenter="hovered = name" @pointerleave="hovered = ''" @click="select(name)" @dblclick="use(name)" @dragstart="$event.dataTransfer?.setData('text/plain', name)">
-              <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else :size="22" /><span class="term">{{ name }}</span>
-            </button>
-          </div>
-        </div>
+        <CurrencyBoard v-model:tab="tab" v-model:query="query" class="stash" :shelves="tabs" :extra="bones" :roomy="roomy" :held="held" :wanted="wanted" :sprite-for="spriteFor"
+          @take="select" @use="use" @hover="hovered = $event" />
 
-        <OmenPanel :on="omens" :wanted="wanted" :fires="fires" :fired="fired" :sprite-for="spriteFor" @toggle="select" />
-      </div>
+        <ResourcePanel class="resources" :omens="omens" :wanted="wanted" :fires="fires" :fired="fired" :held="held" :bones="bones" :sprite-for="spriteFor"
+          @take="select" @use="use" @hover="hovered = $event" />
 
-      <div class="below">
-        <div>
-          <div class="list">
-          <ol v-if="!preset && log.length" class="steps" :start="Math.max(1, log.length - 7)">
-            <li v-for="(entry, index) in log.slice(-8)" :key="index"><span class="term" :data-peek="entry.name">{{ entry.name }}</span></li>
-          </ol>
-          <p v-if="preset?.source || preset?.note" class="note"><template v-if="preset.source">Метод: <a :href="preset.source.url" target="_blank" rel="noopener">{{ preset.source.label }}</a>. </template>{{ preset.note }}</p>
-          </div>
-          <div class="bill">
-          <details v-if="spentTotal" class="note" open>
-            <summary>Расчёт: {{ spentTotal }} шт., баз {{ attempts }}</summary>
-            <p v-for="row in rows" :key="row.name"><span class="term" :data-peek="row.name">{{ row.name }}</span> ×{{ row.count }}: <Money v-if="row.cost !== undefined" unit="Divine">{{ amount(row.cost) }}</Money><template v-else>цены нет, в сумму не входит</template></p>
-            <label>Цена одной базы, divine <input v-model.number="basePrice" type="number" min="0" step="0.1"></label>
-            <p><a :href="baseLink" target="_blank" rel="noopener">Цена базы на трейде<TradeMark /></a></p>
-            <p v-if="priceDate">Цены poe.ninja от {{ priceDate }}.</p>
-          </details>
-          </div>
-        </div>
-        <LevelChart title="Потрачено, divine" :height="160" :labels="line.map((_, index) => String(index))" :series="[{ tone: 'chosen', values: line }]" :tip="logTip" />
+        <CraftHistory v-model:price="basePrice" class="below" :log="log" :bill="{ total: spentTotal, attempts, rows, date: priceDate, link: baseLink }" :source="preset?.source" :note="preset?.note" :roomy="roomy" :sprite-for="spriteFor" />
       </div>
     </div>
     <div v-if="held && pointer" class="hand" :style="{ transform: `translate(${pointer.x + 12}px, ${pointer.y + 12}px)` }" aria-hidden="true">
@@ -109,33 +81,33 @@
 <script setup lang="ts">
 import type { Market } from '#market/snapshot';
 
-import { ArrowLeft, ChevronDown, Gem, Trash2, Undo2 } from 'lucide-vue-next';
-import { computed, ref, shallowRef, watch } from 'vue';
+import { ArrowLeft, ChevronDown, Trash2, Undo2 } from 'lucide-vue-next';
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 
 import presets from '../../data/craft-presets.json';
 import rules from '../../data/craft-rules.json';
 import json from '../../data/craft-sim.json';
 import weights from '../../data/craft-weights.json';
-import { fits } from '../../studio/crafting-sim/data.ts';
 import type { CraftData } from '../../studio/crafting-sim/data.ts';
 import { apply } from '../../studio/crafting-sim/engine.ts';
+import { bonesFor, shelf } from '../../studio/crafting-sim/shelf.ts';
 import { brick } from '../../studio/crafting-sim/goal.ts';
 import { groupPresets } from '#studio/crafting-sim/presets';
 import type { Preset } from '#studio/crafting-sim/presets';
-import { catalysts, maxQuality, modText, newItem } from '../../studio/crafting-sim/item.ts';
+import { maxQuality, modText, newItem } from '../../studio/crafting-sim/item.ts';
 import type { Item } from '../../studio/crafting-sim/item.ts';
 import { purchaseLink } from '../farm/purchase-link.ts';
 import ModTerm from '../shared/ModTerm.vue';
-import LevelChart from '../level/LevelChart.vue';
 import Money from '../shared/Money.vue';
 import CraftResult from './CraftResult.vue';
 import ModTier from './ModTier.vue';
 import { useOmenFeedback } from './omen-feedback.ts';
 import { keepPictures, useCursorHold } from './cursor-hold.ts';
-import OmenPanel from './OmenPanel.vue';
+import CraftHistory from './CraftHistory.vue';
+import CurrencyBoard from './CurrencyBoard.vue';
+import ResourcePanel from './ResourcePanel.vue';
 import StepRibbon from './StepRibbon.vue';
-import TradeMark from '../shared/TradeMark.vue';
 import { amount, useCraftBill } from './craft-bill.ts';
 import { lineKey, useCraftFeedback } from './craft-feedback.ts';
 import { choose, reveal } from '../../studio/crafting-sim/reveal.ts';
@@ -241,28 +213,16 @@ watch([cls, baseIndex, level], () => {
   fresh();
 });
 
-const qualityNames = ['Blacksmith\'s Whetstone', 'Arcanist\'s Etcher', 'Armourer\'s Scrap', 'Vaal Catalysing Infuser', 'Vaal Blacksmith\'s Infuser', 'Vaal Armourer\'s Infuser', 'Vaal Arcanist\'s Infuser'];
-const orbs = ['Orb of Transmutation', 'Orb of Augmentation', 'Regal Orb', 'Exalted Orb', 'Chaos Orb'];
-const tabs = computed(() => {
-  const target = item.value.base.cls;
-
-  return [
-    { name: 'Сферы', list: [...orbs.flatMap(orb => [orb, `Greater ${orb}`, `Perfect ${orb}`]), 'Orb of Alchemy', 'Orb of Annulment', 'Divine Orb', 'Fracturing Orb', 'Orb of Chance', 'Vaal Orb', 'Artificer\'s Orb', 'Mirror of Kalandra', 'Blazing Flux', 'Chilling Flux', 'Crackling Flux'] },
-    { name: 'Качество', list: [...Object.keys(catalysts), ...qualityNames] },
-    { name: 'Эссенции', list: data.essences.filter(entry => entry.effects.some(effect => fits(effect.on, target))).map(entry => entry.name) },
-    { name: 'Кости', list: ['Jawbone', 'Rib', 'Collarbone'].flatMap(kind => ['Gnawed', 'Preserved', 'Ancient'].map(age => `${age} ${kind}`)) },
-    { name: 'Руны', list: data.augments.filter(entry => entry.effects.some(effect => fits(effect.on, target))).map(entry => entry.name) },
-  ];
-});
+const tabs = computed(() => shelf(data, item.value.base.cls));
+const bones = computed(() => bonesFor(item.value.base.cls));
 const tab = ref(saved?.tab ?? 'Сферы');
 const query = ref(saved?.query ?? '');
-const shown = computed(() => {
-  const text = query.value.trim().toLowerCase();
-  if (text)
-    return tabs.value.flatMap(entry => entry.list).filter(name => name.toLowerCase().includes(text));
-
-  return tabs.value.find(entry => entry.name === tab.value)!.list;
-});
+// A large window shows every group at once and keeps the history in sight.
+const large = window.matchMedia('(min-width: 1500px) and (min-height: 820px)');
+const roomy = ref(large.matches);
+const resize = () => (roomy.value = large.matches);
+large.addEventListener('change', resize);
+onBeforeUnmount(() => large.removeEventListener('change', resize));
 
 const ordered = computed(() => [...item.value.mods].sort((a, b) => a.affix.localeCompare(b.affix)));
 const step = computed(() => preset.value?.steps[at.value]);
@@ -293,23 +253,15 @@ function select(name: string): void {
     held.value = name;
 }
 
-function spend(names: string[]): void {
+function spend(names: string[], got?: string): void {
   for (const name of names) {
     spent.value[name] = (spent.value[name] ?? 0) + 1;
     // Something without a market price adds nothing to the line.
-    log.value = [...log.value, { name, total: (log.value.at(-1)?.total ?? 0) + (priceOf(name) ?? 0) }];
+    log.value = [...log.value, { name, total: (log.value.at(-1)?.total ?? 0) + (priceOf(name) ?? 0), ...name === names[0] && got ? { got } : {} }];
   }
 }
 // Every thing used, thrown away attempts included, with the running bill.
-const log = shallowRef<{ name: string, total: number }[]>(saved?.log ?? []);
-// The line starts at zero, so the chart keeps its place before the first use.
-const line = computed(() => [0, ...log.value.map(entry => entry.total)]);
-const logTip = (index: number) => {
-  const entry = log.value[index - 1];
-
-  return entry === undefined ? 'Пока ничего не потрачено' : `${index}. ${entry.name}: всего ${amount(entry.total)} divine`;
-};
-
+const log = shallowRef<{ name: string, total: number, got?: string }[]>(saved?.log ?? []);
 function advance(used: string): void {
   const current = step.value;
   const unfinished = current?.until === 'quality' && item.value.quality < maxQuality(item.value);
@@ -354,8 +306,10 @@ function use(name: string, keep = false): void {
   remember();
   changed(item.value, result.item);
   thrown(name, result.used, result.item);
+  const known = new Set(item.value.mods.map(mod => lineKey(item.value, mod)));
+  const added = result.item.mods.map(mod => lineKey(result.item, mod)).filter(line => !known.has(line));
   item.value = result.item;
-  spend([name, ...result.used]);
+  spend([name, ...result.used], added.join(', ').replace('hidden', 'скрытое свойство') || result.message);
   afterThrow(keep);
   advance(name);
 }
@@ -420,12 +374,9 @@ button[aria-pressed="true"] { border-color: var(--accent); background: var(--acc
 select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke); border-radius: 12px; background: var(--card); }
 .back { display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 999px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.steps { display: grid; gap: 4px; margin: 0; padding-left: 26px; color: var(--muted); }
 .term, .item :deep(.mod-term) { text-decoration: underline dashed; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: help; }
 .reveal small { display: block; color: var(--muted); }
 .cost { margin-left: auto; overflow: hidden; color: var(--muted); white-space: nowrap; }
-details p { margin: 4px 0; }
-details input { width: 90px; }
 .modes { position: relative; flex-wrap: nowrap; align-items: center; }
 .modes > button { flex: none; white-space: nowrap; }
 .picker { min-width: 0; }
@@ -497,19 +448,15 @@ details input { width: 90px; }
 .actions button.primary { border-color: #e8956a; color: #e8956a; }
 .actions button:disabled { opacity: .4; cursor: default; }
 .actions button { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
-.stash { display: grid; gap: 10px; }
-.grid { align-content: start; height: clamp(340px, 100dvh - 260px, 640px); padding-bottom: 22px; mask-image: linear-gradient(#000 calc(100% - 30px), transparent); display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 6px; overflow: auto; }
-.grid button { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 3px 8px; text-align: left; font-size: 12.5px; line-height: 1.25; }
-.grid button:not([aria-pressed="true"]) { background: linear-gradient(115deg, #252b42, var(--card) 68%); }
-.grid button:hover { border-color: #c49b68; }
-.grid button.wanted { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-wash); }
-.grid img { flex: none; width: 26px; height: 26px; object-fit: contain; filter: drop-shadow(0 2px 3px #0009); }
-.grid svg { flex: none; }
+.below { grid-column: 1 / -1; margin-top: 6px; }
+/* A large window: everything at once by the height of the window, nothing under the fold. */
+.inner:has(.roomy) { max-width: 1700px; padding-bottom: 8px; }
+.bench.roomy { grid-template-columns: minmax(0, 7fr) minmax(0, 11fr) 210px; grid-template-rows: auto auto minmax(0, 1fr); height: calc(100dvh - 164px); }
+.roomy .side { grid-area: 1 / 1 / 3 / 2; }
+.roomy .stash { grid-area: 1 / 2 / 4 / 3; align-self: stretch; }
+.roomy .resources { grid-area: 1 / 3; }
 /* Every block has a fixed height: nothing on the screen moves or resizes while crafting. */
 .stage { position: relative; background: none; border-color: transparent; overflow: visible; }
-.list { height: 260px; overflow: auto; }
-.bill { height: 240px; overflow: auto; }
-.below { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; margin-top: 20px; align-items: start; }
 .reveal { position: absolute; inset: auto 8px 8px; max-height: calc(100% - 16px); overflow: auto; }
 .hand { position: fixed; top: 0; left: 0; z-index: 30; pointer-events: none; }
 .hand img { width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 2px 6px #000a); }
@@ -523,8 +470,8 @@ details input { width: 90px; }
 }
 @container (max-width: 940px) {
   .bench { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
-  .bench > :last-child { grid-column: 1 / -1; }
+  .resources { grid-column: 1 / -1; }
 }
-@container (max-width: 760px) { .below, .bench { grid-template-columns: minmax(0, 1fr); } .grid { height: 300px; } .modes { flex-wrap: wrap; } .craft-version { order: 5; margin: 0; } .back { order: 6; margin-left: auto; } .picker { flex: 1 1 100%; } .picker summary { justify-content: space-between; } }
+@container (max-width: 760px) { .bench { grid-template-columns: minmax(0, 1fr); } .bench > * { grid-column: 1; } .modes { flex-wrap: wrap; } .craft-version { order: 5; margin: 0; } .back { order: 6; margin-left: auto; } .picker { flex: 1 1 100%; } .picker summary { justify-content: space-between; } }
 @media (max-width: 800px) { .emulator { grid-area: 2 / 1; } }
 </style>

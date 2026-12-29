@@ -35,15 +35,16 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 
-const { series, labels, tip, bars = false, height = 240 } = defineProps<{
+const { series, labels, tip, bars = false, height = 240, width = 720 } = defineProps<{
   title: string,
   labels: string[],
   series: { name?: string, tone: 'base' | 'chosen', values: number[] }[],
   tip: (at: number) => string,
   bars?: boolean,
   height?: number,
+  // The drawing is scaled to the column: a narrow column passes its own width to keep the numbers readable.
+  width?: number,
 }>();
-const width = 720;
 const left = 46;
 const bottom = 24;
 const active = ref<number>();
@@ -57,7 +58,7 @@ const max = computed(() => {
 });
 const step = computed(() => (width - left - 8) / labels.length);
 const barWidth = computed(() => Math.max(2, step.value * (labels.length > 20 ? .7 : .55)));
-const labelStep = computed(() => Math.ceil(labels.length / 12));
+const labelStep = computed(() => Math.ceil(labels.length / Math.min(12, width / 40)));
 const x = (at: number) => left + step.value * (at + .5);
 const y = (value: number) => height - bottom - Math.min(value, max.value) / max.value * (height - bottom - 16);
 const ticks = computed(() => [0, .25, .5, .75, 1].map(part => ({ value: max.value * part, y: y(max.value * part) })));

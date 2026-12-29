@@ -1,0 +1,70 @@
+<template>
+  <div class="board" :class="{ roomy }">
+    <div v-if="!roomy" class="chips" role="group" aria-label="Что применить">
+      <button v-for="entry in shelves" :key="entry.name" type="button" :aria-pressed="tab === entry.name" @click="tab = entry.name">{{ entry.name }}</button>
+    </div>
+    <input v-model="query" type="search" data-update-kept placeholder="Найти…" aria-label="Поиск валюты">
+    <div v-for="section in sections" :key="section.name" class="section" :class="section.kind">
+      <h2 v-if="roomy">{{ section.name }}</h2>
+      <p v-if="!section.list.length">{{ query ? 'Не найдено.' : 'Для этой базы нет.' }}</p>
+      <div v-else class="grid">
+        <button v-for="name in section.list" :key="name" type="button" draggable="true" :data-peek="name" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name) }"
+          @pointerenter="emit('hover', name)" @pointerleave="emit('hover', '')" @click="emit('take', name)" @dblclick="emit('use', name)" @dragstart="$event.dataTransfer?.setData('text/plain', name)">
+          <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else :size="22" /><span v-if="section.kind === 'named'" class="term">{{ name }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+// The currency in the middle. A small window has tabs, a large one shows every group at once.
+import { Gem } from 'lucide-vue-next';
+import { computed } from 'vue';
+
+import type { Shelf } from '../../studio/crafting-sim/shelf.ts';
+
+const props = defineProps<{ shelves: Shelf[], extra: string[], roomy: boolean, held: string, wanted: string[], spriteFor: (name: string) => string | undefined }>();
+const emit = defineEmits<{ take: [name: string], use: [name: string], hover: [name: string] }>();
+const tab = defineModel<string>('tab', { required: true });
+const query = defineModel<string>('query', { required: true });
+
+const sections = computed(() => {
+  const text = query.value.trim().toLowerCase();
+  const found = (list: string[]) => list.filter(name => name.toLowerCase().includes(text));
+  if (props.roomy)
+    return props.shelves.map(entry => ({ name: entry.name, kind: entry.name === 'Сферы' ? 'named' : entry.name === 'Руны' ? 'icons rest' : 'icons', list: found(entry.list) }));
+  // The search of the tabbed view looks everywhere, the side column included.
+  const list = text ? found([...props.shelves.flatMap(entry => entry.list), ...props.extra]) : props.shelves.find(entry => entry.name === tab.value)?.list ?? [];
+
+  return [{ name: tab.value, kind: 'named', list }];
+});
+</script>
+
+<style scoped>
+.board { display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 0; }
+button, input { font: inherit; color: inherit; border: 1px solid var(--stroke); border-radius: 12px; background: var(--card); }
+button { cursor: pointer; padding: 6px 12px; }
+button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
+input { min-width: 0; padding: 7px 10px; flex: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+h2 { margin: 0 0 4px; font-size: 13px; }
+p { margin: 0; color: var(--muted); font-size: 12px; }
+.grid { display: grid; align-content: start; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+.grid button { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 3px 8px; text-align: left; font-size: 12.5px; line-height: 1.25; }
+.grid button:not([aria-pressed="true"]) { background: linear-gradient(115deg, #252b42, var(--card) 68%); }
+.grid button:hover { border-color: #c49b68; }
+.grid button.wanted { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-wash); }
+.grid img { flex: none; width: 26px; height: 26px; object-fit: contain; filter: drop-shadow(0 2px 3px #0009); }
+.grid svg { flex: none; }
+/* A cut row fades out instead of ending mid tile. */
+.board:not(.roomy) .grid { height: clamp(340px, 100dvh - 260px, 640px); overflow: auto; padding-bottom: 22px; mask-image: linear-gradient(#000 calc(100% - 30px), transparent); }
+.roomy .named .grid { grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 4px; }
+.roomy .named .grid button { min-height: 34px; padding: 1px 6px; font-size: 12px; line-height: 1.15; }
+.icons .grid { grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 4px; }
+.icons .grid button { justify-content: center; aspect-ratio: 1; min-height: 0; padding: 2px; border-radius: 10px; }
+.icons .grid img { width: 100%; height: 100%; }
+/* Runes are many: they take the height that is left and scroll inside it. */
+.roomy .rest { display: flex; flex: 1; flex-direction: column; min-height: 96px; }
+.roomy .rest .grid { flex: 1; min-height: 0; overflow: auto; padding-bottom: 14px; scrollbar-width: thin; mask-image: linear-gradient(#000 calc(100% - 20px), transparent); }
+</style>
