@@ -1,6 +1,7 @@
 // What the card's numbers come to: the base, the local properties rolled on it and its quality.
 // Quality multiplies on its own, after the «increased» lines are summed (checked against PoE2DB uniques).
-import { augmentEffect, casterWeapons } from './data.ts';
+import { effectIn } from './unique.ts';
+import { casterWeapons } from './data.ts';
 import type { CraftData } from './data.ts';
 import { modText, range } from './item.ts';
 import type { Item } from './item.ts';
@@ -16,7 +17,7 @@ function lines(data: CraftData, item: Item): string[] {
   const runes = item.sockets.flatMap((name) => {
     const rune = data.augments.find(entry => entry.name === name);
 
-    return augmentEffect(rune, item.base.cls)?.text ?? [];
+    return effectIn(item, rune)?.text ?? [];
   });
 
   return [...item.base.implicits.map(middle), ...item.mods.filter(mod => !mod.hidden).map(mod => modText(item, mod)), ...runes]

@@ -5,12 +5,12 @@ import { pickWeighted } from './weights.ts';
 
 export type Mod = {
   affix: Affix, group: string, text: string, ru?: string, rolls: number[], level: number, tags: string[],
-  fractured?: boolean, crafted?: boolean, desecrated?: boolean, hidden?: boolean, blood?: boolean, forge?: string, options?: Mod[], rerolled?: boolean,
+  fractured?: boolean, crafted?: boolean, desecrated?: boolean, hidden?: boolean, blood?: boolean, forge?: string, unique?: boolean, vaal?: boolean, options?: Mod[], rerolled?: boolean,
 };
 export type Item = {
   base: Base, level: number, rarity: 'normal' | 'magic' | 'rare' | 'unique', mods: Mod[],
   quality: number, catalyst: string, sockets: (string | null)[], enchant?: string,
-  corrupted?: boolean, sanctified?: boolean, mirrored?: boolean, destroyed?: boolean,
+  name?: string, flavour?: string, corrupted?: boolean, sanctified?: boolean, mirrored?: boolean, destroyed?: boolean,
 };
 export type Result = { item: Item, message: string, ok: boolean, used: string[] };
 export type Random = () => number;

@@ -27,6 +27,7 @@
             <article ref="card" class="item" :class="[item.rarity, { gone: item.destroyed, socketed: item.sockets.length }]" tabindex="0" aria-label="Предмет: применить выбранное" @mousedown.prevent @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
               <div v-if="art" class="halo" aria-hidden="true"><img class="art" :src="`${baseUrl}base-art/${art}`" alt="" draggable="false"></div>
               <div ref="words" class="words">
+              <p v-if="item.name" class="named">{{ item.name }}</p>
               <h2><ModTerm v-if="item.base.ru" :en="item.base.name" :ru="item.base.ru" /><template v-else>{{ item.base.name }}</template></h2>
               <p class="meta"><b class="rarity">{{ rarityNames[item.rarity] }}</b><b v-if="item.corrupted" class="corrupted"> · осквернён</b> · Item Level {{ item.level }}<template v-if="item.quality || item.catalyst"> · Quality <b>+{{ item.quality }}%</b> / {{ maxQuality(item) }}%</template><template v-if="item.catalyst"> · <span class="term" :data-peek="item.catalyst">{{ item.catalyst }}</span></template></p>
               <ItemStats :data="data" :item="item" />
@@ -34,7 +35,7 @@
               <p v-for="(line, index) in item.base.implicits" :key="line" class="implicit"><ModTerm :en="line" :ru="item.base.implicitsRu[index] || line" /></p>
               <ItemSockets part="lines" :data="data" :item="item" :held="held" :sprite-for="icon" @put="(name, socket, keep) => use(name, keep, socket)" />
               <ul>
-                <li v-for="(mod, index) in ordered" :key="index" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted, blood: mod.blood, forge: mod.forge, target: takesLine(held, item, mod) }" @click="pickSuffix($event, mod)">
+                <li v-for="(mod, index) in ordered" :key="index" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted, blood: mod.blood, forge: mod.forge, vaal: mod.vaal, target: takesLine(held, item, mod) }" @click="pickSuffix($event, mod)">
                   <ModTier class="affix" :data="data" :item="item" :mod="shown(mod)" />
                   <button v-if="shown(mod).hidden" type="button" class="hidden-mod" @click.stop="open" @contextmenu.prevent.stop="open">Скрытое свойство: открыть</button>
                   <ModTerm v-else :class="{ peeked: mod.hidden }" :en="modText(item, shown(mod))" :ru="modText(item, shown(mod), shown(mod).ru ?? shown(mod).text)" />
@@ -44,6 +45,7 @@
               <p v-if="item.sanctified" class="corrupted">Sanctified</p>
               <p v-if="item.mirrored" class="corrupted">Mirrored</p>
               <p v-if="item.destroyed" class="corrupted">Уничтожен</p>
+              <p v-if="item.flavour" class="flavour">{{ item.flavour }}</p>
               </div>
               <ItemSockets part="row" :data="data" :item="item" :held="held" :sprite-for="icon" @put="(name, socket, keep) => use(name, keep, socket)" />
             </article>
@@ -69,7 +71,7 @@
           @take="select" @use="use" @hover="hovered = $event" />
 
         <div class="wing">
-          <ResourcePanel class="resources" :omens="omens" :wanted="wanted" :fires="fires" :fired="fired" :held="held" :bones="bones" :idols="roomy ? tabs.find(entry => entry.name === 'Идолы') : undefined" :cls="item.base.cls" :sprite-for="icon"
+          <ResourcePanel class="resources" :omens="omens" :wanted="wanted" :fires="fires" :fired="fired" :held="held" :bones="bones" :unique="item.rarity === 'unique'" :idols="roomy ? tabs.find(entry => entry.name === 'Идолы') : undefined" :cls="item.base.cls" :sprite-for="icon"
             @take="select" @use="use" @hover="hovered = $event" />
           <CurrencyBoard v-if="roomy" v-model:tab="tab" v-model:socket="socket" v-model:query="query" class="sockets" part="sockets" :shelves="tabs" :extra="bones" :cls="item.base.cls" roomy :held="held" :wanted="wanted" :sprite-for="icon"
             @take="select" @use="use" @hover="hovered = $event" />
@@ -231,8 +233,8 @@ watch([cls, baseIndex, level], () => {
   fresh();
 });
 
-const tabs = computed(() => shelf(data, item.value.base.cls));
-const bones = computed(() => boneShelf(item.value.base.cls));
+const tabs = computed(() => shelf(data, item.value.base.cls, item.value));
+const bones = computed(() => boneShelf(item.value.base.cls, item.value));
 const tab = ref(saved?.tab ?? 'Сферы');
 const socket = ref(saved?.socket ?? 'Руны');
 const query = ref(saved?.query ?? '');
@@ -466,6 +468,10 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .item.rare .rarity { color: #e6d36a; }
 .item.unique .rarity { color: #af6025; }
 .item h2 { margin: 0; font-size: 20px; color: #ffe1ac; }
+.item .named { margin: 0; font-size: 20px; font-weight: 700; color: #e07a35; }
+.item.unique li { color: #a9b4ff; }
+.item li.vaal.vaal { color: #ff6b6b; }
+.item .flavour { display: none; }
 .item.magic h2 { color: #8888ff; }
 .item.rare h2 { color: #e6d36a; }
 .item.unique h2 { color: #af6025; }

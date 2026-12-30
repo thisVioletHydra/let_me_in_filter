@@ -65,6 +65,7 @@
     {"group": "Порча", "id": "locked", "status": "не проверено", "text": "Освящённый и отзеркаленный предмет дальше не меняется.", "sources": []},
     {"group": "Веса и что не умеет проверка", "id": "weights", "status": "гайд", "text": "Игра весов свойств не публикует; эмулятор бросает по оценкам с PoE2DB, поэтому шансы и затраты приблизительные.", "sources": ["https://poe2db.tw/us/Modifiers", "https://conquestcapped.com/guides/path-of-exile-2/mod-weights/"]},
     {"group": "Веса и что не умеет проверка", "id": "emulator-guesses", "status": "не проверено", "text": "В нашем эмуляторе упрощены исходы Vaal Orb, риск инфузеров и лимит гнёзд от Artificer's Orb.", "sources": []},
-    {"group": "Веса и что не умеет проверка", "id": "emulator-gaps", "status": "не проверено", "text": "check_craft не умеет самоцветы, таблички, камни, Perfect Flux, Omen of Chance, Omen of the Ancients и омены лордов.", "sources": []}
+    {"group": "Веса и что не умеет проверка", "id": "emulator-gaps", "status": "не проверено", "text": "check_craft не умеет самоцветы, таблички, камни, Perfect Flux, Omen of Chance, Omen of the Ancients и омены лордов.", "sources": []},
+    {"group": "Порча", "id": "unique", "status": "гайд", "text": "Уникальный предмет: сферы, меняющие свойства (кроме Divine и Vaal), эссенции, кости, омены, железо и флаконы на него не действуют. Vaal Orb: ничего, значения за диапазоном (0,78–1,22), зачарование или гнездо сверх обычного (жезлы и посохи: качество до 23%); равные шансы в эмуляторе условные. Осквернённый принимает только вставки в гнёзда и Mirror of Kalandra.", "sources": ["https://maxroll.gg/poe2/resources/corruption-outcomes"]}
   ]
 }

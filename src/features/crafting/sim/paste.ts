@@ -5,6 +5,7 @@ import { augmentEffect } from './data.ts';
 import { socketLimit } from './gear.ts';
 import { maxQuality, range } from './item.ts';
 import type { Item, Mod } from './item.ts';
+import { parseUnique } from './paste-unique.ts';
 import { cutBlocks, plainLine, readBlocks, shapeOf } from './paste-blocks.ts';
 
 export type Pasted = { item: Item, unknown: string[], skipped: string[] };
@@ -145,6 +146,9 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
   const base = findBase(data, lines);
   if (base === undefined)
     return 'Не нашёл базу: в тексте должно быть английское название, например Luxurious Slippers.';
+
+  if (lines.some(line => /^Rarity:\s*Unique/iu.test(line)))
+    return parseUnique(data, base, lines);
 
   const numberOf = (pattern: RegExp) => Number(lines.map(line => pattern.exec(line)?.[1]).find(Boolean) ?? 0);
   const level = numberOf(/^Item Level:\s*(\d+)/iu) || 82;

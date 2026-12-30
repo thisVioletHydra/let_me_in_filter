@@ -5,6 +5,7 @@ import type { CraftData } from './data.ts';
 import { pickWeighted } from './weights.ts';
 import { add, catalysts, make, modText, pick, pool, remove, roll, side } from './item.ts';
 import { socketLimit } from './gear.ts';
+import { divineBeyond } from './unique.ts';
 import type { Item, Random, Result } from './item.ts';
 import { applyOther } from './materials.ts';
 
@@ -153,6 +154,16 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
     case 'Vaal Orb': {
       item.corrupted = true;
       const outcome = Math.floor(random() * 4);
+      if (item.rarity === 'unique' && outcome === 1) {
+        divineBeyond(item, random);
+
+        return done('Порча: значения переброшены, могут выйти за диапазон.');
+      }
+      if (item.rarity === 'unique' && outcome === 2 && ['Wand', 'Staff'].includes(cls)) {
+        item.quality = Math.max(item.quality, 21 + Math.floor(random() * 3));
+
+        return done(`Порча: качество ${item.quality}%.`);
+      }
       if (outcome === 1 && item.rarity === 'rare' && remove(item, random, () => true)) {
         add(data, item, random, 0);
 

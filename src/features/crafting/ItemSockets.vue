@@ -13,7 +13,7 @@
 import { Gem } from 'lucide-vue-next';
 import { computed } from 'vue';
 
-import { augmentEffect } from './sim/index.ts';
+import { effectIn } from './sim/index.ts';
 import type { CraftData, Item } from './sim/index.ts';
 import ModTerm from '#shared/components/ModTerm.vue';
 
@@ -23,7 +23,7 @@ const augmentOf = (name: string) => props.data.augments.find(entry => entry.name
 const augment = computed(() => augmentOf(props.held) !== undefined);
 // What the augments give, among the properties of the item.
 const lines = computed(() => props.item.sockets.flatMap((name, index) => {
-  const effect = name ? augmentEffect(augmentOf(name), props.item.base.cls) : undefined;
+  const effect = name ? effectIn(props.item, augmentOf(name)) : undefined;
 
   return effect ? [{ key: `${index}-${name}`, ...effect }] : [];
 }));

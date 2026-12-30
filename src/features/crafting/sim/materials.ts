@@ -1,11 +1,12 @@
 // Everything that is not an orb: quality, abyss bones, fluxes, essences and augments.
 import consumables from '../data/craft-consumables.json' with { type: 'json' };
-import { augmentEffect, fits, jewellery } from './data.ts';
+import { fits, jewellery } from './data.ts';
 import type { CraftData } from './data.ts';
 import { catalysts, maxQuality, pick, remove, roll, room, side } from './item.ts';
 import { applyVial, vialClasses } from './blood.ts';
 import { applyForge, bench, forgeItems, rawBloodstone, reforge } from './forge.ts';
 import { isBound } from './bound.ts';
+import { effectIn } from './unique.ts';
 import { transform } from './transform.ts';
 import type { Item, Random, Result } from './item.ts';
 
@@ -93,6 +94,9 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
     return done('Появилось скрытое свойство: нажми на него, чтобы открыть.');
   }
 
+  if (elements[name] && item.rarity === 'unique')
+    return fail('На уникальных не меняет.');
+
   if (elements[name]) {
     const to = elements[name];
     const from = new RegExp(`(Fire|Cold|Lightning) Resistance`, 'u');
@@ -142,7 +146,7 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
 
   const augment = data.augments.find(entry => entry.name === name);
   if (augment) {
-    const effect = augmentEffect(augment, cls);
+    const effect = effectIn(item, augment);
     if (effect === undefined)
       return fail('Это не вставить в такой предмет.');
     if (item.sockets.length === 0)

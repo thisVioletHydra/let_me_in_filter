@@ -9,6 +9,8 @@ import { forgeItems, rawBloodstone } from './forge.ts';
 import { catalysts } from './item.ts';
 import { bones as boneKinds, infusers, qualityCurrency } from './materials.ts';
 import { socketLimit } from './gear.ts';
+import type { Item } from './item.ts';
+import { effectIn } from './unique.ts';
 
 const qualityNames = [...Object.keys(qualityCurrency), ...Object.keys(infusers)];
 const { orbs, orbsSingle: single } = consumables;
@@ -67,7 +69,30 @@ function orbShelf(data: CraftData, target: string): Shelf {
   return { ...found, off: Object.fromEntries(found.hidden.map(name => [name, 'Только там, где бывают сопротивления'])) };
 }
 
-export function shelf(data: CraftData, target: string): Shelf[] {
+// A unique takes far less: the rest is not shown at all, and a corrupted one takes only augments.
+const uniqueOrbs = ['Divine Orb', 'Vaal Orb', 'Mirror of Kalandra'];
+function forUnique(shelves: Shelf[], data: CraftData, item: Item): Shelf[] {
+  const augments = new Map(data.augments.map(entry => [entry.name, entry]));
+
+  return shelves.map(({ name, list }) => {
+    if (name === 'Сферы')
+      return { name, list: list.filter(entry => item.corrupted ? entry === 'Mirror of Kalandra' : uniqueOrbs.includes(entry)) };
+    if (name === 'Качество')
+      return { name, list: item.corrupted ? [] : list };
+    if (socketNames.includes(name))
+      return { name, list: data.augments.filter(entry => item.sockets.length > 0 && effectIn(item, augments.get(entry.name))).map(entry => entry.name).filter(entry => socketKinds.find(group => group.name === name)!.kinds.includes(augments.get(entry)!.kind)) };
+
+    return { name, list: [] };
+  });
+}
+
+export function shelf(data: CraftData, target: string, item?: Item): Shelf[] {
+  const found = classShelf(data, target);
+
+  return item?.rarity === 'unique' ? forUnique(found, data, item) : found;
+}
+
+function classShelf(data: CraftData, target: string): Shelf[] {
   const essences = new Map(data.essences.map(entry => [entry.name, entry]));
   const augments = new Map(data.augments.map(entry => [entry.name, entry]));
   // Each kind of socketable has its own group; plain runes open theirs.
@@ -83,7 +108,10 @@ export function shelf(data: CraftData, target: string): Shelf[] {
   ];
 }
 
-export function boneShelf(target: string): Required<Shelf> {
+export function boneShelf(target: string, item?: Item): Required<Shelf> {
+  if (item?.rarity === 'unique')
+    return { name: 'Кости', list: [], hidden: [], off: {} };
+
   const ages = ['Gnawed', 'Preserved', 'Ancient'];
   const kindOf = (name: string) => name.split(' ')[1]!;
 

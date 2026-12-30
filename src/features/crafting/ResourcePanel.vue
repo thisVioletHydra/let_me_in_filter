@@ -1,6 +1,6 @@
 <template>
   <div class="resources">
-    <OmenPanel :cls="cls" :on="omens" :wanted="wanted" :fires="fires" :fired="fired" :sprite-for="spriteFor" @toggle="emit('take', $event)" />
+    <OmenPanel v-if="!unique" :cls="cls" :on="omens" :wanted="wanted" :fires="fires" :fired="fired" :sprite-for="spriteFor" @toggle="emit('take', $event)" />
     <fieldset v-for="group in groups" :key="group.name" class="supplies" :class="group.kind">
       <legend>{{ group.name }}</legend>
       <p v-if="!group.list.length">{{ group.kind === 'bones' ? 'Для этой базы костей нет.' : 'Для этой базы нет.' }}</p>
@@ -22,8 +22,9 @@ import OmenPanel from './OmenPanel.vue';
 
 import type { Shelf } from './sim/index.ts';
 
-const props = defineProps<{ cls: string, idols?: Shelf, omens: string[], wanted: string[], fires: string[] | undefined, fired: string[], held: string, bones: Shelf, spriteFor: (name: string) => string | undefined }>();
-const groups = computed(() => [
+const props = defineProps<{ cls: string, idols?: Shelf, omens: string[], wanted: string[], fires: string[] | undefined, fired: string[], held: string, bones: Shelf, unique?: boolean, spriteFor: (name: string) => string | undefined }>();
+// A unique takes no omens and no bones: nothing is said about them at all.
+const groups = computed(() => props.unique ? [] : [
   { ...props.bones, kind: 'bones' },
   ...props.idols ? [{ ...props.idols, kind: 'idols' }] : [],
 ]);

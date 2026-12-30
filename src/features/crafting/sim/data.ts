@@ -46,8 +46,8 @@ export function fits(phrase: string, cls: string): boolean {
 
 // Everything an augment gives an item of this class: its line for all equipment and for the kind add up.
 // Entries without a line of their own (only a «bonded» bonus) give nothing.
-export function augmentEffect(augment: Augment | undefined, cls: string): { text: string, ru: string } | undefined {
-  const found = augment?.effects.filter(entry => entry.text && fits(entry.on, cls)) ?? [];
+export function augmentEffect(augment: Augment | undefined, cls: string, also: string[] = []): { text: string, ru: string } | undefined {
+  const found = augment?.effects.filter(entry => entry.text && [cls, ...also].some(kind => fits(entry.on, kind))) ?? [];
   if (found.length === 0)
     return undefined;
 
