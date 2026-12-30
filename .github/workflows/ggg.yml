@@ -1,12 +1,8 @@
-# Заливает опубликованный фильтр в аккаунт на pathofexile2.com после каждой публикации сайта.
-# Отдельно от деплоя: отказ GGG виден красным запуском, но не мешает сайту.
+# Запасная ручная заливка фильтра в аккаунт на pathofexile2.com. Штатно это делает userscript
+# pages-data/ggg-filter.user.js из браузера владельца: вход CI общим ключом долго не живёт.
 name: Upload filter to GGG
 
 on:
-  workflow_run:
-    workflows: ["Deploy static content to Pages"]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
     inputs:
       force:
@@ -25,7 +21,7 @@ concurrency:
 
 jobs:
   upload:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    if: github.ref == 'refs/heads/main'
     # Секреты доступны только этому окружению, а оно — только ветке main.
     environment: ggg
     runs-on: ubuntu-latest

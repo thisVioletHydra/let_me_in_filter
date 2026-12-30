@@ -96,9 +96,11 @@ pnpm studio
 - `check_craft`: прогоняет шаги через движок эмулятора и говорит, какой шаг невозможен и почему.
 - `find_mods`, `find_item`: свойства базы и что делает валюта.
 
-### Ключ для заливки фильтра на GGG
+### Обновление фильтра на GGG
 
-Если «Upload filter to GGG» падает с HTTP 401, ключ пора заменить. Войдите на pathofexile2.com в приватном окне, скопируйте значение `__POEREFRESH` из Local Storage сайта (DevTools → Application, это не cookie) и выполните `node sh/ggg-upload.mjs push` (нужен [GitHub CLI](https://cli.github.com/) со входом). Затем закройте окно, не нажимая «Выйти». Команда положит ключ в секрет `GGG_REFRESH` окружения `ggg` и запустит заливку. В лог попадает только срок действия ключа.
+Фильтр в аккаунте обновляет userscript [ggg-filter.user.js](https://thisviolethydra.github.io/let_me_in_filter/ggg-filter.user.js) (`pages-data/ggg-filter.user.js`): поставьте [Tampermonkey](https://www.tampermonkey.net/), откройте ссылку и нажмите «Установить». Пока открыт pathofexile2.com, он раз в 10 минут сравнивает правила и заливает новые из готового входа вкладки. Ключи копировать не нужно.
+
+Запасной путь — ручной запуск «Upload filter to GGG»: `node sh/ggg-upload.mjs push` (нужен [GitHub CLI](https://cli.github.com/) со входом) спросит `__POEREFRESH` из Local Storage приватного окна, положит его в секрет `GGG_REFRESH` окружения `ggg` и запустит заливку.
 
 ### Проверки перед коммитом
 
