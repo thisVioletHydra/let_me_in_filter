@@ -1,12 +1,13 @@
 <template>
   <div class="history" :class="{ roomy }">
     <div class="list">
+      <h2><History :size="15" /> История</h2>
       <ol v-if="thrown.length">
         <li v-for="entry in thrown" :key="entry.number" :value="entry.number">
           <img v-if="spriteFor(entry.name)" :src="spriteFor(entry.name)" alt=""><span class="term" :data-peek="entry.name">{{ entry.name }}</span><em v-if="entry.got">→ {{ entry.got }}</em>
         </li>
       </ol>
-      <p v-else class="note">Здесь будет, что кидали и что вышло.</p>
+      <p v-else class="note">Примените валюту, чтобы увидеть результат.</p>
       <p v-if="source || note" class="note"><template v-if="source">Метод: <a :href="source.url" target="_blank" rel="noopener">{{ source.label }}</a>. </template>{{ note }}</p>
     </div>
     <div class="spending">
@@ -24,6 +25,7 @@
 
 <script setup lang="ts">
 // What was thrown and what came of it, and what that cost.
+import { History } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 import LevelChart from '../level/LevelChart.vue';
@@ -56,14 +58,23 @@ li { display: flex; align-items: center; gap: 6px; min-height: 24px; white-space
 li img { flex: none; width: 20px; height: 20px; object-fit: contain; }
 em { min-width: 0; overflow: hidden; color: var(--muted); font-style: normal; text-overflow: ellipsis; }
 .note { color: var(--muted); font-size: 12.5px; }
-.term { text-decoration: underline dashed; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: help; }
+.term { text-decoration: none; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: help; }
 a { color: var(--text); text-underline-offset: 3px; }
 p { margin: 4px 0; }
 input { width: 90px; padding: 5px 8px; border: 1px solid var(--stroke); border-radius: 10px; background: var(--card); color: inherit; font: inherit; }
 /* A large window: the throws go under the card and the money under the bones, both cells of the parent grid. */
 .history.roomy { display: contents; }
-.roomy .list { grid-area: 3 / 1; max-height: none; min-height: 0; }
-.roomy .spending { grid-area: 2 / 3 / 4 / 4; max-height: none; min-height: 0; }
-.roomy :deep(.chart) { padding: 10px; border-radius: 14px; }
+h2 { display: flex; align-items: center; gap: 7px; margin: 0 0 6px; font-size: 13px; }
+h2 svg { color: var(--accent); }
+.roomy .list { grid-area: 3 / 1; align-self: stretch; min-height: 0; padding: 10px 12px; background: var(--panel); border: 1px solid var(--stroke); border-radius: 14px; }
+li { min-height: 28px; }
+li + li { border-top: 1px solid var(--stroke); }
+.roomy .spending { grid-area: 2 / 3 / 4 / 4; align-self: stretch; min-height: 0; }
+.roomy .spending { background: var(--panel); border: 1px solid var(--stroke); border-radius: 14px; padding: 12px; }
+.roomy :deep(.chart) { padding: 0; border: 0; background: transparent; }
+.roomy :deep(.readout) { color: var(--muted); min-height: 38px; font-size: 12px; }
+.roomy summary { cursor: pointer; padding-top: 8px; border-top: 1px solid var(--stroke); }
+.roomy .note { margin-top: 8px; }
+@container (max-width: 760px) { .history { grid-template-columns: minmax(0, 1fr); } }
 .roomy :deep(.chart h2) { font-size: 13px; }
 </style>

@@ -51,7 +51,7 @@
             <CraftResult v-else :message="message" :ok="ok" :lost="lost" :outcome="outcome" :sprite-for="icon" @trash="start(preset)" />
           </div>
 
-          <div class="strip">
+          <div class="strip" :class="{ guided: preset }">
             <StepRibbon v-if="preset" :steps="preset.steps" :at="at" :lost="Boolean(lost)" :sprite-for="icon" />
             <BasePicker v-else v-model:level="level" :bases="data.bases" :current="bases[baseIndex] ?? bases[0]!" @pick="pickBase" />
           </div>
@@ -382,10 +382,10 @@ const baseLink = computed(() => purchaseLink({ label: item.value.base.name, type
 </script>
 
 <style scoped>
-.emulator { grid-area: 2 / 2 / 3 / -1; overflow: auto; scrollbar-gutter: stable; min-width: 0; min-height: 0; container-type: inline-size; color: var(--text); background: radial-gradient(ellipse at 12% 24%, #30233b77, transparent 48%), var(--well); font-size: 14px; line-height: 1.5; }
+.emulator { grid-area: 2 / 2 / 3 / -1; overflow: auto; scrollbar-width: thin; min-width: 0; min-height: 0; container-type: inline-size; color: var(--text); background: var(--well); font-size: 14px; line-height: 1.5; }
 .inner { max-width: 1320px; margin: 0 auto; padding: 14px clamp(16px, 2cqw, 32px) 64px; }
 h1 { margin: 0 8px 0 0; font-size: 22px; }
-#app .modes.page-head { justify-content: flex-start; gap: 8px; margin: 0; }
+#app .modes.page-head { justify-content: flex-start; align-items: center; gap: 8px; margin: 0; }
 a { color: var(--text); text-underline-offset: 3px; }
 button, select, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 1px solid var(--stroke); border-radius: 12px; background: var(--card); padding: 6px 12px; }
@@ -393,7 +393,8 @@ button[aria-pressed="true"] { border-color: var(--accent); background: var(--acc
 select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke); border-radius: 12px; background: var(--card); }
 .back { display: grid; place-items: center; flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 999px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.term, .item :deep(.mod-term) { text-decoration: underline dashed; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: help; }
+.item :deep(.mod-term) { text-decoration: none; }
+.item :deep(.mod-term:is(:hover, :focus-visible)) { text-decoration: underline dotted; }
 .reveal small { display: block; color: var(--muted); }
 .cost small { display: block; font-size: 11px; }
 .cost { margin-left: auto; line-height: 1.15; overflow: hidden; color: var(--muted); white-space: nowrap; }
@@ -415,14 +416,15 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 /* Clicking fast must not select the words on the card, the currency or the steps. */
 .bench { -webkit-user-select: none; user-select: none; }
 /* The same height with a recipe and without, so the buttons under it stay put. */
-.strip { height: 113px; margin-top: 8px; }
+.strip { height: 52px; margin-top: 10px; }
+.strip.guided { height: 113px; }
 .item {
   --rim: #b59261;
   --shade: transparent;
   box-sizing: border-box;
   height: max(366px, min(440px, 100dvh - 440px));
   overflow: hidden;
-  padding: 8px 14px 52px;
+  padding: 14px 14px 48px;
   border: 1px solid var(--rim);
   border-radius: 14px;
   background: linear-gradient(var(--shade), var(--shade)), #060918 url('../../assets/forge.webp') center bottom / 100% 100% no-repeat;
@@ -439,8 +441,8 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .item.rare { --halo: #f0cf55; }
 .item.unique { --halo: #e07a35; }
 .item:has(.corrupted) { --halo: #e0453f; }
-.item:has(.art) { background: #070a18; }
-.halo { position: absolute; z-index: -1; top: 215px; left: 50%; width: 270px; height: 270px; transform: translate(-50%, -50%); pointer-events: none; }
+.item:has(.art) { background: linear-gradient(180deg, color-mix(in srgb, var(--halo) 10%, var(--canvas)), transparent 32%), var(--well); }
+.halo { position: absolute; z-index: -1; top: 53%; left: 50%; width: 270px; height: 270px; transform: translate(-50%, -50%); pointer-events: none; }
 .halo::before, .halo::after { content: ''; position: absolute; inset: 0; border-radius: 50%; }
 .halo::before { background: radial-gradient(circle, color-mix(in srgb, var(--halo) 34%, transparent), color-mix(in srgb, var(--halo) 14%, transparent) 42%, transparent 68%); animation: breathe 5s ease-in-out infinite; }
 .halo::after { inset: 34px; border: 1px solid color-mix(in srgb, var(--halo) 18%, transparent); box-shadow: 0 0 0 14px color-mix(in srgb, var(--halo) 3%, transparent); }
@@ -463,7 +465,7 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .item.magic .rarity { color: #8888ff; }
 .item.rare .rarity { color: #e6d36a; }
 .item.unique .rarity { color: #af6025; }
-.item h2 { margin: 0; font-size: 18px; color: #ffe1ac; }
+.item h2 { margin: 0; font-size: 20px; color: #ffe1ac; }
 .item.magic h2 { color: #8888ff; }
 .item.rare h2 { color: #e6d36a; }
 .item.unique h2 { color: #af6025; }
@@ -471,9 +473,9 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .words { display: flow-root; }
 .meta { color: var(--muted); font-size: 12.5px; }
 .implicit { padding-bottom: 6px; border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, transparent, #c99d6099, transparent) 1; color: #c6ceff; }
-.item ul { margin: 4px 0; padding: 0; list-style: none; }
+.item ul { margin: 8px 0 0; padding: 0; list-style: none; }
 /* The mark has a column of its own, as wide as its ranges: words and numbers never overlap. */
-.item li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; padding: 1px 0 1px 6px; color: #a9b4ff; white-space: pre-line; }
+.item li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; padding: 5px 4px; text-align: left; border-top: 1px solid color-mix(in srgb, var(--stroke) 70%, transparent); color: #a9b4ff; white-space: pre-line; }
 .item li > * { grid-area: 1 / 1; }
 .item li > .affix { grid-area: 1 / 2; min-width: 96px; }
 .item li.fractured { color: #c9b98b; }
@@ -483,8 +485,8 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .enchant { color: #b4b4ff; }
 .corrupted { color: #e05a5a; font-weight: 700; }
 /* Room for the column of sockets at the left edge, so it covers no words. */
-.item.socketed { padding-left: 58px; padding-right: 8px; }
-.item.socketed ul { margin: 2px 0; font-size: 12.5px; line-height: 1.3; }
+.item.socketed { padding-left: 58px; padding-right: 14px; }
+.item.socketed ul { margin: 8px 0 0; font-size: 13px; line-height: 1.35; }
 .reveal { display: grid; gap: 6px; margin-top: 10px; }
 .reveal button { color: #8fe08f; }
 .reveal .again { color: var(--text); }
@@ -494,9 +496,35 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .actions button { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
 .below { grid-column: 1 / -1; margin-top: 6px; }
 /* A large window: everything at once by the height of the window, nothing under the fold. */
-.inner:has(.roomy) { max-width: 1700px; padding-bottom: 8px; }
-.bench.roomy { grid-template-columns: minmax(0, 7fr) minmax(0, 11fr) 210px; grid-template-rows: auto auto minmax(0, 1fr); height: calc(100dvh - 164px); }
-.roomy .side { grid-area: 1 / 1 / 3 / 2; }
+#app .emulator .inner:has(.roomy) { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding-block: 14px; }
+#app .modes h1 { margin: 0 14px 0 0; }
+.modes :deep(.gear) { margin-left: 8px; padding-left: 16px; border-left: 1px solid var(--stroke); }
+.roomy .resources, .roomy .stash { background: var(--panel); border: 1px solid var(--stroke); border-radius: 16px; padding: 12px; }
+.roomy .resources { gap: 16px; }
+.roomy .resources :deep(.bones) { border-top: 1px solid var(--stroke); padding-top: 12px; }
+.bench.roomy { grid-template-columns: minmax(0, 8fr) minmax(0, 11fr) 232px; grid-template-rows: auto auto minmax(0, 1fr); flex: 1; min-height: 0; }
+.roomy .side { grid-area: 1 / 1 / 3 / 2; min-width: 0; }
+.roomy .item { height: clamp(370px, 100dvh - 462px, 520px); }
+.roomy .item ul { font-size: 14px; line-height: 1.4; }
+.roomy .item li { padding-block: clamp(4px, 3dvh - 20px, 8px); }
+.roomy .actions { margin-top: 5px; }
+.item .meta { margin: 4px 0; }
+.item :deep(.runed) { line-height: 1.45; font-size: 12.5px; }
+.item :deep(.stats) { margin-block: 6px; }
+.item :deep(.affix) { font-variant-numeric: tabular-nums; }
+.actions button:hover:not(:disabled), .modes > button:hover, .picker summary:hover { background: var(--panel-raised); }
+.actions button:nth-child(2):hover { color: var(--loss); }
+@container (min-width: 941px) {
+  .bench:not(.roomy) { grid-template-columns: minmax(0, 8fr) minmax(0, 10fr) 190px; }
+  .bench:not(.roomy) .item li { padding-block: 3px; }
+}
+@media (max-height: 725px) {
+  #app .emulator .inner { padding-block: 10px; }
+  .bench { margin-top: 8px; }
+}
+.roomy .cost { color: var(--gold); font-size: 16px; font-weight: 700; }
+.roomy .cost small { color: var(--muted); font-weight: 500; }
+@media (max-height: 760px) { .strip.guided { height: 94px; } }
 .roomy .stash { grid-area: 1 / 2 / 4 / 3; align-self: stretch; }
 .roomy .resources { grid-area: 1 / 3; }
 /* Every block has a fixed height: nothing on the screen moves or resizes while crafting. */

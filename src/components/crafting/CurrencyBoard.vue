@@ -1,9 +1,11 @@
 <template>
   <div class="board" :class="{ roomy }">
-    <div class="chips" role="group" aria-label="Что применить">
-      <button v-for="entry in tabbed" :key="entry.name" type="button" :aria-pressed="opened === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="tab = entry.name">{{ entry.name }}</button>
+    <div class="tools">
+      <div class="chips" role="group" aria-label="Что применить">
+        <button v-for="entry in tabbed" :key="entry.name" type="button" :aria-pressed="opened === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="tab = entry.name">{{ entry.name }}</button>
+      </div>
+      <label class="orb-search"><Search :size="16" /><input v-model="query" type="search" data-update-kept placeholder="Найти…" aria-label="Поиск валюты"></label>
     </div>
-    <input v-model="query" type="search" data-update-kept placeholder="Найти…" aria-label="Поиск валюты">
     <div v-for="section in sections" :key="section.name" class="section" :class="section.kind">
       <div v-if="section.chips" class="chips small" role="group" aria-label="Вставки">
         <button v-for="entry in section.chips" :key="entry.name" type="button" :aria-pressed="section.name === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="tab = entry.name">{{ entry.name }}</button>
@@ -22,7 +24,7 @@
 
 <script setup lang="ts">
 // The currency in the middle. A small window has tabs, a large one shows every group at once.
-import { Gem } from 'lucide-vue-next';
+import { Gem, Search } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
 import { socketNames } from '../../studio/crafting-sim/shelf.ts';
@@ -72,7 +74,14 @@ button, input { font: inherit; color: inherit; border: 1px solid var(--stroke); 
 button { cursor: pointer; padding: 6px 12px; }
 button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
 .chips button.wanted { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-wash); }
-input { min-width: 0; padding: 7px 10px; flex: none; }
+.tools .orb-search input[type="search"] { min-width: 0; width: 100%; height: 36px; padding: 7px 10px 7px 34px; background: var(--well); }
+.orb-search { position: relative; display: flex; align-items: center; min-width: 0; }
+.orb-search svg { position: absolute; left: 11px; color: var(--muted); }
+.tools { display: grid; align-items: center; gap: 8px; }
+.roomy .tools { grid-template-columns: auto minmax(0, 1fr); gap: 14px; }
+.chips button { border-color: transparent; background: transparent; color: var(--muted); }
+.chips button:hover { color: var(--text); }
+.chips button[aria-pressed=true] { color: var(--text); background: var(--accent-wash); border-color: var(--accent); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .small { gap: 6px; margin-bottom: 6px; }
 .small button { padding: 3px 10px; font-size: 12.5px; }
@@ -80,21 +89,33 @@ h2 { margin: 0 0 4px; font-size: 13px; }
 p { margin: 0; color: var(--muted); font-size: 12px; }
 .grid { display: grid; align-content: start; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 .grid button { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 3px 8px; text-align: left; font-size: 12.5px; line-height: 1.25; }
-.grid button:not([aria-pressed="true"]) { background: linear-gradient(115deg, #252b42, var(--card) 68%); }
+.grid button:not([aria-pressed="true"]) { background: var(--card); }
 .grid button:hover { border-color: #c49b68; }
 .grid button.wanted { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-wash); }
 .grid img { flex: none; width: 26px; height: 26px; object-fit: contain; filter: drop-shadow(0 2px 3px #0009); }
 .grid svg { flex: none; }
 /* A cut row fades out instead of ending mid tile. */
-.board:not(.roomy) .grid { height: clamp(340px, 100dvh - 260px, 640px); overflow: auto; padding-bottom: 22px; mask-image: linear-gradient(#000 calc(100% - 30px), transparent); }
+.board:not(.roomy) .grid { height: clamp(340px, 100dvh - 330px, 640px); overflow: auto; padding-bottom: 22px; mask-image: linear-gradient(#000 calc(100% - 30px), transparent); }
 /* The same height on either tab, so what lies below does not jump. */
-.roomy .named { height: 272px; flex: none; overflow: auto; scrollbar-width: thin; }
-.roomy .named .grid { grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 4px; }
-.roomy .named .grid button { min-height: 34px; padding: 1px 6px; font-size: 12px; line-height: 1.15; }
-.icons .grid { grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 4px; }
+.roomy .named { height: clamp(356px, 100dvh - 480px, 472px); flex: none; overflow: auto; scrollbar-width: thin; }
+.roomy .named .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+.roomy .named .grid button { min-height: clamp(35px, (100dvh - 524px) / 9, 47px); padding: 2px 7px; font-size: clamp(12px, .76vw, 14px); line-height: 1.18; border-radius: 9px; }
+.roomy .icons { padding-top: 9px; border-top: 1px solid var(--stroke); }
+.roomy .grid button:hover { background: var(--panel-raised); }
+.roomy .named img { width: 29px; height: 29px; }
+.icons .grid { grid-auto-rows: max-content; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 4px; }
 .icons .grid button { justify-content: center; aspect-ratio: 1; min-height: 0; padding: 2px; border-radius: 10px; }
 .icons .grid img { width: 100%; height: 100%; }
 /* Runes are many: they take the height that is left and scroll inside it. */
-.roomy .rest { display: flex; flex: 1; flex-direction: column; min-height: 96px; }
+.roomy .rest { display: flex; flex: 1; flex-direction: column; min-height: 0; }
 .roomy .rest .grid { flex: 1; min-height: 0; overflow: auto; padding-bottom: 14px; scrollbar-width: thin; mask-image: linear-gradient(#000 calc(100% - 20px), transparent); }
+.roomy .icons:last-child .grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+.roomy .icons:last-child button { aspect-ratio: auto; height: 35px; }
+.roomy .icons:last-child img { width: 29px; height: 29px; }
+@container (min-width: 941px) {
+  .board:not(.roomy) .chips { gap: 4px; }
+  .board:not(.roomy) .chips button { padding: 4px 8px; font-size: 12.5px; }
+  .board:not(.roomy) .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .board:not(.roomy) .grid button { font-size: 12px; padding: 2px 5px; line-height: 1.15; min-height: 36px; }
+}
 </style>

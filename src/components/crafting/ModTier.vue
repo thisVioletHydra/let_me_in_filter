@@ -31,6 +31,6 @@ b { min-width: 24px; font-size: 13.5px; font-weight: 800; }
 .weak .ranges { color: var(--muted); }
 .weak b { opacity: .7; }
 /* The first tier stands out in gold, whichever side it is on. */
-.top { margin-left: -4px; padding-left: 4px; border-radius: 6px; background: #d9a5202e; box-shadow: inset 0 0 0 1px var(--gold); }
+.top b { text-align: center; border-radius: 4px; background: #d9a5202e; box-shadow: inset 0 0 0 1px var(--gold); padding: 2px; }
 .top .ranges { color: var(--gold); font-weight: 700; }
 </style>
