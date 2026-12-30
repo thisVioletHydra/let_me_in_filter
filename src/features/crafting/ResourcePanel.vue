@@ -22,11 +22,13 @@ import { computed } from 'vue';
 
 import OmenPanel from './OmenPanel.vue';
 
-const props = defineProps<{ cls: string, idols: string[], omens: string[], wanted: string[], fires: string[] | undefined, fired: string[], held: string, bones: string[], spriteFor: (name: string) => string | undefined }>();
+import type { Shelf } from './sim/shelf.ts';
+
+const props = defineProps<{ cls: string, idols?: Shelf, omens: string[], wanted: string[], fires: string[] | undefined, fired: string[], held: string, bones: Shelf, spriteFor: (name: string) => string | undefined }>();
 const groups = computed(() => [
-  { name: 'Кости', kind: 'bones', list: props.bones },
-  { name: 'Идолы', kind: 'idols', list: props.idols },
-].filter(group => group.kind === 'bones' || group.list.length > 0));
+  { ...props.bones, kind: 'bones' },
+  ...props.idols?.list.length ? [{ ...props.idols, kind: 'idols' }] : [],
+]);
 const emit = defineEmits<{ take: [name: string], use: [name: string], hover: [name: string] }>();
 </script>
 

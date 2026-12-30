@@ -6,7 +6,7 @@
       </div>
       <label class="orb-search"><Search :size="16" /><input v-model="query" type="search" data-update-kept placeholder="Найти…" aria-label="Поиск валюты"></label>
     </div>
-    <div v-for="section in sections" :key="section.name" class="section" :class="section.kind">
+    <div v-for="section in sections" :key="section.name" class="section" :class="section.kind" :data-group="section.name">
       <div v-if="section.chips" class="chips small" role="group" aria-label="Вставки">
         <button v-for="entry in section.chips" :key="entry.name" type="button" :aria-pressed="section.name === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="tab = entry.name">{{ entry.name }}</button>
       </div>
@@ -15,7 +15,7 @@
       <div v-else class="grid">
         <button v-for="name in section.list" :key="name" type="button" draggable="true" :data-peek="name" :data-peek-for="cls" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name), off: off[name] }" :title="off[name]"
           @pointerenter="emit('hover', name)" @pointerleave="emit('hover', '')" @click="emit('take', name)" @dblclick="emit('use', name)" @dragstart="$event.dataTransfer?.setData('text/plain', name)">
-          <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else :size="22" /><span v-if="section.kind === 'named'" class="term">{{ name }}</span>
+          <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else :size="22" /><span v-if="section.kind === 'named'" class="term">{{ name }}<small v-if="off[name]">{{ mark(name) }}</small></span>
         </button>
       </div>
     </div>
@@ -31,7 +31,7 @@ import { socketNames } from './sim/shelf.ts';
 
 import type { Shelf } from './sim/shelf.ts';
 
-const props = defineProps<{ part?: 'main' | 'sockets', cls: string, shelves: Shelf[], extra: string[], roomy: boolean, held: string, wanted: string[], spriteFor: (name: string) => string | undefined }>();
+const props = defineProps<{ part?: 'main' | 'sockets', cls: string, shelves: Shelf[], extra: Shelf, roomy: boolean, held: string, wanted: string[], spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ take: [name: string], use: [name: string], hover: [name: string] }>();
 const tab = defineModel<string>('tab', { required: true });
 const query = defineModel<string>('query', { required: true });
@@ -43,30 +43,35 @@ watch(tab, (name) => {
   if (socketNames.includes(name))
     socket.value = name;
 }, { immediate: true });
-const tabbed = computed(() => props.roomy ? props.shelves.filter(entry => !below.includes(entry.name)) : props.shelves);
+const tabbed = computed(() => props.shelves.filter(entry => props.roomy ? !below.includes(entry.name) : entry.list.length > 0 || entry.name === 'Руны'));
 const opened = computed(() => tabbed.value.some(entry => entry.name === tab.value) ? tab.value : 'Сферы');
-const off = computed<Record<string, string>>(() => Object.assign({}, ...props.shelves.map(entry => entry.off)));
+const off = computed<Record<string, string>>(() => Object.assign({}, props.extra.off, ...props.shelves.map(entry => entry.off)));
+// The league's list marks what is for other equipment in a word; a search says what exactly.
+const mark = (name: string) => props.shelves.some(entry => entry.name === 'Кровь и железо' && entry.list.includes(name)) && tab.value === 'Кровь и железо' && !query.value.trim()
+  ? 'не для этой вещи'
+  : off.value[name]!.replace('Не для этой вещи, ', '');
+const everyOf = (entry: Shelf) => [...entry.list, ...entry.hidden ?? []];
 const sections = computed(() => {
   const text = query.value.trim().toLowerCase();
   const found = (list: string[]) => list.filter(name => name.toLowerCase().includes(text));
   if (props.roomy) {
-    const top = text ? found(tabbed.value.flatMap(entry => entry.list)) : tabbed.value.find(entry => entry.name === opened.value)!.list;
+    const top = text ? found(tabbed.value.flatMap(everyOf)) : tabbed.value.find(entry => entry.name === opened.value)!.list;
 
-    const sockets = props.shelves.filter(entry => socketNames.includes(entry.name));
+    const sockets = props.shelves.filter(entry => socketNames.includes(entry.name) && (entry.list.length > 0 || entry.name === 'Руны'));
     const shown = sockets.find(entry => entry.name === socket.value && entry.name !== 'Идолы') ?? sockets[0]!;
     const quality = props.shelves.find(entry => entry.name === 'Качество')!;
 
     const split = [
       { name: opened.value, kind: 'named', list: top },
-      { name: shown.name, kind: 'icons rest', chips: sockets.filter(entry => entry.name !== 'Идолы'), list: found(text ? sockets.flatMap(entry => entry.list) : shown.list) },
-      { name: quality.name, kind: 'icons', list: found(quality.list) },
+      { name: shown.name, kind: 'icons rest', chips: sockets.filter(entry => entry.name !== 'Идолы'), list: found(text ? sockets.flatMap(everyOf) : shown.list) },
+      { name: quality.name, kind: 'icons', list: found(text ? everyOf(quality) : quality.list) },
     ];
 
     // A large window puts the socketables on the other side of the card.
-    return split.filter(section => section.kind.endsWith('rest') === (props.part === 'sockets'));
+    return split.filter(section => (section.kind === 'named') !== (props.part === 'sockets'));
   }
   // The search of the tabbed view looks everywhere, the side column included.
-  const list = text ? found([...props.shelves.flatMap(entry => entry.list), ...props.extra]) : props.shelves.find(entry => entry.name === tab.value)?.list ?? [];
+  const list = text ? found([...props.shelves.flatMap(everyOf), ...everyOf(props.extra)]) : props.shelves.find(entry => entry.name === tab.value)?.list ?? [];
 
   return [{ name: tab.value, kind: 'named', list, chips: undefined }];
 });
@@ -77,7 +82,8 @@ const sections = computed(() => {
 button, input { font: inherit; color: inherit; border: 1px solid var(--stroke); border-radius: 12px; background: var(--card); }
 button { cursor: pointer; padding: 6px 12px; }
 button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
-.grid button.off { opacity: .4; }
+.grid button.off { border-style: dashed; }
+.grid small { display: block; color: var(--muted); font-size: 10.5px; line-height: 1.2; }
 .chips button.wanted { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-wash); }
 .tools .orb-search input[type="search"] { min-width: 0; width: 100%; height: 36px; padding: 7px 10px 7px 34px; background: var(--well); }
 .orb-search { position: relative; display: flex; align-items: center; min-width: 0; }
@@ -112,11 +118,13 @@ p { margin: 0; color: var(--muted); font-size: 12px; }
 .icons .grid button { justify-content: center; aspect-ratio: 1; min-height: 0; padding: 2px; border-radius: 10px; }
 .icons .grid img { width: 100%; height: 100%; }
 /* Runes are many: they take the height that is left and scroll inside it. */
-.roomy .rest { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.roomy .rest { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; }
 .roomy .rest .grid { flex: 1; min-height: 0; overflow: auto; padding-bottom: 14px; scrollbar-width: thin; mask-image: linear-gradient(#000 calc(100% - 20px), transparent); }
 .roomy .icons:last-child .grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
 .roomy .icons:last-child button { aspect-ratio: auto; height: 35px; }
 .roomy .icons:last-child img { width: 29px; height: 29px; }
+/* The league's currency stands three in a row, as in the game's exchange. */
+.board .section[data-group="Кровь и железо"] .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @container (min-width: 941px) {
   .board:not(.roomy) .chips { gap: 4px; }
   .board:not(.roomy) .chips button { padding: 4px 8px; font-size: 12.5px; }

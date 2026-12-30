@@ -3,13 +3,13 @@ import { armours, augmentEffect, casterWeapons, fits, jewellery, martial } from 
 import type { CraftData } from './data.ts';
 import { catalysts, maxQuality, pick, remove, roll, room, side } from './item.ts';
 import { applyVial, vialClasses } from './blood.ts';
-import { applyForge, bench, forgeItems, reforge } from './forge.ts';
+import { applyForge, bench, forgeItems, rawBloodstone, reforge } from './forge.ts';
 import { isBound } from './bound.ts';
 import { transform } from './transform.ts';
 import type { Item, Random, Result } from './item.ts';
 
-const qualityCurrency: Record<string, string[]> = { 'Blacksmith\'s Whetstone': martial, 'Arcanist\'s Etcher': casterWeapons, 'Armourer\'s Scrap': armours };
-const infusers: Record<string, string[]> = { 'Vaal Catalysing Infuser': jewellery, 'Vaal Blacksmith\'s Infuser': martial, 'Vaal Armourer\'s Infuser': armours, 'Vaal Arcanist\'s Infuser': casterWeapons };
+export const qualityCurrency: Record<string, string[]> = { 'Blacksmith\'s Whetstone': martial, 'Arcanist\'s Etcher': casterWeapons, 'Armourer\'s Scrap': armours };
+export const infusers: Record<string, string[]> = { 'Vaal Catalysing Infuser': jewellery, 'Vaal Blacksmith\'s Infuser': martial, 'Vaal Armourer\'s Infuser': armours, 'Vaal Arcanist\'s Infuser': casterWeapons };
 const bones: Record<string, string[]> = { Jawbone: [...martial, ...casterWeapons, 'Quiver'], Rib: armours, Collarbone: [...jewellery, 'Belt'] };
 const elements: Record<string, string> = { 'Blazing Flux': 'Fire', 'Chilling Flux': 'Cold', 'Crackling Flux': 'Lightning' };
 
@@ -20,6 +20,8 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
   const done = (message: string): Result => ({ item, message, ok: true, used });
   const cls = item.base.cls;
 
+  if (name === rawBloodstone)
+    return fail('Только на самоцветы: их в эмуляторе пока нет');
   if (forgeItems[name])
     return applyForge(data, source, name, random, socket);
   if (name === bench)

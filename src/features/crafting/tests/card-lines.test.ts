@@ -37,9 +37,21 @@ void nodeTest('bases keep their implicits: granted skills and built-in elemental
   assert.ok(staff?.kind === 'weapon' && staff.damage.some(entry => entry.type === 'Lightning'));
 });
 
-void nodeTest('essences for other equipment stay on the shelf, dimmed with the reason', () => {
+void nodeTest('essences for other equipment are off the list, the search still has them with the reason', () => {
   const essences = (cls: string) => shelf(data, cls).find(group => group.name === 'Эссенции')!;
-  assert.equal(essences('Boots').list.length, data.essences.length);
+  assert.ok(!essences('Boots').list.includes('Essence of the Breach'));
   assert.match(essences('Boots').off!['Essence of the Breach']!, /Jewellery/u);
-  assert.equal(essences('Ring').off!['Essence of the Breach'], undefined);
+  assert.equal(essences('Boots').list.length + essences('Boots').hidden!.length, data.essences.length);
+  assert.ok(essences('Ring').list.includes('Essence of the Breach'));
+  const body = essences('Ring').list.filter(name => name.endsWith('Essence of the Body'));
+  assert.deepEqual(essences('Ring').list.slice(essences('Ring').list.indexOf(body[0]!), essences('Ring').list.indexOf(body[0]!) + body.length), body);
+});
+void nodeTest('the whole league currency stays on the shelf, in the order of the game', () => {
+  const league = (cls: string) => shelf(data, cls).find(group => group.name === 'Кровь и железо')!;
+  assert.deepEqual(league('Ring').list, league('Boots').list);
+  assert.equal(league('Ring').list.length, 17);
+  assert.equal(league('Ring').off!['Vermilion Gold'], undefined);
+  assert.match(league('Ring').off!['Crimson Iron']!, /Bow/u);
+  for (const name of league('Ring').list)
+    assert.ok(data.vials.some(vial => vial.name === name), name);
 });

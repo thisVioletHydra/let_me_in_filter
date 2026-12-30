@@ -2,6 +2,7 @@
 import { translate } from './translate-dom.ts';
 
 export const patterns: [RegExp, (...parts: string[]) => string][] = [
+  [/^только: (.*)$/u, (a) => `only: ${a}`],
   [/^Не для этой вещи, только: (.*)$/u, (a) => `Not for this item, only: ${a}`],
   [/^Нажми на суффикс: его место займёт одна из (\d+) кровавых меток \(наведи\)$/u, (a) => `Click a suffix: one of ${a} Bloodmarks takes its place (hover)`],
   [/^· ilvl (\d+) · качество (\d+)% · префиксов (\d+), суффиксов (\d+)(.*)$/u, (a, b, c, d, runes) => `· ilvl ${a} · quality ${b}% · prefixes ${c}, suffixes ${d}${runes}`],

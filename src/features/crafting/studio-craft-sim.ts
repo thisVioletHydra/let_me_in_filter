@@ -162,7 +162,7 @@ function vialsOf(id: string, tags: string[]): string[] {
 }
 // The league's currency that works on an item, with the game's own words for the mini card.
 type Described = { name: string, properties?: { description?: string } };
-const smithing = Object.entries(rawBases).filter(([id, base]) => /ConquerorsReforge(?!.*(?:Jewel$|VampireJewel$|Quest))/u.test(id) && base.release_state === 'released');
+const smithing = Object.entries(rawBases).filter(([id, base]) => /ConquerorsReforge(?!.*(?:VampireJewel$|Quest))/u.test(id) && base.release_state === 'released');
 const smithingRu = await source<Record<string, Described>>('Russian/base_items.min.json');
 const league = smithing.map(([, base]) => ({ name: base.name, art: artOf(base.visual_identity?.dds_file) }));
 const leagueTexts = Object.fromEntries(smithing.map(([id, base]) => {

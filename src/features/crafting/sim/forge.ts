@@ -9,6 +9,8 @@ import type { Item, Mod, Random, Result } from './item.ts';
 type Forge = { classes: string[], mark?: 'Forgemark' | 'Greater Forgemark' | 'Perfect Forgemark' };
 
 export const bench = 'Reforging Bench';
+// Goes on jewels only, and the emulator has none.
+export const rawBloodstone = 'Raw Bloodstone';
 const weapons = [...martial, ...casterWeapons, 'Quiver'];
 const worn = [...armours, 'Belt'];
 const jewels = ['Amulet', 'Ring'];

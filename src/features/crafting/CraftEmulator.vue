@@ -70,7 +70,7 @@
           @take="select" @use="use" @hover="hovered = $event" />
 
         <div class="wing">
-          <ResourcePanel class="resources" :class="{ wide: roomy }" :omens="omens" :wanted="wanted" :fires="fires" :fired="fired" :held="held" :bones="bones" :idols="roomy ? tabs.find(entry => entry.name === 'Идолы')?.list ?? [] : []" :cls="item.base.cls" :sprite-for="icon"
+          <ResourcePanel class="resources" :class="{ wide: roomy }" :omens="omens" :wanted="wanted" :fires="fires" :fired="fired" :held="held" :bones="bones" :idols="roomy ? tabs.find(entry => entry.name === 'Идолы') : undefined" :cls="item.base.cls" :sprite-for="icon"
             @take="select" @use="use" @hover="hovered = $event" />
           <CurrencyBoard v-if="roomy" v-model:tab="tab" v-model:query="query" class="sockets" part="sockets" :shelves="tabs" :extra="bones" :cls="item.base.cls" roomy :held="held" :wanted="wanted" :sprite-for="icon"
             @take="select" @use="use" @hover="hovered = $event" />
@@ -99,7 +99,7 @@ import json from './data/craft-sim.json';
 import weights from './data/craft-weights.json';
 import type { Base, CraftData } from './sim/data.ts';
 import { apply } from './sim/engine.ts';
-import { bonesFor, shelf } from './sim/shelf.ts';
+import { boneShelf, shelf } from './sim/shelf.ts';
 import { brick } from './sim/goal.ts';
 import type { Preset } from './sim/presets.ts';
 import { maxQuality, modText, newItem } from './sim/item.ts';
@@ -240,7 +240,7 @@ watch([cls, baseIndex, level], () => {
 });
 
 const tabs = computed(() => shelf(data, item.value.base.cls));
-const bones = computed(() => bonesFor(item.value.base.cls));
+const bones = computed(() => boneShelf(item.value.base.cls));
 const tab = ref(saved?.tab ?? 'Сферы');
 const query = ref(saved?.query ?? '');
 const roomy = useRoomy();
@@ -542,7 +542,7 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 @media (max-height: 760px) { .strip.guided { height: 94px; } }
 .roomy .stash { grid-area: 1 / 1 / 3 / 2; align-self: stretch; }
 .roomy .below { grid-area: 2 / 2; align-self: stretch; min-height: 0; margin: 0; }
-.roomy .sockets { flex: 1; min-height: 0; }
+.roomy .sockets { flex: 0 1 auto; min-height: 0; }
 /* Every block has a fixed height: nothing on the screen moves or resizes while crafting. */
 .stage { position: relative; background: none; border-color: transparent; overflow: visible; }
 .reveal { position: absolute; inset: auto 8px 8px; max-height: calc(100% - 16px); overflow: auto; }
