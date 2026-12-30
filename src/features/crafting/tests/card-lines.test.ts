@@ -36,3 +36,10 @@ void nodeTest('bases keep their implicits: granted skills and built-in elemental
   const staff = itemStats(data, newItem(base('Crackling Quarterstaff'), 82));
   assert.ok(staff?.kind === 'weapon' && staff.damage.some(entry => entry.type === 'Lightning'));
 });
+
+void nodeTest('essences for other equipment stay on the shelf, dimmed with the reason', () => {
+  const essences = (cls: string) => shelf(data, cls).find(group => group.name === 'Эссенции')!;
+  assert.equal(essences('Boots').list.length, data.essences.length);
+  assert.match(essences('Boots').off!['Essence of the Breach']!, /Jewellery/u);
+  assert.equal(essences('Ring').off!['Essence of the Breach'], undefined);
+});

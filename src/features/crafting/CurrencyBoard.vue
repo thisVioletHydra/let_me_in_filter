@@ -13,7 +13,7 @@
       <h2 v-else-if="roomy && section.kind !== 'named'">{{ section.name }}</h2>
       <p v-if="!section.list.length">{{ query ? 'Не найдено.' : 'Для этой базы нет.' }}</p>
       <div v-else class="grid">
-        <button v-for="name in section.list" :key="name" type="button" draggable="true" :data-peek="name" :data-peek-for="cls" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name) }"
+        <button v-for="name in section.list" :key="name" type="button" draggable="true" :data-peek="name" :data-peek-for="cls" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name), off: off[name] }" :title="off[name]"
           @pointerenter="emit('hover', name)" @pointerleave="emit('hover', '')" @click="emit('take', name)" @dblclick="emit('use', name)" @dragstart="$event.dataTransfer?.setData('text/plain', name)">
           <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else :size="22" /><span v-if="section.kind === 'named'" class="term">{{ name }}</span>
         </button>
@@ -45,6 +45,7 @@ watch(tab, (name) => {
 }, { immediate: true });
 const tabbed = computed(() => props.roomy ? props.shelves.filter(entry => !below.includes(entry.name)) : props.shelves);
 const opened = computed(() => tabbed.value.some(entry => entry.name === tab.value) ? tab.value : 'Сферы');
+const off = computed<Record<string, string>>(() => Object.assign({}, ...props.shelves.map(entry => entry.off)));
 const sections = computed(() => {
   const text = query.value.trim().toLowerCase();
   const found = (list: string[]) => list.filter(name => name.toLowerCase().includes(text));
@@ -73,6 +74,7 @@ const sections = computed(() => {
 button, input { font: inherit; color: inherit; border: 1px solid var(--stroke); border-radius: 12px; background: var(--card); }
 button { cursor: pointer; padding: 6px 12px; }
 button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
+.grid button.off { opacity: .4; }
 .chips button.wanted { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-wash); }
 .tools .orb-search input[type="search"] { min-width: 0; width: 100%; height: 36px; padding: 7px 10px 7px 34px; background: var(--well); }
 .orb-search { position: relative; display: flex; align-items: center; min-width: 0; }

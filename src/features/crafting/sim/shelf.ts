@@ -17,7 +17,8 @@ const socketKinds = [
 ];
 export const socketNames = socketKinds.map(group => group.name);
 
-export type Shelf = { name: string, list: string[] };
+// «off» names what stays on the shelf dimmed, with the reason.
+export type Shelf = { name: string, list: string[], off?: Record<string, string> };
 
 export function shelf(data: CraftData, target: string): Shelf[] {
   const suits = (entry: { name: string, effects: { on: string }[] }) => entry.effects.some(effect => fits(effect.on, target));
@@ -27,9 +28,10 @@ export function shelf(data: CraftData, target: string): Shelf[] {
 
   const all = [
     { name: 'Сферы', list: [...orbs.flatMap(orb => [orb, `Greater ${orb}`, `Perfect ${orb}`]), 'Orb of Alchemy', 'Orb of Annulment', 'Divine Orb', 'Fracturing Orb', 'Vaal Orb', 'Mirror of Kalandra', 'Blazing Flux', 'Chilling Flux', 'Crackling Flux'] },
-    { name: 'Эссенции', list: data.essences.filter(suits).map(entry => entry.name) },
+    // Every essence stays in sight: the ones for other equipment go last, dimmed, and say what they are for.
+    { name: 'Эссенции', list: [...data.essences].sort((a, b) => Number(!suits(a)) - Number(!suits(b))).map(entry => entry.name), off: Object.fromEntries(data.essences.filter(entry => !suits(entry)).map(entry => [entry.name, `Не для этой вещи, только: ${[...new Set(entry.effects.map(effect => effect.on))].join('; ')}`])) },
     { name: 'Кровь и железо', list: [...forgeFor(target), ...vialsFor(target)] },
-    { name: 'Качество', list: [...Object.keys(catalysts), ...qualityNames] },
+    { name: 'Качество', list: [...Object.keys(catalysts), ...qualityNames], off: jewellery.includes(target) ? {} : Object.fromEntries(Object.keys(catalysts).map(name => [name, 'Не для этой вещи, только: Ring, Amulet'])) },
     ...kinds.filter(group => group.name === 'Руны' || group.list.length),
   ];
 
