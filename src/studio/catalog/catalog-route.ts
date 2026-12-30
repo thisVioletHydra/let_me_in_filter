@@ -1,3 +1,4 @@
+import { siteBase } from '../../i18n/locale.ts';
 import { slug } from './slug.ts';
 
 // Адреса разделов без # и =: /<раздел>/<подраздел>, /<раздел>/item/<предмет>, /craft/<база>/<стратегия>.
@@ -23,7 +24,7 @@ export function craftPath(base = '', way = ''): string {
 
 // Адрес с подпапкой сайта, годится для href и новой вкладки.
 export function viewHref(path: string): string {
-  return import.meta.env.BASE_URL + path.slice(1);
+  return siteBase + path.slice(1);
 }
 
 export function viewUrl(path: string): string {

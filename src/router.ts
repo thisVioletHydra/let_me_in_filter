@@ -1,11 +1,12 @@
 import { createRouter, createWebHistory } from 'vue-router';
 import { craftGroup, pathFromHash } from './studio/catalog/catalog-route.ts';
+import { siteBase } from './i18n/locale.ts';
 
 // Разделы переключает сам каталог по адресу, поэтому у маршрутов нет своих страниц.
 const component = { render: () => null };
 
 export const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(siteBase),
   routes: [
     { name: 'craft', path: '/craft/:base?/:way?', component },
     { name: 'item', path: '/:section?/item/:item', component },

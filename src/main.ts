@@ -5,6 +5,8 @@ import { bootProgress } from './boot.ts';
 import { router } from './router.ts';
 import { watchRelease } from './watch-release.ts';
 
+import { english } from './i18n/locale.ts';
+import { translatePage } from './i18n/translate-dom.ts';
 import commit from 'virtual:studio-commit';
 import App from './App.vue';
 
@@ -36,6 +38,9 @@ const initial = window.lootRelease === undefined;
 window.lootRelease = { start, history: router.options.history, hash: commit?.hash };
 
 if (initial) {
+  if (english)
+    translatePage();
+
   bootProgress();
   start();
   if (import.meta.env.MODE === 'pages' && 'serviceWorker' in navigator)

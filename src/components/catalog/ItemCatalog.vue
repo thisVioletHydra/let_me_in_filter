@@ -67,7 +67,7 @@
       <div v-if="results.length" ref="tiles" class="tiles" :class="{ rows: list || terms.length > 0 }">
         <button v-for="item in results" :key="item.name" :data-peek="item.name" :aria-pressed="current?.name === item.name" @click="choose(item)">
           <img draggable="false" v-if="spriteFor(item.name)" v-catalog-icon="spriteFor(item.name)" :data-src="spriteFor(item.name)" width="54" height="54" alt=""><Gem v-else :size="28" />
-          <span><b>{{ item.name }}</b><small>{{ item.info?.ru || item.label }}<template v-if="item.level"> · ур. {{ item.level }}</template></small>
+          <span><b>{{ item.name }}</b><small>{{ (english ? undefined : item.info?.ru) || item.label }}<template v-if="item.level"> · ур. {{ item.level }}</template></small>
             <em v-if="terms.length">{{ matchingLine([...item.lines, ...item.enLines], terms) }}</em>
           </span>
           <small v-if="item.price === undefined && item.info?.priceNote" class="tile-quote">{{ item.info.priceNote }}</small>
@@ -114,6 +114,7 @@ import { readItem, router } from '../../router.ts';
 import { viewPath } from '../../studio/catalog/catalog-route.ts';
 import { useLinkedItem } from '../../composables/use-linked-item.ts';
 
+import { english } from '../../i18n/locale.ts';
 import CatalogPrice from './CatalogPrice.vue';
 import CatalogShelf from './CatalogShelf.vue';
 import HomePage from './HomePage.vue';

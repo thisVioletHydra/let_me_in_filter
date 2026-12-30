@@ -24,7 +24,7 @@
         <ArrowLeft :size="18" />Вернуться
       </button>
     </template>
-    <template v-if="browsing" #menu>
+    <template v-if="browsing && !english" #menu>
       <button type="button" @click="browsing = false">
         <SlidersHorizontal :size="17" />Редактор-конструктор
       </button>
@@ -105,6 +105,7 @@ import { itemContextKey } from './components/shared/item-context.ts';
 import { uniqueChips } from './components/shared/unique-chips.ts';
 import { describedItems, itemInfo } from './studio/catalog/studio-item-info.ts';
 
+import { english } from './i18n/locale.ts';
 import ConfirmDialog from './components/layout/ConfirmDialog.vue';
 import ItemPeek from './components/shared/ItemPeek.vue';
 import ItemExtractor from './components/item/ItemExtractor.vue';
