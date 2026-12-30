@@ -13,7 +13,7 @@ const base = (name: string) => data.bases.find(entry => entry.name === name)!;
 
 void nodeTest('every augment offered for an item class has a line to show on the card', () => {
   for (const cls of [...martial, ...armours, ...casterWeapons]) {
-    const offered = shelf(data, cls).filter(group => !['Сферы', 'Эссенции', 'Качество'].includes(group.name)).flatMap(group => group.list);
+    const offered = shelf(data, cls).filter(group => !['Сферы', 'Эссенции', 'Кровь и железо', 'Качество'].includes(group.name)).flatMap(group => group.list);
     for (const name of offered)
       assert.ok(augmentEffect(data.augments.find(entry => entry.name === name), cls)?.text, `${name} on ${cls}`);
 

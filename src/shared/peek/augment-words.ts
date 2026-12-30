@@ -1,6 +1,6 @@
 // Words of the mini card of an augment.
 export type AugmentText = { ru?: string | null, kind: string, lines: { on: string, en: string, ru: string }[] };
-export const kindsRu: Record<string, string> = { Rune: 'Руна', SoulCore: 'Ядро души', Idol: 'Идол', AbyssalEye: 'Око бездны', CongealedMist: 'Сгустившийся туман' };
+export const kindsRu: Record<string, string> = { League: 'Кровь и железо', Rune: 'Руна', SoulCore: 'Ядро души', Idol: 'Идол', AbyssalEye: 'Око бездны', CongealedMist: 'Сгустившийся туман' };
 export const targetsRu: Record<string, string> = {
   'All': 'Всё снаряжение',
   'Armour': 'Доспехи',

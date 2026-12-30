@@ -4,7 +4,7 @@ import { pickWeighted } from './weights.ts';
 
 export type Mod = {
   affix: Affix, group: string, text: string, ru?: string, rolls: number[], level: number, tags: string[],
-  fractured?: boolean, crafted?: boolean, desecrated?: boolean, hidden?: boolean, blood?: boolean, options?: Mod[], rerolled?: boolean,
+  fractured?: boolean, crafted?: boolean, desecrated?: boolean, hidden?: boolean, blood?: boolean, forge?: string, options?: Mod[], rerolled?: boolean,
 };
 export type Item = {
   base: Base, level: number, rarity: 'normal' | 'magic' | 'rare' | 'unique', mods: Mod[],

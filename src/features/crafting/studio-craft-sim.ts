@@ -141,8 +141,6 @@ const augments = Object.entries(rawAugments).filter(([, augment]) => augment.cat
 
 // Bloodmarks: what a Bloodvial writes in place of a suffix. The data does not name the vial of a mark:
 // weapons take Komaki, armour Eldra, jewellery Rithva or Sevira (split as PoE2DB lists them).
-const vialNames = ['Bloodvial of Komaki', 'Bloodvial of Eldra', 'Bloodvial of Rithva', 'Bloodvial of Sevira'];
-const vials = Object.values(rawBases).filter(base => vialNames.includes(base.name)).map(base => ({ name: base.name, art: artOf(base.visual_identity?.dds_file) }));
 function vialsOf(id: string, tags: string[]): string[] {
   if (tags.includes('ring'))
     return ['Bloodvial of Rithva'];
@@ -156,6 +154,17 @@ function vialsOf(id: string, tags: string[]): string[] {
 
   return tags.some(tag => /armour|body_armour|helmet|gloves|boots|shield|focus/u.test(tag)) ? ['Bloodvial of Eldra'] : ['Bloodvial of Komaki'];
 }
+// The league's currency that works on an item, with the game's own words for the mini card.
+type Described = { name: string, properties?: { description?: string } };
+const smithing = Object.entries(rawBases).filter(([id, base]) => /ConquerorsReforge(?!.*(?:Jewel$|VampireJewel$|Quest))/u.test(id) && base.release_state === 'released');
+const smithingRu = await source<Record<string, Described>>('Russian/base_items.min.json');
+const league = smithing.map(([, base]) => ({ name: base.name, art: artOf(base.visual_identity?.dds_file) }));
+const leagueTexts = Object.fromEntries(smithing.map(([id, base]) => {
+  const en = plain((base as Described).properties?.description ?? '').replaceAll('\n', ' ');
+
+  return [base.name, { ru: smithingRu[id]?.name, kind: 'League', lines: [{ on: 'All', en, ru: plain(smithingRu[id]?.properties?.description ?? en).replaceAll('\n', ' ') }] }];
+}));
+
 const bloodmarks = Object.entries(mods).filter(([, mod]) => mod.domain === 'conquerors' && mod.text).flatMap(([id, mod]) => {
   const spawn = mod.spawn_weights.filter(entry => entry.weight > 0 && baseTags.has(entry.tag)).map(entry => entry.tag);
 
@@ -184,6 +193,6 @@ const texts = Object.fromEntries(augments.map(entry => [entry.name, {
   ru: russianNames.get(entry.name), kind: entry.kind,
   lines: entry.effects.filter(effect => effect.text).map(effect => ({ on: effect.on, en: effect.text, ru: effect.ru ?? effect.text })),
 }]));
-await fsPromises.writeFile('src/features/crafting/data/augment-texts.json', `${JSON.stringify(texts)}\n`);
-await fsPromises.writeFile('src/features/crafting/data/craft-sim.json', `${JSON.stringify({ checked, bases, mods: pool, essences, augments, vials, bloodmarks })}\n`);
+await fsPromises.writeFile('src/features/crafting/data/augment-texts.json', `${JSON.stringify({ ...texts, ...leagueTexts })}\n`);
+await fsPromises.writeFile('src/features/crafting/data/craft-sim.json', `${JSON.stringify({ checked, bases, mods: pool, essences, augments, vials: league, bloodmarks })}\n`);
 console.log(`${bases.length} bases, ${pool.length} mods, ${essences.length} essences, ${augments.length} augments`);

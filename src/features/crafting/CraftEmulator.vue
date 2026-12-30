@@ -34,12 +34,13 @@
               <p v-for="(line, index) in item.base.implicits" :key="line" class="implicit"><ModTerm :en="line" :ru="item.base.implicitsRu[index] || line" /></p>
               <ItemSockets :data="data" :item="item" :held="held" :sprite-for="icon" @put="(name, socket, keep) => use(name, keep, socket)" />
               <ul>
-                <li v-for="(mod, index) in ordered" :key="index" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted, blood: mod.blood, target: vialClasses[held] && mod.affix === 's' }" @click="pickSuffix($event, mod)">
+                <li v-for="(mod, index) in ordered" :key="index" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted, blood: mod.blood, forge: mod.forge, target: takesLine(held, mod) }" @click="pickSuffix($event, mod)">
                   <ModTier class="affix" :data="data" :item="item" :mod="mod" />
                   <button v-if="mod.hidden" type="button" class="hidden-mod" @click.stop="open" @contextmenu.prevent.stop="open">Скрытое свойство: открыть</button>
                   <ModTerm v-else :en="modText(item, mod)" :ru="modText(item, mod, mod.ru ?? mod.text)" />
                 </li>
               </ul>
+              <button v-if="item.mods.some(mod => mod.forge)" type="button" class="hidden-mod" @click.stop="use(bench)">Перековать у кузнеца</button>
               <p v-if="item.sanctified" class="corrupted">Sanctified</p>
               <p v-if="item.mirrored" class="corrupted">Mirrored</p>
               <p v-if="item.destroyed" class="corrupted">Уничтожен</p>
@@ -98,9 +99,9 @@ import { bonesFor, shelf } from './sim/shelf.ts';
 import { brick } from './sim/goal.ts';
 import type { Preset } from './sim/presets.ts';
 import { maxQuality, modText, newItem } from './sim/item.ts';
-import { useVialPick } from './vial-pick.ts';
+import { takesLine, useVialPick } from './vial-pick.ts';
 import type { Item } from './sim/item.ts';
-import { vialClasses } from './sim/blood.ts';
+import { bench } from './sim/forge.ts';
 import { purchaseLink } from '#features/farm/purchase-link.ts';
 import ModTerm from '#shared/components/ModTerm.vue';
 import Money from '#shared/components/Money.vue';
@@ -485,6 +486,7 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .item li.desecrated { color: #8fe08f; }
 .item li.crafted:not(.fractured) { color: #b4d8ff; }
 .item li.blood { color: #ff8a98; }
+.item li.forge { color: #ffb070; }
 .item li.target:hover { background: #ff5a6e26; }
 .hidden-mod { border-color: #4c8a4c; color: #8fe08f; }
 .enchant { color: #b4b4ff; }

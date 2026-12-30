@@ -3,6 +3,7 @@ import { armours, augmentEffect, casterWeapons, fits, jewellery, martial } from 
 import type { CraftData } from './data.ts';
 import { catalysts, maxQuality, pick, remove, roll, room, side } from './item.ts';
 import { applyVial, vialClasses } from './blood.ts';
+import { applyForge, bench, forgeItems, reforge } from './forge.ts';
 import { isBound } from './bound.ts';
 import { transform } from './transform.ts';
 import type { Item, Random, Result } from './item.ts';
@@ -18,6 +19,11 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
   const fail = (message: string): Result => ({ item: source, message, ok: false, used: [] });
   const done = (message: string): Result => ({ item, message, ok: true, used });
   const cls = item.base.cls;
+
+  if (forgeItems[name])
+    return applyForge(data, source, name, random, socket);
+  if (name === bench)
+    return reforge(data, source, random);
 
   if (vialClasses[name])
     return applyVial(data, source, name, random, socket);

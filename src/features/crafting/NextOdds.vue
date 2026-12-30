@@ -7,6 +7,7 @@
 import { computed } from 'vue';
 
 import { marksFor, vialClasses } from './sim/blood.ts';
+import { forgeItems } from './sim/forge.ts';
 import type { CraftData } from './sim/data.ts';
 import { modText, pool } from './sim/item.ts';
 import type { Item } from './sim/item.ts';
@@ -55,6 +56,8 @@ const vial = computed(() => {
 });
 
 const hint = computed(() => {
+  if (forgeItems[props.held])
+    return { text: forgeItems[props.held]!.mark ? 'Нажми на свойство: на его место встанет метка, потом перекуй у кузнеца' : 'Нажми на свойство: тир поднимется на один', title: '' };
   if (vialClasses[props.held])
     return vial.value;
   if (props.held === 'Orb of Annulment')

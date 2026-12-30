@@ -92,7 +92,7 @@ function augmentPeek(name: string, augment: AugmentText) {
   const cls = peek.value?.anchor.dataset.peekFor ?? '';
   const own = (on: string) => cls !== '' && fits(on, cls);
   const lines = [...augment.lines].sort((a, b) => Number(own(b.on)) - Number(own(a.on)))
-    .map(line => ({ en: `${line.on}: ${line.en}`, ru: `${targetsRu[line.on] ?? line.on}: ${line.ru}`, own: own(line.on) }));
+    .map(line => ({ en: augment.kind === 'League' ? line.en : `${line.on}: ${line.en}`, ru: augment.kind === 'League' ? line.ru : `${targetsRu[line.on] ?? line.on}: ${line.ru}`, own: own(line.on) }));
 
   return { name, ru: augment.ru ?? undefined, kind: { en: undefined, ru: kindsRu[augment.kind] }, lines, more: 0, divines: ctx?.priceOf(name), icon: ctx?.spriteFor(name) };
 }

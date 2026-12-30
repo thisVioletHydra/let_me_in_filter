@@ -82,3 +82,15 @@ void nodeTest('a vial gives the chosen suffix up for a mark, once', () => {
   assert.equal(marked.item.mods[target]!.blood, true);
   assert.equal(apply(data, marked.item, 'Bloodvial of Eldra', [], Math.random, target).ok, false);
 });
+
+void nodeTest('a forgemark replaces the chosen modifier, the bench turns it into a fractured one', () => {
+  const { item } = parseItem(data, boots.replace('Cannot be Frozen\n', '')) as Pasted;
+  const marked = apply(data, item, 'Incurable Hide', [], Math.random, 0);
+  assert.ok(marked.ok, marked.message);
+  assert.equal(marked.item.mods[0]!.forge, 'Greater Forgemark');
+  const forged = apply(data, marked.item, 'Reforging Bench');
+  assert.ok(forged.ok, forged.message);
+  assert.equal(forged.item.mods[0]!.fractured, true);
+  assert.equal(forged.item.mods[0]!.affix, item.mods[0]!.affix);
+  assert.equal(apply(data, forged.item, 'Incurable Hide', [], Math.random, 1).ok, false);
+});
