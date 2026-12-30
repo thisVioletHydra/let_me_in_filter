@@ -1,7 +1,7 @@
 import data from '../../data/anointments.json' with { type: 'json' };
 
 export type Passive = (typeof data.passives)[number];
-export type Amulet = { name: string, ru: string, icon: string, base?: string, mods: string[], modsRu: string[] };
+type Amulet = { name: string, ru: string, icon: string, base?: string, mods: string[], modsRu: string[] };
 // Slots left to right; -1 is an empty one.
 export type Mix = [number, number, number];
 

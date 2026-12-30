@@ -39,7 +39,7 @@ export function pickWeighted(data: CraftData, base: Base, list: PoolMod[], rando
   return list[index < 0 ? list.length - 1 : index]!;
 }
 
-export type Share = { affix: 'p' | 's', text: string, ru?: string, share: number };
+type Share = { affix: 'p' | 's', text: string, ru?: string, share: number };
 
 // Weight 1 marks what does not roll from ordinary currency.
 function rollable(mod: PoolMod, base: Base, level: number, weight: number): boolean {

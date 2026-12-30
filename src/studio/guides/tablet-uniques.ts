@@ -4,7 +4,7 @@ import translations from '../../data/tablet-uniques-ru.json' with { type: 'json'
 import uniques from '../../data/uniques.json' with { type: 'json' };
 
 // The same floor as for ordinary tablets: from 10 Chaos, by the prices the site was built with.
-export const floorChaos = 10;
+const floorChaos = 10;
 
 const names: Record<string, string> = translations.names;
 

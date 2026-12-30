@@ -2,8 +2,8 @@
 import process from 'node:process';
 import readline from 'node:readline';
 
-export type Tool = { name: string; description: string; inputSchema: object };
-export type Server = {
+type Tool = { name: string; description: string; inputSchema: object };
+type Server = {
   name: string;
   instructions?: string;
   tools: Tool[];

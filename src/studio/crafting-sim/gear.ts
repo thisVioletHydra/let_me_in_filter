@@ -4,7 +4,7 @@ import { armours, casterWeapons, martial } from './data.ts';
 import { maxQuality } from './item.ts';
 import type { Item } from './item.ts';
 
-export type Gear = { exceptional: boolean, quality: boolean };
+type Gear = { exceptional: boolean, quality: boolean };
 
 const big = ['Body Armour', 'Bow', 'Crossbow', 'Staff', 'Warstaff', 'Talisman', 'Two Hand Mace', 'Two Hand Sword', 'Two Hand Axe'];
 const socketed = [...martial, ...armours, ...casterWeapons];
@@ -17,7 +17,6 @@ export function socketLimit(cls: string): number {
   return big.includes(cls) ? 2 : 1;
 }
 
-export const hasSockets = (cls: string) => socketLimit(cls) > 0;
 export const hasPlainQuality = (cls: string) => qualityClasses.includes(cls);
 
 export function outfit(item: Item, gear: Gear): Item {

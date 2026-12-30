@@ -50,7 +50,7 @@ export function maxQuality(item: Item): number {
   return lines.reduce((total, line) => total + Number(/^\+(\d+)% to Maximum Quality$/u.exec(line)?.[1] ?? 0), 20);
 }
 
-export function limit(item: Item): number {
+function limit(item: Item): number {
   return item.rarity === 'rare' ? 3 : item.rarity === 'magic' ? 1 : 0;
 }
 export const room = (item: Item, affix: Affix) => item.mods.filter(mod => mod.affix === affix).length < limit(item);

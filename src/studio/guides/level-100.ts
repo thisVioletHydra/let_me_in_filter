@@ -42,7 +42,7 @@ export type Run = {
   area: number, // уровень зоны на картах
 };
 
-export type Step = { level: number, hours: number, total: number };
+type Step = { level: number, hours: number, total: number };
 
 // Часы на каждый уровень от текущего до 100. Infinity: смерти съедают всё набранное.
 export function path(run: Run): Step[] {

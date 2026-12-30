@@ -5,7 +5,7 @@ import { range } from './item.ts';
 import type { Item, Mod } from './item.ts';
 import { textShape } from './weights.ts';
 
-export type Tier = {
+type Tier = {
   tier: number, of: number,
   // The best tier the item level allows, and the level the first tier asks for.
   best: number | undefined, needs: number,

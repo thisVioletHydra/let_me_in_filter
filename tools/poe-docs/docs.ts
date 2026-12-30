@@ -3,7 +3,7 @@
 import fsPromises from 'node:fs/promises';
 import path from 'node:path';
 
-export type Section = { id: string; title: string; text: string };
+type Section = { id: string; title: string; text: string };
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', emsp: ' ', copy: '©' };
 
@@ -41,7 +41,7 @@ function toText(html: string): string {
     .trim();
 }
 
-export function parsePage(html: string): Section[] {
+function parsePage(html: string): Section[] {
   // Имя страницы берём из подсвеченного пункта меню, поэтому имя файла может быть любым.
   const active = /<div\s+active\b[^>]*>\s*<a href="([^"]*)"/.exec(html)?.[1];
   const main = /<main\b[^>]*>([\s\S]*?)<\/main>/.exec(html)?.[1];
