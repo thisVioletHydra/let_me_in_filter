@@ -11,6 +11,7 @@ export * from './goal.ts';
 export * from './item.ts';
 export * from './materials.ts';
 export * from './paste-blocks.ts';
+export * from './origin.ts';
 export * from './paste-unique.ts';
 export * from './paste.ts';
 export * from './presets.ts';

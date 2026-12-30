@@ -5,6 +5,7 @@ import type { CraftData } from './data.ts';
 import { pickWeighted } from './weights.ts';
 import { add, catalysts, make, modText, pick, pool, remove, roll, side } from './item.ts';
 import { socketLimit } from './gear.ts';
+import { markNew, markOld } from './origin.ts';
 import { divineBeyond } from './unique.ts';
 import type { Item, Random, Result } from './item.ts';
 import { applyOther } from './materials.ts';
@@ -13,7 +14,11 @@ const rarities = { normal: 'обычный', magic: 'магический', rare
 
 // A refusal over rarity also says what the item is now.
 export function apply(data: CraftData, source: Item, name: string, omens: string[] = [], random: Random = Math.random, socket?: number): Result {
-  const result = act(data, source, name, omens, random, socket);
+  const result = act(data, markOld(source), name, omens, random, socket);
+  if (result.ok)
+    markNew(result.item, [name, ...result.used.filter(omen => omen !== name)]);
+  else
+    result.item = source;
   if (result.ok || !/^Нужен (?:обычный|магический|редкий)[^.]*\.$/u.test(result.message))
     return result;
 
@@ -138,7 +143,9 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
       const options = item.mods.filter(mod => !mod.desecrated);
       if (item.rarity !== 'rare' || options.length < 4 || item.mods.some(mod => mod.fractured && !mod.crafted))
         return fail('Нужен редкий предмет с четырьмя свойствами (без Desecrated) и без расколотых.');
-      pick(options, random).fractured = true;
+      const chosen = pick(options, random);
+      chosen.fractured = true;
+      chosen.origin = [...chosen.origin ?? [], 'Fracturing Orb'];
 
       return done('Свойство закреплено навсегда.');
     }

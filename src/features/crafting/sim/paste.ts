@@ -5,6 +5,7 @@ import { augmentEffect } from './data.ts';
 import { socketLimit } from './gear.ts';
 import { maxQuality, range } from './item.ts';
 import type { Item, Mod } from './item.ts';
+import { readOrigins } from './origin.ts';
 import { parseUnique } from './paste-unique.ts';
 import { cutBlocks, plainLine, readBlocks, shapeOf } from './paste-blocks.ts';
 
@@ -117,9 +118,11 @@ function rolled(chosen: Candidate[], wanted: { shape: string, values: number[] }
 }
 
 function explicit(data: CraftData, base: Base, level: number, lines: Line[]): { mods: Mod[], unknown: string[] } {
-  const fitting = data.mods.filter(mod => mod.level <= level && (mod.spawn.find(([tag]) => base.tags.includes(tag))?.[1] ?? 0) > 0);
+  const rolls = data.mods.filter(mod => mod.level <= level && (mod.spawn.find(([tag]) => base.tags.includes(tag))?.[1] ?? 0) > 0);
+  // Jewellery may also carry what only the Genesis Tree gives: tried after everything that rolls.
+  const grown = ['Ring', 'Amulet', 'Belt'].includes(base.cls) ? data.grown.filter(mod => mod.level <= level).map(mod => ({ ...mod, spawn: [] })) : [];
   // Higher tiers and ordinary modifiers are tried first.
-  const pool = fitting.sort((a, b) => Number(a.abyss ?? false) - Number(b.abyss ?? false) || b.level - a.level).map(mod => ({ mod, parts: partsOf(mod) }));
+  const pool = [...rolls.sort((a, b) => Number(a.abyss ?? false) - Number(b.abyss ?? false) || b.level - a.level), ...grown.sort((a, b) => b.level - a.level)].map(mod => ({ mod, parts: partsOf(mod) }));
   const have = new Set(lines.map(line => shapeOf(line.text)));
   const usable = pool.filter(entry => entry.parts.every(part => have.has(part.shape)));
   const unknown: string[] = [];
@@ -141,6 +144,12 @@ function explicit(data: CraftData, base: Base, level: number, lines: Line[]): { 
   }
 }
 
+function unique(data: CraftData, base: Base, lines: string[]): Pasted {
+  const read = parseUnique(data, base, lines);
+
+  return { ...read, item: readOrigins(data, read.item) };
+}
+
 export function parseItem(data: CraftData, source: string): Pasted | string {
   const lines = source.split('\n').map(line => line.trim()).filter(Boolean);
   const base = findBase(data, lines);
@@ -148,7 +157,7 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
     return 'Не нашёл базу: в тексте должно быть английское название, например Luxurious Slippers.';
 
   if (lines.some(line => /^Rarity:\s*Unique/iu.test(line)))
-    return parseUnique(data, base, lines);
+    return unique(data, base, lines);
 
   const numberOf = (pattern: RegExp) => Number(lines.map(line => pattern.exec(line)?.[1]).find(Boolean) ?? 0);
   const level = numberOf(/^Item Level:\s*(\d+)/iu) || 82;
@@ -226,5 +235,5 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
   while (item.sockets.length < Math.max(holes, socketLimit(base.cls)))
     item.sockets.push(null);
 
-  return { item, unknown, skipped };
+  return { item: readOrigins(data, item), unknown, skipped };
 }

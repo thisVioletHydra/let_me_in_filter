@@ -105,6 +105,7 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
       return fail('Нет подходящего сопротивления.');
     const mod = pick(options, random);
     mod.text = mod.text.replace(from, `${to} Resistance`);
+    mod.origin = [...mod.origin ?? [], name];
     mod.group = `${to}Resistance`;
     mod.ru = data.mods.find(entry => entry.group === mod.group && entry.ru !== undefined && entry.level === mod.level)?.ru;
     mod.tags = ['elemental', 'resistance', to.toLowerCase()];

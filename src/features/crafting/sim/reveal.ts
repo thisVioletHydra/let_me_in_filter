@@ -33,9 +33,11 @@ export function reveal(data: CraftData, source: Item, omens: string[] = [], rand
 export function choose(source: Item, index: number): Item {
   const item = structuredClone(source);
   const at = item.mods.findIndex(entry => entry.hidden);
-  const option = item.mods[at]?.options?.[index];
-  if (option)
-    item.mods[at] = option;
+  const hidden = item.mods[at];
+  const option = hidden?.options?.[index];
+  // The line remembers the bone and the omens that opened it.
+  if (hidden && option)
+    item.mods[at] = { ...option, origin: [...hidden.origin ?? [], ...hidden.rerolled ? ['Omen of Abyssal Echoes'] : []] };
 
   return item;
 }

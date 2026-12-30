@@ -79,7 +79,7 @@ export function reforge(data: CraftData, source: Item, random: Random): Result {
     const options = strong.length ? strong : all.sort((a, b) => b.level - a.level).slice(0, 1);
     if (options.length === 0)
       continue;
-    item.mods[index] = { ...make(pickWeighted(data, item.base, options, random), random), fractured: true };
+    item.mods[index] = { ...make(pickWeighted(data, item.base, options, random), random), fractured: true, origin: [...mod.origin ?? [], bench] };
     done++;
   }
 
