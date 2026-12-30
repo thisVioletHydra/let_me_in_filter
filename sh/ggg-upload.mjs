@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Заливает опубликованный фильтр в аккаунт владельца на pathofexile2.com без браузера.
 // Штатно запускается из .github/workflows/ggg.yml. Локально (macOS) ключ лежит в Связке ключей: `node ggg-upload.mjs login`.
+// Заменить ключ для CI одной командой: `node sh/ggg-upload.mjs push`.
 // Использует внутреннее API сайта GGG: оно не документировано и может измениться без предупреждения.
 import childProcess from 'node:child_process';
 import buffer from 'node:buffer';
@@ -16,6 +17,7 @@ const service = 'poe2-ggg-refresh';
 const cookieService = 'poe2-ggg-cookie';
 const sessionService = 'poe2-ggg-session';
 const agent = 'let-me-in-filter-upload';
+const repository = 'thisVioletHydra/let_me_in_filter';
 // В CI вместо Связки ключей: ключи из секретов, а новый ключ после продления — в зашифрованном файле.
 const stateFile = process.env.GGG_STATE_FILE;
 const seedNames = new Map([[service, 'GGG_REFRESH'], [cookieService, 'GGG_COOKIE']]);
@@ -62,8 +64,12 @@ async function readKey(name = service) {
 }
 
 // Значение идёт через stdin, чтобы не светиться в списке процессов; длинный ключ режется на части.
-async function saveKey(key, name = service) {
+function checkKey(key) {
   if (!/^[\w.~+/=-]+$/.test(key)) throw new Error('Это не похоже на ключ: в нём пробелы или кавычки.');
+}
+
+async function saveKey(key, name = service) {
+  checkKey(key);
 
   if (stateFile) return writeState(key);
 
@@ -149,6 +155,7 @@ async function refresh() {
 
   // Новый ключ сохраняем сразу: старый после продления может больше не работать.
   await saveKey(session.refresh_token);
+  console.log(`Ключ продлён, действует до: ${keyExpiry(session.refresh_token)}.`);
 
   return session.access_token;
 }
@@ -198,18 +205,40 @@ async function upload(accessToken = refresh) {
   console.log(`Обновлено: версия ${version}. ${origin}/item-filter/3r6EYvIX`);
 }
 
+// Из ключа берётся только срок действия: само значение в вывод не идёт.
+function keyExpiry(key) {
+  try {
+    const { exp } = JSON.parse(buffer.Buffer.from(key.split('.')[1], 'base64url').toString('utf8'));
+    if (!Number.isFinite(exp)) return 'не читается';
+
+    return `${new Date(exp * 1000).toLocaleString('ru-RU')}${exp * 1000 < Date.now() ? ' (истёк)' : ''}`;
+  } catch {
+    // Ключ обрезан или это не тот ключ.
+    return 'не читается';
+  }
+}
+
+// Новый ключ для CI: из скрытого ввода сразу в секрет окружения и запуск заливки. Значение идёт в gh через stdin.
+async function pushKey() {
+  const gh = (args, options) => childProcess.execFileSync('gh', args, { stdio: 'inherit', ...options });
+  try {
+    gh(['auth', 'status'], { stdio: 'ignore' });
+  } catch {
+    throw new Error('Нужен GitHub CLI со входом: brew install gh && gh auth login');
+  }
+
+  const key = await askKey();
+  checkKey(key);
+  console.log(`Ключ действует до: ${keyExpiry(key)}.`);
+  gh(['secret', 'set', 'GGG_REFRESH', '--env', 'ggg', '--repo', repository], { input: key, stdio: ['pipe', 'inherit', 'inherit'] });
+  gh(['workflow', 'run', 'ggg.yml', '--repo', repository, '--ref', 'main']);
+  console.log(`Заливка запущена: https://github.com/${repository}/actions/workflows/ggg.yml`);
+}
+
 // Сверка сохранённого ключа с тем, что в браузере: только длина и срок, без значения.
 async function describeKey() {
   const key = await readKey();
-  const parts = key.split('.');
-  let until = 'не читается';
-  try {
-    const { exp } = JSON.parse(buffer.Buffer.from(parts[1], 'base64url').toString('utf8'));
-    until = `${new Date(exp * 1000).toLocaleString('ru-RU')}${exp * 1000 < Date.now() ? ' (истёк)' : ''}`;
-  } catch {
-    // Ключ обрезан или это не тот ключ.
-  }
-  console.log(`Длина: ${key.length}, частей через точку: ${parts.length}, действует до: ${until}`);
+  console.log(`Длина: ${key.length}, частей через точку: ${key.split('.').length}, действует до: ${keyExpiry(key)}`);
 }
 
 // Две отдельные пробы: запись с готовым __POESESSION без продления и само продление с кукой входа.
@@ -241,7 +270,8 @@ try {
     console.log('Ключ сохранён в Связке ключей.');
   }
   if (process.argv[2] === 'cookie') await saveKey((await askKey('куки POESESSID')).replace(/^POESESSID=/, ''), cookieService);
-  if (process.argv[2] === 'check') await describeKey();
+  if (process.argv[2] === 'push') await pushKey();
+  else if (process.argv[2] === 'check') await describeKey();
   else if (process.argv[2] === 'all') await probe();
   else await upload();
 } catch (error) {
