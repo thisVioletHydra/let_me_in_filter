@@ -65,7 +65,7 @@
         <button v-if="tier || status || effect || query" class="clear" @click="reset">Сбросить</button>
       </div>
       <div v-if="results.length" ref="tiles" class="tiles" :class="{ rows: list || terms.length > 0 }">
-        <button v-for="item in results" :key="item.name" :data-peek="item.name" :aria-pressed="current?.name === item.name" @click="choose(item)">
+        <button v-for="item in shown" :key="item.name" :data-peek="item.name" :aria-pressed="current?.name === item.name" @click="choose(item)">
           <img draggable="false" v-if="spriteFor(item.name)" v-catalog-icon="spriteFor(item.name)" :data-src="spriteFor(item.name)" width="54" height="54" alt=""><Gem v-else :size="28" />
           <span><b>{{ item.name }}</b><small>{{ (english ? undefined : item.info?.ru) || item.label }}<template v-if="item.level"> · ур. {{ item.level }}</template></small>
             <em v-if="terms.length">{{ matchingLine([...item.lines, ...item.enLines], terms) }}</em>
@@ -75,6 +75,7 @@
           <Star v-if="favorites.includes(item.name)" class="star" :size="14" fill="currentColor" />
           <strong v-if="item.tier" :style="{ color: item.color }">{{ item.tier }}</strong>
         </button>
+        <div v-if="shown.length < results.length" :ref="more" class="more" />
       </div>
       <div v-else class="empty">
         <h2>{{ group === 'Избранное' && !favorites.length ? 'Отметь предмет звёздочкой' : 'Нет подходящих предметов' }}</h2>
@@ -110,6 +111,7 @@ import { paint, rgb } from '../../shared/studio/studio-look.ts';
 import { readStudioState, writeStudioState } from '../../shared/studio/use-studio-state.ts';
 import { useCatalogResults } from './use-catalog-results.ts';
 import { useCatalogView } from './use-catalog-view.ts';
+import { useShown } from '../../shared/use-shown.ts';
 import { readItem, router } from '../../app/router.ts';
 import { viewPath } from '../../shared/catalog/catalog-route.ts';
 import { useLinkedItem } from './use-linked-item.ts';
@@ -153,7 +155,7 @@ const uniques = useTemplateRef<InstanceType<typeof UniqueCatalog>>('uniques');
 const field = useTemplateRef<HTMLInputElement>('field');
 const tiles = useTemplateRef<HTMLElement>('tiles');
 const query = ref('');
-onMounted(prefetchSections);
+onMounted(() => void prefetchSections());
 const magic = computed(() => group.value === 'Базы под крафт');
 const sockets = computed(() => group.value === 'Лишние дырки');
 const progression = computed(() => group.value === 'Уровни карт');
@@ -224,6 +226,7 @@ const { effects, terms, results } = useCatalogResults({
   ruleStatus: (rule) => props.library.ruleStatus(rule),
 });
 const current = computed(() => results.value.find((item) => item.name === selected.value) ?? results.value[0]);
+const { shown, more } = useShown(results, () => current.value, [query, group, category, effect, tier, status, order]);
 watch([query, group, category, effect, tier, status, order], () => {
   tiles.value?.scrollTo(0, 0);
   inspecting.value = false;

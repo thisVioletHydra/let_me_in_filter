@@ -1,3 +1,4 @@
+import { quiet, slowNetwork } from '../shared/quiet.ts';
 import { siteBase } from '../i18n/locale.ts';
 import { queryClient } from './queries.ts';
 
@@ -40,6 +41,28 @@ async function storeJob(cache: Cache, job: Job): Promise<void> {
   if (await cache.match(url))
     return;
 
+  // A new build may regroup the packs. Files already stored are not downloaded again:
+  // when only a few are missing, fetch just those. The service worker revalidates old copies.
+  const missing: string[] = [];
+  for (const [file] of job.files) {
+    if (await cache.match(base + file, { ignoreVary: true }) === undefined)
+      missing.push(file);
+  }
+
+  if (missing.length <= job.files.length / 4) {
+    for (const file of missing) {
+      const single = await fetch(base + file, { priority: 'low', signal: AbortSignal.timeout(30_000) });
+      if (!single.ok)
+        return;
+
+      await cache.put(base + file, single);
+    }
+
+    await cache.put(url, new Response(null));
+
+    return;
+  }
+
   const response = await fetch(url, { priority: 'low', signal: AbortSignal.timeout(30_000) });
   if (!response.ok)
     return;
@@ -61,8 +84,7 @@ async function storeJob(cache: Cache, job: Job): Promise<void> {
 }
 
 export async function warmGraphics(signal: AbortSignal): Promise<void> {
-  const connection = (navigator as Navigator & { connection?: { saveData: boolean } }).connection;
-  if (connection?.saveData || !navigator.onLine || !('caches' in window))
+  if (slowNetwork() || !navigator.onLine || !('caches' in window))
     return;
 
   if (navigator.serviceWorker === undefined)
@@ -81,8 +103,8 @@ export async function warmGraphics(signal: AbortSignal): Promise<void> {
 
   const pending = [...jobs];
   while (pending.length && !signal.aborted) {
-    if (document.hidden)
-      await new Promise(resolve => document.addEventListener('visibilitychange', resolve, { once: true }));
+    // One pack at a time, and only while the visitor is not loading anything.
+    await quiet();
 
     if (signal.aborted)
       return;
