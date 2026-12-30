@@ -98,7 +98,7 @@ pnpm studio
 
 ### Ключ для заливки фильтра на GGG
 
-Если «Upload filter to GGG» падает с HTTP 401, ключ пора заменить. Войдите на pathofexile2.com в приватном окне, скопируйте cookie `__POEREFRESH` и выполните `node sh/ggg-upload.mjs push` (нужен [GitHub CLI](https://cli.github.com/) со входом). Затем закройте окно, не нажимая «Выйти». Команда положит ключ в секрет `GGG_REFRESH` окружения `ggg` и запустит заливку. В лог попадает только срок действия ключа.
+Если «Upload filter to GGG» падает с HTTP 401, ключ пора заменить. Войдите на pathofexile2.com в приватном окне, скопируйте значение `__POEREFRESH` из Local Storage сайта (DevTools → Application, это не cookie) и выполните `node sh/ggg-upload.mjs push` (нужен [GitHub CLI](https://cli.github.com/) со входом). Затем закройте окно, не нажимая «Выйти». Команда положит ключ в секрет `GGG_REFRESH` окружения `ggg` и запустит заливку. В лог попадает только срок действия ключа.
 
 ### Проверки перед коммитом
 
