@@ -16,6 +16,7 @@
           </div>
         </details>
         <GearToggles v-model:exceptional="exceptional" v-model:quality="fullQuality" :cls="item.base.cls" :sprite-for="icon" />
+        <PasteItem :data="data" @take="load" />
         <RouterLink class="craft-version" to="/crafting-rules">База крафта {{ rules.patch }} · {{ dataDate }}</RouterLink>
         <button class="back" title="Все предметы" aria-label="Все предметы" @click="emit('back')"><ArrowLeft :size="18" /></button>
       </header>
@@ -49,11 +50,12 @@
               <button v-if="omens.includes('Omen of Abyssal Echoes') && !rerolled" type="button" class="again" @click="open">Перебросить</button>
             </div>
             <CraftResult v-else :message="message" :ok="ok" :lost="lost" :outcome="outcome" :sprite-for="icon" @trash="start(preset)" />
+            <NextOdds v-if="!hiddenMod" :data="data" :item="item" :held="held" :omens="omens" />
           </div>
 
           <div class="strip" :class="{ guided: preset }">
             <StepRibbon v-if="preset" :steps="preset.steps" :at="at" :lost="Boolean(lost)" :sprite-for="icon" />
-            <BasePicker v-else v-model:level="level" :bases="data.bases" :current="bases[baseIndex] ?? bases[0]!" @pick="pickBase" />
+            <BasePicker v-else :level="level" :bases="data.bases" :current="bases[baseIndex] ?? bases[0]!" @update:level="setLevel" @pick="pickBase" />
           </div>
 
           <div class="actions">
@@ -94,7 +96,6 @@ import type { Base, CraftData } from './sim/data.ts';
 import { apply } from './sim/engine.ts';
 import { bonesFor, shelf } from './sim/shelf.ts';
 import { brick } from './sim/goal.ts';
-import { groupPresets } from './sim/presets.ts';
 import type { Preset } from './sim/presets.ts';
 import { maxQuality, modText, newItem } from './sim/item.ts';
 import type { Item } from './sim/item.ts';
@@ -103,8 +104,12 @@ import ModTerm from '../../shared/components/ModTerm.vue';
 import Money from '../../shared/components/Money.vue';
 import { useCardFit, useRoomy } from './card-fit.ts';
 import BasePicker from './BasePicker.vue';
+import NextOdds from './NextOdds.vue';
+import PasteItem from './PasteItem.vue';
 import CraftResult from './CraftResult.vue';
 import ModTier from './ModTier.vue';
+import { usePresetMenu } from './preset-menu.ts';
+import { usePastedItem } from './pasted-item.ts';
 import { useOmenFeedback } from './omen-feedback.ts';
 import { keepPictures, useCursorHold, usePointer } from './cursor-hold.ts';
 import ItemSockets from './ItemSockets.vue';
@@ -128,24 +133,10 @@ const emit = defineEmits<{ back: [] }>();
 const data = { ...json, weights: weights.pages } as unknown as CraftData;
 // The date of the data itself, not of the site build: an old base must look old.
 const dataDate = new Date(data.checked).toLocaleDateString('ru-RU');
-const picker = ref<HTMLDetailsElement>();
-const presetQuery = ref('');
-const presetGroups = computed(() => groupPresets({ presets, bases: data.bases, query: presetQuery.value }));
-
-function closePicker(): void {
-  if (picker.value !== undefined)
-    picker.value.open = false;
-}
-// The list closes on a press anywhere else.
-function leavePicker(event: PointerEvent): void {
-  if (picker.value?.contains(event.target as Node) === false)
-    closePicker();
-}
-function pickPreset(entry: Preset): void {
-  closePicker();
-  presetQuery.value = '';
+const { presetQuery, presetGroups, closePicker, leavePicker, pickPreset } = usePresetMenu(data, (entry) => {
+  imported.value = undefined;
   start(entry);
-}
+});
 
 const stored = readCraft();
 // A preset that is gone from the new build takes its craft with it.
@@ -196,7 +187,8 @@ onMark(item, () => (skip(), follow()));
 function fresh(): void {
   forget();
   const base = preset.value ? data.bases.find(entry => entry.name === preset.value!.base)! : bases.value[baseIndex.value] ?? bases.value[0]!;
-  item.value = dress(newItem(base, preset.value?.level ?? Math.min(100, Math.max(1, level.value || 1))));
+  // A pasted item comes back as it was, so the same step can be tried again.
+  item.value = dress(preset.value ? newItem(base, preset.value.level) : imported.value ?? newItem(base, Math.min(100, Math.max(1, level.value || 1))));
   at.value = 0;
   skip();
   omens.value = [];
@@ -224,7 +216,14 @@ function start(next: Preset | undefined): void {
   follow();
   clear();
 }
+const { imported, load, setLevel } = usePastedItem(saved?.imported, { exceptional, fullQuality, cls, baseIndex, level, bases, restart: () => {
+  start(undefined);
+  past.value = [];
+  attempts.value = 1;
+  burned.value = 0;
+} });
 function pickBase(base: Base): void {
+  imported.value = undefined;
   cls.value = base.cls;
   baseIndex.value = bases.value.indexOf(base);
 }
@@ -375,7 +374,7 @@ const basePrice = ref<number | undefined>(saved?.basePrice);
 keepCraft(() => ({
   preset: preset.value?.id, cls: cls.value, baseIndex: baseIndex.value, level: level.value,
   item: item.value, at: at.value, omens: omens.value, spent: spent.value, log: log.value, attempts: attempts.value, burned: burned.value, past: past.value,
-  exceptional: exceptional.value, fullQuality: fullQuality.value, held: held.value, tab: tab.value, query: query.value, message: message.value, ok: ok.value, basePrice: basePrice.value,
+  imported: imported.value, exceptional: exceptional.value, fullQuality: fullQuality.value, held: held.value, tab: tab.value, query: query.value, message: message.value, ok: ok.value, basePrice: basePrice.value,
 }));
 const price = computed(() => Number(basePrice.value) || 0);
 const baseLink = computed(() => purchaseLink({ label: item.value.base.name, type: item.value.base.name, price: '' }));
@@ -396,6 +395,7 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .item :deep(.mod-term) { text-decoration: none; }
 .item :deep(.mod-term:is(:hover, :focus-visible)) { text-decoration: underline dotted; }
 .reveal small { display: block; color: var(--muted); }
+.reveal small.p, .reveal small.s { display: inline-flex; }
 .cost small { display: block; font-size: 11px; }
 .cost { margin-left: auto; line-height: 1.15; overflow: hidden; color: var(--muted); white-space: nowrap; }
 .modes { position: relative; flex-wrap: nowrap; align-items: center; }

@@ -2,6 +2,10 @@
 import { translate } from './translate-dom.ts';
 
 export const patterns: [RegExp, (...parts: string[]) => string][] = [
+  [/^· ilvl (\d+) · качество (\d+)% · префиксов (\d+), суффиксов (\d+)(.*)$/u, (a, b, c, d, runes) => `· ilvl ${a} · quality ${b}% · prefixes ${c}, suffixes ${d}${runes}`],
+  [/^Не распознано, в крафт не попадёт: (.*)$/u, (a) => `Not recognised, will not be taken: ${a}`],
+  [/^Annulment снимет одно, по (\d+)%: (.*)$/u, (a, b) => `Annulment removes one, ${a}% each: ${b.replace('скрытое свойство', 'hidden modifier')}`],
+  [/^Кость даст скрытый (префикс|суффикс|префикс или суффикс): на выбор 3 из (\d+) свойств, из них своих у Бездны (\d+) \(наведи\)$/u, (a, b, c) => `The bone adds a hidden ${a === 'префикс' ? 'prefix' : a === 'суффикс' ? 'suffix' : 'prefix or suffix'}: pick 1 of 3 out of ${b} modifiers, ${c} of them abyssal (hover)`],
   [/^Ориентировочные курсы poe\.ninja · (.*)$/u, (a) => `Approximate poe.ninja rates · ${a}`],
   [/^Снимок (.*)\. Подробности$/u, (a) => `Snapshot ${a}. Details`],
   [/^Обмен и редкости · (.*) · снимок (.*)$/u, (a, b) => `Exchange and rarities · ${a} · snapshot ${b}`],

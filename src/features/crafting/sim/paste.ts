@@ -1,0 +1,206 @@
+// An item copied from the trade site or from the game (Ctrl+C) read back into an emulator item.
+import type { Augment, Base, CraftData, PoolMod } from './data.ts';
+import { augmentEffect } from './data.ts';
+import { socketLimit } from './gear.ts';
+import { maxQuality, range } from './item.ts';
+import type { Item, Mod } from './item.ts';
+
+export type Pasted = { item: Item, unknown: string[], skipped: string[] };
+
+type Line = { text: string, mark: string, bonded: boolean, afterBonded: boolean };
+type Part = { shape: string, spans: [number, number][] };
+
+const numbers = /\d+(?:\.\d+)?/gu;
+const shapeOf = (text: string) => text.toLowerCase().replace(range, '#').replace(numbers, '#').replace(/\s+/gu, ' ').trim();
+const valuesOf = (text: string) => [...text.matchAll(numbers)].map(found => Number(found[0]));
+// Lines that describe the item, not its modifiers.
+const header = /^(?:-{3,}|\{.*\}|\(.*\)|(?:Item Class|Rarity|Requires|Requirements|Level|Str|Dex|Int|Sockets|Armour|Evasion Rating|Evasion|Energy Shield|Quality|Item Level|Physical Damage|Elemental Damage|Fire Damage|Cold Damage|Lightning Damage|Chaos Damage|Critical Hit Chance|Attacks per Second|Weapon Range|Reload Time|Block chance|Spirit|Note|Stack Size)(?:\s*\(.*\))?:.*|Boots|Gloves|Helmet|Body Armour|Corrupted|Mirrored|Sanctified)$/iu;
+
+function findBase(data: CraftData, lines: string[]): Base | undefined {
+  // The site glues the name of a rare item to its base, so the base is looked up inside the line.
+  for (const line of lines) {
+    const found = data.bases.filter(base => line.includes(base.name)).sort((a, b) => b.name.length - a.name.length)[0];
+    if (found)
+      return found;
+  }
+
+  return undefined;
+}
+
+// «18(17-19)%» of the advanced copy keeps the rolled number only; marks such as «(rune)» are remembered.
+function read(lines: string[]): { read: Line[], skipped: string[] } {
+  const found: Line[] = [];
+  const skipped: string[] = [];
+  let afterBonded = false;
+  for (const raw of lines) {
+    const mark = /\((rune|implicit|enchant|desecrated|fractured|crafted)\)$/iu.exec(raw)?.[1]?.toLowerCase() ?? '';
+    const text = raw.replace(/\s*\((?:rune|implicit|enchant|desecrated|fractured|crafted)\)$/iu, '').replace(/(\d)\(-?[\d.]+-[\d.]+\)/gu, '$1');
+    const bonded = text.startsWith('Bonded:');
+    afterBonded ||= bonded;
+    // The totals the trade site adds under the item are not modifiers of it.
+    if (/\btotal\b/iu.test(text))
+      skipped.push(text);
+    else if (!header.test(text))
+      found.push({ text, mark, bonded, afterBonded });
+  }
+
+  return { read: found, skipped };
+}
+
+// One augment, or two equal ones shown as their sum.
+function augmentsFor(data: CraftData, cls: string, text: string): Augment[] {
+  for (const times of [1, 2]) {
+    for (const augment of data.augments) {
+      const lines = augmentEffect(augment, cls)?.text.split('\n') ?? [];
+      const same = lines.some(line => shapeOf(line) === shapeOf(text) && valuesOf(line).map(value => value * times).join() === valuesOf(text).join());
+      if (same)
+        return Array<Augment>(times).fill(augment);
+    }
+  }
+
+  return [];
+}
+
+function partsOf(mod: PoolMod): Part[] {
+  return mod.text.split('\n').map(line => ({
+    shape: shapeOf(line),
+    spans: [...line.matchAll(/\((-?\d+(?:\.\d+)?)[—–-](-?\d+(?:\.\d+)?)\)|\d+(?:\.\d+)?/gu)].map(([whole, low, high]): [number, number] => low === undefined ? [Number(whole), Number(whole)] : [Number(low), Number(high)]),
+  }));
+}
+
+type Candidate = { mod: PoolMod, parts: Part[] };
+
+// The set of modifiers whose ranges add up to every line: a hybrid and a plain one can share a line on the site.
+function solve(wanted: { shape: string, values: number[] }[], pool: Candidate[], chosen: Candidate[]): Candidate[] | undefined {
+  const sum = (shape: string, index: number, side: 0 | 1) => chosen.reduce((total, entry) => total + entry.parts.filter(part => part.shape === shape).reduce((part, found) => part + (found.spans[index]?.[side] ?? 0), 0), 0);
+  const open = wanted.find(line => line.values.some((value, index) => value < sum(line.shape, index, 0) || value > sum(line.shape, index, 1)) || !chosen.some(entry => entry.parts.some(part => part.shape === line.shape)));
+  if (open === undefined)
+    return chosen;
+
+  const over = open.values.some((value, index) => value < sum(open.shape, index, 0));
+  if (over || chosen.length >= 6)
+    return undefined;
+
+  const options = pool.filter(entry => entry.parts.some(part => part.shape === open.shape)
+    && !chosen.some(other => other.mod.group === entry.mod.group)
+    && chosen.filter(other => other.mod.affix === entry.mod.affix).length < 3);
+  for (const option of options) {
+    const found = solve(wanted, pool, [...chosen, option]);
+    if (found)
+      return found;
+  }
+
+  return undefined;
+}
+
+// Splits the number of each line between the modifiers that give it.
+function rolled(chosen: Candidate[], wanted: { shape: string, values: number[] }[]): Mod[] {
+  const left = new Map(wanted.map(line => [line.shape, line.values.map((value, index) => value - chosen.reduce((total, entry) => total + entry.parts.filter(part => part.shape === line.shape).reduce((part, found) => part + (found.spans[index]?.[0] ?? 0), 0), 0))]));
+
+  return chosen.map(({ mod, parts }) => {
+    const rolls = parts.flatMap((part) => {
+      const spare = left.get(part.shape)!;
+
+      return part.spans.flatMap(([low, high], index) => {
+        const extra = Math.min(high - low, spare[index] ?? 0);
+        spare[index] = (spare[index] ?? 0) - extra;
+
+        return high === low ? [] : [Math.round((low + extra) * 10) / 10];
+      });
+    });
+
+    return { affix: mod.affix, group: mod.group, text: mod.text, ru: mod.ru, level: mod.level, tags: mod.tags, rolls, desecrated: mod.abyss || undefined };
+  });
+}
+
+function explicit(data: CraftData, base: Base, level: number, lines: Line[]): { mods: Mod[], unknown: string[] } {
+  const fitting = data.mods.filter(mod => mod.level <= level && (mod.spawn.find(([tag]) => base.tags.includes(tag))?.[1] ?? 0) > 0);
+  // Higher tiers and ordinary modifiers are tried first.
+  const pool = fitting.sort((a, b) => Number(a.abyss ?? false) - Number(b.abyss ?? false) || b.level - a.level).map(mod => ({ mod, parts: partsOf(mod) }));
+  const have = new Set(lines.map(line => shapeOf(line.text)));
+  const usable = pool.filter(entry => entry.parts.every(part => have.has(part.shape)));
+  const unknown: string[] = [];
+  let wanted = lines.map(line => ({ shape: shapeOf(line.text), values: valuesOf(line.text), text: line.text }));
+  wanted = wanted.filter((line) => {
+    const known = usable.some(entry => entry.parts.some(part => part.shape === line.shape));
+    if (known === false)
+      unknown.push(line.text);
+
+    return known;
+  });
+  // A line nothing can reach is set aside, the rest is read without it.
+  for (;;) {
+    const found = solve(wanted, usable, []);
+    if (found)
+      return { mods: rolled(found, wanted), unknown };
+    const reachable = wanted.findIndex(line => !solve([line], usable.filter(entry => entry.parts.length === 1), []));
+    unknown.push(...wanted.splice(Math.max(0, reachable), 1).map(line => line.text));
+  }
+}
+
+export function parseItem(data: CraftData, source: string): Pasted | string {
+  const lines = source.split('\n').map(line => line.trim()).filter(Boolean);
+  const base = findBase(data, lines);
+  if (base === undefined)
+    return 'Не нашёл базу: в тексте должно быть английское название, например Luxurious Slippers.';
+
+  const numberOf = (pattern: RegExp) => Number(lines.map(line => pattern.exec(line)?.[1]).find(Boolean) ?? 0);
+  const level = numberOf(/^Item Level:\s*(\d+)/iu) || 82;
+  // Everything above the base line is the class, the rarity and the name.
+  const body = lines.slice(lines.findIndex(line => line.includes(base.name)) + 1);
+  const { read: all, skipped } = read(body);
+  const fits = (line: Line) => augmentsFor(data, base.cls, line.text);
+  const sockets: string[] = [];
+  const unknown: string[] = [];
+  const rest: Line[] = [];
+  let enchant: string | undefined;
+  const seen = new Set<string>();
+  const beforeBonded = all.some(line => line.bonded);
+  for (const line of all) {
+    if (line.bonded) {
+      skipped.push(line.text);
+      continue;
+    }
+    if (line.mark === 'implicit' || base.implicits.some(entry => shapeOf(entry) === shapeOf(line.text)))
+      continue;
+    if (line.mark === 'enchant') {
+      enchant = line.text;
+      continue;
+    }
+    const augments = line.mark === 'rune' || line.mark === '' ? fits(line) : [];
+    // The site lists rune lines above the «Bonded» ones; without them a line is a rune when no modifier reads it.
+    const rune = augments.length && (line.mark === 'rune' || (beforeBonded ? !line.afterBonded : explicit(data, base, level, [line]).mods.length === 0));
+    if (rune) {
+      sockets.push(...augments.map(augment => augment.name));
+      continue;
+    }
+    // A line said twice is the total repeated under the item.
+    if (seen.has(line.text)) {
+      skipped.push(line.text);
+      continue;
+    }
+    seen.add(line.text);
+    rest.push(line);
+  }
+
+  const found = explicit(data, base, level, rest);
+  for (const line of rest) {
+    const shape = shapeOf(line.text);
+    const mod = found.mods.find(entry => entry.text.split('\n').some(text => shapeOf(text) === shape));
+    if (mod && line.mark === 'fractured')
+      mod.fractured = true;
+    if (mod && line.mark === 'desecrated')
+      mod.desecrated = true;
+  }
+  unknown.push(...found.unknown);
+
+  const count = (affix: 'p' | 's') => found.mods.filter(mod => mod.affix === affix).length;
+  const magic = lines.some(line => /^Rarity:\s*Magic/iu.test(line)) && count('p') <= 1 && count('s') <= 1;
+  const rarity = found.mods.length === 0 ? 'normal' : magic ? 'magic' : 'rare';
+  const item: Item = { base, level, rarity, mods: found.mods, quality: 0, catalyst: '', sockets: [...sockets], enchant, corrupted: lines.includes('Corrupted') || undefined, mirrored: lines.includes('Mirrored') || undefined, sanctified: lines.includes('Sanctified') || undefined };
+  item.quality = Math.min(maxQuality(item), numberOf(/^Quality[^:]*:\s*\+(\d+)%/iu));
+  while (item.sockets.length < socketLimit(base.cls))
+    item.sockets.push(null);
+
+  return { item, unknown, skipped };
+}

@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import nodeTest from 'node:test';
+
+import json from '../data/craft-sim.json' with { type: 'json' };
+import weights from '../data/craft-weights.json' with { type: 'json' };
+import type { CraftData } from '../sim/data.ts';
+import { apply } from '../sim/engine.ts';
+import { modText } from '../sim/item.ts';
+import { parseItem } from '../sim/paste.ts';
+import type { Pasted } from '../sim/paste.ts';
+import { reveal } from '../sim/reveal.ts';
+import { itemStats } from '../sim/stats.ts';
+
+const data = { ...json, weights: weights.pages } as unknown as CraftData;
+// The owner's example, copied from the trade site.
+const boots = `Ghoul HoofLuxurious Slippers
+Boots
+Quality: +20%
+Energy Shield: 171
+Item Level: 82
+Requires: Level 70, 93 Int
+18% increased Armour, Evasion and Energy Shield
+Bonded: +20 to maximum Life
+Bonded: +20 to maximum Mana
+Cannot be Frozen
+35% increased Movement Speed
++33% to Cold Resistance
++312 to Stun Threshold
++149 to maximum Life
+77% increased Energy Shield
++33% total Resistance
++149 total maximum Life
+35% increased Movement Speed`;
+
+void nodeTest('boots from the trade site become the same item', () => {
+  const found = parseItem(data, boots) as Pasted;
+  assert.equal(found.item.base.name, 'Luxurious Slippers');
+  assert.equal(found.item.quality, 20);
+  assert.deepEqual(found.item.sockets, ['Greater Iron Rune']);
+  assert.deepEqual(found.unknown, ['Cannot be Frozen']);
+  const texts = found.item.mods.map(mod => `${mod.affix} ${modText(found.item, mod)}`).sort();
+  assert.deepEqual(texts, ['p +149 to maximum Life', 'p 35% increased Movement Speed', 'p 77% increased Energy Shield', 's +312 to Stun Threshold', 's +33% to Cold Resistance']);
+  assert.equal((itemStats(data, found.item) as { shield: number }).shield, 171);
+});
+
+void nodeTest('the boots lose a suffix to the omen and take a desecrated one from a rib', () => {
+  const { item } = parseItem(data, boots) as Pasted;
+  const annulled = apply(data, item, 'Orb of Annulment', ['Omen of Dextral Annulment']);
+  assert.ok(annulled.ok);
+  assert.equal(annulled.item.mods.filter(mod => mod.affix === 'p').length, 3);
+  assert.equal(annulled.item.mods.filter(mod => mod.affix === 's').length, 1);
+  const boned = apply(data, annulled.item, 'Preserved Rib', ['Omen of Dextral Necromancy']);
+  assert.ok(boned.ok, boned.message);
+  assert.equal(boned.item.mods.find(mod => mod.hidden)?.affix, 's');
+  assert.ok(reveal(data, boned.item).ok);
+});
+
+void nodeTest('the text of the game with its marks is read too', () => {
+  const found = parseItem(data, `Item Class: Boots
+Rarity: Rare
+Ghoul Hoof
+Luxurious Slippers
+--------
+Item Level: 82
+--------
+18% increased Armour, Evasion and Energy Shield (rune)
+--------
++149(140-159) to maximum Life
++33% to Cold Resistance
+--------
+Corrupted`) as Pasted;
+  assert.deepEqual([found.item.sockets, found.item.mods.length, found.item.corrupted, found.unknown], [['Greater Iron Rune'], 2, true, []]);
+});
