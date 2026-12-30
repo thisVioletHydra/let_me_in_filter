@@ -94,3 +94,34 @@ void nodeTest('a forgemark replaces the chosen modifier, the bench turns it into
   assert.equal(forged.item.mods[0]!.affix, item.mods[0]!.affix);
   assert.equal(apply(data, forged.item, 'Incurable Hide', [], Math.random, 1).ok, false);
 });
+
+// The owner's ring, the advanced copy of the game (Ctrl+Alt+C).
+const ring = `Item Class: Rings
+Rarity: Rare
+Foe Turn
+Lazuli Ring
+--------
+Item Level: 80
+--------
+{ Implicit Modifier — Mana }
++30(20-30) to maximum Mana
+--------
+{ Fractured Crafted Prefix Modifier "Breachlord's" (Tier: 1) }
++20% to Maximum Quality — Unscalable Value
+{ Suffix Modifier "of Legerdemain" (Tier: 1) — Caster, Speed }
+20(19-20)% increased Cast Speed
+{ Suffix Modifier "of Rage" (Tier: 1) — Caster, Critical }
+17(14-17)% increased Critical Spell Damage Bonus
+{ Suffix Modifier "of Disaster" (Tier: 1) — Caster, Critical }
+15(13-15)% increased Critical Hit Chance for Spells
+--------
+Fractured Item`;
+
+void nodeTest('the advanced copy of a ring keeps the affixes and the marks from the braces', () => {
+  const found = parseItem(data, ring) as Pasted;
+  assert.deepEqual(found.unknown, []);
+  assert.equal(found.item.base.name, 'Lazuli Ring');
+  assert.deepEqual(found.item.mods.map(mod => mod.affix), ['p', 's', 's', 's']);
+  assert.ok(found.item.mods[0]!.fractured && found.item.mods[0]!.crafted);
+  assert.deepEqual(found.item.mods.slice(1).map(mod => modText(found.item, mod)), ['20% increased Cast Speed', '17% increased Critical Spell Damage Bonus', '15% increased Critical Hit Chance for Spells']);
+});

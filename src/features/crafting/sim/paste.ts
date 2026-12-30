@@ -5,6 +5,7 @@ import { augmentEffect } from './data.ts';
 import { socketLimit } from './gear.ts';
 import { maxQuality, range } from './item.ts';
 import type { Item, Mod } from './item.ts';
+import { cutBlocks, plainLine, readBlocks, shapeOf } from './paste-blocks.ts';
 
 export type Pasted = { item: Item, unknown: string[], skipped: string[] };
 
@@ -12,15 +13,15 @@ type Line = { text: string, mark: string, bonded: boolean, afterBonded: boolean 
 type Part = { shape: string, spans: [number, number][] };
 
 const numbers = /\d+(?:\.\d+)?/gu;
-const shapeOf = (text: string) => text.toLowerCase().replace(range, '#').replace(numbers, '#').replace(/\s+/gu, ' ').trim();
 const valuesOf = (text: string) => [...text.matchAll(numbers)].map(found => Number(found[0]));
 // Lines that describe the item, not its modifiers.
-const header = /^(?:-{3,}|\{.*\}|\(.*\)|(?:Item Class|Rarity|Requires|Requirements|Level|Str|Dex|Int|Sockets|Armour|Evasion Rating|Evasion|Energy Shield|Quality|Item Level|Physical Damage|Elemental Damage|Fire Damage|Cold Damage|Lightning Damage|Chaos Damage|Critical Hit Chance|Attacks per Second|Weapon Range|Reload Time|Block chance|Spirit|Note|Stack Size)(?:\s*\(.*\))?:.*|Boots|Gloves|Helmet|Body Armour|Corrupted|Mirrored|Sanctified)$/iu;
+const header = /^(?:-{3,}|\{.*\}|\(.*\)|(?:Item Class|Rarity|Requires|Requirements|Level|Str|Dex|Int|Sockets|Armour|Evasion Rating|Evasion|Energy Shield|Quality|Item Level|Physical Damage|Elemental Damage|Fire Damage|Cold Damage|Lightning Damage|Chaos Damage|Critical Hit Chance|Attacks per Second|Weapon Range|Reload Time|Block chance|Spirit|Note|Stack Size)(?:\s*\(.*\))?:.*|Boots|Gloves|Helmet|Body Armour|Corrupted|Mirrored|Sanctified|Fractured Item)$/iu;
 
 function findBase(data: CraftData, lines: string[]): Base | undefined {
   // The site glues the name of a rare item to its base, so the base is looked up inside the line.
-  for (const line of lines) {
-    const found = data.bases.filter(base => line.includes(base.name)).sort((a, b) => b.name.length - a.name.length)[0];
+  // «Item Class: Rings» is not the base «Ring»: the class lines are left out and the name must end there.
+  for (const line of lines.filter(entry => !/^(?:Item Class|Rarity):/iu.test(entry))) {
+    const found = data.bases.filter(base => line.includes(base.name) && !/^[a-z]/iu.test(line.slice(line.indexOf(base.name) + base.name.length))).sort((a, b) => b.name.length - a.name.length)[0];
     if (found)
       return found;
   }
@@ -35,7 +36,7 @@ function read(lines: string[]): { read: Line[], skipped: string[] } {
   let afterBonded = false;
   for (const raw of lines) {
     const mark = /\((rune|implicit|enchant|desecrated|fractured|crafted)\)$/iu.exec(raw)?.[1]?.toLowerCase() ?? '';
-    const text = raw.replace(/\s*\((?:rune|implicit|enchant|desecrated|fractured|crafted)\)$/iu, '').replace(/(\d)\(-?[\d.]+-[\d.]+\)/gu, '$1');
+    const text = plainLine(raw).replace(/\s*\((?:rune|implicit|enchant|desecrated|fractured|crafted)\)$/iu, '').replace(/(\d)\(-?[\d.]+-[\d.]+\)/gu, '$1');
     const bonded = text.startsWith('Bonded:');
     afterBonded ||= bonded;
     // The totals the trade site adds under the item are not modifiers of it.
@@ -148,7 +149,8 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
   const numberOf = (pattern: RegExp) => Number(lines.map(line => pattern.exec(line)?.[1]).find(Boolean) ?? 0);
   const level = numberOf(/^Item Level:\s*(\d+)/iu) || 82;
   // Everything above the base line is the class, the rarity and the name.
-  const body = lines.slice(lines.findIndex(line => line.includes(base.name)) + 1);
+  const start = lines.findIndex(line => line.includes(base.name) && !/^(?:Item Class|Rarity):/iu.test(line));
+  const { blocks, rest: body } = cutBlocks(lines.slice(start + 1));
   const { read: all, skipped } = read(body);
   const fits = (line: Line) => augmentsFor(data, base.cls, line.text);
   const sockets: string[] = [];
@@ -206,7 +208,9 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
     if (mod && line.mark === 'desecrated')
       mod.desecrated = true;
   }
-  unknown.push(...found.unknown);
+  const named = readBlocks(data, base, blocks);
+  found.mods.push(...named.mods);
+  unknown.push(...found.unknown, ...named.unknown);
 
   const count = (affix: 'p' | 's') => found.mods.filter(mod => mod.affix === affix).length;
   const magic = lines.some(line => /^Rarity:\s*Magic/iu.test(line)) && count('p') <= 1 && count('s') <= 1;

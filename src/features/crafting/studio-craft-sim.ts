@@ -110,6 +110,12 @@ const pool = Object.values(mods)
   .filter(({ spawn }) => spawn.some(([, weight]) => weight > 0))
   .map(({ mod, spawn }) => ({ affix: mod.generation_type === 'prefix' ? 'p' : 's', level: mod.required_level, group: mod.groups[0] ?? '', text: plain(mod.text!), ru: ruText.get(mod), tags: mod.implicit_tags, spawn, ...mod.domain === 'desecrated' ? { abyss: true } : {} }));
 
+// Modifiers only the Genesis Tree gives: the emulator never rolls them, but reads them on a pasted item.
+const grown = Object.values(mods)
+  .filter(mod => mod.domain === 'item' && (mod.generation_type === 'prefix' || mod.generation_type === 'suffix') && mod.text)
+  .filter(mod => mod.spawn_weights.some(entry => entry.weight > 0 && entry.tag.startsWith('genesis_tree')) && !mod.spawn_weights.some(entry => entry.weight > 0 && baseTags.has(entry.tag)))
+  .map(mod => ({ affix: mod.generation_type === 'prefix' ? 'p' : 's', level: mod.required_level, group: mod.groups[0] ?? '', text: plain(mod.text!), ru: ruText.get(mod), tags: mod.implicit_tags }));
+
 // An essence writes its modifier as text; the same text among the mods tells prefix from suffix.
 const known = new Map(Object.values(mods).filter(mod => mod.text && (mod.generation_type === 'prefix' || mod.generation_type === 'suffix')).map(mod => [shape(mod.text!), mod]));
 const essences = Object.entries(descriptions as Record<string, { stats: string[] }>)
@@ -194,5 +200,5 @@ const texts = Object.fromEntries(augments.map(entry => [entry.name, {
   lines: entry.effects.filter(effect => effect.text).map(effect => ({ on: effect.on, en: effect.text, ru: effect.ru ?? effect.text })),
 }]));
 await fsPromises.writeFile('src/features/crafting/data/augment-texts.json', `${JSON.stringify({ ...texts, ...leagueTexts })}\n`);
-await fsPromises.writeFile('src/features/crafting/data/craft-sim.json', `${JSON.stringify({ checked, bases, mods: pool, essences, augments, vials: league, bloodmarks })}\n`);
+await fsPromises.writeFile('src/features/crafting/data/craft-sim.json', `${JSON.stringify({ checked, bases, mods: pool, essences, augments, vials: league, bloodmarks, grown })}\n`);
 console.log(`${bases.length} bases, ${pool.length} mods, ${essences.length} essences, ${augments.length} augments`);

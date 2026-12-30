@@ -5,7 +5,7 @@ type Essence = { name: string, upgrade: boolean, fractured: boolean, effects: { 
 export type Augment = { name: string, kind: string, art?: string, effects: { on: string, text: string, ru?: string }[] };
 // A mark of a Bloodvial takes the place of a suffix.
 export type Bloodmark = { vials: string[], level: number, group: string, text: string, ru?: string, spawn: string[] };
-export type CraftData = { bloodmarks: Bloodmark[], vials: { name: string, art?: string }[], checked: string, bases: Base[], mods: PoolMod[], essences: Essence[], augments: Augment[], weights?: Record<string, Record<string, number>> };
+export type CraftData = { grown: Omit<PoolMod, 'spawn'>[], bloodmarks: Bloodmark[], vials: { name: string, art?: string }[], checked: string, bases: Base[], mods: PoolMod[], essences: Essence[], augments: Augment[], weights?: Record<string, Record<string, number>> };
 
 const oneHanded = ['One Hand Mace', 'One Hand Sword', 'One Hand Axe', 'Flail', 'Dagger', 'Claw', 'Spear'];
 const twoHanded = ['Two Hand Mace', 'Two Hand Sword', 'Two Hand Axe', 'Warstaff', 'Talisman'];

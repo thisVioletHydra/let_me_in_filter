@@ -1,0 +1,115 @@
+// The advanced copy of the game (Ctrl+Alt+C) names every modifier in braces: prefix or suffix, fractured, crafted.
+import { markMod, marksFor } from './blood.ts';
+import type { Affix, Base, CraftData, PoolMod } from './data.ts';
+import { range } from './item.ts';
+import type { Mod } from './item.ts';
+
+type Block = { affix: Affix, marks: string, lines: string[] };
+
+const header = /^\{\s*((?:(?:Fractured|Crafted|Desecrated) )*)(Prefix|Suffix) Modifier\b.*\}$/iu;
+const printedRange = /(\d)\((-?[\d.]+)-(-?[\d.]+)\)/gu;
+const numbers = /\d+(?:\.\d+)?/gu;
+const spanned = /\((-?\d+(?:\.\d+)?)[—–-](-?\d+(?:\.\d+)?)\)|\d+(?:\.\d+)?/gu;
+export const plainLine = (text: string) => text.replace(/\s*[—–]\s*Unscalable Value$/iu, '');
+export const shapeOf = (text: string) => text.toLowerCase().replace(range, '#').replace(numbers, '#').replace(/\s+/gu, ' ').trim();
+
+// Cuts the named blocks out of the text; the rest is read as a plain copy.
+export function cutBlocks(lines: string[]): { blocks: Block[], rest: string[] } {
+  const blocks: Block[] = [];
+  const rest: string[] = [];
+  let open: Block | undefined;
+  for (const line of lines) {
+    const found = header.exec(line);
+    if (found) {
+      open = { affix: found[2]!.toLowerCase() === 'prefix' ? 'p' : 's', marks: found[1]!.toLowerCase(), lines: [] };
+      blocks.push(open);
+    }
+    else if (line.startsWith('{') || line.startsWith('---')) {
+      open = undefined;
+      rest.push(line);
+    }
+    else if (open) {
+      open.lines.push(plainLine(line));
+    }
+    else {
+      rest.push(line);
+    }
+  }
+
+  return { blocks, rest };
+}
+
+// How well the text of a modifier reads the block: -1 is not at all, more printed ranges alike is better.
+function score(text: string, lines: string[]): { score: number, rolls: number[] } {
+  const own = text.split('\n');
+  const rolls: number[] = [];
+  let alike = 0;
+  if (own.length !== lines.length)
+    return { score: -1, rolls };
+
+  for (const line of lines) {
+    const printed = [...line.matchAll(printedRange)];
+    const bare = line.replace(printedRange, '$1');
+    const match = own.find(entry => shapeOf(entry) === shapeOf(bare));
+    if (match === undefined)
+      return { score: -1, rolls };
+
+    const values = [...bare.matchAll(numbers)].map(found => Number(found[0]));
+    for (const [index, [whole, low, high]] of [...match.matchAll(spanned)].entries()) {
+      const value = values[index]!;
+      const from = Number(low ?? whole);
+      const to = Number(high ?? whole);
+      if (value < Math.min(from, to) || value > Math.max(from, to))
+        return { score: -1, rolls };
+      if (low !== undefined) {
+        rolls.push(value);
+        alike += printed.some(([, , start, end]) => Number(start) === from && Number(end) === to) ? 1 : 0;
+      }
+    }
+  }
+
+  return { score: alike, rolls };
+}
+
+function candidates(data: CraftData, base: Base, block: Block): Omit<PoolMod, 'spawn'>[] {
+  const rolled = data.mods.filter(mod => mod.affix === block.affix && (mod.spawn.find(([tag]) => base.tags.includes(tag))?.[1] ?? 0) > 0);
+  const grown = base.cls === 'Ring' || base.cls === 'Amulet' || base.cls === 'Belt' ? data.grown.filter(mod => mod.affix === block.affix) : [];
+  const essences = data.essences.flatMap(entry => entry.effects).flatMap(effect => effect.affix === block.affix ? [{ ...effect, affix: effect.affix, level: 0 }] : []);
+
+  return block.marks.includes('crafted') ? [...essences, ...rolled, ...grown] : [...rolled, ...grown, ...essences];
+}
+
+function readBlock(data: CraftData, base: Base, block: Block): Mod | undefined {
+  let best: { mod: Omit<PoolMod, 'spawn'>, score: number, rolls: number[] } | undefined;
+  for (const mod of candidates(data, base, block)) {
+    const read = score(mod.text, block.lines);
+    if (read.score >= 0 && read.score > (best?.score ?? -1))
+      best = { mod, ...read };
+  }
+  const flags = { fractured: block.marks.includes('fractured') || undefined, crafted: block.marks.includes('crafted') || undefined, desecrated: block.marks.includes('desecrated') || undefined };
+  if (best) {
+    const { affix, group, text, ru, level, tags } = best.mod;
+
+    return { affix, group, text, ru, level, tags, rolls: best.rolls, ...flags };
+  }
+  const line = block.lines.join('\n').replace(printedRange, '$1');
+  const mark = block.affix === 's' ? marksFor(data, base).find(entry => shapeOf(entry.text) === shapeOf(line)) : undefined;
+  if (mark === undefined)
+    return undefined;
+
+  return { ...markMod(mark, [...line.matchAll(numbers)].map(found => Number(found[0])).slice(0, [...mark.text.matchAll(range)].length)), ...flags };
+}
+
+export function readBlocks(data: CraftData, base: Base, blocks: Block[]): { mods: Mod[], unknown: string[] } {
+  const mods: Mod[] = [];
+  const unknown: string[] = [];
+  for (const block of blocks) {
+    const mod = readBlock(data, base, block);
+    if (mod)
+      mods.push(mod);
+    else
+      unknown.push(...block.lines);
+  }
+
+  return { mods, unknown };
+}
