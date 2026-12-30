@@ -11,27 +11,11 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
-  actions: read
   contents: read
-  pages: write
-  id-token: write
-
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
-  deploy:
-    env:
-      PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  verify:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -48,11 +32,35 @@ jobs:
           cache: pnpm
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-      - name: Check crafting routes and filter
-        run: |
-          pnpm check:types
-          pnpm test:filter
-          pnpm filter:check pages-data/let_me_in.filter
+      - run: pnpm check:types
+      - run: pnpm test:filter
+
+  build:
+    permissions:
+      actions: read
+      contents: read
+      pages: read
+    env:
+      PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
+    outputs:
+      artifact: ${{ env.PAGES_ARTIFACT }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # «Метрики» dates some data files by their last commit.
+          fetch-depth: 0
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "26"
+          cache: pnpm
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - run: pnpm filter:check pages-data/let_me_in.filter
       # Runs first: the filter and the site must pick chance bases from the same unique prices.
       - name: Refresh unique prices and descriptions
         run: sh sh/refresh-pages-uniques.sh
@@ -113,8 +121,33 @@ jobs:
           done
           echo "::error::Artifact $PAGES_ARTIFACT is missing from run $GITHUB_RUN_ID"
           exit 1
+
+  deploy:
+    needs: [verify, build]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      queue: max
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # Parallel builds can finish in a different order than their pushes.
+      - name: Check branch head
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF" --jq .sha)
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - name: Deploy to GitHub Pages
+        if: steps.head.outputs.sha == github.sha
         id: deployment
         uses: actions/deploy-pages@v4
         with:
-          artifact_name: ${{ env.PAGES_ARTIFACT }}
+          artifact_name: ${{ needs.build.outputs.artifact }}
