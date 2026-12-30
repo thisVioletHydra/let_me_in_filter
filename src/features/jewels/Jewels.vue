@@ -93,8 +93,8 @@
 </template>
 
 <script setup lang="ts">
-import type { Market } from '#market/snapshot';
-import type { ClientLanguage } from '../craft-bases/trade.ts';
+import type { Market } from '#market/snapshot.ts';
+import type { ClientLanguage } from '#features/craft-bases/trade.ts';
 import type { Liquid } from './data/jewel-guide.ts';
 
 import { AlertCircle, Check, Copy } from 'lucide-vue-next';
@@ -103,9 +103,9 @@ import { jewels, jewelTree } from './data/jewel-guide.ts';
 import { jewelRegex } from './jewel-regex.ts';
 
 import JewelCard from './JewelCard.vue';
-import CraftTree from '../craft-bases/CraftTree.vue';
-import TradeMark from '../../shared/components/TradeMark.vue';
-import ModTerm from '../../shared/components/ModTerm.vue';
+import CraftTree from '#features/craft-bases/CraftTree.vue';
+import TradeMark from '#shared/components/TradeMark.vue';
+import ModTerm from '#shared/components/ModTerm.vue';
 
 const { market, league = 'Conquerors of Wraeclast' } = defineProps<{ league?: string, market: Market | undefined, spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ back: [] }>();

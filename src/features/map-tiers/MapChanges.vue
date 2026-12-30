@@ -81,15 +81,15 @@
 
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
-import type { BaseRule } from '../../shared/studio/base-rules.ts';
+import type { BaseRule } from '#shared/studio/base-rules.ts';
 import type { MapChange } from './map-changes.ts';
-import type { RuleRow } from '../../shared/components/RuleList.vue';
+import type { RuleRow } from '#shared/components/RuleList.vue';
 
 import { computed, ref } from 'vue';
 import { useMapChangesStore, moveMapChange, sameTarget, saveMapChanges, setMapChange } from './map-changes.ts';
-import { useBaseRulesStore, baseRuleSummary, newBaseRule, saveBaseRules } from '../../shared/studio/base-rules.ts';
+import { useBaseRulesStore, baseRuleSummary, newBaseRule, saveBaseRules } from '#shared/studio/base-rules.ts';
 
-import RuleList from '../../shared/components/RuleList.vue';
+import RuleList from '#shared/components/RuleList.vue';
 import EquipmentForm from './EquipmentForm.vue';
 
 const { changes: mapChanges } = storeToRefs(useMapChangesStore());

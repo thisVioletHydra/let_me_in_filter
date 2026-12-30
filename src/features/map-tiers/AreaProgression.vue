@@ -62,15 +62,15 @@
 
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
-import type { Rule } from '#filter/core/studio';
+import type { Rule } from '#filter/core/studio.ts';
 import type { ChangedRule } from './map-changes.ts';
 
 import { Search } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef } from 'vue';
-import { command, conditions, rulePool, tags } from '#filter/core/studio';
-import { poolLabels } from '#market/tiers';
-import { previewDrop } from '../../shared/studio/drop-preview.ts';
-import { useBaseRulesStore, previewRules, saveBaseRules } from '../../shared/studio/base-rules.ts';
+import { command, conditions, rulePool, tags } from '#filter/core/studio.ts';
+import { poolLabels } from '#market/tiers.ts';
+import { previewDrop } from '#shared/studio/drop-preview.ts';
+import { useBaseRulesStore, previewRules, saveBaseRules } from '#shared/studio/base-rules.ts';
 import { groupTarget, useMapChangesStore, saveMapChanges } from './map-changes.ts';
 
 import MapChanges from './MapChanges.vue';

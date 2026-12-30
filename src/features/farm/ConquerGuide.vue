@@ -54,10 +54,10 @@ import type { Purchase } from './purchase-link.ts';
 import { Castle } from 'lucide-vue-next';
 import { inject } from 'vue';
 
-import CatalogPrice from '../../shared/components/CatalogPrice.vue';
-import { itemContextKey } from '../../shared/peek/item-context.ts';
-import ItemText from '../../shared/components/ItemText.vue';
-import ModTerm from '../../shared/components/ModTerm.vue';
+import CatalogPrice from '#shared/components/CatalogPrice.vue';
+import { itemContextKey } from '#shared/peek/item-context.ts';
+import ItemText from '#shared/components/ItemText.vue';
+import ModTerm from '#shared/components/ModTerm.vue';
 import TradeButtons from './TradeButtons.vue';
 
 defineProps<{ spriteFor: (name: string) => string | undefined, league?: string }>();

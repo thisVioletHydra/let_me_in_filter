@@ -1,11 +1,11 @@
 import type { Ref } from 'vue';
 
-import { startMetrika } from '../../app/metrika.ts';
+import { startMetrika } from '#app/metrika.ts';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { readItem, readRecipe, readView, router } from '../../app/router.ts';
-import { craftGroup, viewPath } from '../../shared/catalog/catalog-route.ts';
-import { unslug } from '../../shared/catalog/slug.ts';
-import { readStudioState, writeStudioState } from '../../shared/studio/use-studio-state.ts';
+import { readItem, readRecipe, readView, router } from '#app/router.ts';
+import { craftGroup, viewPath } from '#shared/catalog/catalog-route.ts';
+import { unslug } from '#shared/catalog/slug.ts';
+import { readStudioState, writeStudioState } from '#shared/studio/use-studio-state.ts';
 
 const fixedSections = ['Главная', 'Все предметы', 'Избранное', 'Недавние', 'Уникальные', craftGroup, 'Diamond Jewels', 'Лишние дырки', 'Таблички', 'Камни умений', 'Стратегии фарма', 'Получить 100 лвл', 'Крафт', 'Кольцо Кулемака', 'Алмаз суверена', 'Смазка амулетов', 'Уровни карт', 'Путевые камни', 'Награды кампании', 'Мои базы', 'Крафт-дерево', 'Магические базы', 'Метрики', 'Правила крафта'];
 

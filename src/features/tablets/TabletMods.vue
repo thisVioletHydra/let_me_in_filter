@@ -80,12 +80,12 @@
 </template>
 
 <script setup lang="ts">
-import type { ExchangeRates } from '#market/economy';
+import type { ExchangeRates } from '#market/economy.ts';
 
 import { ArrowLeft, LayoutGrid } from 'lucide-vue-next';
 import { computed, defineAsyncComponent, ref } from 'vue';
 
-import icons from '../../shared/data/extra-icons.json';
+import icons from '#shared/data/extra-icons.json';
 import data from './data/tablet-mods.json';
 import TabletCopy from './TabletCopy.vue';
 import TabletModRow from './TabletModRow.vue';

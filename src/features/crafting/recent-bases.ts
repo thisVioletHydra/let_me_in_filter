@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import { pinia } from '../../shared/pinia.ts';
+import { pinia } from '#shared/pinia.ts';
 
 const storageKey = 'craft-recent-bases';
 

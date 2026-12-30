@@ -1,21 +1,21 @@
 import { VueQueryPlugin } from '@tanstack/vue-query';
 import { createApp } from 'vue';
-import { pinia } from '../shared/pinia.ts';
+import { pinia } from '#shared/pinia.ts';
 import { queryClient } from './queries.ts';
 import { bootProgress } from './boot.ts';
 import { router } from './router.ts';
 import { watchRelease } from './watch-release.ts';
 
-import { english, followLanguage } from '../i18n/locale.ts';
-import { loadWords, translatePage } from '../i18n/translate-dom.ts';
+import { english, followLanguage } from '#i18n/locale.ts';
+import { loadWords, translatePage } from '#i18n/translate-dom.ts';
 import commit from 'virtual:studio-commit';
 import App from './App.vue';
 
 import '@fontsource-variable/manrope/index.css';
 import './styles/app.css';
-import '../features/editor/editor.css';
+import '#features/editor/editor.css';
 import './styles/midnight.css';
-import '../features/editor/editor-midnight.css';
+import '#features/editor/editor-midnight.css';
 import './styles/page.css';
 import './styles/theme.css';
 

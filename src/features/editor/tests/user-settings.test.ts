@@ -1,5 +1,5 @@
-import { applySettings, diffSettings } from '../../../shared/studio/user-settings.ts';
-import { command, parseFilter, setCommand, tags, writeFilter } from '../../../filter/core/studio.ts';
+import { applySettings, diffSettings } from '#shared/studio/user-settings.ts';
+import { command, parseFilter, setCommand, tags, writeFilter } from '#filter/core/studio.ts';
 
 import assert from 'node:assert/strict';
 import fsPromises from 'node:fs/promises';

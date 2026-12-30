@@ -13,12 +13,12 @@
 </template>
 
 <script setup lang="ts">
-import type { Market, Quote } from '#market/snapshot';
+import type { Market, Quote } from '#market/snapshot.ts';
 
 import { computed } from 'vue';
-import { marketPools, poolLabels, pooledTier, tiers } from '#market/tiers';
-import { poolPlace } from '../../market/pool-place.ts';
-import { formatPrice } from '../../shared/studio/use-studio-prices.ts';
+import { marketPools, poolLabels, pooledTier, tiers } from '#market/tiers.ts';
+import { poolPlace } from '#market/pool-place.ts';
+import { formatPrice } from '#shared/studio/use-studio-prices.ts';
 
 const props = defineProps<{
   name: string,

@@ -111,8 +111,8 @@ import { computed, ref } from 'vue';
 
 import AtlasNodes from './AtlasNodes.vue';
 import CopyTerm from './CopyTerm.vue';
-import ItemText from '../../shared/components/ItemText.vue';
-import TradeMark from '../../shared/components/TradeMark.vue';
+import ItemText from '#shared/components/ItemText.vue';
+import TradeMark from '#shared/components/TradeMark.vue';
 
 const city = ref(false);
 const base = import.meta.env.BASE_URL + 'farm-guides/';

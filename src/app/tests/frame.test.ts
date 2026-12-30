@@ -2,7 +2,7 @@ import type { Page } from 'playwright-core';
 
 import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
-import { slug } from '../../shared/catalog/slug.ts';
+import { slug } from '#shared/catalog/slug.ts';
 
 import assert from 'node:assert/strict';
 import process from 'node:process';

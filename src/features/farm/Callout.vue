@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts">
-import ItemText from '../../shared/components/ItemText.vue';
+import ItemText from '#shared/components/ItemText.vue';
 
 defineProps<{ title: string, text: string, variant: 'warn' | 'info' }>();
 </script>

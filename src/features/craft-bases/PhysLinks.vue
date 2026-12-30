@@ -11,7 +11,7 @@ import { ExternalLink } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { craftTrade } from './trade.ts';
 
-import TradeMark from '../../shared/components/TradeMark.vue';
+import TradeMark from '#shared/components/TradeMark.vue';
 
 const props = defineProps<{
   base: { base: string, ru: string, kind: string, level: number }

@@ -6,7 +6,7 @@
 </template>
 
 <script setup lang="ts">
-import { viewHref, viewPath } from '../../shared/catalog/catalog-route.ts';
+import { viewHref, viewPath } from '#shared/catalog/catalog-route.ts';
 
 defineProps<{ group: string, label: string }>();
 const emit = defineEmits<{ open: [label: string] }>();

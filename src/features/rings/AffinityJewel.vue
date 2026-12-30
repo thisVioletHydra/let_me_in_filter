@@ -67,17 +67,17 @@
 </template>
 
 <script setup lang="ts">
-import type { ExchangeRates } from '#market/economy';
+import type { ExchangeRates } from '#market/economy.ts';
 
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import { fetchedAt, items, league } from '../../shared/data/uniques.json';
+import { fetchedAt, items, league } from '#shared/data/uniques.json';
 import { jewelName, pools, readJewel, tiers } from './affinity.ts';
 import { askingPrice } from './kulemak-import.ts';
 import { marketMatch } from './affinity-ranking.ts';
 
 import AffinityTop from './AffinityTop.vue';
-import CatalogPrice from '../../shared/components/CatalogPrice.vue';
-import TradeMark from '../../shared/components/TradeMark.vue';
+import CatalogPrice from '#shared/components/CatalogPrice.vue';
+import TradeMark from '#shared/components/TradeMark.vue';
 
 defineProps<{ rates: ExchangeRates | undefined }>();
 defineEmits<{ back: [] }>();

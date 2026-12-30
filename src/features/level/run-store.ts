@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import { pinia } from '../../shared/pinia.ts';
+import { pinia } from '#shared/pinia.ts';
 import type { Run } from './level-100.ts';
 
 const storageKey = 'loot.level-100';

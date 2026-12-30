@@ -53,10 +53,10 @@ import type strategies from './data/farm-strategies.json';
 import { Copy, Layers, Lightbulb, ListChecks, Package, ShoppingBag } from 'lucide-vue-next';
 import { computed } from 'vue';
 
-import ItemText from '../../shared/components/ItemText.vue';
-import ModTerm from '../../shared/components/ModTerm.vue';
+import ItemText from '#shared/components/ItemText.vue';
+import ModTerm from '#shared/components/ModTerm.vue';
 import CopyTerm from './CopyTerm.vue';
-import TradeMark from '../../shared/components/TradeMark.vue';
+import TradeMark from '#shared/components/TradeMark.vue';
 
 type Guide = (typeof strategies)[number]['guides'][number];
 type Plan = Extract<Guide, { preparation: unknown }>['preparation'];

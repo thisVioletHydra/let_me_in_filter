@@ -1,4 +1,4 @@
-import type { Rule } from '#filter/core/studio';
+import type { Rule } from '#filter/core/studio.ts';
 
 import russian from '../data/base-names.ru.json';
 

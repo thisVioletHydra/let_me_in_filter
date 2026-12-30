@@ -15,7 +15,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Sieve } from '../craft-bases/sieves.ts';
+import type { Sieve } from '#features/craft-bases/sieves.ts';
 
 import { computed } from 'vue';
 

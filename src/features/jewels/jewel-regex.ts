@@ -1,4 +1,4 @@
-import type { ClientLanguage } from '../craft-bases/trade.ts';
+import type { ClientLanguage } from '#features/craft-bases/trade.ts';
 
 // Одна строка на все цвета: камни на продажу, а не под свой билд. Своя на каждый язык клиента.
 // Нужны два свойства, по одному из каждой группы. Списки не пересекаются, поэтому

@@ -28,10 +28,10 @@
 import { computed } from 'vue';
 
 import data from './data/waystone-mods.json';
-import { useStoredSet } from '../../shared/studio/use-stored-set.ts';
+import { useStoredSet } from '#shared/studio/use-stored-set.ts';
 import { searchLimit, waystoneRegex } from './waystone-regex.ts';
-import ModTerm from '../../shared/components/ModTerm.vue';
-import RegexField from '../../shared/components/RegexField.vue';
+import ModTerm from '#shared/components/ModTerm.vue';
+import RegexField from '#shared/components/RegexField.vue';
 
 const emit = defineEmits<{ back: [] }>();
 const { picked, toggle } = useStoredSet('loot.waystone-avoid', data.default);
@@ -41,4 +41,4 @@ const groups = [...new Set(data.mods.map(mod => mod.group))]
   .map(title => ({ title, mods: data.mods.filter(mod => mod.group === title) }));
 </script>
 
-<style scoped src="../../shared/styles/checklist.css"></style>
+<style scoped src="#shared/styles/checklist.css"></style>

@@ -1,6 +1,6 @@
-import type { FilterDocument, Rule } from '../../filter/core/studio.ts';
+import type { FilterDocument, Rule } from '#filter/core/studio.ts';
 
-import { conditions, parseFilter, tags, writeFilter } from '../../filter/core/studio.ts';
+import { conditions, parseFilter, tags, writeFilter } from '#filter/core/studio.ts';
 
 // Visitors keep their edits in this browser, so the key and the format must survive site updates.
 // Only the differences from the published filter are stored: fresh prices and rules keep arriving.

@@ -1,7 +1,7 @@
 import { recipes, saveBases, selectedBases, topPrice, withChancePreset } from '../chance-preset.ts';
-import { previewDrop } from '../../../shared/studio/drop-preview.ts';
-import { parseFilter, writeFilter } from '../../../filter/core/studio.ts';
-import { checkFilter } from '../../../filter/validation/validate.ts';
+import { previewDrop } from '#shared/studio/drop-preview.ts';
+import { parseFilter, writeFilter } from '#filter/core/studio.ts';
+import { checkFilter } from '#filter/validation/validate.ts';
 
 import assert from 'node:assert/strict';
 import fsPromises from 'node:fs/promises';

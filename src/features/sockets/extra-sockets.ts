@@ -1,6 +1,6 @@
-import type { Rule } from '#filter/core/studio';
+import type { Rule } from '#filter/core/studio.ts';
 
-import { command, tags } from '#filter/core/studio';
+import { command, tags } from '#filter/core/studio.ts';
 
 const header = 'Show # Extra socket';
 

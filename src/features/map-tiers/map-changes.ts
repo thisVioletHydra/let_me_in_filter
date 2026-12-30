@@ -1,9 +1,9 @@
-import type { FilterDocument, Rule } from '../../filter/core/studio.ts';
+import type { FilterDocument, Rule } from '#filter/core/studio.ts';
 
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import { pinia } from '../../shared/pinia.ts';
-import { command, conditions, rulePool, tags } from '../../filter/core/studio.ts';
+import { pinia } from '#shared/pinia.ts';
+import { command, conditions, rulePool, tags } from '#filter/core/studio.ts';
 
 // A visitor's own changes to what maps hide. The key and the fields must survive site updates.
 // The list order is the priority. The first version had no order of its own and is read once.

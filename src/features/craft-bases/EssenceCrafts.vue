@@ -47,7 +47,7 @@
 
 <script setup lang="ts">
 
-import { craftPriced } from '../../shared/data/price-dates.ts';
+import { craftPriced } from '#shared/data/price-dates.ts';
 import { computed } from 'vue';
 import { targets } from './targets.ts';
 import { Copy } from 'lucide-vue-next';
@@ -56,7 +56,7 @@ import { craftTrade } from './trade.ts';
 
 import CraftSieve from './CraftSieve.vue';
 import CraftTargets from './CraftTargets.vue';
-import TradeMark from '../../shared/components/TradeMark.vue';
+import TradeMark from '#shared/components/TradeMark.vue';
 
 const { found } = defineProps<{
   found: string

@@ -1,8 +1,8 @@
-import type { Market } from '#market/snapshot';
+import type { Market } from '#market/snapshot.ts';
 
 import { withUniqueSockets } from './unique-sockets.ts';
-import { withChancePreset } from '../../features/chance/chance-preset.ts';
-import { withCraftBases } from '../../features/craft-bases/craft-bases.ts';
+import { withChancePreset } from '#features/chance/chance-preset.ts';
+import { withCraftBases } from '#features/craft-bases/craft-bases.ts';
 import { parseFilter, writeFilter } from '../core/studio.ts';
 import { renderFilter } from './render.ts';
 

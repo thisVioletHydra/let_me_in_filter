@@ -1,16 +1,16 @@
-import { quiet, slowNetwork } from '../../shared/quiet.ts';
+import { quiet, slowNetwork } from '#shared/quiet.ts';
 
 // Load the heavier catalog sections once the page is ready and nothing else is loading,
 // one at a time, so the first click shows the section instead of a loading placeholder.
 const sections = [
-  () => import('../sockets/ExtraSockets.vue'),
-  () => import('../anoints/Anoints.vue'),
-  () => import('../gems/SkillGems.vue'),
-  () => import('../uniques/UniqueCatalog.vue'),
-  () => import('../chance/ChanceCatalog.vue'),
-  () => import('../map-tiers/AreaProgression.vue'),
-  () => import('../farm/FarmGuides.vue'),
-  () => import('../rings/KulemakRing.vue'),
+  () => import('#features/sockets/ExtraSockets.vue'),
+  () => import('#features/anoints/Anoints.vue'),
+  () => import('#features/gems/SkillGems.vue'),
+  () => import('#features/uniques/UniqueCatalog.vue'),
+  () => import('#features/chance/ChanceCatalog.vue'),
+  () => import('#features/map-tiers/AreaProgression.vue'),
+  () => import('#features/farm/FarmGuides.vue'),
+  () => import('#features/rings/KulemakRing.vue'),
 ];
 
 export async function prefetchSections(): Promise<void> {

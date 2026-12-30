@@ -11,7 +11,7 @@ import { computed } from 'vue';
 import data from './data/tablet-mods.json';
 import { universalTabletQuery, wholeOnly } from './tablet-offers.ts';
 import { uniqueTabletQuery } from './tablet-uniques.ts';
-import RegexField from '../../shared/components/RegexField.vue';
+import RegexField from '#shared/components/RegexField.vue';
 
 // The stash search for what is on screen. An empty type means all tablets, «unique» the dear uniques.
 const { type, whole = false } = defineProps<{ type: string, whole?: boolean }>();

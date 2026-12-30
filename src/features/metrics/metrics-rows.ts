@@ -1,19 +1,19 @@
-import { gemDate } from '../gems/gem-prices.ts';
-import { levelChecked } from '../level/level-100.ts';
+import { gemDate } from '#features/gems/gem-prices.ts';
+import { levelChecked } from '#features/level/level-100.ts';
 import type { FarmRow, FarmVerdict, MetricRow, Stamp } from './metrics.ts';
 
 import { farmRows, readDate } from './metrics.ts';
-import { chanceChecked, craftPriced } from '../../shared/data/price-dates.ts';
-import { fetchedAt as uniquesFetched } from '../../shared/data/uniques.json';
+import { chanceChecked, craftPriced } from '#shared/data/price-dates.ts';
+import { fetchedAt as uniquesFetched } from '#shared/data/uniques.json';
 
-import anoints from '../anoints/data/anointments.json';
-import socketPrices from '../sockets/data/socket-prices.json';
-import strategies from '../farm/data/farm-strategies.json';
-import tabletMods from '../tablets/data/tablet-mods.json';
-import tabletOffers from '../tablets/data/tablet-offers.json';
-import crafting from '../crafting/data/craft-sim.json';
-import waystones from '../waystones/data/waystone-mods.json';
-import campaign from '../campaign/data/campaign-rewards.json';
+import anoints from '#features/anoints/data/anointments.json';
+import socketPrices from '#features/sockets/data/socket-prices.json';
+import strategies from '#features/farm/data/farm-strategies.json';
+import tabletMods from '#features/tablets/data/tablet-mods.json';
+import tabletOffers from '#features/tablets/data/tablet-offers.json';
+import crafting from '#features/crafting/data/craft-sim.json';
+import waystones from '#features/waystones/data/waystone-mods.json';
+import campaign from '#features/campaign/data/campaign-rewards.json';
 import dates from 'virtual:studio-data-dates';
 
 const by = (label: string, value: string | undefined, auto = false): Stamp => ({ label, at: readDate(value), auto });

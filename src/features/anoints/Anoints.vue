@@ -89,17 +89,17 @@
 </template>
 
 <script setup lang="ts">
-import type { ExchangeRates } from '#market/economy';
-import type { Market } from '#market/snapshot';
+import type { ExchangeRates } from '#market/economy.ts';
+import type { Market } from '#market/snapshot.ts';
 import type { Mix, Passive } from './anoints.ts';
 
 import { ArrowLeft, Droplet, RotateCcw, Search } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 
 import { amulets, categories, emotions, findPassives, inCategory, instilled } from './anoints.ts';
-import CatalogPrice from '../../shared/components/CatalogPrice.vue';
-import SheetIcon from '../../shared/components/SheetIcon.vue';
-import ModTerm from '../../shared/components/ModTerm.vue';
+import CatalogPrice from '#shared/components/CatalogPrice.vue';
+import SheetIcon from '#shared/components/SheetIcon.vue';
+import ModTerm from '#shared/components/ModTerm.vue';
 
 const props = defineProps<{ market: Market | undefined, rates: ExchangeRates | undefined }>();
 const emit = defineEmits<{ back: [] }>();

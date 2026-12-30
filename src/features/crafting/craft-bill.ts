@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import type { Ref } from 'vue';
 
-import type { Market } from '#market/snapshot';
+import type { Market } from '#market/snapshot.ts';
 
 export const amount = (value: number): string => value.toLocaleString('ru', { maximumFractionDigits: value < 1 ? 3 : 1 });
 

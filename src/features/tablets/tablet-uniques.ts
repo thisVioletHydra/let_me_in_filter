@@ -1,7 +1,7 @@
 import { storedBase } from './tablet-top.ts';
 
-import translations from '../../shared/data/tablet-uniques-ru.json' with { type: 'json' };
-import uniques from '../../shared/data/uniques.json' with { type: 'json' };
+import translations from '#shared/data/tablet-uniques-ru.json' with { type: 'json' };
+import uniques from '#shared/data/uniques.json' with { type: 'json' };
 
 // The same floor as for ordinary tablets: from 10 Chaos, by the prices the site was built with.
 const floorChaos = 10;

@@ -1,4 +1,4 @@
-import { siteBase } from '../../i18n/locale.ts';
+import { siteBase } from '#i18n/locale.ts';
 import { slug } from './slug.ts';
 
 // Адреса разделов без # и =: /<раздел>/<подраздел>, /<раздел>/item/<предмет>, /craft/<база>/<стратегия>.

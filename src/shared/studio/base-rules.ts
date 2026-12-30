@@ -1,11 +1,11 @@
-import type { FilterDocument, Rule } from '../../filter/core/studio.ts';
+import type { FilterDocument, Rule } from '#filter/core/studio.ts';
 
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { pinia } from '../pinia.ts';
-import { withChancePreset } from '../../features/chance/chance-preset.ts';
-import { withCraftBases } from '../../features/craft-bases/craft-bases.ts';
-import { withMapChanges } from '../../features/map-tiers/map-changes.ts';
+import { withChancePreset } from '#features/chance/chance-preset.ts';
+import { withCraftBases } from '#features/craft-bases/craft-bases.ts';
+import { withMapChanges } from '#features/map-tiers/map-changes.ts';
 
 // A visitor's own show and hide rules for equipment. The key and the fields must survive site updates.
 const storageKey = 'loot.base-rules.v1';

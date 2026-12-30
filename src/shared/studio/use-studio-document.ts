@@ -1,18 +1,18 @@
 import type { Ref } from 'vue';
-import type { FilterDocument } from '#filter/core/studio';
-import type { Unit } from '#market/economy';
-import type { Market } from '#market/snapshot';
+import type { FilterDocument } from '#filter/core/studio.ts';
+import type { Unit } from '#market/economy.ts';
+import type { Market } from '#market/snapshot.ts';
 import type { useRuleLibrary } from './use-rule-library.ts';
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { conditions, parseFilter, writeFilter } from '#filter/core/studio';
-import { checkFilter } from '#filter/validation/validate';
-import { makeEconomy } from '#market/economy';
-import { readMarket } from '#market/snapshot';
+import { conditions, parseFilter, writeFilter } from '#filter/core/studio.ts';
+import { checkFilter } from '#filter/validation/validate.ts';
+import { makeEconomy } from '#market/economy.ts';
+import { readMarket } from '#market/snapshot.ts';
 import { withBaseRules } from './base-rules.ts';
-import { withMapChanges } from '../../features/map-tiers/map-changes.ts';
-import { withChancePreset } from '../../features/chance/chance-preset.ts';
-import { withCraftBases } from '../../features/craft-bases/craft-bases.ts';
+import { withMapChanges } from '#features/map-tiers/map-changes.ts';
+import { withChancePreset } from '#features/chance/chance-preset.ts';
+import { withCraftBases } from '#features/craft-bases/craft-bases.ts';
 import { readLocalFilter, readPublishedFilter, writeLocalFilter } from './studio-files.ts';
 import { useMarketRefresh } from './use-market-refresh.ts';
 import { copySharedFilter } from './copy-shared-filter.ts';

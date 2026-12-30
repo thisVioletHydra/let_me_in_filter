@@ -127,17 +127,17 @@
 </template>
 
 <script setup lang="ts">
-import type { Rule } from '#filter/core/studio';
-import type { useStudioDocument } from '../../shared/studio/use-studio-document.ts';
-import type { useRuleLibrary } from '../../shared/studio/use-rule-library.ts';
+import type { Rule } from '#filter/core/studio.ts';
+import type { useStudioDocument } from '#shared/studio/use-studio-document.ts';
+import type { useRuleLibrary } from '#shared/studio/use-rule-library.ts';
 import type { useDropScene } from './use-drop-scene.ts';
-import type { useStudioPrices } from '../../shared/studio/use-studio-prices.ts';
+import type { useStudioPrices } from '#shared/studio/use-studio-prices.ts';
 
 import { Zap } from 'lucide-vue-next';
 import { computed } from 'vue';
-import { command, conditions, marketGroup } from '#filter/core/studio';
-import { namedColor, paint, rgb } from '../../shared/studio/studio-look.ts';
-import { formatPrice, moneyIcons, priceParts } from '../../shared/studio/use-studio-prices.ts';
+import { command, conditions, marketGroup } from '#filter/core/studio.ts';
+import { namedColor, paint, rgb } from '#shared/studio/studio-look.ts';
+import { formatPrice, moneyIcons, priceParts } from '#shared/studio/use-studio-prices.ts';
 
 import ItemInsights from './ItemInsights.vue';
 import ItemLore from './ItemLore.vue';

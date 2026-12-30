@@ -29,7 +29,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Issue } from '#filter/validation/validate';
+import type { Issue } from '#filter/validation/validate.ts';
 
 import { computed, useTemplateRef } from 'vue';
 

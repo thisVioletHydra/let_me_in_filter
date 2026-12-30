@@ -20,8 +20,8 @@ import { Check, Copy } from 'lucide-vue-next';
 import { statIcon } from './stat-icon.ts';
 import { statName } from './stat-name.ts';
 
-import ModTerm from '../../shared/components/ModTerm.vue';
-import RegexField from '../../shared/components/RegexField.vue';
+import ModTerm from '#shared/components/ModTerm.vue';
+import RegexField from '#shared/components/RegexField.vue';
 
 interface TabletMod {
   en: string

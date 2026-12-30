@@ -120,17 +120,17 @@
 </template>
 
 <script setup lang="ts">
-import type { Rule } from '#filter/core/studio';
-import type { Unit } from '#market/economy';
-import type { useRuleLibrary } from '../../shared/studio/use-rule-library.ts';
+import type { Rule } from '#filter/core/studio.ts';
+import type { Unit } from '#market/economy.ts';
+import type { useRuleLibrary } from '#shared/studio/use-rule-library.ts';
 
 import { Gem, LayoutGrid, ListFilter, Plus } from 'lucide-vue-next';
 import { computed, useTemplateRef, watch } from 'vue';
-import { marketGroup, tags } from '#filter/core/studio';
-import { paletteFor } from '#filter/render/pool-style';
-import { poolLabels } from '#market/tiers';
-import { paint, rgb } from '../../shared/studio/studio-look.ts';
-import { priceTiers } from '../../market/price-tiers.ts';
+import { marketGroup, tags } from '#filter/core/studio.ts';
+import { paletteFor } from '#filter/render/pool-style.ts';
+import { poolLabels } from '#market/tiers.ts';
+import { paint, rgb } from '#shared/studio/studio-look.ts';
+import { priceTiers } from '#market/price-tiers.ts';
 
 import LibraryQuickActions from './LibraryQuickActions.vue';
 

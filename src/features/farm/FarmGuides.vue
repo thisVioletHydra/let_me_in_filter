@@ -119,8 +119,8 @@
   </section>
 </template>
 <script setup lang="ts">
-import type { ExchangeRates } from '#market/economy';
-import type { Market } from '../../market/snapshot.ts';
+import type { ExchangeRates } from '#market/economy.ts';
+import type { Market } from '#market/snapshot.ts';
 
 import { ChevronRight, Repeat } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef, watch } from 'vue';
@@ -137,7 +137,7 @@ import IncomeText from './IncomeText.vue';
 import MasterCard from './MasterCard.vue';
 import ResearchRing from './ResearchRing.vue';
 import { researchOf } from './research.ts';
-import ItemText from '../../shared/components/ItemText.vue';
+import ItemText from '#shared/components/ItemText.vue';
 import ListCard from './ListCard.vue';
 import RunBudget from './RunBudget.vue';
 import StepCard from './StepCard.vue';

@@ -1,10 +1,10 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import { pinia } from '../../shared/pinia.ts';
+import { pinia } from '#shared/pinia.ts';
 
 const storageKey = 'loot.kulemak.v1';
 
-export type SavedRing = { ids: unknown[], rolls: [number, string[]][], partial: boolean };
+type SavedRing = { ids: unknown[], rolls: [number, string[]][], partial: boolean };
 
 // Прежний вид записи это просто список id.
 function read(): SavedRing {

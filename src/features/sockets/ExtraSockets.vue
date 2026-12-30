@@ -73,19 +73,19 @@
 </template>
 
 <script setup lang="ts">
-import type { Rule } from '#filter/core/studio';
+import type { Rule } from '#filter/core/studio.ts';
 
 import { CalendarDays, CircleDot, Shield } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { extraSockets, socketTrade } from './extra-sockets.ts';
-import { labelStyle } from '../../shared/studio/studio-look.ts';
+import { labelStyle } from '#shared/studio/studio-look.ts';
 
-import Money from '../../shared/components/Money.vue';
-import SheetIcon from '../../shared/components/SheetIcon.vue';
-import StatCard from '../../shared/components/StatCard.vue';
+import Money from '#shared/components/Money.vue';
+import SheetIcon from '#shared/components/SheetIcon.vue';
+import StatCard from '#shared/components/StatCard.vue';
 import catalog from './data/socket-bases.json';
 import prices from './data/socket-prices.json';
-import TradeMark from '../../shared/components/TradeMark.vue';
+import TradeMark from '#shared/components/TradeMark.vue';
 
 const { rules, league = 'Conquerors of Wraeclast' } = defineProps<{ league?: string, rules: Rule[] }>();
 const emit = defineEmits<{ back: [] }>();

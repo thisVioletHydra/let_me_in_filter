@@ -1,4 +1,4 @@
-import { currencyLabels } from '#market/currency';
+import { currencyLabels } from '#market/currency.ts';
 
 const clusters = [
   { label: 'Валюта', pools: Object.keys(currencyLabels) },

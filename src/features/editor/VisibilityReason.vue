@@ -13,12 +13,12 @@
 </template>
 
 <script setup lang="ts">
-import type { Rule } from '#filter/core/studio';
+import type { Rule } from '#filter/core/studio.ts';
 import type { useDropScene } from './use-drop-scene.ts';
 
 import { ChevronDown } from 'lucide-vue-next';
 import { computed } from 'vue';
-import { command, conditions, tags } from '#filter/core/studio';
+import { command, conditions, tags } from '#filter/core/studio.ts';
 
 const props = defineProps<{ scene: ReturnType<typeof useDropScene>, selected: Rule }>();
 const { draft, rules, sceneName, verdict, sample } = props.scene;

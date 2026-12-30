@@ -1,13 +1,13 @@
 import { defineAsyncComponent } from 'vue';
 
-import UniquesError from '../uniques/UniquesError.vue';
-import UniquesLoading from '../uniques/UniquesLoading.vue';
+import UniquesError from '#features/uniques/UniquesError.vue';
+import UniquesLoading from '#features/uniques/UniquesLoading.vue';
 
 // After a deploy, an open tab can request a chunk name that no longer exists.
 // Reload once per session to pick up the new build; a second failure shows a message instead.
 const reloadKey = 'loot.chunk-reload';
 export const UniqueCatalog = defineAsyncComponent({
-  loader: () => import('../uniques/UniqueCatalog.vue'),
+  loader: () => import('#features/uniques/UniqueCatalog.vue'),
   loadingComponent: UniquesLoading,
   errorComponent: UniquesError,
   delay: 0,

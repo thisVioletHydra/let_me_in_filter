@@ -1,9 +1,9 @@
-import type { FilterDocument } from '../../filter/core/studio.ts';
+import type { FilterDocument } from '#filter/core/studio.ts';
 
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import { pinia } from '../../shared/pinia.ts';
-import { items as prices } from '../../shared/data/uniques.json';
+import { pinia } from '#shared/pinia.ts';
+import { items as prices } from '#shared/data/uniques.json';
 
 export const recipes = [
   { base: 'Heavy Belt', names: ['Headhunter', 'Waistgate'] },

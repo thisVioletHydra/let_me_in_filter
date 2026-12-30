@@ -1,24 +1,24 @@
 import type { Ref } from 'vue';
-import type { FilterDocument } from '#filter/core/studio';
-import type { Market } from '#market/snapshot';
-import type { Drop } from '../../shared/studio/drop-preview.ts';
-import type { useRuleLibrary } from '../../shared/studio/use-rule-library.ts';
-import type { Notify } from '../../shared/studio/use-studio-document.ts';
-import type { extractItem } from '../../shared/studio/extractor.ts';
+import type { FilterDocument } from '#filter/core/studio.ts';
+import type { Market } from '#market/snapshot.ts';
+import type { Drop } from '#shared/studio/drop-preview.ts';
+import type { useRuleLibrary } from '#shared/studio/use-rule-library.ts';
+import type { Notify } from '#shared/studio/use-studio-document.ts';
+import type { extractItem } from '#shared/studio/extractor.ts';
 
 import { computed, onBeforeUnmount, reactive, ref, shallowRef, watch } from 'vue';
-import { command, groupOf, marketGroup, rulePool, tags } from '#filter/core/studio';
-import { findItemQuote } from '#market/economy';
-import { poolLabels } from '#market/tiers';
-import { previewDrop, previewSound } from '../../shared/studio/drop-preview.ts';
-import { previewRules } from '../../shared/studio/base-rules.ts';
+import { command, groupOf, marketGroup, rulePool, tags } from '#filter/core/studio.ts';
+import { findItemQuote } from '#market/economy.ts';
+import { poolLabels } from '#market/tiers.ts';
+import { previewDrop, previewSound } from '#shared/studio/drop-preview.ts';
+import { previewRules } from '#shared/studio/base-rules.ts';
 import { useGameAlert } from './studio-audio.ts';
-import { itemInfo } from '../../shared/catalog/studio-item-info.ts';
-import { groundSprite, minimapSizes, namedColor, labelStyle } from '../../shared/studio/studio-look.ts';
-import { conditionalItem } from '../../market/price-tiers.ts';
+import { itemInfo } from '#shared/catalog/studio-item-info.ts';
+import { groundSprite, minimapSizes, namedColor, labelStyle } from '#shared/studio/studio-look.ts';
+import { conditionalItem } from '#market/price-tiers.ts';
 
 import icons from '../../../public/item-icons/index.json';
-import extraIcons from '../../shared/data/extra-icons.json';
+import extraIcons from '#shared/data/extra-icons.json';
 
 type DropSceneOptions = {
   draft: Ref<FilterDocument>,

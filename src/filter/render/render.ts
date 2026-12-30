@@ -1,12 +1,12 @@
-import type { Market } from '#market/snapshot';
+import type { Market } from '#market/snapshot.ts';
 
 import { acceptsExactBase } from '../core/base-compatibility.ts';
-import { listExchange } from '#filter/render/tier-list';
+import { listExchange } from './tier-list.ts';
 import { styleForgemarks } from './forgemarks.ts';
-import { currencyLabels, currencyPool } from '#market/currency';
-import { marketPools, pooledTier, tiers } from '#market/tiers';
+import { currencyLabels, currencyPool } from '#market/currency.ts';
+import { marketPools, pooledTier, tiers } from '#market/tiers.ts';
 import { corruptedEssenceActions, corruptedEssences, essenceActions, logbookActions, poolActions, skillGemActions, styleFamily, uncutGemColors } from './pool-style.ts';
-import { followUrl, siteUrl } from '../../shared/catalog/public-links.ts';
+import { followUrl, siteUrl } from '#shared/catalog/public-links.ts';
 
 const iconSize = { Large: 0, Normal: 1, Small: 2 } as const;
 

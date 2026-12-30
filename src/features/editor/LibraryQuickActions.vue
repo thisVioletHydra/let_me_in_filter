@@ -25,12 +25,12 @@
 </template>
 
 <script setup lang="ts">
-import type { Unit } from '#market/economy';
+import type { Unit } from '#market/economy.ts';
 
 import { ChartColumn, EyeOff } from 'lucide-vue-next';
 import { computed } from 'vue';
-import { units } from '#market/economy';
-import { moneyIcons } from '../../shared/studio/use-studio-prices.ts';
+import { units } from '#market/economy.ts';
+import { moneyIcons } from '#shared/studio/use-studio-prices.ts';
 
 defineProps<{ hasEconomy: boolean, hiddenCount: number, divine: boolean }>();
 const emit = defineEmits<{ prices: [], hidden: [], divine: [] }>();

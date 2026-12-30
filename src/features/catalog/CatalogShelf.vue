@@ -59,7 +59,7 @@ import type { Component } from 'vue';
 
 import { Activity, BookText, ChartNoAxesColumnIncreasing, CircleDot, Diamond, Droplets, Flame, Gem, Hammer, Layers, Shield, Sparkles, Trophy, WandSparkles } from 'lucide-vue-next';
 
-import { english, switchLanguage } from '../../i18n/locale.ts';
+import { english, switchLanguage } from '#i18n/locale.ts';
 import commit from 'virtual:studio-commit';
 
 defineProps<{

@@ -42,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Market } from '#market/snapshot';
+import type { Market } from '#market/snapshot.ts';
 import type { CraftNode as Node } from './data/craft-trees.ts';
 
 import { Copy, X } from 'lucide-vue-next';

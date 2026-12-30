@@ -58,11 +58,11 @@ import { Axe, ChevronDown, Feather, HandMetal, History, LayoutGrid, Orbit, Picka
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 
 import type { Base } from './sim/data.ts';
-import { english } from '../../i18n/locale.ts';
+import { english } from '#i18n/locale.ts';
 import { baseClasses } from './sim/presets.ts';
 import BaseThumbnail from './BaseThumbnail.vue';
-import ModTerm from '../../shared/components/ModTerm.vue';
-import slotIcons from '../../shared/data/slot-icons.json';
+import ModTerm from '#shared/components/ModTerm.vue';
+import slotIcons from '#shared/data/slot-icons.json';
 import { defence, findBases, mainNumber, rankBases, strongBases } from './base-list.ts';
 import { useRecentBasesStore } from './recent-bases.ts';
 
@@ -172,4 +172,4 @@ header input { flex: 1; }
 .mark { position: absolute; top: 6px; right: 6px; color: var(--muted); }
 .all { flex: none; }
 </style>
-<style scoped src="../../shared/styles/slot-choices.css"></style>
+<style scoped src="#shared/styles/slot-choices.css"></style>

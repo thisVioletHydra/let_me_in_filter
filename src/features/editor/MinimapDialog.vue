@@ -24,7 +24,7 @@
 <script setup lang="ts">
 import type { useDropScene } from './use-drop-scene.ts';
 
-import { minimapSizes } from '../../shared/studio/studio-look.ts';
+import { minimapSizes } from '#shared/studio/studio-look.ts';
 
 import MinimapMarker from './MinimapMarker.vue';
 import MinimapPreview from './MinimapPreview.vue';

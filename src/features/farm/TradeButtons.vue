@@ -13,8 +13,8 @@ import type { Purchase } from './purchase-link.ts';
 import { ShoppingBag } from 'lucide-vue-next';
 import { purchaseLink } from './purchase-link.ts';
 
-import ItemText from '../../shared/components/ItemText.vue';
-import TradeMark from '../../shared/components/TradeMark.vue';
+import ItemText from '#shared/components/ItemText.vue';
+import TradeMark from '#shared/components/TradeMark.vue';
 
 const props = defineProps<{ buy: Purchase[], league?: string }>();
 const link = (row: Purchase) => purchaseLink(row, props.league);

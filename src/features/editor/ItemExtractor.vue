@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { Rule } from '#filter/core/studio';
-import type { useRuleLibrary } from '../../shared/studio/use-rule-library.ts';
+import type { Rule } from '#filter/core/studio.ts';
+import type { useRuleLibrary } from '#shared/studio/use-rule-library.ts';
 import type { useDropScene } from './use-drop-scene.ts';
 
-import { tags } from '#filter/core/studio';
+import { tags } from '#filter/core/studio.ts';
 import { nextTick, onMounted, onUnmounted } from 'vue';
-import { extractItem } from '../../shared/studio/extractor.ts';
+import { extractItem } from '#shared/studio/extractor.ts';
 
 const props = defineProps<{ rules: Rule[], library: ReturnType<typeof useRuleLibrary>, scene: ReturnType<typeof useDropScene> }>();
 const emit = defineEmits<{ shown: [] }>();

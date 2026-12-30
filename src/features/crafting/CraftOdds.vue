@@ -30,7 +30,7 @@ import type { CraftData } from './sim/data.ts';
 import { shares } from './sim/weights.ts';
 import type { CraftWeights } from './sim/weights.ts';
 
-import ModTerm from '../../shared/components/ModTerm.vue';
+import ModTerm from '#shared/components/ModTerm.vue';
 
 // The data is large, so it loads only when the block is opened.
 const data = shallowRef<CraftData>();
