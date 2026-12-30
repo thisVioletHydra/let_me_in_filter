@@ -43,6 +43,11 @@ button:hover { border-color: #c49b68; }
 button.wanted { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
 button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
 img { width: 100%; height: 100%; object-fit: contain; }
+/* A large window has the width for omens on the left, bones and idols beside them. */
+.wide { grid-template-columns: 180px minmax(0, 1fr); gap: 10px 14px; }
+.wide > :deep(.omens) { grid-row: span 2; grid-template-columns: repeat(4, 42px); gap: 4px; }
+.wide .bones > div { grid-template-columns: repeat(auto-fill, 42px); }
+.wide .idols > div { max-height: none; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); }
 @container (max-width: 940px) {
   .bones > div { grid-template-columns: repeat(auto-fill, 48px); }
 }

@@ -62,15 +62,14 @@ em { min-width: 0; overflow: hidden; color: var(--muted); font-style: normal; te
 a { color: var(--text); text-underline-offset: 3px; }
 p { margin: 4px 0; }
 input { width: 90px; padding: 5px 8px; border: 1px solid var(--stroke); border-radius: 10px; background: var(--card); color: inherit; font: inherit; }
-/* A large window: the throws go under the card and the money under the bones, both cells of the parent grid. */
-.history.roomy { display: contents; }
+/* A large window: the throws and the money stand side by side under the card. */
+.history.roomy { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
 h2 { display: flex; align-items: center; gap: 7px; margin: 0 0 6px; font-size: 13px; }
 h2 svg { color: var(--accent); }
-.roomy .list { grid-area: 3 / 1; align-self: stretch; min-height: 0; padding: 10px 12px; background: var(--panel); border: 1px solid var(--stroke); border-radius: 14px; }
+.roomy .list { min-height: 0; padding: 10px 12px; background: var(--panel); border: 1px solid var(--stroke); border-radius: 14px; }
 li { min-height: 28px; }
 li + li { border-top: 1px solid var(--stroke); }
-.roomy .spending { grid-area: 2 / 3 / 4 / 4; align-self: stretch; min-height: 0; }
-.roomy .spending { background: var(--panel); border: 1px solid var(--stroke); border-radius: 14px; padding: 12px; }
+.roomy .spending { min-height: 0; background: var(--panel); border: 1px solid var(--stroke); border-radius: 14px; padding: 12px; }
 .roomy :deep(.chart) { padding: 0; border: 0; background: transparent; }
 .roomy :deep(.readout) { color: var(--muted); min-height: 38px; font-size: 12px; }
 .roomy summary { cursor: pointer; padding-top: 8px; border-top: 1px solid var(--stroke); }

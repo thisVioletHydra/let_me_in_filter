@@ -66,11 +66,15 @@
           </div>
         </div>
 
-        <CurrencyBoard v-model:tab="tab" v-model:query="query" class="stash" :shelves="tabs" :extra="bones" :cls="item.base.cls" :roomy="roomy" :held="held" :wanted="wanted" :sprite-for="icon"
+        <CurrencyBoard v-model:tab="tab" v-model:query="query" class="stash" :part="roomy ? 'main' : undefined" :shelves="tabs" :extra="bones" :cls="item.base.cls" :roomy="roomy" :held="held" :wanted="wanted" :sprite-for="icon"
           @take="select" @use="use" @hover="hovered = $event" />
 
-        <ResourcePanel class="resources" :omens="omens" :wanted="wanted" :fires="fires" :fired="fired" :held="held" :bones="bones" :idols="roomy ? tabs.find(entry => entry.name === 'Идолы')?.list ?? [] : []" :cls="item.base.cls" :sprite-for="icon"
-          @take="select" @use="use" @hover="hovered = $event" />
+        <div class="wing">
+          <ResourcePanel class="resources" :class="{ wide: roomy }" :omens="omens" :wanted="wanted" :fires="fires" :fired="fired" :held="held" :bones="bones" :idols="roomy ? tabs.find(entry => entry.name === 'Идолы')?.list ?? [] : []" :cls="item.base.cls" :sprite-for="icon"
+            @take="select" @use="use" @hover="hovered = $event" />
+          <CurrencyBoard v-if="roomy" v-model:tab="tab" v-model:query="query" class="sockets" part="sockets" :shelves="tabs" :extra="bones" :cls="item.base.cls" roomy :held="held" :wanted="wanted" :sprite-for="icon"
+            @take="select" @use="use" @hover="hovered = $event" />
+        </div>
 
         <CraftHistory v-model:price="basePrice" class="below" :log="log" :bill="{ total: spentTotal, rows, date: priceDate, link: baseLink }" :source="preset?.source" :note="preset?.note" :roomy="roomy" :sprite-for="icon" />
       </div>
@@ -506,16 +510,12 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 #app .emulator .inner:has(.roomy) { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding-block: 14px; }
 #app .modes h1 { margin: 0 14px 0 0; }
 .modes :deep(.gear) { margin-left: 8px; padding-left: 16px; border-left: 1px solid var(--stroke); }
-.roomy .resources, .roomy .stash { background: var(--panel); border: 1px solid var(--stroke); border-radius: 16px; padding: 12px; }
-.roomy .resources { gap: 12px; }
-.roomy .resources :deep(.supplies) { border-top: 1px solid var(--stroke); padding-top: 12px; }
-@media (max-height: 920px) {
-  .roomy .resources { gap: 8px; padding-block: 9px; }
-  .roomy .resources :deep(.supplies) { padding-top: 6px; }
-  .roomy .resources :deep(.omens), .roomy .resources :deep(.bones > div) { grid-template-columns: repeat(4, 42px); justify-content: space-between; gap: 4px; }
-}
-.bench.roomy { grid-template-columns: minmax(0, 8fr) minmax(0, 11fr) 232px; grid-template-rows: auto auto minmax(0, 1fr); flex: 1; min-height: 0; }
-.roomy .side { grid-area: 1 / 1 / 3 / 2; min-width: 0; }
+.roomy .resources, .roomy .stash, .roomy .sockets { background: var(--panel); border: 1px solid var(--stroke); border-radius: 16px; padding: 12px; }
+/* The card stands in the middle, what is thrown most lies on both sides of it. */
+.bench.roomy { grid-template-columns: minmax(0, 1fr) clamp(390px, 30cqw, 470px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); flex: 1; min-height: 0; }
+.roomy .side { grid-area: 1 / 2; min-width: 0; }
+.wing { display: contents; }
+.roomy .wing { display: flex; grid-area: 1 / 3 / 3 / 4; flex-direction: column; gap: 14px; min-height: 0; }
 .roomy .item { height: clamp(370px, 100dvh - 462px, 520px); }
 .roomy .item ul { font-size: 14px; line-height: 1.4; }
 .roomy .item li { padding-block: clamp(4px, 3dvh - 20px, 8px); }
@@ -527,7 +527,10 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .actions button:hover:not(:disabled), .modes > button:hover, .picker summary:hover { background: var(--panel-raised); }
 .actions button:nth-child(2):hover { color: var(--loss); }
 @container (min-width: 941px) {
-  .bench:not(.roomy) { grid-template-columns: minmax(0, 8fr) minmax(0, 10fr) 190px; }
+  .bench:not(.roomy) { grid-template-columns: minmax(0, 10fr) minmax(0, 8fr) 190px; }
+  .bench:not(.roomy) .side { grid-area: 1 / 2; }
+  .bench:not(.roomy) .stash { grid-area: 1 / 1; }
+  .bench:not(.roomy) .resources { grid-area: 1 / 3; }
   .bench:not(.roomy) .item li { padding-block: 3px; }
 }
 @media (max-height: 725px) {
@@ -537,8 +540,9 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .roomy .cost { color: var(--gold); font-size: 16px; font-weight: 700; }
 .roomy .cost small { color: var(--muted); font-weight: 500; }
 @media (max-height: 760px) { .strip.guided { height: 94px; } }
-.roomy .stash { grid-area: 1 / 2 / 4 / 3; align-self: stretch; }
-.roomy .resources { grid-area: 1 / 3; }
+.roomy .stash { grid-area: 1 / 1 / 3 / 2; align-self: stretch; }
+.roomy .below { grid-area: 2 / 2; align-self: stretch; min-height: 0; margin: 0; }
+.roomy .sockets { flex: 1; min-height: 0; }
 /* Every block has a fixed height: nothing on the screen moves or resizes while crafting. */
 .stage { position: relative; background: none; border-color: transparent; overflow: visible; }
 .reveal { position: absolute; inset: auto 8px 8px; max-height: calc(100% - 16px); overflow: auto; }
