@@ -1,7 +1,7 @@
 <template>
   <div class="base">
     <button type="button" class="open" aria-haspopup="dialog" @click="show">
-      <img v-if="current.art" :src="`${baseUrl}base-art/${current.art}`" alt="">
+      <BaseThumbnail v-if="current.art" :file="current.art" class="preview" />
       <span><b>{{ current.name }}</b><small>{{ current.cls }}</small></span>
       <ChevronDown :size="16" />
     </button>
@@ -34,8 +34,8 @@
         </button>
       </div>
       <div ref="grid" class="tiles">
-        <button v-for="(entry, index) in shown" :key="entry.name" type="button" :class="{ active: index === active, chosen: entry.name === current.name }" @click="pick(entry)">
-          <img v-if="entry.art" :src="`${baseUrl}base-art/${entry.art}`" alt="" loading="lazy">
+        <button v-for="(entry, index) in shown" :key="baseKeys.get(entry)" type="button" :class="{ active: index === active, chosen: entry === current }" @click="pick(entry)">
+          <BaseThumbnail v-if="entry.art" :file="entry.art" />
           <b :title="entry.ru">{{ entry.name }}</b>
           <small>ур. {{ entry.level }}<template v-if="mainNumber(entry)"> · {{ mainNumber(entry) }}</template></small>
           <span v-for="(line, i) in entry.implicits" :key="i" class="implicit">
@@ -59,6 +59,7 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import type { Base } from '../../studio/crafting-sim/data.ts';
 import { english } from '../../i18n/locale.ts';
 import { baseClasses } from '#studio/crafting-sim/presets';
+import BaseThumbnail from './BaseThumbnail.vue';
 import ModTerm from '../shared/ModTerm.vue';
 import slotIcons from '../../data/slot-icons.json';
 import { defence, findBases, mainNumber, rankBases, strongBases } from './base-list.ts';
@@ -67,7 +68,6 @@ const props = defineProps<{ bases: Base[], current: Base }>();
 const level = defineModel<number>('level', { required: true });
 const emit = defineEmits<{ pick: [base: Base] }>();
 
-const baseUrl = import.meta.env.BASE_URL;
 const key = 'craft-recent-bases';
 const stored = () => {
   try {
@@ -84,6 +84,8 @@ const protections = new Map([
   ['Evasion', { icon: Feather, label: 'Уклонение' }],
   ['Energy Shield', { icon: Sparkles, label: 'Энергетический щит' }],
 ]);
+// Variants with different implicits share a name. Keep the original index across filters.
+const baseKeys = computed(() => new Map(props.bases.map((base, index) => [base, index])));
 const classes = computed(() => [...Map.groupBy(props.bases, base => base.cls)].map(([name, bases]) => {
   const label = baseClasses[name] ?? name;
   const path = paths.get(name === 'Body Armour' ? 'Доспехи' : name === 'Crossbow' ? 'Арбалеты' : label);
@@ -156,8 +158,8 @@ button { cursor: pointer; border: 1px solid var(--stroke); border-radius: 12px; 
 input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke); border-radius: 12px; background: var(--card); }
 label input { width: 62px; }
 .open { display: flex; flex: 1; min-width: 0; align-items: center; gap: 10px; height: 52px; text-align: left; }
-.open img { width: 38px; height: 38px; object-fit: contain; }
-.open span { display: grid; flex: 1; line-height: 1.25; }
+.open .preview { width: 38px; }
+.open > span:not(.preview) { display: grid; flex: 1; line-height: 1.25; }
 .open small, small { color: var(--muted); font-size: 11.5px; }
 dialog { width: min(1040px, calc(100vw - 24px)); max-width: none; height: min(640px, calc(100dvh - 24px)); max-height: none; margin: auto; padding: 0; border: 1px solid var(--stroke); border-radius: 16px; background: var(--panel); color: var(--text); }
 dialog::backdrop { background: #000a; }
@@ -173,7 +175,6 @@ header input { flex: 1; }
 @media (max-height: 520px) { .window { overflow-y: auto; } .tiles { min-height: 145px; } }
 .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); grid-auto-rows: max-content; align-content: start; gap: 6px; flex: 1; min-height: 0; overflow: auto; }
 .tiles button { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; padding: 8px 6px; line-height: 1.2; }
-.tiles img { width: 100%; height: 74px; object-fit: contain; }
 .tiles b { font-size: 12.5px; font-weight: 600; }
 .implicit { margin-top: 4px; font-size: 12px; line-height: 1.45; white-space: pre-line; color: var(--accent); overflow-wrap: anywhere; }
 .tiles button.chosen { border-color: #f08a24; }

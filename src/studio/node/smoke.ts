@@ -75,6 +75,25 @@ async function visit(browser: Browser): Promise<string[]> {
       current = section;
       await page.goto(`${base}${slug(section)}`);
       await page.locator('.catalog .page-head h1:visible').first().waitFor({ timeout: 15_000 });
+      if (section === 'Крафт') {
+        await page.locator('.emulator .base .open').click();
+        const preview = page.locator('dialog[open] .tiles .thumbnail img').first();
+        await preview.evaluate(async (image) => {
+          if (!(image instanceof HTMLImageElement) || !image.style.transform)
+            throw new Error('Missing base thumbnail transform');
+
+          await image.decode();
+        });
+        const picker = page.locator('dialog[open]');
+        for (const label of ['Shield', 'Armour', 'Two Hand Axe', 'Shield', 'Armour', 'Two Hand Axe'])
+          await picker.getByRole('button', { name: label, exact: true }).click();
+
+        if (await picker.locator('.tiles').getByText('Runemastered Venerable Defender', { exact: true }).count())
+          throw new Error('Shield remained in the axe list after filtering');
+
+        await page.keyboard.press('Escape');
+      }
+
       if (section === 'Лишние дырки') {
         const tiles = page.locator('.sockets .tile img');
         await tiles.first().evaluate(image => (image as HTMLImageElement).decode());

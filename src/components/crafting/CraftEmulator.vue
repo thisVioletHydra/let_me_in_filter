@@ -226,7 +226,7 @@ function start(next: Preset | undefined): void {
 }
 function pickBase(base: Base): void {
   cls.value = base.cls;
-  baseIndex.value = bases.value.findIndex(entry => entry.name === base.name);
+  baseIndex.value = bases.value.indexOf(base);
 }
 watch([cls, baseIndex, level], () => {
   past.value = [];

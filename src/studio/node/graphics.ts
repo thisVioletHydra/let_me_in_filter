@@ -1,11 +1,14 @@
 import type { Plugin } from 'vite';
 
+import { baseThumbnails } from './base-thumbnails.ts';
+
 import sharp from 'sharp';
 import crypto from 'node:crypto';
 import fsPromises from 'node:fs/promises';
 import anoints from '../../data/anointments.json' with { type: 'json' };
 import sockets from '../../data/socket-bases.json' with { type: 'json' };
 
+const thumbnailsId = 'virtual:base-thumbnails';
 const moduleId = 'virtual:icon-sheets';
 const across = 8;
 const count = across ** 2;
@@ -44,10 +47,13 @@ export function graphics(): Plugin {
       building = config.command === 'build';
     },
     resolveId: (id) => {
-      if (id === moduleId)
-        return '\0' + moduleId;
+      if (id === moduleId || id === thumbnailsId)
+        return '\0' + id;
     },
-    load: (id) => {
+    load: async (id) => {
+      if (id === '\0' + thumbnailsId)
+        return 'export default ' + JSON.stringify(await baseThumbnails());
+
       if (id === '\0' + moduleId)
         return 'export default ' + JSON.stringify(icons);
     },

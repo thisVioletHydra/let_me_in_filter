@@ -12,3 +12,8 @@ declare module 'virtual:icon-sheets' {
   const icons: Record<string, [string, number]>;
   export default icons;
 }
+
+declare module 'virtual:base-thumbnails' {
+  const styles: Record<string, string>;
+  export default styles;
+}
