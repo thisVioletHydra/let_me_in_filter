@@ -1,6 +1,8 @@
 import type { FilterDocument, Rule } from '../../filter/core/studio.ts';
 
+import { defineStore } from 'pinia';
 import { ref } from 'vue';
+import { pinia } from '../pinia.ts';
 import { withChancePreset } from '../../features/chance/chance-preset.ts';
 import { withCraftBases } from '../../features/craft-bases/craft-bases.ts';
 import { withMapChanges } from '../../features/map-tiers/map-changes.ts';
@@ -104,13 +106,19 @@ function read(): BaseRule[] | undefined {
   }
 }
 
-const saved = typeof localStorage === 'undefined' ? undefined : read();
-let used = saved !== undefined;
-export const baseRules = ref<BaseRule[]>(saved ?? []);
+const defineBaseRules = defineStore('base-rules', () => {
+  const saved = typeof localStorage === 'undefined' ? undefined : read();
+
+  // `used` остаётся true и после удаления всех правил: тогда старые надо убрать из фильтра.
+  return { rules: ref<BaseRule[]>(saved ?? []), used: ref(saved !== undefined) };
+});
+
+export const useBaseRulesStore = () => defineBaseRules(pinia);
 
 export function saveBaseRules(rules: BaseRule[]): boolean {
-  baseRules.value = rules;
-  used = true;
+  const store = useBaseRulesStore();
+  store.rules = rules;
+  store.used = true;
   try {
     localStorage.setItem(storageKey, JSON.stringify(rules));
 
@@ -157,7 +165,7 @@ export function previewRules(rules: Rule[]): Rule[] {
 
 // The rules go just above the general equipment hiding, so brighter highlights of valuable items still win.
 export function withBaseRules(draft: FilterDocument): FilterDocument {
-  const own = baseRules.value;
+  const { rules: own, used } = useBaseRulesStore();
   if (used === false && own.length === 0)
     return draft;
 

@@ -63,13 +63,16 @@
 </template>
 
 <script setup lang="ts">
+import { storeToRefs } from 'pinia';
 import { TrendingUp } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { craftPriced } from '../../shared/data/price-dates.ts';
 import { earnings } from './earnings.ts';
 import { div } from './materials.ts';
 import StatCard from '../../shared/components/StatCard.vue';
-import { defaultBases, filterBases, minSaleDiv, saveCraftBases, skippedCraftBases, unpricedBases } from './craft-bases.ts';
+import { defaultBases, filterBases, minSaleDiv, saveCraftBases, useCraftBasesStore, unpricedBases } from './craft-bases.ts';
+
+const { skipped: skippedCraftBases } = storeToRefs(useCraftBasesStore());
 
 defineProps<{ snapshot: boolean }>();
 const emit = defineEmits<{ choose: [name: string] }>();

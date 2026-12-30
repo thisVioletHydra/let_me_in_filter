@@ -122,6 +122,7 @@ import RegexField from '../../shared/components/RegexField.vue';
 import StatCard from '../../shared/components/StatCard.vue';
 import TradeMark from '../../shared/components/TradeMark.vue';
 import LevelChart from './LevelChart.vue';
+import { useLevelRunStore } from './run-store.ts';
 
 const props = defineProps<{ market: Market | undefined, spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ back: [] }>();
@@ -129,15 +130,8 @@ const base = import.meta.env.BASE_URL;
 const icon = (name: string) => `${base}item-icons/${name}.webp`;
 const runeName = 'Saqawal\'s Rune of Memory';
 
-const storageKey = 'loot.level-100';
-function saved(): Partial<Run> {
-  try {
-    return JSON.parse(localStorage.getItem(storageKey) ?? '{}') as Partial<Run>;
-  } catch {
-    return {};
-  }
-}
-const start = { level: 90, filled: 0, perMap: 2, minutes: 5, deaths: 0.25, tablets: true, rune: false, omen: true, area: 80, ...saved() };
+const store = useLevelRunStore();
+const start = { level: 90, filled: 0, perMap: 2, minutes: 5, deaths: 0.25, tablets: true, rune: false, omen: true, area: 80, ...store.saved };
 const level = ref(start.level);
 const filled = ref(start.filled);
 const perMap = ref(start.perMap);
@@ -161,13 +155,7 @@ const run = computed<Run>(() => ({
   omen: omen.value,
   area: areaLevels.includes(area.value) ? area.value : 80,
 }));
-watch(run, value => {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify(value));
-  } catch {
-    // Without storage the numbers live until the tab is closed.
-  }
-});
+watch(run, store.save);
 
 const chosen = computed(() => path(run.value));
 const plain = computed(() => path({ ...run.value, tablets: false, rune: false, omen: false }));

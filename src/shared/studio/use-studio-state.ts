@@ -1,3 +1,7 @@
+import { defineStore } from 'pinia';
+import { shallowRef } from 'vue';
+import { pinia } from '../pinia.ts';
+
 const storageKey = 'loot.studio-state';
 
 type UniqueView = {
@@ -51,7 +55,7 @@ function readUniqueView(value: unknown): UniqueView | undefined {
   };
 }
 
-export function readStudioState(): StudioState {
+function load(): StudioState {
   const state = stored();
 
   return {
@@ -67,11 +71,26 @@ export function readStudioState(): StudioState {
   };
 }
 
-// Writes only the given fields, so each component keeps the others it saved.
-export function writeStudioState(patch: StudioState): void {
-  try {
-    localStorage.setItem(storageKey, JSON.stringify({ ...stored(), ...patch }));
-  } catch {
-    console.warn('Состояние редактора не сохраняется в этом браузере');
+const defineStudioState = defineStore('studio-state', () => {
+  const state = shallowRef(load());
+
+  // Writes only the given fields, so each component keeps the others it saved.
+  function patch(changes: StudioState): void {
+    state.value = { ...state.value, ...changes };
+    try {
+      localStorage.setItem(storageKey, JSON.stringify({ ...stored(), ...changes }));
+    } catch {
+      console.warn('Состояние редактора не сохраняется в этом браузере');
+    }
   }
+
+  return { state, patch };
+});
+
+export function readStudioState(): StudioState {
+  return defineStudioState(pinia).state;
+}
+
+export function writeStudioState(changes: StudioState): void {
+  defineStudioState(pinia).patch(changes);
 }

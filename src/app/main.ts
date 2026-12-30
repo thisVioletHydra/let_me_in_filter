@@ -1,5 +1,6 @@
 import { VueQueryPlugin } from '@tanstack/vue-query';
 import { createApp } from 'vue';
+import { pinia } from '../shared/pinia.ts';
 import { queryClient } from './queries.ts';
 import { bootProgress } from './boot.ts';
 import { router } from './router.ts';
@@ -19,7 +20,7 @@ import './styles/page.css';
 import './styles/theme.css';
 
 function start(): void {
-  const app = createApp(App).use(router).use(VueQueryPlugin, { queryClient });
+  const app = createApp(App).use(router).use(pinia).use(VueQueryPlugin, { queryClient });
 
   function mount(): void {
     app.mount('#app');

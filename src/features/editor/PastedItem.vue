@@ -21,11 +21,13 @@ import type { Rule } from '#filter/core/studio';
 import type { extractItem } from '../../shared/studio/extractor.ts';
 
 import { computed } from 'vue';
-import { pendingCraft } from '../craft-bases/pending.ts';
+import { usePendingCraftStore } from '../craft-bases/pending.ts';
 import { targets } from '../craft-bases/targets.ts';
 
 import bases from '../craft-bases/data/magic-bases.json';
 import TradeMark from '../../shared/components/TradeMark.vue';
+
+const pendingCraft = usePendingCraftStore();
 
 const props = defineProps<{
   item: NonNullable<ReturnType<typeof extractItem>>,
@@ -76,7 +78,7 @@ const trade = computed(() => {
 });
 
 function openCraft(): void {
-  pendingCraft.value = props.item.text;
+  pendingCraft.text = props.item.text;
   emit('craft');
 }
 </script>

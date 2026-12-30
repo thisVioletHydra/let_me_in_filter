@@ -1,6 +1,8 @@
 import type { FilterDocument, Rule } from '../../filter/core/studio.ts';
 
+import { defineStore } from 'pinia';
 import { ref } from 'vue';
+import { pinia } from '../../shared/pinia.ts';
 import { tags } from '../../filter/core/studio.ts';
 import { earnings } from './earnings.ts';
 
@@ -31,12 +33,17 @@ function read(): string[] | undefined {
   }
 }
 
-export const skippedCraftBases = ref<string[]>((typeof localStorage === 'undefined' ? undefined : read()) ?? defaultSkipped);
+const defineCraftBases = defineStore('craft-bases', () => ({
+  skipped: ref<string[]>((typeof localStorage === 'undefined' ? undefined : read()) ?? defaultSkipped),
+}));
+
+export const useCraftBasesStore = () => defineCraftBases(pinia);
 
 export function saveCraftBases(selected: string[]): boolean {
-  skippedCraftBases.value = filterBases.filter(base => !selected.includes(base));
+  const store = useCraftBasesStore();
+  store.skipped = filterBases.filter(base => !selected.includes(base));
   try {
-    localStorage.setItem(storageKey, JSON.stringify(skippedCraftBases.value));
+    localStorage.setItem(storageKey, JSON.stringify(store.skipped));
 
     return true;
   } catch {
@@ -60,7 +67,7 @@ function withNames(rule: Rule, names: string[], enabled: boolean): Rule[] {
 
 // `shared` ignores this browser's choice: the result is meant for other players.
 export function withCraftBases(draft: FilterDocument, shared = false): FilterDocument {
-  const skipped = new Set(shared ? defaultSkipped : skippedCraftBases.value);
+  const skipped = new Set(shared ? defaultSkipped : useCraftBasesStore().skipped);
   const twins = Map.groupBy(draft.rules.filter(isCraftRule), twinKey);
   const rules = draft.rules.flatMap((rule) => {
     if (!isCraftRule(rule))

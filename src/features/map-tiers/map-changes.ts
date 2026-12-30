@@ -1,6 +1,8 @@
 import type { FilterDocument, Rule } from '../../filter/core/studio.ts';
 
+import { defineStore } from 'pinia';
 import { ref } from 'vue';
+import { pinia } from '../../shared/pinia.ts';
 import { command, conditions, rulePool, tags } from '../../filter/core/studio.ts';
 
 // A visitor's own changes to what maps hide. The key and the fields must survive site updates.
@@ -43,10 +45,14 @@ function read(): MapChange[] | undefined {
   }
 }
 
-export const mapChanges = ref<MapChange[]>((typeof localStorage === 'undefined' ? undefined : read()) ?? []);
+const defineMapChanges = defineStore('map-changes', () => ({
+  changes: ref<MapChange[]>((typeof localStorage === 'undefined' ? undefined : read()) ?? []),
+}));
+
+export const useMapChangesStore = () => defineMapChanges(pinia);
 
 export function saveMapChanges(changes: MapChange[]): boolean {
-  mapChanges.value = changes;
+  useMapChangesStore().changes = changes;
   try {
     localStorage.setItem(storageKey, JSON.stringify(changes));
 
@@ -59,7 +65,7 @@ export function saveMapChanges(changes: MapChange[]): boolean {
 export const sameTarget = (a: MapChange, b: MapChange): boolean => a.kind === b.kind && a.target === b.target && a.gemLevels.join() === b.gemLevels.join();
 
 export function setMapChange(change: MapChange): boolean {
-  const next = [...mapChanges.value];
+  const next = [...useMapChangesStore().changes];
   const same = next.findIndex((entry) => sameTarget(entry, change));
   if (same >= 0) {
     next[same] = change;
@@ -72,7 +78,7 @@ export function setMapChange(change: MapChange): boolean {
 }
 
 export function moveMapChange(from: number, to: number): void {
-  const next = [...mapChanges.value];
+  const next = [...useMapChangesStore().changes];
   next.splice(to, 0, ...next.splice(from, 1));
   saveMapChanges(next);
 }
@@ -109,7 +115,7 @@ function covers(change: MapChange, rule: Rule, name: string): boolean {
 
 // The highest change in the list that covers the item wins.
 function changeFor(rule: Rule, name: string): MapChange | undefined {
-  return mapChanges.value.find((change) => {
+  return useMapChangesStore().changes.find((change) => {
     const wide = change.kind === 'pool' || change.kind === 'tier';
     // Hiding a whole category never takes the expensive tiers with it.
     const spared = wide && change.hideFrom !== undefined && valuable.has(tierOf(rule) ?? '');
@@ -173,7 +179,7 @@ function changeNamed(rule: Rule, names: string[], shown: Set<string>): Rule[] {
 
 function changeGroup(rule: Rule): Rule[] {
   const zoneHide = isHide(rule) && rule.lines.some(isArea);
-  const change = zoneHide ? mapChanges.value.find((entry) => entry.kind === 'group' && entry.target === groupTarget(rule)) : undefined;
+  const change = zoneHide ? useMapChangesStore().changes.find((entry) => entry.kind === 'group' && entry.target === groupTarget(rule)) : undefined;
   if (change === undefined)
     return [rule];
 
@@ -183,7 +189,7 @@ function changeGroup(rule: Rule): Rule[] {
 }
 
 export function withMapChanges(draft: FilterDocument): FilterDocument {
-  if (mapChanges.value.length === 0)
+  if (useMapChangesStore().changes.length === 0)
     return draft;
 
   const source = draft.rules.filter((rule) => !rule.header.includes(marker));

@@ -1,6 +1,8 @@
 import type { FilterDocument } from '../../filter/core/studio.ts';
 
+import { defineStore } from 'pinia';
 import { ref } from 'vue';
+import { pinia } from '../../shared/pinia.ts';
 import { items as prices } from '../../shared/data/uniques.json';
 
 export const recipes = [
@@ -52,24 +54,29 @@ export const expensiveBases = recipes.map(({ base }) => base).filter((base) => t
 
 // Cheap bases stay hidden until the visitor decides otherwise.
 const defaultSkipped = recipes.map(({ base }) => base).filter((base) => !expensiveBases.includes(base));
-const saved = readSkipped();
-let customised = saved !== undefined;
-const skipped = ref(saved ?? defaultSkipped);
+const defineChancePreset = defineStore('chance-preset', () => {
+  const saved = typeof localStorage === 'undefined' ? undefined : readSkipped();
+
+  return { skipped: ref(saved ?? defaultSkipped), customised: ref(saved !== undefined) };
+});
+
+const useChancePresetStore = () => defineChancePreset(pinia);
 
 export function selectedBases(): string[] {
-  return recipes.map(({ base }) => base).filter((base) => !skipped.value.includes(base));
+  return recipes.map(({ base }) => base).filter((base) => !useChancePresetStore().skipped.includes(base));
 }
 
 export function saveBases(selected: string[]): void {
   const next = recipes.map(({ base }) => base).filter((base) => !selected.includes(base));
   localStorage.setItem(key, JSON.stringify(next));
-  customised = true;
-  skipped.value = next;
+  const store = useChancePresetStore();
+  store.customised = true;
+  store.skipped = next;
 }
 
 // `shared` ignores this browser's choice: the result is meant for other players.
 export function withChancePreset(draft: FilterDocument, shared = false): FilterDocument {
-  const hidden = shared ? defaultSkipped : skipped.value;
+  const hidden = shared ? defaultSkipped : useChancePresetStore().skipped;
   if (!draft.rules.some(({ header }) => header === 'Show # Orb of Chance base'))
     return draft;
 
@@ -77,7 +84,7 @@ export function withChancePreset(draft: FilterDocument, shared = false): FilterD
   if (hidden.length) {
     // Explicit user exclusions take precedence over default white crafting highlights.
     const index = rules.findIndex(({ header }) => header === 'Show # Orb of Chance base'
-      || (!shared && customised && header === 'Show # White craft bases'));
+      || (!shared && useChancePresetStore().customised && header === 'Show # White craft bases'));
     rules.splice(index, 0, {
       id: 0,
       enabled: true,

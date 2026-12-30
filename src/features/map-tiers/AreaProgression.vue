@@ -61,6 +61,7 @@
 </template>
 
 <script setup lang="ts">
+import { storeToRefs } from 'pinia';
 import type { Rule } from '#filter/core/studio';
 import type { ChangedRule } from './map-changes.ts';
 
@@ -69,10 +70,13 @@ import { computed, ref, useTemplateRef } from 'vue';
 import { command, conditions, rulePool, tags } from '#filter/core/studio';
 import { poolLabels } from '#market/tiers';
 import { previewDrop } from '../../shared/studio/drop-preview.ts';
-import { baseRules, previewRules, saveBaseRules } from '../../shared/studio/base-rules.ts';
-import { groupTarget, mapChanges, saveMapChanges } from './map-changes.ts';
+import { useBaseRulesStore, previewRules, saveBaseRules } from '../../shared/studio/base-rules.ts';
+import { groupTarget, useMapChangesStore, saveMapChanges } from './map-changes.ts';
 
 import MapChanges from './MapChanges.vue';
+
+const { changes: mapChanges } = storeToRefs(useMapChangesStore());
+const { rules: baseRules } = storeToRefs(useBaseRulesStore());
 
 const props = defineProps<{ rules: Rule[], spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ back: [] }>();

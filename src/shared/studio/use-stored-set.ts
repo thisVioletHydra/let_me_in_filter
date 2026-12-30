@@ -1,7 +1,9 @@
+import { defineStore, storeToRefs } from 'pinia';
 import { ref } from 'vue';
+import { pinia } from '../pinia.ts';
 
 // Набор отмеченных id, который переживает перезагрузку страницы.
-export function useStoredSet(key: string, initial: string[]) {
+function setup(key: string, initial: string[]) {
   function read(): string[] {
     try {
       const saved: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
@@ -33,4 +35,11 @@ export function useStoredSet(key: string, initial: string[]) {
   }
 
   return { picked, toggle, clear: () => save(new Set()) };
+}
+
+// По стору на ключ localStorage.
+export function useStoredSet(key: string, initial: string[]) {
+  const store = defineStore(key, () => setup(key, initial))(pinia);
+
+  return { ...storeToRefs(store), toggle: store.toggle, clear: store.clear };
 }

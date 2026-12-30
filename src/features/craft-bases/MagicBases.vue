@@ -120,7 +120,7 @@ import { crossbow } from './crossbow.ts';
 import { targets } from './targets.ts';
 import { useRecipeLink } from './use-recipe-link.ts';
 import { readRecipe } from '../../app/router.ts';
-import { pendingCraft } from './pending.ts';
+import { usePendingCraftStore } from './pending.ts';
 import { craftTrade, supportsWhite } from './trade.ts';
 import { essenceCrafts } from './essences.ts';
 
@@ -136,6 +136,8 @@ import crafts from './data/magic-crafts.json';
 import bases from './data/magic-bases.json';
 import TradeMark from '../../shared/components/TradeMark.vue';
 
+const pendingCraft = usePendingCraftStore();
+
 const snapshotLeague = 'Conquerors of Wraeclast';
 const { league = snapshotLeague } = defineProps<{ league?: string, market: Market | undefined, spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ back: [] }>();
@@ -150,10 +152,10 @@ const white = computed(() => mode.value === 'white');
 const current = ref(bases[0].base);
 const copied = ref('');
 const copyError = ref('');
-const opened = pendingCraft.value !== '';
+const opened = pendingCraft.text !== '';
 // «Общее» is the first view; a link to one recipe or a pasted find starts with the recipe itself.
 const general = ref(!opened && !readRecipe()?.base);
-const raw = ref(pendingCraft.value);
+const raw = ref(pendingCraft.text);
 const example = `Item Class: Wands
 Rarity: Magic
 Sorceror's Attuned Wand of the Fox
@@ -285,10 +287,10 @@ watch(parsed, result => {
   if (base) selectBase(base.base, result?.sample.rarity === 'Normal');
 }, { immediate: true });
 // A later paste can arrive while the page is already open.
-watch(pendingCraft, (text) => {
+watch(() => pendingCraft.text, (text) => {
   if (text) raw.value = text;
 
-  pendingCraft.value = '';
+  pendingCraft.text = '';
 }, { immediate: true });
 
 function selectBase(name: string, normal: boolean) {

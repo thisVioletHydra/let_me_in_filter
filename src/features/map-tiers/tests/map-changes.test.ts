@@ -1,7 +1,7 @@
 import type { Drop } from '../../../shared/studio/drop-preview.ts';
 
 import { previewDrop } from '../../../shared/studio/drop-preview.ts';
-import { groupTarget, mapChanges, moveMapChange, saveMapChanges, setMapChange, withMapChanges } from '../map-changes.ts';
+import { groupTarget, moveMapChange, saveMapChanges, setMapChange, useMapChangesStore, withMapChanges } from '../map-changes.ts';
 import { parseFilter, writeFilter } from '../../../filter/core/studio.ts';
 import { validateFilter } from '../../../filter/validation/validate.ts';
 
@@ -71,7 +71,7 @@ await test('the list order decides between competing changes', () => {
   saveMapChanges([]);
   setMapChange({ target: 'E', kind: 'tier', hideFrom: 70, gemLevels: [], label: '' });
   setMapChange({ target: 'Other', kind: 'item', gemLevels: [], label: '' });
-  assert.deepEqual(mapChanges.value.map(({ kind }) => kind), ['item', 'tier']);
+  assert.deepEqual(useMapChangesStore().changes.map(({ kind }) => kind), ['item', 'tier']);
   assert.equal(hidden('Other', 80), false);
   moveMapChange(1, 0);
   assert.equal(hidden('Other', 80), true);

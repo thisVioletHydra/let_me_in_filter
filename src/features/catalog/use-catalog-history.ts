@@ -1,4 +1,6 @@
+import { defineStore, storeToRefs } from 'pinia';
 import { ref, watch } from 'vue';
+import { pinia } from '../../shared/pinia.ts';
 
 function savedNames(key: string): string[] {
   try {
@@ -10,7 +12,7 @@ function savedNames(key: string): string[] {
   }
 }
 
-export function useCatalogHistory() {
+const defineCatalogHistory = defineStore('catalog-history', () => {
   const favorites = ref(savedNames('loot.favorites'));
   const recent = ref(savedNames('loot.recent'));
   watch([favorites, recent], () => {
@@ -23,4 +25,8 @@ export function useCatalogHistory() {
   });
 
   return { favorites, recent };
+});
+
+export function useCatalogHistory() {
+  return storeToRefs(defineCatalogHistory(pinia));
 }

@@ -52,6 +52,7 @@
 </template>
 
 <script setup lang="ts">
+import { storeToRefs } from 'pinia';
 // The window of bases in place of the native lists: search, pictures and the main number of each base.
 import { Axe, ChevronDown, Feather, HandMetal, History, LayoutGrid, Orbit, Pickaxe, Shield, Sparkles, X } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
@@ -63,20 +64,14 @@ import BaseThumbnail from './BaseThumbnail.vue';
 import ModTerm from '../../shared/components/ModTerm.vue';
 import slotIcons from '../../shared/data/slot-icons.json';
 import { defence, findBases, mainNumber, rankBases, strongBases } from './base-list.ts';
+import { useRecentBasesStore } from './recent-bases.ts';
 
 const props = defineProps<{ bases: Base[], current: Base }>();
 const level = defineModel<number>('level', { required: true });
 const emit = defineEmits<{ pick: [base: Base] }>();
 
-const key = 'craft-recent-bases';
-const stored = () => {
-  try {
-    return JSON.parse(localStorage.getItem(key) ?? '[]') as string[];
-  } catch {
-    return [];
-  }
-};
-const recent = ref(stored());
+const recentBases = useRecentBasesStore();
+const { names: recent } = storeToRefs(recentBases);
 const paths = new Map(Object.entries(slotIcons));
 const extraIcons = new Map([['Claw', HandMetal], ['Flail', Orbit], ['One Hand Axe', Axe], ['Two Hand Axe', Pickaxe]]);
 const protections = new Map([
@@ -124,12 +119,7 @@ function hide(): void {
   dialog.value?.close();
 }
 function pick(base: Base): void {
-  recent.value = [base.name, ...recent.value.filter(name => name !== base.name)].slice(0, 6);
-  try {
-    localStorage.setItem(key, JSON.stringify(recent.value));
-  } catch {
-    // A full or closed storage only loses the list of recent bases.
-  }
+  recentBases.add(base.name);
   hide();
   emit('pick', base);
 }

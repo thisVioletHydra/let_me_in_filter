@@ -95,6 +95,7 @@ import { affinity, liches, model, mods, profiles } from './kulemak.ts';
 
 import RingImport from './RingImport.vue';
 import RingPrice from './RingPrice.vue';
+import { useRingStore } from './ring-store.ts';
 
 defineProps<{ icon: string, rates: ExchangeRates | undefined }>();
 const imported = shallowRef<Map<number, string[]>>();
@@ -116,6 +117,7 @@ const query = ref('');
 const locked = ref(false);
 const weights = ref([1, 1, 1, 1]);
 const chosen = shallowRef<Mod[]>([]);
+const store = useRingStore();
 const engine = computed(() => model(profile.value, weights.value));
 const ranking = computed(() => engine.value.rank(locked.value ? chosen.value : []));
 const visible = computed(() => mods.filter(mod => (!pool.value || mod.lich === pool.value)
@@ -128,23 +130,14 @@ const copyText = ref('Скопировать кольцо');
 
 watch(chosen, () => {
   copyText.value = 'Скопировать кольцо';
-  try {
-    localStorage.setItem('loot.kulemak.v1', JSON.stringify({ ids: chosen.value.map(m => m.id), rolls: [...(imported.value ?? [])], partial: partial.value }));
-  } catch {
-  }
+  store.save({ ids: chosen.value.map(m => m.id), rolls: [...(imported.value ?? [])], partial: partial.value });
 });
 
-try {
-  const saved = JSON.parse(localStorage.getItem('loot.kulemak.v1') ?? '[]');
-  const ids: unknown = Array.isArray(saved) ? saved : saved.ids;
-  if (Array.isArray(ids))
-    chosen.value = [...new Set(ids)].flatMap(id => mods.filter(mod => mod.id === id)).slice(0, 4);
-  partial.value = saved.partial === true;
-  if (Array.isArray(saved.rolls) && saved.rolls.every((pair: unknown) => Array.isArray(pair)
-    && Array.isArray(pair[1]) && pair[1].every((line: unknown) => typeof line === 'string')))
-    imported.value = new Map(saved.rolls);
-} catch {
-}
+const { ids, rolls, partial: savedPartial } = store.saved;
+chosen.value = [...new Set(ids)].flatMap(id => mods.filter(mod => mod.id === id)).slice(0, 4);
+partial.value = savedPartial;
+if (rolls.length)
+  imported.value = new Map(rolls);
 
 function power(mod: Mod) {
   return profile.value < 0 ? Math.max(...mod.utility) : mod.utility[profile.value];
