@@ -32,7 +32,7 @@
               <ItemStats :data="data" :item="item" />
               <p v-if="item.enchant" class="enchant">{{ item.enchant }}</p>
               <p v-for="(line, index) in item.base.implicits" :key="line" class="implicit"><ModTerm :en="line" :ru="item.base.implicitsRu[index] || line" /></p>
-              <ItemSockets :data="data" :item="item" :held="held" :sprite-for="icon" @put="(name, socket, keep) => use(name, keep, socket)" />
+              <ItemSockets part="lines" :data="data" :item="item" :held="held" :sprite-for="icon" @put="(name, socket, keep) => use(name, keep, socket)" />
               <ul>
                 <li v-for="(mod, index) in ordered" :key="index" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted, blood: mod.blood, forge: mod.forge, target: takesLine(held, item, mod) }" @click="pickSuffix($event, mod)">
                   <ModTier class="affix" :data="data" :item="item" :mod="shown(mod)" />
@@ -45,6 +45,7 @@
               <p v-if="item.mirrored" class="corrupted">Mirrored</p>
               <p v-if="item.destroyed" class="corrupted">Уничтожен</p>
               </div>
+              <ItemSockets part="row" :data="data" :item="item" :held="held" :sprite-for="icon" @put="(name, socket, keep) => use(name, keep, socket)" />
             </article>
             <CraftResult v-if="!hiddenMod?.options || lost" :message="message" :ok="ok" :lost="lost" :outcome="outcome" :sprite-for="icon" @trash="start(preset)" />
             <NextOdds v-if="!hiddenMod" :data="data" :item="item" :held="held" :omens="omens" />
@@ -486,8 +487,8 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .hidden-mod { border-color: #4c8a4c; color: #8fe08f; }
 .enchant { color: #b4b4ff; }
 .corrupted { color: #e05a5a; font-weight: 700; }
-/* Room for the column of sockets at the left edge, so it covers no words. */
-.item.socketed { padding-left: 58px; padding-right: 14px; }
+/* Room for the row of sockets above the line at the foot, so it covers no words. */
+.item.socketed { padding-bottom: 116px; }
 .item.socketed ul { margin: 8px 0 0; font-size: 13px; line-height: 1.35; }
 .actions { display: flex; height: 46px; margin-top: 8px; justify-content: flex-start; align-items: center; gap: 10px; }
 .actions button.primary { border-color: #e8956a; color: #e8956a; }

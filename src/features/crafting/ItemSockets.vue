@@ -1,6 +1,6 @@
 <template>
-  <p v-if="lines.length" class="runed"><ModTerm v-for="line in lines" :key="line.key" :en="line.text" :ru="line.ru" /></p>
-  <div v-if="item.sockets.length" class="column" :class="{ pick: augment }" role="group" aria-label="Гнёзда">
+  <p v-if="part === 'lines' && lines.length" class="runed"><ModTerm v-for="line in lines" :key="line.key" :en="line.text" :ru="line.ru" /></p>
+  <div v-if="part === 'row' && item.sockets.length" class="row" :class="{ pick: augment }" role="group" aria-label="Гнёзда">
     <button v-for="(name, index) in item.sockets" :key="index" type="button" :class="{ filled: name }" :data-peek="name ?? undefined" :data-peek-for="item.base.cls"
       :aria-label="name ?? 'Пустое гнездо'" :title="name ? undefined : 'Пустое гнездо'" @click="press($event, index)" @dragover.prevent @drop.prevent.stop="drop($event, index)">
       <img v-if="name && spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else-if="name" :size="22" />
@@ -9,7 +9,7 @@
 </template>
 
 <script setup lang="ts">
-// The sockets stand at the edge of the card, as in the game: the augment in hand goes into the one clicked.
+// The sockets stand in a row at the foot of the card, and what they give among the words: the augment in hand goes into the one clicked.
 import { Gem } from 'lucide-vue-next';
 import { computed } from 'vue';
 
@@ -17,7 +17,7 @@ import { augmentEffect } from './sim/index.ts';
 import type { CraftData, Item } from './sim/index.ts';
 import ModTerm from '#shared/components/ModTerm.vue';
 
-const props = defineProps<{ data: CraftData, item: Item, held: string, spriteFor: (name: string) => string | undefined }>();
+const props = defineProps<{ part: 'lines' | 'row', data: CraftData, item: Item, held: string, spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ put: [name: string, socket: number, keep: boolean] }>();
 const augmentOf = (name: string) => props.data.augments.find(entry => entry.name === name);
 const augment = computed(() => augmentOf(props.held) !== undefined);
@@ -44,8 +44,10 @@ function drop(event: DragEvent, index: number): void {
 <style scoped>
 /* Side by side: a card with three augments and six properties still fits. */
 .runed { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; margin: 1px 0; color: #9fd8ff; font-size: 11.5px; line-height: 1.25; white-space: pre-line; }
-.column { position: absolute; top: 88px; left: 9px; display: grid; gap: 8px; }
-button { display: grid; place-items: center; width: 44px; height: 44px; padding: 3px; border: 2px solid #6b5a3d; border-radius: 50%; background: radial-gradient(circle, #05060c 45%, #262130); color: inherit; box-shadow: inset 0 2px 6px #000; cursor: help; }
+/* Above the line at the foot of the card; six of them fit a phone. Their place never depends on the words. */
+.row { position: absolute; bottom: 72px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
+.row button { pointer-events: auto; }
+button { display: grid; place-items: center; width: 40px; height: 40px; padding: 3px; border: 2px solid #6b5a3d; border-radius: 50%; background: radial-gradient(circle, #05060c 45%, #262130); color: inherit; box-shadow: inset 0 2px 6px #000; cursor: help; }
 button.filled { border-color: #b59261; }
 img { width: 100%; height: 100%; object-fit: contain; }
 .pick button { border-color: var(--accent); cursor: pointer; }
