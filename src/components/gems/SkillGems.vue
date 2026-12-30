@@ -25,7 +25,7 @@
         <tbody>
           <tr v-for="row in list" :key="row.name">
             <th scope="row" class="name">
-              <img :src="icon(row.name)" alt="" width="36" height="36" draggable="false">
+              <SheetIcon :file="icon(row.name)" :size="36" lazy />
               <span>
                 <ModTerm :en="row.name" :ru="row.ru" />
                 <small :title="gemMeta(row.name)?.tagsRu.join(', ')">{{ gemMeta(row.name)?.tags.slice(0, 3).join(', ') }}</small>
@@ -62,6 +62,7 @@ import { approximatePrice, roundShort } from '../../studio/guides/approximate-pr
 import meta from '../../data/gem-meta.json';
 import { gemBase, gemDate, gemLiked, gemSellers, gemTimes, gemTrade, gemVariants, gemWanted, topGems } from '../../studio/guides/gem-prices.ts';
 import type { GemKind, GemPrice, GemRow } from '../../studio/guides/gem-prices.ts';
+import SheetIcon from '../shared/SheetIcon.vue';
 import ModTerm from '../shared/ModTerm.vue';
 import Money from '../shared/Money.vue';
 import TradeMark from '../shared/TradeMark.vue';
@@ -106,7 +107,7 @@ const list = computed(() => {
 });
 
 const gemMeta = (name: string) => (meta as Record<string, { icon: string, tags: string[], tagsRu: string[] }>)[name];
-const icon = (name: string) => import.meta.env.BASE_URL + 'gem-icons/' + gemMeta(name)?.icon;
+const icon = (name: string) => 'gem-icons/' + gemMeta(name)?.icon;
 
 // The site refreshes market.json itself. The stored base prices stand in until it loads.
 const { data: market } = useQuery({ ...marketQuery, staleTime: 30 * 60_000 });
@@ -160,7 +161,7 @@ tbody tr:hover > td:is(.main, .alt) { background: color-mix(in srgb, var(--colum
 .label { display: none; }
 tbody tr:last-child > td:last-child { border-radius: 0 0 15px; }
 .name { display: table-cell; font-weight: 700; }
-.name img { float: left; margin-right: 10px; border-radius: 8px; }
+.name .sheet-icon { float: left; margin-right: 10px; border-radius: 8px; }
 .name span { display: block; overflow: hidden; line-height: 1.3; }
 .name small { display: block; color: var(--muted); font-size: 11px; font-weight: 400; }
 .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 10px; border-radius: 8px; background: color-mix(in srgb, currentcolor 14%, transparent); font-size: 12px; font-weight: 700; white-space: nowrap; }

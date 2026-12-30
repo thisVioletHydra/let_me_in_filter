@@ -358,3 +358,4 @@ defineExpose({ focus: () => {
 </script>
 
 <style scoped src="../../styles/unique-catalog.css"></style>
+<style scoped src="../../styles/slot-choices.css"></style>

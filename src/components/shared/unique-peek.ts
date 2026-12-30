@@ -1,3 +1,4 @@
+import { iconSources } from '#studio/catalog/unique-art';
 import { createModTranslator } from '../../studio/catalog/unique-mods.ts';
 import { items } from '../../data/uniques.json';
 
@@ -19,7 +20,7 @@ export function uniquePeek(name: string) {
 
   return {
     ru: guide?.title,
-    icon: item.icon,
+    icon: iconSources(item.icon)[0],
     kind: { en: item.base, ru: guide?.base },
     lines: item.mods.map((en) => ({ en, ru: translate(en, guide?.mods) })),
     divines: item.price > 0 ? item.price : undefined,

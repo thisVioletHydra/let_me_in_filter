@@ -92,6 +92,7 @@ import { ArrowRight, ListChecks, Search } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { items as prices, fetchedAt } from '../../data/uniques.json';
 import { chanceStatus, evidence, reportFor } from '../../studio/rules/chance-evidence.ts';
+import { iconSources } from '#studio/catalog/unique-art';
 import { readItem } from '../../router.ts';
 import { slug } from '../../studio/catalog/slug.ts';
 import { expensiveBases, recipes, saveBases, selectedBases, topPrice } from '../../studio/rules/chance-preset.ts';
@@ -146,7 +147,7 @@ const catalog = recipes.map(({ base, names }) => {
     const translations: Record<string, string> = guide?.mods ?? {};
     const lines = item?.mods.map((mod) => ({ en: mod, ru: translations[mod] })) ?? [];
 
-    return { name, report: reportFor(base, name), status: chanceStatus(base, name), guide, lines, price: item?.price, icon: item?.icon };
+    return { name, report: reportFor(base, name), status: chanceStatus(base, name), guide, lines, price: item?.price, icon: item?.icon ? iconSources(item.icon)[0] : undefined };
   });
 
   const listed = targets.filter((target) => target.status === 'listed');

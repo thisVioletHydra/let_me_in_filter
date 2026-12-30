@@ -4,7 +4,7 @@ import type { GoalStep } from './goal.ts';
 type Step = GoalStep & { text: string, until?: string };
 export type Preset = { id: string, title: string, base: string, level: number, source?: { label: string, url: string }, note?: string, steps: Step[] };
 
-const kinds: Record<string, string> = {
+export const baseClasses: Record<string, string> = {
   'Ring': 'Кольца',
   'Amulet': 'Амулеты',
   'Belt': 'Пояса',
@@ -40,5 +40,5 @@ export function groupPresets({ presets, bases, query }: { presets: Preset[], bas
   const found = presets.filter(entry => `${entry.title} ${entry.base}`.toLowerCase().includes(text));
   const groups = Map.groupBy(found, entry => bases.find(base => base.name === entry.base)!.cls);
 
-  return [...groups].map(([cls, list]) => ({ cls, name: kinds[cls] ?? cls, list }));
+  return [...groups].map(([cls, list]) => ({ cls, name: baseClasses[cls] ?? cls, list }));
 }

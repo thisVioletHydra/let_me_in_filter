@@ -8,7 +8,6 @@ export type Mix = [number, number, number];
 export const emotions = data.emotions;
 export const passives = data.passives;
 export const amulets: Amulet[] = data.amulets;
-export const anointIcon = (file: string) => `${import.meta.env?.BASE_URL ?? '/'}anoint-icons/${file}`;
 
 // The order matters: the same three emotions in other slots give another passive.
 const recipes = new Map(passives.map((passive) => [passive.mix.join(), passive]));

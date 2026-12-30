@@ -7,3 +7,8 @@ declare module 'virtual:studio-commit' {
   const commit: { hash: string, date: string } | null;
   export default commit;
 }
+
+declare module 'virtual:icon-sheets' {
+  const icons: Record<string, [string, number]>;
+  export default icons;
+}

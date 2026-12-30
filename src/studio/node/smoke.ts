@@ -75,6 +75,25 @@ async function visit(browser: Browser): Promise<string[]> {
       current = section;
       await page.goto(`${base}${slug(section)}`);
       await page.locator('.catalog .page-head h1:visible').first().waitFor({ timeout: 15_000 });
+      if (section === 'Лишние дырки') {
+        const tiles = page.locator('.sockets .tile img');
+        await tiles.first().evaluate(image => (image as HTMLImageElement).decode());
+        const urls = await tiles.evaluateAll(nodes => [...new Set(nodes.map(node => node.getAttribute('src')))]);
+        if (urls.length !== 1 || !urls[0]?.startsWith('/let_me_in_filter/graphics/extra-sockets-'))
+          throw new Error('Expected a shared local sprite for socket bases');
+      }
+
+      if (section === 'Смазка амулетов') {
+        await page.locator('#boot').waitFor({ state: 'detached', timeout: 5000 });
+        await page.locator('.altar .tree').evaluate(image => (image as HTMLImageElement).decode());
+        const images = page.locator('.anoint-page .sheet-icon img');
+        const sources = await images.evaluateAll(nodes => new Set(nodes.map(node => node.getAttribute('src'))).size);
+        if (sources === 0 || sources > 8)
+          throw new Error(`Unexpected number of anoint sheets: ${sources}`);
+
+        await page.locator('.emotions .sheet-icon img').first().evaluate(image => (image as HTMLImageElement).decode());
+      }
+
       await page.waitForTimeout(300);
     }
 

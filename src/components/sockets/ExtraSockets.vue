@@ -9,7 +9,7 @@
       <StatCard v-if="cards[0]" title="Дороже всех" hero>
         <Money :unit="units[dearest.currency]" label>{{ dearest.amount }}</Money>
         <template #hint>{{ cards[0].name }} · {{ cards[0].category }}</template>
-        <template #icon><img :src="cards[0].icon" alt="" referrerpolicy="no-referrer"></template>
+        <template #icon><SheetIcon :file="'base-art/' + cards[0].icon" :size="32" /></template>
       </StatCard>
       <StatCard title="Баз стоит поднять" tone="green">
         {{ kept }}
@@ -24,7 +24,7 @@
     </div>
     <div class="cards">
       <article v-for="card in cards" :key="card.name">
-        <div class="tile" :data-peek="card.name"><img :src="card.icon" alt="" loading="lazy" referrerpolicy="no-referrer" draggable="false"></div>
+        <div class="tile" :data-peek="card.name"><SheetIcon :file="'base-art/' + card.icon" :size="64" /></div>
         <div class="body">
           <p class="chips"><span class="chip">{{ card.category }}</span></p>
           <h2>{{ card.name }}</h2>
@@ -81,6 +81,7 @@ import { extraSockets, socketTrade } from '../../studio/guides/extra-sockets.ts'
 import { labelStyle } from '../../studio/preview/studio-look.ts';
 
 import Money from '../shared/Money.vue';
+import SheetIcon from '../shared/SheetIcon.vue';
 import StatCard from '../shared/StatCard.vue';
 import catalog from '../../data/socket-bases.json';
 import prices from '../../data/socket-prices.json';
@@ -136,7 +137,6 @@ ul { list-style:none; margin:0; padding:0 }
 .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr)); gap:12px; margin-block:16px 10px }
 article { display:grid; grid-template-columns:72px minmax(0,1fr); align-content:space-between; gap:10px 12px; align-items:center; padding:12px; background:var(--card); border:1px solid var(--stroke); border-radius:20px }
 .tile { display:grid; place-items:center; background:var(--well); border-radius:14px; align-self:stretch; min-height:92px }
-.tile img { width:56px; height:72px; object-fit:contain }
 .body { min-width:0 }
 .chips { display:flex; gap:8px; align-items:center; margin-bottom:6px }
 .chip { padding:2px 9px; border-radius:7px; font-size:12px; font-weight:600 }
@@ -168,7 +168,6 @@ td { text-align:center; font-size:20px; width:13% }
   .stats > :first-child { grid-column:1 / -1 }
   article { grid-template-columns:64px minmax(0,1fr); padding:10px; border-radius:16px }
   .tile { min-height:72px }
-  .tile img { width:52px; height:70px }
   h2 { font-size:16px }
   .price { gap:5px; padding:8px 10px }
   .price .catalog-price { font-size:15px }

@@ -85,7 +85,7 @@ function handleFetch(event) {
   const download = hit.then((cached) => {
     if (cached) {
       const date = Date.parse(cached.headers.get('date') ?? '');
-      if (code || Date.now() - date < 86400000)
+      if (code || url.href.startsWith(new URL('graphics/', scope).href) || Date.now() - date < 86400000)
         return undefined;
 
       return fetch(event.request, { cache: 'no-cache' });

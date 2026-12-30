@@ -26,11 +26,14 @@ export function rankBases(bases: Base[], recent: string[]): Base[] {
   return [...bases].sort((a, b) => rank(a) - rank(b) || b.level - a.level || a.name.localeCompare(b.name));
 }
 
-// The weak starting bases wait behind «показать все».
+// A low-level base may be the only source of a particular implicit.
 export function strongBases(bases: Base[], recent: string[]): Base[] {
-  const strong = bases.filter(base => base.level >= 50 || recent.includes(base.name) || filterBases.includes(base.name));
+  const strong = bases.filter(base => base.implicits.length > 0 || base.level >= 50 || recent.includes(base.name) || filterBases.includes(base.name));
 
-  return strong.length >= 12 ? strong : bases.slice(0, 24);
+  if (strong.length >= 12)
+    return strong;
+
+  return bases.filter((base, index) => index < 24 || strong.includes(base));
 }
 
 export function findBases(bases: Base[], query: string): Base[] {
@@ -40,5 +43,8 @@ export function findBases(bases: Base[], query: string): Base[] {
   // The base typed in full comes first, then those that begin with the words.
   const closeness = (base: Base) => names(base).includes(needle) ? 0 : names(base).some(name => name.startsWith(needle)) ? 1 : 2;
 
-  return rankBases(bases.filter(base => names(base).some(name => name.includes(needle))), []).sort((a, b) => closeness(a) - closeness(b));
+  const matches = bases.filter(base => names(base).some(name => name.includes(needle))
+    || [...base.implicits, ...base.implicitsRu].some(line => line.toLowerCase().includes(needle)));
+
+  return rankBases(matches, []).sort((a, b) => closeness(a) - closeness(b));
 }

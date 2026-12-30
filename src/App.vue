@@ -213,12 +213,14 @@ const files = useStudioDocument({ draft, library, notify, confirmAction, pages }
 const { economy, economyUnit, market, source, syntaxErrors, syntaxIssues } = files;
 const catalogReady = ref(false);
 const updateBlocked = computed(() => !browsing.value || !catalogReady.value || files.dirty.value || files.saving.value);
+const graphics = new AbortController();
+onBeforeUnmount(() => graphics.abort());
 watch(files.loading, (loading) => {
   if (loading)
     return;
 
   catalogReady.value = true;
-  void nextTick(bootDone);
+  void nextTick(() => bootDone(graphics.signal));
   // The published or local filter replaces the rules after startup, so the saved rule is restored here.
   const rule = savedState.rule === undefined ? undefined : draft.value.rules[savedState.rule];
   if (rule)

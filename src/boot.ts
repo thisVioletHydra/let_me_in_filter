@@ -10,6 +10,72 @@ export function bootProgress(): void {
   window.lootBoot?.step();
 }
 
-export function bootDone(): void {
+export async function bootDone(signal: AbortSignal): Promise<void> {
+  const catalog = document.querySelector<HTMLElement>('.catalog');
+  if (window.lootBoot && catalog && catalog.style.display !== 'none')
+    await firstScreen();
+
+  if (signal.aborted)
+    return;
+
   window.lootBoot?.done();
+  if (import.meta.env.MODE === 'pages') {
+    void import('./graphics.ts')
+      .then(graphics => graphics.warmGraphics(signal))
+      .catch(error => console.warn('Фоновая загрузка графики прервана', error));
+  }
+}
+
+function firstScreen(): Promise<void> {
+  return new Promise((resolve) => {
+    const timeout = window.setTimeout(finish, 1800);
+    const observer = new MutationObserver(check);
+    let images: IntersectionObserver | undefined;
+
+    function finish(): void {
+      clearTimeout(timeout);
+      observer.disconnect();
+      images?.disconnect();
+      resolve();
+    }
+
+    function check(): void {
+      const sections = document.querySelectorAll<HTMLElement>('.catalog > section:not(.uniques-loading)');
+      if (![...sections].some(section => section.getClientRects().length))
+        return;
+
+      observer.disconnect();
+      const targets = [...document.images];
+      if (targets.length === 0)
+        return finish();
+
+      images = new IntersectionObserver((entries) => {
+        images?.disconnect();
+        const sources = new Set<string>();
+        const visible = entries.flatMap(({ target, isIntersecting }) => {
+          if (!(target instanceof HTMLImageElement) || !isIntersecting)
+            return [];
+
+          target.fetchPriority = 'high';
+          target.loading = 'eager';
+          if (!target.src && target.dataset.src)
+            target.src = target.dataset.src;
+
+          if (sources.has(target.src))
+            return [];
+
+          sources.add(target.src);
+
+          return [target.decode()];
+        });
+        void Promise.allSettled(visible).then(finish, finish);
+      });
+
+      for (const image of targets)
+        images.observe(image);
+    }
+
+    observer.observe(document.body, { childList: true, subtree: true });
+    check();
+  });
 }

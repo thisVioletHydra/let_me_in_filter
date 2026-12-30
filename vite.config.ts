@@ -1,5 +1,6 @@
 import type { UserConfig } from 'vite';
 
+import { graphics } from '#studio/node/graphics';
 import { studioBuild } from '#studio/node/studio-build';
 import { studioLocal } from '#studio/node/studio-local';
 import { defineConfig, loadEnv } from 'vite';
@@ -35,7 +36,7 @@ export default defineConfig(({ mode }): UserConfig => {
       publicDir: 'pages-data',
       build,
       css,
-      plugins: [vue(), studioBuild()],
+      plugins: [vue(), graphics(), studioBuild()],
     };
   }
 
@@ -44,7 +45,7 @@ export default defineConfig(({ mode }): UserConfig => {
   return {
     build,
     css,
-    plugins: [vue(), studioBuild(), studioLocal(gameFile)],
+    plugins: [vue(), graphics(), studioBuild(), studioLocal(gameFile)],
     server: {
       host: '127.0.0.1',
       strictPort: true,
