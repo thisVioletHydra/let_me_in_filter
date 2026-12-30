@@ -124,6 +124,24 @@ fn any_of_a_kind(text: &str) -> bool {
     let read = plain(text);
     read.starts_with("уникальн") || read.starts_with("unique")
 }
+/// Under this many chaos a sure reward is not worth passing up a shot at a jackpot.
+const PETTY: f64 = 5.;
+/// Rewards that can roll something worth far more than a petty sure one (a unique belt
+/// can be Headhunter or Mageblood). The higher the rank, the better the shot.
+fn gamble(text: &str) -> Option<u8> {
+    const RANKS: [(&[&str], u8); 5] = [
+        (&["veryrareunique", "оченьредк"], 5),
+        (&["uniquebelt", "уникальныйпояс"], 4),
+        (&["uniquejewel", "уникальнаябижутерия"], 3),
+        (&["rareunique", "редкийуникальн"], 2),
+        (&["uniquering", "уникальноекольцо"], 1),
+    ];
+    let read = plain(text);
+    RANKS
+        .iter()
+        .find(|(names, _)| names.iter().any(|name| read.contains(name)))
+        .map(|&(_, rank)| rank)
+}
 /// A skill gem of a given level, written without a stack size:
 /// "Уровень умения 20: Дождь клинков". Nobody quotes these.
 fn skill(text: &str) -> bool {
@@ -209,7 +227,8 @@ pub fn evaluate(lines: &[Line], runes: &[Reward], market: &Market) -> Vec<Row> {
             Some((q, name)) if q > 0 => {
                 Some((line, price(name, market).map(|unit| unit * f64::from(q))))
             }
-            _ => (any_of_a_kind(&line.text) || skill(&line.text)).then_some((line, None)),
+            _ => (any_of_a_kind(&line.text) || gamble(&line.text).is_some() || skill(&line.text))
+                .then_some((line, None)),
         })
         .collect();
     // The list is right aligned: text ending elsewhere on the screen is not one of its rows.
@@ -226,24 +245,41 @@ pub fn evaluate(lines: &[Line], runes: &[Reward], market: &Market) -> Vec<Row> {
     }
     // The OCR can lose the last word of a gem name: its price tag stays at the list's edge.
     let right = values.iter().map(|(line, _)| line.x).fold(0., f64::max);
-    // (x, y, price) of every row.
-    let mut rows: Vec<(f64, f64, Option<f64>)> = values
+    // (x, y, price, gamble rank) of every row.
+    let mut rows: Vec<(f64, f64, Option<f64>, Option<u8>)> = values
         .into_iter()
         .filter(|(line, _)| !runes.iter().any(|r| (r.y - line.y).abs() < 0.02))
-        .map(|(line, v)| (if skill(&line.text) { right } else { line.x }, line.y, v))
+        .map(|(line, v)| {
+            let x = if skill(&line.text) { right } else { line.x };
+            (x, line.y, v, gamble(&line.text))
+        })
         .collect();
     // The table gives exact English names: no guessing at a neighbour's price.
     rows.extend(runes.iter().map(|r| {
         let unit = market.prices.get(&r.name);
-        (r.x, r.y, unit.map(|unit| unit * f64::from(r.count)))
+        let value = unit.map(|unit| unit * f64::from(r.count));
+        (r.x, r.y, value, gamble(&r.name))
     }));
     rows.sort_by(|a, b| a.1.total_cmp(&b.1));
     let max = rows.iter().filter_map(|row| row.2).fold(0., f64::max);
-    let best = rows.iter().position(|row| row.2 == Some(max));
+    // With nothing better than petty on offer the best gamble wins; of equal ones, the first.
+    let shot = rows
+        .iter()
+        .filter_map(|row| row.3)
+        .max()
+        .filter(|_| max * market.chaos < PETTY);
+    let best = rows.iter().position(|row| match shot {
+        Some(rank) => row.3 == Some(rank),
+        None => row.2 == Some(max),
+    });
     rows.into_iter()
         .enumerate()
-        .map(|(i, (x, y, v))| Row {
-            text: v.map_or_else(|| "нет цены".into(), |_| String::new()),
+        .map(|(i, (x, y, v, rank))| Row {
+            text: match (v, rank) {
+                (Some(_), _) => String::new(),
+                (None, Some(_)) => "гембл".into(),
+                (None, None) => "нет цены".into(),
+            },
             chaos: v.map(|v| v * market.chaos),
             div: v,
             x,
@@ -300,6 +336,35 @@ fn rewards() {
     assert_eq!(values, [Some(0.04), Some(0.02)]);
     // One row is marked, however much the others are worth.
     assert!(rows[0].best && !rows[1].best && !rows[2].best);
+}
+#[test]
+fn gambles() {
+    let mut market = Market {
+        chaos: 100.,
+        ..Market::default()
+    };
+    market.prices.insert("Chaos Orb".into(), 0.01);
+    let best = |names: &[&str]| {
+        let lines: Vec<Line> = names
+            .iter()
+            .zip(0u8..)
+            .map(|(name, i)| Line {
+                text: (*name).into(),
+                x: 0.5,
+                y: 0.2 + f64::from(i) * 0.1,
+            })
+            .collect();
+        evaluate(&lines, &[], &market)
+            .iter()
+            .position(|row| row.best)
+    };
+    assert_eq!(best(&["2x Chaos Orb", "1x Unique Belt"]), Some(1));
+    assert_eq!(best(&["5x Chaos Orb", "1x Unique Belt"]), Some(0));
+    assert_eq!(best(&["1x Unique Ring", "1x Unique Belt"]), Some(1));
+    assert_eq!(best(&["Very Rare Unique item", "1x Unique Belt"]), Some(0));
+    assert_eq!(best(&["2x Chaos Orb", "1x Unique Bow"]), Some(0));
+    assert_eq!(gamble("1x Уникальный пояс (1)"), Some(4));
+    assert_eq!(gamble("Уникальная бижутерия"), Some(3));
 }
 #[test]
 fn russian() {
