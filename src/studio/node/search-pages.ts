@@ -188,9 +188,12 @@ export async function writeSearchPages(dir: string, template: string): Promise<v
 
       await fsPromises.mkdir(folder, { recursive: true });
       await fsPromises.writeFile(path.join(folder, 'index.html'), html);
-      urls.push('<url><loc>' + address(route, prefix) + '</loc></url>');
+      urls.push(address(route, prefix));
     }
   }
 
-  await fsPromises.writeFile(path.join(dir, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n');
+  const entries = urls.map(url => '<url><loc>' + escapeHtml(url) + '</loc></url>');
+
+  await fsPromises.writeFile(path.join(dir, 'sitemap.txt'), urls.join('\n') + '\n');
+  await fsPromises.writeFile(path.join(dir, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + entries.join('\n') + '\n</urlset>\n');
 }
