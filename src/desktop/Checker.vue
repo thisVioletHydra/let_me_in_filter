@@ -29,11 +29,7 @@
       <button class="burger" aria-label="Меню" :aria-expanded="opened" @click="opened = !opened"><Menu :size="20" /></button>
       <div class="sheet" :class="{ shown: opened || scan === 'failed' || error }">
         <template v-if="opened">
-          <label class="item" :class="{ saved }">
-            <Shield :size="16" /><span>Лига</span>
-            <input v-model="league" aria-label="Лига" @change="apply" @keydown.enter="apply">
-          </label>
-          <p class="item">
+          <p class="item" :title="info.snapshot?.[0]">
             <Coins :size="16" /><span>Прайс</span>
             <span class="value" :class="{ warn: age > 30 }">{{ price }}</span>
           </p>
@@ -57,7 +53,7 @@
 <script setup lang="ts">
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import { Bug, ChevronRight, Coins, Menu, RefreshCw, Shield } from 'lucide-vue-next';
+import { Bug, ChevronRight, Coins, Menu, RefreshCw } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 import BugReport from './BugReport.vue';
@@ -69,12 +65,10 @@ const modifier = navigator.userAgent.includes('Windows') ? 'Alt' : '⌥ Option';
 const info = ref({ supported: false, enabled: false, allowed: false, message: '', version: '', snapshot: null as [string, string] | null });
 const age = ref(0);
 const error = ref('');
-const league = ref(localStorage.getItem('league') ?? 'Conquerors of Wraeclast');
 let timer: number | undefined;
 // Visible answer to the hotkey: pressed → found | failed → rest.
 const scan = ref<'rest' | 'pressed' | 'found' | 'failed'>('rest');
 const presses = ref(0);
-const saved = ref(false);
 const opened = ref(false);
 const report = ref(false);
 const checked = ref('');
@@ -168,7 +162,7 @@ onMounted(async () => {
 
   // The app has one job, so the hotkey is armed as soon as capture is allowed.
   if (info.value.allowed && !info.value.enabled)
-    await apply();
+    await arm();
 });
 
 onUnmounted(() => {
@@ -181,13 +175,10 @@ onUnmounted(() => {
 window.addEventListener('blur', () => document.body.classList.add('idle'));
 window.addEventListener('focus', () => document.body.classList.remove('idle'));
 
-async function apply(): Promise<void> {
+async function arm(): Promise<void> {
   try {
-    await invoke('select_league', { league: league.value });
-    localStorage.setItem('league', league.value);
+    await invoke('arm');
     error.value = '';
-    saved.value = true;
-    window.setTimeout(() => (saved.value = false), 900);
     await refresh();
   } catch (cause) {
     error.value = String(cause);
@@ -283,7 +274,6 @@ header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .checker .sheet button.item:active { scale: 1; background: #1d2b4a; }
 .value { overflow: hidden; max-width: 100%; white-space: nowrap; text-overflow: ellipsis; color: var(--steel); font-variant-numeric: tabular-nums; }
 .value.warn { color: #e8c27a; }
-.checker .sheet .item input { box-sizing: border-box; width: 100%; padding: 3px 8px; text-align: right; text-overflow: ellipsis; }
 .checker .sheet .state { display: -webkit-box; overflow: hidden; margin: 0; padding: 8px 10px 6px; min-height: 3em; font-size: 11px; line-height: 1.5; color: var(--steel); overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .sheet .item + .state { border-top: 1px solid #1f2b42; margin-top: 4px; }
 .checker .sheet .state.error { color: #ffb0ba; -webkit-line-clamp: 6; }
@@ -297,8 +287,7 @@ header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   box-shadow: 0 3px 0 #0b101c, 0 0 14px rgb(80 170 255 / 35%);
 }
 .checker b { color: var(--frost); }
-.checker input { flex: 1; min-width: 0; }
-.checker input, .checker button {
+.checker button {
   font: inherit;
   color: #eaf2ff;
   padding: 6px 10px;
@@ -308,7 +297,7 @@ header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   border-radius: 4px;
 }
 .checker button { cursor: pointer; background: linear-gradient(#3d5075, #1a2439); border-color: var(--steel-light); }
-.checker input:focus-visible, .checker button:focus-visible { outline: 2px solid var(--frost); outline-offset: 2px; }
+.checker button:focus-visible { outline: 2px solid var(--frost); outline-offset: 2px; }
 /* The window sits behind the game most of the time: do not animate there. */
 .idle .smoke i { animation-play-state: paused; }
 
@@ -330,9 +319,8 @@ header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 @keyframes shake { 20%, 60% { translate: -9px 0; } 40%, 80% { translate: 9px 0; } }
 
 .checker button { transition: scale 0.08s, filter 0.15s; }
-.checker button:hover, .checker input:hover { filter: brightness(1.35); border-color: var(--frost); }
+.checker button:hover { filter: brightness(1.35); border-color: var(--frost); }
 .checker button:active { scale: 0.94; }
-.checker .row.saved input { animation: saved 0.9s ease-out; }
 .ripple { position: fixed; z-index: 9; width: 16px; height: 16px; margin: -8px; border: 2px solid #7fe3ff; border-radius: 50%; pointer-events: none; animation: ripple 0.45s ease-out forwards; }
 @keyframes ripple { to { transform: scale(4.5); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .checker *, .ripple { animation-duration: 0.01s !important; animation-iteration-count: 1 !important; } }

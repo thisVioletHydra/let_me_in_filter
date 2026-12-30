@@ -152,13 +152,10 @@ pub fn info() -> Option<(String, String)> {
     let cache = CACHE.lock().unwrap();
     cache.as_ref().map(|c| (c.league.clone(), c.at.clone()))
 }
-pub fn with_market<T>(league: &str, run: impl FnOnce(&Market, &str) -> T) -> Result<T, String> {
+pub fn with_market<T>(run: impl FnOnce(&Market, &str, &str) -> T) -> Result<T, String> {
     let cache = CACHE.lock().unwrap().clone();
     let c = cache.as_ref().ok_or("Прайс пока не загружен")?;
-    if c.league != league {
-        return Err(format!("Прайс доступен только для {}", c.league));
-    }
-    Ok(run(&c.market, &c.at))
+    Ok(run(&c.market, &c.league, &c.at))
 }
 #[test]
 fn snapshot() {

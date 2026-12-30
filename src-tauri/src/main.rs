@@ -41,7 +41,7 @@ fn main() {
     #[cfg(any(target_os = "macos", windows))]
     let builder = builder.invoke_handler(tauri::generate_handler![
         diagnostics,
-        engine::select_league,
+        engine::arm,
         platform::permission,
         update::update_state,
         update::update_apply,

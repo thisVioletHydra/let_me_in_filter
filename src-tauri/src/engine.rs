@@ -1,23 +1,21 @@
 use crate::{expedition, platform, pricing};
-static LEAGUE: Mutex<String> = Mutex::new(String::new());
+static ARMED: Mutex<bool> = Mutex::new(false);
+/// Arms the hotkey and starts fetching prices; later calls do nothing.
 #[tauri::command]
-pub fn select_league(app: tauri::AppHandle, league: String) -> Result<(), String> {
+pub fn arm(app: tauri::AppHandle) -> Result<(), String> {
     if !platform::permitted() {
         return Err("Разрешите запись экрана".into());
     }
-    if league.trim().is_empty() || league.len() > 80 {
-        return Err("Укажите лигу".into());
-    }
     use tauri_plugin_global_shortcut::GlobalShortcutExt;
-    let mut selected = LEAGUE.lock().unwrap();
-    if selected.is_empty() {
+    let mut armed = ARMED.lock().unwrap();
+    if !*armed {
         app.global_shortcut()
             .register("Alt+KeyE")
             .map_err(|e| e.to_string())?;
         pricing::start();
         platform::warm();
+        *armed = true;
     }
-    *selected = league.trim().into();
     Ok(())
 }
 use std::sync::{
@@ -35,7 +33,7 @@ pub fn report(s: String) {
     *STATUS.lock().unwrap() = s
 }
 pub fn enabled() -> bool {
-    !LEAGUE.lock().unwrap().is_empty()
+    *ARMED.lock().unwrap()
 }
 pub fn status() -> String {
     STATUS.lock().unwrap().clone()
@@ -92,10 +90,9 @@ pub fn start(app: tauri::AppHandle) {
             }
             Ok(frame) => {
                 let id = frame.id;
-                let league = LEAGUE.lock().unwrap().clone();
-                let result = read(&frame, &league);
+                let result = read(&frame);
                 let (rows, note) = match result {
-                    Ok((rows, at)) => {
+                    Ok((rows, league, at)) => {
                         let note =
                             format!("{} строк наград · {league} · прайс от {at}", rows.len());
                         (rows, note)
@@ -138,24 +135,23 @@ pub fn start(app: tauri::AppHandle) {
                 }
                 present(&app, press, id, &rows);
                 drop(guard);
-                watch(&app, press, id, &league, rows);
+                watch(&app, press, id, rows);
             }
         }
     });
 }
-fn read(frame: &platform::Frame, league: &str) -> Result<(Vec<expedition::Row>, String), String> {
+/// The rows, then the league and time of the prices: whichever league the snapshot is for.
+fn read(frame: &platform::Frame) -> Result<(Vec<expedition::Row>, String, String), String> {
     if !expedition::visible(&frame.lines) && frame.runes.len() < 2 {
         return Err(
             "Список наград не найден. Откройте «Рунотворческие комбинации» (Runeshape Combinations) и нажмите горячую клавишу ещё раз"
                 .into(),
         );
     }
-    if league.is_empty() {
-        return Err("Выберите лигу".into());
-    }
-    pricing::with_market(league, |market, at| {
+    pricing::with_market(|market, league, at| {
         (
             expedition::evaluate(&frame.lines, &frame.runes, market),
+            league.to_string(),
             at.to_string(),
         )
     })
@@ -171,13 +167,7 @@ fn present(app: &tauri::AppHandle, press: u64, id: u32, rows: &[expedition::Row]
 }
 /// While prices are on screen, rereads the game: they follow a scroll and leave with the list.
 /// One unreadable frame is ignored, so a tooltip or an OCR slip does not blink them.
-fn watch(
-    app: &tauri::AppHandle,
-    press: u64,
-    id: u32,
-    league: &str,
-    mut shown: Vec<expedition::Row>,
-) {
+fn watch(app: &tauri::AppHandle, press: u64, id: u32, mut shown: Vec<expedition::Row>) {
     let started = Instant::now();
     let mut misses = 0;
     while misses < 2 && started.elapsed() < WATCH {
@@ -189,8 +179,8 @@ fn watch(
         let Ok(frame) = platform::capture(true) else {
             break;
         };
-        match read(&frame, league) {
-            Ok((rows, _)) if frame.id == id && !rows.is_empty() => {
+        match read(&frame) {
+            Ok((rows, ..)) if frame.id == id && !rows.is_empty() => {
                 misses = 0;
                 if !expedition::same(&shown, &rows) {
                     present(app, press, id, &rows);
