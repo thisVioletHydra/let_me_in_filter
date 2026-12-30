@@ -66,7 +66,7 @@
         <CurrencyBoard v-model:tab="tab" v-model:query="query" class="stash" :shelves="tabs" :extra="bones" :cls="item.base.cls" :roomy="roomy" :held="held" :wanted="wanted" :sprite-for="icon"
           @take="select" @use="use" @hover="hovered = $event" />
 
-        <ResourcePanel class="resources" :omens="omens" :wanted="wanted" :fires="fires" :fired="fired" :held="held" :bones="bones" :sprite-for="icon"
+        <ResourcePanel class="resources" :omens="omens" :wanted="wanted" :fires="fires" :fired="fired" :held="held" :bones="bones" :idols="roomy ? tabs.find(entry => entry.name === 'Идолы')?.list ?? [] : []" :cls="item.base.cls" :sprite-for="icon"
           @take="select" @use="use" @hover="hovered = $event" />
 
         <CraftHistory v-model:price="basePrice" class="below" :log="log" :bill="{ total: spentTotal, rows, date: priceDate, link: baseLink }" :source="preset?.source" :note="preset?.note" :roomy="roomy" :sprite-for="icon" />
@@ -500,8 +500,13 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 #app .modes h1 { margin: 0 14px 0 0; }
 .modes :deep(.gear) { margin-left: 8px; padding-left: 16px; border-left: 1px solid var(--stroke); }
 .roomy .resources, .roomy .stash { background: var(--panel); border: 1px solid var(--stroke); border-radius: 16px; padding: 12px; }
-.roomy .resources { gap: 16px; }
-.roomy .resources :deep(.bones) { border-top: 1px solid var(--stroke); padding-top: 12px; }
+.roomy .resources { gap: 12px; }
+.roomy .resources :deep(.supplies) { border-top: 1px solid var(--stroke); padding-top: 12px; }
+@media (max-height: 920px) {
+  .roomy .resources { gap: 8px; padding-block: 9px; }
+  .roomy .resources :deep(.supplies) { padding-top: 6px; }
+  .roomy .resources :deep(.omens), .roomy .resources :deep(.bones > div) { grid-template-columns: repeat(4, 42px); justify-content: space-between; gap: 4px; }
+}
 .bench.roomy { grid-template-columns: minmax(0, 8fr) minmax(0, 11fr) 232px; grid-template-rows: auto auto minmax(0, 1fr); flex: 1; min-height: 0; }
 .roomy .side { grid-area: 1 / 1 / 3 / 2; min-width: 0; }
 .roomy .item { height: clamp(370px, 100dvh - 462px, 520px); }

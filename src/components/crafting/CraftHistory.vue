@@ -77,4 +77,8 @@ li + li { border-top: 1px solid var(--stroke); }
 .roomy .note { margin-top: 8px; }
 @container (max-width: 760px) { .history { grid-template-columns: minmax(0, 1fr); } }
 .roomy :deep(.chart h2) { font-size: 13px; }
+@media (max-height: 880px) {
+  .roomy :deep(.chart svg) { max-height: 106px; }
+  .roomy :deep(.readout) { margin-block: 2px; }
+}
 </style>

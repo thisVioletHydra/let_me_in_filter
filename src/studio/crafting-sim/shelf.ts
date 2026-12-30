@@ -24,7 +24,7 @@ export function shelf(data: CraftData, target: string): Shelf[] {
   const kinds = socketKinds.map(group => ({ name: group.name, list: socketables.filter(entry => group.kinds.includes(entry.kind)).map(entry => entry.name) }));
 
   return [
-    { name: 'Сферы', list: [...orbs.flatMap(orb => [orb, `Greater ${orb}`, `Perfect ${orb}`]), 'Orb of Alchemy', 'Orb of Annulment', 'Divine Orb', 'Fracturing Orb', 'Orb of Chance', 'Vaal Orb', 'Artificer\'s Orb', 'Mirror of Kalandra', 'Blazing Flux', 'Chilling Flux', 'Crackling Flux'] },
+    { name: 'Сферы', list: [...orbs.flatMap(orb => [orb, `Greater ${orb}`, `Perfect ${orb}`]), 'Orb of Alchemy', 'Orb of Annulment', 'Divine Orb', 'Fracturing Orb', 'Orb of Chance', 'Vaal Orb', 'Mirror of Kalandra', 'Blazing Flux', 'Chilling Flux', 'Crackling Flux'] },
     { name: 'Эссенции', list: data.essences.filter(suits).map(entry => entry.name) },
     { name: 'Качество', list: [...Object.keys(catalysts), ...qualityNames] },
     ...kinds.filter(group => group.name === 'Руны' || group.list.length),

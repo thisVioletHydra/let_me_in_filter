@@ -6,7 +6,7 @@
       </div>
       <label class="orb-search"><Search :size="16" /><input v-model="query" type="search" data-update-kept placeholder="Найти…" aria-label="Поиск валюты"></label>
     </div>
-    <div v-for="section in sections" :key="section.name" class="section" :class="section.kind">
+    <div v-for="section in sections" :key="section.name" class="section" :class="[section.kind, { orbs: section.name === 'Сферы' && !query.trim() }]">
       <div v-if="section.chips" class="chips small" role="group" aria-label="Вставки">
         <button v-for="entry in section.chips" :key="entry.name" type="button" :aria-pressed="section.name === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="tab = entry.name">{{ entry.name }}</button>
       </div>
@@ -52,12 +52,12 @@ const sections = computed(() => {
     const top = text ? found(tabbed.value.flatMap(entry => entry.list)) : tabbed.value.find(entry => entry.name === opened.value)!.list;
 
     const sockets = props.shelves.filter(entry => socketNames.includes(entry.name));
-    const shown = sockets.find(entry => entry.name === socket.value) ?? sockets[0]!;
+    const shown = sockets.find(entry => entry.name === socket.value && entry.name !== 'Идолы') ?? sockets[0]!;
     const quality = props.shelves.find(entry => entry.name === 'Качество')!;
 
     return [
       { name: opened.value, kind: 'named', list: top },
-      { name: shown.name, kind: 'icons rest', chips: sockets, list: found(text ? sockets.flatMap(entry => entry.list) : shown.list) },
+      { name: shown.name, kind: 'icons rest', chips: sockets.filter(entry => entry.name !== 'Идолы'), list: found(text ? sockets.flatMap(entry => entry.list) : shown.list) },
       { name: quality.name, kind: 'icons', list: found(quality.list) },
     ];
   }
@@ -97,7 +97,7 @@ p { margin: 0; color: var(--muted); font-size: 12px; }
 /* A cut row fades out instead of ending mid tile. */
 .board:not(.roomy) .grid { height: clamp(340px, 100dvh - 330px, 640px); overflow: auto; padding-bottom: 22px; mask-image: linear-gradient(#000 calc(100% - 30px), transparent); }
 /* The same height on either tab, so what lies below does not jump. */
-.roomy .named { height: clamp(356px, 100dvh - 480px, 472px); flex: none; overflow: auto; scrollbar-width: thin; }
+.roomy .named { height: clamp(320px, 89dvh - 430px, 417px); flex: none; overflow: auto; scrollbar-width: thin; }
 .roomy .named .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 .roomy .named .grid button { min-height: clamp(35px, (100dvh - 524px) / 9, 47px); padding: 2px 7px; font-size: clamp(12px, .76vw, 14px); line-height: 1.18; border-radius: 9px; }
 .roomy .icons { padding-top: 9px; border-top: 1px solid var(--stroke); }
@@ -117,5 +117,11 @@ p { margin: 0; color: var(--muted); font-size: 12px; }
   .board:not(.roomy) .chips button { padding: 4px 8px; font-size: 12.5px; }
   .board:not(.roomy) .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
   .board:not(.roomy) .grid button { font-size: 12px; padding: 2px 5px; line-height: 1.15; min-height: 36px; }
+}
+/* Four utility orbs share the penultimate row, leaving the three Fluxes together. */
+@container (min-width: 941px) {
+  .board .orbs .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .orbs .grid button { grid-column: span 4; }
+  .orbs .grid button:nth-last-child(n+4):nth-last-child(-n+7) { grid-column: span 3; gap: 4px; padding-inline: 4px; }
 }
 </style>
