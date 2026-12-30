@@ -26,15 +26,8 @@ export function rankBases(bases: Base[], recent: string[]): Base[] {
   return [...bases].sort((a, b) => rank(a) - rank(b) || b.level - a.level || a.name.localeCompare(b.name));
 }
 
-// A low-level base may be the only source of a particular implicit.
-export function strongBases(bases: Base[], recent: string[]): Base[] {
-  const strong = bases.filter(base => base.implicits.length > 0 || base.level >= 50 || recent.includes(base.name) || filterBases.includes(base.name));
-
-  if (strong.length >= 12)
-    return strong;
-
-  return bases.filter((base, index) => index < 24 || strong.includes(base));
-}
+// Runeforged and Runemastered copies are not offered: a pasted one is still read and crafted.
+export const offered = (bases: Base[]) => bases.filter(base => !/^Rune(?:forged|mastered) /u.test(base.name));
 
 export function findBases(bases: Base[], query: string): Base[] {
   const needle = query.trim().toLowerCase();

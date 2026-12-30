@@ -2,13 +2,13 @@
   <div class="board" :class="{ roomy }">
     <div v-if="part !== 'sockets'" class="tools">
       <div class="chips" role="group" aria-label="Что применить">
-        <button v-for="entry in tabbed" :key="entry.name" type="button" :aria-pressed="opened === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="tab = entry.name">{{ entry.name }}</button>
+        <button v-for="entry in tabbed" :key="entry.name" type="button" :aria-pressed="opened === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="open(entry.name)">{{ entry.name }}</button>
       </div>
       <label class="orb-search"><Search :size="16" /><input v-model="query" type="search" data-update-kept placeholder="Найти…" aria-label="Поиск валюты"></label>
     </div>
     <div v-for="section in sections" :key="section.name" class="section" :class="section.kind" :data-group="section.name">
       <div v-if="section.chips" class="chips small" role="group" aria-label="Вставки">
-        <button v-for="entry in section.chips" :key="entry.name" type="button" :aria-pressed="section.name === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="tab = entry.name">{{ entry.name }}</button>
+        <button v-for="entry in section.chips" :key="entry.name" type="button" :aria-pressed="section.name === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="socket = entry.name">{{ entry.name }}</button>
       </div>
       <h2 v-else-if="roomy && section.kind !== 'named'">{{ section.name }}</h2>
       <p v-if="!section.list.length">{{ query ? 'Не найдено.' : 'Для этой базы нет.' }}</p>
@@ -25,7 +25,7 @@
 <script setup lang="ts">
 // The currency beside the card. A small window has tabs, a large one shows every group at once.
 import { Gem, Search } from 'lucide-vue-next';
-import { computed, ref, watch } from 'vue';
+import { computed } from 'vue';
 
 import { socketNames } from './sim/index.ts';
 import type { Shelf } from './sim/index.ts';
@@ -36,14 +36,18 @@ const emit = defineEmits<{ take: [name: string], use: [name: string], hover: [na
 const tab = defineModel<string>('tab', { required: true });
 const query = defineModel<string>('query', { required: true });
 
-// A large window keeps the socketables and, at the bottom, quality in sight below the two big groups.
-const below = ['Качество', ...socketNames];
-const socket = ref('Руны');
-watch(tab, (name) => {
+// The socketables have a tab of their own: on a large window they stand apart, on the other side.
+const socket = defineModel<string>('socket', { required: true });
+function open(name: string): void {
+  tab.value = name;
   if (socketNames.includes(name))
     socket.value = name;
-}, { immediate: true });
-const tabbed = computed(() => props.shelves.filter(entry => props.roomy ? !below.includes(entry.name) : entry.list.length > 0 || ['Руны', 'Кровь и железо'].includes(entry.name)));
+}
+
+// A large window keeps the socketables and, at the bottom, quality in sight below the two big groups.
+// An open tab stays open whatever the item: only the person changes it.
+const below = ['Качество', ...socketNames];
+const tabbed = computed(() => props.shelves.filter(entry => props.roomy ? !below.includes(entry.name) : entry.list.length > 0 || ['Руны', 'Кровь и железо', tab.value].includes(entry.name)));
 const opened = computed(() => tabbed.value.some(entry => entry.name === tab.value) ? tab.value : 'Сферы');
 const off = computed<Record<string, string>>(() => Object.assign({}, props.extra.off, ...props.shelves.map(entry => entry.off)));
 // Only a search shows what is for other equipment, and says what for.
@@ -55,7 +59,7 @@ const sections = computed(() => {
   if (props.roomy) {
     const top = text ? found(tabbed.value.flatMap(everyOf)) : tabbed.value.find(entry => entry.name === opened.value)!.list;
 
-    const sockets = props.shelves.filter(entry => socketNames.includes(entry.name) && (entry.list.length > 0 || entry.name === 'Руны'));
+    const sockets = props.shelves.filter(entry => socketNames.includes(entry.name) && (entry.list.length > 0 || ['Руны', socket.value].includes(entry.name)));
     const shown = sockets.find(entry => entry.name === socket.value && entry.name !== 'Идолы') ?? sockets[0]!;
     const quality = props.shelves.find(entry => entry.name === 'Качество')!;
 
@@ -69,9 +73,9 @@ const sections = computed(() => {
     return split.filter(section => (section.kind === 'named') !== (props.part === 'sockets'));
   }
   // The search of the tabbed view looks everywhere, the side column included.
-  const list = text ? found([...props.shelves.flatMap(everyOf), ...everyOf(props.extra)]) : props.shelves.find(entry => entry.name === tab.value)?.list ?? [];
+  const list = text ? found([...props.shelves.flatMap(everyOf), ...everyOf(props.extra)]) : props.shelves.find(entry => entry.name === opened.value)!.list;
 
-  return [{ name: tab.value, kind: 'named', list, chips: undefined }];
+  return [{ name: opened.value, kind: 'named', list, chips: undefined }];
 });
 </script>
 

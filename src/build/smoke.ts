@@ -86,7 +86,7 @@ async function visit(browser: Browser): Promise<string[]> {
         });
         const picker = page.locator('dialog[open]');
         for (const label of ['Shield', 'Armour', 'Two Hand Axe', 'Shield', 'Armour', 'Two Hand Axe'])
-          await picker.getByRole('button', { name: label, exact: true }).click();
+          await picker.locator(label === 'Armour' ? `[data-kind="${label}"]` : `[data-class="${label}"]`).click();
 
         if (await picker.locator('.tiles').getByText('Runemastered Venerable Defender', { exact: true }).count())
           throw new Error('Shield remained in the axe list after filtering');

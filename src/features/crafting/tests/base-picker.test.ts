@@ -1,18 +1,14 @@
 import assert from 'node:assert/strict';
 import nodeTest from 'node:test';
 
-import { findBases, rankBases, strongBases } from '../base-list.ts';
+import { findBases, offered } from '../base-list.ts';
 import data from '../data/craft-sim.json' with { type: 'json' };
 
-void nodeTest('every class keeps bases with implicits in the initial selection', () => {
-  for (const bases of Map.groupBy(data.bases, base => base.cls).values()) {
-    const shown = new Set(strongBases(rankBases(bases, []), []));
+void nodeTest('runeforged copies are not offered and every class still has bases', () => {
+  const list = offered(data.bases);
 
-    for (const base of bases) {
-      if (base.implicits.length > 0)
-        assert.ok(shown.has(base), base.name);
-    }
-  }
+  assert.ok(list.every(base => !/^Rune(?:forged|mastered) /u.test(base.name)));
+  assert.equal(new Set(list.map(base => base.cls)).size, new Set(data.bases.map(base => base.cls)).size);
 });
 
 void nodeTest('base search matches implicit text in both languages', () => {

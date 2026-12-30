@@ -64,13 +64,13 @@
           </div>
         </div>
 
-        <CurrencyBoard v-model:tab="tab" v-model:query="query" class="stash" :part="roomy ? 'main' : undefined" :shelves="tabs" :extra="bones" :cls="item.base.cls" :roomy="roomy" :held="held" :wanted="wanted" :sprite-for="icon"
+        <CurrencyBoard v-model:tab="tab" v-model:socket="socket" v-model:query="query" class="stash" :part="roomy ? 'main' : undefined" :shelves="tabs" :extra="bones" :cls="item.base.cls" :roomy="roomy" :held="held" :wanted="wanted" :sprite-for="icon"
           @take="select" @use="use" @hover="hovered = $event" />
 
         <div class="wing">
           <ResourcePanel class="resources" :omens="omens" :wanted="wanted" :fires="fires" :fired="fired" :held="held" :bones="bones" :idols="roomy ? tabs.find(entry => entry.name === 'Идолы') : undefined" :cls="item.base.cls" :sprite-for="icon"
             @take="select" @use="use" @hover="hovered = $event" />
-          <CurrencyBoard v-if="roomy" v-model:tab="tab" v-model:query="query" class="sockets" part="sockets" :shelves="tabs" :extra="bones" :cls="item.base.cls" roomy :held="held" :wanted="wanted" :sprite-for="icon"
+          <CurrencyBoard v-if="roomy" v-model:tab="tab" v-model:socket="socket" v-model:query="query" class="sockets" part="sockets" :shelves="tabs" :extra="bones" :cls="item.base.cls" roomy :held="held" :wanted="wanted" :sprite-for="icon"
             @take="select" @use="use" @hover="hovered = $event" />
         </div>
 
@@ -93,7 +93,7 @@ import { ArrowLeft, ChevronDown, Trash2, Undo2 } from 'lucide-vue-next';
 import { computed, ref, shallowRef, watch, useTemplateRef } from 'vue';
 import { RouterLink } from 'vue-router';
 
-import { apply, bench, boneShelf, brick, choose, craftData, craftPresets, craftVersion, maxQuality, modText, newItem, reveal, shelf } from './sim/index.ts';
+import { apply, bench, boneShelf, brick, choose, craftData, craftPresets, craftVersion, maxQuality, modText, newItem, reveal, shelf, socketNames } from './sim/index.ts';
 import type { Base, Item, Preset } from './sim/index.ts';
 import { takesLine, useVialPick } from './vial-pick.ts';
 import { purchaseLink } from '#features/farm/purchase-link.ts';
@@ -233,6 +233,7 @@ watch([cls, baseIndex, level], () => {
 const tabs = computed(() => shelf(data, item.value.base.cls));
 const bones = computed(() => boneShelf(item.value.base.cls));
 const tab = ref(saved?.tab ?? 'Сферы');
+const socket = ref(saved?.socket ?? 'Руны');
 const query = ref(saved?.query ?? '');
 const roomy = useRoomy();
 // Socketables that poe.ninja has no picture of use the game's own one.
@@ -251,9 +252,13 @@ const lost = computed(() => preset.value === undefined ? undefined : brick(data,
 function follow(): void {
   const name = step.value?.use;
   const found = tabs.value.find(entry => entry.list.includes(name ?? ''));
-  if (found)
-    tab.value = found.name;
-  query.value = '';
+  if (found) {
+    if (socketNames.includes(found.name))
+      socket.value = found.name;
+    if (!roomy.value || !socketNames.includes(found.name))
+      tab.value = found.name;
+    query.value = '';
+  }
   // With Shift the hand stays full while the next step asks for the same thing.
   held.value = held.value === name ? name : '';
 }
@@ -370,7 +375,7 @@ const basePrice = ref<number | undefined>(saved?.basePrice);
 keepCraft(() => ({
   preset: preset.value?.id, cls: cls.value, baseIndex: baseIndex.value, level: level.value,
   item: item.value, at: at.value, omens: omens.value, spent: spent.value, log: log.value, attempts: attempts.value, burned: burned.value, past: past.value,
-  imported: imported.value, exceptional: exceptional.value, fullQuality: fullQuality.value, held: held.value, tab: tab.value, query: query.value, message: message.value, ok: ok.value, basePrice: basePrice.value,
+  imported: imported.value, exceptional: exceptional.value, fullQuality: fullQuality.value, held: held.value, tab: tab.value, socket: socket.value, query: query.value, message: message.value, ok: ok.value, basePrice: basePrice.value,
 }));
 const price = computed(() => Number(basePrice.value) || 0);
 const baseLink = computed(() => purchaseLink({ label: item.value.base.name, type: item.value.base.name, price: '' }));

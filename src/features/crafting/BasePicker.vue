@@ -11,30 +11,34 @@
     <div class="window">
       <header>
         <input ref="search" v-model="query" type="search" placeholder="Название базы или свойство на русском или английском" aria-label="Поиск базы">
-        <button type="button" aria-label="Закрыть" @click="hide"><X :size="18" /></button>
+        <button type="button" aria-label="Закрыть" @click="hide"><X :size="22" /></button>
       </header>
-      <div class="choices" role="group" aria-label="Тип предмета">
-        <button v-for="slot in classes" :key="slot.name" type="button" :aria-label="slot.name" :data-tip="english ? slot.name : slot.label"
-          :aria-pressed="!query && slot.name === cls" @click="choose(slot.name)">
-          <svg v-if="slot.path" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path :d="slot.path" />
-          </svg>
-          <component :is="extraIcons.get(slot.name) ?? LayoutGrid" v-else aria-hidden="true" />
-          <small>{{ slot.count }}</small>
-        </button>
-      </div>
-      <div v-if="kinds.length > 1" class="choices kinds" role="group" aria-label="Тип защиты">
-        <button v-for="name in ['', ...kinds]" :key="name" type="button" :aria-label="name || 'Любая защита'"
-          :data-tip="english ? (name || 'Any defence') : name ? name.split(' + ').map(stat => protections.get(stat)?.label).join(' + ') : 'Любая защита'"
-          :aria-pressed="name === kind" @click="kind = name">
-          <LayoutGrid v-if="!name" aria-hidden="true" />
-          <template v-else>
-            <component v-for="stat in name.split(' + ')" :key="stat" :is="protections.get(stat)?.icon" aria-hidden="true" />
-          </template>
-        </button>
+      <nav ref="nav" aria-label="Тип предмета">
+        <section v-for="group in groups" :key="group.title">
+          <h3>{{ group.title }}</h3>
+          <button v-for="slot in group.slots" :key="slot.name" type="button" :data-class="slot.name" :aria-pressed="!query && slot.name === cls" @click="choose(slot.name)">
+            <svg v-if="slot.path" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path :d="slot.path" />
+            </svg>
+            <component :is="extraIcons.get(slot.name) ?? LayoutGrid" v-else aria-hidden="true" />
+            <span>{{ english ? slot.name : slot.label }}</span>
+            <small>{{ slot.count }}</small>
+          </button>
+        </section>
+      </nav>
+      <div class="kinds" role="group" aria-label="Тип защиты">
+        <template v-if="kinds.length > 1">
+          <button v-for="name in ['', ...kinds]" :key="name" type="button" :data-kind="name" :aria-pressed="name === kind" @click="kind = name">
+            <LayoutGrid v-if="!name" aria-hidden="true" />
+            <template v-else>
+              <component v-for="stat in name.split(' + ')" :key="stat" :is="protections.get(stat)?.icon" aria-hidden="true" />
+            </template>
+            <span>{{ kindName(name) }}</span>
+          </button>
+        </template>
       </div>
       <div ref="grid" class="tiles">
-        <button v-for="(entry, index) in shown" :key="baseKeys.get(entry)" type="button" :class="{ active: index === active, chosen: entry === current }" @click="pick(entry)">
+        <button v-for="(entry, index) in shown" :key="baseKeys.get(entry)" type="button" data-base :class="{ active: index === active, chosen: entry === current }" @click="pick(entry)">
           <BaseThumbnail v-if="entry.art" :file="entry.art" />
           <b :title="entry.ru">{{ entry.name }}</b>
           <small>ур. {{ entry.level }}<template v-if="mainNumber(entry)"> · {{ mainNumber(entry) }}</template></small>
@@ -45,8 +49,8 @@
           <History v-if="recent.includes(entry.name)" class="mark" :size="13" aria-label="Недавняя" />
         </button>
         <p v-if="!shown.length">Ничего не найдено.</p>
+        <i v-if="shown.length < kinded.length" :ref="more" class="more" />
       </div>
-      <button v-if="hidden" type="button" class="all" @click="all = true">Показать все: ещё {{ hidden }}</button>
     </div>
   </dialog>
 </template>
@@ -57,13 +61,14 @@ import { storeToRefs } from 'pinia';
 import { Axe, ChevronDown, Feather, HandMetal, History, LayoutGrid, Orbit, Pickaxe, Shield, Sparkles, X } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 
-import { baseClasses } from './sim/index.ts';
+import { armours, baseClasses, jewellery } from './sim/index.ts';
 import type { Base } from './sim/index.ts';
 import { english } from '#i18n/locale.ts';
 import BaseThumbnail from './BaseThumbnail.vue';
 import ModTerm from '#shared/components/ModTerm.vue';
 import slotIcons from '#shared/data/slot-icons.json';
-import { defence, findBases, mainNumber, rankBases, strongBases } from './base-list.ts';
+import { defence, findBases, mainNumber, offered, rankBases } from './base-list.ts';
+import { useShown } from '#shared/use-shown.ts';
 import { useRecentBasesStore } from './recent-bases.ts';
 
 const props = defineProps<{ bases: Base[], current: Base }>();
@@ -79,41 +84,62 @@ const protections = new Map([
   ['Evasion', { icon: Feather, label: 'Уклонение' }],
   ['Energy Shield', { icon: Sparkles, label: 'Энергетический щит' }],
 ]);
+const listable = computed(() => offered(props.bases));
 // Variants with different implicits share a name. Keep the original index across filters.
 const baseKeys = computed(() => new Map(props.bases.map((base, index) => [base, index])));
-const classes = computed(() => [...Map.groupBy(props.bases, base => base.cls)].map(([name, bases]) => {
-  const label = baseClasses[name] ?? name;
-  const path = paths.get(name === 'Body Armour' ? 'Доспехи' : name === 'Crossbow' ? 'Арбалеты' : label);
+const groups = computed(() => {
+  const slots = [...Map.groupBy(listable.value, base => base.cls)].map(([name, bases]) => {
+    const label = baseClasses[name] ?? name;
+    const path = paths.get(name === 'Body Armour' ? 'Доспехи' : name === 'Crossbow' ? 'Арбалеты' : label);
 
-  return { name, label, path, count: bases.length };
-}));
+    return { name, label, path, count: bases.length };
+  });
+  const worn = (name: string) => armours.includes(name);
+  const trinket = (name: string) => [...jewellery, 'Belt'].includes(name);
+
+  return [
+    { title: 'Оружие', slots: slots.filter(slot => !worn(slot.name) && !trinket(slot.name)) },
+    { title: 'Броня', slots: slots.filter(slot => worn(slot.name)) },
+    { title: 'Бижутерия', slots: slots.filter(slot => trinket(slot.name)) },
+  ];
+});
 const cls = ref(props.current.cls);
 const kind = ref('');
 const query = ref('');
-const all = ref(false);
-const active = ref(0);
+// Nothing is marked until the keyboard is used: a mark would look like a second choice.
+const active = ref(-1);
 
-const listed = computed(() => query.value.trim() ? findBases(props.bases, query.value) : rankBases(props.bases.filter(base => base.cls === cls.value), recent.value));
+const listed = computed(() => query.value.trim() ? findBases(listable.value, query.value) : rankBases(listable.value.filter(base => base.cls === cls.value), recent.value));
 const kinds = computed(() => query.value.trim() ? [] : [...new Set(listed.value.map(defence).filter(Boolean))].sort());
 const kinded = computed(() => kind.value ? listed.value.filter(base => defence(base) === kind.value) : listed.value);
-const shown = computed(() => all.value || query.value.trim() ? kinded.value : strongBases(kinded.value, recent.value));
-const hidden = computed(() => kinded.value.length - shown.value.length);
-watch([query, cls, kind], () => (active.value = 0));
+const { shown, more } = useShown(kinded, () => props.current, [query, cls, kind]);
+watch(query, text => (active.value = text.trim() ? 0 : -1));
+watch([cls, kind], () => (active.value = -1));
+watch([query, cls, kind], () => grid.value?.scrollTo({ top: 0 }), { flush: 'post' });
+
+const kindName = (name: string) => english ? name || 'Any defence' : name ? name.split(' + ').map(stat => protections.get(stat)?.label).join(' + ') : 'Любая защита';
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog');
 const search = useTemplateRef<HTMLInputElement>('search');
 const grid = useTemplateRef<HTMLElement>('grid');
+const nav = useTemplateRef<HTMLElement>('nav');
 
 function choose(name: string): void {
   cls.value = name;
   kind.value = '';
   query.value = '';
-  all.value = false;
 }
 function show(): void {
   choose(props.current.cls);
   dialog.value?.showModal();
-  search.value?.focus();
+  // A phone would raise its keyboard over half of the list.
+  if (matchMedia('(pointer: fine)').matches)
+    search.value?.focus({ preventScroll: true });
+  // The window opens on the base in hand.
+  void nextTick(() => {
+    grid.value?.querySelector('.chosen')?.scrollIntoView({ block: 'center' });
+    nav.value?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  });
 }
 function hide(): void {
   dialog.value?.close();
@@ -125,7 +151,7 @@ function pick(base: Base): void {
 }
 // Arrows walk the tiles by rows and columns, Enter takes the marked one; Esc is the dialog's own.
 function steer(event: KeyboardEvent): void {
-  const tiles = [...grid.value?.querySelectorAll('button') ?? []];
+  const tiles = [...grid.value?.querySelectorAll<HTMLElement>('[data-base]') ?? []];
   const columns = tiles.filter(tile => tile.offsetTop === tiles[0]?.offsetTop).length || 1;
   const moves: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns };
   const move = moves[event.key];
@@ -151,25 +177,49 @@ label input { width: 62px; }
 .open .preview { width: 38px; }
 .open > span:not(.preview) { display: grid; flex: 1; line-height: 1.25; }
 .open small, small { color: var(--muted); font-size: 11.5px; }
-dialog { width: min(1040px, calc(100vw - 24px)); max-width: none; height: min(640px, calc(100dvh - 24px)); max-height: none; margin: auto; padding: 0; border: 1px solid var(--stroke); border-radius: 16px; background: var(--panel); color: var(--text); }
+dialog { width: min(1600px, calc(100vw - 24px)); max-width: none; height: calc(100dvh - 24px); max-height: none; margin: auto; padding: 0; border: 1px solid var(--stroke); border-radius: 16px; background: var(--panel); color: var(--text); overflow: hidden; }
 dialog::backdrop { background: #000a; }
-.window { display: flex; flex-direction: column; gap: 8px; box-sizing: border-box; height: 100%; padding: 12px; }
-header { display: flex; gap: 8px; }
-header input { flex: 1; }
-.window { container-type: inline-size; }
-.window .choices { margin: 0; }
-.window .choices button:is(:hover, :focus-visible)::after { content: attr(data-tip); max-width: min(215px, 50cqw); white-space: normal; width: max-content; }
-.window .kinds { grid-template-columns: repeat(auto-fit, minmax(78px, 1fr)); }
-.window .kinds button { display: flex; align-items: center; justify-content: center; gap: 3px; min-height: 32px; }
-.window .kinds button:last-child::after { right: 0; left: auto; }
-@media (max-height: 520px) { .window { overflow-y: auto; } .tiles { min-height: 145px; } }
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(180px, 100%), 1fr)); grid-auto-rows: max-content; align-content: start; gap: 6px; flex: 1; min-height: 0; overflow: auto; }
-.tiles button { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; padding: 8px 6px; line-height: 1.2; }
-.tiles b { font-size: 12.5px; font-weight: 600; }
-.implicit { margin-top: 4px; font-size: 12px; line-height: 1.45; white-space: pre-line; color: var(--accent); overflow-wrap: anywhere; }
-.tiles button.chosen { border-color: #f08a24; }
-.tiles button.active, .tiles button:hover { border-color: var(--accent); background: var(--accent-wash); }
+.window { display: grid; grid-template-columns: 390px minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 10px 16px; box-sizing: border-box; height: 100%; padding: 14px; }
+header { display: flex; grid-column: 1 / -1; gap: 10px; }
+header input { flex: 1; padding: 11px 14px; font-size: 16px; }
+header button { padding-inline: 14px; }
+nav { grid-row: 2 / 4; min-height: 0; overflow-y: auto; }
+section { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 12px; }
+h3 { grid-column: 1 / -1; margin: 0 0 2px; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; }
+nav button { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 7px 8px; text-align: left; font-size: 13.5px; line-height: 1.2; }
+nav span { flex: 1; min-width: 0; }
+svg { flex: none; }
+nav svg { width: 22px; height: 22px; }
+/* The row keeps its place for a class without kinds of defence: the tiles do not jump. */
+.kinds { display: flex; gap: 6px; min-height: 38px; overflow-x: auto; }
+.kinds button { display: flex; flex: none; align-items: center; gap: 5px; font-size: 13px; }
+.kinds svg { width: 18px; height: 18px; }
+nav button[aria-pressed=true], .kinds button[aria-pressed=true] { border-color: #e3aa6e; background: #533b2b; color: #ffd1a3; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(215px, 100%), 1fr)); grid-auto-rows: max-content; align-content: start; gap: 8px; min-height: 0; overflow: auto; scrollbar-gutter: stable; }
+.tiles button { position: relative; display: grid; justify-items: center; align-content: start; gap: 3px; padding: 10px 8px; line-height: 1.25; }
+.tiles :deep(.thumbnail) { width: 128px; }
+.tiles b { font-size: 15px; font-weight: 600; }
+.tiles small { font-size: 13px; }
+.implicit { margin-top: 4px; font-size: 13.5px; line-height: 1.45; white-space: pre-line; color: var(--accent); overflow-wrap: anywhere; }
+.tiles button:hover, .tiles button.active { border-color: var(--accent); }
+.tiles button.chosen { border-color: #f08a24; box-shadow: inset 0 0 0 1px #f08a24; background: #533b2b80; }
 .mark { position: absolute; top: 6px; right: 6px; color: var(--muted); }
-.all { flex: none; }
+.more { height: 1px; }
+@media (max-height: 820px) and (min-width: 761px) {
+  section { gap: 3px; margin-bottom: 6px; }
+  nav button { padding-block: 3px; font-size: 13px; }
+  nav svg { width: 19px; height: 19px; }
+}
+@media (max-width: 760px) {
+  .window { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr); padding: 8px; gap: 8px; }
+  nav { display: flex; grid-row: auto; gap: 6px; overflow-x: auto; }
+  section { display: contents; }
+  h3 { display: none; }
+  nav button { flex: none; }
+  .kinds { min-height: 34px; }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tiles :deep(.thumbnail) { width: 92px; }
+  .tiles b { font-size: 13px; }
+  .implicit { font-size: 12px; }
+}
 </style>
-<style scoped src="#shared/styles/slot-choices.css"></style>
