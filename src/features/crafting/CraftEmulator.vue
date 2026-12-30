@@ -508,7 +508,7 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .bench.roomy { grid-template-columns: minmax(0, 1fr) clamp(390px, 30cqw, 470px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); flex: 1; min-height: 0; }
 .roomy .side { grid-area: 1 / 2; min-width: 0; }
 .wing { display: contents; }
-.roomy .wing { display: flex; grid-area: 1 / 3 / 3 / 4; flex-direction: column; gap: 14px; min-height: 0; }
+.roomy .wing { display: flex; grid-area: 1 / 3 / 3 / 4; flex-direction: column; align-self: stretch; gap: 14px; min-height: 0; }
 .roomy .item { height: clamp(370px, 100dvh - 462px, 520px); }
 .roomy .item ul { font-size: 14px; line-height: 1.4; }
 .roomy .item li { padding-block: clamp(4px, 3dvh - 20px, 8px); }
@@ -535,7 +535,7 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 @media (max-height: 760px) { .strip.guided { height: 94px; } }
 .roomy .stash { grid-area: 1 / 1 / 3 / 2; align-self: stretch; }
 .roomy .below { grid-area: 2 / 2; align-self: stretch; min-height: 0; margin: 0; }
-.roomy .sockets { flex: 0 1 auto; min-height: 0; }
+.roomy .sockets { flex: 1; min-height: 0; }
 /* Every block has a fixed height: nothing on the screen moves or resizes while crafting. */
 .stage { position: relative; background: none; border-color: transparent; overflow: visible; }
 .hand { position: fixed; top: 0; left: 0; z-index: 30; pointer-events: none; }
@@ -555,4 +555,8 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 @container (max-width: 760px) { .bench { grid-template-columns: minmax(0, 1fr); } .bench > * { grid-column: 1; } .modes { flex-wrap: wrap; } .craft-version { order: 5; margin: 0; } .back { order: 6; margin-left: auto; } .picker { flex: 1 1 100%; } .picker summary { justify-content: space-between; } }
 @media (max-width: 800px) { .emulator { grid-area: 2 / 1; } }
 .peeked { color: #8fe08f; text-decoration: underline dashed; text-underline-offset: 3px; }
+/* Nothing may move when a tab is switched: the room for a scrollbar is always kept, and the side
+   columns take the height of the window whatever they hold, scrolling inside. */
+.emulator { scrollbar-gutter: stable; }
+.roomy .stash, .roomy .wing { contain: size; }
 </style>

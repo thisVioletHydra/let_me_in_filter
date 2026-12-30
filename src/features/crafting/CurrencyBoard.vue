@@ -118,11 +118,13 @@ p { margin: 0; color: var(--muted); font-size: 12px; }
 .icons .grid button { justify-content: center; aspect-ratio: 1; min-height: 0; padding: 2px; border-radius: 10px; }
 .icons .grid img { width: 100%; height: 100%; }
 /* Runes are many: they take the height that is left and scroll inside it. */
-.roomy .rest { display: flex; flex: 0 1 auto; flex-direction: column; min-height: 0; }
+.roomy .rest { display: flex; flex: 1; flex-direction: column; min-height: 0; }
 .roomy .rest .grid { flex: 1; min-height: 0; overflow: auto; padding-bottom: 14px; scrollbar-width: thin; mask-image: linear-gradient(#000 calc(100% - 20px), transparent); }
 .roomy .icons:last-child .grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
 .roomy .icons:last-child button { aspect-ratio: auto; height: 35px; }
 .roomy .icons:last-child img { width: 29px; height: 29px; }
+/* Two rows of quality are kept, so a base with less of it does not move the runes' end. */
+.roomy .icons:last-child .grid { min-height: 74px; align-content: start; }
 /* The league's currency stands three in a row, as in the game's exchange. */
 .board .section[data-group="Кровь и железо"] .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @container (min-width: 941px) {

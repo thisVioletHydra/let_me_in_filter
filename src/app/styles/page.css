@@ -31,6 +31,8 @@
   letter-spacing: -.5px;
 }
 #app .collection > .page-head, #app .progression > .page-head { margin: 0; }
+/* Sections with tabs: a scrollbar that comes with a longer tab must not push the page sideways. */
+#app .tablet-page, #app .gem-page, #app .uniques .ranking, #app .uniques aside { scrollbar-gutter: stable; }
 /* The second sidebar of the magic bases and its content both live under the header. */
 #app .magic-bases, #app .magic-bases .content { scrollbar-gutter: stable; }
 
