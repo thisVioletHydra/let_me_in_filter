@@ -17,7 +17,7 @@ export const verdicts = {
   fake: 'пиздёж',
 } as const;
 
-export type Verdict = keyof typeof verdicts;
+type Verdict = keyof typeof verdicts;
 export type FarmVerdict = { value?: string, checked?: string };
 export type FarmRow = { id: string, name: string, verdict: Verdict, checked: Date | undefined };
 

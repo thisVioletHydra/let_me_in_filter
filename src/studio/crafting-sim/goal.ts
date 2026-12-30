@@ -9,7 +9,7 @@ import { sources } from './sources.ts';
 // What the finished item is for: lines matching `mod`, at least `count` of them, with a first number of `min` or more.
 export type Goal = { mod: string, name: string, min?: number, affix?: string, count?: number };
 // A checkpoint: what must be on the item once the step is done, however possible it stays on paper.
-export type Need = Goal & { fractured?: boolean };
+type Need = Goal & { fractured?: boolean };
 export type GoalStep = { use: string, omens?: string[], need?: Need[] };
 
 export const matches = (text: string, goal: Goal): boolean => new RegExp(goal.mod, 'u').test(text) && Number(/\d+/u.exec(text)?.[0] ?? 0) >= (goal.min ?? 0);

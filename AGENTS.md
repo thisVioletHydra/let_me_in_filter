@@ -46,6 +46,7 @@
 - «Экспедиция» (программа на Tauri с ценами наград поверх игры) живёт в ветке `claude/project-thread-oe5eai`. Установщик для Windows собирает и проверяет `.github/workflows/expedition-windows.yml` из этой же ветки и кладёт в релиз `expedition-windows`; сайт ссылается на него кнопкой в шапке.
 
 - Где что лежит, описано в [README.md](README.md#архитектура).
+- Инструменты по возможности на Rust: Vite (Rolldown, Oxc), Lightning CSS, Oxlint, `@oxc-node/core` для запуска скриптов и тестов (`tsx` не возвращай). Исключение `vue-tsc`: замены для проверки шаблонов Vue пока нет.
 - Опубликованный фильтр и сайт считают по одним свежим ценам: в `.github/workflows/static.yml` цены уникалок обновляются до генерации фильтра. Не разводи эти источники.
 - Фильтр на GGG обновляет userscript `pages-data/ggg-filter.user.js` в браузере владельца (Tampermonkey, пока открыт pathofexile2.com); меняешь его, поднимай `@version`. `.github/workflows/ggg.yml` (`sh/ggg-upload.mjs`) только запасной ручной запуск: ключ `__POEREFRESH` меняется при каждом продлении, и сайт в браузере продлевает его тем же запросом (по коду сайта), так что общий ключ долго не живёт. Заменить ключ: `node sh/ggg-upload.mjs push` на Mac.
 - Пуш в `main` сразу публикует сайт. После пуша дождись конца «Deploy static content to Pages» и проверь, что он прошёл: перед публикацией `pnpm check:smoke` открывает все разделы и может её остановить.

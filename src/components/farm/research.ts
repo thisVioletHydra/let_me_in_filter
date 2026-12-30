@@ -1,6 +1,6 @@
 import data from '../../data/farm-research.json' with { type: 'json' };
 
-export type Source = { kind: 'general' | 'author' | 'measure', by: string, url: string };
+type Source = { kind: 'general' | 'author' | 'measure', by: string, url: string };
 export type Research = { percent: 0 | 25 | 50 | 75 | 100, sources: Source[], missing: string };
 
 const all = data as Record<string, { sources: Source[], popular?: boolean, draft?: string }>;

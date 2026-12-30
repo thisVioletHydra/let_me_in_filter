@@ -34,7 +34,7 @@ pnpm test:filter
 
 `pnpm filter --save-market generated/market.json` сохраняет общий снимок. Студия читает его через локальный API, а генератор использует тот же снимок при запуске с `--market generated/market.json`. Оба используют котировки в Divine и общие границы тиров из `src/market/`. Для этого пути SQLite не требуется.
 
-`pnpm check:types` проверяет TypeScript и шаблоны Vue через `vue-tsc`. `pnpm lint` запускает Oxlint для JS и TS. При сборке Vite использует Rolldown и минифицирует CSS через Lightning CSS.
+`pnpm check:types` проверяет TypeScript и шаблоны Vue через `vue-tsc`. `pnpm lint` запускает Oxlint для JS и TS. При сборке Vite использует Rolldown и минифицирует CSS через Lightning CSS. Скрипты и тесты на TypeScript запускает Node с загрузчиком `@oxc-node/core` (Rust), а `pnpm check:unused` это Knip 6 на парсере Oxc.
 
 ## Биржа игры
 

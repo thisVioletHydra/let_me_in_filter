@@ -48,8 +48,6 @@ async function frame(page: Page, section: string, width: number): Promise<string
 for (const width of [1728, 1280, 1024]) {
   nodeTest(`one frame for every section at ${width}px`, async () => {
     const page = await browser.newPage({ viewport: { width, height: 950 } });
-    // tsx wraps named functions in a helper that does not exist inside the page.
-    await page.addInitScript('globalThis.__name = (value) => value');
     const expected = JSON.parse(await frame(page, sections[0], width));
 
     for (const section of sections.slice(1)) {
@@ -92,7 +90,6 @@ async function cardState(page: Page): Promise<string> {
 for (const width of [1728, 1280, 1024, 390]) {
   nodeTest(`item card never lies under the grid at ${width}px`, async () => {
     const page = await browser.newPage({ viewport: { width, height: 950 } });
-    await page.addInitScript('globalThis.__name = (value) => value');
     await page.addInitScript(`localStorage.setItem('loot.favorites', '["Divine Orb","Chaos Orb"]'); localStorage.setItem('loot.recent', '["Divine Orb","Chaos Orb"]');`);
     const wide = width > 1120;
 
