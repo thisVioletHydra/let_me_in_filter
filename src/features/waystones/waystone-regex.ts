@@ -1,4 +1,4 @@
-import type { ClientLanguage } from '../craft-bases/trade.ts';
+import type { ClientLanguage } from '#features/craft-bases/trade.ts';
 
 import data from './data/waystone-mods.json' with { type: 'json' };
 

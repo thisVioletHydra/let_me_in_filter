@@ -1,8 +1,8 @@
 import type { ComputedRef, Ref } from 'vue';
 
 import { computed, watch } from 'vue';
-import { readItem } from '../../app/router.ts';
-import { slug } from '../../shared/catalog/slug.ts';
+import { readItem } from '#app/router.ts';
+import { slug } from '#shared/catalog/slug.ts';
 
 // A link to an item (/item/<name>) opens its card, on start and while the site is already open.
 export function useLinkedItem(items: ComputedRef<{ name: string }[]>, group: Ref<string>, open: (name: string) => void): void {

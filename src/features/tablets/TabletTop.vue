@@ -30,18 +30,18 @@
 
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query';
-import { jsonQuery } from '../../app/queries.ts';
+import { jsonQuery } from '#app/queries.ts';
 import { Flame, ThumbsUp, Trash2 } from 'lucide-vue-next';
 import { computed } from 'vue';
 
-import icons from '../../shared/data/extra-icons.json';
+import icons from '#shared/data/extra-icons.json';
 import data from './data/tablet-mods.json';
 import { wholeOnly } from './tablet-offers.ts';
 import { isPrefix, liked, storedBase, topDate, topRows, wanted } from './tablet-top.ts';
-import HotRate from '../../shared/components/HotRate.vue';
-import ModTerm from '../../shared/components/ModTerm.vue';
-import RegexField from '../../shared/components/RegexField.vue';
-import TradeMark from '../../shared/components/TradeMark.vue';
+import HotRate from '#shared/components/HotRate.vue';
+import ModTerm from '#shared/components/ModTerm.vue';
+import RegexField from '#shared/components/RegexField.vue';
+import TradeMark from '#shared/components/TradeMark.vue';
 
 // An empty type means all tablets.
 const { type, whole } = defineProps<{ type: string, whole: boolean }>();

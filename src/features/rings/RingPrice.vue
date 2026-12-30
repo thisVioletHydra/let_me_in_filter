@@ -20,16 +20,16 @@
 </template>
 
 <script setup lang="ts">
-import type { ExchangeRates } from '#market/economy';
+import type { ExchangeRates } from '#market/economy.ts';
 import type { Mod } from './kulemak.ts';
 
 import { computed, ref } from 'vue';
-import { items as uniques, league } from '../../shared/data/uniques.json';
+import { items as uniques, league } from '#shared/data/uniques.json';
 import { askingPrice, tradeLink } from './kulemak-import.ts';
 import { model } from './kulemak.ts';
 
-import CatalogPrice from '../../shared/components/CatalogPrice.vue';
-import TradeMark from '../../shared/components/TradeMark.vue';
+import CatalogPrice from '#shared/components/CatalogPrice.vue';
+import TradeMark from '#shared/components/TradeMark.vue';
 
 const props = defineProps<{ items: Mod[], rates: ExchangeRates | undefined, partial: boolean }>();
 const samples = ref('');

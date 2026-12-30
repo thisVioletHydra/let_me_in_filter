@@ -82,7 +82,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Market } from '#market/snapshot';
+import type { Market } from '#market/snapshot.ts';
 
 import { ArrowLeft, ChevronDown, Trash2, Undo2 } from 'lucide-vue-next';
 import { computed, ref, shallowRef, watch, useTemplateRef } from 'vue';
@@ -101,9 +101,9 @@ import { maxQuality, modText, newItem } from './sim/item.ts';
 import { useVialPick } from './vial-pick.ts';
 import type { Item } from './sim/item.ts';
 import { vialClasses } from './sim/blood.ts';
-import { purchaseLink } from '../farm/purchase-link.ts';
-import ModTerm from '../../shared/components/ModTerm.vue';
-import Money from '../../shared/components/Money.vue';
+import { purchaseLink } from '#features/farm/purchase-link.ts';
+import ModTerm from '#shared/components/ModTerm.vue';
+import Money from '#shared/components/Money.vue';
 import { useCardFit, useRoomy } from './card-fit.ts';
 import BasePicker from './BasePicker.vue';
 import NextOdds from './NextOdds.vue';

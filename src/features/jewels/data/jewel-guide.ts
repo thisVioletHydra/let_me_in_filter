@@ -1,5 +1,5 @@
-import type { Sieve } from '../../craft-bases/sieves.ts';
-import type { CraftNode, Term } from '../../craft-bases/data/craft-trees.ts';
+import type { Sieve } from '#features/craft-bases/sieves.ts';
+import type { CraftNode, Term } from '#features/craft-bases/data/craft-trees.ts';
 
 // Свойства, диапазоны и жидкости сверены с PoE2DB. Что считать ценным, взято из гайдов по 1.0.
 type Mod = [en: string, ru: string];

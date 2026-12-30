@@ -6,8 +6,8 @@
 import { computed, inject } from 'vue';
 import modTerms from '../data/mod-terms.json';
 import { englishName, nameMatcher } from '../peek/item-names.ts';
-import { english } from '../../i18n/locale.ts';
-import { translate } from '../../i18n/translate-dom.ts';
+import { english } from '#i18n/locale.ts';
+import { translate } from '#i18n/translate-dom.ts';
 import { itemContextKey } from '../peek/item-context.ts';
 
 import ModTerm from './ModTerm.vue';

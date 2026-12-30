@@ -1,9 +1,9 @@
-import { craftGroup, craftPath, viewPath } from '../shared/catalog/catalog-route.ts';
-import { slug } from '../shared/catalog/slug.ts';
+import { craftGroup, craftPath, viewPath } from '#shared/catalog/catalog-route.ts';
+import { slug } from '#shared/catalog/slug.ts';
 
 import path from 'node:path';
-import bases from '../features/craft-bases/data/magic-bases.json' with { type: 'json' };
-import uniques from '../shared/data/uniques.json' with { type: 'json' };
+import bases from '#features/craft-bases/data/magic-bases.json' with { type: 'json' };
+import uniques from '#shared/data/uniques.json' with { type: 'json' };
 import fsPromises from 'node:fs/promises';
 
 const site = 'https://thisviolethydra.github.io/let_me_in_filter/';

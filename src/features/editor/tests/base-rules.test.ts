@@ -1,9 +1,9 @@
-import type { FilterDocument } from '../../../filter/core/studio.ts';
+import type { FilterDocument } from '#filter/core/studio.ts';
 
-import { newBaseRule, previewRules, saveBaseRules, withBaseRules } from '../../../shared/studio/base-rules.ts';
-import { previewDrop } from '../../../shared/studio/drop-preview.ts';
-import { parseFilter, writeFilter } from '../../../filter/core/studio.ts';
-import { validateFilter } from '../../../filter/validation/validate.ts';
+import { newBaseRule, previewRules, saveBaseRules, withBaseRules } from '#shared/studio/base-rules.ts';
+import { previewDrop } from '#shared/studio/drop-preview.ts';
+import { parseFilter, writeFilter } from '#filter/core/studio.ts';
+import { validateFilter } from '#filter/validation/validate.ts';
 
 import assert from 'node:assert/strict';
 import fsPromises from 'node:fs/promises';

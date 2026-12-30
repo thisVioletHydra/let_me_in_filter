@@ -102,28 +102,28 @@
 </template>
 
 <script setup lang="ts">
-import type { ExchangeRates } from '#market/economy';
+import type { ExchangeRates } from '#market/economy.ts';
 
-import { useShown } from '../../shared/use-shown.ts';
-import { iconPayload, iconSources, nextIcon } from '../../shared/catalog/unique-art.ts';
-import { slug } from '../../shared/catalog/slug.ts';
-import { readItem, readView, router } from '../../app/router.ts';
-import { itemLink, viewPath } from '../../shared/catalog/catalog-route.ts';
+import { useShown } from '#shared/use-shown.ts';
+import { iconPayload, iconSources, nextIcon } from '#shared/catalog/unique-art.ts';
+import { slug } from '#shared/catalog/slug.ts';
+import { readItem, readView, router } from '#app/router.ts';
+import { itemLink, viewPath } from '#shared/catalog/catalog-route.ts';
 import { ChevronDown, LayoutGrid, Search } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
-import { items, fetchedAt } from '../../shared/data/uniques.json';
-import { readStudioState, writeStudioState } from '../../shared/studio/use-studio-state.ts';
-import { createModTranslator } from '../../shared/catalog/unique-mods.ts';
-import { uniqueSource } from '../../shared/item/item-source.ts';
-import { chanceStatus, evidence, reportFor } from '../chance/chance-evidence.ts';
+import { items, fetchedAt } from '#shared/data/uniques.json';
+import { readStudioState, writeStudioState } from '#shared/studio/use-studio-state.ts';
+import { createModTranslator } from '#shared/catalog/unique-mods.ts';
+import { uniqueSource } from '#shared/item/item-source.ts';
+import { chanceStatus, evidence, reportFor } from '#features/chance/chance-evidence.ts';
 
-import slotIcons from '../../shared/data/slot-icons.json';
-import guideData from '../../shared/data/unique-guide.json';
+import slotIcons from '#shared/data/slot-icons.json';
+import guideData from '#shared/data/unique-guide.json';
 import dropTiers from './data/unique-drop-tiers.json';
-import ChanceEvidence from '../chance/ChanceEvidence.vue';
-import CatalogPrice from '../../shared/components/CatalogPrice.vue';
-import ItemSidebar from '../../shared/item/ItemSidebar.vue';
-import PriceLine from '../../shared/item/PriceLine.vue';
+import ChanceEvidence from '#features/chance/ChanceEvidence.vue';
+import CatalogPrice from '#shared/components/CatalogPrice.vue';
+import ItemSidebar from '#shared/item/ItemSidebar.vue';
+import PriceLine from '#shared/item/PriceLine.vue';
 
 defineProps<{ rates: ExchangeRates | undefined }>();
 const emit = defineEmits<{ back: [] }>();
@@ -361,4 +361,4 @@ defineExpose({ focus: () => {
 </script>
 
 <style scoped src="./unique-catalog.css"></style>
-<style scoped src="../../shared/styles/slot-choices.css"></style>
+<style scoped src="#shared/styles/slot-choices.css"></style>

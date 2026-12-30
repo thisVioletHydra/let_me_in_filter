@@ -105,10 +105,10 @@
 </template>
 
 <script setup lang="ts">
-import type { Market } from '#market/snapshot';
+import type { Market } from '#market/snapshot.ts';
 import type { CraftNode } from './data/craft-trees.ts';
 
-import { extractItem } from '../../shared/studio/extractor.ts';
+import { extractItem } from '#shared/studio/extractor.ts';
 import { AlertTriangle, ChevronDown, ClipboardPaste, Copy, Diamond, ExternalLink, Scan, Share2, Star } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 import { craftTrees, khanda, khandaTree, physBases, physTree } from './data/craft-trees.ts';
@@ -119,7 +119,7 @@ import { sieves } from './sieves.ts';
 import { crossbow } from './crossbow.ts';
 import { targets } from './targets.ts';
 import { useRecipeLink } from './use-recipe-link.ts';
-import { readRecipe } from '../../app/router.ts';
+import { readRecipe } from '#app/router.ts';
 import { usePendingCraftStore } from './pending.ts';
 import { craftTrade, supportsWhite } from './trade.ts';
 import { essenceCrafts } from './essences.ts';
@@ -134,7 +134,7 @@ import CraftSieve from './CraftSieve.vue';
 import PhysLinks from './PhysLinks.vue';
 import crafts from './data/magic-crafts.json';
 import bases from './data/magic-bases.json';
-import TradeMark from '../../shared/components/TradeMark.vue';
+import TradeMark from '#shared/components/TradeMark.vue';
 
 const pendingCraft = usePendingCraftStore();
 

@@ -1,7 +1,7 @@
-import type { Drop } from '../../../shared/studio/drop-preview.ts';
+import type { Drop } from '#shared/studio/drop-preview.ts';
 
-import { previewDrop } from '../../../shared/studio/drop-preview.ts';
-import { parseFilter, tags } from '../../../filter/core/studio.ts';
+import { previewDrop } from '#shared/studio/drop-preview.ts';
+import { parseFilter, tags } from '#filter/core/studio.ts';
 
 import assert from 'node:assert/strict';
 import fsPromises from 'node:fs/promises';

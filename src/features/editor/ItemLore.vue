@@ -14,11 +14,11 @@
 </template>
 
 <script setup lang="ts">
-import type { ItemDescription } from '../../build/studio-descriptions.ts';
+import type { ItemDescription } from '#build/studio-descriptions.ts';
 
 import { computed, ref, watch } from 'vue';
 
-import ItemText from '../../shared/components/ItemText.vue';
+import ItemText from '#shared/components/ItemText.vue';
 
 const props = defineProps<{ info: ItemDescription, edge?: string }>();
 

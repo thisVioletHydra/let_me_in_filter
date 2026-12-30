@@ -1,5 +1,5 @@
 import { QueryClient } from '@tanstack/vue-query';
-import { readMarket } from '#market/snapshot';
+import { readMarket } from '#market/snapshot.ts';
 
 // One cache for what the screens download: the same file is not requested twice.
 // The release check (watch-release.ts) and the local editor API stay outside: they must always ask.

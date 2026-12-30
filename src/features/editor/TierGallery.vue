@@ -30,15 +30,15 @@
 </template>
 
 <script setup lang="ts">
-import type { Market } from '#market/snapshot';
-import type { TierItem } from '../../market/price-tiers.ts';
+import type { Market } from '#market/snapshot.ts';
+import type { TierItem } from '#market/price-tiers.ts';
 
 import { computed } from 'vue';
-import { command, rulePool } from '#filter/core/studio';
-import { findItemQuote } from '#market/economy';
-import { poolLabels } from '#market/tiers';
-import { paint, rgb } from '../../shared/studio/studio-look.ts';
-import { moneyIcons, priceParts } from '../../shared/studio/use-studio-prices.ts';
+import { command, rulePool } from '#filter/core/studio.ts';
+import { findItemQuote } from '#market/economy.ts';
+import { poolLabels } from '#market/tiers.ts';
+import { paint, rgb } from '#shared/studio/studio-look.ts';
+import { moneyIcons, priceParts } from '#shared/studio/use-studio-prices.ts';
 
 const props = defineProps<{
   items: TierItem[],

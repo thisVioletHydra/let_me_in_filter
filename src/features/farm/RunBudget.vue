@@ -32,16 +32,16 @@
   </section>
 </template>
 <script setup lang="ts">
-import type { ExchangeRates } from '#market/economy';
-import type { Market } from '../../market/snapshot.ts';
+import type { ExchangeRates } from '#market/economy.ts';
+import type { Market } from '#market/snapshot.ts';
 
 import { computed, inject, ref } from 'vue';
-import { items } from '../../shared/data/uniques.json';
-import { viewHref, viewPath } from '../../shared/catalog/catalog-route.ts';
+import { items } from '#shared/data/uniques.json';
+import { viewHref, viewPath } from '#shared/catalog/catalog-route.ts';
 
-import CatalogPrice from '../../shared/components/CatalogPrice.vue';
-import { itemContextKey } from '../../shared/peek/item-context.ts';
-import ItemText from '../../shared/components/ItemText.vue';
+import CatalogPrice from '#shared/components/CatalogPrice.vue';
+import { itemContextKey } from '#shared/peek/item-context.ts';
+import ItemText from '#shared/components/ItemText.vue';
 
 const props = defineProps<{
   example: string,

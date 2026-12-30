@@ -1,6 +1,6 @@
-import { previewDrop } from '../../../shared/studio/drop-preview.ts';
-import { parseFilter } from '../../../filter/core/studio.ts';
-import { renderFilter } from '../../../filter/render/render.ts';
+import { previewDrop } from '#shared/studio/drop-preview.ts';
+import { parseFilter } from '#filter/core/studio.ts';
+import { renderFilter } from '#filter/render/render.ts';
 
 import assert from 'node:assert/strict';
 import fsPromises from 'node:fs/promises';

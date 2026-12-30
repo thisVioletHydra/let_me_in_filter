@@ -1,6 +1,6 @@
 // What the window of bases shows and in which order.
 import type { Base } from './sim/data.ts';
-import { filterBases } from '../craft-bases/craft-bases.ts';
+import { filterBases } from '#features/craft-bases/craft-bases.ts';
 
 export function defence(base: Base): string {
   const stats = base.stats;

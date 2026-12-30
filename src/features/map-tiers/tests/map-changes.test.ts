@@ -1,9 +1,9 @@
-import type { Drop } from '../../../shared/studio/drop-preview.ts';
+import type { Drop } from '#shared/studio/drop-preview.ts';
 
-import { previewDrop } from '../../../shared/studio/drop-preview.ts';
+import { previewDrop } from '#shared/studio/drop-preview.ts';
 import { groupTarget, moveMapChange, saveMapChanges, setMapChange, useMapChangesStore, withMapChanges } from '../map-changes.ts';
-import { parseFilter, writeFilter } from '../../../filter/core/studio.ts';
-import { validateFilter } from '../../../filter/validation/validate.ts';
+import { parseFilter, writeFilter } from '#filter/core/studio.ts';
+import { validateFilter } from '#filter/validation/validate.ts';
 
 import assert from 'node:assert/strict';
 import test from 'node:test';

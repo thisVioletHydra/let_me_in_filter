@@ -1,13 +1,13 @@
 import type { Ref } from 'vue';
-import type { FilterDocument, Rule } from '#filter/core/studio';
-import type { TierItem } from '../../market/price-tiers.ts';
+import type { FilterDocument, Rule } from '#filter/core/studio.ts';
+import type { TierItem } from '#market/price-tiers.ts';
 
 import { parseLookup } from './extractor.ts';
 import { computed, ref } from 'vue';
-import { command, conditions, groupOf, marketGroup, parseFilter, rulePool, tags, writeFilter } from '#filter/core/studio';
-import { poolLabels } from '#market/tiers';
+import { command, conditions, groupOf, marketGroup, parseFilter, rulePool, tags, writeFilter } from '#filter/core/studio.ts';
+import { poolLabels } from '#market/tiers.ts';
 import { librarySections } from '../catalog/library-sections.ts';
-import { conditionalItem, statusTotals, usePriceTiers } from '../../market/price-tiers.ts';
+import { conditionalItem, statusTotals, usePriceTiers } from '#market/price-tiers.ts';
 
 export function useRuleLibrary(draft: Ref<FilterDocument>) {
   const navigation = ref(0);

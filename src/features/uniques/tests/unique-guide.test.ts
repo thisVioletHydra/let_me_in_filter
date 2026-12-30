@@ -1,5 +1,5 @@
-import { chanceStatus } from '../../chance/chance-evidence.ts';
-import { recipes } from '../../chance/chance-preset.ts';
+import { chanceStatus } from '#features/chance/chance-evidence.ts';
+import { recipes } from '#features/chance/chance-preset.ts';
 
 import assert from 'node:assert/strict';
 import fsPromises from 'node:fs/promises';

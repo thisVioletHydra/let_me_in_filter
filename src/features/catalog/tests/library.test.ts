@@ -1,5 +1,5 @@
-import { parseFilter } from '../../../filter/core/studio.ts';
-import { useRuleLibrary } from '../../../shared/studio/use-rule-library.ts';
+import { parseFilter } from '#filter/core/studio.ts';
+import { useRuleLibrary } from '#shared/studio/use-rule-library.ts';
 import { ref } from 'vue';
 
 import assert from 'node:assert/strict';

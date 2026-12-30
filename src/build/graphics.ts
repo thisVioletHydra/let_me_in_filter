@@ -1,12 +1,12 @@
 import type { Plugin } from 'vite';
 
-import { baseThumbnails } from '../features/crafting/base-thumbnails.ts';
+import { baseThumbnails } from '#features/crafting/base-thumbnails.ts';
 
 import sharp from 'sharp';
 import crypto from 'node:crypto';
 import fsPromises from 'node:fs/promises';
-import anoints from '../features/anoints/data/anointments.json' with { type: 'json' };
-import sockets from '../features/sockets/data/socket-bases.json' with { type: 'json' };
+import anoints from '#features/anoints/data/anointments.json' with { type: 'json' };
+import sockets from '#features/sockets/data/socket-bases.json' with { type: 'json' };
 
 const thumbnailsId = 'virtual:base-thumbnails';
 const moduleId = 'virtual:icon-sheets';

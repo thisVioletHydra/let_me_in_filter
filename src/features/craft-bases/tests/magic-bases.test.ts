@@ -1,12 +1,12 @@
-import type { Drop } from '../../../shared/studio/drop-preview.ts';
+import type { Drop } from '#shared/studio/drop-preview.ts';
 
 import { essenceCrafts } from '../essences.ts';
 import { margin, targets } from '../targets.ts';
 import { craftTrade } from '../trade.ts';
 import { craftProfit } from '../profit.ts';
-import { previewDrop } from '../../../shared/studio/drop-preview.ts';
-import { extractItem } from '../../../shared/studio/extractor.ts';
-import { parseFilter } from '../../../filter/core/studio.ts';
+import { previewDrop } from '#shared/studio/drop-preview.ts';
+import { extractItem } from '#shared/studio/extractor.ts';
+import { parseFilter } from '#filter/core/studio.ts';
 
 import bases from '../data/magic-bases.json' with { type: 'json' };
 import assert from 'node:assert/strict';

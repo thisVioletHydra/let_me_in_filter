@@ -1,11 +1,11 @@
 import type { FilterDocument, Rule } from '../core/studio.ts';
 
-import { socketLimit } from '../../features/crafting/sim/gear.ts';
+import { socketLimit } from '#features/crafting/sim/gear.ts';
 import { command, setCommand } from '../core/studio.ts';
 import { acceptsExactBase } from '../core/base-compatibility.ts';
 
-import craft from '../../features/crafting/data/craft-sim.json' with { type: 'json' };
-import uniques from '../../shared/data/uniques.json' with { type: 'json' };
+import craft from '#features/crafting/data/craft-sim.json' with { type: 'json' };
+import uniques from '#shared/data/uniques.json' with { type: 'json' };
 import baseTypes from '../data/poe2-base-types.json' with { type: 'json' };
 
 const classes = new Map(craft.bases.map(base => [base.name, base.cls]));

@@ -84,27 +84,27 @@
 </template>
 
 <script setup lang="ts">
-import type { ExchangeRates } from '#market/economy';
-import type { TierItem } from '../../market/price-tiers.ts';
-import type { CatalogItem } from '../../shared/catalog/catalog.ts';
+import type { ExchangeRates } from '#market/economy.ts';
+import type { TierItem } from '#market/price-tiers.ts';
+import type { CatalogItem } from '#shared/catalog/catalog.ts';
 
 import { ArrowRight, ListChecks, Search } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef, watch } from 'vue';
-import { items as prices, fetchedAt } from '../../shared/data/uniques.json';
+import { items as prices, fetchedAt } from '#shared/data/uniques.json';
 import { chanceStatus, evidence, reportFor } from './chance-evidence.ts';
-import { iconSources } from '../../shared/catalog/unique-art.ts';
-import { readItem } from '../../app/router.ts';
-import { slug } from '../../shared/catalog/slug.ts';
+import { iconSources } from '#shared/catalog/unique-art.ts';
+import { readItem } from '#app/router.ts';
+import { slug } from '#shared/catalog/slug.ts';
 import { expensiveBases, recipes, saveBases, selectedBases, topPrice } from './chance-preset.ts';
-import { itemLink } from '../../shared/catalog/catalog-route.ts';
+import { itemLink } from '#shared/catalog/catalog-route.ts';
 
-import guideData from '../../shared/data/unique-guide.json';
+import guideData from '#shared/data/unique-guide.json';
 import ChanceEvidence from './ChanceEvidence.vue';
-import { uniqueSource } from '../../shared/item/item-source.ts';
-import CatalogPrice from '../../shared/components/CatalogPrice.vue';
-import ItemSidebar from '../../shared/item/ItemSidebar.vue';
-import PriceLine from '../../shared/item/PriceLine.vue';
-import StatCard from '../../shared/components/StatCard.vue';
+import { uniqueSource } from '#shared/item/item-source.ts';
+import CatalogPrice from '#shared/components/CatalogPrice.vue';
+import ItemSidebar from '#shared/item/ItemSidebar.vue';
+import PriceLine from '#shared/item/PriceLine.vue';
+import StatCard from '#shared/components/StatCard.vue';
 
 const props = defineProps<{
   items: (CatalogItem & { price?: number })[],

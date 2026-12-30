@@ -1,6 +1,6 @@
-import { displayPrice } from '#market/economy';
-import { exchangeQuotes, keepMissing, readMarket } from '#market/snapshot';
-import { renderFilter } from '../../filter/render/render.ts';
+import { displayPrice } from '../economy.ts';
+import { exchangeQuotes, keepMissing, readMarket } from '../snapshot.ts';
+import { renderFilter } from '#filter/render/render.ts';
 
 import assert from 'node:assert/strict';
 import test from 'node:test';

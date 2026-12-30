@@ -59,9 +59,9 @@
 </template>
 
 <script setup lang="ts">
-import type { BaseRule } from '../../shared/studio/base-rules.ts';
+import type { BaseRule } from '#shared/studio/base-rules.ts';
 
-import { gearClasses, gearClassName, rarities } from '../../shared/studio/base-rules.ts';
+import { gearClasses, gearClassName, rarities } from '#shared/studio/base-rules.ts';
 
 // The form edits a draft. The panel saves it on «Применить».
 const rule = defineModel<BaseRule>({ required: true });

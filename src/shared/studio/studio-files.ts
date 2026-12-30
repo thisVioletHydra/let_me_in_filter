@@ -1,8 +1,8 @@
-import type { Market } from '#market/snapshot';
+import type { Market } from '#market/snapshot.ts';
 
-import { isRecord } from '../../market/is-record.ts';
-import { bootProgress } from '../../app/boot.ts';
-import { filterQuery, marketQuery, queryClient } from '../../app/queries.ts';
+import { isRecord } from '#market/is-record.ts';
+import { bootProgress } from '#app/boot.ts';
+import { filterQuery, marketQuery, queryClient } from '#app/queries.ts';
 
 type LocalFilter = {
   source: string,

@@ -17,8 +17,8 @@
 <script setup lang="ts">
 import { Layers, Map as MapIcon, Mountain } from 'lucide-vue-next';
 
-import data from '../tablets/data/tablet-mods.json';
-import ItemText from '../../shared/components/ItemText.vue';
+import data from '#features/tablets/data/tablet-mods.json';
+import ItemText from '#shared/components/ItemText.vue';
 import MasterCard from './MasterCard.vue';
 import SwitchGrid from './SwitchGrid.vue';
 

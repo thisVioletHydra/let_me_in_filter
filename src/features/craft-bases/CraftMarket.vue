@@ -21,12 +21,12 @@
 <script setup lang="ts">
 import type { CraftBase } from './trade.ts';
 
-import { craftPriced } from '../../shared/data/price-dates.ts';
+import { craftPriced } from '#shared/data/price-dates.ts';
 import { computed } from 'vue';
 import { div } from './materials.ts';
 import { craftTrade } from './trade.ts';
 
-import TradeMark from '../../shared/components/TradeMark.vue';
+import TradeMark from '#shared/components/TradeMark.vue';
 
 const props = defineProps<{
   base: CraftBase

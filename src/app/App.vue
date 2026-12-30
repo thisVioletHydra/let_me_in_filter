@@ -86,39 +86,39 @@
 </template>
 
 <script setup lang="ts">
-import type { TierItem } from '../market/price-tiers.ts';
-import type { FilterDocument } from '#filter/core/studio';
+import type { TierItem } from '#market/price-tiers.ts';
+import type { FilterDocument } from '#filter/core/studio.ts';
 
-import { parseFilter, tags } from '#filter/core/studio';
+import { parseFilter, tags } from '#filter/core/studio.ts';
 import { ArrowLeft, LayoutGrid, Search, SlidersHorizontal } from 'lucide-vue-next';
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, useTemplateRef, watch } from 'vue';
-import { useDropScene } from '../features/editor/use-drop-scene.ts';
-import { useRuleActions } from '../features/editor/use-rule-actions.ts';
-import { useRuleLibrary } from '../shared/studio/use-rule-library.ts';
-import { readStudioState, writeStudioState } from '../shared/studio/use-studio-state.ts';
-import { useStudioDocument } from '../shared/studio/use-studio-document.ts';
-import { useStudioPrices } from '../shared/studio/use-studio-prices.ts';
-import { findItemQuote } from '#market/economy';
+import { useDropScene } from '#features/editor/use-drop-scene.ts';
+import { useRuleActions } from '#features/editor/use-rule-actions.ts';
+import { useRuleLibrary } from '#shared/studio/use-rule-library.ts';
+import { readStudioState, writeStudioState } from '#shared/studio/use-studio-state.ts';
+import { useStudioDocument } from '#shared/studio/use-studio-document.ts';
+import { useStudioPrices } from '#shared/studio/use-studio-prices.ts';
+import { findItemQuote } from '#market/economy.ts';
 import { router } from './router.ts';
 import { bootDone } from './boot.ts';
-import { itemContextKey } from '../shared/peek/item-context.ts';
-import { uniqueChips } from '../shared/peek/unique-chips.ts';
-import { describedItems, itemInfo } from '../shared/catalog/studio-item-info.ts';
+import { itemContextKey } from '#shared/peek/item-context.ts';
+import { uniqueChips } from '#shared/peek/unique-chips.ts';
+import { describedItems, itemInfo } from '#shared/catalog/studio-item-info.ts';
 
 import ConfirmDialog from './ConfirmDialog.vue';
-import ItemPeek from '../shared/components/ItemPeek.vue';
-import ItemExtractor from '../features/editor/ItemExtractor.vue';
-import ItemCatalog from '../features/catalog/ItemCatalog.vue';
-import ItemEditorPanel from '../features/editor/ItemEditorPanel.vue';
-import MarketPricesDialog from '../features/editor/MarketPricesDialog.vue';
-import MinimapDialog from '../features/editor/MinimapDialog.vue';
-import RuleInspector from '../features/editor/RuleInspector.vue';
-import RuleLibraryPanel from '../features/editor/RuleLibraryPanel.vue';
+import ItemPeek from '#shared/components/ItemPeek.vue';
+import ItemExtractor from '#features/editor/ItemExtractor.vue';
+import ItemCatalog from '#features/catalog/ItemCatalog.vue';
+import ItemEditorPanel from '#features/editor/ItemEditorPanel.vue';
+import MarketPricesDialog from '#features/editor/MarketPricesDialog.vue';
+import MinimapDialog from '#features/editor/MinimapDialog.vue';
+import RuleInspector from '#features/editor/RuleInspector.vue';
+import RuleLibraryPanel from '#features/editor/RuleLibraryPanel.vue';
 import StudioNotices from './StudioNotices.vue';
 import StudioToolbar from './StudioToolbar.vue';
-import fallback from '../filter/data/originFilter.filter?raw';
-import SyntaxReport from '../features/editor/SyntaxReport.vue';
-import TierGallery from '../features/editor/TierGallery.vue';
+import fallback from '#filter/data/originFilter.filter?raw';
+import SyntaxReport from '#features/editor/SyntaxReport.vue';
+import TierGallery from '#features/editor/TierGallery.vue';
 
 const savedState = readStudioState();
 // A link to a section opens the catalog even if the editor was left open last time.

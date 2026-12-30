@@ -1,6 +1,6 @@
 import { earnings } from '../earnings.ts';
 import { defaultBases, filterBases, saveCraftBases, unpricedBases, withCraftBases } from '../craft-bases.ts';
-import { parseFilter, tags, writeFilter } from '../../../filter/core/studio.ts';
+import { parseFilter, tags, writeFilter } from '#filter/core/studio.ts';
 
 import assert from 'node:assert/strict';
 import fsPromises from 'node:fs/promises';

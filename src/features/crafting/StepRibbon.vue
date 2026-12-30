@@ -30,7 +30,7 @@ import { Eye, Gem } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 import type { GoalStep } from './sim/goal.ts';
-import ItemText from '../../shared/components/ItemText.vue';
+import ItemText from '#shared/components/ItemText.vue';
 
 const props = defineProps<{ steps: (GoalStep & { text: string })[], at: number, lost: boolean, spriteFor: (name: string) => string | undefined }>();
 const step = computed(() => props.steps[props.at]);

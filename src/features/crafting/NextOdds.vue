@@ -45,6 +45,10 @@ const bone = computed(() => {
 });
 
 const vial = computed(() => {
+  // With a mark already there the refusal speaks for itself.
+  if (props.item.mods.some(mod => mod.blood))
+    return undefined;
+
   const marks = marksFor(props.data, props.item.base, props.held).filter(mark => mark.level <= props.item.level);
 
   return { text: `Нажми на суффикс: его место займёт одна из ${marks.length} кровавых меток (наведи)`, title: marks.map(mark => mark.text.replaceAll('\n', ', ')).join('\n') };

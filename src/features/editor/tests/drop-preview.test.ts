@@ -1,5 +1,5 @@
-import { previewDrop, previewSound } from '../../../shared/studio/drop-preview.ts';
-import { command, parseFilter } from '../../../filter/core/studio.ts';
+import { previewDrop, previewSound } from '#shared/studio/drop-preview.ts';
+import { command, parseFilter } from '#filter/core/studio.ts';
 
 import assert from 'node:assert/strict';
 import test from 'node:test';

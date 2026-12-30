@@ -1,8 +1,8 @@
 import type { Ref } from 'vue';
-import type { Market } from '#market/snapshot';
+import type { Market } from '#market/snapshot.ts';
 
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { marketQuery, queryClient } from '../../app/queries.ts';
+import { marketQuery, queryClient } from '#app/queries.ts';
 
 // GitHub Pages runs at :13 and :43 UTC (.github/workflows/static.yml).
 const minute = 60_000;

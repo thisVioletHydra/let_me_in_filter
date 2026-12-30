@@ -1,5 +1,5 @@
-import { quiet, slowNetwork } from '../shared/quiet.ts';
-import { siteBase } from '../i18n/locale.ts';
+import { quiet, slowNetwork } from '#shared/quiet.ts';
+import { siteBase } from '#i18n/locale.ts';
 import { queryClient } from './queries.ts';
 
 type Job = { folder: string, url: string, files?: [string, number][] };

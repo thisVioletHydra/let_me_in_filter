@@ -1,10 +1,10 @@
 import type { Ref } from 'vue';
-import type { FilterDocument } from '#filter/core/studio';
+import type { FilterDocument } from '#filter/core/studio.ts';
 import type { Notify } from './use-studio-document.ts';
 
 import { ref } from 'vue';
-import { writeFilter } from '#filter/core/studio';
-import { saveMapChanges } from '../../features/map-tiers/map-changes.ts';
+import { writeFilter } from '#filter/core/studio.ts';
+import { saveMapChanges } from '#features/map-tiers/map-changes.ts';
 import { saveBaseRules } from './base-rules.ts';
 import { applySettings, clearSettings, diffSettings, readSettings, writeSettings } from './user-settings.ts';
 

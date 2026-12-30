@@ -1,8 +1,8 @@
 // `pnpm studio:craft-sim` rebuilds the emulator data: bases, modifier pools and augments from repoe-fork,
 // essence and alloy effects from the committed item descriptions.
-import descriptions from '../../shared/data/item-descriptions.en.json';
-import russian from '../../shared/data/item-descriptions.ru.json';
-import baseNames from '../../shared/data/base-names.ru.json';
+import descriptions from '#shared/data/item-descriptions.en.json';
+import russian from '#shared/data/item-descriptions.ru.json';
+import baseNames from '#shared/data/base-names.ru.json';
 
 import fsPromises from 'node:fs/promises';
 

@@ -26,7 +26,7 @@
 import { computed, inject, nextTick, shallowRef, useTemplateRef, watch } from 'vue';
 import { itemLines, itemUsage } from '../catalog/item-card.ts';
 import { itemInfo, itemInfoEn } from '../catalog/studio-item-info.ts';
-import { fits } from '../../features/crafting/sim/data.ts';
+import { fits } from '#features/crafting/sim/data.ts';
 import { kindsRu, targetsRu } from '../peek/augment-words.ts';
 import type { AugmentText } from '../peek/augment-words.ts';
 import { itemContextKey } from '../peek/item-context.ts';
@@ -83,7 +83,7 @@ function commonPeek(name: string) {
 const augments = shallowRef<Record<string, AugmentText | undefined>>();
 watch(shown, (current) => {
   if (current && augments.value === undefined)
-    void import('../../features/crafting/data/augment-texts.json').then((loaded) => {
+    void import('#features/crafting/data/augment-texts.json').then((loaded) => {
       augments.value = loaded.default;
     }).catch(() => undefined);
 });

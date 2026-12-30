@@ -54,18 +54,18 @@
 
 <script setup lang="ts">
 import { useQuery } from '@tanstack/vue-query';
-import { marketQuery } from '../../app/queries.ts';
+import { marketQuery } from '#app/queries.ts';
 import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, Flame, ThumbsUp, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
-import { approximatePrice, roundShort } from '../../shared/studio/approximate-price.ts';
+import { approximatePrice, roundShort } from '#shared/studio/approximate-price.ts';
 import meta from './data/gem-meta.json';
 import { gemBase, gemDate, gemLiked, gemSellers, gemTimes, gemTrade, gemVariants, gemWanted, topGems } from './gem-prices.ts';
 import type { GemKind, GemPrice, GemRow } from './gem-prices.ts';
-import SheetIcon from '../../shared/components/SheetIcon.vue';
-import ModTerm from '../../shared/components/ModTerm.vue';
-import Money from '../../shared/components/Money.vue';
-import TradeMark from '../../shared/components/TradeMark.vue';
+import SheetIcon from '#shared/components/SheetIcon.vue';
+import ModTerm from '#shared/components/ModTerm.vue';
+import Money from '#shared/components/Money.vue';
+import TradeMark from '#shared/components/TradeMark.vue';
 
 const emit = defineEmits<{ back: [] }>();
 // The address names the tab: /skill-gems or /skill-gems/spirit.

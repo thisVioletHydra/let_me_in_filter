@@ -1,6 +1,6 @@
 // MCP-сервер (stdio) с правилами крафта PoE 2. В сеть не ходит: всё из src/features/crafting/data.
-import type { CraftData } from '../../src/features/crafting/sim/data.ts';
-import { fits } from '../../src/features/crafting/sim/data.ts';
+import type { CraftData } from '#features/crafting/sim/data.ts';
+import { fits } from '#features/crafting/sim/data.ts';
 import { serve } from '../mcp-stdio.ts';
 import { checkCraft, findBase } from './check.ts';
 import type { Step, Verdict } from './check.ts';

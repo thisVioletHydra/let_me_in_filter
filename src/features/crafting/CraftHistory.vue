@@ -28,9 +28,9 @@
 import { History } from 'lucide-vue-next';
 import { computed } from 'vue';
 
-import LevelChart from '../level/LevelChart.vue';
-import Money from '../../shared/components/Money.vue';
-import TradeMark from '../../shared/components/TradeMark.vue';
+import LevelChart from '#features/level/LevelChart.vue';
+import Money from '#shared/components/Money.vue';
+import TradeMark from '#shared/components/TradeMark.vue';
 import { amount } from './craft-bill.ts';
 
 const props = defineProps<{

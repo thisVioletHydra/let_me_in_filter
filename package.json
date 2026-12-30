@@ -55,7 +55,13 @@
     "vue-tsc": "3.4.2"
   },
   "imports": {
-    "#filter/*": "./src/filter/*.ts",
-    "#market/*": "./src/market/*.ts"
+    "#app/*": "./src/app/*",
+    "#shared/*": "./src/shared/*",
+    "#features/*": "./src/features/*",
+    "#filter/*": "./src/filter/*",
+    "#market/*": "./src/market/*",
+    "#i18n/*": "./src/i18n/*",
+    "#build/*": "./src/build/*",
+    "#assets/*": "./src/assets/*"
   }
 }

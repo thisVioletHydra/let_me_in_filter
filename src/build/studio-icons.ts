@@ -1,5 +1,5 @@
-import { isRecord } from '../market/is-record.ts';
-import { fetchMarket } from '#market/snapshot';
+import { isRecord } from '#market/is-record.ts';
+import { fetchMarket } from '#market/snapshot.ts';
 
 import fsPromises from 'node:fs/promises';
 import path from 'node:path';

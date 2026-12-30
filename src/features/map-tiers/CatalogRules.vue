@@ -23,14 +23,14 @@
 </template>
 
 <script setup lang="ts">
-import type { Rule } from '#filter/core/studio';
-import type { useRuleLibrary } from '../../shared/studio/use-rule-library.ts';
-import type { TierItem } from '../../market/price-tiers.ts';
-import type { CatalogItem } from '../../shared/catalog/catalog.ts';
+import type { Rule } from '#filter/core/studio.ts';
+import type { useRuleLibrary } from '#shared/studio/use-rule-library.ts';
+import type { TierItem } from '#market/price-tiers.ts';
+import type { CatalogItem } from '#shared/catalog/catalog.ts';
 
 import { computed } from 'vue';
 import { Pencil } from 'lucide-vue-next';
-import { labelStyle } from '../../shared/studio/studio-look.ts';
+import { labelStyle } from '#shared/studio/studio-look.ts';
 
 const props = defineProps<{
   item: CatalogItem,

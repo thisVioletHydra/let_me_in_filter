@@ -24,25 +24,25 @@
 </template>
 
 <script setup lang="ts">
-import type { ExchangeRates } from '#market/economy';
-import type { Rule } from '#filter/core/studio';
-import type { Market } from '#market/snapshot';
-import type { TierItem } from '../../market/price-tiers.ts';
-import type { useRuleLibrary } from '../../shared/studio/use-rule-library.ts';
-import type { CatalogItem } from '../../shared/catalog/catalog.ts';
+import type { ExchangeRates } from '#market/economy.ts';
+import type { Rule } from '#filter/core/studio.ts';
+import type { Market } from '#market/snapshot.ts';
+import type { TierItem } from '#market/price-tiers.ts';
+import type { useRuleLibrary } from '#shared/studio/use-rule-library.ts';
+import type { CatalogItem } from '#shared/catalog/catalog.ts';
 
 import { Star } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
-import { exchangeKey } from '#market/exchange';
-import { useExchange } from '../../shared/studio/use-exchange.ts';
-import { itemLink } from '../../shared/catalog/catalog-route.ts';
-import { catalogPrice, gemLevel, mechanics, searchTerms } from '../../shared/catalog/catalog.ts';
-import { itemFacts, itemLines, itemUsage } from '../../shared/catalog/item-card.ts';
-import { itemSource } from '../../shared/item/item-source.ts';
+import { exchangeKey } from '#market/exchange.ts';
+import { useExchange } from '#shared/studio/use-exchange.ts';
+import { itemLink } from '#shared/catalog/catalog-route.ts';
+import { catalogPrice, gemLevel, mechanics, searchTerms } from '#shared/catalog/catalog.ts';
+import { itemFacts, itemLines, itemUsage } from '#shared/catalog/item-card.ts';
+import { itemSource } from '#shared/item/item-source.ts';
 
-import ItemSidebar from '../../shared/item/ItemSidebar.vue';
-import PriceLine from '../../shared/item/PriceLine.vue';
-import CatalogRules from '../map-tiers/CatalogRules.vue';
+import ItemSidebar from '#shared/item/ItemSidebar.vue';
+import PriceLine from '#shared/item/PriceLine.vue';
+import CatalogRules from '#features/map-tiers/CatalogRules.vue';
 import ItemCrumbs from './ItemCrumbs.vue';
 
 const props = defineProps<{

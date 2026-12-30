@@ -1,4 +1,4 @@
-import type { ItemDescription } from '../../build/studio-descriptions.ts';
+import type { ItemDescription } from '#build/studio-descriptions.ts';
 
 import { shallowRef } from 'vue';
 

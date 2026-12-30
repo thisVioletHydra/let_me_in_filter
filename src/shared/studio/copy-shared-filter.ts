@@ -1,9 +1,9 @@
 import type { Notify } from './use-studio-document.ts';
 
-import { parseFilter, writeFilter } from '#filter/core/studio';
-import { checkFilter } from '#filter/validation/validate';
-import { withChancePreset } from '../../features/chance/chance-preset.ts';
-import { withCraftBases } from '../../features/craft-bases/craft-bases.ts';
+import { parseFilter, writeFilter } from '#filter/core/studio.ts';
+import { checkFilter } from '#filter/validation/validate.ts';
+import { withChancePreset } from '#features/chance/chance-preset.ts';
+import { withCraftBases } from '#features/craft-bases/craft-bases.ts';
 import { readPublishedFilter } from './studio-files.ts';
 
 import commit from 'virtual:studio-commit';

@@ -6,10 +6,10 @@
 </template>
 
 <script setup lang="ts">
-import type { ExchangeRates } from '#market/economy';
+import type { ExchangeRates } from '#market/economy.ts';
 
 import { computed } from 'vue';
-import { displayPrice } from '#market/economy';
+import { displayPrice } from '#market/economy.ts';
 import { formatPrice, priceParts } from '../studio/use-studio-prices.ts';
 
 import Money from './Money.vue';

@@ -1,9 +1,9 @@
 import type { Ref } from 'vue';
 
 import { watch } from 'vue';
-import { readRecipe, router } from '../../app/router.ts';
-import { craftPath, viewUrl } from '../../shared/catalog/catalog-route.ts';
-import { slug } from '../../shared/catalog/slug.ts';
+import { readRecipe, router } from '#app/router.ts';
+import { craftPath, viewUrl } from '#shared/catalog/catalog-route.ts';
+import { slug } from '#shared/catalog/slug.ts';
 
 type RecipeView<Way extends string> = {
   current: Ref<string>

@@ -1,11 +1,11 @@
 import type { Ref } from 'vue';
-import type { FilterDocument, Rule } from '#filter/core/studio';
-import type { useRuleLibrary } from '../../shared/studio/use-rule-library.ts';
-import type { Notify } from '../../shared/studio/use-studio-document.ts';
+import type { FilterDocument, Rule } from '#filter/core/studio.ts';
+import type { useRuleLibrary } from '#shared/studio/use-rule-library.ts';
+import type { Notify } from '#shared/studio/use-studio-document.ts';
 
 import { computed, ref } from 'vue';
-import { command, conditions, groupOf, rulePool, setCommand, setConditions } from '#filter/core/studio';
-import { colorFields, rgb } from '../../shared/studio/studio-look.ts';
+import { command, conditions, groupOf, rulePool, setCommand, setConditions } from '#filter/core/studio.ts';
+import { colorFields, rgb } from '#shared/studio/studio-look.ts';
 
 type RuleActionsOptions = {
   draft: Ref<FilterDocument>,

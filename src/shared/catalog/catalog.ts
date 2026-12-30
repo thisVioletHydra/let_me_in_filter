@@ -1,11 +1,11 @@
-import type { Rule } from '#filter/core/studio';
-import type { ItemDescription } from '../../build/studio-descriptions.ts';
-import type { Market } from '#market/snapshot';
+import type { Rule } from '#filter/core/studio.ts';
+import type { ItemDescription } from '#build/studio-descriptions.ts';
+import type { Market } from '#market/snapshot.ts';
 
-import { findItemQuote } from '#market/economy';
-import { command, groupOf, rulePool, tags } from '#filter/core/studio';
-import { currencyPool } from '#market/currency';
-import { poolLabels } from '#market/tiers';
+import { findItemQuote } from '#market/economy.ts';
+import { command, groupOf, rulePool, tags } from '#filter/core/studio.ts';
+import { currencyPool } from '#market/currency.ts';
+import { poolLabels } from '#market/tiers.ts';
 import { librarySections } from './library-sections.ts';
 import { describedItems, itemInfo, itemInfoEn } from './studio-item-info.ts';
 

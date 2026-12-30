@@ -1,7 +1,7 @@
 import type { Browser, Page } from 'playwright-core';
 
 import { chromium } from 'playwright-core';
-import { slug } from '../shared/catalog/slug.ts';
+import { slug } from '#shared/catalog/slug.ts';
 
 import fsPromises from 'node:fs/promises';
 import path from 'node:path';

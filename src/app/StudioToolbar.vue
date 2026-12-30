@@ -81,15 +81,15 @@
 
 <script setup lang="ts">
 import { storeToRefs } from 'pinia';
-import type { useStudioDocument } from '../shared/studio/use-studio-document.ts';
-import type { useStudioPrices } from '../shared/studio/use-studio-prices.ts';
+import type { useStudioDocument } from '#shared/studio/use-studio-document.ts';
+import type { useStudioPrices } from '#shared/studio/use-studio-prices.ts';
 
 import { BellPlus, ClipboardCopy, Download, Menu, MonitorDown, RotateCcw, Upload } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { useMapChangesStore } from '../features/map-tiers/map-changes.ts';
-import { useBaseRulesStore } from '../shared/studio/base-rules.ts';
-import { formatPrice, moneyIcons } from '../shared/studio/use-studio-prices.ts';
-import { expeditionWindowsUrl, followUrl } from '../shared/catalog/public-links.ts';
+import { useMapChangesStore } from '#features/map-tiers/map-changes.ts';
+import { useBaseRulesStore } from '#shared/studio/base-rules.ts';
+import { formatPrice, moneyIcons } from '#shared/studio/use-studio-prices.ts';
+import { expeditionWindowsUrl, followUrl } from '#shared/catalog/public-links.ts';
 
 const { changes: mapChanges } = storeToRefs(useMapChangesStore());
 const { rules: baseRules } = storeToRefs(useBaseRulesStore());

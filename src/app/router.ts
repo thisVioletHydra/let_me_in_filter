@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router';
-import { craftGroup, pathFromHash } from '../shared/catalog/catalog-route.ts';
-import { siteBase } from '../i18n/locale.ts';
+import { craftGroup, pathFromHash } from '#shared/catalog/catalog-route.ts';
+import { siteBase } from '#i18n/locale.ts';
 
 // Разделы переключает сам каталог по адресу, поэтому у маршрутов нет своих страниц.
 const component = { render: () => null };

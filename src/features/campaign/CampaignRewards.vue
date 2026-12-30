@@ -30,8 +30,8 @@
 import { computed } from 'vue';
 
 import data from './data/campaign-rewards.json';
-import { useStoredSet } from '../../shared/studio/use-stored-set.ts';
-import ModTerm from '../../shared/components/ModTerm.vue';
+import { useStoredSet } from '#shared/studio/use-stored-set.ts';
+import ModTerm from '#shared/components/ModTerm.vue';
 
 const emit = defineEmits<{ back: [] }>();
 const { picked, toggle, clear } = useStoredSet('loot.campaign-rewards', []);
@@ -40,4 +40,4 @@ const total = ids.length;
 const done = computed(() => ids.filter(id => picked.value.has(id)).length);
 </script>
 
-<style scoped src="../../shared/styles/checklist.css"></style>
+<style scoped src="#shared/styles/checklist.css"></style>

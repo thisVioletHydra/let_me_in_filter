@@ -1,8 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
 
-import { validateFilter } from '#filter/validation/validate';
-import { readMarket } from '#market/snapshot';
+import { validateFilter } from '#filter/validation/validate.ts';
+import { readMarket } from '#market/snapshot.ts';
 
 import crypto from 'node:crypto';
 import fsPromises from 'node:fs/promises';

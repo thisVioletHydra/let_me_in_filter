@@ -2,10 +2,10 @@ import type { useStudioDocument } from './use-studio-document.ts';
 
 import { computed } from 'vue';
 
-import chaosIcon from '../../assets/money/Chaos.webp';
-import divineIcon from '../../assets/money/Divine.webp';
-import exaltedIcon from '../../assets/money/Exalted.webp';
-import mirrorIcon from '../../assets/money/Mirror.webp';
+import chaosIcon from '#assets/money/Chaos.webp';
+import divineIcon from '#assets/money/Divine.webp';
+import exaltedIcon from '#assets/money/Exalted.webp';
+import mirrorIcon from '#assets/money/Mirror.webp';
 
 // Never print three digits after the comma: in Russian «6,524» reads as six thousand.
 const priceFormats = [

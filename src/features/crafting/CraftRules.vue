@@ -30,7 +30,7 @@
 <script setup lang="ts">
 import data from './data/craft-rules.json';
 
-import ItemText from '../../shared/components/ItemText.vue';
+import ItemText from '#shared/components/ItemText.vue';
 import CraftOdds from './CraftOdds.vue';
 
 const emit = defineEmits<{ back: [] }>();

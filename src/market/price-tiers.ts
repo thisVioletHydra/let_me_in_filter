@@ -1,8 +1,8 @@
 import type { ComputedRef, Ref } from 'vue';
-import type { FilterDocument, Rule } from '#filter/core/studio';
+import type { FilterDocument, Rule } from '#filter/core/studio.ts';
 
 import { computed, ref } from 'vue';
-import { marketGroup, tags } from '#filter/core/studio';
+import { marketGroup, tags } from '#filter/core/studio.ts';
 
 // Placeholder for rules that match by conditions only, never a real base type.
 export const conditionalItem = 'Предмет по условиям';

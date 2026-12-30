@@ -1,5 +1,5 @@
-import type { Quote } from '#market/snapshot';
-import type { marketPools } from '#market/tiers';
+import type { Quote } from './snapshot.ts';
+import type { marketPools } from './tiers.ts';
 
 type Pools = ReturnType<typeof marketPools>;
 

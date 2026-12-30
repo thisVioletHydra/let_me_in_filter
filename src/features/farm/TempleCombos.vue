@@ -47,10 +47,10 @@ import { Hand } from 'lucide-vue-next';
 import { computed, inject } from 'vue';
 import combos from './data/temple-combos.json';
 
-import CatalogPrice from '../../shared/components/CatalogPrice.vue';
-import { itemContextKey } from '../../shared/peek/item-context.ts';
-import ItemText from '../../shared/components/ItemText.vue';
-import ModTerm from '../../shared/components/ModTerm.vue';
+import CatalogPrice from '#shared/components/CatalogPrice.vue';
+import { itemContextKey } from '#shared/peek/item-context.ts';
+import ItemText from '#shared/components/ItemText.vue';
+import ModTerm from '#shared/components/ModTerm.vue';
 
 const ctx = inject(itemContextKey, null);
 const rooms: Record<string, { icon: string, ru: string }> = combos.rooms;

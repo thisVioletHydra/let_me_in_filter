@@ -10,8 +10,8 @@
 </template>
 
 <script setup lang="ts">
-import type { ExchangeRates } from '#market/economy';
-import type { Traded } from '#market/exchange';
+import type { ExchangeRates } from '#market/economy.ts';
+import type { Traded } from '#market/exchange.ts';
 
 import { computed } from 'vue';
 

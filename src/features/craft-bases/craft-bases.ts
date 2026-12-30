@@ -1,9 +1,9 @@
-import type { FilterDocument, Rule } from '../../filter/core/studio.ts';
+import type { FilterDocument, Rule } from '#filter/core/studio.ts';
 
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import { pinia } from '../../shared/pinia.ts';
-import { tags } from '../../filter/core/studio.ts';
+import { pinia } from '#shared/pinia.ts';
+import { tags } from '#filter/core/studio.ts';
 import { earnings } from './earnings.ts';
 
 // A visitor's own choice of craft highlights. The key must survive site updates.

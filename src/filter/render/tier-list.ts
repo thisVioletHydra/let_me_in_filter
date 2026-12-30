@@ -1,4 +1,4 @@
-import type { tiers } from '#market/tiers';
+import type { tiers } from '#market/tiers.ts';
 
 const listExchange = {
   SSS: {

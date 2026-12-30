@@ -1,9 +1,9 @@
-import type { Drop } from '../../../shared/studio/drop-preview.ts';
+import type { Drop } from '#shared/studio/drop-preview.ts';
 
 import { extraSockets } from '../extra-sockets.ts';
-import { previewDrop } from '../../../shared/studio/drop-preview.ts';
-import { withUniqueSockets } from '../../../filter/render/unique-sockets.ts';
-import { command, parseFilter, tags } from '../../../filter/core/studio.ts';
+import { previewDrop } from '#shared/studio/drop-preview.ts';
+import { withUniqueSockets } from '#filter/render/unique-sockets.ts';
+import { command, parseFilter, tags } from '#filter/core/studio.ts';
 
 import prices from '../data/socket-prices.json' with { type: 'json' };
 import assert from 'node:assert/strict';

@@ -1,5 +1,5 @@
-import { findItemQuote, makeEconomy } from '#market/economy';
-import { marketPools, pooledTier, tierQuotes } from '#market/tiers';
+import { findItemQuote, makeEconomy } from '../economy.ts';
+import { marketPools, pooledTier, tierQuotes } from '../tiers.ts';
 
 import assert from 'node:assert/strict';
 import test from 'node:test';

@@ -1,6 +1,6 @@
-import type { Rule } from '#filter/core/studio';
+import type { Rule } from '#filter/core/studio.ts';
 
-import { command } from '#filter/core/studio';
+import { command } from '#filter/core/studio.ts';
 
 export const gameColors = {
   Red: '#ea594d',

@@ -1,4 +1,4 @@
-import { fetchMarket, keepMissing, readMarket } from '#market/snapshot';
+import { fetchMarket, keepMissing, readMarket } from '#market/snapshot.ts';
 import { publishFilter } from './render/publish.ts';
 import { validateFilter } from './validation/validate.ts';
 

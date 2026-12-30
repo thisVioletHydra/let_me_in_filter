@@ -87,7 +87,7 @@
 </template>
 
 <script setup lang="ts">
-import type { ExchangeRates } from '#market/economy';
+import type { ExchangeRates } from '#market/economy.ts';
 import type { Mod } from './kulemak.ts';
 
 import { computed, ref, shallowRef, watch } from 'vue';

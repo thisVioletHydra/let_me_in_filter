@@ -17,15 +17,15 @@
 </template>
 
 <script setup lang="ts">
-import type { Rule } from '#filter/core/studio';
-import type { extractItem } from '../../shared/studio/extractor.ts';
+import type { Rule } from '#filter/core/studio.ts';
+import type { extractItem } from '#shared/studio/extractor.ts';
 
 import { computed } from 'vue';
-import { usePendingCraftStore } from '../craft-bases/pending.ts';
-import { targets } from '../craft-bases/targets.ts';
+import { usePendingCraftStore } from '#features/craft-bases/pending.ts';
+import { targets } from '#features/craft-bases/targets.ts';
 
-import bases from '../craft-bases/data/magic-bases.json';
-import TradeMark from '../../shared/components/TradeMark.vue';
+import bases from '#features/craft-bases/data/magic-bases.json';
+import TradeMark from '#shared/components/TradeMark.vue';
 
 const pendingCraft = usePendingCraftStore();
 

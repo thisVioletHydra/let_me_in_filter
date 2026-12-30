@@ -12,7 +12,7 @@
 <script setup lang="ts">
 import type { Purchase } from './purchase-link.ts';
 
-import ItemText from '../../shared/components/ItemText.vue';
+import ItemText from '#shared/components/ItemText.vue';
 import TradeButtons from './TradeButtons.vue';
 
 defineProps<{ number: number, step: string | { heading: string, text: string, buy?: Purchase[] }, league?: string }>();

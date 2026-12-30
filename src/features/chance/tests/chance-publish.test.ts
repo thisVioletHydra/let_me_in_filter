@@ -1,8 +1,8 @@
-import { readMarket } from '#market/snapshot';
+import { readMarket } from '#market/snapshot.ts';
 import { recipes, selectedBases, topPrice } from '../chance-preset.ts';
-import { previewDrop } from '../../../shared/studio/drop-preview.ts';
-import { publishFilter } from '../../../filter/render/publish.ts';
-import { parseFilter } from '../../../filter/core/studio.ts';
+import { previewDrop } from '#shared/studio/drop-preview.ts';
+import { publishFilter } from '#filter/render/publish.ts';
+import { parseFilter } from '#filter/core/studio.ts';
 
 import assert from 'node:assert/strict';
 import fsPromises from 'node:fs/promises';

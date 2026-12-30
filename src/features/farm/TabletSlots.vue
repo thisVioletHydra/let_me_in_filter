@@ -18,9 +18,9 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import ItemText from '../../shared/components/ItemText.vue';
-import ModTerm from '../../shared/components/ModTerm.vue';
-import TradeMark from '../../shared/components/TradeMark.vue';
+import ItemText from '#shared/components/ItemText.vue';
+import ModTerm from '#shared/components/ModTerm.vue';
+import TradeMark from '#shared/components/TradeMark.vue';
 import { purchaseLink } from './purchase-link.ts';
 
 type Tablet = { type: string, name?: string, count: number, mods: { en: string, ru: string }[], stats?: number[] };

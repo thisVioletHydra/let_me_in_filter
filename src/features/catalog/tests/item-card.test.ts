@@ -1,4 +1,4 @@
-import { alignLines, itemFacts, itemLines, itemUsage } from '../../../shared/catalog/item-card.ts';
+import { alignLines, itemFacts, itemLines, itemUsage } from '#shared/catalog/item-card.ts';
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
