@@ -1,23 +1,26 @@
 <template>
-  <!-- The choice stands outside the card, so the whole item stays in sight while choosing. -->
-  <div class="slot">
-    <div class="reveal" role="group" aria-label="Выбери свойство">
+  <!-- A window beside the card: the item stays lit, the rest waits until a modifier is chosen. -->
+  <dialog ref="dialog" class="reveal" closedby="none" aria-label="Выбери свойство" tabindex="-1" @cancel.prevent @close="show" @keydown="keys">
+    <div class="shade" aria-hidden="true" :style="hole" />
+    <div class="window" :style="place">
       <header>
         <span>Выбери свойство</span>
-        <button v-if="echo" type="button" class="again" data-peek="Omen of Abyssal Echoes" @click="emit('again')"><RefreshCw :size="12" /> Перебросить <em>Abyssal Echoes</em></button>
+        <button v-if="echo" type="button" class="again" title="Omen of Abyssal Echoes" @click="again"><RefreshCw :size="12" /> Перебросить <em>Abyssal Echoes</em></button>
       </header>
-      <button v-for="(option, index) in options" :key="index" type="button" class="option" @click="emit('take', index)"
+      <button v-for="(option, index) in options" :key="index" type="button" class="option" :aria-keyshortcuts="String(index + 1)" @click="emit('take', index)"
         @pointerenter="emit('peek', option)" @pointerleave="emit('peek')" @focus="emit('peek', option)" @blur="emit('peek')">
         <ModTier :data="data" :item="item" :mod="option" />
-        <span class="words"><span class="en">{{ modText(item, option) }}</span><span v-if="option.ru" class="ru">{{ modText(item, option, option.ru ?? '') }}</span></span>
+        <span class="words"><span class="en">{{ modText(item, option) }}</span><span v-if="option.ru" class="ru">{{ modText(item, option, option.ru) }}</span></span>
+        <kbd aria-hidden="true">{{ index + 1 }}</kbd>
       </button>
     </div>
-  </div>
+  </dialog>
 </template>
 
 <script setup lang="ts">
-// The three choices of the Well of Souls.
+// The three choices of the Well of Souls. Once opened, one of them has to be taken.
 import { RefreshCw } from 'lucide-vue-next';
+import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
 
 import ModTier from './ModTier.vue';
 import { modText } from './sim/item.ts';
@@ -25,25 +28,85 @@ import { modText } from './sim/item.ts';
 import type { CraftData } from './sim/data.ts';
 import type { Item, Mod } from './sim/item.ts';
 
-defineProps<{ data: CraftData, item: Item, options: Mod[], echo: boolean }>();
+const props = defineProps<{ data: CraftData, item: Item, options: Mod[], echo: boolean, anchor: HTMLElement | null }>();
 const emit = defineEmits<{ take: [index: number], again: [], peek: [option?: Mod] }>();
+const dialog = useTemplateRef<HTMLDialogElement>('dialog');
+const hole = ref<Record<string, string>>({});
+const place = ref<Record<string, string>>({});
+const width = 340;
+const gap = 12;
+
+// Right of the card, where the omens are; left of it when the screen ends; a bottom sheet on a phone.
+function locate(): void {
+  const box = props.anchor?.getBoundingClientRect();
+  if (box === undefined)
+    return;
+  hole.value = { top: `${box.top}px`, left: `${box.left}px`, width: `${box.width}px`, height: `${box.height}px` };
+  if (window.innerWidth <= 760) {
+    place.value = { right: '8px', bottom: '8px', left: '8px' };
+
+    return;
+  }
+  const right = window.innerWidth - box.right - gap * 2;
+  const room = right >= 260 ? right : box.left - gap * 2;
+  const own = Math.min(width, room);
+  const left = right >= 260 ? box.right + gap : box.left - gap - own;
+  place.value = { top: `${Math.max(8, box.top)}px`, left: `${left}px`, width: `${own}px` };
+}
+
+// Escape does not close it, and if the browser closes it anyway it opens again.
+function show(): void {
+  if (dialog.value?.isConnected && !dialog.value.open)
+    dialog.value.showModal();
+}
+
+function keys(event: KeyboardEvent): void {
+  if (event.key === 'Escape')
+    event.preventDefault();
+  dialog.value?.querySelectorAll<HTMLButtonElement>('.option')[Number(event.key) - 1]?.focus();
+}
+
+function again(): void {
+  emit('peek');
+  emit('again');
+  dialog.value?.focus();
+}
+
+onMounted(() => {
+  // A phone has the card above the sheet only if the card is at the top of the screen.
+  if (window.innerWidth <= 760)
+    props.anchor?.scrollIntoView({ block: 'start' });
+  show();
+  dialog.value?.focus();
+  locate();
+  window.addEventListener('resize', locate);
+  window.addEventListener('scroll', locate, true);
+});
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', locate);
+  window.removeEventListener('scroll', locate, true);
+});
 </script>
 
 <style scoped>
-/* Takes no room of its own: it lies over what is below the card, and nothing jumps. */
-.slot { position: relative; z-index: 3; height: 0; }
-.reveal { position: absolute; top: 6px; right: 0; left: 0; display: grid; gap: 4px; padding: 6px; border: 1px solid #8fe08f66; border-radius: 14px; background: var(--panel); box-shadow: 0 12px 28px #000b; }
-header { display: flex; justify-content: space-between; align-items: center; height: 22px; padding: 0 4px; color: #8fe08f; font-size: 12.5px; font-weight: 700; }
+.reveal { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: transparent; color: var(--text); outline: none; }
+.reveal::backdrop { background: transparent; }
+/* The dark is the shadow of a hole cut where the card lies. */
+.shade { position: fixed; border-radius: 16px; box-shadow: 0 0 0 200vmax #000b; pointer-events: none; }
+.window { position: fixed; display: grid; gap: 6px; padding: 10px; border: 1px solid #8fe08f66; border-radius: 16px; background: var(--panel); box-shadow: 0 18px 40px #000c; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px; min-height: 26px; padding: 0 4px; color: #8fe08f; font-size: 14px; font-weight: 700; }
 button { font: inherit; color: inherit; border: 1px solid var(--stroke); border-radius: 10px; background: var(--card); cursor: pointer; }
-.again { display: inline-flex; align-items: center; gap: 5px; height: 22px; padding: 0 8px; color: var(--muted); font-size: 11.5px; font-weight: 400; }
+.again { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; color: var(--muted); font-size: 12px; font-weight: 400; }
 .again em { color: #8fe08f; font-style: normal; }
-.option { display: grid; grid-template-columns: 30px minmax(0, 1fr) 76px; align-items: center; gap: 8px; height: 49px; padding: 0 8px; text-align: left; }
-.option:hover, .option:focus-visible { border-color: #8fe08f; background: var(--panel-raised); }
-/* The tier goes to the left of the words and the range to their right. */
+.option { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 76px; padding: 8px; text-align: left; }
+.option:hover, .option:focus-visible { border-color: #8fe08f; outline: none; background: var(--panel-raised); }
+/* The tier stands to the left of the words, the range under them. */
 .option :deep(small) { display: contents; }
-.option :deep(small > b) { grid-area: 1 / 1; justify-self: start; }
-.option :deep(.ranges) { grid-area: 1 / 3; flex-direction: column; align-items: flex-end; font-size: 11.5px; }
-.words { display: grid; grid-area: 1 / 2; min-width: 0; line-height: 1.18; }
-.en { display: -webkit-box; overflow: hidden; color: #8fe08f; font-size: 12.5px; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-.ru { overflow: hidden; color: var(--muted); font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.option :deep(small > b) { grid-area: 1 / 1 / 3; justify-self: start; }
+.option :deep(.ranges) { grid-area: 2 / 2; justify-content: flex-start; margin-top: 3px; font-size: 11.5px; }
+.words { display: grid; grid-area: 1 / 2; min-width: 0; line-height: 1.25; }
+.en { color: #8fe08f; font-size: 13.5px; }
+.ru { color: var(--muted); font-size: 11.5px; }
+kbd { grid-area: 1 / 3 / 3; min-width: 18px; border: 1px solid var(--stroke); border-radius: 5px; color: var(--muted); font: 11px/18px inherit; text-align: center; }
+@media (max-width: 760px) { .option { min-height: 0; } kbd { display: none; } }
 </style>

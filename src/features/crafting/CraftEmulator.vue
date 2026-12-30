@@ -50,7 +50,7 @@
             <NextOdds v-if="!hiddenMod" :data="data" :item="item" :held="held" :omens="omens" />
           </div>
 
-          <AbyssReveal v-if="hiddenMod?.options && !lost" class="choice" :data="data" :item="item" :options="hiddenMod.options" :echo="omens.includes('Omen of Abyssal Echoes') && !hiddenMod?.rerolled" @take="take" @again="open" @peek="peeked = $event" />
+          <AbyssReveal v-if="hiddenMod?.options && !lost" :anchor="card" :data="data" :item="item" :options="hiddenMod.options" :echo="omens.includes('Omen of Abyssal Echoes') && !hiddenMod?.rerolled" @take="take" @again="open" @peek="peeked = $event" />
 
           <div class="strip" :class="{ guided: preset }">
             <StepRibbon v-if="preset" :steps="preset.steps" :at="at" :lost="Boolean(lost)" :sprite-for="icon" />
@@ -555,7 +555,4 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 @container (max-width: 760px) { .bench { grid-template-columns: minmax(0, 1fr); } .bench > * { grid-column: 1; } .modes { flex-wrap: wrap; } .craft-version { order: 5; margin: 0; } .back { order: 6; margin-left: auto; } .picker { flex: 1 1 100%; } .picker summary { justify-content: space-between; } }
 @media (max-width: 800px) { .emulator { grid-area: 2 / 1; } }
 .peeked { color: #8fe08f; text-decoration: underline dashed; text-underline-offset: 3px; }
-/* A tall large window has room under the buttons, so «Шаг назад» stays at hand. */
-.roomy .side { display: flex; flex-direction: column; }
-@media (min-height: 880px) { .roomy .choice { order: 1; } }
 </style>
