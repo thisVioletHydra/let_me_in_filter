@@ -1,6 +1,7 @@
 import type { UserConfig } from 'vite';
 
 import { graphics } from './src/build/graphics.ts';
+import { autoClean } from './src/build/junk.ts';
 import { studioBuild } from './src/build/studio-build.ts';
 import { studioLocal } from './src/build/studio-local.ts';
 import { defineConfig, loadEnv } from 'vite';
@@ -29,6 +30,11 @@ const css: UserConfig['css'] = { transformer: 'lightningcss' };
 
 export default defineConfig(({ mode }): UserConfig => {
   console.clear();
+
+  // Not awaited: a failed or slow cleanup must never hold the build or the dev server.
+  if (process.env.CI === undefined) {
+    void autoClean().catch((error: unknown) => console.warn('Пылесос не отработал:', error));
+  }
 
   if (mode === 'pages') {
     return {
