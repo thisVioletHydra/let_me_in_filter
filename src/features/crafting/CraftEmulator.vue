@@ -1,5 +1,5 @@
 <template>
-  <section class="emulator" @dragstart="keepPictures" aria-labelledby="emulator-title" @pointerdown="leavePicker" @pointermove="track" @pointerleave="pointer = undefined" @keydown.esc="release" @contextmenu="held && ($event.preventDefault(), release())">
+  <section class="emulator" :class="{ blueprint }" @dragstart="keepPictures" aria-labelledby="emulator-title" @pointerdown="leavePicker" @pointermove="track" @pointerleave="pointer = undefined" @keydown.esc="release" @contextmenu="held && ($event.preventDefault(), release())">
     <div class="inner page-body">
       <header class="page-head chips modes">
         <h1 id="emulator-title">Крафт</h1>
@@ -25,6 +25,7 @@
         <div class="side">
           <div class="stage">
             <article ref="card" class="item" :class="[item.rarity, { gone: item.destroyed, socketed: item.sockets.length }]" tabindex="0" aria-label="Предмет: применить выбранное" @mousedown.prevent @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
+              <template v-if="blueprint"><span class="stamp left">ILVL {{ item.level }}</span><span class="stamp right">REV {{ craftVersion.name }}</span></template>
               <div v-if="art" class="halo" aria-hidden="true"><img class="art" :src="`${baseUrl}base-art/${art}`" alt="" draggable="false"></div>
               <div ref="words" class="words">
               <p v-if="item.name" class="named">{{ item.name }}</p>
@@ -34,13 +35,13 @@
               <p v-if="item.enchant" class="enchant">{{ item.enchant }}</p>
               <p v-for="(line, index) in item.base.implicits" :key="line" class="implicit"><ModTerm :en="line" :ru="item.base.implicitsRu[index] || line" /></p>
               <ItemSockets part="lines" :data="data" :item="item" :held="held" :sprite-for="icon" @put="(name, socket, keep) => use(name, keep, socket)" />
-              <ul>
-                <li v-for="(mod, index) in ordered" :key="index" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted, blood: mod.blood, forge: mod.forge, vaal: mod.vaal, target: takesLine(held, item, mod) }" @click="pickSuffix($event, mod)">
+              <TransitionGroup name="line" tag="ul">
+                <li v-for="mod in ordered" :key="`${mod.affix}|${mod.group}|${mod.text}`" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted, blood: mod.blood, forge: mod.forge, vaal: mod.vaal, target: takesLine(held, item, mod) }" @click="pickSuffix($event, mod)">
                   <ModTier class="affix" :data="data" :item="item" :mod="shown(mod)" :sprite-for="icon" />
                   <button v-if="shown(mod).hidden" type="button" class="hidden-mod" @click.stop="open" @contextmenu.prevent.stop="open">Скрытое свойство: открыть</button>
                   <ModTerm v-else :class="{ peeked: mod.hidden }" :en="modText(item, shown(mod))" :ru="modText(item, shown(mod), shown(mod).ru ?? shown(mod).text)" />
                 </li>
-              </ul>
+              </TransitionGroup>
               <button v-if="item.mods.some(mod => mod.forge)" type="button" class="hidden-mod" @click.stop="use(bench)">Перековать у кузнеца</button>
               <p v-if="item.sanctified" class="corrupted">Sanctified</p>
               <p v-if="item.mirrored" class="corrupted">Mirrored</p>
@@ -98,6 +99,7 @@ import { RouterLink } from 'vue-router';
 
 import { apply, bench, boneShelf, brick, choose, craftData, craftPresets, craftVersion, maxQuality, modText, newItem, reveal, shelf, socketNames } from './sim/index.ts';
 import type { Base, Item, Preset } from './sim/index.ts';
+import { blueprint } from './blueprint.ts';
 import { takesLine, useVialPick } from './vial-pick.ts';
 import { purchaseLink } from '#features/farm/purchase-link.ts';
 import ModTerm from '#shared/components/ModTerm.vue';
@@ -479,9 +481,9 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .words { display: flow-root; }
 .meta { color: var(--muted); font-size: 12.5px; }
 .implicit { padding-bottom: 6px; border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, transparent, #c99d6099, transparent) 1; color: #c6ceff; }
-.item ul { margin: 8px 0 0; padding: 0; list-style: none; }
+.item ul { position: relative; margin: 8px 0 0; padding: 0; list-style: none; }
 /* The mark has a column of its own, as wide as its ranges: words and numbers never overlap. */
-.item li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; padding: 5px 4px; text-align: left; border-top: 1px solid color-mix(in srgb, var(--stroke) 70%, transparent); color: #a9b4ff; white-space: pre-line; }
+.item li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; padding: 5px 4px; text-align: left; border-top: 1px solid color-mix(in srgb, var(--stroke) 70%, transparent); color: #a9b4ff; white-space: pre-line; }
 .item li > * { grid-area: 1 / 1; }
 .item li > .affix { grid-area: 1 / 2; min-width: 96px; }
 .item li.fractured { color: #c9b98b; }
@@ -567,3 +569,5 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .stage:has(.odds) :deep(.result:not(.lost)) { visibility: hidden; }
 .emulator:has(.stage:hover) .hand small { display: none; }
 </style>
+<style src="./blueprint.css"></style>
+<style src="./motion.css"></style>
