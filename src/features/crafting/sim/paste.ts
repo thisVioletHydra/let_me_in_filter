@@ -1,4 +1,5 @@
 // An item copied from the trade site or from the game (Ctrl+C) read back into an emulator item.
+import { markMod, marksFor } from './blood.ts';
 import type { Augment, Base, CraftData, PoolMod } from './data.ts';
 import { augmentEffect } from './data.ts';
 import { socketLimit } from './gear.ts';
@@ -61,7 +62,7 @@ function augmentsFor(data: CraftData, cls: string, text: string): Augment[] {
   return [];
 }
 
-function partsOf(mod: PoolMod): Part[] {
+function partsOf(mod: { text: string }): Part[] {
   return mod.text.split('\n').map(line => ({
     shape: shapeOf(line),
     spans: [...line.matchAll(/\((-?\d+(?:\.\d+)?)[—–-](-?\d+(?:\.\d+)?)\)|\d+(?:\.\d+)?/gu)].map(([whole, low, high]): [number, number] => low === undefined ? [Number(whole), Number(whole)] : [Number(low), Number(high)]),
@@ -183,7 +184,20 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
     rest.push(line);
   }
 
-  const found = explicit(data, base, level, rest);
+  // A Bloodmark sits among the suffixes, but comes from a list of its own.
+  const marks: Mod[] = [];
+  const plain = rest.filter((line) => {
+    const mark = marksFor(data, base).find(entry => shapeOf(entry.text) === shapeOf(line.text) && partsOf(entry)[0]!.spans.every(([low, high], index) => valuesOf(line.text)[index]! >= Math.min(low, high) && valuesOf(line.text)[index]! <= Math.max(low, high)));
+    if (mark === undefined || marks.length)
+      return true;
+
+    const spans = [...mark.text.matchAll(range)];
+    marks.push(markMod(mark, spans.length ? valuesOf(line.text).slice(0, spans.length) : []));
+
+    return false;
+  });
+  const found = explicit(data, base, level, plain);
+  found.mods.push(...marks);
   for (const line of rest) {
     const shape = shapeOf(line.text);
     const mod = found.mods.find(entry => entry.text.split('\n').some(text => shapeOf(text) === shape));

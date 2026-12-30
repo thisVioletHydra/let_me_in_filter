@@ -1,12 +1,14 @@
 <template>
   <small :class="[mod.affix, { top: found?.tier === 1, weak: found && found.tier > 3 }]" :title="found ? tierHint(found, item.level) : undefined">
-    <b>{{ mod.affix === 'p' ? 'P' : 'S' }}{{ found?.tier }}</b>
+    <b v-if="mod.blood" class="blood" title="Кровавая метка: занимает место суффикса"><Droplet :size="12" />S</b>
+    <b v-else>{{ mod.affix === 'p' ? 'P' : 'S' }}{{ found?.tier }}</b>
     <span class="ranges" :class="{ two: ranges.length > 1 }"><span v-for="(entry, index) in ranges" :key="index">[{{ entry }}]</span></span>
   </small>
 </template>
 
 <script setup lang="ts">
 // The mark of the trade site: P red or S blue with the tier, and the values that tier rolls.
+import { Droplet } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 import { range } from './sim/item.ts';
@@ -25,6 +27,7 @@ small { display: inline-flex; align-items: center; justify-content: flex-start; 
 b { min-width: 24px; font-size: 13.5px; font-weight: 800; }
 .p b { color: #ff7a7a; }
 .s b { color: #6fb8ff; }
+.s b.blood { display: inline-flex; align-items: center; gap: 2px; color: #ff5a6e; }
 .ranges { display: flex; gap: 3px; color: var(--text); }
 /* Both ranges of a line with two values stand side by side. */
 .ranges.two { font-size: 11px; }

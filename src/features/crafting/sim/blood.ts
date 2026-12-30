@@ -1,0 +1,40 @@
+// Bloodvials: the chosen suffix of a rare item gives way to a Bloodmark.
+import { armours, casterWeapons, martial } from './data.ts';
+import type { Base, Bloodmark, CraftData } from './data.ts';
+import { pick, roll } from './item.ts';
+import type { Item, Mod, Random, Result } from './item.ts';
+
+export const vialClasses: Record<string, string[]> = {
+  'Bloodvial of Komaki': [...martial, ...casterWeapons], 'Bloodvial of Eldra': armours,
+  'Bloodvial of Rithva': ['Ring', 'Amulet'], 'Bloodvial of Sevira': ['Amulet', 'Belt'],
+};
+
+export const vialsFor = (cls: string) => Object.keys(vialClasses).filter(name => vialClasses[name]!.includes(cls));
+export const marksFor = (data: CraftData, base: Base, vial?: string) => data.bloodmarks.filter(mark => (vial === undefined || mark.vials.includes(vial)) && mark.spawn.some(tag => base.tags.includes(tag)));
+
+export const markMod = (mark: Bloodmark, rolls: number[]): Mod => ({ affix: 's', group: mark.group, text: mark.text, ru: mark.ru, level: mark.level, tags: [], rolls, blood: true });
+
+export function applyVial(data: CraftData, source: Item, name: string, random: Random, target?: number): Result {
+  const item = structuredClone(source);
+  const fail = (message: string): Result => ({ item: source, message, ok: false, used: [] });
+  if (!vialClasses[name]!.includes(item.base.cls))
+    return fail('Этот флакон не для такого предмета.');
+  if (item.rarity !== 'rare')
+    return fail('Нужен редкий предмет.');
+  if (item.mods.some(mod => mod.fractured))
+    return fail('На предмете с расколотым свойством метку не поставить.');
+  if (item.mods.some(mod => mod.blood))
+    return fail('Кровавая метка на предмете может быть только одна.');
+  if (item.mods[target ?? -1]?.affix !== 's')
+    return fail('Нажми на суффикс, который заменить.');
+
+  // The weights of the marks are not published: every one is as likely.
+  const options = marksFor(data, item.base, name).filter(mark => mark.level <= item.level);
+  if (options.length === 0)
+    return fail('Нужен предмет уровня 65 или выше.');
+
+  const mark = pick(options, random);
+  item.mods[target!] = markMod(mark, roll(mark.text, random));
+
+  return { item, message: 'Суффикс заменён кровавой меткой.', ok: true, used: [] };
+}

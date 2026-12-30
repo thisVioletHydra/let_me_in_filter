@@ -34,7 +34,7 @@
               <p v-for="(line, index) in item.base.implicits" :key="line" class="implicit"><ModTerm :en="line" :ru="item.base.implicitsRu[index] || line" /></p>
               <ItemSockets :data="data" :item="item" :held="held" :sprite-for="icon" @put="(name, socket, keep) => use(name, keep, socket)" />
               <ul>
-                <li v-for="(mod, index) in ordered" :key="index" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted }">
+                <li v-for="(mod, index) in ordered" :key="index" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted, blood: mod.blood, target: vialClasses[held] && mod.affix === 's' }" @click="pickSuffix($event, mod)">
                   <ModTier class="affix" :data="data" :item="item" :mod="mod" />
                   <button v-if="mod.hidden" type="button" class="hidden-mod" @click.stop="open" @contextmenu.prevent.stop="open">Скрытое свойство: открыть</button>
                   <ModTerm v-else :en="modText(item, mod)" :ru="modText(item, mod, mod.ru ?? mod.text)" />
@@ -98,7 +98,9 @@ import { bonesFor, shelf } from './sim/shelf.ts';
 import { brick } from './sim/goal.ts';
 import type { Preset } from './sim/presets.ts';
 import { maxQuality, modText, newItem } from './sim/item.ts';
+import { useVialPick } from './vial-pick.ts';
 import type { Item } from './sim/item.ts';
+import { vialClasses } from './sim/blood.ts';
 import { purchaseLink } from '../farm/purchase-link.ts';
 import ModTerm from '../../shared/components/ModTerm.vue';
 import Money from '../../shared/components/Money.vue';
@@ -238,7 +240,7 @@ const tab = ref(saved?.tab ?? 'Сферы');
 const query = ref(saved?.query ?? '');
 const roomy = useRoomy();
 // Socketables that poe.ninja has no picture of use the game's own one.
-const augmentArt = new Map(data.augments.flatMap(entry => entry.art ? [[entry.name, `${baseUrl}base-art/${entry.art}`] as const] : []));
+const augmentArt = new Map([...data.augments, ...data.vials].flatMap(entry => entry.art ? [[entry.name, `${baseUrl}base-art/${entry.art}`] as const] : []));
 const icon = (name: string) => props.spriteFor(name) ?? augmentArt.get(name);
 // A craft saved by an older build has a base without a picture, so it is looked up by name.
 const card = useTemplateRef<HTMLElement>('card');
@@ -331,6 +333,7 @@ function use(name: string, keep = false, socket?: number): void {
   advance(name);
 }
 
+const pickSuffix = useVialPick(held, item, use);
 function drop(event: DragEvent): void {
   const name = event.dataTransfer?.getData('text/plain') ?? '';
   if (!name.startsWith('Omen'))
@@ -481,6 +484,8 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .item li.fractured { color: #c9b98b; }
 .item li.desecrated { color: #8fe08f; }
 .item li.crafted:not(.fractured) { color: #b4d8ff; }
+.item li.blood { color: #ff8a98; }
+.item li.target:hover { background: #ff5a6e26; }
 .hidden-mod { border-color: #4c8a4c; color: #8fe08f; }
 .enchant { color: #b4b4ff; }
 .corrupted { color: #e05a5a; font-weight: 700; }

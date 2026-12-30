@@ -139,6 +139,29 @@ const augments = Object.entries(rawAugments).filter(([, augment]) => augment.cat
   return name && !name.startsWith('[') ? [{ name, kind: augment.type_id, art: artOf(rawBases[id]?.visual_identity?.dds_file), effects: Object.entries(augment.categories).map(([on, value]) => ({ on, text: (value.stat_text ?? []).map(plain).join('\n'), ru: augmentsRu[id]?.categories?.[on]?.stat_text?.map(plain).join('\n') })) }] : [];
 });
 
+// Bloodmarks: what a Bloodvial writes in place of a suffix. The data does not name the vial of a mark:
+// weapons take Komaki, armour Eldra, jewellery Rithva or Sevira (split as PoE2DB lists them).
+const vialNames = ['Bloodvial of Komaki', 'Bloodvial of Eldra', 'Bloodvial of Rithva', 'Bloodvial of Sevira'];
+const vials = Object.values(rawBases).filter(base => vialNames.includes(base.name)).map(base => ({ name: base.name, art: artOf(base.visual_identity?.dds_file) }));
+function vialsOf(id: string, tags: string[]): string[] {
+  if (tags.includes('ring'))
+    return ['Bloodvial of Rithva'];
+  if (tags.includes('belt'))
+    return ['Bloodvial of Sevira'];
+  if (tags.includes('amulet'))
+    return [
+      ...(/WarcrySkill|BlindOnWarcry|Impurty|SigilOfPower|Spellslinger|Unleash/u.test(id) ? ['Bloodvial of Rithva'] : []),
+      ...(/Darkness|OpeningStrike|BloodGround|Impurty|Unleash/u.test(id) ? ['Bloodvial of Sevira'] : []),
+    ];
+
+  return tags.some(tag => /armour|body_armour|helmet|gloves|boots|shield|focus/u.test(tag)) ? ['Bloodvial of Eldra'] : ['Bloodvial of Komaki'];
+}
+const bloodmarks = Object.entries(mods).filter(([, mod]) => mod.domain === 'conquerors' && mod.text).flatMap(([id, mod]) => {
+  const spawn = mod.spawn_weights.filter(entry => entry.weight > 0 && baseTags.has(entry.tag)).map(entry => entry.tag);
+
+  return spawn.length ? [{ vials: vialsOf(id, spawn), level: mod.required_level, group: mod.groups[0] ?? id, text: plain(mod.text!), ru: ruText.get(mod), spawn }] : [];
+});
+
 const artFolder = new URL('../../../public/base-art/', import.meta.url);
 await fsPromises.mkdir(artFolder, { recursive: true });
 const have = new Set(await fsPromises.readdir(artFolder));
@@ -162,5 +185,5 @@ const texts = Object.fromEntries(augments.map(entry => [entry.name, {
   lines: entry.effects.filter(effect => effect.text).map(effect => ({ on: effect.on, en: effect.text, ru: effect.ru ?? effect.text })),
 }]));
 await fsPromises.writeFile('src/features/crafting/data/augment-texts.json', `${JSON.stringify(texts)}\n`);
-await fsPromises.writeFile('src/features/crafting/data/craft-sim.json', `${JSON.stringify({ checked, bases, mods: pool, essences, augments })}\n`);
+await fsPromises.writeFile('src/features/crafting/data/craft-sim.json', `${JSON.stringify({ checked, bases, mods: pool, essences, augments, vials, bloodmarks })}\n`);
 console.log(`${bases.length} bases, ${pool.length} mods, ${essences.length} essences, ${augments.length} augments`);

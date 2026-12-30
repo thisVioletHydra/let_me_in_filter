@@ -37,9 +37,10 @@ void nodeTest('boots from the trade site become the same item', () => {
   assert.equal(found.item.base.name, 'Luxurious Slippers');
   assert.equal(found.item.quality, 20);
   assert.deepEqual(found.item.sockets, ['Greater Iron Rune']);
-  assert.deepEqual(found.unknown, ['Cannot be Frozen']);
+  assert.deepEqual(found.unknown, []);
+  assert.deepEqual(found.item.mods.filter(mod => mod.blood).map(mod => mod.text), ['Cannot be Frozen']);
   const texts = found.item.mods.map(mod => `${mod.affix} ${modText(found.item, mod)}`).sort();
-  assert.deepEqual(texts, ['p +149 to maximum Life', 'p 35% increased Movement Speed', 'p 77% increased Energy Shield', 's +312 to Stun Threshold', 's +33% to Cold Resistance']);
+  assert.deepEqual(texts, ['p +149 to maximum Life', 'p 35% increased Movement Speed', 'p 77% increased Energy Shield', 's +312 to Stun Threshold', 's +33% to Cold Resistance', 's Cannot be Frozen']);
   assert.equal((itemStats(data, found.item) as { shield: number }).shield, 171);
 });
 
@@ -48,7 +49,7 @@ void nodeTest('the boots lose a suffix to the omen and take a desecrated one fro
   const annulled = apply(data, item, 'Orb of Annulment', ['Omen of Dextral Annulment']);
   assert.ok(annulled.ok);
   assert.equal(annulled.item.mods.filter(mod => mod.affix === 'p').length, 3);
-  assert.equal(annulled.item.mods.filter(mod => mod.affix === 's').length, 1);
+  assert.equal(annulled.item.mods.filter(mod => mod.affix === 's').length, 2);
   const boned = apply(data, annulled.item, 'Preserved Rib', ['Omen of Dextral Necromancy']);
   assert.ok(boned.ok, boned.message);
   assert.equal(boned.item.mods.find(mod => mod.hidden)?.affix, 's');
@@ -70,4 +71,14 @@ Item Level: 82
 --------
 Corrupted`) as Pasted;
   assert.deepEqual([found.item.sockets, found.item.mods.length, found.item.corrupted, found.unknown], [['Greater Iron Rune'], 2, true, []]);
+});
+
+void nodeTest('a vial gives the chosen suffix up for a mark, once', () => {
+  const { item } = parseItem(data, boots.replace('Cannot be Frozen\n', '')) as Pasted;
+  const target = item.mods.findIndex(mod => mod.affix === 's');
+  assert.equal(apply(data, item, 'Bloodvial of Eldra', []).ok, false);
+  const marked = apply(data, item, 'Bloodvial of Eldra', [], Math.random, target);
+  assert.ok(marked.ok, marked.message);
+  assert.equal(marked.item.mods[target]!.blood, true);
+  assert.equal(apply(data, marked.item, 'Bloodvial of Eldra', [], Math.random, target).ok, false);
 });

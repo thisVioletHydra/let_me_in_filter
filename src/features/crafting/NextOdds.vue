@@ -6,6 +6,7 @@
 // Before an orb of annulment or a bone is used: what it can do to this very item.
 import { computed } from 'vue';
 
+import { marksFor, vialClasses } from './sim/blood.ts';
 import type { CraftData } from './sim/data.ts';
 import { modText, pool } from './sim/item.ts';
 import type { Item } from './sim/item.ts';
@@ -43,7 +44,15 @@ const bone = computed(() => {
   };
 });
 
+const vial = computed(() => {
+  const marks = marksFor(props.data, props.item.base, props.held).filter(mark => mark.level <= props.item.level);
+
+  return { text: `Нажми на суффикс: его место займёт одна из ${marks.length} кровавых меток (наведи)`, title: marks.map(mark => mark.text.replaceAll('\n', ', ')).join('\n') };
+});
+
 const hint = computed(() => {
+  if (vialClasses[props.held])
+    return vial.value;
   if (props.held === 'Orb of Annulment')
     return annulment.value;
 

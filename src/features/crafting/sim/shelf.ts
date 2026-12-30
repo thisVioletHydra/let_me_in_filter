@@ -1,6 +1,7 @@
 // What the emulator offers to use on an item of this class. Omens and bones live in the side column.
 import { armours, augmentEffect, casterWeapons, fits, jewellery, martial } from './data.ts';
 import type { CraftData } from './data.ts';
+import { vialsFor } from './blood.ts';
 import { catalysts } from './item.ts';
 
 const qualityNames = ['Blacksmith\'s Whetstone', 'Arcanist\'s Etcher', 'Armourer\'s Scrap', 'Vaal Catalysing Infuser', 'Vaal Blacksmith\'s Infuser', 'Vaal Armourer\'s Infuser', 'Vaal Arcanist\'s Infuser'];
@@ -24,7 +25,7 @@ export function shelf(data: CraftData, target: string): Shelf[] {
   const kinds = socketKinds.map(group => ({ name: group.name, list: socketables.filter(entry => group.kinds.includes(entry.kind)).map(entry => entry.name) }));
 
   return [
-    { name: 'Сферы', list: [...orbs.flatMap(orb => [orb, `Greater ${orb}`, `Perfect ${orb}`]), 'Orb of Alchemy', 'Orb of Annulment', 'Divine Orb', 'Fracturing Orb', 'Vaal Orb', 'Mirror of Kalandra', 'Blazing Flux', 'Chilling Flux', 'Crackling Flux'] },
+    { name: 'Сферы', list: [...orbs.flatMap(orb => [orb, `Greater ${orb}`, `Perfect ${orb}`]), 'Orb of Alchemy', 'Orb of Annulment', 'Divine Orb', 'Fracturing Orb', 'Vaal Orb', 'Mirror of Kalandra', ...vialsFor(target), 'Blazing Flux', 'Chilling Flux', 'Crackling Flux'] },
     { name: 'Эссенции', list: data.essences.filter(suits).map(entry => entry.name) },
     { name: 'Качество', list: [...Object.keys(catalysts), ...qualityNames] },
     ...kinds.filter(group => group.name === 'Руны' || group.list.length),
