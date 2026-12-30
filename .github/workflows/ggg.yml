@@ -31,7 +31,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "26"
-          package-manager-cache: false
+      - name: Test session rotation offline
+        run: node --test sh/ggg-upload.test.mjs
       - name: Restore the renewed key
         uses: actions/cache/restore@v4
         with:

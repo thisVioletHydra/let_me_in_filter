@@ -3,10 +3,9 @@
 // Штатно запускается из .github/workflows/ggg.yml. Локально (macOS) ключ лежит в Связке ключей: `node ggg-upload.mjs login`.
 // Заменить ключ для CI одной командой: `node sh/ggg-upload.mjs push`.
 // Использует внутреннее API сайта GGG: оно не документировано и может измениться без предупреждения.
+import { keyExpiry, readState, writeState } from './ggg-state.mjs';
+
 import childProcess from 'node:child_process';
-import buffer from 'node:buffer';
-import crypto from 'node:crypto';
-import fsPromises from 'node:fs/promises';
 import process from 'node:process';
 
 const origin = 'https://pathofexile2.com';
@@ -22,35 +21,10 @@ const repository = 'thisVioletHydra/let_me_in_filter';
 const stateFile = process.env.GGG_STATE_FILE;
 const seedNames = new Map([[service, 'GGG_REFRESH'], [cookieService, 'GGG_COOKIE']]);
 
-const seedHash = () => crypto.createHash('sha256').update(process.env.GGG_REFRESH ?? '').digest('hex');
-const stateKey = () => buffer.Buffer.from(process.env.GGG_STATE_KEY ?? '', 'base64');
-
-// Пустая строка, если файла нет или секрет GGG_REFRESH с тех пор заменили: тогда берётся он.
-async function readState() {
-  const saved = await fsPromises.readFile(stateFile, 'utf8').catch((error) => {
-    if (error.code === 'ENOENT') return '{}';
-
-    throw error;
-  });
-  const { seed, iv, tag, data } = JSON.parse(saved);
-  if (seed !== seedHash()) return '';
-
-  const decipher = crypto.createDecipheriv('aes-256-gcm', stateKey(), buffer.Buffer.from(iv, 'base64'));
-  decipher.setAuthTag(buffer.Buffer.from(tag, 'base64'));
-
-  return decipher.update(data, 'base64', 'utf8') + decipher.final('utf8');
-}
-
-async function writeState(key) {
-  const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv('aes-256-gcm', stateKey(), iv);
-  const data = cipher.update(key, 'utf8', 'base64') + cipher.final('base64');
-  const state = { seed: seedHash(), iv: iv.toString('base64'), tag: cipher.getAuthTag().toString('base64'), data };
-  await fsPromises.writeFile(stateFile, JSON.stringify(state));
-}
+let state = {};
 
 async function readKey(name = service) {
-  if (stateFile) return (name === service && await readState()) || (process.env[seedNames.get(name)] ?? '');
+  if (stateFile) return (name === service && state.refresh) || (process.env[seedNames.get(name)] ?? '');
 
   let key = '';
   try {
@@ -65,13 +39,17 @@ async function readKey(name = service) {
 
 // Значение идёт через stdin, чтобы не светиться в списке процессов; длинный ключ режется на части.
 function checkKey(key) {
-  if (!/^[\w.~+/=-]+$/.test(key)) throw new Error('Это не похоже на ключ: в нём пробелы или кавычки.');
+  if (typeof key !== 'string' || !/^[\w.~+/=-]+$/.test(key)) throw new Error('Это не похоже на ключ: в нём пробелы или кавычки.');
 }
 
 async function saveKey(key, name = service) {
   checkKey(key);
 
-  if (stateFile) return writeState(key);
+  if (stateFile) {
+    state.refresh = key;
+
+    return writeState(stateFile, state);
+  }
 
   const parts = key.match(/.{1,1000}/g);
   const commands = parts.map((value, part) => `add-generic-password -U -s ${name} -a ${part} -w "${value}"`);
@@ -142,7 +120,13 @@ async function refresh() {
     body: new URLSearchParams({ client_id: 'internal', grant_type: 'internal:refresh', refresh_token: key }),
   });
   if (!response.ok) {
-    throw new Error(`GGG не продлил вход: HTTP ${response.status} ${redact(text)}\nКлюч остался в Связке ключей: повторить можно без login.`);
+    if (response.status === 401) {
+      const source = state.refresh ? 'сохранённый сеанс' : 'исходный секрет';
+
+      throw new Error(`GGG отклонил продление (401, ${source}, срок ${keyExpiry(key)}). Нужен повторный вход через node sh/ggg-upload.mjs push.`);
+    }
+
+    throw new Error(`GGG не продлил вход: HTTP ${response.status}`);
   }
 
   let session;
@@ -154,7 +138,11 @@ async function refresh() {
   }
 
   // Новый ключ сохраняем сразу: старый после продления может больше не работать.
+  const seconds = Number(session.expires_in);
+  const expires = Number.isFinite(seconds) && seconds > 60 ? Date.now() + seconds * 1000 : 0;
+  state = { access: expires ? session.access_token : undefined, expires };
   await saveKey(session.refresh_token);
+  checkKey(session.access_token);
   console.log(`Ключ продлён, действует до: ${keyExpiry(session.refresh_token)}.`);
 
   return session.access_token;
@@ -184,11 +172,24 @@ async function upload(accessToken = refresh) {
   const { response, text: fresh } = await request(`${published}?x=${Date.now()}`);
   if (!response.ok || !fresh.startsWith('# let_me_in_filter')) throw new Error('Не удалось скачать фильтр с нашего сайта.');
 
+  const force = ['login', 'cookie', 'force', 'all'].includes(process.argv[2]);
   const version = await siteVersion();
-  const headers = { authorization: `DPoP ${await accessToken()}`, accept: 'application/json', 'x-requested-with': 'XMLHttpRequest' };
-  const current = (await json(filterUrl, { headers })).body;
-  // После login заливаем всегда: иначе проба не проверит саму запись.
-  if (!['login', 'cookie', 'force', 'all'].includes(process.argv[2]) && rules(current.filter) === rules(fresh)) return console.log(`Фильтр на GGG уже свежий (${current.version}).`);
+  const reuse = state.access && state.expires > Date.now() + 60_000;
+  const headers = { authorization: `DPoP ${reuse ? state.access : await accessToken()}`, accept: 'application/json', 'x-requested-with': 'XMLHttpRequest' };
+  let result = await request(filterUrl, { headers });
+  if (reuse && result.response.status === 401) {
+    headers.authorization = `DPoP ${await accessToken()}`;
+    result = await request(filterUrl, { headers });
+  }
+
+  if (!result.response.ok) throw new Error(`Чтение фильтра GGG: HTTP ${result.response.status}`);
+
+  const current = JSON.parse(result.text);
+  if (!force && rules(current.filter) === rules(fresh)) {
+    console.log(`Фильтр на GGG уже свежий (${current.version}).`);
+
+    return;
+  }
 
   const { status } = await json(filterUrl, {
     method: 'POST',
@@ -203,19 +204,6 @@ async function upload(accessToken = refresh) {
   }
 
   console.log(`Обновлено: версия ${version}. ${origin}/item-filter/3r6EYvIX`);
-}
-
-// Из ключа берётся только срок действия: само значение в вывод не идёт.
-function keyExpiry(key) {
-  try {
-    const { exp } = JSON.parse(buffer.Buffer.from(key.split('.')[1], 'base64url').toString('utf8'));
-    if (!Number.isFinite(exp)) return 'не читается';
-
-    return `${new Date(exp * 1000).toLocaleString('ru-RU')}${exp * 1000 < Date.now() ? ' (истёк)' : ''}`;
-  } catch {
-    // Ключ обрезан или это не тот ключ.
-    return 'не читается';
-  }
 }
 
 // Новый ключ для CI: из скрытого ввода сразу в секрет окружения и запуск заливки. Значение идёт в gh через stdin.
@@ -246,6 +234,7 @@ async function probe() {
   await saveKey(await askKey('__POESESSION'), sessionService);
   const cookie = (await askKey('куки POESESSID (нет такой строки, введи -)')).replace(/^POESESSID=/, '');
   if (cookie !== '-') await saveKey(cookie, cookieService);
+
   const steps = [
     ['Проба 1, запись фильтра с __POESESSION', () => upload(() => readKey(sessionService))],
     ['Проба 2, продление входа', async () => {
@@ -253,6 +242,7 @@ async function probe() {
       console.log('Ключ продлён.');
     }],
   ];
+
   for (const [title, step] of steps) {
     console.log(`${title}:`);
     try {
@@ -265,6 +255,7 @@ async function probe() {
 }
 
 try {
+  if (stateFile) state = await readState(stateFile);
   if (process.argv[2] === 'login') {
     await saveKey(await askKey());
     console.log('Ключ сохранён в Связке ключей.');

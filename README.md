@@ -100,7 +100,7 @@ pnpm studio
 
 Фильтр в аккаунте обновляет userscript [ggg-filter.user.js](https://thisviolethydra.github.io/let_me_in_filter/ggg-filter.user.js) (`pages-data/ggg-filter.user.js`): поставьте [Tampermonkey](https://www.tampermonkey.net/), откройте ссылку и нажмите «Установить». Пока открыт pathofexile2.com, он раз в 10 минут сравнивает правила и заливает новые из готового входа вкладки. Ключи копировать не нужно.
 
-Запасной путь — ручной запуск «Upload filter to GGG»: `node sh/ggg-upload.mjs push` (нужен [GitHub CLI](https://cli.github.com/) со входом) спросит `__POEREFRESH` из Local Storage приватного окна, положит его в секрет `GGG_REFRESH` окружения `ggg` и запустит заливку.
+Запасной путь — ручной запуск «Upload filter to GGG»: `node sh/ggg-upload.mjs push` (нужен [GitHub CLI](https://cli.github.com/) со входом) спросит `__POEREFRESH` из Local Storage приватного окна, положит его в секрет `GGG_REFRESH` окружения `ggg` и запустит заливку. Закройте приватное окно без выхода из аккаунта. При следующих ручных запусках CI использует сохранённый в зашифрованном кеше токен доступа, если известен срок и до его окончания больше минуты. Если GGG отклонит этот токен при чтении фильтра, CI один раз попробует продлить сеанс.
 
 ### Проверки перед коммитом
 
