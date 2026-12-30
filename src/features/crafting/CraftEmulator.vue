@@ -35,9 +35,9 @@
               <ItemSockets :data="data" :item="item" :held="held" :sprite-for="icon" @put="(name, socket, keep) => use(name, keep, socket)" />
               <ul>
                 <li v-for="(mod, index) in ordered" :key="index" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted, blood: mod.blood, forge: mod.forge, target: takesLine(held, mod) }" @click="pickSuffix($event, mod)">
-                  <ModTier class="affix" :data="data" :item="item" :mod="mod" />
-                  <button v-if="mod.hidden" type="button" class="hidden-mod" @click.stop="open" @contextmenu.prevent.stop="open">Скрытое свойство: открыть</button>
-                  <ModTerm v-else :en="modText(item, mod)" :ru="modText(item, mod, mod.ru ?? mod.text)" />
+                  <ModTier class="affix" :data="data" :item="item" :mod="shown(mod)" />
+                  <button v-if="shown(mod).hidden" type="button" class="hidden-mod" @click.stop="open" @contextmenu.prevent.stop="open">Скрытое свойство: открыть</button>
+                  <ModTerm v-else :class="{ peeked: mod.hidden }" :en="modText(item, shown(mod))" :ru="modText(item, shown(mod), shown(mod).ru ?? shown(mod).text)" />
                 </li>
               </ul>
               <button v-if="item.mods.some(mod => mod.forge)" type="button" class="hidden-mod" @click.stop="use(bench)">Перековать у кузнеца</button>
@@ -46,13 +46,11 @@
               <p v-if="item.destroyed" class="corrupted">Уничтожен</p>
               </div>
             </article>
-            <div v-if="options && !lost" class="reveal" role="group" aria-label="Выбери свойство">
-              <button v-for="(option, index) in options" :key="index" type="button" @click="take(index)"><ModTier :data="data" :item="item" :mod="option" /> {{ modText(item, option) }}<small>{{ modText(item, option, option.ru ?? '') }}</small></button>
-              <button v-if="omens.includes('Omen of Abyssal Echoes') && !rerolled" type="button" class="again" @click="open">Перебросить</button>
-            </div>
-            <CraftResult v-else :message="message" :ok="ok" :lost="lost" :outcome="outcome" :sprite-for="icon" @trash="start(preset)" />
+            <CraftResult v-if="!hiddenMod?.options || lost" :message="message" :ok="ok" :lost="lost" :outcome="outcome" :sprite-for="icon" @trash="start(preset)" />
             <NextOdds v-if="!hiddenMod" :data="data" :item="item" :held="held" :omens="omens" />
           </div>
+
+          <AbyssReveal v-if="hiddenMod?.options && !lost" class="choice" :data="data" :item="item" :options="hiddenMod.options" :echo="omens.includes('Omen of Abyssal Echoes') && !hiddenMod?.rerolled" @take="take" @again="open" @peek="peeked = $event" />
 
           <div class="strip" :class="{ guided: preset }">
             <StepRibbon v-if="preset" :steps="preset.steps" :at="at" :lost="Boolean(lost)" :sprite-for="icon" />
@@ -87,6 +85,8 @@
 </template>
 
 <script setup lang="ts">
+import { useAbyssPeek } from './abyss-peek.ts';
+import AbyssReveal from './AbyssReveal.vue';
 import type { Market } from '#market/snapshot.ts';
 
 import { ArrowLeft, ChevronDown, Trash2, Undo2 } from 'lucide-vue-next';
@@ -323,10 +323,8 @@ function use(name: string, keep = false, socket?: number): void {
   forget();
   ok.value = result.ok;
   message.value = result.message;
-  if (!result.ok) {
-
+  if (!result.ok)
     return;
-  }
   remember();
   changed(item.value, result.item);
   thrown(name, result.used, result.item);
@@ -346,8 +344,7 @@ function drop(event: DragEvent): void {
 }
 
 const hiddenMod = computed(() => item.value.mods.find(mod => mod.hidden));
-const options = computed(() => hiddenMod.value?.options);
-const rerolled = computed(() => hiddenMod.value?.rerolled);
+const { peeked, shown } = useAbyssPeek();
 function open(): void {
   if (lost.value !== undefined)
     return;
@@ -366,6 +363,7 @@ function open(): void {
   spend(result.used);
 }
 function take(index: number): void {
+  peeked.value = undefined;
   forget();
   remember();
   const chosen = choose(item.value, index);
@@ -402,8 +400,6 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .item :deep(.mod-term) { text-decoration: none; }
 .item :deep(.mod-term:is(:hover, :focus-visible)) { text-decoration: underline dotted; }
-.reveal small { display: block; color: var(--muted); }
-.reveal small.p, .reveal small.s { display: inline-flex; }
 .cost small { display: block; font-size: 11px; }
 .cost { margin-left: auto; line-height: 1.15; overflow: hidden; color: var(--muted); white-space: nowrap; }
 .modes { position: relative; flex-wrap: nowrap; align-items: center; }
@@ -498,9 +494,6 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 /* Room for the column of sockets at the left edge, so it covers no words. */
 .item.socketed { padding-left: 58px; padding-right: 14px; }
 .item.socketed ul { margin: 8px 0 0; font-size: 13px; line-height: 1.35; }
-.reveal { display: grid; gap: 6px; margin-top: 10px; }
-.reveal button { color: #8fe08f; }
-.reveal .again { color: var(--text); }
 .actions { display: flex; height: 46px; margin-top: 8px; justify-content: flex-start; align-items: center; gap: 10px; }
 .actions button.primary { border-color: #e8956a; color: #e8956a; }
 .actions button:disabled { opacity: .4; cursor: default; }
@@ -545,7 +538,6 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .roomy .sockets { flex: 0 1 auto; min-height: 0; }
 /* Every block has a fixed height: nothing on the screen moves or resizes while crafting. */
 .stage { position: relative; background: none; border-color: transparent; overflow: visible; }
-.reveal { position: absolute; inset: auto 8px 8px; max-height: calc(100% - 16px); overflow: auto; }
 .hand { position: fixed; top: 0; left: 0; z-index: 30; pointer-events: none; }
 .hand img { width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 2px 6px #000a); }
 .hand small { display: block; width: max-content; margin-top: 2px; padding: 2px 8px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panel); color: var(--text); font-size: 11.5px; }
@@ -562,4 +554,8 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 }
 @container (max-width: 760px) { .bench { grid-template-columns: minmax(0, 1fr); } .bench > * { grid-column: 1; } .modes { flex-wrap: wrap; } .craft-version { order: 5; margin: 0; } .back { order: 6; margin-left: auto; } .picker { flex: 1 1 100%; } .picker summary { justify-content: space-between; } }
 @media (max-width: 800px) { .emulator { grid-area: 2 / 1; } }
+.peeked { color: #8fe08f; text-decoration: underline dashed; text-underline-offset: 3px; }
+/* A tall large window has room under the buttons, so «Шаг назад» stays at hand. */
+.roomy .side { display: flex; flex-direction: column; }
+@media (min-height: 880px) { .roomy .choice { order: 1; } }
 </style>
