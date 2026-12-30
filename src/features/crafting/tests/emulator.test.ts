@@ -6,6 +6,8 @@ import { brick } from '../sim/goal.ts';
 import type { GoalStep, Preset as Recipe } from '../sim/goal.ts';
 import { apply } from '../sim/engine.ts';
 import { choose, reveal } from '../sim/reveal.ts';
+import { vialRefusal } from '../sim/blood.ts';
+import { forgeRefusal } from '../sim/forge.ts';
 import { maxQuality, newItem } from '../sim/item.ts';
 import presets from '../data/craft-presets.json' with { type: 'json' };
 
@@ -95,4 +97,14 @@ void nodeTest('spirit without skill levels does not pass the amulet checkpoint',
 void nodeTest('a crossbow without attack speed is lost by the rules alone', () => {
   const item = { ...newItem(base('Elegant Crossbow'), 81), rarity: 'magic' as const, mods: [line(/increased Physical Damage$/u, 1, 45)] };
   assert.match(brick(sim, item, recipe('crossbow-cheap'), 2) ?? '', /скорости атаки/u);
+});
+
+void nodeTest('a fractured item refuses every gold, oil and vial, and says why before a target is picked', () => {
+  const ring = base('Lazuli Ring');
+  const mod = { affix: 's' as const, group: 'x', text: '20% increased Cast Speed', level: 1, tags: [], rolls: [] };
+  const item = { ...newItem(ring, 80), rarity: 'rare' as const, mods: [{ ...mod, affix: 'p' as const, fractured: true }, mod] };
+  for (const name of ['Vermilion Gold', 'Auric Gold', 'Eternal Gold', 'Sanguar Oil'])
+    assert.match(forgeRefusal(item, name)!, /расколот|уровня/u, name);
+  assert.match(vialRefusal(item, 'Bloodvial of Rithva')!, /расколот/u);
+  assert.equal(forgeRefusal({ ...item, mods: [mod] }, 'Eternal Gold'), undefined);
 });

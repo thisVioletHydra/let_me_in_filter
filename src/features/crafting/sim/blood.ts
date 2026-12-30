@@ -14,17 +14,23 @@ export const marksFor = (data: CraftData, base: Base, vial?: string) => data.blo
 
 export const markMod = (mark: Bloodmark, rolls: number[]): Mod => ({ affix: 's', group: mark.group, text: mark.text, ru: mark.ru, level: mark.level, tags: [], rolls, blood: true });
 
+export function vialRefusal(item: Item, name: string): string | undefined {
+  if (!vialClasses[name]!.includes(item.base.cls))
+    return 'Этот флакон не для такого предмета.';
+  if (item.rarity !== 'rare')
+    return 'Нужен редкий предмет.';
+  if (item.mods.some(mod => mod.fractured))
+    return 'На предмете с расколотым свойством метку не поставить.';
+
+  return item.mods.some(mod => mod.blood) ? 'Кровавая метка на предмете может быть только одна.' : undefined;
+}
+
 export function applyVial(data: CraftData, source: Item, name: string, random: Random, target?: number): Result {
   const item = structuredClone(source);
   const fail = (message: string): Result => ({ item: source, message, ok: false, used: [] });
-  if (!vialClasses[name]!.includes(item.base.cls))
-    return fail('Этот флакон не для такого предмета.');
-  if (item.rarity !== 'rare')
-    return fail('Нужен редкий предмет.');
-  if (item.mods.some(mod => mod.fractured))
-    return fail('На предмете с расколотым свойством метку не поставить.');
-  if (item.mods.some(mod => mod.blood))
-    return fail('Кровавая метка на предмете может быть только одна.');
+  const refusal = vialRefusal(item, name);
+  if (refusal !== undefined)
+    return fail(refusal);
   if (item.mods[target ?? -1]?.affix !== 's')
     return fail('Нажми на суффикс, который заменить.');
 

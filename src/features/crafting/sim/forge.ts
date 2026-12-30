@@ -35,26 +35,33 @@ function higher(data: CraftData, item: Item, mod: Mod): PoolMod | undefined {
     .sort((a, b) => a.level - b.level)[0];
 }
 
+// Why this currency cannot work on the item at all, whatever modifier is clicked.
+export function forgeRefusal(item: Item, name: string): string | undefined {
+  const { classes, mark } = forgeItems[name]!;
+  if (!classes.includes(item.base.cls))
+    return 'Это не для такого предмета.';
+  if (item.rarity !== 'rare')
+    return 'Нужен редкий предмет.';
+  if (item.mods.some(entry => entry.fractured))
+    return 'Предмет с расколотым свойством уже не перековать.';
+  // Crimson, Scarlet and Vermilion stop at item level 64, resin, thread and oil at 35.
+  const limit = mark === undefined ? 35 : mark === 'Forgemark' ? 64 : 100;
+
+  return item.level > limit ? `Работает до уровня предмета ${limit}.` : undefined;
+}
+
 export function applyForge(data: CraftData, source: Item, name: string, random: Random, target?: number): Result {
   const item = structuredClone(source);
   const fail = (message: string): Result => ({ item: source, message, ok: false, used: [] });
-  const { classes, mark } = forgeItems[name]!;
+  const { mark } = forgeItems[name]!;
   const mod = item.mods[target ?? -1];
-  if (!classes.includes(item.base.cls))
-    return fail('Это не для такого предмета.');
-  if (item.rarity !== 'rare')
-    return fail('Нужен редкий предмет.');
-  if (item.mods.some(entry => entry.fractured))
-    return fail('Предмет с расколотым свойством уже не перековать.');
+  const refusal = forgeRefusal(item, name);
+  if (refusal !== undefined)
+    return fail(refusal);
   if (mod === undefined)
     return fail('Нажми на свойство.');
   if (taken(mod))
     return fail('На это свойство метку не поставить.');
-  // Crimson, Scarlet and Vermilion stop at item level 64, resin, thread and oil at 35.
-  const limit = mark === undefined ? 35 : mark === 'Forgemark' ? 64 : 100;
-  if (item.level > limit)
-    return fail(`Работает до уровня предмета ${limit}.`);
-
   if (mark === undefined) {
     const next = higher(data, item, mod);
     if (next === undefined)

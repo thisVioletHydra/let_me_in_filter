@@ -1,13 +1,13 @@
 <template>
-  <p v-if="hint" class="odds" :title="hint.title">{{ hint.text }}</p>
+  <p v-if="hint" class="odds" :class="{ bad: 'bad' in hint }" :title="hint.title">{{ hint.text }}</p>
 </template>
 
 <script setup lang="ts">
 // Before an orb of annulment or a bone is used: what it can do to this very item.
 import { computed } from 'vue';
 
-import { marksFor, vialClasses } from './sim/blood.ts';
-import { forgeItems } from './sim/forge.ts';
+import { marksFor, vialClasses, vialRefusal } from './sim/blood.ts';
+import { forgeItems, forgeRefusal } from './sim/forge.ts';
 import type { CraftData } from './sim/data.ts';
 import { modText, pool } from './sim/item.ts';
 import type { Item } from './sim/item.ts';
@@ -46,16 +46,22 @@ const bone = computed(() => {
 });
 
 const vial = computed(() => {
-  // With a mark already there the refusal speaks for itself.
-  if (props.item.mods.some(mod => mod.blood))
-    return undefined;
-
   const marks = marksFor(props.data, props.item.base, props.held).filter(mark => mark.level <= props.item.level);
 
   return { text: `Нажми на суффикс: его место займёт одна из ${marks.length} кровавых меток (наведи)`, title: marks.map(mark => mark.text.replaceAll('\n', ', ')).join('\n') };
 });
 
+// What cannot work on this item says so at once, instead of asking for a click.
+const refusal = computed(() => {
+  if (forgeItems[props.held])
+    return forgeRefusal(props.item, props.held);
+
+  return vialClasses[props.held] ? vialRefusal(props.item, props.held) : undefined;
+});
+
 const hint = computed(() => {
+  if (refusal.value !== undefined)
+    return { text: refusal.value, title: '', bad: true };
   if (forgeItems[props.held])
     return { text: forgeItems[props.held]!.mark ? 'Нажми на свойство: на его место встанет метка, потом перекуй у кузнеца' : 'Нажми на свойство: тир поднимется на один', title: '' };
   if (vialClasses[props.held])
@@ -70,4 +76,5 @@ const hint = computed(() => {
 <style scoped>
 /* At the foot of the card, where the eyes are before a throw. */
 .odds { position: absolute; z-index: 2; inset: auto 8px 8px; display: -webkit-box; overflow: hidden; margin: 0; padding: 4px 10px; border: 1px solid var(--stroke); border-radius: 10px; background: #0b0e1af5; text-align: center; font-size: 12px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.odds.bad { border-color: #e8956a; color: #e8956a; font-size: 13.5px; font-weight: 700; }
 </style>

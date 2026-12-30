@@ -34,7 +34,7 @@
               <p v-for="(line, index) in item.base.implicits" :key="line" class="implicit"><ModTerm :en="line" :ru="item.base.implicitsRu[index] || line" /></p>
               <ItemSockets :data="data" :item="item" :held="held" :sprite-for="icon" @put="(name, socket, keep) => use(name, keep, socket)" />
               <ul>
-                <li v-for="(mod, index) in ordered" :key="index" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted, blood: mod.blood, forge: mod.forge, target: takesLine(held, mod) }" @click="pickSuffix($event, mod)">
+                <li v-for="(mod, index) in ordered" :key="index" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted, blood: mod.blood, forge: mod.forge, target: takesLine(held, item, mod) }" @click="pickSuffix($event, mod)">
                   <ModTier class="affix" :data="data" :item="item" :mod="shown(mod)" />
                   <button v-if="shown(mod).hidden" type="button" class="hidden-mod" @click.stop="open" @contextmenu.prevent.stop="open">Скрытое свойство: открыть</button>
                   <ModTerm v-else :class="{ peeked: mod.hidden }" :en="modText(item, shown(mod))" :ru="modText(item, shown(mod), shown(mod).ru ?? shown(mod).text)" />
@@ -559,4 +559,8 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
    columns take the height of the window whatever they hold, scrolling inside. */
 .emulator { scrollbar-gutter: stable; }
 .roomy .stash, .roomy .wing { contain: size; }
+/* One line at the foot of the card at a time: the hint about what is in hand stands for the last
+   message, and nothing hanging by the cursor covers it. */
+.stage:has(.odds) :deep(.result:not(.lost)) { visibility: hidden; }
+.emulator:has(.stage:hover) .hand small { display: none; }
 </style>
