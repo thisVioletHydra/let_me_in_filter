@@ -8,7 +8,7 @@ import { choose, reveal } from '../../src/studio/crafting-sim/reveal.ts';
 
 export type Step = { use: string; omens?: string[]; until?: string };
 export type Verdict = 'ok' | 'sometimes' | 'impossible' | 'unsupported' | 'skipped';
-export type Checked = { use: string; verdict: Verdict; reasons: string[] };
+type Checked = { use: string; verdict: Verdict; reasons: string[] };
 
 const RUNS = 400;
 const UNSUPPORTED = 'В эмуляторе это пока не работает.';

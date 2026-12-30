@@ -5,8 +5,8 @@ import type { CraftData } from './data.ts';
 import { modText, range } from './item.ts';
 import type { Item } from './item.ts';
 
-export type Damage = { type: 'Physical' | 'Fire' | 'Cold' | 'Lightning' | 'Chaos', min: number, max: number };
-export type Stats =
+type Damage = { type: 'Physical' | 'Fire' | 'Cold' | 'Lightning' | 'Chaos', min: number, max: number };
+type Stats =
   | { kind: 'weapon', damage: Damage[], aps: number, crit: number, dps: number, physical: number }
   | { kind: 'armour', armour: number, evasion: number, shield: number };
 

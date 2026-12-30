@@ -12,7 +12,7 @@ export const gemVariants = [
   { key: 'alt', label: '20/23', level: 20, quality: 23 },
 ] as const;
 
-export type GemVariant = typeof gemVariants[number];
+type GemVariant = typeof gemVariants[number];
 
 // The same search the price was read from, cheapest first.
 export function gemTrade(name: string, { level, quality }: GemVariant): string {

@@ -5,8 +5,8 @@ import { isRecord } from './is-record.ts';
 export type Traded = { divines: number, units: number };
 // Item key → [units traded, their total value in divines] within one hour.
 export type ExchangeHour = { hour: number, items: Record<string, [number, number]> };
-export type Exchange = { league: string, to: string, hours: number, items: Record<string, Traded> };
-export type HourMarket = { pair: [string, string], volume: Record<string, number> };
+type Exchange = { league: string, to: string, hours: number, items: Record<string, Traded> };
+type HourMarket = { pair: [string, string], volume: Record<string, number> };
 
 const anchors = ['Divine Orb', 'Exalted Orb', 'Chaos Orb'];
 
