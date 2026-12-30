@@ -1,11 +1,14 @@
 <template>
   <div class="omens" role="group" aria-label="Омены">
     <h2>Омены<small v-if="on.length">включено: {{ on.length }}</small></h2>
-    <button v-for="omen in list" :key="omen.name" type="button" :data-peek="omen.name" :aria-label="omen.name" :aria-pressed="on.includes(omen.name)"
-      :class="{ wanted: wanted.includes(omen.name), fires: fires?.includes(omen.name), idle: fires && on.includes(omen.name) && !fires.includes(omen.name), fired: fired.includes(omen.name) }"
-      @click="emit('toggle', omen.name)">
-      <img v-if="spriteFor(omen.name)" :src="spriteFor(omen.name)" alt=""><b v-if="omen.mark">{{ omen.mark }}</b>
-    </button>
+    <fieldset v-for="group in groups" :key="group.name" class="folder">
+      <legend>{{ group.name }}</legend>
+      <button v-for="omen in group.list" :key="omen.name" type="button" :data-peek="omen.name" :aria-label="omen.name" :aria-pressed="on.includes(omen.name)"
+        :class="{ wanted: wanted.includes(omen.name), fires: fires?.includes(omen.name), idle: fires && on.includes(omen.name) && !fires.includes(omen.name), fired: fired.includes(omen.name) }"
+        @click="emit('toggle', omen.name)">
+        <img v-if="spriteFor(omen.name)" :src="spriteFor(omen.name)" alt=""><b v-if="omen.mark">{{ omen.mark }}</b>
+      </button>
+    </fieldset>
   </div>
 </template>
 
@@ -14,19 +17,28 @@
 // `fires` are the ones the next action would use, `fired` the ones it just used up.
 defineProps<{ on: string[], wanted: string[], fires: string[] | undefined, fired: string[], spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ toggle: [name: string] }>();
-// The two of a pair look alike in the game too, so a letter tells them apart: P for prefixes, S for suffixes.
-const list = [
-  ...['Exaltation', 'Erasure', 'Annulment', 'Crystallisation', 'Necromancy']
-    .flatMap(family => [{ name: `Omen of Sinistral ${family}`, mark: 'P' }, { name: `Omen of Dextral ${family}`, mark: 'S' }]),
-  ...['Greater Exaltation', 'Catalysing Exaltation', 'Whittling', 'Light', 'Sanctification', 'Abyssal Echoes'].map(family => ({ name: `Omen of ${family}`, mark: '' })),
+// Each folder holds what changes one action (see sim/engine.ts and sim/materials.ts). The two of a pair
+// look alike in the game too, so a letter tells them apart: P for prefixes, S for suffixes.
+const pair = (family: string) => [{ name: `Omen of Sinistral ${family}`, mark: 'P' }, { name: `Omen of Dextral ${family}`, mark: 'S' }];
+const single = (...families: string[]) => families.map(family => ({ name: `Omen of ${family}`, mark: '' }));
+const groups = [
+  { name: 'Exalted', list: [...pair('Exaltation'), ...single('Greater Exaltation', 'Catalysing Exaltation')] },
+  { name: 'Chaos', list: [...pair('Erasure'), ...single('Whittling')] },
+  { name: 'Annulment', list: [...pair('Annulment'), ...single('Light')] },
+  { name: 'Essence', list: pair('Crystallisation') },
+  { name: 'Divine', list: single('Sanctification') },
+  { name: 'Abyss', list: [...pair('Necromancy'), ...single('Abyssal Echoes')] },
 ];
 </script>
 
 <style scoped>
-.omens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; align-content: start; }
-h2 { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; height: 20px; margin: 0; font-size: 13px; }
+.omens { display: contents; }
+/* A folder as on a phone: a rounded frame with its name set into the line. */
+.folder { display: flex; gap: 4px; min-width: 0; margin: 0; padding: 2px 6px 6px; border: 1px solid var(--stroke); border-radius: 12px; }
+legend { padding: 0 5px; color: var(--muted); font-size: 11px; line-height: 14px; }
+h2 { flex-basis: 100%; display: flex; justify-content: space-between; align-items: baseline; height: 20px; margin: 0; font-size: 13px; }
 h2 small { color: var(--accent); font-weight: 400; }
-button { position: relative; display: grid; place-items: center; aspect-ratio: 1; padding: 3px; border: 2px solid var(--stroke); border-radius: 10px; background: var(--card); cursor: pointer; transition: opacity .2s; }
+button { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 2px; border: 2px solid var(--stroke); border-radius: 10px; background: var(--card); cursor: pointer; transition: opacity .2s; }
 button.wanted { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
 /* Switched on: an orange frame, as the owner asked. */
 button[aria-pressed="true"] { border-color: #f08a24; background: #f08a2422; box-shadow: 0 0 0 1px #f08a24; }
@@ -40,8 +52,5 @@ b { position: absolute; right: 2px; bottom: 0; color: var(--text); font-size: 10
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
   button.fired { animation: none; }
-}
-@container (max-width: 940px) {
-  .omens { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); }
 }
 </style>

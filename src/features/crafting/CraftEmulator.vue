@@ -68,7 +68,7 @@
           @take="select" @use="use" @hover="hovered = $event" />
 
         <div class="wing">
-          <ResourcePanel class="resources" :class="{ wide: roomy }" :omens="omens" :wanted="wanted" :fires="fires" :fired="fired" :held="held" :bones="bones" :idols="roomy ? tabs.find(entry => entry.name === 'Идолы') : undefined" :cls="item.base.cls" :sprite-for="icon"
+          <ResourcePanel class="resources" :omens="omens" :wanted="wanted" :fires="fires" :fired="fired" :held="held" :bones="bones" :idols="roomy ? tabs.find(entry => entry.name === 'Идолы') : undefined" :cls="item.base.cls" :sprite-for="icon"
             @take="select" @use="use" @hover="hovered = $event" />
           <CurrencyBoard v-if="roomy" v-model:tab="tab" v-model:query="query" class="sockets" part="sockets" :shelves="tabs" :extra="bones" :cls="item.base.cls" roomy :held="held" :wanted="wanted" :sprite-for="icon"
             @take="select" @use="use" @hover="hovered = $event" />
