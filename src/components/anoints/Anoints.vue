@@ -32,7 +32,7 @@
           <ul class="emotions" aria-label="Жидкие эмоции: нажми или перетащи в гнездо">
             <li v-for="(emotion, index) in emotions" :key="emotion.name">
               <button draggable="true" :aria-label="emotion.name" :data-peek="emotion.name" :disabled="!mix.includes(-1)" @click="put(mix.indexOf(-1), index)" @dragstart="$event.dataTransfer?.setData('text/plain', String(index))">
-                <img :src="anointIcon(emotion.icon)" alt="" draggable="false">
+                <img :src="anointIcon(emotion.icon)" fetchpriority="high" alt="" draggable="false">
                 <span>{{ emotion.name.replace('Liquid ', '') }}</span>
                 <CatalogPrice compact :divines="prices.get(emotion.name)" :rates="rates" />
               </button>
@@ -72,14 +72,14 @@
       </div>
 
       <ul class="list">
-        <li v-for="passive in shown.slice(0, limit)" :key="passive.name + passive.mix" :class="{ chosen: passive === result }" @click="take(passive)">
-          <img :src="anointIcon(passive.icon)" alt="" width="40" height="40" loading="lazy">
+        <li v-for="(passive, row) in shown.slice(0, limit)" :key="passive.name + passive.mix" :class="{ chosen: passive === result }" @click="take(passive)">
+          <img :src="anointIcon(passive.icon)" alt="" width="40" height="40" :fetchpriority="row < 8 ? 'high' : 'low'">
           <div class="text">
             <b><ModTerm :en="passive.name" :ru="passive.ru" /></b>
             <p v-for="(stat, line) in passive.stats" :key="line"><ModTerm :en="stat" :ru="passive.statsRu[line] ?? ''" /></p>
           </div>
           <button class="mix" :aria-label="`Положить в гнёзда: ${passive.name}`">
-            <img v-for="(index, slot) in passive.mix" :key="slot" :src="anointIcon(emotions[index].icon)" :alt="emotions[index].name" :data-peek="emotions[index].name" width="34" height="34" loading="lazy">
+            <img v-for="(index, slot) in passive.mix" :key="slot" :src="anointIcon(emotions[index].icon)" :alt="emotions[index].name" :data-peek="emotions[index].name" width="34" height="34">
           </button>
           <CatalogPrice class="price" :divines="cost(passive.mix)" :rates="rates" />
         </li>

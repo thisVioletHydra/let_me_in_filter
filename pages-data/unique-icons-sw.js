@@ -1,5 +1,4 @@
-// Two jobs. Item and unique icons are kept in the browser for good: GitHub Pages sends a 10-minute
-// max-age, so without this the browser revalidates the same images every few minutes.
+// Cache local images on demand and revalidate old copies in the background.
 // The site itself also opens without a network, with the prices of the last visit.
 // The file keeps its old name so that browsers which already registered it pick up the update.
 const cacheName = 'loot-unique-icons-v1';
@@ -54,7 +53,7 @@ self.addEventListener('message', (event) => {
     event.waitUntil(prepareOffline());
 });
 
-self.addEventListener('fetch', (event) => {
+function handleFetch(event) {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin || !url.href.startsWith(scope))
     return;
@@ -76,19 +75,38 @@ self.addEventListener('fetch', (event) => {
   }
 
   const code = url.href.startsWith(new URL('assets/', scope).href);
-  if (!code && !/\/(?:item|unique)-icons\//u.test(url.pathname))
+  const image = event.request.destination === 'image' || /\.(?:avif|bmp|gif|ico|jpe?g|png|svg|webp)$/iu.test(url.pathname);
+  if (!code && !image)
     return;
 
-  event.respondWith((async () => {
-    const cache = await caches.open(code ? appCache : cacheName);
-    const cached = await cache.match(event.request.url, { ignoreVary: true });
-    if (cached)
-      return cached;
+  const cache = caches.open(code ? appCache : cacheName);
+  const hit = cache.then((store) => store.match(event.request.url, { ignoreVary: true })).catch(() => undefined);
+  // Return a hit immediately. Hashed assets never need revalidation.
+  const download = hit.then((cached) => {
+    if (cached) {
+      const date = Date.parse(cached.headers.get('date') ?? '');
+      if (code || Date.now() - date < 86400000)
+        return undefined;
 
-    const response = await fetch(event.request);
-    if (response.ok)
-      await cache.put(event.request, response.clone());
+      return fetch(event.request, { cache: 'no-cache' });
+    }
 
-    return response;
-  })());
-});
+    return fetch(event.request);
+  });
+
+  // Clone before the browser consumes the body. A failed write must not break the image.
+  const write = download.then((response) => {
+    if (response?.status === 200 && (code || response.headers.get('content-type')?.startsWith('image/'))) {
+      const copy = response.clone();
+
+      return cache.then((store) => store.put(event.request, copy));
+    }
+
+    return undefined;
+  }).catch(() => undefined);
+  const response = hit.then((cached) => cached ?? download);
+  event.waitUntil(write);
+  event.respondWith(response);
+}
+
+self.addEventListener('fetch', handleFetch);
