@@ -6,7 +6,7 @@
       </div>
       <label class="orb-search"><Search :size="16" /><input v-model="query" type="search" data-update-kept placeholder="Найти…" aria-label="Поиск валюты"></label>
     </div>
-    <div v-for="section in sections" :key="section.name" class="section" :class="[section.kind, { orbs: section.name === 'Сферы' && !query.trim() }]">
+    <div v-for="section in sections" :key="section.name" class="section" :class="section.kind">
       <div v-if="section.chips" class="chips small" role="group" aria-label="Вставки">
         <button v-for="entry in section.chips" :key="entry.name" type="button" :aria-pressed="section.name === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="tab = entry.name">{{ entry.name }}</button>
       </div>
@@ -117,11 +117,5 @@ p { margin: 0; color: var(--muted); font-size: 12px; }
   .board:not(.roomy) .chips button { padding: 4px 8px; font-size: 12.5px; }
   .board:not(.roomy) .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
   .board:not(.roomy) .grid button { font-size: 12px; padding: 2px 5px; line-height: 1.15; min-height: 36px; }
-}
-/* Four utility orbs share the penultimate row, leaving the three Fluxes together. */
-@container (min-width: 941px) {
-  .board .orbs .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  .orbs .grid button { grid-column: span 4; }
-  .orbs .grid button:nth-last-child(n+4):nth-last-child(-n+7) { grid-column: span 3; gap: 4px; padding-inline: 4px; }
 }
 </style>
