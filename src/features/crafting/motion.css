@@ -4,8 +4,7 @@
 @media (prefers-reduced-motion: no-preference) {
   #app .emulator button { transition: scale var(--slow) var(--spring), background-color var(--quick), border-color var(--quick); }
   #app .emulator button:not(:disabled):active { scale: .94; transition-duration: 60ms; }
-  /* The tab just opened and the augment just set land with a spring. */
-  #app .emulator .chips button[aria-pressed=true] { animation: craft-land var(--slow) var(--spring); }
+  /* The augment just set lands with a spring. */
   #app .emulator .item .row img { animation: craft-drop 320ms var(--spring); }
   #app .emulator dialog[open] { animation: craft-open var(--slow) var(--soft); }
   #app .emulator [popover]:popover-open { animation: craft-open var(--quick) var(--soft); }
@@ -19,7 +18,6 @@
   #app .emulator .line-move { transition: transform var(--slow) var(--soft); }
   #app .emulator.blueprint .line-enter-active::after { content: ''; position: absolute; top: -1px; left: 0; width: 100%; height: 1px; background: var(--ink); transform-origin: left; animation: craft-draw 420ms var(--soft) both; }
 }
-@keyframes craft-land { from { scale: .9; } }
 @keyframes craft-drop { from { opacity: 0; transform: scale(1.7); } }
 @keyframes craft-open { from { opacity: 0; transform: translateY(8px) scale(.97); } }
 @keyframes craft-draw { from { transform: scaleX(0); } }

@@ -1,13 +1,13 @@
 <template>
   <div class="board" :class="{ roomy }">
     <div v-if="part !== 'sockets'" class="tools">
-      <div class="chips" role="group" aria-label="Что применить">
+      <div v-slide-tab class="chips" role="group" aria-label="Что применить">
         <button v-for="entry in tabbed" :key="entry.name" type="button" :aria-pressed="opened === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="open(entry.name)">{{ entry.name }}</button>
       </div>
       <label class="orb-search"><Search :size="16" /><input v-model="query" type="search" data-update-kept placeholder="Найти…" aria-label="Поиск валюты"></label>
     </div>
     <div v-for="section in sections" :key="section.name" class="section" :class="section.kind" :data-group="section.name">
-      <div v-if="section.chips" class="chips small" role="group" aria-label="Вставки">
+      <div v-if="section.chips" v-slide-tab class="chips small" role="group" aria-label="Вставки">
         <button v-for="entry in section.chips" :key="entry.name" type="button" :aria-pressed="section.name === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="socket = entry.name">{{ entry.name }}</button>
       </div>
       <h2 v-else-if="roomy && section.kind !== 'named'">{{ section.name }}</h2>
@@ -28,6 +28,7 @@ import { Gem, Search } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 import { socketNames } from './sim/index.ts';
+import { slideTab as vSlideTab } from './slide-tab.ts';
 import type { Shelf } from './sim/index.ts';
 
 
@@ -94,7 +95,10 @@ button[aria-pressed="true"] { border-color: var(--accent); background: var(--acc
 .roomy .tools { grid-template-columns: auto minmax(0, 1fr); gap: 14px; }
 .chips button { border-color: transparent; background: transparent; color: var(--muted); }
 .chips button:hover { color: var(--text); }
-.chips button[aria-pressed=true] { color: var(--text); background: var(--accent-wash); border-color: var(--accent); }
+.chips button { position: relative; z-index: 1; }
+/* The backing of the open tab is a layer of its own, so it can travel; see slide-tab.ts. */
+.chips button[aria-pressed=true] { z-index: 0; isolation: isolate; color: var(--text); background: transparent; }
+.chips button[aria-pressed=true]::before { content: ''; position: absolute; z-index: -1; inset: -1px; border: 1px solid var(--accent); border-radius: inherit; background: var(--accent-wash); transform-origin: 0 0; pointer-events: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .small { gap: 6px; margin-bottom: 6px; }
 .small button { padding: 3px 10px; font-size: 12.5px; }

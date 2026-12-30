@@ -25,7 +25,7 @@
         <div class="side">
           <div class="stage">
             <article ref="card" class="item" :class="[item.rarity, { gone: item.destroyed, socketed: item.sockets.length }]" tabindex="0" aria-label="Предмет: применить выбранное" @mousedown.prevent @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
-              <template v-if="blueprint"><span class="stamp left">ILVL {{ item.level }}</span><span class="stamp right">REV {{ craftVersion.name }}</span></template>
+              <template v-if="blueprint"><span class="stamp left">ILVL {{ item.level }}</span><span class="stamp right">REV {{ craftVersion.name }}</span><LeaderLines /></template>
               <div v-if="art" class="halo" aria-hidden="true"><img class="art" :src="`${baseUrl}base-art/${art}`" alt="" draggable="false"></div>
               <div ref="words" class="words">
               <p v-if="item.name" class="named">{{ item.name }}</p>
@@ -114,6 +114,7 @@ import { usePresetMenu } from './preset-menu.ts';
 import { usePastedItem } from './pasted-item.ts';
 import { useOmenFeedback } from './omen-feedback.ts';
 import { keepPictures, useCursorHold, usePointer } from './cursor-hold.ts';
+import LeaderLines from './LeaderLines.vue';
 import ItemSockets from './ItemSockets.vue';
 import ItemStats from './ItemStats.vue';
 import GearToggles from './GearToggles.vue';
