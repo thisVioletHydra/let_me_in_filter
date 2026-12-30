@@ -58,6 +58,7 @@
 
 - «Экспедиция» (программа на Tauri с ценами наград поверх игры) живёт в ветке `claude/project-thread-oe5eai`. Установщик для Windows собирает и проверяет `.github/workflows/expedition-windows.yml` из этой же ветки и кладёт в релиз `expedition-windows`; сайт ссылается на него кнопкой в шапке.
 
+- Пылесос `src/build/junk.ts`: при запуске Vite (не в CI, не чаще раза в сутки) убирает из `generated/` то, что не менялось 7 дней. Первый раз только предупреждает. `let_me_in.filter`, `market.json` и папки с `.git` внутри (worktree и их `src-tauri/target`) не трогает. Список: `pnpm junk`, удалить сразу: `pnpm junk --delete`.
 - Где что лежит, описано в [README.md](README.md#архитектура).
 - Инструменты по возможности на Rust: Vite (Rolldown, Oxc), Lightning CSS, Oxlint, `@oxc-node/core` для запуска скриптов и тестов (`tsx` не возвращай). Исключение `vue-tsc`: замены для проверки шаблонов Vue пока нет.
 - Опубликованный фильтр и сайт считают по одним свежим ценам: в `.github/workflows/static.yml` цены уникалок обновляются до генерации фильтра. Не разводи эти источники.
