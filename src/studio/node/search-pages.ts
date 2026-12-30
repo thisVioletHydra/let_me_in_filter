@@ -35,8 +35,10 @@ function escapeHtml(value: string): string {
   return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 }
 
-function address(route: string): string {
-  return route === '/' ? site : site + route.slice(1) + '/';
+function address(route: string, prefix: '' | 'en/' = ''): string {
+  const root = site + prefix;
+
+  return route === '/' ? root : root + route.slice(1) + '/';
 }
 
 function catalog(): Map<string, Entry> {
@@ -92,8 +94,54 @@ function catalog(): Map<string, Entry> {
   return pages;
 }
 
-function render(template: string, route: string, page: Entry): string {
-  const url = address(route);
+// Те же адреса под /en/. Названия и описания разделов по-английски, предметы и так английские.
+const englishSections: Record<string, [string, string]> = {
+  'Все предметы': ['PoE 2 loot filter', 'A Path of Exile 2 loot filter tiered by poe.ninja prices. Find an item, set its highlight and download the filter.'],
+  'Главная': ['Loot Studio for PoE 2', 'Loot filter, prices, crafting, tablets, gems and farming strategies for Path of Exile 2.'],
+  'Уникальные': ['PoE 2 unique item prices', 'Compare Path of Exile 2 unique items: prices in Divine Orbs, base types and modifiers.'],
+  [craftGroup]: ['PoE 2 crafting bases', 'Compare crafting costs with expected sale prices and see the recipe for each base.'],
+  'Правила крафта': ['PoE 2 crafting rules', 'Orbs, essences, omens, bones and quality in Path of Exile 2, with what is verified.'],
+  'Крафт': ['PoE 2 craft simulator', 'Emulate Path of Exile 2 crafting, check a sequence of steps and estimate currency spent.'],
+  'Стратегии фарма': ['PoE 2 farming strategies', 'Farming routes in Path of Exile 2 with setup costs and expected income.'],
+  'Смазка амулетов': ['PoE 2 amulet anoints', 'Pick three Delirium emotions for a passive on your amulet and check order and cost.'],
+  'Путевые камни': ['PoE 2 waystone regex', 'Build a regex that hides waystones with unwanted map modifiers.'],
+  'Таблички': ['PoE 2 tablet prices and regex', 'Precursor Tablet modifiers and prices, with a stash search regex.'],
+  'Камни умений': ['PoE 2 skill gem prices', 'Path of Exile 2 skill and spirit gems compared by price.'],
+  'Награды кампании': ['PoE 2 campaign rewards', 'A checklist of permanent Path of Exile 2 campaign rewards.'],
+  'Уровни карт': ['PoE 2 map levels', 'What the filter hides at each endgame map level.'],
+  'Валюта': ['PoE 2 currency prices', 'Path of Exile 2 currency prices and their highlight in the loot filter.'],
+  'Экипировка': ['PoE 2 Orb of Chance bases', 'Pick equipment bases for Orb of Chance and highlight them in the filter.'],
+  'Получить 100 лвл': ['PoE 2 level 100 guide', 'How to level a Path of Exile 2 character to 100, with a time calculator.'],
+  'Кольцо Кулемака': ['Grip of Kulemak', 'Modifiers of the Grip of Kulemak ring in Path of Exile 2.'],
+  'Алмаз суверена': ['Sovereign diamond jewel', 'Modifiers of the sovereign diamond jewel in Path of Exile 2.'],
+  'Diamond Jewels': ['PoE 2 Diamond Jewels', 'Valuable Diamond Jewel modifiers in Path of Exile 2.'],
+  'Лишние дырки': ['PoE 2 extra socket bases', 'Equipment with extra sockets in Path of Exile 2 and what it sells for.'],
+};
+
+function englishPages(pages: Map<string, Entry>): Map<string, Entry> {
+  const named = new Map(Object.entries(englishSections).map(([name, texts]) => [viewPath(name), texts]));
+  const result = new Map<string, Entry>();
+
+  for (const [route, page] of pages) {
+    const item = uniques.items.find((entry) => viewPath('Уникальные', '', entry.name + ' ' + entry.base) === route);
+    const base = bases.find((entry) => craftPath(slug(entry.base)) === route);
+    const [heading, description] = named.get(route)
+      ?? (item ? [item.name + ' — ' + item.base + ' in PoE 2', item.name + ' (' + item.base + '): modifiers and price in Path of Exile 2.'] : undefined)
+      ?? ['Crafting ' + base?.base + ' in PoE 2', 'How to craft ' + base?.base + ' in Path of Exile 2: steps, costs and sale price.'];
+    const links = new Map([...page.links].map(([key, label]) => [key, named.get(key)?.[0] ?? label.replace(/^Крафт /u, 'Crafting ').replace(/ в PoE 2$/u, '')]));
+    result.set(route, { heading, description, lines: item?.mods ?? [], links });
+  }
+
+  return result;
+}
+
+function alternates(route: string): string {
+  return [['ru', address(route)], ['en', address(route, 'en/')], ['x-default', address(route, 'en/')]]
+    .map(([language, url]) => '<link rel="alternate" hreflang="' + language + '" href="' + url + '">').join('\n    ');
+}
+
+function render(template: string, route: string, page: Entry, prefix: '' | 'en/'): string {
+  const url = address(route, prefix);
   const title = escapeHtml(page.heading + ' | Let Me In');
   const description = escapeHtml(page.description);
   const schema = JSON.stringify({
@@ -102,12 +150,13 @@ function render(template: string, route: string, page: Entry): string {
     name: route === '/' ? 'Let Me In' : page.heading,
     url,
     description: page.description,
-    inLanguage: 'ru',
+    inLanguage: prefix ? 'en' : 'ru',
   }).replaceAll('<', '\\u003c');
   const head = [
     '<title>' + title + '</title>',
     '<meta name="description" content="' + description + '">',
     '<link rel="canonical" href="' + url + '">',
+    alternates(route),
     '<meta property="og:type" content="website">',
     '<meta property="og:title" content="' + title + '">',
     '<meta property="og:description" content="' + description + '">',
@@ -115,12 +164,14 @@ function render(template: string, route: string, page: Entry): string {
     '<script type="application/ld+json">' + schema + '</script>',
   ].join('\n    ');
   const links = [...page.links].filter(([key]) => key !== route)
-    .map(([key, label]) => '<a href="' + address(key) + '">' + escapeHtml(label) + '</a>');
+    .map(([key, label]) => '<a href="' + address(key, prefix) + '">' + escapeHtml(label) + '</a>');
   const body = '<h1>' + escapeHtml(page.heading) + '</h1><p>' + description + '</p>'
     + page.lines.map(line => '<p>' + escapeHtml(line) + '</p>').join('')
     + '<nav>' + links.join(' · ') + '</nav>';
 
-  return template.replace(/<title>.*?<\/title>/u, () => head)
+  const localized = prefix ? template.replace('<html lang="ru">', '<html lang="en">').replace('aria-label="Загрузка"', 'aria-label="Loading"').replace('Не загрузилось. Обнови страницу.', 'Failed to load. Refresh the page.') : template;
+
+  return localized.replace(/<title>.*?<\/title>/u, () => head)
     .replace('<div id="app"></div>', () => '<div id="app">' + body + '</div>');
 }
 
@@ -128,15 +179,17 @@ export async function writeSearchPages(dir: string, template: string): Promise<v
   const pages = catalog();
   const urls: string[] = [];
 
-  for (const [route, page] of pages) {
-    const folder = path.join(dir, route.slice(1));
-    const html = render(template, route, page);
-    if (!html.includes('<h1>') || !html.includes('rel="canonical"'))
-      throw new Error('Unexpected Pages template for ' + route);
+  for (const [prefix, list] of [['', pages], ['en/', englishPages(pages)]] as const) {
+    for (const [route, page] of list) {
+      const folder = path.join(dir, prefix, route.slice(1));
+      const html = render(template, route, page, prefix);
+      if (!html.includes('<h1>') || !html.includes('rel="canonical"'))
+        throw new Error('Unexpected Pages template for ' + prefix + route);
 
-    await fsPromises.mkdir(folder, { recursive: true });
-    await fsPromises.writeFile(path.join(folder, 'index.html'), html);
-    urls.push('<url><loc>' + address(route) + '</loc></url>');
+      await fsPromises.mkdir(folder, { recursive: true });
+      await fsPromises.writeFile(path.join(folder, 'index.html'), html);
+      urls.push('<url><loc>' + address(route, prefix) + '</loc></url>');
+    }
   }
 
   await fsPromises.writeFile(path.join(dir, 'sitemap.xml'), '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n');

@@ -6,6 +6,8 @@
 import { computed, inject } from 'vue';
 import modTerms from '../../data/mod-terms.json';
 import { englishName, nameMatcher } from './item-names.ts';
+import { english } from '../../i18n/locale.ts';
+import { translate } from '../../i18n/translate-dom.ts';
 import { itemContextKey } from './item-context.ts';
 
 import ModTerm from './ModTerm.vue';
@@ -16,6 +18,8 @@ import ModTerm from './ModTerm.vue';
 // Passive chips are for text that already sits inside a button.
 const props = defineProps<{ text: string, passive?: boolean }>();
 const ctx = inject(itemContextKey, null);
+// The English site translates a whole sentence first: chips would cut it into pieces no dictionary knows.
+const source = computed(() => english ? translate(props.text) : props.text);
 const mods: Record<string, string> = modTerms;
 
 type Part = { text: string, item?: string, mod?: string };
@@ -36,7 +40,7 @@ const parts = computed(() => {
     });
   });
 
-  return props.text.split(/\{\{(.+?)\}\}/u)
+  return source.value.split(/\{\{(.+?)\}\}/u)
     .flatMap((chunk, index): Part[] => index % 2 ? [{ text: chunk, mod: mods[chunk] }] : items(chunk))
     .filter((part) => part.text);
 });

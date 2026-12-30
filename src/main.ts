@@ -5,8 +5,8 @@ import { bootProgress } from './boot.ts';
 import { router } from './router.ts';
 import { watchRelease } from './watch-release.ts';
 
-import { english } from './i18n/locale.ts';
-import { translatePage } from './i18n/translate-dom.ts';
+import { english, followLanguage } from './i18n/locale.ts';
+import { loadWords, translatePage } from './i18n/translate-dom.ts';
 import commit from 'virtual:studio-commit';
 import App from './App.vue';
 
@@ -30,11 +30,14 @@ function start(): void {
     }
   }
 
-  void router.isReady().then(mount, mount);
+  void Promise.all([router.isReady(), english ? loadWords() : undefined]).then(mount, mount);
 }
 
 // A newly imported entry waits for the running app to finish switching its styles.
 const initial = window.lootRelease === undefined;
+if (initial)
+  followLanguage();
+
 window.lootRelease = { start, history: router.options.history, hash: commit?.hash };
 
 if (initial) {

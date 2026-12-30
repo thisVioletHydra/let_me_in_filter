@@ -17,29 +17,26 @@
     <button class="unique-link" :aria-pressed="group === 'Уникальные'" @click="emit('open', 'Уникальные')">
       <Shield :size="18" /> Уникальные
     </button>
-    <template v-if="!english">
-      <button :aria-pressed="group === 'Базы под крафт'" @click="emit('open', 'Базы под крафт')"><WandSparkles :size="18" /> Базы под крафт</button>
-      <button :aria-pressed="group === 'Diamond Jewels'" @click="emit('open', 'Diamond Jewels')"><Diamond :size="18" /> Diamond Jewels</button>
-      <button :aria-pressed="group === 'Таблички'" @click="emit('open', 'Таблички')"><Layers :size="18" /> Таблички</button>
-      <button :aria-pressed="group === 'Камни умений'" @click="emit('open', 'Камни умений')"><Sparkles :size="18" /> Камни умений</button>
-      <button :aria-pressed="group === 'Смазка амулетов'" @click="emit('open', 'Смазка амулетов')"><Droplets :size="18" /> Смазка амулетов</button>
-      <button :aria-pressed="group === 'Лишние дырки'" @click="emit('open', 'Лишние дырки')"><CircleDot :size="18" /> Лишние дырки</button>
-      <button :aria-pressed="group === 'Уровни карт'" @click="emit('open', 'Уровни карт')"><ChartNoAxesColumnIncreasing :size="18" /> Что скрыто на картах</button>
-      <hr>
-      <h3>Крафт</h3>
-      <button :aria-pressed="group === 'Крафт'" @click="emit('open', 'Крафт')"><Hammer :size="18" /> Эмулятор</button>
-      <button :aria-pressed="group === 'Экипировка'" @click="emit('open', 'Экипировка')"><img v-if="spriteFor('Orb of Chance')" :src="spriteFor('Orb of Chance')" alt="" draggable="false"><Gem v-else :size="18" />Сфера удачи</button>
+    <button :aria-pressed="group === 'Базы под крафт'" @click="emit('open', 'Базы под крафт')"><WandSparkles :size="18" /> Базы под крафт</button>
+    <button :aria-pressed="group === 'Diamond Jewels'" @click="emit('open', 'Diamond Jewels')"><Diamond :size="18" /> Diamond Jewels</button>
+    <button :aria-pressed="group === 'Таблички'" @click="emit('open', 'Таблички')"><Layers :size="18" /> Таблички</button>
+    <button :aria-pressed="group === 'Камни умений'" @click="emit('open', 'Камни умений')"><Sparkles :size="18" /> Камни умений</button>
+    <button :aria-pressed="group === 'Смазка амулетов'" @click="emit('open', 'Смазка амулетов')"><Droplets :size="18" /> Смазка амулетов</button>
+    <button :aria-pressed="group === 'Лишние дырки'" @click="emit('open', 'Лишние дырки')"><CircleDot :size="18" /> Лишние дырки</button>
+    <button :aria-pressed="group === 'Уровни карт'" @click="emit('open', 'Уровни карт')"><ChartNoAxesColumnIncreasing :size="18" /> Что скрыто на картах</button>
+    <hr>
+    <h3>Крафт</h3>
+    <button :aria-pressed="group === 'Крафт'" @click="emit('open', 'Крафт')"><Hammer :size="18" /> Эмулятор</button>
+    <button :aria-pressed="group === 'Экипировка'" @click="emit('open', 'Экипировка')"><img v-if="spriteFor('Orb of Chance')" :src="spriteFor('Orb of Chance')" alt="" draggable="false"><Gem v-else :size="18" />Сфера удачи</button>
       <div v-if="group === 'Экипировка' && equipment" class="subgroups">
         <button v-for="label in groups.get(group)?.labels" :key="label" :aria-pressed="category === label" @click="emit('subgroup', label)">{{ label }}</button>
       </div>
-      <button :aria-pressed="group === 'Кольцо Кулемака'" @click="emit('open', 'Кольцо Кулемака')"><img :src="ringIcon" alt="" draggable="false">Кольцо Кулемака</button>
-      <button :aria-pressed="group === 'Алмаз суверена'" @click="emit('open', 'Алмаз суверена')"><img :src="diamondIcon" alt="" draggable="false">Алмаз суверена</button>
-      <hr>
-      <button :aria-pressed="group === 'Стратегии фарма'" @click="emit('open', 'Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
-      <button :aria-pressed="group === 'Получить 100 лвл'" @click="emit('open', 'Получить 100 лвл')"><Trophy :size="18" /> Получить 100 лвл</button>
-      <hr>
-    </template>
-    <hr v-else>
+    <button :aria-pressed="group === 'Кольцо Кулемака'" @click="emit('open', 'Кольцо Кулемака')"><img :src="ringIcon" alt="" draggable="false">Кольцо Кулемака</button>
+    <button :aria-pressed="group === 'Алмаз суверена'" @click="emit('open', 'Алмаз суверена')"><img :src="diamondIcon" alt="" draggable="false">Алмаз суверена</button>
+    <hr>
+    <button :aria-pressed="group === 'Стратегии фарма'" @click="emit('open', 'Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
+    <button :aria-pressed="group === 'Получить 100 лвл'" @click="emit('open', 'Получить 100 лвл')"><Trophy :size="18" /> Получить 100 лвл</button>
+    <hr>
     <h3>Категории</h3>
     <template v-for="[name, entries] in categories" :key="name">
       <button :aria-pressed="group === name" @click="emit('toggle', name)">
@@ -50,11 +47,10 @@
         <button v-for="label in entries.labels" :key="label" :aria-pressed="category === label" @click="emit('subgroup', label)">{{ label }}</button>
       </div>
     </template>
-    <template v-if="!english">
-      <hr>
-      <button :aria-pressed="group === 'Метрики'" @click="emit('open', 'Метрики')"><Activity :size="18" /> Метрики</button>
-      <button :aria-pressed="group === 'Правила крафта'" @click="emit('open', 'Правила крафта')"><BookText :size="18" /> Правила крафта</button>
-    </template>
+    <hr>
+    <button :aria-pressed="group === 'Метрики'" @click="emit('open', 'Метрики')"><Activity :size="18" /> Метрики</button>
+    <button :aria-pressed="group === 'Правила крафта'" @click="emit('open', 'Правила крафта')"><BookText :size="18" /> Правила крафта</button>
+    <button type="button" class="language" @click="switchLanguage">{{ english ? 'Русский' : 'English' }}</button>
   </nav>
 </template>
 
@@ -63,7 +59,7 @@ import type { Component } from 'vue';
 
 import { Activity, BookText, ChartNoAxesColumnIncreasing, CircleDot, Diamond, Droplets, Flame, Gem, Hammer, Layers, Shield, Sparkles, Trophy, WandSparkles } from 'lucide-vue-next';
 
-import { english } from '../../i18n/locale.ts';
+import { english, switchLanguage } from '../../i18n/locale.ts';
 import commit from 'virtual:studio-commit';
 
 defineProps<{

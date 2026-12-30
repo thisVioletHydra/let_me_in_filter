@@ -1,6 +1,20 @@
 // Переводит готовый текст на странице, чтобы у русских и английских экранов был один код.
-// Словарь в en.ts; что осталось без перевода, показывает pnpm check:smoke.
-import { phrases, patterns } from './en.ts';
+// Словари: ui.json, words.json, game-words.json и patterns.ts; что осталось без перевода, показывает pnpm check:smoke.
+import { patterns } from './patterns.ts';
+import ui from './ui.json';
+
+// Числа в ключах заменены на #, чтобы одна строка покрывала любые цены и значения.
+const numbers = /\d+(?:[.,]\d+)?/gu;
+const words = new Map<string, string>();
+const phrases = new Map<string, string>(Object.entries(ui));
+
+function byTemplate(core: string): string | undefined {
+  const values = core.match(numbers) ?? [];
+  const template = words.get(core.replace(numbers, '#'));
+  let index = 0;
+
+  return template?.replace(/#/gu, (mark) => values[index++] ?? mark);
+}
 
 const cyrillic = /[А-Яа-яЁё]/u;
 const attributes = ['aria-label', 'title', 'placeholder', 'alt', 'data-tip'];
@@ -10,11 +24,18 @@ export function translate(text: string): string {
     return text;
 
   const core = text.trim().replace(/\s+/gu, ' ');
-  let found = phrases.get(core);
+  let found = phrases.get(core) ?? byTemplate(core);
   if (found === undefined) {
     const rule = patterns.find(([pattern]) => pattern.test(core));
     if (rule)
       found = core.replace(rule[0], (...match) => rule[1](...(match.slice(1, -2) as string[])));
+  }
+
+  // Составная строка «раздел · тир · зона» переводится по частям.
+  if (found === undefined && core.includes(' · ')) {
+    const parts = core.split(' · ').map((part) => translate(part));
+    const joined = parts.join(' · ');
+    found = joined === core ? undefined : joined;
   }
 
   if (found === undefined)
@@ -52,6 +73,15 @@ function tree(root: Node): void {
   element(root);
   for (const child of root.childNodes)
     tree(child);
+}
+
+// Словари грузятся только в английской версии и до первого экрана, чтобы тексты не мигали.
+export async function loadWords(): Promise<void> {
+  const loaded = await Promise.all([import('./game-words.json'), import('./words.json')]);
+  for (const file of loaded) {
+    for (const [russian, value] of Object.entries(file.default))
+      words.set(russian, value);
+  }
 }
 
 export function translatePage(): void {

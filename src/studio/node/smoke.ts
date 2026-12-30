@@ -55,7 +55,7 @@ async function serve(page: Page, problems: string[]): Promise<void> {
 
 async function visit(browser: Browser): Promise<string[]> {
   const problems: string[] = [];
-  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block' });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', locale: 'ru-RU' });
   const page = await context.newPage();
   let current = 'start';
   page.on('pageerror', (error) => problems.push(`${current}: ${error.message}`));
@@ -97,6 +97,26 @@ async function visit(browser: Browser): Promise<string[]> {
     const hash = await page.locator('.shelf .version a').textContent({ timeout: 5000 });
     if (!hash || !metadata.includes(JSON.stringify(hash)))
       throw new Error('Published release does not match the running build');
+
+    current = 'английская версия';
+    const foreign = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: 'block', locale: 'en-US', userAgent: 'Mozilla/5.0 smoke' });
+    const visitor = await foreign.newPage();
+    visitor.on('pageerror', (error) => problems.push(`en: ${error.message}`));
+    await serve(visitor, problems);
+    for (const section of sections) {
+      current = `en/${slug(section)}`;
+      await visitor.goto(`${base}${slug(section)}`);
+      await visitor.waitForURL(`${base}en/**`, { timeout: 15_000 });
+      await visitor.locator('.catalog .page-head h1:visible').first().waitFor({ timeout: 15_000 });
+      await visitor.waitForTimeout(300);
+      // Russian that a visitor can see; regex boxes for the Russian game client stay as they are.
+      const russian = await visitor.evaluate(() => document.body.innerText.split('\n')
+        .filter((line) => /[А-Яа-яЁё]/u.test(line) && !line.includes('"') && line.trim() !== 'Русский'));
+      if (russian.length)
+        console.log(`::warning::${current}: without translation: ${russian.slice(0, 5).join(' | ')}`);
+    }
+
+    await foreign.close();
 
     current = 'редактор';
     await page.getByRole('button', { name: 'Меню', exact: true }).click();
