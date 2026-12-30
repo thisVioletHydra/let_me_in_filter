@@ -208,7 +208,7 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
       return done('Добавлено гнездо.');
     }
     case 'Perfect Flux':
-      return fail('Perfect Flux меняет уровень умений, в эмуляторе его нет.');
+      return fail('Perfect Flux меняет уровень умений, в мастерской его нет.');
   }
 
   return applyOther(data, source, name, omens, random, socket);

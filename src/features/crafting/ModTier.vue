@@ -4,7 +4,7 @@
       <small :class="[mod.affix, { top: found?.tier === 1, weak: found && found.tier > 3 }]">
         <b v-if="mod.blood" class="blood" title="Кровавая метка: занимает место суффикса"><Droplet :size="12" />S</b>
         <b v-else>{{ mod.affix === 'p' ? 'P' : 'S' }}{{ found?.tier }}</b>
-        <span class="ranges" :class="{ two: ranges.length > 1 }"><span v-for="(entry, index) in ranges" :key="index">[{{ entry }}]</span></span>
+        <span class="ranges"><span v-for="(entry, index) in ranges" :key="index">[{{ entry }}]</span></span>
       </small>
       <template #card>
         <p class="side">{{ mod.affix === 'p' ? 'Префикс' : 'Суффикс' }}</p>
@@ -39,9 +39,10 @@ const ranges = computed(() => found.value?.ranges ?? [...props.mod.text.matchAll
 </script>
 
 <style scoped>
-.mark { display: inline-flex; align-items: center; justify-content: flex-end; gap: 4px; }
-.mark > :first-child { flex: 1; }
-.from { flex: none; width: 36px; }
+/* Three columns of fixed width on every line: the mark, the ranges, the pictures. */
+.mark { display: inline-grid; grid-template-columns: 124px 36px; align-items: center; column-gap: 4px; }
+.mark > :first-child { grid-column: 1; }
+.from { grid-column: 2; }
 .side { margin: 0 0 4px; color: var(--muted); font-size: 12px; }
 table { border-collapse: collapse; font-variant-numeric: tabular-nums; white-space: nowrap; }
 th, td { padding: 1px 8px; text-align: left; font-weight: 400; }
@@ -49,14 +50,13 @@ th { color: var(--quiet); }
 td:last-child { color: var(--muted); text-align: right; }
 tr.now { background: var(--accent-wash); font-weight: 700; }
 tr.locked { opacity: .45; }
-small { display: inline-flex; align-items: center; justify-content: flex-start; gap: 5px; font-size: 12.5px; font-variant-numeric: tabular-nums; line-height: 1.15; text-align: left; white-space: nowrap; cursor: help; }
-b { min-width: 24px; font-size: 13.5px; font-weight: 800; }
+small { display: grid; grid-template-columns: 34px 86px; align-items: center; column-gap: 4px; font-size: 12.5px; font-variant-numeric: tabular-nums; line-height: 1.15; text-align: left; white-space: nowrap; cursor: help; }
+b { justify-self: start; min-width: 24px; font-size: 13.5px; font-weight: 800; }
 .p b { color: #ff7a7a; }
 .s b { color: #6fb8ff; }
 .s b.blood { display: inline-flex; align-items: center; gap: 2px; color: #ff5a6e; }
-.ranges { display: flex; gap: 3px; color: var(--text); }
-/* Both ranges of a line with two values stand side by side. */
-.ranges.two { font-size: 11px; }
+/* The two ranges of a line with two values stand one under the other, the same size as any. */
+.ranges { grid-column: 2; display: flex; flex-direction: column; color: var(--text); }
 .weak .ranges { color: var(--muted); }
 .weak b { opacity: .7; }
 /* The first tier stands out in gold, whichever side it is on. */

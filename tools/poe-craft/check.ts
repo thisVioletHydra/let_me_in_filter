@@ -8,7 +8,7 @@ export type Verdict = 'ok' | 'sometimes' | 'impossible' | 'unsupported' | 'skipp
 type Checked = { use: string; verdict: Verdict; reasons: string[] };
 
 const RUNS = 400;
-const UNSUPPORTED = 'В эмуляторе это пока не работает.';
+const UNSUPPORTED = 'В мастерской это пока не работает.';
 
 function seeded(seed: number): Random {
   let state = seed;

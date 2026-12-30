@@ -24,7 +24,7 @@
       <div class="bench" :class="{ roomy }">
         <div class="side">
           <div class="stage">
-            <article ref="card" class="item" :class="[item.rarity, { gone: item.destroyed, socketed: item.sockets.length }]" tabindex="0" aria-label="Предмет: применить выбранное" @mousedown.prevent @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
+            <article ref="card" class="item" :class="[item.rarity, { gone: item.destroyed, socketed: item.sockets.length, holding: held }]" tabindex="0" aria-label="Предмет: применить выбранное" @mousedown.prevent @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
               <template v-if="blueprint"><span class="stamp left">ILVL {{ item.level }}</span><span class="stamp right">REV {{ craftVersion.name }}</span><LeaderLines /></template>
               <div v-if="art" class="halo" aria-hidden="true"><img class="art" :src="`${baseUrl}base-art/${art}`" alt="" draggable="false"></div>
               <div ref="words" class="words">
@@ -42,7 +42,7 @@
                   <ModTerm v-else :class="{ peeked: mod.hidden }" :en="modText(item, shown(mod))" :ru="modText(item, shown(mod), shown(mod).ru ?? shown(mod).text)" />
                 </li>
               </TransitionGroup>
-              <button v-if="item.mods.some(mod => mod.forge)" type="button" class="hidden-mod" @click.stop="use(bench)">Перековать у кузнеца</button>
+              <button v-if="item.mods.some(mod => mod.forge)" type="button" class="hidden-mod bench-button" @click.stop="use(bench)">Перековать у кузнеца</button>
               <p v-if="item.sanctified" class="corrupted">Sanctified</p>
               <p v-if="item.mirrored" class="corrupted">Mirrored</p>
               <p v-if="item.destroyed" class="corrupted">Уничтожен</p>
@@ -487,6 +487,16 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .item li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; padding: 5px 4px; text-align: left; border-top: 1px solid color-mix(in srgb, var(--stroke) 70%, transparent); color: #a9b4ff; white-space: pre-line; }
 .item li > * { grid-area: 1 / 1; }
 .item li > .affix { grid-area: 1 / 2; min-width: 96px; }
+.item li, .item.socketed li { font-size: 13.5px; line-height: 1.35; }
+.item[data-tight] li { padding-block: 2px; }
+.item[data-tight] :is(ul, p) { margin-block: 1px 0; }
+/* With something in hand nothing pops up over the card: the words let the mouse through to their line. */
+.item.holding .words :deep(:is(span, b, small, img)) { pointer-events: none; }
+/* The bench stands at the foot of the card, far from the last line. */
+.item .bench-button { position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.item.socketed .bench-button { bottom: 92px; }
+.item:has(.bench-button) { padding-bottom: 88px; }
+.item.socketed:has(.bench-button) { padding-bottom: 134px; }
 .item li.fractured { color: #c9b98b; }
 .item li.desecrated { color: #8fe08f; }
 .item li.crafted:not(.fractured) { color: #b4d8ff; }
@@ -499,7 +509,7 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 /* Room for the row of sockets and the line above it. */
 .item.socketed { padding-bottom: 104px; }
 .stage:has(.item.socketed) :deep(:is(.result, .odds)) { bottom: 58px; }
-.item.socketed ul { margin: 8px 0 0; font-size: 13px; line-height: 1.35; }
+.item.socketed ul { margin: 8px 0 0; }
 .actions { display: flex; height: 46px; margin-top: 8px; justify-content: flex-start; align-items: center; gap: 10px; }
 .actions button.primary { border-color: #e8956a; color: #e8956a; }
 .actions button:disabled { opacity: .4; cursor: default; }

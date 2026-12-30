@@ -51,7 +51,7 @@ const leagueClasses = (name: string) => forgeItems[name]?.classes ?? vialClasses
 function leagueShelf(target: string): Shelf {
   const found = split('Кровь и железо', league, leagueClasses, name => leagueClasses(name).includes(target));
 
-  return { ...found, off: { ...found.off, [rawBloodstone]: 'Только на самоцветы: их в эмуляторе пока нет' } };
+  return { ...found, off: { ...found.off, [rawBloodstone]: 'Только на самоцветы: их в мастерской пока нет' } };
 }
 
 // A Flux turns one elemental resistance into another, so it needs a base that can roll them.

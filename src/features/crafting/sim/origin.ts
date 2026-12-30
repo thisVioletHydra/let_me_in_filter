@@ -1,6 +1,7 @@
 // Where each line of an item came from. A line keeps its origin through rerolls of its values, the bench
 // and the Well of Souls. An empty list means nobody knows, and no picture is shown.
 import type { Base, CraftData } from './data.ts';
+import { forgeFor, forgeItems } from './forge.ts';
 import type { Item, Mod } from './item.ts';
 
 export const genesisTree = 'The Genesis Tree';
@@ -41,6 +42,13 @@ function read(data: CraftData, base: Base, mod: Mod): string[] {
     const vials = data.bloodmarks.find(mark => mark.text === mod.text)?.vials ?? [];
 
     return vials.length === 1 ? [...vials] : [];
+  }
+
+  // A mark says by its name and the kind of item which iron, hide or gold put it there.
+  if (mod.forge) {
+    const from = forgeFor(base.cls).filter(name => forgeItems[name]!.mark === mod.forge);
+
+    return from.length === 1 ? from : [];
   }
 
   return [];

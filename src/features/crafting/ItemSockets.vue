@@ -1,8 +1,8 @@
 <template>
   <p v-if="part === 'lines' && lines.length" class="runed"><ModTerm v-for="line in lines" :key="line.key" :en="line.text" :ru="line.ru" /></p>
   <div v-if="part === 'row' && item.sockets.length" class="row" :class="{ pick: augment }" role="group" aria-label="Гнёзда">
-    <button v-for="(name, index) in item.sockets" :key="index" type="button" :class="{ filled: name }" :data-peek="name ?? undefined" :data-peek-for="item.base.cls"
-      :aria-label="name ?? 'Пустое гнездо'" :title="name ? undefined : 'Пустое гнездо'" @click="press($event, index)" @dragover.prevent @drop.prevent.stop="drop($event, index)">
+    <button v-for="(name, index) in item.sockets" :key="index" type="button" :class="{ filled: name }" :data-peek="held ? undefined : name ?? undefined" :data-peek-for="item.base.cls"
+      :aria-label="name ?? 'Пустое гнездо'" :title="name || held ? undefined : 'Пустое гнездо'" @click="press($event, index)" @dragover.prevent @drop.prevent.stop="drop($event, index)">
       <img v-if="name && spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else-if="name" :size="22" />
     </button>
   </div>

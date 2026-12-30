@@ -1,5 +1,7 @@
 <template>
-  <p v-if="hint" class="odds" :class="{ bad: 'bad' in hint }" :title="hint.title">{{ hint.text }}</p>
+  <p v-if="hint" class="odds" :class="{ bad: 'bad' in hint }">{{ hint.text }}</p>
+  <!-- All the marks in sight under the card, while the vial is in hand: nothing to hover. -->
+  <ul v-if="hint && 'list' in hint" class="marks"><li v-for="line in hint.list" :key="line">{{ line }}</li></ul>
 </template>
 
 <script setup lang="ts">
@@ -21,7 +23,7 @@ const annulment = computed(() => {
 
   const lines = mods.map(mod => mod.hidden ? 'скрытое свойство' : modText(props.item, mod).replaceAll('\n', ', '));
 
-  return { text: `Annulment снимет одно, по ${Math.round(100 / mods.length)}%: ${lines.join(' · ')}`, title: lines.join('\n') };
+  return { text: `Annulment снимет одно, по ${Math.round(100 / mods.length)}%: ${lines.join(' · ')}` };
 });
 
 const bone = computed(() => {
@@ -36,16 +38,13 @@ const bone = computed(() => {
   const names = { p: 'префикс', s: 'суффикс' };
   const groups = new Set(options.map(mod => mod.group)).size;
 
-  return {
-    text: `Кость даст скрытый ${sides.map(side => names[side]).join(' или ')}: на выбор 3 из ${groups} свойств, из них своих у Бездны ${new Set(abyss.map(mod => mod.group)).size} (наведи)`,
-    title: abyss.map(mod => mod.text.replaceAll('\n', ', ')).join('\n'),
-  };
+  return { text: `Кость даст скрытый ${sides.map(side => names[side]).join(' или ')}: на выбор 3 из ${groups} свойств, из них своих у Бездны ${new Set(abyss.map(mod => mod.group)).size}` };
 });
 
 const vial = computed(() => {
   const marks = marksFor(props.data, props.item.base, props.held).filter(mark => mark.level <= props.item.level);
 
-  return { text: `Нажми на суффикс: его место займёт одна из ${marks.length} кровавых меток (наведи)`, title: marks.map(mark => mark.text.replaceAll('\n', ', ')).join('\n') };
+  return { text: `Нажми на суффикс: его место займёт одна из ${marks.length} кровавых меток`, list: marks.map(mark => mark.text.replaceAll('\n', ', ')) };
 });
 
 // What cannot work on this item says so at once, instead of asking for a click.
@@ -58,9 +57,9 @@ const refusal = computed(() => {
 
 const hint = computed(() => {
   if (refusal.value !== undefined)
-    return { text: refusal.value, title: '', bad: true };
+    return { text: refusal.value, bad: true };
   if (forgeItems[props.held])
-    return { text: forgeItems[props.held]!.mark ? 'Нажми на свойство: на его место встанет метка, потом перекуй у кузнеца' : 'Нажми на свойство: тир поднимется на один', title: '' };
+    return { text: forgeItems[props.held]!.mark ? 'Нажми на свойство: на его место встанет метка, потом перекуй у кузнеца' : 'Нажми на свойство: тир поднимется на один' };
   if (vialClasses[props.held])
     return vial.value;
   if (props.held === 'Orb of Annulment')
@@ -74,4 +73,6 @@ const hint = computed(() => {
 /* At the foot of the card, where the eyes are before a throw. */
 .odds { position: absolute; z-index: 2; inset: auto 8px 8px; display: -webkit-box; overflow: hidden; margin: 0; padding: 4px 10px; border: 1px solid var(--stroke); border-radius: 10px; background: #0b0e1af5; text-align: center; font-size: 12px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .odds.bad { border-color: #e8956a; color: #e8956a; font-size: 13.5px; font-weight: 700; }
+.marks { position: absolute; z-index: 6; top: calc(100% + 6px); right: 0; left: 0; margin: 0; padding: 8px 12px; border: 1px solid var(--line-hover); border-radius: 10px; background: #0b0e1a; color: #ff8a98; list-style: none; font-size: 12.5px; line-height: 1.35; text-align: left; }
+.marks li + li { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--stroke); }
 </style>

@@ -4,11 +4,11 @@ import { translate } from './translate-dom.ts';
 export const patterns: [RegExp, (...parts: string[]) => string][] = [
   [/^только: (.*)$/u, (a) => `only: ${a}`],
   [/^Не для этой вещи, только: (.*)$/u, (a) => `Not for this item, only: ${a}`],
-  [/^Нажми на суффикс: его место займёт одна из (\d+) кровавых меток \(наведи\)$/u, (a) => `Click a suffix: one of ${a} Bloodmarks takes its place (hover)`],
+  [/^Нажми на суффикс: его место займёт одна из (\d+) кровавых меток$/u, (a) => `Click a suffix: one of ${a} Bloodmarks takes its place`],
   [/^· ilvl (\d+) · качество (\d+)% · префиксов (\d+), суффиксов (\d+)(.*)$/u, (a, b, c, d, runes) => `· ilvl ${a} · quality ${b}% · prefixes ${c}, suffixes ${d}${runes}`],
   [/^Не распознано, в крафт не попадёт: (.*)$/u, (a) => `Not recognised, will not be taken: ${a}`],
   [/^Annulment снимет одно, по (\d+)%: (.*)$/u, (a, b) => `Annulment removes one, ${a}% each: ${b.replace('скрытое свойство', 'hidden modifier')}`],
-  [/^Кость даст скрытый (префикс|суффикс|префикс или суффикс): на выбор 3 из (\d+) свойств, из них своих у Бездны (\d+) \(наведи\)$/u, (a, b, c) => `The bone adds a hidden ${a === 'префикс' ? 'prefix' : a === 'суффикс' ? 'suffix' : 'prefix or suffix'}: pick 1 of 3 out of ${b} modifiers, ${c} of them abyssal (hover)`],
+  [/^Кость даст скрытый (префикс|суффикс|префикс или суффикс): на выбор 3 из (\d+) свойств, из них своих у Бездны (\d+)$/u, (a, b, c) => `The bone adds a hidden ${a === 'префикс' ? 'prefix' : a === 'суффикс' ? 'suffix' : 'prefix or suffix'}: pick 1 of 3 out of ${b} modifiers, ${c} of them abyssal`],
   [/^Ориентировочные курсы poe\.ninja · (.*)$/u, (a) => `Approximate poe.ninja rates · ${a}`],
   [/^Снимок (.*)\. Подробности$/u, (a) => `Snapshot ${a}. Details`],
   [/^Обмен и редкости · (.*) · снимок (.*)$/u, (a, b) => `Exchange and rarities · ${a} · snapshot ${b}`],

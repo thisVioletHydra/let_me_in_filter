@@ -1,9 +1,7 @@
-// The card never scrolls: when the words no longer fit (six two-line modifiers, implicits, four augments),
-// they shrink just enough. The height of the card stays, so nothing on the screen moves.
+// The size of the words never changes. When they do not fit (six two-line modifiers, implicits,
+// four augments) the lines close up, and only then does the card grow by what is missing.
 import { onBeforeUnmount, ref, watch } from 'vue';
 import type { Ref } from 'vue';
-
-const least = .72;
 
 export function useCardFit(card: Ref<HTMLElement | null>, words: Ref<HTMLElement | null>): void {
   const fit = () => {
@@ -11,14 +9,16 @@ export function useCardFit(card: Ref<HTMLElement | null>, words: Ref<HTMLElement
     const text = words.value;
     if (!box || !text)
       return;
+    delete box.dataset.tight;
+    box.style.height = '';
     const style = getComputedStyle(box);
-    const room = box.clientHeight - Number.parseFloat(style.paddingTop) - Number.parseFloat(style.paddingBottom);
-    let zoom = 1;
-    text.style.zoom = '1';
-    while (zoom > least && text.getBoundingClientRect().height > room) {
-      zoom -= .02;
-      text.style.zoom = zoom.toFixed(2);
-    }
+    const around = Number.parseFloat(style.paddingTop) + Number.parseFloat(style.paddingBottom);
+    const over = () => text.getBoundingClientRect().height > box.clientHeight - around;
+    if (over() === false)
+      return;
+    box.dataset.tight = '';
+    if (over())
+      box.style.height = `${Math.ceil(text.getBoundingClientRect().height + around + box.offsetHeight - box.clientHeight)}px`;
   };
   const changes = new MutationObserver(fit);
   const sizes = new ResizeObserver(fit);
@@ -28,6 +28,7 @@ export function useCardFit(card: Ref<HTMLElement | null>, words: Ref<HTMLElement
     if (!box || !text)
       return;
     changes.observe(text, { subtree: true, childList: true, characterData: true });
+    sizes.observe(text);
     sizes.observe(box);
     fit();
   }, { flush: 'post' });

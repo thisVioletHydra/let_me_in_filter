@@ -23,7 +23,7 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
   const cls = item.base.cls;
 
   if (name === rawBloodstone)
-    return fail('Только на самоцветы: их в эмуляторе пока нет');
+    return fail('Только на самоцветы: их в мастерской пока нет');
   if (forgeItems[name])
     return applyForge(data, source, name, random, socket);
   if (name === bench)
@@ -169,5 +169,5 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
     return done('Вставлено в гнездо.');
   }
 
-  return fail('В эмуляторе это пока не работает.');
+  return fail('В мастерской это пока не работает.');
 }
