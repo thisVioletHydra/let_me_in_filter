@@ -3,8 +3,11 @@
 #app .emulator.blueprint {
   --ink: rgb(226 238 255 / 55%);
   --faint: rgb(226 238 255 / 20%);
-  --sheet: color-mix(in srgb, var(--canvas) 86%, #1d4f9e);
-  --panel: rgb(5 12 28 / 45%);
+  --sheet: var(--canvas);
+  --veil: var(--shade) 48%, color-mix(in srgb, var(--sheet) 76%, transparent);
+  --forge: center / 100% 100%;
+  --shade: color-mix(in srgb, var(--sheet) 86%, transparent);
+  --panel: rgb(5 10 21 / 65%);
   --card: rgb(5 12 28 / 40%);
   --well: rgb(5 11 26 / 55%);
   --stroke: var(--faint);
@@ -16,8 +19,17 @@
     repeating-linear-gradient(90deg, rgb(226 238 255 / 5.5%) 0 1px, transparent 1px 120px),
     repeating-linear-gradient(0deg, rgb(226 238 255 / 2.5%) 0 1px, transparent 1px 24px),
     repeating-linear-gradient(90deg, rgb(226 238 255 / 2.5%) 0 1px, transparent 1px 24px),
+    linear-gradient(var(--shade), var(--veil)),
+    url("./forge-blueprint.webp") var(--forge) no-repeat,
     var(--sheet);
 }
+@media (max-width: 1100px), (max-aspect-ratio: 4/3) {
+  #app .emulator.blueprint {
+    --veil: var(--shade) 65dvh, var(--sheet) 100dvh;
+    --forge: left top / auto min(100%, 100dvh);
+  }
+}
+#app .blueprint .bench:not(.roomy) :is(.stash, .resources, .sockets) { background-color: var(--panel); }
 #app .blueprint :is(.stash, .resources, .sockets, fieldset, .history, .spent) { border-radius: 3px; }
 #app .blueprint :is(button, input, summary, .open) { border-radius: 3px; }
 #app .blueprint :is(legend, h2:not(.item h2), h3) { text-transform: uppercase; letter-spacing: .08em; }
