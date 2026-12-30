@@ -44,8 +44,8 @@ function drop(event: DragEvent, index: number): void {
 <style scoped>
 /* Side by side: a card with three augments and six properties still fits. */
 .runed { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; margin: 1px 0; color: #9fd8ff; font-size: 11.5px; line-height: 1.25; white-space: pre-line; }
-/* Above the line at the foot of the card; six of them fit a phone. Their place never depends on the words. */
-.row { position: absolute; bottom: 72px; left: 0; right: 0; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
+/* At the very foot of the card, the lines about the craft stand above it; seven of them fit a phone. */
+.row { position: absolute; bottom: 10px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; pointer-events: none; }
 .row button { pointer-events: auto; }
 button { display: grid; place-items: center; width: 40px; height: 40px; padding: 3px; border: 2px solid #6b5a3d; border-radius: 50%; background: radial-gradient(circle, #05060c 45%, #262130); color: inherit; box-shadow: inset 0 2px 6px #000; cursor: help; }
 button.filled { border-color: #b59261; }

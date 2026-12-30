@@ -157,7 +157,7 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
       if (item.rarity === 'unique' && outcome === 1) {
         divineBeyond(item, random);
 
-        return done('Порча: значения переброшены, могут выйти за диапазон.');
+        return done('Порча: значения переброшены, могут выйти за диапазон. Шансы исходов приняты равными.');
       }
       if (item.rarity === 'unique' && outcome === 2 && ['Wand', 'Staff'].includes(cls)) {
         item.quality = Math.max(item.quality, 21 + Math.floor(random() * 3));
@@ -186,6 +186,8 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
       return done('Порча: ничего не изменилось.');
     }
     case 'Mirror of Kalandra':
+      if (item.rarity === 'unique')
+        return fail('Уникальные предметы не копируются.');
       item.mirrored = true;
 
       return done('Получена зеркальная копия: её изменить нельзя.');

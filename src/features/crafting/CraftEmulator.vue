@@ -493,8 +493,9 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .hidden-mod { border-color: #4c8a4c; color: #8fe08f; }
 .enchant { color: #b4b4ff; }
 .corrupted { color: #e05a5a; font-weight: 700; }
-/* Room for the row of sockets above the line at the foot, so it covers no words. */
-.item.socketed { padding-bottom: 116px; }
+/* Room for the row of sockets and the line above it. */
+.item.socketed { padding-bottom: 104px; }
+.stage:has(.item.socketed) :deep(:is(.result, .odds)) { bottom: 58px; }
 .item.socketed ul { margin: 8px 0 0; font-size: 13px; line-height: 1.35; }
 .actions { display: flex; height: 46px; margin-top: 8px; justify-content: flex-start; align-items: center; gap: 10px; }
 .actions button.primary { border-color: #e8956a; color: #e8956a; }

@@ -70,13 +70,13 @@ function orbShelf(data: CraftData, target: string): Shelf {
 }
 
 // A unique takes far less: the rest is not shown at all, and a corrupted one takes only augments.
-const uniqueOrbs = ['Divine Orb', 'Vaal Orb', 'Mirror of Kalandra'];
+const uniqueOrbs = ['Divine Orb', 'Vaal Orb'];
 function forUnique(shelves: Shelf[], data: CraftData, item: Item): Shelf[] {
   const augments = new Map(data.augments.map(entry => [entry.name, entry]));
 
   return shelves.map(({ name, list }) => {
     if (name === 'Сферы')
-      return { name, list: list.filter(entry => item.corrupted ? entry === 'Mirror of Kalandra' : uniqueOrbs.includes(entry)) };
+      return { name, list: list.filter(entry => !item.corrupted && uniqueOrbs.includes(entry)) };
     if (name === 'Качество')
       return { name, list: item.corrupted ? [] : list };
     if (socketNames.includes(name))

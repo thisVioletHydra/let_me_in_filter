@@ -221,7 +221,9 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
   const rarity = found.mods.length === 0 ? 'normal' : magic ? 'magic' : 'rare';
   const item: Item = { base, level, rarity, mods: found.mods, quality: 0, catalyst: '', sockets: [...sockets], enchant, corrupted: lines.includes('Corrupted') || undefined, mirrored: lines.includes('Mirrored') || undefined, sanctified: lines.includes('Sanctified') || undefined };
   item.quality = Math.min(maxQuality(item), numberOf(/^Quality[^:]*:\s*\+(\d+)%/iu));
-  while (item.sockets.length < socketLimit(base.cls))
+  // The copy shows every socket the item has, more than a fresh one would get.
+  const holes = lines.map(line => /^Sockets:\s*(.+)$/iu.exec(line)?.[1]).find(Boolean)?.trim().split(/\s+/u).length ?? 0;
+  while (item.sockets.length < Math.max(holes, socketLimit(base.cls)))
     item.sockets.push(null);
 
   return { item, unknown, skipped };

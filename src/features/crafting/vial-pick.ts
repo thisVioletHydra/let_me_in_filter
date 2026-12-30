@@ -15,6 +15,8 @@ export function useVialPick(held: Ref<string>, item: ShallowRef<Item>, use: (nam
 
 // Which lines of the card answer to what is in hand.
 export function takesLine(held: string, item: Item, mod: Mod): boolean {
+  if (mod.forge !== undefined)
+    return false;
   if (forgeItems[held])
     return forgeRefusal(item, held) === undefined;
 

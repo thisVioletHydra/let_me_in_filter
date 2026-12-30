@@ -75,7 +75,7 @@ void nodeTest('a corrupted unique offers only its augments, and only the ones it
   const { item } = read(splendour);
   const shelves = shelf(data, item.base.cls, item);
   const list = (name: string) => shelves.find(entry => entry.name === name)!.list;
-  assert.deepEqual(list('Сферы'), ['Mirror of Kalandra']);
+  assert.deepEqual(list('Сферы'), []);
   assert.deepEqual(list('Эссенции'), []);
   assert.deepEqual(list('Руны'), []);
   assert.ok(list('Ядра душ').length > 0);
@@ -93,4 +93,19 @@ void nodeTest('a unique from the trade site takes a Divine Orb and stays unique 
     assert.equal(result.item.rarity, 'unique');
     assert.equal(result.item.corrupted, true);
   }
+});
+
+void nodeTest('a mark is never put over a mark, and a unique is not mirrored', () => {
+  const ring = parseItem(data, 'Rarity: Rare\nSirenscale Gloves\nItem Level: 82\n+80 to maximum Life\n+30% to Fire Resistance\n+29% to Cold Resistance');
+  assert.ok(typeof ring !== 'string');
+  const suffix = ring.item.mods.findIndex(mod => mod.affix === 's');
+  const marked = apply(data, ring.item, 'Incurable Hide', [], Math.random, suffix);
+  assert.equal(marked.ok, true);
+  assert.equal(apply(data, marked.item, 'Bloodvial of Eldra', [], Math.random, suffix).message, 'Здесь уже стоит метка: метку на метку не поставить.');
+  assert.equal(apply(data, read(site).item, 'Mirror of Kalandra').ok, false);
+});
+
+void nodeTest('a pasted item keeps every socket it shows, seven as well', () => {
+  assert.equal(read(splendour.replace('S S S S S S', 'S S S S S S S')).item.sockets.length, 7);
+  assert.equal(read(splendour.replace('Rarity: Unique', 'Rarity: Rare')).item.sockets.length, 6);
 });

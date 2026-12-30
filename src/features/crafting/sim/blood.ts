@@ -16,6 +16,9 @@ export function vialRefusal(item: Item, name: string): string | undefined {
     return 'Этот флакон не для такого предмета.';
   if (item.rarity !== 'rare')
     return 'Нужен редкий предмет.';
+  // The lowest Bloodmark asks for this item level.
+  if (item.level < 65)
+    return 'Нужен предмет уровня 65 или выше.';
   if (item.mods.some(mod => mod.fractured))
     return 'На предмете с расколотым свойством метку не поставить.';
 
@@ -28,8 +31,12 @@ export function applyVial(data: CraftData, source: Item, name: string, random: R
   const refusal = vialRefusal(item, name);
   if (refusal !== undefined)
     return fail(refusal);
-  if (item.mods[target ?? -1]?.affix !== 's')
+  const chosen = item.mods[target ?? -1];
+  if (chosen?.affix !== 's')
     return fail('Нажми на суффикс, который заменить.');
+  // No source says a mark may take the place of another: kept forbidden until one does.
+  if (chosen.forge !== undefined)
+    return fail('Здесь уже стоит метка: метку на метку не поставить.');
 
   // The weights of the marks are not published: every one is as likely.
   const options = marksFor(data, item.base, name).filter(mark => mark.level <= item.level);
