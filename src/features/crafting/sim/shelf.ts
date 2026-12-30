@@ -7,6 +7,7 @@ import { vialClasses } from './blood.ts';
 import { forgeItems, rawBloodstone } from './forge.ts';
 import { catalysts } from './item.ts';
 import { infusers, qualityCurrency } from './materials.ts';
+import { socketLimit } from './gear.ts';
 
 const qualityNames = ['Blacksmith\'s Whetstone', 'Arcanist\'s Etcher', 'Armourer\'s Scrap', 'Vaal Catalysing Infuser', 'Vaal Blacksmith\'s Infuser', 'Vaal Armourer\'s Infuser', 'Vaal Arcanist\'s Infuser'];
 const orbs = ['Orb of Transmutation', 'Orb of Augmentation', 'Regal Orb', 'Exalted Orb', 'Chaos Orb'];
@@ -48,14 +49,26 @@ const league = [
 ];
 const notFor = (classes: string[]) => `Не для этой вещи, только: ${[...new Set(classes)].join('; ')}`;
 
-function leagueOff(target: string): Record<string, string> {
-  return Object.fromEntries(league.flatMap((name) => {
-    if (name === rawBloodstone)
-      return [[name, 'Только на самоцветы: их в эмуляторе пока нет']];
-    const classes = forgeItems[name]?.classes ?? vialClasses[name]!;
+const leagueClasses = (name: string) => forgeItems[name]?.classes ?? vialClasses[name] ?? [];
+function leagueShelf(target: string): Shelf {
+  const found = split('Кровь и железо', league, leagueClasses, name => leagueClasses(name).includes(target));
 
-    return classes.includes(target) ? [] : [[name, notFor(classes)]];
-  }));
+  return { ...found, off: { ...found.off, [rawBloodstone]: 'Только на самоцветы: их в эмуляторе пока нет' } };
+}
+
+// A Flux turns one elemental resistance into another, so it needs a base that can roll them.
+function resists(data: CraftData, target: string): boolean {
+  const tags = new Set(data.bases.filter(base => base.cls === target).flatMap(base => base.tags));
+
+  return data.mods.some(mod => /(?:Fire|Cold|Lightning) Resistance/u.test(mod.text) && (mod.spawn.find(([tag]) => tags.has(tag))?.[1] ?? 0) > 0);
+}
+
+const allOrbs = [...orbs.flatMap(orb => [orb, `Greater ${orb}`, `Perfect ${orb}`]), 'Orb of Alchemy', 'Orb of Annulment', 'Divine Orb', 'Fracturing Orb', 'Vaal Orb', 'Mirror of Kalandra', 'Blazing Flux', 'Chilling Flux', 'Crackling Flux'];
+
+function orbShelf(data: CraftData, target: string): Shelf {
+  const found = split('Сферы', allOrbs, () => [], name => !name.endsWith(' Flux') || resists(data, target));
+
+  return { ...found, off: Object.fromEntries(found.hidden.map(name => [name, 'Только там, где бывают сопротивления'])) };
 }
 
 export function shelf(data: CraftData, target: string): Shelf[] {
@@ -66,11 +79,11 @@ export function shelf(data: CraftData, target: string): Shelf[] {
   const quality = { ...Object.fromEntries(Object.keys(catalysts).map(name => [name, jewellery])), ...qualityCurrency, ...infusers };
 
   return [
-    { name: 'Сферы', list: [...orbs.flatMap(orb => [orb, `Greater ${orb}`, `Perfect ${orb}`]), 'Orb of Alchemy', 'Orb of Annulment', 'Divine Orb', 'Fracturing Orb', 'Vaal Orb', 'Mirror of Kalandra', 'Blazing Flux', 'Chilling Flux', 'Crackling Flux'] },
+    orbShelf(data, target),
     split('Эссенции', essenceOrder([...essences.keys()]), name => essences.get(name)!.effects.map(effect => effect.on), name => essences.get(name)!.effects.some(effect => fits(effect.on, target))),
-    { name: 'Кровь и железо', list: league, off: leagueOff(target) },
+    leagueShelf(target),
     split('Качество', [...Object.keys(catalysts), ...qualityNames], name => quality[name]!, name => quality[name]!.includes(target)),
-    ...socketKinds.map(group => split(group.name, socketables.filter(entry => group.kinds.includes(entry.kind)).map(entry => entry.name), name => augments.get(name)!.effects.map(effect => effect.on), name => Boolean(augmentEffect(augments.get(name)!, target)))),
+    ...socketKinds.map(group => split(group.name, socketables.filter(entry => group.kinds.includes(entry.kind)).map(entry => entry.name), name => augments.get(name)!.effects.map(effect => effect.on), name => socketLimit(target) > 0 && Boolean(augmentEffect(augments.get(name)!, target)))),
   ];
 }
 

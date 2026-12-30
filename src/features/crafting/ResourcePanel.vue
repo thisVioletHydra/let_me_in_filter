@@ -1,6 +1,6 @@
 <template>
   <div class="resources">
-    <OmenPanel :on="omens" :wanted="wanted" :fires="fires" :fired="fired" :sprite-for="spriteFor" @toggle="emit('take', $event)" />
+    <OmenPanel :cls="cls" :on="omens" :wanted="wanted" :fires="fires" :fired="fired" :sprite-for="spriteFor" @toggle="emit('take', $event)" />
     <fieldset v-for="group in groups" :key="group.name" class="supplies" :class="group.kind">
       <legend>{{ group.name }}</legend>
       <p v-if="!group.list.length">{{ group.kind === 'bones' ? 'Для этой базы костей нет.' : 'Для этой базы нет.' }}</p>

@@ -46,12 +46,15 @@ void nodeTest('essences for other equipment are off the list, the search still h
   const body = essences('Ring').list.filter(name => name.endsWith('Essence of the Body'));
   assert.deepEqual(essences('Ring').list.slice(essences('Ring').list.indexOf(body[0]!), essences('Ring').list.indexOf(body[0]!) + body.length), body);
 });
-void nodeTest('the whole league currency stays on the shelf, in the order of the game', () => {
-  const league = (cls: string) => shelf(data, cls).find(group => group.name === 'Кровь и железо')!;
-  assert.deepEqual(league('Ring').list, league('Boots').list);
-  assert.equal(league('Ring').list.length, 17);
-  assert.equal(league('Ring').off!['Vermilion Gold'], undefined);
-  assert.match(league('Ring').off!['Crimson Iron']!, /Bow/u);
-  for (const name of league('Ring').list)
+void nodeTest('only what fits the kind of item is on the shelf, the search keeps the rest', () => {
+  const group = (cls: string, name: string) => shelf(data, cls).find(entry => entry.name === name)!;
+  const ring = group('Ring', 'Кровь и железо');
+  assert.deepEqual(ring.list, ['Sanguar Oil', 'Vermilion Gold', 'Auric Gold', 'Eternal Gold', 'Bloodvial of Rithva']);
+  assert.match(ring.off!['Crimson Iron']!, /Bow/u);
+  assert.deepEqual(group('Ring', 'Руны').list, []);
+  assert.ok(group('Boots', 'Руны').list.length);
+  assert.ok(!group('Wand', 'Сферы').list.includes('Blazing Flux'));
+  assert.ok(group('Ring', 'Сферы').list.includes('Blazing Flux'));
+  for (const name of [...ring.list, ...ring.hidden!])
     assert.ok(data.vials.some(vial => vial.name === name), name);
 });

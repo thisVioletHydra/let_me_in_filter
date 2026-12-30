@@ -43,13 +43,11 @@ watch(tab, (name) => {
   if (socketNames.includes(name))
     socket.value = name;
 }, { immediate: true });
-const tabbed = computed(() => props.shelves.filter(entry => props.roomy ? !below.includes(entry.name) : entry.list.length > 0 || entry.name === 'Руны'));
+const tabbed = computed(() => props.shelves.filter(entry => props.roomy ? !below.includes(entry.name) : entry.list.length > 0 || ['Руны', 'Кровь и железо'].includes(entry.name)));
 const opened = computed(() => tabbed.value.some(entry => entry.name === tab.value) ? tab.value : 'Сферы');
 const off = computed<Record<string, string>>(() => Object.assign({}, props.extra.off, ...props.shelves.map(entry => entry.off)));
-// The league's list marks what is for other equipment in a word; a search says what exactly.
-const mark = (name: string) => props.shelves.some(entry => entry.name === 'Кровь и железо' && entry.list.includes(name)) && tab.value === 'Кровь и железо' && !query.value.trim()
-  ? 'не для этой вещи'
-  : off.value[name]!.replace('Не для этой вещи, ', '');
+// Only a search shows what is for other equipment, and says what for.
+const mark = (name: string) => off.value[name]!.replace('Не для этой вещи, ', '');
 const everyOf = (entry: Shelf) => [...entry.list, ...entry.hidden ?? []];
 const sections = computed(() => {
   const text = query.value.trim().toLowerCase();

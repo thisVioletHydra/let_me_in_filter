@@ -1,7 +1,7 @@
 <template>
   <div class="omens" role="group" aria-label="Омены">
-    <h2>Омены<small v-if="on.length">включено: {{ on.length }}</small></h2>
-    <fieldset v-for="group in groups" :key="group.name" class="folder">
+    <h2>Омены<small v-if="count">включено: {{ count }}</small></h2>
+    <fieldset v-for="group in shown" :key="group.name" class="folder">
       <legend>{{ group.name }}</legend>
       <button v-for="omen in group.list" :key="omen.name" type="button" :data-peek="omen.name" :aria-label="omen.name" :aria-pressed="on.includes(omen.name)"
         :class="{ wanted: wanted.includes(omen.name), fires: fires?.includes(omen.name), idle: fires && on.includes(omen.name) && !fires.includes(omen.name), fired: fired.includes(omen.name) }"
@@ -15,7 +15,11 @@
 <script setup lang="ts">
 // The omens of the emulator: they are switched on, not thrown at the item, so they stay in sight.
 // `fires` are the ones the next action would use, `fired` the ones it just used up.
-defineProps<{ on: string[], wanted: string[], fires: string[] | undefined, fired: string[], spriteFor: (name: string) => string | undefined }>();
+import { computed } from 'vue';
+
+import { jewellery } from './sim/data.ts';
+
+const props = defineProps<{ cls: string, on: string[], wanted: string[], fires: string[] | undefined, fired: string[], spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ toggle: [name: string] }>();
 // Each folder holds what changes one action (see sim/engine.ts and sim/materials.ts). The two of a pair
 // look alike in the game too, so a letter tells them apart: P for prefixes, S for suffixes.
@@ -29,6 +33,9 @@ const groups = [
   { name: 'Divine', list: single('Sanctification') },
   { name: 'Abyss', list: [...pair('Necromancy'), ...single('Abyssal Echoes')] },
 ];
+// What cannot work on this kind of item is not shown: only jewellery takes catalyst quality.
+const shown = computed(() => groups.map(group => ({ ...group, list: group.list.filter(omen => omen.name !== 'Omen of Catalysing Exaltation' || jewellery.includes(props.cls)) })));
+const count = computed(() => shown.value.flatMap(group => group.list).filter(omen => props.on.includes(omen.name)).length);
 </script>
 
 <style scoped>
