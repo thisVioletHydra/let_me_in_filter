@@ -45,22 +45,25 @@ async function frame(page: Page, section: string, width: number): Promise<string
   }, { skipLeft: section === 'Базы под крафт' && width >= 1280 });
 }
 
-for (const width of [1728, 1280, 1024]) {
-  nodeTest(`one frame for every section at ${width}px`, async () => {
-    const page = await browser.newPage({ viewport: { width, height: 950 } });
-    const expected = JSON.parse(await frame(page, sections[0], width));
+async function checkFrame(width: number): Promise<void> {
+  const page = await browser.newPage({ viewport: { width, height: 950 } });
+  const expected = JSON.parse(await frame(page, sections[0], width));
 
-    for (const section of sections.slice(1)) {
-      const actual = JSON.parse(await frame(page, section, width));
-      if (actual.title[0] === 'sidebar')
-        actual.title[0] = expected.title[0];
+  for (const section of sections.slice(1)) {
+    const actual = JSON.parse(await frame(page, section, width));
+    if (actual.title[0] === 'sidebar')
+      actual.title[0] = expected.title[0];
 
-      assert.deepEqual(actual, expected, section);
-    }
+    assert.deepEqual(actual, expected, section);
+  }
 
-    await page.close();
-  });
+  await page.close();
 }
+
+nodeTest.describe('frame', { concurrency: 3 }, () => {
+  for (const width of [1728, 1280, 1024])
+    nodeTest(`one frame for every section at ${width}px`, () => checkFrame(width));
+});
 
 // The item card stands beside the grid, or covers it with its own background on narrow screens.
 // It must never lie underneath: that is what zeroing the grid margin once did.
@@ -87,46 +90,49 @@ async function cardState(page: Page): Promise<string> {
   });
 }
 
-for (const width of [1728, 1280, 1024, 390]) {
-  nodeTest(`item card never lies under the grid at ${width}px`, async () => {
-    const page = await browser.newPage({ viewport: { width, height: 950 } });
-    await page.addInitScript(`localStorage.setItem('loot.favorites', '["Divine Orb","Chaos Orb"]'); localStorage.setItem('loot.recent', '["Divine Orb","Chaos Orb"]');`);
-    const wide = width > 1120;
+async function checkCard(width: number): Promise<void> {
+  const page = await browser.newPage({ viewport: { width, height: 950 } });
+  await page.addInitScript(`localStorage.setItem('loot.favorites', '["Divine Orb","Chaos Orb"]'); localStorage.setItem('loot.recent', '["Divine Orb","Chaos Orb"]');`);
+  const wide = width > 1120;
 
-    for (const section of catalogs) {
-      await page.goto(`${server.resolvedUrls!.local[0]}${slug(section)}`);
-      if (section === 'Все предметы')
-        await page.waitForURL(server.resolvedUrls!.local[0]);
+  for (const section of catalogs) {
+    await page.goto(`${server.resolvedUrls!.local[0]}${slug(section)}`);
+    if (section === 'Все предметы')
+      await page.waitForURL(server.resolvedUrls!.local[0]);
 
-      await page.reload();
-      const unique = section === 'Уникальные';
-      const tiles = page.locator(unique ? '.uniques .entry' : '.tiles button');
-      await tiles.first().waitFor();
+    await page.reload();
+    const unique = section === 'Уникальные';
+    const tiles = page.locator(unique ? '.uniques .entry' : '.tiles button');
+    await tiles.first().waitFor();
 
-      for (const view of unique ? ['grid'] : ['Сетка', 'Список']) {
-        const label = `${section}, ${view}`;
-        if (unique === false)
-          await page.locator(`.views button[aria-label="${view}"]`).click({ timeout: 3000 }).catch(async (error) => {
-            await page.screenshot({ path: '/tmp/tabtest/fail.png' });
+    for (const view of unique ? ['grid'] : ['Сетка', 'Список']) {
+      const label = `${section}, ${view}`;
+      if (unique === false)
+        await page.locator(`.views button[aria-label="${view}"]`).click({ timeout: 3000 }).catch(async (error) => {
+          await page.screenshot({ path: `/tmp/tabtest/fail-${width}.png` });
 
-            throw new Error(label, { cause: error });
-          });
+          throw new Error(label, { cause: error });
+        });
 
-        // On wide screens the card column is always there; narrow ones open it on demand.
-        if (wide === false)
-          assert.equal(await cardState(page), 'closed', label);
+      // On wide screens the card column is always there; narrow ones open it on demand.
+      if (wide === false)
+        assert.equal(await cardState(page), 'closed', label);
 
-        await tiles.first().click();
-        const state = await cardState(page);
-        assert.ok(wide ? state === 'beside' : state === 'over' || state === 'beside', `${label}: ${state}`);
-        if (wide === false && state === 'over')
-          await page.locator(unique ? '.uniques aside .back' : '.detail .back').click();
-      }
+      await tiles.first().click();
+      const state = await cardState(page);
+      assert.ok(wide ? state === 'beside' : state === 'over' || state === 'beside', `${label}: ${state}`);
+      if (wide === false && state === 'over')
+        await page.locator(unique ? '.uniques aside .back' : '.detail .back').click();
     }
+  }
 
-    await page.close();
-  });
+  await page.close();
 }
+
+nodeTest.describe('item card', { concurrency: 4 }, () => {
+  for (const width of [1728, 1280, 1024, 390])
+    nodeTest(`item card never lies under the grid at ${width}px`, () => checkCard(width));
+});
 
 // This broke once: a second click on the open menu entry dropped the choice and showed the whole group.
 nodeTest('a second click on the open subcategory keeps it, the breadcrumb opens it', async () => {

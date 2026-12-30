@@ -23,8 +23,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
-      - run: pnpm check:types
-      - run: pnpm test:filter
+      # Pages verifies every main push before publishing.
+      - name: Check types and filter
+        if: github.event_name != 'push' || github.ref != 'refs/heads/main'
+        run: |
+          pnpm check:types
+          pnpm test:filter
       - name: Layout tests in Chrome
         timeout-minutes: 8
         run: pnpm test:layout
