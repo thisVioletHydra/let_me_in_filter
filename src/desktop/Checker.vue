@@ -8,6 +8,7 @@
     </header>
 
     <section class="action">
+      <p class="about">Path of Exile 2: цены наград экспедиции прямо поверх игры</p>
       <button v-if="info.supported && !info.allowed" @click="invoke('permission')">Разрешить запись экрана</button>
       <p v-else :key="presses" class="keys" :class="{ hit: presses }"><kbd>{{ modifier }}</kbd><span>+</span><kbd>E</kbd></p>
     </section>
@@ -259,7 +260,8 @@ header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 @keyframes hover { from { translate: 0 -3px; } to { translate: 0 4px; } }
 .idle .tome { animation-play-state: paused; }
 
-.action { display: flex; justify-content: center; padding: 6px 0 34px; }
+.action { display: grid; justify-items: center; padding: 6px 0 34px; }
+.checker .about { margin: 0 0 4px; font-size: 12px; color: var(--steel); }
 .build { position: absolute; inset: auto 0 10px; font-size: 10px; color: var(--steel); opacity: 0.55; }
 .keys { display: flex; justify-content: center; align-items: center; gap: 10px; }
 
