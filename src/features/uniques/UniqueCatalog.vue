@@ -50,7 +50,7 @@
       </div>
     </header>
     <div ref="list" class="ranking">
-      <button v-for="item in results" :key="item.id" :data-peek="item.name" data-peek-unique class="entry" :data-forge="item.forge" :aria-pressed="current === item" @click="choose(item)">
+      <button v-for="item in shown" :key="item.id" :data-peek="item.name" data-peek-unique class="entry" :data-forge="item.forge" :aria-pressed="current === item" @click="choose(item)">
         <span v-if="tierOf(item) !== '?'" class="tier" :class="{ mythic: tierOf(item) === 'T0' }">≈{{ tierOf(item) }}</span>
         <span class="art">
           <img draggable="false" :src="item.sources[0]" loading="lazy" alt="" referrerpolicy="no-referrer" :style="{ '--w': item.cells.w, '--h': item.cells.h }" @error="nextIcon($event, item.sources)">
@@ -62,6 +62,7 @@
         <span v-if="item.forge" class="forge-label">{{ item.forgeLabel }}</span>
         <span class="estimate">≈ <CatalogPrice compact :divines="item.price" :rates="rates" /></span>
       </button>
+      <div v-if="shown.length < results.length" :ref="more" class="more" />
       <p v-if="!results.length" class="empty">Совпадений нет. <button @click="reset">Сбросить фильтры</button></p>
     </div>
     <aside v-if="current" :key="current.id" :class="{ opened }">
@@ -103,6 +104,7 @@
 <script setup lang="ts">
 import type { ExchangeRates } from '#market/economy';
 
+import { useShown } from '../../shared/use-shown.ts';
 import { iconPayload, iconSources, nextIcon } from '../../shared/catalog/unique-art.ts';
 import { slug } from '../../shared/catalog/slug.ts';
 import { readItem, readView, router } from '../../app/router.ts';
@@ -307,6 +309,7 @@ const results = computed(() => filtered.value
   .sort((a, b) => score(a) - score(b) || a.name.localeCompare(b.name)));
 const current = computed(() => results.value.find((item) => item.id === selected.value) ?? results.value[0]);
 
+const { shown, more } = useShown(results, () => current.value, [results]);
 watch(results, () => {
   selected.value = -1;
   opened.value = false;

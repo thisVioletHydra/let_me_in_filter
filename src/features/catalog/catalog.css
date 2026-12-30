@@ -72,6 +72,7 @@ kbd { border-radius: 5px; padding: 2px 6px; border: 1px solid var(--line-hover);
 .tiles img { width: 54px; height: 54px; object-fit: contain; filter: drop-shadow(0 5px 6px #0006); }
 .tiles span { display: grid; min-width: 0; gap: 4px; }
 .tiles img, .tiles svg { flex-shrink: 0; }
+.tiles .more { grid-column: 1 / -1; min-height: 1px; }
 .tiles strong, .tiles .star { position: absolute; top: 8px; right: 10px; font-size: 11px; }
 .tiles .star { left: 10px; color: #ffcf76; }
 .rows { grid-template-columns: 1fr; gap: 6px; }

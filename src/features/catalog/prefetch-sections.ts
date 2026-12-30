@@ -1,15 +1,25 @@
-// Load the heavier catalog sections while the browser is idle,
-// so the first click shows the section instead of a loading placeholder.
-export function prefetchSections(): void {
-  const idle = window.requestIdleCallback ?? ((callback: () => void) => window.setTimeout(callback, 200));
-  idle(() => {
-    void import('../sockets/ExtraSockets.vue');
-    void import('../anoints/Anoints.vue');
-    void import('../gems/SkillGems.vue');
-    void import('../uniques/UniqueCatalog.vue');
-    void import('../chance/ChanceCatalog.vue');
-    void import('../map-tiers/AreaProgression.vue');
-    void import('../farm/FarmGuides.vue');
-    void import('../rings/KulemakRing.vue');
-  });
+import { quiet, slowNetwork } from '../../shared/quiet.ts';
+
+// Load the heavier catalog sections once the page is ready and nothing else is loading,
+// one at a time, so the first click shows the section instead of a loading placeholder.
+const sections = [
+  () => import('../sockets/ExtraSockets.vue'),
+  () => import('../anoints/Anoints.vue'),
+  () => import('../gems/SkillGems.vue'),
+  () => import('../uniques/UniqueCatalog.vue'),
+  () => import('../chance/ChanceCatalog.vue'),
+  () => import('../map-tiers/AreaProgression.vue'),
+  () => import('../farm/FarmGuides.vue'),
+  () => import('../rings/KulemakRing.vue'),
+];
+
+export async function prefetchSections(): Promise<void> {
+  if (slowNetwork())
+    return;
+
+  for (const load of sections) {
+    await quiet(500);
+    // Without a network the section is fetched when it is opened.
+    await load().catch(() => undefined);
+  }
 }
