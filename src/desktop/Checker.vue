@@ -29,7 +29,11 @@
       <button class="burger" aria-label="Меню" :aria-expanded="opened" @click="opened = !opened"><Menu :size="20" /></button>
       <div class="sheet" :class="{ shown: opened || scan === 'failed' || error }">
         <template v-if="opened">
-          <p class="item" :title="info.snapshot?.[0]">
+          <p class="item">
+            <Shield :size="16" /><span>Лига</span>
+            <span class="value" :title="info.snapshot?.[0]">{{ info.snapshot?.[0] ?? 'ждём…' }}</span>
+          </p>
+          <p class="item">
             <Coins :size="16" /><span>Прайс</span>
             <span class="value" :class="{ warn: age > 30 }">{{ price }}</span>
           </p>
@@ -53,7 +57,7 @@
 <script setup lang="ts">
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import { Bug, ChevronRight, Coins, Menu, RefreshCw } from 'lucide-vue-next';
+import { Bug, ChevronRight, Coins, Menu, RefreshCw, Shield } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 import BugReport from './BugReport.vue';
