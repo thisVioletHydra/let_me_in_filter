@@ -74,7 +74,7 @@ async function updateUniques(): Promise<void> {
     console.log(category, data.lines.length);
   }
 
-  const file = 'src/data/uniques.json';
+  const file = 'src/shared/data/uniques.json';
   const snapshot = { league, fetchedAt: new Date().toISOString(), items };
   const temporary = `${file}.${process.pid}.tmp`;
   await fsPromises.writeFile(temporary, JSON.stringify(snapshot) + '\n');

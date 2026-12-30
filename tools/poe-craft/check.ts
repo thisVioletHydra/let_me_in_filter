@@ -1,10 +1,10 @@
 // Проверка цепочки крафта. Своих правил здесь нет: шаги проходит движок эмулятора
-// (src/studio/crafting-sim) много раз с разными бросками.
-import type { CraftData } from '../../src/studio/crafting-sim/data.ts';
-import { apply } from '../../src/studio/crafting-sim/engine.ts';
-import { maxQuality, newItem } from '../../src/studio/crafting-sim/item.ts';
-import type { Item, Random } from '../../src/studio/crafting-sim/item.ts';
-import { choose, reveal } from '../../src/studio/crafting-sim/reveal.ts';
+// (src/features/crafting/sim) много раз с разными бросками.
+import type { CraftData } from '../../src/features/crafting/sim/data.ts';
+import { apply } from '../../src/features/crafting/sim/engine.ts';
+import { maxQuality, newItem } from '../../src/features/crafting/sim/item.ts';
+import type { Item, Random } from '../../src/features/crafting/sim/item.ts';
+import { choose, reveal } from '../../src/features/crafting/sim/reveal.ts';
 
 export type Step = { use: string; omens?: string[]; until?: string };
 export type Verdict = 'ok' | 'sometimes' | 'impossible' | 'unsupported' | 'skipped';

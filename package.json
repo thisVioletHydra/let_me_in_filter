@@ -14,24 +14,24 @@
   "scripts": {
     "build": "vite build",
     "studio": "vite --port 5173",
-    "studio:icons": "node --import @oxc-node/core/register src/studio/node/studio-icons.ts",
+    "studio:icons": "node --import @oxc-node/core/register src/build/studio-icons.ts",
     "filter": "node --import @oxc-node/core/register src/filter/index.ts",
     "filter:check": "node --import @oxc-node/core/register src/filter/check.ts",
     "uniques:update": "node --import @oxc-node/core/register src/market/uniques.ts",
     "exchange:update": "node --import @oxc-node/core/register src/market/exchange-update.ts",
     "tablets:update": "node --import @oxc-node/core/register src/market/tablet-base.ts",
     "prices:update": "sh sh/update-pages-prices.sh",
-    "test:filter": "node --import @oxc-node/core/register --test src/tests/{filter,market,catalog,craft,guides}/*.test.ts",
+    "test:filter": "node --import @oxc-node/core/register --test src/{filter,market,shared,features/*}/tests/*.test.ts",
     "check:types": "vue-tsc --noEmit",
     "check:unused": "pnpm dlx knip@6",
     "lint": "oxlint .",
-    "studio:base-names": "node --import @oxc-node/core/register src/studio/node/studio-base-names.ts",
-    "studio:descriptions": "node --import @oxc-node/core/register src/studio/node/studio-descriptions.ts",
-    "studio:anoints": "node --import @oxc-node/core/register src/studio/node/studio-anoints.ts",
-    "studio:craft-sim": "node --import @oxc-node/core/register src/studio/node/studio-craft-sim.ts",
-    "studio:craft-weights": "node --import @oxc-node/core/register src/studio/node/studio-craft-weights.ts",
-    "test:layout": "node --import @oxc-node/core/register --test src/tests/layout/*.test.ts",
-    "check:smoke": "node --import @oxc-node/core/register src/studio/node/smoke.ts"
+    "studio:base-names": "node --import @oxc-node/core/register src/build/studio-base-names.ts",
+    "studio:descriptions": "node --import @oxc-node/core/register src/build/studio-descriptions.ts",
+    "studio:anoints": "node --import @oxc-node/core/register src/features/anoints/studio-anoints.ts",
+    "studio:craft-sim": "node --import @oxc-node/core/register src/features/crafting/studio-craft-sim.ts",
+    "studio:craft-weights": "node --import @oxc-node/core/register src/features/crafting/studio-craft-weights.ts",
+    "test:layout": "node --import @oxc-node/core/register --test src/app/tests/*.test.ts",
+    "check:smoke": "node --import @oxc-node/core/register src/build/smoke.ts"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.2.8",
@@ -55,7 +55,6 @@
   },
   "imports": {
     "#filter/*": "./src/filter/*.ts",
-    "#studio/*": "./src/studio/*.ts",
     "#market/*": "./src/market/*.ts"
   }
 }

@@ -1,8 +1,8 @@
 import type { UserConfig } from 'vite';
 
-import { graphics } from '#studio/node/graphics';
-import { studioBuild } from '#studio/node/studio-build';
-import { studioLocal } from '#studio/node/studio-local';
+import { graphics } from './src/build/graphics.ts';
+import { studioBuild } from './src/build/studio-build.ts';
+import { studioLocal } from './src/build/studio-local.ts';
 import { defineConfig, loadEnv } from 'vite';
 
 import process from 'node:process';

@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-snapshot=src/data/uniques.json
+snapshot=src/shared/data/uniques.json
 previous=$(mktemp)
 trap 'rm -f "$previous"' EXIT
 

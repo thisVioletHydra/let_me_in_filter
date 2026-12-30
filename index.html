@@ -17,7 +17,7 @@
       @media (prefers-reduced-motion: reduce) { #boot, #boot-bar { animation: none; transition: none; } }
     </style>
     <script>
-      // Real progress: every script and style of the page, then the app's own steps (src/boot.ts).
+      // Real progress: every script and style of the page, then the app's own steps (src/app/boot.ts).
       (() => {
         let loaded = 0;
         const data = 3; // the app has started, the filter and the prices
@@ -53,7 +53,7 @@
         };
       })();
     </script>
-    <script type="module" src="/src/main.ts"></script>
+    <script type="module" src="/src/app/main.ts"></script>
   </head>
   <body>
     <div id="boot" role="status" aria-label="Загрузка">

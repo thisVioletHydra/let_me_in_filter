@@ -1,6 +1,6 @@
-// MCP-сервер (stdio) с правилами крафта PoE 2. В сеть не ходит: всё из src/data.
-import type { CraftData } from '../../src/studio/crafting-sim/data.ts';
-import { fits } from '../../src/studio/crafting-sim/data.ts';
+// MCP-сервер (stdio) с правилами крафта PoE 2. В сеть не ходит: всё из src/features/crafting/data.
+import type { CraftData } from '../../src/features/crafting/sim/data.ts';
+import { fits } from '../../src/features/crafting/sim/data.ts';
 import { serve } from '../mcp-stdio.ts';
 import { checkCraft, findBase } from './check.ts';
 import type { Step, Verdict } from './check.ts';
@@ -11,7 +11,7 @@ type Rule = { id: string; status: string; text: string; sources: string[] };
 type Info = { stats: string[] };
 
 // Читаем на каждый вызов: после патча и правок перезапуск не нужен.
-const read = async <T>(file: string): Promise<T> => JSON.parse(await fsPromises.readFile(new URL(`../../src/data/${file}`, import.meta.url), 'utf8')) as T;
+const read = async <T>(file: string): Promise<T> => JSON.parse(await fsPromises.readFile(new URL(`../../src/features/crafting/data/${file}`, import.meta.url), 'utf8')) as T;
 
 const MARKS: Record<Verdict, string> = { ok: 'можно', sometimes: 'не всегда', impossible: 'НЕЛЬЗЯ', unsupported: 'НЕИЗВЕСТНО', skipped: 'пропущен' };
 

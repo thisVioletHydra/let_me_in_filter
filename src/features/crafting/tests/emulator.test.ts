@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import nodeTest from 'node:test';
+import data from '../data/craft-sim.json' with { type: 'json' };
+import type { CraftData } from '../sim/data.ts';
+import { brick } from '../sim/goal.ts';
+import type { GoalStep, Preset as Recipe } from '../sim/goal.ts';
+import { apply } from '../sim/engine.ts';
+import { choose, reveal } from '../sim/reveal.ts';
+import { maxQuality, newItem } from '../sim/item.ts';
+import presets from '../data/craft-presets.json' with { type: 'json' };
+
+type Preset = { title: string, base: string, level: number, steps: { use: string, omens?: string[], until?: string }[] };
+const sim = data as unknown as CraftData;
+const base = (name: string) => sim.bases.find(entry => entry.name === name)!;
+function seeded(seed: number): () => number {
+  let state = seed;
+
+  return () => (state = (state * 48_271) % 2_147_483_647) / 2_147_483_647;
+}
+
+void nodeTest('a Breach Ring takes catalysts up to 40% quality', () => {
+  let item = newItem(base('Breach Ring'), 82);
+  assert.equal(maxQuality(item), 40);
+  for (let turn = 0; turn < 8; turn++)
+    item = apply(sim, item, 'Flesh Catalyst').item;
+  assert.equal(item.quality, 40);
+  assert.equal(apply(sim, item, 'Flesh Catalyst').ok, false);
+});
+
+void nodeTest('every preset can be walked to the end', () => {
+  for (const preset of presets as Preset[]) {
+    for (let seed = 1; seed <= 200; seed++) {
+      const random = seeded(seed * 7919);
+      let item = newItem(base(preset.base), preset.level);
+      for (const step of preset.steps) {
+        for (let tries = 0; ; tries++) {
+          if (step.use === 'reveal') {
+            item = choose(reveal(sim, item, [], random).item, 0);
+          } else {
+            const result = apply(sim, item, step.use, step.omens ?? [], random);
+            assert.ok(result.ok, `${preset.title}, ${step.use}: ${result.message}`);
+            item = result.item;
+          }
+          if (step.until !== 'quality' || item.quality >= maxQuality(item))
+            break;
+          assert.ok(tries < 20);
+        }
+      }
+      assert.ok(!item.mods.some(mod => mod.hidden));
+      assert.ok(item.mods.filter(mod => mod.affix === 'p').length <= 3 && item.mods.filter(mod => mod.affix === 's').length <= 3);
+    }
+  }
+});
+
+// Every preset in the data must be winnable: an unreachable goal, checkpoint or step fails here with no code of its own.
+void nodeTest('every preset goal can be reached', () => {
+  for (const preset of presets as (Preset & Recipe)[]) {
+    let wins = 0;
+    for (let seed = 1; seed <= 20_000 && wins === 0; seed++) {
+      const random = seeded(seed * 104_729);
+      let item = newItem(base(preset.base), preset.level);
+      let done = 0;
+      while (done < preset.steps.length && brick(sim, item, preset, done, random) === undefined) {
+        const step = preset.steps[done]! as GoalStep & { until?: string };
+        if (step.use === 'reveal') {
+          const shown = reveal(sim, item, [], random).item;
+          const picks = [0, 1, 2].map(index => choose(shown, index)).filter(next => !next.mods.some(mod => mod.hidden));
+          item = picks.find(next => brick(sim, next, preset, done + 1, random) === undefined) ?? picks[0]!;
+        } else {
+          do item = apply(sim, item, step.use, step.omens ?? [], random).item;
+          while (step.until === 'quality' && item.quality < maxQuality(item));
+        }
+        done++;
+      }
+      if (done === preset.steps.length && brick(sim, item, preset, done, random) === undefined)
+        wins++;
+    }
+    assert.ok(wins > 0, preset.title);
+  }
+});
+
+const recipe = (id: string) => (presets as (Preset & Recipe & { id: string })[]).find(entry => entry.id === id)!;
+const line = (text: RegExp, level: number, value: number) => {
+  const mod = sim.mods.find(entry => text.test(entry.text) && entry.level === level)!;
+
+  return { ...mod, rolls: [value, value] };
+};
+
+void nodeTest('spirit without skill levels does not pass the amulet checkpoint', () => {
+  const item = { ...newItem(base('Gold Amulet'), 75), rarity: 'rare' as const, mods: [line(/to Spirit$/u, 46, 48)] };
+  assert.match(brick(sim, item, recipe('amulet-skills'), 4) ?? '', /уровням умений/u);
+});
+
+// No checkpoint says this: the rules do, because only prefixes are added after the second step.
+void nodeTest('a crossbow without attack speed is lost by the rules alone', () => {
+  const item = { ...newItem(base('Elegant Crossbow'), 81), rarity: 'magic' as const, mods: [line(/increased Physical Damage$/u, 1, 45)] };
+  assert.match(brick(sim, item, recipe('crossbow-cheap'), 2) ?? '', /скорости атаки/u);
+});
