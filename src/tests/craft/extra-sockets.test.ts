@@ -2,7 +2,8 @@ import type { Drop } from '../../studio/preview/drop-preview.ts';
 
 import { extraSockets } from '../../studio/guides/extra-sockets.ts';
 import { previewDrop } from '../../studio/preview/drop-preview.ts';
-import { parseFilter, tags } from '../../filter/core/studio.ts';
+import { withUniqueSockets } from '../../filter/render/unique-sockets.ts';
+import { command, parseFilter, tags } from '../../filter/core/studio.ts';
 
 import prices from '../../data/socket-prices.json' with { type: 'json' };
 import assert from 'node:assert/strict';
@@ -60,6 +61,7 @@ for (const path of ['../../filter/data/originFilter.filter', '../../../pages-dat
       assert.equal(header({ ...low, base: 'Wooden Club', itemClass: 'One Hand Maces' }), any);
       assert.equal(header({ ...low, base: 'Crude Bow', itemClass: 'Bows', sockets: 3 }), any);
     }
+
     // A two-handed weapon with two sockets is only what the orb gives.
     assert.doesNotMatch(header({ base: 'Crude Bow', itemClass: 'Bows' }), /Extra socket/u);
   });
@@ -81,4 +83,24 @@ test('every priced variant wears the tier of its price', async () => {
   }
 
   assert.deepEqual(extraSockets(rules).limits.map(({ orb, drop, vaal }) => [orb, drop, vaal]), [[1, 2, 3], [2, 3, 4]]);
+});
+
+test('only cheap unique bases glow above their socket limit', async () => {
+  const source = await fsPromises.readFile(new URL('../../filter/data/originFilter.filter', import.meta.url), 'utf8');
+  const { rules } = withUniqueSockets(parseFilter(source), [
+    { base: 'Ironhead Spear', price: 0.0035 },
+    { base: 'Crude Bow', price: 0.5 },
+    { base: 'Commander Sword', price: 1 },
+    { base: 'Commander Sword', price: 0.01 },
+    { base: 'Iron Hat', price: null },
+  ]);
+  const effect = (base: string, itemClass: string, sockets: number) =>
+    command(previewDrop(rules, { ...drop, base, itemClass, sockets, rarity: 'Unique', identified: false }).rule, 'PlayEffect');
+
+  assert.equal(effect('Ironhead Spear', 'Spears', 2), 'Purple');
+  assert.equal(effect('Ironhead Spear', 'Spears', 1), 'Brown');
+  assert.equal(effect('Crude Bow', 'Bows', 3), 'Purple');
+  assert.equal(effect('Crude Bow', 'Bows', 2), 'Brown');
+  assert.equal(effect('Commander Sword', 'One Hand Swords', 2), 'Brown');
+  assert.equal(effect('Iron Hat', 'Helmets', 2), 'Brown');
 });

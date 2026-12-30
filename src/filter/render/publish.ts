@@ -1,5 +1,6 @@
 import type { Market } from '#market/snapshot';
 
+import { withUniqueSockets } from './unique-sockets.ts';
 import { withChancePreset } from '../../studio/rules/chance-preset.ts';
 import { withCraftBases } from '../../studio/rules/craft-bases.ts';
 import { parseFilter, writeFilter } from '../core/studio.ts';
@@ -10,5 +11,7 @@ import { renderFilter } from './render.ts';
 export function publishFilter(market: Market, fallback: string): { filter: string, items: number } {
   const { filter: rendered, items } = renderFilter(market, fallback);
 
-  return { filter: writeFilter(withCraftBases(withChancePreset(parseFilter(rendered), true), true)), items };
+  const draft = withUniqueSockets(parseFilter(rendered));
+
+  return { filter: writeFilter(withCraftBases(withChancePreset(draft, true), true)), items };
 }
