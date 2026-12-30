@@ -2,7 +2,7 @@
 // so a new version never has to wait for the craft to end and never loses it.
 import { watch } from 'vue';
 
-import type { Item } from './sim/item.ts';
+import type { Item } from './sim/index.ts';
 
 // What one step back restores. Items are never changed in place, so keeping them is enough.
 export type Snapshot = { item: Item, at: number, omens: string[], spent: Record<string, number>, log: { name: string, total: number }[], attempts: number, burned?: number };

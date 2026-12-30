@@ -1,5 +1,6 @@
 // Everything that is not an orb: quality, abyss bones, fluxes, essences and augments.
-import { armours, augmentEffect, casterWeapons, fits, jewellery, martial } from './data.ts';
+import consumables from '../data/craft-consumables.json' with { type: 'json' };
+import { augmentEffect, fits, jewellery } from './data.ts';
 import type { CraftData } from './data.ts';
 import { catalysts, maxQuality, pick, remove, roll, room, side } from './item.ts';
 import { applyVial, vialClasses } from './blood.ts';
@@ -8,10 +9,10 @@ import { isBound } from './bound.ts';
 import { transform } from './transform.ts';
 import type { Item, Random, Result } from './item.ts';
 
-export const qualityCurrency: Record<string, string[]> = { 'Blacksmith\'s Whetstone': martial, 'Arcanist\'s Etcher': casterWeapons, 'Armourer\'s Scrap': armours };
-export const infusers: Record<string, string[]> = { 'Vaal Catalysing Infuser': jewellery, 'Vaal Blacksmith\'s Infuser': martial, 'Vaal Armourer\'s Infuser': armours, 'Vaal Arcanist\'s Infuser': casterWeapons };
-const bones: Record<string, string[]> = { Jawbone: [...martial, ...casterWeapons, 'Quiver'], Rib: armours, Collarbone: [...jewellery, 'Belt'] };
-const elements: Record<string, string> = { 'Blazing Flux': 'Fire', 'Chilling Flux': 'Cold', 'Crackling Flux': 'Lightning' };
+export const qualityCurrency: Record<string, string[]> = consumables.quality;
+export const infusers: Record<string, string[]> = consumables.infusers;
+export const bones: Record<string, string[]> = consumables.bones;
+const elements: Record<string, string> = consumables.flux;
 
 export function applyOther(data: CraftData, source: Item, name: string, omens: string[], random: Random, socket?: number): Result {
   const item = structuredClone(source);

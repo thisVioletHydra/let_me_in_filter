@@ -20,7 +20,7 @@ import { computed } from 'vue';
 
 import OmenPanel from './OmenPanel.vue';
 
-import type { Shelf } from './sim/shelf.ts';
+import type { Shelf } from './sim/index.ts';
 
 const props = defineProps<{ cls: string, idols?: Shelf, omens: string[], wanted: string[], fires: string[] | undefined, fired: string[], held: string, bones: Shelf, spriteFor: (name: string) => string | undefined }>();
 const groups = computed(() => [

@@ -13,9 +13,8 @@
 import { Gem } from 'lucide-vue-next';
 import { computed } from 'vue';
 
-import { augmentEffect } from './sim/data.ts';
-import type { CraftData } from './sim/data.ts';
-import type { Item } from './sim/item.ts';
+import { augmentEffect } from './sim/index.ts';
+import type { CraftData, Item } from './sim/index.ts';
 import ModTerm from '#shared/components/ModTerm.vue';
 
 const props = defineProps<{ data: CraftData, item: Item, held: string, spriteFor: (name: string) => string | undefined }>();

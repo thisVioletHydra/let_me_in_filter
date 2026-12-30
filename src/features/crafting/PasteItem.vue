@@ -23,10 +23,8 @@ import { Check, ClipboardPaste, Copy } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import commit from 'virtual:studio-commit';
 
-import type { CraftData } from './sim/data.ts';
-import type { Affix } from './sim/data.ts';
-import type { Item } from './sim/item.ts';
-import { parseItem } from './sim/paste.ts';
+import { parseItem } from './sim/index.ts';
+import type { Affix, CraftData, Item } from './sim/index.ts';
 
 const props = defineProps<{ data: CraftData }>();
 const emit = defineEmits<{ take: [item: Item] }>();

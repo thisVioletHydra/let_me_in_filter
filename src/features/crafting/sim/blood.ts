@@ -1,13 +1,10 @@
 // Bloodvials: the chosen suffix of a rare item gives way to a Bloodmark.
-import { armours, casterWeapons, martial } from './data.ts';
+import consumables from '../data/craft-consumables.json' with { type: 'json' };
 import type { Base, Bloodmark, CraftData } from './data.ts';
 import { pick, roll } from './item.ts';
 import type { Item, Mod, Random, Result } from './item.ts';
 
-export const vialClasses: Record<string, string[]> = {
-  'Bloodvial of Komaki': [...martial, ...casterWeapons], 'Bloodvial of Eldra': armours,
-  'Bloodvial of Rithva': ['Ring', 'Amulet'], 'Bloodvial of Sevira': ['Amulet', 'Belt'],
-};
+export const vialClasses: Record<string, string[]> = consumables.vials;
 
 export const vialsFor = (cls: string) => Object.keys(vialClasses).filter(name => vialClasses[name]!.includes(cls));
 export const marksFor = (data: CraftData, base: Base, vial?: string) => data.bloodmarks.filter(mark => (vial === undefined || mark.vials.includes(vial)) && mark.spawn.some(tag => base.tags.includes(tag)));

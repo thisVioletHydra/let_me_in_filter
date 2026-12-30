@@ -1,6 +1,6 @@
 import type { FilterDocument, Rule } from '../core/studio.ts';
 
-import { socketLimit } from '#features/crafting/sim/gear.ts';
+import { socketLimit } from '#features/crafting/sim/index.ts';
 import { command, setCommand } from '../core/studio.ts';
 import { acceptsExactBase } from '../core/base-compatibility.ts';
 

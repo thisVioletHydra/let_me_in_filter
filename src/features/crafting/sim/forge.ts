@@ -1,6 +1,6 @@
 // The league's smithing: an iron, hide or gold puts a mark in place of a modifier, and the Reforging
 // Bench turns every mark into a new fractured modifier. Resin, thread and oil raise a tier instead.
-import { armours, casterWeapons, martial } from './data.ts';
+import consumables from '../data/craft-consumables.json' with { type: 'json' };
 import type { CraftData, PoolMod } from './data.ts';
 import { make, pool } from './item.ts';
 import { textShape, pickWeighted } from './weights.ts';
@@ -11,16 +11,7 @@ type Forge = { classes: string[], mark?: 'Forgemark' | 'Greater Forgemark' | 'Pe
 export const bench = 'Reforging Bench';
 // Goes on jewels only, and the emulator has none.
 export const rawBloodstone = 'Raw Bloodstone';
-const weapons = [...martial, ...casterWeapons, 'Quiver'];
-const worn = [...armours, 'Belt'];
-const jewels = ['Amulet', 'Ring'];
-const family = (classes: string[], names: string[]): [string, Forge][] => names.map((name, index) => [name, { classes, mark: (['Forgemark', 'Greater Forgemark', 'Perfect Forgemark'] as const)[index] }]);
-export const forgeItems: Record<string, Forge> = Object.fromEntries([
-  ...family(weapons, ['Crimson Iron', 'Sanguine Iron', 'Sovereign Iron']),
-  ...family(worn, ['Scarlet Hide', 'Incurable Hide', 'Undying Hide']),
-  ...family(jewels, ['Vermilion Gold', 'Auric Gold', 'Eternal Gold']),
-  ['Sanguar Resin', { classes: weapons }], ['Sanguar Thread', { classes: worn }], ['Sanguar Oil', { classes: jewels }],
-]);
+export const forgeItems = consumables.forge as Record<string, Forge>;
 export const forgeFor = (cls: string) => Object.keys(forgeItems).filter(name => forgeItems[name]!.classes.includes(cls));
 
 const levels = { 'Forgemark': 0, 'Greater Forgemark': 35, 'Perfect Forgemark': 50 };

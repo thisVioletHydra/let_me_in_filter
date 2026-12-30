@@ -28,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-import data from './data/craft-rules.json';
+import { craftRules as data } from './sim/index.ts';
 
 import ItemText from '#shared/components/ItemText.vue';
 import CraftOdds from './CraftOdds.vue';

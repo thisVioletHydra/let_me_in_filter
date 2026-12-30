@@ -2,8 +2,8 @@
 // no flashes, only the changed lines of the item take a colour and ease back to their own.
 import { onBeforeUnmount, shallowRef } from 'vue';
 
-import { modText } from './sim/item.ts';
-import type { Item, Mod } from './sim/item.ts';
+import { modText } from './sim/index.ts';
+import type { Item, Mod } from './sim/index.ts';
 
 // Long enough to find the line; the next action restarts it, so quick clicks never blink.
 const held = 1200;

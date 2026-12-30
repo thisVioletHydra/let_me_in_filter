@@ -23,10 +23,9 @@ import { RefreshCw } from 'lucide-vue-next';
 import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
 
 import ModTier from './ModTier.vue';
-import { modText } from './sim/item.ts';
+import { modText } from './sim/index.ts';
+import type { CraftData, Item, Mod } from './sim/index.ts';
 
-import type { CraftData } from './sim/data.ts';
-import type { Item, Mod } from './sim/item.ts';
 
 const props = defineProps<{ data: CraftData, item: Item, options: Mod[], echo: boolean, anchor: HTMLElement | null }>();
 const emit = defineEmits<{ take: [index: number], again: [], peek: [option?: Mod] }>();

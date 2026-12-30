@@ -1,10 +1,8 @@
 // The list of presets in the header: its search and its closing.
 import { computed, ref, useTemplateRef } from 'vue';
 
-import presets from './data/craft-presets.json';
-import type { CraftData } from './sim/data.ts';
-import { groupPresets } from './sim/presets.ts';
-import type { Preset } from './sim/presets.ts';
+import { craftPresets as presets, groupPresets } from './sim/index.ts';
+import type { CraftData, Preset } from './sim/index.ts';
 
 export function usePresetMenu(data: CraftData, pick: (entry: Preset) => void) {
   const picker = useTemplateRef<HTMLDetailsElement>('picker');

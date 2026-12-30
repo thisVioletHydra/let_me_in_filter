@@ -2,9 +2,8 @@
 import { computed, onBeforeUnmount, ref, shallowRef } from 'vue';
 import type { Ref, ShallowRef } from 'vue';
 
-import type { CraftData } from './sim/data.ts';
-import { apply } from './sim/engine.ts';
-import type { Item } from './sim/item.ts';
+import { apply } from './sim/index.ts';
+import type { CraftData, Item } from './sim/index.ts';
 import { lineKey } from './craft-feedback.ts';
 
 export type Outcome = { name: string, omens: string[], added: string[] };

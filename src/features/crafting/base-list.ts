@@ -1,5 +1,5 @@
 // What the window of bases shows and in which order.
-import type { Base } from './sim/data.ts';
+import type { Base } from './sim/index.ts';
 import { filterBases } from '#features/craft-bases/craft-bases.ts';
 
 export function defence(base: Base): string {

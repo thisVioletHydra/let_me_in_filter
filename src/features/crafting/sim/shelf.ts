@@ -1,17 +1,17 @@
 // What the emulator offers on an item of this class. A shelf lists what fits; the rest is «hidden»: the
 // search still finds it and says what it is for. The league's currency is always listed whole.
 // Omens and bones live in the side column.
-import { armours, augmentEffect, casterWeapons, fits, jewellery, martial } from './data.ts';
+import consumables from '../data/craft-consumables.json' with { type: 'json' };
+import { augmentEffect, fits, jewellery } from './data.ts';
 import type { CraftData } from './data.ts';
 import { vialClasses } from './blood.ts';
 import { forgeItems, rawBloodstone } from './forge.ts';
 import { catalysts } from './item.ts';
-import { infusers, qualityCurrency } from './materials.ts';
+import { bones as boneKinds, infusers, qualityCurrency } from './materials.ts';
 import { socketLimit } from './gear.ts';
 
-const qualityNames = ['Blacksmith\'s Whetstone', 'Arcanist\'s Etcher', 'Armourer\'s Scrap', 'Vaal Catalysing Infuser', 'Vaal Blacksmith\'s Infuser', 'Vaal Armourer\'s Infuser', 'Vaal Arcanist\'s Infuser'];
-const orbs = ['Orb of Transmutation', 'Orb of Augmentation', 'Regal Orb', 'Exalted Orb', 'Chaos Orb'];
-const boneKinds: Record<string, string[]> = { Jawbone: [...martial, ...casterWeapons, 'Quiver'], Rib: armours, Collarbone: [...jewellery, 'Belt'] };
+const qualityNames = [...Object.keys(qualityCurrency), ...Object.keys(infusers)];
+const { orbs, orbsSingle: single } = consumables;
 
 const socketKinds = [
   { name: 'Руны', kinds: ['Rune'] },
@@ -42,11 +42,7 @@ function essenceOrder(names: string[]): string[] {
 }
 
 // The league's currency in the order of the game's exchange, three in a row.
-const league = [
-  'Sanguar Resin', 'Sanguar Thread', 'Sanguar Oil', 'Crimson Iron', 'Sanguine Iron', 'Sovereign Iron',
-  'Scarlet Hide', 'Incurable Hide', 'Undying Hide', 'Vermilion Gold', 'Auric Gold', 'Eternal Gold',
-  rawBloodstone, 'Bloodvial of Komaki', 'Bloodvial of Eldra', 'Bloodvial of Rithva', 'Bloodvial of Sevira',
-];
+const league = consumables.league;
 const notFor = (classes: string[]) => `Не для этой вещи, только: ${[...new Set(classes)].join('; ')}`;
 
 const leagueClasses = (name: string) => forgeItems[name]?.classes ?? vialClasses[name] ?? [];
@@ -63,7 +59,7 @@ function resists(data: CraftData, target: string): boolean {
   return data.mods.some(mod => /(?:Fire|Cold|Lightning) Resistance/u.test(mod.text) && (mod.spawn.find(([tag]) => tags.has(tag))?.[1] ?? 0) > 0);
 }
 
-const allOrbs = [...orbs.flatMap(orb => [orb, `Greater ${orb}`, `Perfect ${orb}`]), 'Orb of Alchemy', 'Orb of Annulment', 'Divine Orb', 'Fracturing Orb', 'Vaal Orb', 'Mirror of Kalandra', 'Blazing Flux', 'Chilling Flux', 'Crackling Flux'];
+const allOrbs = [...orbs.flatMap(orb => [orb, `Greater ${orb}`, `Perfect ${orb}`]), ...single, ...Object.keys(consumables.flux)];
 
 function orbShelf(data: CraftData, target: string): Shelf {
   const found = split('Сферы', allOrbs, () => [], name => !name.endsWith(' Flux') || resists(data, target));

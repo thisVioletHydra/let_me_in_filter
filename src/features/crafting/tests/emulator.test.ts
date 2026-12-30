@@ -3,7 +3,7 @@ import nodeTest from 'node:test';
 import data from '../data/craft-sim.json' with { type: 'json' };
 import type { CraftData } from '../sim/data.ts';
 import { brick } from '../sim/goal.ts';
-import type { GoalStep, Preset as Recipe } from '../sim/goal.ts';
+import type { GoalStep, Plan as Recipe } from '../sim/goal.ts';
 import { apply } from '../sim/engine.ts';
 import { choose, reveal } from '../sim/reveal.ts';
 import { vialRefusal } from '../sim/blood.ts';

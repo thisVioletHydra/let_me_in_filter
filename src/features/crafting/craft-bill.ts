@@ -1,25 +1,21 @@
-// What the craft has cost so far, priced by the market snapshot.
+// What the craft has cost so far, for the screen. The arithmetic is in #market/cost.ts.
 import { computed } from 'vue';
 import type { Ref } from 'vue';
 
+import { costRows, costSum, runningTotal } from '#market/cost.ts';
+import type { Spent } from '#market/cost.ts';
 import type { Market } from '#market/snapshot.ts';
 
-export const amount = (value: number): string => value.toLocaleString('ru', { maximumFractionDigits: value < 1 ? 3 : 1 });
-
-export function useCraftBill(market: () => Market | undefined, spent: Ref<Record<string, number>>) {
-  const priceOf = (name: string) => market()?.quotes.find(quote => quote.name === name)?.divines;
+export function useCraftBill(market: () => Market | undefined, spent: Ref<Spent>) {
+  const totalWith = (before: number | undefined, name: string) => runningTotal(market(), before, name);
   const spentTotal = computed(() => Object.values(spent.value).reduce((sum, count) => sum + count, 0));
-  const rows = computed(() => Object.entries(spent.value).map(([name, count]) => {
-    const price = priceOf(name);
-
-    return { name, count, cost: price === undefined ? undefined : price * count };
-  }));
-  const materials = computed(() => rows.value.reduce((sum, row) => sum + (row.cost ?? 0), 0));
+  const rows = computed(() => costRows(market(), spent.value));
+  const materials = computed(() => costSum(rows.value));
   const priceDate = computed(() => {
     const found = market();
 
     return found === undefined ? '' : new Date(found.fetchedAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
   });
 
-  return { priceOf, spentTotal, rows, materials, priceDate };
+  return { totalWith, spentTotal, rows, materials, priceDate };
 }

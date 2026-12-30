@@ -6,11 +6,8 @@
 // Before an orb of annulment or a bone is used: what it can do to this very item.
 import { computed } from 'vue';
 
-import { marksFor, vialClasses, vialRefusal } from './sim/blood.ts';
-import { forgeItems, forgeRefusal } from './sim/forge.ts';
-import type { CraftData } from './sim/data.ts';
-import { modText, pool } from './sim/item.ts';
-import type { Item } from './sim/item.ts';
+import { forgeItems, forgeRefusal, marksFor, modText, pool, vialClasses, vialRefusal } from './sim/index.ts';
+import type { CraftData, Item } from './sim/index.ts';
 
 const props = defineProps<{ data: CraftData, item: Item, held: string, omens: string[] }>();
 const sideOf = (family: string) => props.omens.includes(`Omen of Sinistral ${family}`) ? 'p' : props.omens.includes(`Omen of Dextral ${family}`) ? 's' : undefined;

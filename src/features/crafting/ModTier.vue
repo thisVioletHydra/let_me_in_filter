@@ -11,10 +11,8 @@
 import { Droplet } from 'lucide-vue-next';
 import { computed } from 'vue';
 
-import { range } from './sim/item.ts';
-import type { CraftData } from './sim/data.ts';
-import type { Item, Mod } from './sim/item.ts';
-import { tierHint, tierOf } from './sim/tiers.ts';
+import { range, tierHint, tierOf } from './sim/index.ts';
+import type { CraftData, Item, Mod } from './sim/index.ts';
 
 const props = defineProps<{ data: CraftData, item: Item, mod: Mod }>();
 const found = computed(() => tierOf(props.data, props.item, props.mod));

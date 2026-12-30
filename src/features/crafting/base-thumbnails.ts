@@ -1,4 +1,4 @@
-import { casterWeapons, martial } from './sim/data.ts';
+import { casterWeapons, martial } from './sim/index.ts';
 
 import sharp from 'sharp';
 import data from './data/craft-sim.json' with { type: 'json' };

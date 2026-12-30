@@ -1,0 +1,395 @@
+{
+ "orbs": [
+  "Orb of Transmutation",
+  "Orb of Augmentation",
+  "Regal Orb",
+  "Exalted Orb",
+  "Chaos Orb"
+ ],
+ "orbsSingle": [
+  "Orb of Alchemy",
+  "Orb of Annulment",
+  "Divine Orb",
+  "Fracturing Orb",
+  "Vaal Orb",
+  "Mirror of Kalandra"
+ ],
+ "flux": {
+  "Blazing Flux": "Fire",
+  "Chilling Flux": "Cold",
+  "Crackling Flux": "Lightning"
+ },
+ "catalysts": {
+  "Flesh Catalyst": [
+   "life"
+  ],
+  "Neural Catalyst": [
+   "mana"
+  ],
+  "Carapace Catalyst": [
+   "defences"
+  ],
+  "Reaver Catalyst": [
+   "attack"
+  ],
+  "Sibilant Catalyst": [
+   "caster"
+  ],
+  "Skittering Catalyst": [
+   "speed"
+  ],
+  "Adaptive Catalyst": [
+   "attribute"
+  ],
+  "Uul-Netol's Catalyst": [
+   "physical"
+  ],
+  "Xoph's Catalyst": [
+   "fire"
+  ],
+  "Tul's Catalyst": [
+   "cold"
+  ],
+  "Esh's Catalyst": [
+   "lightning"
+  ],
+  "Chayula's Catalyst": [
+   "chaos"
+  ],
+  "Necrotic Catalyst": [
+   "minion"
+  ]
+ },
+ "quality": {
+  "Blacksmith's Whetstone": [
+   "One Hand Mace",
+   "One Hand Sword",
+   "One Hand Axe",
+   "Flail",
+   "Dagger",
+   "Claw",
+   "Spear",
+   "Two Hand Mace",
+   "Two Hand Sword",
+   "Two Hand Axe",
+   "Warstaff",
+   "Talisman",
+   "Bow",
+   "Crossbow"
+  ],
+  "Arcanist's Etcher": [
+   "Wand",
+   "Staff",
+   "Sceptre"
+  ],
+  "Armourer's Scrap": [
+   "Body Armour",
+   "Helmet",
+   "Gloves",
+   "Boots",
+   "Shield",
+   "Buckler",
+   "Focus"
+  ]
+ },
+ "infusers": {
+  "Vaal Catalysing Infuser": [
+   "Ring",
+   "Amulet"
+  ],
+  "Vaal Blacksmith's Infuser": [
+   "One Hand Mace",
+   "One Hand Sword",
+   "One Hand Axe",
+   "Flail",
+   "Dagger",
+   "Claw",
+   "Spear",
+   "Two Hand Mace",
+   "Two Hand Sword",
+   "Two Hand Axe",
+   "Warstaff",
+   "Talisman",
+   "Bow",
+   "Crossbow"
+  ],
+  "Vaal Armourer's Infuser": [
+   "Body Armour",
+   "Helmet",
+   "Gloves",
+   "Boots",
+   "Shield",
+   "Buckler",
+   "Focus"
+  ],
+  "Vaal Arcanist's Infuser": [
+   "Wand",
+   "Staff",
+   "Sceptre"
+  ]
+ },
+ "bones": {
+  "Jawbone": [
+   "One Hand Mace",
+   "One Hand Sword",
+   "One Hand Axe",
+   "Flail",
+   "Dagger",
+   "Claw",
+   "Spear",
+   "Two Hand Mace",
+   "Two Hand Sword",
+   "Two Hand Axe",
+   "Warstaff",
+   "Talisman",
+   "Bow",
+   "Crossbow",
+   "Wand",
+   "Staff",
+   "Sceptre",
+   "Quiver"
+  ],
+  "Rib": [
+   "Body Armour",
+   "Helmet",
+   "Gloves",
+   "Boots",
+   "Shield",
+   "Buckler",
+   "Focus"
+  ],
+  "Collarbone": [
+   "Ring",
+   "Amulet",
+   "Belt"
+  ]
+ },
+ "forge": {
+  "Crimson Iron": {
+   "classes": [
+    "One Hand Mace",
+    "One Hand Sword",
+    "One Hand Axe",
+    "Flail",
+    "Dagger",
+    "Claw",
+    "Spear",
+    "Two Hand Mace",
+    "Two Hand Sword",
+    "Two Hand Axe",
+    "Warstaff",
+    "Talisman",
+    "Bow",
+    "Crossbow",
+    "Wand",
+    "Staff",
+    "Sceptre",
+    "Quiver"
+   ],
+   "mark": "Forgemark"
+  },
+  "Sanguine Iron": {
+   "classes": [
+    "One Hand Mace",
+    "One Hand Sword",
+    "One Hand Axe",
+    "Flail",
+    "Dagger",
+    "Claw",
+    "Spear",
+    "Two Hand Mace",
+    "Two Hand Sword",
+    "Two Hand Axe",
+    "Warstaff",
+    "Talisman",
+    "Bow",
+    "Crossbow",
+    "Wand",
+    "Staff",
+    "Sceptre",
+    "Quiver"
+   ],
+   "mark": "Greater Forgemark"
+  },
+  "Sovereign Iron": {
+   "classes": [
+    "One Hand Mace",
+    "One Hand Sword",
+    "One Hand Axe",
+    "Flail",
+    "Dagger",
+    "Claw",
+    "Spear",
+    "Two Hand Mace",
+    "Two Hand Sword",
+    "Two Hand Axe",
+    "Warstaff",
+    "Talisman",
+    "Bow",
+    "Crossbow",
+    "Wand",
+    "Staff",
+    "Sceptre",
+    "Quiver"
+   ],
+   "mark": "Perfect Forgemark"
+  },
+  "Scarlet Hide": {
+   "classes": [
+    "Body Armour",
+    "Helmet",
+    "Gloves",
+    "Boots",
+    "Shield",
+    "Buckler",
+    "Focus",
+    "Belt"
+   ],
+   "mark": "Forgemark"
+  },
+  "Incurable Hide": {
+   "classes": [
+    "Body Armour",
+    "Helmet",
+    "Gloves",
+    "Boots",
+    "Shield",
+    "Buckler",
+    "Focus",
+    "Belt"
+   ],
+   "mark": "Greater Forgemark"
+  },
+  "Undying Hide": {
+   "classes": [
+    "Body Armour",
+    "Helmet",
+    "Gloves",
+    "Boots",
+    "Shield",
+    "Buckler",
+    "Focus",
+    "Belt"
+   ],
+   "mark": "Perfect Forgemark"
+  },
+  "Vermilion Gold": {
+   "classes": [
+    "Amulet",
+    "Ring"
+   ],
+   "mark": "Forgemark"
+  },
+  "Auric Gold": {
+   "classes": [
+    "Amulet",
+    "Ring"
+   ],
+   "mark": "Greater Forgemark"
+  },
+  "Eternal Gold": {
+   "classes": [
+    "Amulet",
+    "Ring"
+   ],
+   "mark": "Perfect Forgemark"
+  },
+  "Sanguar Resin": {
+   "classes": [
+    "One Hand Mace",
+    "One Hand Sword",
+    "One Hand Axe",
+    "Flail",
+    "Dagger",
+    "Claw",
+    "Spear",
+    "Two Hand Mace",
+    "Two Hand Sword",
+    "Two Hand Axe",
+    "Warstaff",
+    "Talisman",
+    "Bow",
+    "Crossbow",
+    "Wand",
+    "Staff",
+    "Sceptre",
+    "Quiver"
+   ]
+  },
+  "Sanguar Thread": {
+   "classes": [
+    "Body Armour",
+    "Helmet",
+    "Gloves",
+    "Boots",
+    "Shield",
+    "Buckler",
+    "Focus",
+    "Belt"
+   ]
+  },
+  "Sanguar Oil": {
+   "classes": [
+    "Amulet",
+    "Ring"
+   ]
+  }
+ },
+ "vials": {
+  "Bloodvial of Komaki": [
+   "One Hand Mace",
+   "One Hand Sword",
+   "One Hand Axe",
+   "Flail",
+   "Dagger",
+   "Claw",
+   "Spear",
+   "Two Hand Mace",
+   "Two Hand Sword",
+   "Two Hand Axe",
+   "Warstaff",
+   "Talisman",
+   "Bow",
+   "Crossbow",
+   "Wand",
+   "Staff",
+   "Sceptre"
+  ],
+  "Bloodvial of Eldra": [
+   "Body Armour",
+   "Helmet",
+   "Gloves",
+   "Boots",
+   "Shield",
+   "Buckler",
+   "Focus"
+  ],
+  "Bloodvial of Rithva": [
+   "Ring",
+   "Amulet"
+  ],
+  "Bloodvial of Sevira": [
+   "Amulet",
+   "Belt"
+  ]
+ },
+ "league": [
+  "Sanguar Resin",
+  "Sanguar Thread",
+  "Sanguar Oil",
+  "Crimson Iron",
+  "Sanguine Iron",
+  "Sovereign Iron",
+  "Scarlet Hide",
+  "Incurable Hide",
+  "Undying Hide",
+  "Vermilion Gold",
+  "Auric Gold",
+  "Eternal Gold",
+  "Raw Bloodstone",
+  "Bloodvial of Komaki",
+  "Bloodvial of Eldra",
+  "Bloodvial of Rithva",
+  "Bloodvial of Sevira"
+ ]
+}

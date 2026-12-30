@@ -46,10 +46,10 @@ function outOfReach(data: CraftData, item: Item, steps: GoalStep[], done: number
   return done < steps.length ? `Дальше по рецепту взять неоткуда: ${lost.name}.` : `Не вышло: ${lost.name}.`;
 }
 
-export type Preset = { steps: GoalStep[], goal?: Goal[] };
+export type Plan = { steps: GoalStep[], goal?: Goal[] };
 
 // Why the craft is lost after `done` steps, or nothing while it can still be finished.
-export function brick(data: CraftData, item: Item, preset: Preset, done: number, random: Random = Math.random): string | undefined {
+export function brick(data: CraftData, item: Item, preset: Plan, done: number, random: Random = Math.random): string | undefined {
   if (item.destroyed)
     return 'Предмет уничтожен.';
   const failed = preset.steps[done - 1]?.need?.find(need => held(item, need) < wanted(need));

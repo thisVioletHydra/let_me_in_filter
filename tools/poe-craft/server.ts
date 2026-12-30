@@ -1,6 +1,6 @@
 // MCP-сервер (stdio) с правилами крафта PoE 2. В сеть не ходит: всё из src/features/crafting/data.
-import type { CraftData } from '#features/crafting/sim/data.ts';
-import { fits } from '#features/crafting/sim/data.ts';
+import { fits } from '#features/crafting/sim/index.ts';
+import type { CraftData } from '#features/crafting/sim/index.ts';
 import { serve } from '../mcp-stdio.ts';
 import { checkCraft, findBase } from './check.ts';
 import type { Step, Verdict } from './check.ts';
@@ -43,7 +43,7 @@ async function call(name: string, args: Record<string, unknown>): Promise<string
 
   if (name === 'find_item') {
     if (query === '') throw new Error('Нужен query.');
-    const items = Object.entries(await read<Record<string, Info>>('item-descriptions.en.json'));
+    const items = Object.entries(await read<Record<string, Info>>('../../../shared/data/item-descriptions.en.json'));
     const byName = items.filter(([item]) => item.toLowerCase().includes(query));
     const found = byName.length ? byName : items.filter(([, info]) => info.stats.join(' ').toLowerCase().includes(query));
 

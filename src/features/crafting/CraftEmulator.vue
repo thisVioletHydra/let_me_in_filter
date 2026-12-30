@@ -17,7 +17,7 @@
         </details>
         <GearToggles v-model:exceptional="exceptional" v-model:quality="fullQuality" :cls="item.base.cls" :sprite-for="icon" />
         <PasteItem :data="data" @take="load" />
-        <RouterLink class="craft-version" to="/crafting-rules">База крафта {{ rules.patch }} · {{ dataDate }}</RouterLink>
+        <RouterLink class="craft-version" to="/crafting-rules">База крафта {{ craftVersion.name }} · {{ dataDate }}</RouterLink>
         <button class="back" title="Все предметы" aria-label="Все предметы" @click="emit('back')"><ArrowLeft :size="18" /></button>
       </header>
 
@@ -60,7 +60,7 @@
           <div class="actions">
             <button type="button" :disabled="!past.length" title="Отменить последнее действие" @click="undo"><Undo2 :size="17" /> Шаг назад</button>
             <button type="button" :class="{ primary: lost }" title="Выбросить и начать с новой базы" @click="start(preset)"><Trash2 :size="17" /> Выбросить</button>
-            <span class="cost">≈ <Money unit="Divine">{{ amount(materials) }}</Money><template v-if="price"> + база <Money unit="Divine">{{ amount(price) }}</Money></template><small v-if="attempts > 1">всего <Money unit="Divine">{{ amount(burned + materials + price * attempts) }}</Money></small><small v-if="attempts > 1">попыток {{ attempts }}</small></span>
+            <span class="cost">≈ <Money unit="Divine">{{ amount(materials) }}</Money><template v-if="price"> + база <Money unit="Divine">{{ amount(price) }}</Money></template><small v-if="attempts > 1">всего <Money unit="Divine">{{ amount(allAttempts(burned, materials, price, attempts)) }}</Money></small><small v-if="attempts > 1">попыток {{ attempts }}</small></span>
           </div>
         </div>
 
@@ -93,19 +93,9 @@ import { ArrowLeft, ChevronDown, Trash2, Undo2 } from 'lucide-vue-next';
 import { computed, ref, shallowRef, watch, useTemplateRef } from 'vue';
 import { RouterLink } from 'vue-router';
 
-import presets from './data/craft-presets.json';
-import rules from './data/craft-rules.json';
-import json from './data/craft-sim.json';
-import weights from './data/craft-weights.json';
-import type { Base, CraftData } from './sim/data.ts';
-import { apply } from './sim/engine.ts';
-import { boneShelf, shelf } from './sim/shelf.ts';
-import { brick } from './sim/goal.ts';
-import type { Preset } from './sim/presets.ts';
-import { maxQuality, modText, newItem } from './sim/item.ts';
+import { apply, bench, boneShelf, brick, choose, craftData, craftPresets, craftVersion, maxQuality, modText, newItem, reveal, shelf } from './sim/index.ts';
+import type { Base, Item, Preset } from './sim/index.ts';
 import { takesLine, useVialPick } from './vial-pick.ts';
-import type { Item } from './sim/item.ts';
-import { bench } from './sim/forge.ts';
 import { purchaseLink } from '#features/farm/purchase-link.ts';
 import ModTerm from '#shared/components/ModTerm.vue';
 import Money from '#shared/components/Money.vue';
@@ -126,9 +116,9 @@ import CraftHistory from './CraftHistory.vue';
 import CurrencyBoard from './CurrencyBoard.vue';
 import ResourcePanel from './ResourcePanel.vue';
 import StepRibbon from './StepRibbon.vue';
-import { amount, useCraftBill } from './craft-bill.ts';
+import { useCraftBill } from './craft-bill.ts';
+import { allAttempts, amount } from '#market/cost.ts';
 import { lineKey, useCraftFeedback } from './craft-feedback.ts';
-import { choose, reveal } from './sim/reveal.ts';
 import { useGear } from './gear-state.ts';
 import { keepCraft, readCraft } from './craft-session.ts';
 import type { Snapshot } from './craft-session.ts';
@@ -137,9 +127,10 @@ const baseUrl = import.meta.env.BASE_URL;
 const rarityNames = { normal: 'Обычный', magic: 'Магический', rare: 'Редкий', unique: 'Уникальный' };
 const props = defineProps<{ market: Market | undefined, spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ back: [] }>();
-const data = { ...json, weights: weights.pages } as unknown as CraftData;
+const data = craftData;
+const presets = craftPresets;
 // The date of the data itself, not of the site build: an old base must look old.
-const dataDate = new Date(data.checked).toLocaleDateString('ru-RU');
+const dataDate = new Date(craftVersion.date).toLocaleDateString('ru-RU');
 const { presetQuery, presetGroups, closePicker, leavePicker, pickPreset } = usePresetMenu(data, (entry) => {
   imported.value = undefined;
   start(entry);
@@ -160,7 +151,7 @@ const item = shallowRef<Item>(saved?.item ?? dress(newItem(bases.value[baseIndex
 const held = ref(saved?.held ?? '');
 const omens = ref<string[]>(saved?.omens ?? []);
 const spent = ref<Record<string, number>>(saved?.spent ?? {});
-const { priceOf, spentTotal, rows, materials, priceDate } = useCraftBill(() => props.market, spent);
+const { totalWith, spentTotal, rows, materials, priceDate } = useCraftBill(() => props.market, spent);
 const message = ref(saved?.message ?? '');
 const ok = ref(saved?.ok ?? true);
 const { marked, clear, changed } = useCraftFeedback();
@@ -279,8 +270,7 @@ function select(name: string): void {
 function spend(names: string[], got?: string): void {
   for (const name of names) {
     spent.value[name] = (spent.value[name] ?? 0) + 1;
-    // Something without a market price adds nothing to the line.
-    log.value = [...log.value, { name, total: (log.value.at(-1)?.total ?? 0) + (priceOf(name) ?? 0), ...name === names[0] && got ? { got } : {} }];
+    log.value = [...log.value, { name, total: totalWith(log.value.at(-1)?.total, name), ...name === names[0] && got ? { got } : {} }];
   }
 }
 // Every thing used on this item, with the running bill.

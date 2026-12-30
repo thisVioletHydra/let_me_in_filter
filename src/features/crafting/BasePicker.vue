@@ -57,9 +57,9 @@ import { storeToRefs } from 'pinia';
 import { Axe, ChevronDown, Feather, HandMetal, History, LayoutGrid, Orbit, Pickaxe, Shield, Sparkles, X } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 
-import type { Base } from './sim/data.ts';
+import { baseClasses } from './sim/index.ts';
+import type { Base } from './sim/index.ts';
 import { english } from '#i18n/locale.ts';
-import { baseClasses } from './sim/presets.ts';
 import BaseThumbnail from './BaseThumbnail.vue';
 import ModTerm from '#shared/components/ModTerm.vue';
 import slotIcons from '#shared/data/slot-icons.json';

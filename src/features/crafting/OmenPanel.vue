@@ -17,7 +17,7 @@
 // `fires` are the ones the next action would use, `fired` the ones it just used up.
 import { computed } from 'vue';
 
-import { jewellery } from './sim/data.ts';
+import { jewellery } from './sim/index.ts';
 
 const props = defineProps<{ cls: string, on: string[], wanted: string[], fires: string[] | undefined, fired: string[], spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ toggle: [name: string] }>();

@@ -2,8 +2,8 @@
 import { ref, watch } from 'vue';
 import type { Ref, ShallowRef } from 'vue';
 
-import { outfit, ready } from './sim/gear.ts';
-import type { Item } from './sim/item.ts';
+import { outfit, ready } from './sim/index.ts';
+import type { Item } from './sim/index.ts';
 
 export function useGear(saved: { exceptional?: boolean, fullQuality?: boolean } | undefined) {
   const exceptional = ref(saved?.exceptional ?? false);

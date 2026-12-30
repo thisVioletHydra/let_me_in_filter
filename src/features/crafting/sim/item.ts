@@ -1,4 +1,5 @@
 // The item of the craft emulator and what its modifiers are made of.
+import consumables from '../data/craft-consumables.json' with { type: 'json' };
 import type { Affix, Base, CraftData, PoolMod } from './data.ts';
 import { pickWeighted } from './weights.ts';
 
@@ -13,11 +14,7 @@ export type Item = {
 };
 export type Result = { item: Item, message: string, ok: boolean, used: string[] };
 export type Random = () => number;
-export const catalysts: Record<string, string[]> = {
-  'Flesh Catalyst': ['life'], 'Neural Catalyst': ['mana'], 'Carapace Catalyst': ['defences'], 'Reaver Catalyst': ['attack'],
-  'Sibilant Catalyst': ['caster'], 'Skittering Catalyst': ['speed'], 'Adaptive Catalyst': ['attribute'], 'Uul-Netol\'s Catalyst': ['physical'],
-  'Xoph\'s Catalyst': ['fire'], 'Tul\'s Catalyst': ['cold'], 'Esh\'s Catalyst': ['lightning'], 'Chayula\'s Catalyst': ['chaos'], 'Necrotic Catalyst': ['minion'],
-};
+export const catalysts: Record<string, string[]> = consumables.catalysts;
 
 export function newItem(base: Base, level: number): Item {
   return { base, level, rarity: 'normal', mods: [], quality: 0, catalyst: '', sockets: [] };

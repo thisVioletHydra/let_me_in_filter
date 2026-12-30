@@ -27,9 +27,9 @@
 import { Gem, Search } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
 
-import { socketNames } from './sim/shelf.ts';
+import { socketNames } from './sim/index.ts';
+import type { Shelf } from './sim/index.ts';
 
-import type { Shelf } from './sim/shelf.ts';
 
 const props = defineProps<{ part?: 'main' | 'sockets', cls: string, shelves: Shelf[], extra: Shelf, roomy: boolean, held: string, wanted: string[], spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ take: [name: string], use: [name: string], hover: [name: string] }>();

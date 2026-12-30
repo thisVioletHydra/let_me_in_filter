@@ -15,9 +15,8 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
-import type { CraftData } from './sim/data.ts';
-import type { Item } from './sim/item.ts';
-import { itemStats } from './sim/stats.ts';
+import { itemStats } from './sim/index.ts';
+import type { CraftData, Item } from './sim/index.ts';
 import ModTerm from '#shared/components/ModTerm.vue';
 
 const props = defineProps<{ data: CraftData, item: Item }>();

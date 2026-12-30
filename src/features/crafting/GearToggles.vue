@@ -16,7 +16,7 @@
 import { CircleDot, Gem } from 'lucide-vue-next';
 import { computed } from 'vue';
 
-import { hasPlainQuality, socketLimit } from './sim/gear.ts';
+import { hasPlainQuality, socketLimit } from './sim/index.ts';
 
 const props = defineProps<{ cls: string, spriteFor: (name: string) => string | undefined }>();
 const exceptional = defineModel<boolean>('exceptional', { required: true });

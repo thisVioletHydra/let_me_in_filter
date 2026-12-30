@@ -31,7 +31,7 @@ import { computed } from 'vue';
 import LevelChart from '#features/level/LevelChart.vue';
 import Money from '#shared/components/Money.vue';
 import TradeMark from '#shared/components/TradeMark.vue';
-import { amount } from './craft-bill.ts';
+import { amount } from '#market/cost.ts';
 
 const props = defineProps<{
   log: { name: string, total: number, got?: string }[],

@@ -2,9 +2,8 @@
 import { shallowRef } from 'vue';
 import type { Ref } from 'vue';
 
-import type { Base } from './sim/data.ts';
-import { hasPlainQuality, socketLimit } from './sim/gear.ts';
-import type { Item } from './sim/item.ts';
+import { hasPlainQuality, socketLimit } from './sim/index.ts';
+import type { Base, Item } from './sim/index.ts';
 
 type Bench = { exceptional: Ref<boolean>, fullQuality: Ref<boolean>, cls: Ref<string>, baseIndex: Ref<number>, level: Ref<number>, bases: Readonly<Ref<Base[]>>, restart: () => void };
 

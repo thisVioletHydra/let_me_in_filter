@@ -29,8 +29,9 @@
     "studio:base-names": "node --import @oxc-node/core/register src/build/studio-base-names.ts",
     "studio:descriptions": "node --import @oxc-node/core/register src/build/studio-descriptions.ts",
     "studio:anoints": "node --import @oxc-node/core/register src/features/anoints/studio-anoints.ts",
-    "studio:craft-sim": "node --import @oxc-node/core/register src/features/crafting/studio-craft-sim.ts",
-    "studio:craft-weights": "node --import @oxc-node/core/register src/features/crafting/studio-craft-weights.ts",
+    "studio:craft-sim": "node --import @oxc-node/core/register src/features/crafting/studio-craft-sim.ts && pnpm craft:version",
+    "studio:craft-weights": "node --import @oxc-node/core/register src/features/crafting/studio-craft-weights.ts && pnpm craft:version",
+    "craft:version": "node --import @oxc-node/core/register src/features/crafting/stamp-craft-data.ts",
     "test:layout": "node --import @oxc-node/core/register --test src/app/tests/*.test.ts",
     "check:smoke": "node --import @oxc-node/core/register src/build/smoke.ts"
   },

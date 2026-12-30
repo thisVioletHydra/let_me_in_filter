@@ -26,9 +26,8 @@
 
 <script setup lang="ts">
 import { computed, ref, shallowRef, watch } from 'vue';
-import type { CraftData } from './sim/data.ts';
-import { shares } from './sim/weights.ts';
-import type { CraftWeights } from './sim/weights.ts';
+import { shares } from './sim/index.ts';
+import type { CraftData, CraftWeights } from './sim/index.ts';
 
 import ModTerm from '#shared/components/ModTerm.vue';
 
@@ -39,9 +38,9 @@ async function load(): Promise<void> {
   if (data.value !== undefined)
     return;
 
-  const [sim, estimates] = await Promise.all([import('./data/craft-sim.json'), import('./data/craft-weights.json')]);
-  data.value = sim.default as unknown as CraftData;
-  weights.value = estimates.default;
+  const { craftData, craftWeights } = await import('./sim/index.ts');
+  data.value = craftData;
+  weights.value = craftWeights;
 }
 
 const sides = [{ affix: 'p', title: 'Префиксы' }, { affix: 's', title: 'Суффиксы' }] as const;
