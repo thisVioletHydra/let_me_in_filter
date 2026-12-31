@@ -238,3 +238,27 @@ dialog::backdrop { background: #070910ad; }
 .facts { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; }
 .facts { grid-column: 1 / -1; color: var(--muted); margin-top: 4px; }
 .facts strong { padding: 3px 7px; background: var(--accent-wash); color: var(--accent); border-radius: 5px; }
+
+/* A new version taking over (watch-release.ts). */
+#app[data-still] { position: fixed; z-index: 900; inset: 0; margin: 0; overflow: hidden; background: var(--canvas); }
+.update-toast {
+  position: fixed;
+  z-index: 950;
+  inset: auto max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 7px 12px;
+  border: 1px solid var(--stroke);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 12.5px;
+  pointer-events: none;
+}
+.update-toast i { width: 12px; height: 12px; border: 2px solid var(--stroke); border-top-color: var(--accent); border-radius: 50%; animation: update-spin .8s linear infinite; }
+@keyframes update-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  .update-toast i { animation: none; }
+}

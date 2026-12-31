@@ -1,5 +1,5 @@
 <template>
-  <section class="emulator" :class="{ blueprint }" @dragstart="keepPictures" aria-labelledby="emulator-title" @pointerdown="leavePicker" @pointermove="track" @pointerleave="pointer = undefined" @keydown.esc="release" @contextmenu="held && ($event.preventDefault(), release())">
+  <section class="emulator" :class="{ blueprint }" :data-update-blocked="held || undefined" @dragstart="keepPictures" aria-labelledby="emulator-title" @pointerdown="leavePicker" @pointermove="track" @pointerleave="pointer = undefined" @keydown.esc="release" @contextmenu="held && ($event.preventDefault(), release())">
     <div class="inner page-body">
       <header class="page-head chips modes">
         <h1 id="emulator-title">Крафт</h1>

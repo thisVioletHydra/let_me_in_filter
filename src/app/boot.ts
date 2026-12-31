@@ -11,14 +11,16 @@ export function bootProgress(): void {
 }
 
 export async function bootDone(signal: AbortSignal): Promise<void> {
+  // The first .catalog is the running app's; during an update a still copy of the old one follows it.
   const catalog = document.querySelector<HTMLElement>('.catalog');
-  if (window.lootBoot && catalog && catalog.style.display !== 'none')
-    await firstScreen();
+  if (catalog && catalog.style.display !== 'none')
+    await firstScreen(catalog);
 
   if (signal.aborted)
     return;
 
   window.lootBoot?.done();
+  window.dispatchEvent(new Event('loot-ready'));
   if (import.meta.env.MODE === 'pages') {
     void import('./graphics.ts')
       .then(graphics => graphics.warmGraphics(signal))
@@ -26,7 +28,7 @@ export async function bootDone(signal: AbortSignal): Promise<void> {
   }
 }
 
-function firstScreen(): Promise<void> {
+function firstScreen(catalog: HTMLElement): Promise<void> {
   return new Promise((resolve) => {
     const timeout = window.setTimeout(finish, 1800);
     const observer = new MutationObserver(check);
@@ -40,12 +42,12 @@ function firstScreen(): Promise<void> {
     }
 
     function check(): void {
-      const sections = document.querySelectorAll<HTMLElement>('.catalog > section:not(.uniques-loading)');
+      const sections = catalog.querySelectorAll<HTMLElement>(':scope > section:not(.uniques-loading)');
       if (![...sections].some(section => section.getClientRects().length))
         return;
 
       observer.disconnect();
-      const targets = [...document.images];
+      const targets = [...catalog.querySelectorAll('img')];
       if (targets.length === 0)
         return finish();
 
