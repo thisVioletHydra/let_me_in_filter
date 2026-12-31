@@ -1,8 +1,26 @@
-import type { Base } from './data.ts';
+import type { Base, CraftData } from './data.ts';
 import type { GoalStep } from './goal.ts';
+import type { Item } from './item.ts';
+
+import { make, newItem, pool } from './item.ts';
 
 type Step = GoalStep & { text: string, until?: string };
-export type Preset = { id: string, title: string, base: string, level: number, source?: { label: string, url: string }, note?: string, steps: Step[] };
+export type Preset = { id: string, title: string, base: string, level: number, magicMod?: string, source?: { label: string, url: string }, note?: string, steps: Step[] };
+
+export function presetItem(data: CraftData, base: Base, preset: Pick<Preset, 'level' | 'magicMod'>): Item {
+  const item = newItem(base, preset.level);
+  if (preset.magicMod === undefined)
+    return item;
+
+  item.rarity = 'magic';
+  const mod = pool(data, item).find(entry => entry.text === preset.magicMod);
+  if (mod === undefined)
+    throw new Error(`Invalid starting modifier for ${base.name}: ${preset.magicMod}`);
+
+  item.mods.push(make(mod, Math.random));
+
+  return item;
+}
 
 export const baseClasses: Record<string, string> = {
   'Ring': 'Кольца',

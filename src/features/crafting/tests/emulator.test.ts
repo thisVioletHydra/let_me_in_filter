@@ -5,13 +5,14 @@ import type { CraftData } from '../sim/data.ts';
 import { brick } from '../sim/goal.ts';
 import type { GoalStep, Plan as Recipe } from '../sim/goal.ts';
 import { apply } from '../sim/engine.ts';
+import { presetItem } from '../sim/presets.ts';
 import { choose, reveal } from '../sim/reveal.ts';
 import { vialRefusal } from '../sim/blood.ts';
 import { forgeRefusal } from '../sim/forge.ts';
 import { maxQuality, newItem } from '../sim/item.ts';
 import presets from '../data/craft-presets.json' with { type: 'json' };
 
-type Preset = { title: string, base: string, level: number, steps: { use: string, omens?: string[], until?: string }[] };
+type Preset = { title: string, base: string, level: number, magicMod?: string, steps: { use: string, omens?: string[], until?: string }[] };
 const sim = data as unknown as CraftData;
 const base = (name: string) => sim.bases.find(entry => entry.name === name)!;
 function seeded(seed: number): () => number {
@@ -29,11 +30,20 @@ void nodeTest('a Breach Ring takes catalysts up to 40% quality', () => {
   assert.equal(apply(sim, item, 'Flesh Catalyst').ok, false);
 });
 
+void nodeTest('a magic starting modifier must be available on the base at its item level', () => {
+  const focus = base('Voodoo Focus');
+  const magicMod = '+1 to Level of all Spell Skills';
+  const item = presetItem(sim, focus, { level: 65, magicMod });
+  assert.equal(item.rarity, 'magic');
+  assert.deepEqual(item.mods.map(mod => mod.text), [magicMod]);
+  assert.throws(() => presetItem(sim, focus, { level: 32, magicMod }), /Invalid starting modifier/u);
+});
+
 void nodeTest('every preset can be walked to the end', () => {
   for (const preset of presets as Preset[]) {
     for (let seed = 1; seed <= 200; seed++) {
       const random = seeded(seed * 7919);
-      let item = newItem(base(preset.base), preset.level);
+      let item = presetItem(sim, base(preset.base), preset);
       for (const step of preset.steps) {
         for (let tries = 0; ; tries++) {
           if (step.use === 'reveal') {
@@ -60,7 +70,7 @@ void nodeTest('every preset goal can be reached', () => {
     let wins = 0;
     for (let seed = 1; seed <= 20_000 && wins === 0; seed++) {
       const random = seeded(seed * 104_729);
-      let item = newItem(base(preset.base), preset.level);
+      let item = presetItem(sim, base(preset.base), preset);
       let done = 0;
       while (done < preset.steps.length && brick(sim, item, preset, done, random) === undefined) {
         const step = preset.steps[done]! as GoalStep & { until?: string };

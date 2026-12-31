@@ -618,5 +618,77 @@
         "min": 135
       }
     ]
+  },
+  {
+    "id": "voodoo-focus",
+    "title": "Voodoo Focus на +1, два крита и снаряды",
+    "base": "Voodoo Focus",
+    "level": 65,
+    "magicMod": "+1 to Level of all Spell Skills",
+    "steps": [
+      {
+        "use": "Greater Orb of Augmentation",
+        "text": "На синей базе уже есть +1 к чарам. Добавь шанс крита чар или бонус к их критическому урону.",
+        "need": [
+          {
+            "mod": "increased Critical (Hit Chance for Spells|Spell Damage Bonus)",
+            "name": "одного из двух критов чар"
+          }
+        ]
+      },
+      {
+        "use": "Greater Essence of Sorcery",
+        "text": "Эссенция гарантирует 18–19% more Spell Damage."
+      },
+      {
+        "use": "Perfect Exalted Orb",
+        "omens": [
+          "Omen of Dextral Exaltation"
+        ],
+        "text": "Омен направит бросок в суффикс. Нужен второй крит.",
+        "need": [
+          {
+            "mod": "increased Critical (Hit Chance for Spells|Spell Damage Bonus)",
+            "name": "обоих критов чар",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "use": "Ancient Rib",
+        "omens": [
+          "Omen of Dextral Necromancy"
+        ],
+        "text": "Оставь третий префикс свободным. Кость с оменом займёт последний суффикс."
+      },
+      {
+        "use": "reveal",
+        "text": "Выбери шанс выпустить два дополнительных снаряда. Подойдёт любое значение."
+      }
+    ],
+    "goal": [
+      {
+        "mod": "\\+1 to Level of all Spell Skills",
+        "name": "+1 to Level of all Spell Skills"
+      },
+      {
+        "mod": "more Spell Damage$",
+        "min": 18,
+        "name": "18% more Spell Damage"
+      },
+      {
+        "mod": "increased Critical Hit Chance for Spells",
+        "name": "Critical Hit Chance for Spells"
+      },
+      {
+        "mod": "increased Critical Spell Damage Bonus",
+        "name": "Critical Spell Damage Bonus"
+      },
+      {
+        "mod": "chance for Spell Skills to fire 2 additional Projectiles",
+        "name": "шанса на два дополнительных снаряда"
+      }
+    ],
+    "note": "Начни с магического фокуса с +1 к чарам без суффикса. Энергощит не обязателен."
   }
 ]

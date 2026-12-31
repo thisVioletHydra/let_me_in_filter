@@ -98,7 +98,7 @@ import { ArrowLeft, ChevronDown, Trash2, Undo2 } from 'lucide-vue-next';
 import { computed, ref, shallowRef, watch, useTemplateRef } from 'vue';
 import { RouterLink } from 'vue-router';
 
-import { apply, bench, boneShelf, brick, choose, craftData, craftPresets, craftVersion, implicitText, lookAgain, maxQuality, modText, newItem, reveal, shelf, socketNames } from './sim/index.ts';
+import { apply, bench, boneShelf, brick, choose, craftData, craftPresets, craftVersion, implicitText, lookAgain, maxQuality, modText, newItem, presetItem, reveal, shelf, socketNames } from './sim/index.ts';
 import type { Base, Item, Preset } from './sim/index.ts';
 import { blueprint } from './blueprint.ts';
 import { marksOf, takesLine, useVialPick } from './vial-pick.ts';
@@ -195,7 +195,7 @@ function fresh(): void {
   forget();
   const base = preset.value ? data.bases.find(entry => entry.name === preset.value!.base)! : bases.value[baseIndex.value] ?? bases.value[0]!;
   // A pasted item comes back as it was, so the same step can be tried again.
-  item.value = dress(preset.value ? newItem(base, preset.value.level) : imported.value ?? newItem(base, Math.min(100, Math.max(1, level.value || 1))));
+  item.value = dress(preset.value ? presetItem(data, base, preset.value) : imported.value ?? newItem(base, Math.min(100, Math.max(1, level.value || 1))));
   at.value = 0;
   skip();
   omens.value = [];
