@@ -33,12 +33,15 @@ function split(name: string, all: string[], classesOf: (entry: string) => string
   return { name, list: all.filter(fitting), hidden, off: Object.fromEntries(hidden.map(entry => [entry, notFor(classesOf(entry))])) };
 }
 
-// The tiers of an essence stand side by side, the ones that have no tiers and the alloys come after.
+// Alloys are a currency of their own, not essences: they have their own tab.
+const alloy = (name: string) => name.endsWith(' Alloy');
+
+// The tiers of an essence stand side by side, the ones that have no tiers come after.
 function essenceOrder(names: string[]): string[] {
   const family = (name: string) => name.replace(/^(?:Lesser|Greater|Perfect) /u, '');
   const tiers = ['Lesser ', '', 'Greater ', 'Perfect '];
   const tier = (name: string) => tiers.indexOf(name.slice(0, name.length - family(name).length));
-  const rank = (name: string) => name.endsWith(' Alloy') ? 2 : names.includes(`Lesser ${family(name)}`) ? 0 : 1;
+  const rank = (name: string) => names.includes(`Lesser ${family(name)}`) ? 0 : 1;
 
   return [...names].sort((a, b) => rank(a) - rank(b) || family(a).localeCompare(family(b)) || tier(a) - tier(b));
 }
@@ -99,9 +102,12 @@ function classShelf(data: CraftData, target: string): Shelf[] {
   const socketables = [...data.augments].sort((a, b) => Number(!a.name.endsWith(' Rune')) - Number(!b.name.endsWith(' Rune')));
   const quality = { ...Object.fromEntries(Object.keys(catalysts).map(name => [name, jewellery])), ...qualityCurrency, ...infusers };
 
+  const essenceShelf = (title: string, names: string[]) => split(title, names, name => essences.get(name)!.effects.map(effect => effect.on), name => essences.get(name)!.effects.some(effect => fits(effect.on, target)));
+
   return [
     orbShelf(data, target),
-    split('Эссенции', essenceOrder([...essences.keys()]), name => essences.get(name)!.effects.map(effect => effect.on), name => essences.get(name)!.effects.some(effect => fits(effect.on, target))),
+    essenceShelf('Эссенции', essenceOrder([...essences.keys()].filter(name => !alloy(name)))),
+    essenceShelf('Сплавы', [...essences.keys()].filter(alloy).sort()),
     leagueShelf(target),
     split('Качество', [...Object.keys(catalysts), ...qualityNames], name => quality[name]!, name => quality[name]!.includes(target)),
     ...socketKinds.map(group => split(group.name, socketables.filter(entry => group.kinds.includes(entry.kind)).map(entry => entry.name), name => augments.get(name)!.effects.map(effect => effect.on), name => socketLimit(target) > 0 && Boolean(augmentEffect(augments.get(name)!, target)))),

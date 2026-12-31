@@ -5,6 +5,7 @@ import json from '../data/craft-sim.json' with { type: 'json' };
 import { armours, augmentEffect, casterWeapons, fits, martial } from '../sim/data.ts';
 import type { CraftData } from '../sim/data.ts';
 import { newItem } from '../sim/item.ts';
+import { essenceFolders } from '../essence-folders.ts';
 import { shelf } from '../sim/shelf.ts';
 import { itemStats } from '../sim/stats.ts';
 
@@ -13,7 +14,7 @@ const base = (name: string) => data.bases.find(entry => entry.name === name)!;
 
 void nodeTest('every augment offered for an item class has a line to show on the card', () => {
   for (const cls of [...martial, ...armours, ...casterWeapons]) {
-    const offered = shelf(data, cls).filter(group => !['Сферы', 'Эссенции', 'Кровь и железо', 'Качество'].includes(group.name)).flatMap(group => group.list);
+    const offered = shelf(data, cls).filter(group => !['Сферы', 'Эссенции', 'Сплавы', 'Кровь и железо', 'Качество'].includes(group.name)).flatMap(group => group.list);
     for (const name of offered)
       assert.ok(augmentEffect(data.augments.find(entry => entry.name === name), cls)?.text, `${name} on ${cls}`);
 
@@ -41,7 +42,9 @@ void nodeTest('essences for other equipment are off the list, the search still h
   const essences = (cls: string) => shelf(data, cls).find(group => group.name === 'Эссенции')!;
   assert.ok(!essences('Boots').list.includes('Essence of the Breach'));
   assert.match(essences('Boots').off!['Essence of the Breach']!, /Jewellery/u);
-  assert.equal(essences('Boots').list.length + essences('Boots').hidden!.length, data.essences.length);
+  const alloys = shelf(data, 'Boots').find(group => group.name === 'Сплавы')!;
+  assert.equal(essences('Boots').list.length + essences('Boots').hidden!.length + alloys.list.length + alloys.hidden!.length, data.essences.length);
+  assert.ok(!essences('Ring').list.some(name => name.endsWith(' Alloy')));
   assert.ok(essences('Ring').list.includes('Essence of the Breach'));
   const body = essences('Ring').list.filter(name => name.endsWith('Essence of the Body'));
   assert.deepEqual(essences('Ring').list.slice(essences('Ring').list.indexOf(body[0]!), essences('Ring').list.indexOf(body[0]!) + body.length), body);
@@ -57,4 +60,10 @@ void nodeTest('only what fits the kind of item is on the shelf, the search keeps
   assert.ok(group('Ring', 'Сферы').list.includes('Blazing Flux'));
   for (const name of [...ring.list, ...ring.hidden!])
     assert.ok(data.vials.some(vial => vial.name === name), name);
+});
+
+void nodeTest('every essence on the shelf stands in exactly one folder', () => {
+  const names = shelf(data, 'Ring').find(group => group.name === 'Эссенции')!.list;
+  const placed = essenceFolders(names).flatMap(folder => folder.rows.flat());
+  assert.deepEqual([...placed].sort(), [...names].sort());
 });

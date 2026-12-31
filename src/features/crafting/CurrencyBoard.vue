@@ -12,6 +12,17 @@
       </div>
       <h2 v-else-if="roomy && section.kind !== 'named'">{{ section.name }}</h2>
       <p v-if="!section.list.length">{{ query ? 'Не найдено.' : 'Для этой базы нет.' }}</p>
+      <div v-else-if="section.folders" class="folders">
+        <fieldset v-for="folder in section.folders" :key="folder.name" class="folder">
+          <legend>{{ folder.name }}</legend>
+          <span v-for="row in folder.rows" :key="row[0]" class="family">
+            <button v-for="name in row" :key="name" type="button" draggable="true" :data-peek="name" :data-peek-for="cls" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name) }"
+              @pointerenter="emit('hover', name)" @pointerleave="emit('hover', '')" @click="emit('take', name)" @dblclick="emit('use', name)" @dragstart="$event.dataTransfer?.setData('text/plain', name)">
+              <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else :size="22" />
+            </button>
+          </span>
+        </fieldset>
+      </div>
       <div v-else class="grid">
         <button v-for="name in section.list" :key="name" type="button" draggable="true" :data-peek="name" :data-peek-for="cls" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name), off: off[name] }" :title="off[name]"
           @pointerenter="emit('hover', name)" @pointerleave="emit('hover', '')" @click="emit('take', name)" @dblclick="emit('use', name)" @dragstart="$event.dataTransfer?.setData('text/plain', name)">
@@ -32,6 +43,7 @@
 import { Gem, Search } from 'lucide-vue-next';
 import { computed } from 'vue';
 
+import { essenceFolders } from './essence-folders.ts';
 import { socketNames } from './sim/index.ts';
 import { slideTab as vSlideTab } from './slide-tab.ts';
 import type { Shelf } from './sim/index.ts';
@@ -53,12 +65,14 @@ function open(name: string): void {
 // A large window keeps the socketables and, at the bottom, quality in sight below the two big groups.
 // An open tab stays open whatever the item: only the person changes it.
 const below = ['Качество', ...socketNames];
-const tabbed = computed(() => props.shelves.filter(entry => props.roomy ? !below.includes(entry.name) : entry.list.length > 0 || ['Руны', 'Кровь и железо', tab.value].includes(entry.name)));
+const tabbed = computed(() => props.shelves.filter(entry => props.roomy ? !below.includes(entry.name) : entry.list.length > 0 || ['Сплавы', 'Руны', 'Кровь и железо', tab.value].includes(entry.name)));
 const opened = computed(() => tabbed.value.some(entry => entry.name === tab.value) ? tab.value : 'Сферы');
 const off = computed<Record<string, string>>(() => Object.assign({}, props.extra.off, ...props.shelves.map(entry => entry.off)));
 // Only a search shows what is for other equipment, and says what for.
 const mark = (name: string) => off.value[name]!.replace('Не для этой вещи, ', '');
 const everyOf = (entry: Shelf) => [...entry.list, ...entry.hidden ?? []];
+// The open essence tab stands in folders; a search stays a list with names.
+const folders = (list: string[]) => opened.value === 'Эссенции' && !query.value.trim() ? essenceFolders(list) : undefined;
 const sections = computed(() => {
   const text = query.value.trim().toLowerCase();
   const found = (list: string[]) => list.filter(name => name.toLowerCase().includes(text));
@@ -70,7 +84,7 @@ const sections = computed(() => {
     const quality = props.shelves.find(entry => entry.name === 'Качество')!;
 
     const split = [
-      { name: opened.value, kind: 'named', list: top },
+      { name: opened.value, kind: 'named', list: top, folders: folders(top) },
       { name: shown.name, kind: 'icons rest', chips: sockets.filter(entry => entry.name !== 'Идолы'), list: found(text ? sockets.flatMap(everyOf) : shown.list) },
       { name: quality.name, kind: 'icons', list: found(text ? everyOf(quality) : quality.list) },
     ];
@@ -81,7 +95,7 @@ const sections = computed(() => {
   // The search of the tabbed view looks everywhere, the side column included.
   const list = text ? found([...props.shelves.flatMap(everyOf), ...everyOf(props.extra)]) : props.shelves.find(entry => entry.name === opened.value)!.list;
 
-  return [{ name: opened.value, kind: 'named', list, chips: undefined }];
+  return [{ name: opened.value, kind: 'named', list, chips: undefined, folders: folders(list) }];
 });
 </script>
 
@@ -97,7 +111,11 @@ button[aria-pressed="true"] { border-color: var(--accent); background: var(--acc
 .orb-search { position: relative; display: flex; align-items: center; min-width: 0; }
 .orb-search svg { position: absolute; left: 11px; color: var(--muted); }
 .tools { display: grid; align-items: center; gap: 8px; }
-.roomy .tools { grid-template-columns: auto minmax(0, 1fr); gap: 14px; }
+/* The search keeps a readable width: with no room beside the tabs it takes the next line. */
+.roomy .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.roomy .tools .chips { gap: 4px; }
+.roomy .tools .chips button { padding: 6px 10px; }
+.roomy .orb-search { flex: 1 1 150px; }
 .chips button { border-color: transparent; background: transparent; color: var(--muted); }
 .chips button:hover { color: var(--text); }
 .chips button { position: relative; z-index: 1; }
@@ -109,6 +127,15 @@ button[aria-pressed="true"] { border-color: var(--accent); background: var(--acc
 .small button { padding: 3px 10px; font-size: 12.5px; }
 h2 { margin: 0 0 4px; font-size: 13px; }
 p { margin: 0; color: var(--muted); font-size: 12px; }
+.folders { display: flex; flex-wrap: wrap; align-content: start; gap: 8px 6px; min-height: 0; }
+.folder { display: flex; flex-wrap: wrap; gap: 4px 10px; min-width: 0; margin: 0; padding: 2px 6px 6px; border: 1px solid var(--stroke); border-radius: 12px; }
+legend { padding: 0 5px; color: var(--muted); font-size: 11px; line-height: 14px; }
+.family { display: flex; flex-wrap: wrap; gap: 4px; }
+.family button { display: grid; place-items: center; width: 40px; height: 40px; padding: 3px; border-radius: 10px; }
+.family button:hover { border-color: #c49b68; }
+.family button.wanted { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-wash); }
+.family img { width: 100%; height: 100%; object-fit: contain; }
+.board:not(.roomy) .folders { height: clamp(340px, 100dvh - 330px, 640px); overflow: auto; padding-bottom: 22px; }
 .grid { display: grid; align-content: start; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 .grid button { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 3px 8px; text-align: left; font-size: 12.5px; line-height: 1.25; }
 .grid button:not([aria-pressed="true"]) { background: var(--card); }
@@ -120,6 +147,7 @@ p { margin: 0; color: var(--muted); font-size: 12px; }
 .board:not(.roomy) .grid { height: clamp(340px, 100dvh - 330px, 640px); overflow: auto; padding-bottom: 22px; mask-image: linear-gradient(#000 calc(100% - 30px), transparent); }
 /* The same height on either tab, so what lies below does not jump. */
 .roomy .named { flex: 1; min-height: 0; overflow: auto; scrollbar-width: thin; }
+.roomy .named .folders { padding-bottom: 8px; }
 .roomy .named .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
 .roomy .named .grid button { min-height: clamp(35px, (100dvh - 524px) / 9, 47px); padding: 2px 7px; font-size: clamp(12px, .76vw, 14px); line-height: 1.18; border-radius: 9px; }
 .roomy .icons:not(.rest) { padding-top: 9px; border-top: 1px solid var(--stroke); }
