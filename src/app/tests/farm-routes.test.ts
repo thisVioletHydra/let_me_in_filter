@@ -86,6 +86,10 @@ nodeTest('mechanic overview explains gameplay, nuances and sources before farm r
       const block = page.locator('.reader .how-to');
       await block.getByRole('heading', { name: 'Как играть', exact: true }).waitFor();
       assert.ok(await block.locator('ol li').count() >= 3, mechanic.id);
+      const icons = block.locator('.step-icon img');
+      assert.equal(await icons.count(), await block.locator('ol li').count(), mechanic.id);
+      await icons.first().scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => { const image = document.querySelector('.reader .step-icon img'); return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0; });
       assert.ok(await block.locator('.tips li').count() >= 2, mechanic.id);
       await block.getByText('Источники по правилам механики · 1.0.1', { exact: true }).click();
       assert.ok(await block.locator('a[href^="https://"]').count() > 0, mechanic.id);
@@ -99,6 +103,16 @@ nodeTest('mechanic overview explains gameplay, nuances and sources before farm r
     const colors = page.locator('.mirror-colors');
     await colors.waitFor();
     assert.equal(await colors.locator('li').count(), 5);
+    assert.equal(await colors.locator('img.mirror-icon').count(), 5);
+    const talents = page.locator('.reader .how-to button.talent');
+    assert.ok(await talents.count() >= 3);
+    const talent = page.getByRole('button', { name: 'Скопировать I see your true nature now!', exact: true });
+    await talent.waitFor();
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await talent.click();
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'I see your true nature now!');
+    const compass = page.locator('.compass .track img');
+    assert.equal(await compass.count(), 8);
     await page.getByRole('button', { name: 'К маршрутам', exact: true }).click();
     assert.equal(await page.locator('.routes-title').evaluate(element => element === document.activeElement), true);
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -120,6 +134,7 @@ nodeTest('mechanic overview explains gameplay, nuances and sources before farm r
     await page.goto(root + 'en/farm/delirium', { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: 'How to play', exact: true }).waitFor();
     await page.getByRole('heading', { name: 'Mirror shard colours', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'Copy I see your true nature now!', exact: true }).waitFor();
     assert.doesNotMatch(await page.locator('.reader .how-to').innerText(), /[а-яё]/iu);
     assert.deepEqual(errors, []);
   } finally {

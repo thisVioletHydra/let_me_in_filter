@@ -1,0 +1,788 @@
+{
+  "terms": {
+    "I see your true nature now!": {
+      "kind": "node",
+      "asset": "farm-guides/nodes/DeliriumNotable8.webp"
+    },
+    "Transcendent Progress": {
+      "kind": "node",
+      "asset": "farm-guides/nodes/AlvaNotable3.webp",
+      "ru": "Выдающийся прогресс"
+    },
+    "Royal Lenience": {
+      "kind": "node",
+      "asset": "farm-guides/nodes/RitualNotable4.webp"
+    },
+    "Ongoing Chants": {
+      "kind": "node",
+      "asset": "farm-guides/how-to/ongoing-chants.webp"
+    },
+    "Tempting Offers": {
+      "kind": "node",
+      "asset": "farm-guides/how-to/tempting-offers.webp"
+    },
+    "Magnanimous Offerings": {
+      "kind": "node",
+      "asset": "farm-guides/how-to/tempting-offers.webp"
+    },
+    "Armaments of Evil": {
+      "kind": "node",
+      "asset": "farm-guides/nodes/AbyssNotable4.webp"
+    },
+    "Strange Aversions": {
+      "kind": "node",
+      "asset": "farm-guides/nodes/AbyssMonstersSpawn.webp"
+    },
+    "Ghastly Relics": {
+      "kind": "node",
+      "asset": "farm-guides/how-to/ghastly-relics.webp"
+    },
+    "Multi-Dimensional Lattice": {
+      "kind": "node",
+      "asset": "farm-guides/nodes/EssenceNode1.webp"
+    },
+    "Symbiotic Strongboxes": {
+      "kind": "node",
+      "asset": "farm-guides/nodes/StrongboxNotable1.webp"
+    },
+    "Treasured Caches": {
+      "kind": "node",
+      "asset": "farm-guides/nodes/StrongboxNotable1.webp"
+    },
+    "Civil Contentment": {
+      "kind": "node",
+      "asset": "farm-guides/nodes/CityBiome.webp"
+    },
+    "Depths Chance": {
+      "kind": "node",
+      "asset": "farm-guides/how-to/depths-chance.webp"
+    },
+    "Delirium Mirror": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/map-delirium.webp"
+    },
+    "Pure Escalation": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/delirium-purple.webp"
+    },
+    "Fracturing Mirrors": {
+      "kind": "entity",
+      "asset": "farm-guides/mirror.webp"
+    },
+    "Vaal Beacons": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/map-vaal.webp"
+    },
+    "Royal Architect": {
+      "kind": "entity",
+      "asset": "farm-guides/architect.webp"
+    },
+    "Royal Access Chamber": {
+      "kind": "entity",
+      "asset": "farm-guides/access.webp"
+    },
+    "Atziri’s Chamber": {
+      "kind": "entity",
+      "asset": "farm-guides/queen.webp"
+    },
+    "Atziri's Chamber": {
+      "kind": "entity",
+      "asset": "farm-guides/queen.webp"
+    },
+    "Atziri’s Medallion": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/atziri-medallion.webp"
+    },
+    "Atziri's Medallion": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/atziri-medallion.webp"
+    },
+    "Corruption Chamber": {
+      "kind": "entity",
+      "asset": "farm-guides/corruption_chamber.webp"
+    },
+    "Sacrificial Chamber": {
+      "kind": "entity",
+      "asset": "farm-guides/sacrificial_chamber.webp"
+    },
+    "Smithy": {
+      "kind": "entity",
+      "asset": "farm-guides/smithy.webp"
+    },
+    "Golem Works": {
+      "kind": "entity",
+      "asset": "farm-guides/golem.webp"
+    },
+    "Generator": {
+      "kind": "entity",
+      "asset": "farm-guides/power.webp"
+    },
+    "Grand Expedition": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/grand-expedition.webp"
+    },
+    "Verisium Remnants": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/map-remnant.webp"
+    },
+    "Verisium Remnant": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/map-remnant.webp"
+    },
+    "Power Rune": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/rune-power.webp"
+    },
+    "Opulent Rune": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/rune-opulent.webp"
+    },
+    "Death Rune": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/rune-death.webp"
+    },
+    "Time Rune": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/rune-time.webp"
+    },
+    "Abyssal Depths": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/map-depths.webp"
+    },
+    "Ritual Altars": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/map-ritual.webp"
+    },
+    "Ritual altar": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/map-ritual.webp"
+    },
+    "Unstable Breach": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/map-breach.webp"
+    },
+    "Breach Hive": {
+      "kind": "entity",
+      "asset": "farm-guides/nodes/BreachNotable4.webp"
+    },
+    "Revelatory Wombgift": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/revelatory-wombgift.webp"
+    },
+    "Corrupted Nexus": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/map-nexus.webp"
+    },
+    "Cleansed maps": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/map-cleansed.webp"
+    },
+    "Summoning Circle": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/map-circle.webp"
+    },
+    "Azmeri Spirit": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/map-wisp.webp"
+    },
+    "Rogue Exile": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/map-rogue.webp"
+    },
+    "Djinn Barya": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/barya.webp"
+    },
+    "Test of Time Barya": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/barya-time.webp"
+    },
+    "Inscribed Ultimatum": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/ultimatum.webp"
+    },
+    "Reduced Recovery": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/chaos-recovery.webp"
+    },
+    "Wager of Upgrades": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/chaos-wager.webp"
+    },
+    "Wager of Danger": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/chaos-wager.webp"
+    },
+    "Wager of Future": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/chaos-wager.webp"
+    },
+    "Supplies": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/map-supplies.webp"
+    },
+    "Ezomyte Castle": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/castle-ezomyte.webp"
+    },
+    "Maraketh Castle": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/castle-maraketh.webp"
+    },
+    "Karui Castle": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/castle-karui.webp"
+    },
+    "The Desperate Alliance": {
+      "kind": "unique",
+      "asset": "unique-icons/2DItems_Relics_RelicUnique1x4.webp"
+    },
+    "Against the Darkness": {
+      "kind": "unique",
+      "asset": "unique-icons/2DItems_Jewels_SanctumJewel.webp"
+    },
+    "Rite of Passage": {
+      "kind": "unique",
+      "asset": "unique-icons/2DItems_Charms_Uniques_GoldenUniqueCharm.webp"
+    },
+    "Megalomaniac": {
+      "kind": "unique",
+      "asset": "unique-icons/2DItems_Jewels_DeliriumJewel.webp"
+    },
+    "Prism of Belief": {
+      "kind": "unique",
+      "asset": "unique-icons/2DItems_Jewels_SacredFlameJewel.webp"
+    },
+    "Morior Invictus": {
+      "kind": "unique",
+      "asset": "unique-icons/2DItems_Armours_BodyArmours_Uniques_MoriorInvictus_M.webp"
+    },
+    "Mind Over Matter": {
+      "kind": "node",
+      "asset": "farm-guides/how-to/mind-over-matter.webp"
+    },
+    "Urn Relic": {
+      "kind": "entity",
+      "asset": "farm-guides/how-to/urn-relic.webp"
+    }
+  },
+  "steps": {
+    "vaal": [
+      "farm-guides/how-to/map-vaal.webp",
+      "farm-guides/access.webp",
+      "farm-guides/smithy.webp",
+      "farm-guides/queen.webp",
+      "item-icons/tablet-temple.webp"
+    ],
+    "expedition": [
+      "farm-guides/how-to/map-expedition.webp",
+      "farm-guides/how-to/map-remnant.webp",
+      "farm-guides/dig.webp",
+      "item-icons/58e280ed5305ddff7c65.webp"
+    ],
+    "abyss": [
+      "farm-guides/how-to/map-abyss.webp",
+      "farm-guides/how-to/map-abyss.webp",
+      "farm-guides/how-to/map-depths.webp",
+      "item-icons/ac71f8093212d561379b.webp"
+    ],
+    "ritual": [
+      "farm-guides/how-to/map-ritual.webp",
+      "farm-guides/how-to/map-ritual.webp",
+      "farm-guides/how-to/map-ritual.webp",
+      "farm-guides/nodes/RitualReducedCostDeferRewards.webp",
+      "item-icons/a936b364e9d6631f236e.webp"
+    ],
+    "breach": [
+      "farm-guides/how-to/map-breach.webp",
+      "farm-guides/how-to/map-breach.webp",
+      "farm-guides/nodes/BreachNotable4.webp",
+      "item-icons/57b41eca68ac12143dc7.webp",
+      "farm-guides/how-to/revelatory-wombgift.webp"
+    ],
+    "conquer": [
+      "farm-guides/how-to/map-supplies.webp",
+      "farm-guides/how-to/war-supplies.webp",
+      "farm-guides/conquer/melee.webp",
+      "farm-guides/how-to/castle-ezomyte.webp",
+      "farm-guides/how-to/map-boss.webp"
+    ],
+    "rune": [
+      "farm-guides/how-to/map-remnant.webp",
+      "farm-guides/how-to/rune-power.webp",
+      "farm-guides/how-to/rune-death.webp",
+      "item-icons/0c0a4453faf82ef82d03.webp"
+    ],
+    "corruption": [
+      "farm-guides/how-to/map-corruption.webp",
+      "farm-guides/how-to/map-corruption.webp",
+      "farm-guides/how-to/map-nexus.webp",
+      "farm-guides/how-to/map-cleansed.webp"
+    ],
+    "essence": [
+      "farm-guides/how-to/map-essence.webp",
+      "farm-guides/nodes/EssenceNode1.webp",
+      "item-icons/75a056831f4464a9d571.webp",
+      "farm-guides/how-to/map-essence.webp"
+    ],
+    "box": [
+      "farm-guides/how-to/map-box.webp",
+      "item-icons/e172da6e901aedaa61eb.webp",
+      "farm-guides/how-to/map-box.webp",
+      "item-icons/a6224b6c8bdc5c6ef1f6.webp"
+    ],
+    "circle": [
+      "farm-guides/how-to/map-circle.webp",
+      "farm-guides/how-to/map-circle.webp",
+      "farm-guides/how-to/map-checkpoint.webp"
+    ],
+    "wisp": [
+      "farm-guides/how-to/map-wisp.webp",
+      "farm-guides/how-to/map-wisp.webp",
+      "farm-guides/nodes/AzmeriSpiritsNode.webp",
+      "farm-guides/how-to/map-wisp.webp"
+    ],
+    "rogue": [
+      "farm-guides/how-to/map-rogue.webp",
+      "farm-guides/how-to/map-rogue.webp",
+      "farm-guides/nodes/AnarchyNotable3.webp",
+      "farm-guides/how-to/map-rogue.webp"
+    ],
+    "delirium": [
+      "farm-guides/how-to/map-delirium.webp",
+      "farm-guides/mirror.webp",
+      "farm-guides/how-to/delirium-boss.webp",
+      "farm-guides/how-to/map-simulacrum.webp",
+      "item-icons/34ae9de0d19daa16c1b8.webp"
+    ],
+    "chaos": [
+      "farm-guides/how-to/ultimatum.webp",
+      "farm-guides/how-to/chaos-recovery.webp",
+      "farm-guides/how-to/chaos-wager.webp",
+      "farm-guides/how-to/ultimatum.webp",
+      "item-icons/0055047801f5dec57c94.webp"
+    ],
+    "trial": [
+      "farm-guides/how-to/barya-time.webp",
+      "farm-guides/how-to/urn-relic.webp",
+      "farm-guides/how-to/sekhema-merchant.webp",
+      "farm-guides/how-to/sekhema-gold-key.webp",
+      "farm-guides/how-to/sekhema-gold-chest.webp"
+    ],
+    "boss": [
+      "farm-guides/how-to/map-boss.webp",
+      "item-icons/55a5bfbb1a7296938fdf.webp",
+      "item-icons/13ec6a48d1e2ab4cc9fd.webp",
+      "farm-guides/boss.webp"
+    ]
+  },
+  "legends": {
+    "vaal": {
+      "title": "Комнаты храма",
+      "en": "Temple rooms",
+      "cards": [
+        {
+          "title": "Architect’s Chamber",
+          "asset": "farm-guides/architect.webp",
+          "ru": "Победи Архитектора для доступа к королевской комнате.",
+          "en": "Defeat the Architect to unlock royal access."
+        },
+        {
+          "title": "Royal Access Chamber",
+          "asset": "farm-guides/access.webp",
+          "ru": "Соедини с доступным маршрутом к Атзири.",
+          "en": "Connect to an accessible route to Atziri."
+        },
+        {
+          "title": "Atziri’s Chamber",
+          "asset": "farm-guides/queen.webp",
+          "ru": "Пройди в том же заходе, затем открой сокровищницу.",
+          "en": "Clear on the same visit, then unlock the vault."
+        },
+        {
+          "title": "Smithy",
+          "asset": "farm-guides/smithy.webp",
+          "ru": "Комната для улучшения качества; на высоком уровне возможен Infuser.",
+          "en": "Quality crafting room; higher tiers can offer an Infuser."
+        },
+        {
+          "title": "Corruption Chamber",
+          "asset": "farm-guides/corruption_chamber.webp",
+          "ru": "Станок осквернения или переносимый Architect’s Orb (III).",
+          "en": "Corruption station or portable Architect’s Orb (III)."
+        },
+        {
+          "title": "Atziri’s Medallion",
+          "asset": "farm-guides/how-to/atziri-medallion.webp",
+          "ru": "Ключ к сокровищнице Атзири.",
+          "en": "Key to Atziri’s vault."
+        }
+      ]
+    },
+    "corruption": {
+      "title": "Знаки на Атласе",
+      "en": "Atlas markers",
+      "cards": [
+        {
+          "title": "Corruption",
+          "asset": "farm-guides/how-to/map-corruption.webp",
+          "ru": "Обычная заражённая карта.",
+          "en": "Regular corrupted map."
+        },
+        {
+          "title": "Corrupted Nexus",
+          "asset": "farm-guides/how-to/map-nexus.webp",
+          "ru": "Цель для очищения соседей.",
+          "en": "Target used to cleanse neighbouring maps."
+        },
+        {
+          "title": "Cleansed",
+          "asset": "farm-guides/how-to/map-cleansed.webp",
+          "ru": "Белый знак очищенной области.",
+          "en": "White marker for a cleansed area."
+        }
+      ]
+    },
+    "conquer": {
+      "title": "Три фракции: замки и охрана",
+      "en": "Three factions: castles and guards",
+      "cards": [
+        {
+          "title": "Ezomyte Castle",
+          "asset": "farm-guides/how-to/castle-ezomyte.webp",
+          "ru": "Синий цвет — Ezomytes.",
+          "en": "Blue identifies Ezomytes."
+        },
+        {
+          "title": "Maraketh Castle",
+          "asset": "farm-guides/how-to/castle-maraketh.webp",
+          "ru": "Жёлтый цвет — Maraketh.",
+          "en": "Yellow identifies Maraketh."
+        },
+        {
+          "title": "Karui Castle",
+          "asset": "farm-guides/how-to/castle-karui.webp",
+          "ru": "Зелёный цвет — Karui.",
+          "en": "Green identifies Karui."
+        },
+        {
+          "title": "Ezomyte Castle Guards",
+          "asset": "farm-guides/how-to/attack-ezomyte.webp",
+          "ru": "Знак боевой встречи с охраной.",
+          "en": "Guard battle marker."
+        },
+        {
+          "title": "Maraketh Castle Guards",
+          "asset": "farm-guides/how-to/attack-maraketh.webp",
+          "ru": "Знак боевой встречи с охраной.",
+          "en": "Guard battle marker."
+        },
+        {
+          "title": "Karui Castle Guards",
+          "asset": "farm-guides/how-to/attack-karui.webp",
+          "ru": "Знак боевой встречи с охраной.",
+          "en": "Guard battle marker."
+        }
+      ]
+    },
+    "rune": {
+      "title": "Примеры рунических свойств монстров",
+      "en": "Examples of monster rune modifiers",
+      "cards": [
+        {
+          "title": "Power Rune",
+          "asset": "farm-guides/how-to/rune-power.webp",
+          "ru": "Усиливает остальные свойства.",
+          "en": "Upgrades the other modifiers."
+        },
+        {
+          "title": "Opulent Rune",
+          "asset": "farm-guides/how-to/rune-opulent.webp",
+          "ru": "Повышает редкость монстров.",
+          "en": "Increases monster rarity."
+        },
+        {
+          "title": "Death Rune",
+          "asset": "farm-guides/how-to/rune-death.webp",
+          "ru": "Погибшие монстры могут объединиться в более сильного.",
+          "en": "Slain monsters can merge into stronger ones."
+        },
+        {
+          "title": "Time Rune",
+          "asset": "farm-guides/how-to/rune-time.webp",
+          "ru": "Возможное возрождение с большей редкостью.",
+          "en": "Can revive slain monsters at higher rarity."
+        }
+      ]
+    },
+    "breach": {
+      "title": "Команды в улье",
+      "en": "Breach Hive commands",
+      "cards": [
+        {
+          "title": "Heal Ailith",
+          "asset": "farm-guides/how-to/hive-heal.webp",
+          "ru": "Восстановление здоровья Айлиш.",
+          "en": "Restore Ailith’s life."
+        },
+        {
+          "title": "Grant Ailith a Shield",
+          "asset": "farm-guides/how-to/hive-shield.webp",
+          "ru": "Защити Айлиш перед следующей волной.",
+          "en": "Shield Ailith before the next wave."
+        },
+        {
+          "title": "Freeze and Hinder the Hiveborn",
+          "asset": "farm-guides/how-to/hive-freeze.webp",
+          "ru": "Заморозь и замедли врагов.",
+          "en": "Freeze and slow enemies."
+        },
+        {
+          "title": "Summon Tul and Esh",
+          "asset": "farm-guides/how-to/hive-bosses.webp",
+          "ru": "Добавляет этих боссов в бой.",
+          "en": "Summons these bosses."
+        },
+        {
+          "title": "Sacrifice Ailith’s Life",
+          "asset": "farm-guides/how-to/hive-sacrifice.webp",
+          "ru": "Половина здоровья в обмен на редкость. Риск провала!",
+          "en": "Half her life in exchange for rarity. Risk of failure!"
+        }
+      ]
+    },
+    "trial": {
+      "title": "Значки комнат и наград",
+      "en": "Room and reward icons",
+      "cards": [
+        {
+          "title": "Merchant",
+          "asset": "farm-guides/how-to/sekhema-merchant.webp",
+          "ru": "Трать Sacred Water на Boons.",
+          "en": "Spend Sacred Water on Boons."
+        },
+        {
+          "title": "Sacred Water",
+          "asset": "farm-guides/how-to/sekhema-water.webp",
+          "ru": "Источник воды.",
+          "en": "Water fountain."
+        },
+        {
+          "title": "Honour Tabana",
+          "asset": "farm-guides/how-to/sekhema-tabana.webp",
+          "ru": "Восстановление Чести.",
+          "en": "Restore Honour."
+        },
+        {
+          "title": "Honour Ahkeli",
+          "asset": "farm-guides/how-to/sekhema-ahkeli.webp",
+          "ru": "Много Чести ценой Affliction.",
+          "en": "Large Honour recovery for an Affliction."
+        },
+        {
+          "title": "Honour Orbala",
+          "asset": "farm-guides/how-to/sekhema-orbala.webp",
+          "ru": "Честь и Boon.",
+          "en": "Honour and a Boon."
+        },
+        {
+          "title": "Bronze / Silver / Gold Key",
+          "asset": "farm-guides/how-to/sekhema-gold-key.webp",
+          "ru": "Открывают соответствующие сундуки.",
+          "en": "Open matching reward chests.",
+          "extraAssets": [
+            "farm-guides/how-to/sekhema-bronze-key.webp",
+            "farm-guides/how-to/sekhema-silver-key.webp"
+          ]
+        },
+        {
+          "title": "Gold Chest",
+          "asset": "farm-guides/how-to/sekhema-gold-chest.webp",
+          "ru": "Сундук для золотого ключа.",
+          "en": "Chest for a gold key."
+        }
+      ]
+    },
+    "chaos": {
+      "title": "Примеры помех и ставок",
+      "en": "Example tribulations and wagers",
+      "cards": [
+        {
+          "title": "Reduced Recovery",
+          "asset": "farm-guides/how-to/chaos-recovery.webp",
+          "ru": "I: −20% восстановления Life/Mana/ES, V: −80%.",
+          "en": "I: 20% reduced Life/Mana/ES recovery, V: 80%."
+        },
+        {
+          "title": "Wager of Upgrades",
+          "asset": "farm-guides/how-to/chaos-wager.webp",
+          "ru": "Усиливает ранее выбранную помеху и добавляет единицу к одной ожидающей награде каждого раунда.",
+          "en": "Upgrades a prior tribulation and adds one to a pending currency/core stack each round."
+        },
+        {
+          "title": "Wager of Future",
+          "asset": "farm-guides/how-to/chaos-wager.webp",
+          "ru": "Тир предлагаемых помех +1, размер стека предлагаемой валюты удваивается.",
+          "en": "Offered tribulations gain +1 tier; offered currency stacks double."
+        },
+        {
+          "title": "Wager of Danger",
+          "asset": "farm-guides/how-to/chaos-wager.webp",
+          "ru": "Помехи в комнатах боссов максимального тира, +1 награда комнаты босса.",
+          "en": "Boss rooms have maximum-tier tribulations and +1 boss-room reward."
+        }
+      ]
+    },
+    "ritual": {
+      "title": "Цепочка Короля",
+      "en": "King progression",
+      "cards": [
+        {
+          "title": "Ritual Altar",
+          "asset": "farm-guides/how-to/map-ritual.webp",
+          "ru": "Закрывай все алтари и отдавай свободную дань.",
+          "en": "Complete every altar and offer spare Tribute."
+        },
+        {
+          "title": "An Audience with the King",
+          "asset": "item-icons/a936b364e9d6631f236e.webp",
+          "ru": "Заполни шкалу дани Королю.",
+          "en": "Fill the King’s Tribute bar."
+        },
+        {
+          "title": "Head of the King",
+          "asset": "item-icons/7ed50caacaf8523d8474.webp",
+          "ru": "Полученная награда для Rite of the Nameless.",
+          "en": "Reward used for the Rite of the Nameless."
+        }
+      ]
+    },
+    "abyss": {
+      "title": "Что искать на Атласе",
+      "en": "What to look for on the Atlas",
+      "cards": [
+        {
+          "title": "Abyss",
+          "asset": "farm-guides/how-to/map-abyss.webp",
+          "ru": "Обычная Бездна, закрывай трещины.",
+          "en": "Regular Abyss; close fissures."
+        },
+        {
+          "title": "Abyssal Depths",
+          "asset": "farm-guides/how-to/map-depths.webp",
+          "ru": "Отдельная зона, когда открылся вход.",
+          "en": "Separate area when an entrance opens."
+        }
+      ]
+    },
+    "boss": {
+      "title": "Три фрагмента для входа",
+      "en": "Three entry fragments",
+      "cards": [
+        {
+          "title": "Ancient Crisis Fragment",
+          "asset": "item-icons/55a5bfbb1a7296938fdf.webp",
+          "ru": "Iron Citadel — железная цитадель.",
+          "en": "Iron Citadel."
+        },
+        {
+          "title": "Faded Crisis Fragment",
+          "asset": "item-icons/6ef9c4fb04820d69db25.webp",
+          "ru": "Copper Citadel — медная цитадель.",
+          "en": "Copper Citadel."
+        },
+        {
+          "title": "Weathered Crisis Fragment",
+          "asset": "item-icons/13ec6a48d1e2ab4cc9fd.webp",
+          "ru": "Stone Citadel — каменная цитадель.",
+          "en": "Stone Citadel."
+        }
+      ]
+    },
+    "expedition": {
+      "title": "Знаки и входы",
+      "en": "Markers and access",
+      "cards": [
+        {
+          "title": "Expedition",
+          "asset": "farm-guides/how-to/map-expedition.webp",
+          "ru": "Значок обычных раскопок на Атласе.",
+          "en": "Atlas marker for a regular dig site."
+        },
+        {
+          "title": "Verisium Remnant",
+          "asset": "farm-guides/how-to/map-remnant.webp",
+          "ru": "Отдельная механика рунических рецептов.",
+          "en": "Separate rune recipe encounter."
+        },
+        {
+          "title": "Expedition Logbook",
+          "asset": "item-icons/58e280ed5305ddff7c65.webp",
+          "ru": "Открывает маршрут к островам через Uncharted Waters.",
+          "en": "Reveals island routes through Uncharted Waters."
+        },
+        {
+          "title": "Grand Expedition",
+          "asset": "farm-guides/how-to/grand-expedition.webp",
+          "ru": "Полноразмерная карта острова.",
+          "en": "Full-size island map."
+        }
+      ]
+    },
+    "essence": {
+      "title": "Предметы для взаимодействия",
+      "en": "Interaction items",
+      "cards": [
+        {
+          "title": "Essence",
+          "asset": "farm-guides/how-to/map-essence.webp",
+          "ru": "Знак заключённого в кристалл монстра.",
+          "en": "Marker for a crystal-imprisoned monster."
+        },
+        {
+          "title": "Vaal Orb",
+          "asset": "item-icons/75a056831f4464a9d571.webp",
+          "ru": "Меняет набор сущностей; возможен досрочный выпуск.",
+          "en": "Changes the essence selection; may free the monster early."
+        },
+        {
+          "title": "Exalted Orb",
+          "asset": "item-icons/a054922c9ff5e5deb34c.webp",
+          "ru": "Только с Multi-Dimensional Lattice для добавления сущности.",
+          "en": "Adds an essence only with Multi-Dimensional Lattice."
+        }
+      ]
+    },
+    "box": {
+      "title": "Ларец и расходники",
+      "en": "Strongbox and consumables",
+      "cards": [
+        {
+          "title": "Strongbox",
+          "asset": "farm-guides/how-to/map-box.webp",
+          "ru": "Обычный значок ларца.",
+          "en": "Regular strongbox marker."
+        },
+        {
+          "title": "Orb of Alchemy",
+          "asset": "item-icons/e172da6e901aedaa61eb.webp",
+          "ru": "Улучшает белый ларец до открытия.",
+          "en": "Upgrades a normal strongbox before opening."
+        },
+        {
+          "title": "Cryptic Key",
+          "asset": "item-icons/a6224b6c8bdc5c6ef1f6.webp",
+          "ru": "Даёт дополнительное открытие ещё не открытого ларца.",
+          "en": "Adds an opening to a previously unopened box."
+        }
+      ]
+    }
+  },
+  "mirrors": {
+    "neutral": "farm-guides/mirror.webp",
+    "teal": "farm-guides/how-to/delirium-teal.webp",
+    "purple": "farm-guides/how-to/delirium-purple.webp",
+    "gold": "farm-guides/how-to/delirium-gold.webp",
+    "red": "farm-guides/how-to/delirium-red.webp"
+  }
+}
