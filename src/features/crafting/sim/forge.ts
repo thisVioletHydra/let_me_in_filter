@@ -44,6 +44,10 @@ export function forgeRefusal(item: Item, name: string): string | undefined {
   if (item.mods.some(entry => entry.fractured))
     return 'Предмет с расколотым свойством уже не перековать.';
 
+  const minimum = mark === undefined ? 0 : levels[mark];
+  if (item.level < minimum)
+    return `Нужен предмет уровня ${minimum} или выше.`;
+
   // Crimson, Scarlet and Vermilion stop at item level 64, resin, thread and oil at 35.
   const limit = mark === undefined ? 35 : mark === 'Forgemark' ? 64 : 100;
 

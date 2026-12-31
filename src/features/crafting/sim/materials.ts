@@ -3,7 +3,7 @@ import type { CraftData } from './data.ts';
 import type { Item, Random, Result } from './item.ts';
 
 import { fits, jewellery } from './data.ts';
-import { catalysts, maxQuality, pick, remove, roll, room, side, affixLimit } from './item.ts';
+import { catalysts, maxQuality, pick, remove, roll, room, side, affixLimit, astridCreativity, craftedLimit } from './item.ts';
 import { applyVial, vialClasses } from './blood.ts';
 import { applyForge, bench, forgeItems, rawBloodstone, reforge } from './forge.ts';
 import { isBound } from './bound.ts';
@@ -90,10 +90,13 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
       return fail('Нужен редкий предмет.');
 
     if (item.mods.some(mod => mod.desecrated))
-      return fail('Desecrated свойство может быть только одно.');
+      return fail('Предмет с Desecrated свойствами нельзя очернить повторно.');
 
     if (age === 'Gnawed' && item.level > 64)
       return fail('Gnawed кости работают до уровня предмета 64.');
+
+    if (age === 'Ancient' && item.level < 40)
+      return fail('Ancient кости требуют уровень предмета не ниже 40.');
 
     let affix = side(omens, 'Necromancy', used);
     const full = item.mods.length >= affixLimit(item, 'p') + affixLimit(item, 's') || (affix !== undefined && !room(item, affix));
@@ -116,19 +119,51 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
 
   if (elements[name]) {
     const to = elements[name];
-    const from = new RegExp(`(Fire|Cold|Lightning) Resistance`, 'u');
-    const options = item.mods.filter(mod => !mod.fractured && from.test(mod.text) && !mod.text.includes(`${to} Resistance`));
+    const group = `${to}Resistance`;
+    // 1.0 Fluxes can no longer create multiple modifiers of the same type.
+    if (item.mods.some(mod => mod.group === group))
+      return fail('Такое сопротивление уже есть: Flux не создаёт второй однотипный модификатор.');
+
+    // PoE2DB Void Flux equivalencies: the 8 normal elemental resistance tiers map to 6 chaos tiers.
+    const from = /^(?:\+)?\((\d+)-(\d+)\)% to (Fire|Cold|Lightning) Resistance$/u;
+    const chaos = [4, 8, 12, 16, 16, 20, 20, 24];
+    const elemental = [6, 11, 16, 21, 26, 31, 36, 41];
+    const options = item.mods.flatMap((mod) => {
+      const match = from.exec(mod.text);
+      if (mod.fractured || mod.hidden)
+        return [];
+
+      if (match === null || match[3] === to)
+        return [];
+
+      const tier = elemental.indexOf(Number(match[1]));
+      if (tier === -1 || Number(match[2]) !== elemental[tier]! + 4)
+        return [];
+
+      const low = to === 'Chaos' ? chaos[tier]! : elemental[tier]!;
+      const high = low + (to === 'Chaos' ? 3 : 4);
+      const text = `+(${low}-${high})% to ${to} Resistance`;
+      const equivalent = data.mods.find(entry => entry.group === group && entry.affix === mod.affix && entry.text === text
+        && entry.spawn.some(([tag, weight]) => weight > 0 && item.base.tags.includes(tag)));
+
+      return equivalent === undefined ? [] : [{ mod, equivalent, low, high, previousLow: Number(match[1]), previousHigh: Number(match[2]) }];
+    });
+
     if (options.length === 0)
-      return fail('Нет подходящего сопротивления.');
+      return fail('Нет подходящего сопротивления или его преобразование пока не моделируется.');
 
-    const mod = pick(options, random);
-    mod.text = mod.text.replace(from, `${to} Resistance`);
+    const { mod, equivalent, low, high, previousLow, previousHigh } = pick(options, random);
+    // Exact roll preservation is not documented; keep the percentile as an explicit simulator approximation.
+    const fraction = Math.max(0, Math.min(1, ((mod.rolls[0] ?? previousLow) - previousLow) / (previousHigh - previousLow)));
+    mod.text = equivalent.text;
     mod.origin = [...mod.origin ?? [], name];
-    mod.group = `${to}Resistance`;
-    mod.ru = data.mods.find(entry => entry.group === mod.group && entry.ru !== undefined && entry.level === mod.level)?.ru;
-    mod.tags = ['elemental', 'resistance', to.toLowerCase()];
+    mod.group = equivalent.group;
+    mod.ru = equivalent.ru;
+    mod.level = equivalent.level;
+    mod.tags = equivalent.tags;
+    mod.rolls = [Math.round(low + fraction * (high - low))];
 
-    return done('Сопротивление сменило стихию.');
+    return done('Сопротивление изменено. Значение — оценка эмулятора.');
   }
 
   const essence = data.essences.find(entry => entry.name === name);
@@ -140,8 +175,8 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
     if (item.rarity !== (essence.upgrade ? 'magic' : 'rare'))
       return fail(essence.upgrade ? 'Нужен магический предмет.' : 'Нужен редкий предмет.');
 
-    if (item.mods.some(mod => mod.crafted))
-      return fail('Свойство от эссенции или сплава может быть только одно.');
+    if (item.mods.filter(mod => mod.crafted).length >= craftedLimit(item))
+      return fail('Достигнут лимит ремесленных свойств предмета.');
 
     let affix = effect.affix ?? undefined;
     if (essence.upgrade) {
@@ -182,6 +217,9 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
     const target = socket ?? item.sockets.indexOf(null);
     if (target < 0)
       return fail('Пустых гнёзд нет: нажми на то гнездо, вставку в котором заменить.');
+
+    if (name === astridCreativity && item.sockets.includes(astridCreativity))
+      return fail("Astrid's Creativity: не больше одной на предмете.");
 
     const old = item.sockets[target];
     if (old && isBound(old))

@@ -5,7 +5,7 @@ import type { Item, Random, Result } from './item.ts';
 
 import { armours, martial } from './data.ts';
 import { pickWeighted } from './weights.ts';
-import { add, catalysts, make, modText, pick, pool, remove, roll, side, rollImplicits } from './item.ts';
+import { add, catalysts, make, modText, pick, pool, remove, roll, side, rollImplicits, range } from './item.ts';
 import { socketLimit } from './gear.ts';
 import { markNew, markOld } from './origin.ts';
 import { divineBeyond } from './unique.ts';
@@ -140,25 +140,55 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
         : fail('Нечего снимать.');
     }
     case 'Divine Orb': {
+      const blessed = has('Omen of the Blessed');
+      const sanctify = item.rarity === 'rare' && has('Omen of Sanctification');
+      // The individual effects are documented; avoid inventing how these two omens interact.
+      if (blessed && sanctify)
+        return fail('Совместное применение Blessed и Sanctification в эмуляторе не проверено.');
+
+      if (blessed) {
+        if (!item.base.implicits.some(line => [...line.matchAll(range)].length > 0))
+          return fail('В эмуляторе нет изменяемых имплицитов.');
+
+        item.implicitRolls = rollImplicits(item.base, random);
+
+        return done('Переброшены только имплициты.');
+      }
+
       if (item.mods.length === 0)
         return fail('На предмете нет свойств.');
 
-      const sanctify = item.rarity === 'rare' && has('Omen of Sanctification');
+      const modifiers = item.mods.filter(entry => !entry.fractured && !entry.hidden);
+      if (sanctify) {
+        // 0.5.0 uses the existing values rather than a fresh Divine roll; 1.0 fixes 78–122%.
+        // The game does not publish the distribution or rounding details. Preserve the simulator's
+        // random-roll approximation while retaining the precision of each existing numeric value.
+        const scale = (values: number[]) => {
+          const factor = 0.78 + random() * 0.44;
 
-      for (const mod of item.mods.filter(entry => !entry.fractured && !entry.hidden)) {
-        mod.rolls = roll(mod.text, random);
-        // Sanctifying multiplies each value by 0.8–1.2 and locks the item.
-        if (sanctify) {
-          const scale = 0.8 + random() * 0.4;
-          mod.rolls = mod.rolls.map(value => Math.round(value * scale));
-        }
-      }
+          return values.map(value => {
+            const precision = 10 ** (String(value).split('.')[1]?.length ?? 0);
 
-      item.implicitRolls = rollImplicits(item.base, random);
-      if (sanctify)
+            return Math.round(value * factor * precision) / precision;
+          });
+        };
+
+        for (const mod of modifiers)
+          mod.rolls = scale(mod.rolls);
+
+        // A pasted item may not supply a value for every implicit; do not invent its pre-sanctification roll.
+        item.implicitRolls = item.implicitRolls?.map(values => values?.length ? scale(values) : values);
         item.sanctified = true;
 
-      return done(sanctify ? 'Предмет освящён: больше его не изменить.' : 'Числа переброшены.');
+        return done('Предмет освящён: больше его не изменить.');
+      }
+
+      for (const mod of modifiers)
+        mod.rolls = roll(mod.text, random);
+
+      item.implicitRolls = rollImplicits(item.base, random);
+
+      return done('Числа переброшены.');
     }
     case 'Fracturing Orb': {
       const options = item.mods.filter(mod => !mod.desecrated);

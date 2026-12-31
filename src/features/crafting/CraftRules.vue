@@ -1,48 +1,73 @@
 <template>
   <section class="rules page-body">
     <header class="page-head">
-      <h1>Правила крафта</h1>
-      <button type="button" @click="emit('back')">← Все предметы</button>
+      <h1>{{ label('Правила крафта', 'Crafting rules') }}</h1>
+      <button type="button" @click="emit('back')">{{ label('← Все предметы', '← All items') }}</button>
     </header>
-    <p class="lead">PoE 2, патч {{ data.patch }}, сверено {{ data.checked.split('-').reverse().join('.') }}.</p>
+    <div class="audit-intro">
+      <div>
+        <p class="lead">{{ label('Проверка правил PoE 2 · текущий патч', 'PoE 2 rule audit · current patch') }} <strong>{{ auditManifest.currentPatch }}</strong></p>
+        <p class="audit-caption">{{ label('Оценка −10…+10 относится к исходному утверждению, это не шанс успеха. Зелёный APPROVED означает прямое подтверждение текущим патчем. Уточнение ещё не означает APPROVED.', 'The score −10 to +10 applies to the original claim, not a probability. Green APPROVED means direct current confirmation. A correction is not automatically APPROVED.') }}</p>
+      </div>
+      <a class="export-link button" :href="exportUrl" target="_blank" rel="noopener noreferrer"><FileJson :size="18" aria-hidden="true" />{{ label('JSON для ИИ', 'AI-readable JSON') }}<ExternalLink :size="14" aria-hidden="true" /></a>
+    </div>
+    <div class="audit-totals">
+      <span><strong>{{ auditedRules.length }}</strong> {{ label('правил', 'rules') }}</span>
+      <span><strong>{{ approvedCount }}</strong> APPROVED</span>
+      <span>{{ label('Нумерация не меняется при фильтрации', 'Numbers stay stable when filtering') }}</span>
+    </div>
     <CraftOdds />
-    <p v-if="compact" class="hint">{{ label('Открой правило, чтобы прочитать подробности и источник.', 'Open a rule to read the details and source.') }}</p>
-    <div v-if="compact" class="rule-list">
-      <section v-for="[group, rules] in groups" :key="group">
+    <div class="audit-filters">
+      <label class="audit-search"><Search :size="18" aria-hidden="true" /><input v-model="query" type="search" :placeholder="label('Правило, предмет или #номер', 'Rule, item or #number')" :aria-label="label('Поиск правил', 'Search rules')"></label>
+      <label class="audit-filter"><span>{{ label('Статус', 'Status') }}</span><select v-model="status">
+        <option value="all">{{ label('Все статусы', 'All statuses') }}</option>
+        <option v-for="value in auditStatuses" :key="value" :value="value">{{ auditStatusLabel(value) }} ({{ counts[value] }})</option>
+      </select></label>
+      <span class="audit-count" aria-live="polite">{{ filtered.length }} / {{ auditedRules.length }}</span>
+    </div>
+    <p v-if="!filtered.length" class="no-results">{{ label('Нет правил с такими параметрами поиска.', 'No rules match your search.') }} <button type="button" @click="query = ''; status = 'all'">{{ label('Сбросить фильтры', 'Reset filters') }}</button></p>
+    <div v-else-if="compact" class="rule-list">
+      <section v-for="[group, rules] in groups" :key="rules[0]?.id">
         <h2>{{ group }}</h2>
-        <details v-for="rule in rules" :key="rule.id" class="rule-card" :data-rule="rule.id">
+        <details v-for="rule in rules" :key="rule.id" class="rule-card" :data-rule="rule.id" :data-number="rule.number" :data-status="rule.status">
           <summary>
-            <span><strong>{{ ruleSummary(rule.id, rule.text, english) }}</strong><small class="status" :class="{ weak: approximate.has(rule.status) }">{{ statusText(rule.status) }}</small></span>
-            <ChevronDown :size="19" aria-hidden="true" />
+            <span class="rule-number">#{{ rule.number }}</span>
+            <span class="summary-main">
+              <strong>{{ previewText(rule) }}</strong>
+              <span v-if="rule.correctedText" class="correction-preview"><b>{{ label('Уточнение', 'Correction') }}:</b> {{ correction(rule) }}</span>
+              <span class="summary-meta"><AuditStatusBadge :rule="rule" /><span class="score" :data-score="rule.confidence">{{ label('Оценка', 'Score') }} {{ formatConfidence(rule.confidence) }}</span></span>
+            </span>
+            <ChevronDown :size="18" class="chevron" aria-hidden="true" />
           </summary>
           <div class="details">
-            <p><ItemText :text="rule.text" /></p>
-            <div class="sources">
-              <b>{{ label('Источник:', 'Source:') }}</b>
-              <template v-for="source in rule.sources" :key="source">
-                <a v-if="source.startsWith('https://')" :href="source" target="_blank" rel="noreferrer">{{ host(source) }}</a>
-                <span v-else>{{ source.startsWith('src/') ? 'текст предмета' : source }}</span>
-              </template>
-              <span v-if="!rule.sources.length">{{ label('Не указан', 'Not provided') }}</span>
-            </div>
+            <p><ItemText :text="rule.originalText" /></p>
+            <div v-if="rule.correctedText" class="correction"><strong>{{ label('Уточнённая формулировка по результатам аудита', 'Audit correction') }}</strong><ItemText :text="correction(rule)" /></div>
+            <dl class="audit-date">
+              <dt>{{ label('Патч', 'Patch') }}</dt><dd>{{ rule.patch === 'unknown' ? label('Неизвестен', 'Unknown') : rule.patch }}</dd>
+              <dt>{{ label('Дата проверки', 'Checked') }}</dt><dd><time v-if="rule.checked" :datetime="rule.checked">{{ rule.checked }}</time><span v-else>{{ label('Не проверено', 'Not checked') }}</span></dd>
+            </dl>
+            <AuditEvidencePanel :rule="rule" />
           </div>
         </details>
       </section>
     </div>
-    <table v-else>
+    <table v-else class="audit-table">
       <thead>
-        <tr><th scope="col">Правило</th><th scope="col">Проверено</th><th scope="col">Источник</th></tr>
+        <tr><th scope="col">#</th><th scope="col">{{ label('Правило', 'Rule') }}</th><th scope="col">{{ label('Статус', 'Status') }}</th><th scope="col">{{ label('Оценка', 'Score') }}</th><th scope="col">{{ label('Патч / дата', 'Patch / date') }}</th><th scope="col">{{ label('Доказательства', 'Evidence') }}</th></tr>
       </thead>
-      <tbody v-for="[group, rules] in groups" :key="group">
-        <tr class="group"><th scope="rowgroup" colspan="3">{{ group }}</th></tr>
-        <tr v-for="rule in rules" :key="rule.id" :data-rule="rule.id">
-          <td><ItemText :text="rule.text" /></td>
-          <td class="status" :class="{ weak: approximate.has(rule.status) }">{{ statusText(rule.status) }}</td>
-          <td class="sources">
-            <template v-for="source in rule.sources" :key="source">
-              <a v-if="source.startsWith('https://')" :href="source" target="_blank" rel="noreferrer">{{ host(source) }}</a>
-              <span v-else>{{ source.startsWith('src/') ? 'текст предмета' : source }}</span>
-            </template>
+      <tbody v-for="[group, rules] in groups" :key="rules[0]?.id">
+        <tr class="group"><th scope="rowgroup" colspan="6">{{ group }}</th></tr>
+        <tr v-for="rule in rules" :key="rule.id" :data-rule="rule.id" :data-number="rule.number" :data-status="rule.status">
+          <th scope="row" class="rule-number">#{{ rule.number }}</th>
+          <td><ItemText :text="rule.originalText" /><div v-if="rule.correctedText" class="correction"><strong>{{ label('Уточнённая формулировка', 'Audit correction') }}</strong><ItemText :text="correction(rule)" /></div></td>
+          <td><AuditStatusBadge :rule="rule" /></td>
+          <td class="score" :data-score="rule.confidence">{{ formatConfidence(rule.confidence) }}</td>
+          <td class="patch"><strong>{{ rule.patch === 'unknown' ? '—' : rule.patch }}</strong><time v-if="rule.checked" :datetime="rule.checked">{{ rule.checked }}</time><span v-else>{{ label('Не проверено', 'Not checked') }}</span></td>
+          <td>
+            <details class="source-details">
+              <summary>{{ label('Источники', 'Sources') }} ({{ rule.evidence.length }})</summary>
+              <AuditEvidencePanel :rule="rule" />
+            </details>
           </td>
         </tr>
       </tbody>
@@ -51,60 +76,53 @@
 </template>
 
 <script setup lang="ts">
-import { ChevronDown } from 'lucide-vue-next';
-import { onBeforeUnmount, ref } from 'vue';
+import type { AuditedRule, AuditStatus } from './craft-rule-audit.ts';
+
+import { ChevronDown, ExternalLink, FileJson, Search } from 'lucide-vue-next';
+import { computed, onBeforeUnmount, ref } from 'vue';
 import { english } from '#i18n/locale.ts';
-import { craftRules as data } from './sim/index.ts';
+import { auditedRules, auditManifest, auditStatuses } from './craft-rule-audit.ts';
+import { auditStatusLabel, formatConfidence, label } from './audit-labels.ts';
 import { ruleSummary } from './rules-summary.ts';
 
 import ItemText from '#shared/components/ItemText.vue';
+import AuditEvidencePanel from './AuditEvidencePanel.vue';
+import AuditStatusBadge from './AuditStatusBadge.vue';
 import CraftOdds from './CraftOdds.vue';
 
 const emit = defineEmits<{ back: [] }>();
-const groups = Map.groupBy(data.rules, rule => rule.group);
-const approximate = new Set(['гайд', 'спорно', 'не проверено']);
-const statusText = (status: string) => approximate.has(status) ? `приблизительно: ${status}` : status;
-const host = (url: string) => new URL(url).hostname.replace(/^(?:www|beta)\./u, '');
-const label = (ru: string, en: string) => english ? en : ru;
-const media = matchMedia('(max-width: 800px)');
+const query = ref('');
+const status = ref<AuditStatus | 'all'>('all');
+const exportUrl = import.meta.env.BASE_URL + 'craft-rule-audit.json';
+const approvedCount = auditedRules.filter(rule => rule.approved).length;
+const counts = Object.fromEntries(auditStatuses.map(value => [value, auditedRules.filter(rule => rule.status === value).length]));
+const correction = (rule: AuditedRule) => (english && rule.correctedTextEn ? rule.correctedTextEn : rule.correctedText) ?? '';
+const previewText = (rule: AuditedRule) => ruleSummary(rule.id, rule.originalText, english);
+const filtered = computed(() => {
+  const term = query.value.trim().toLowerCase();
+
+  return auditedRules.filter(rule => (status.value === 'all' || rule.status === status.value)
+    && (!term || [rule.id, rule.group, rule.originalText, rule.correctedText ?? '', rule.note, rule.correctedTextEn ?? '', ruleSummary(rule.id, rule.text, english), '#' + rule.number].some(text => text.toLowerCase().includes(term))));
+});
+// Group only adjacent rows so original ordinal order stays visible in the table.
+const groups = computed(() => {
+  const sections: [string, AuditedRule[]][] = [];
+
+  for (const rule of filtered.value) {
+    const last = sections.at(-1);
+    if (last?.[0] === rule.group)
+      last[1].push(rule);
+    else
+      sections.push([rule.group, [rule]]);
+  }
+
+  return sections;
+});
+const media = matchMedia('(max-width: 1150px)');
 const compact = ref(media.matches);
 const resize = () => compact.value = media.matches;
 media.addEventListener('change', resize);
 onBeforeUnmount(() => media.removeEventListener('change', resize));
 </script>
 
-<style scoped>
-.rules { grid-area: 2 / 2 / 3 / -1; min-width: 0; overflow: auto; line-height: 1.5; }
-.page-head { justify-content: space-between; }
-.page-head button { border: 1px solid var(--line); background: var(--panel-raised); color: var(--text); padding: 7px 13px; border-radius: 11px; font: inherit; font-size: 14px; cursor: pointer; }
-h1, p { margin: 0; }
-.lead, .hint { color: var(--muted); font-size: 14px; }
-.hint { margin: 16px 0 12px; }
-table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 13px; }
-th, td { padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-thead th:nth-child(2) { width: 18%; }
-thead th:nth-child(3) { width: 16%; }
-thead th { color: var(--quiet); font-weight: 400; }
-.group th { padding-top: 15px; font-weight: 700; }
-.status { color: var(--muted); }
-.status.weak { color: #ffda9c; }
-.sources { color: var(--quiet); overflow-wrap: anywhere; }
-.sources > * { display: inline-block; margin-right: 6px; }
-a { color: inherit; text-underline-offset: 3px; }
-.rule-list section { margin: 0 0 18px; }
-.rule-list h2 { font-size: 16px; margin: 0 0 8px; }
-.rule-card { margin-bottom: 7px; border: 1px solid var(--stroke); border-radius: 10px; background: var(--panel); }
-.rule-card summary { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 12px; min-height: 44px; cursor: pointer; list-style: none; }
-.rule-card summary::-webkit-details-marker { display: none; }
-.rule-card summary > span { display: grid; gap: 5px; }
-.rule-card summary strong { font-size: 14px; font-weight: 600; line-height: 1.38; }
-.rule-card summary small { font-size: 12px; }
-.rule-card summary svg { flex: none; color: var(--accent); }
-.rule-card[open] summary svg { transform: rotate(180deg); }
-.rule-card summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
-.details { border-top: 1px solid var(--stroke); padding: 12px; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
-.details p { margin: 0 0 10px; }
-.details .sources { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; font-size: 12px; }
-.details .sources a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); }
-@media (max-width: 800px) { .rules { grid-area: 2 / 1; } }
-</style>
+<style scoped src="./craft-rules-audit.css"></style>

@@ -30,7 +30,7 @@ const groups = [
   { name: 'Chaos', list: [...pair('Erasure'), ...single('Whittling')] },
   { name: 'Annulment', list: [...pair('Annulment'), ...single('Light')] },
   { name: 'Essence', list: pair('Crystallisation') },
-  { name: 'Divine', list: single('Sanctification') },
+  { name: 'Divine', list: single('Sanctification', 'the Blessed') },
   { name: 'Abyss', list: [...pair('Necromancy'), ...single('Abyssal Echoes')] },
 ];
 // What cannot work on this kind of item is not shown: only jewellery takes catalyst quality.

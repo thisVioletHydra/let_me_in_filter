@@ -1,5 +1,5 @@
 // Расчёт пути до 100 уровня. Опыт по уровням из PoE2DB /Experience.
-export const levelChecked = '2026-12-27';
+export const levelChecked = '2027-01-01';
 
 // Всего опыта на уровне: первый элемент это 1 уровень, последний 100.
 export const totals = [

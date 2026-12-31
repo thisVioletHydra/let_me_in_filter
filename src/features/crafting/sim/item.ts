@@ -126,18 +126,27 @@ export function modText(item: Item, mod: Mod, text = mod.text): string {
 export function maxQuality(item: Item): number {
   const lines = [...item.base.implicits, ...item.mods.filter(mod => !mod.hidden).map(mod => mod.text)];
 
-  return lines.reduce((total, line) => total + Number(/^\+(\d+)% to Maximum Quality$/u.exec(line)?.[1] ?? 0), 20);
+  // GGG 1.0.0: quality on the item itself is hard capped at 50%; external quality is not.
+  const maximum = lines.flatMap(line => line.split('\n')).reduce((total, line) => total + Number(/^\+(\d+)% to Maximum Quality$/u.exec(line)?.[1] ?? 0), 20);
+
+  return Math.min(50, maximum);
 }
 
 // Some amulets and rings change how many prefixes or suffixes they take («-1 Prefix Modifier allowed»).
-// A magic item loses the only one too; what a base adds is for rare items.
+// Changes to Allowed Modifier Count applies to the base limit of both Magic and Rare items.
+// https://poe2db.tw/us/Keywords (1.0.1, checked 2027-01-01)
 export function affixLimit(item: Pick<Item, 'base' | 'rarity'>, affix: Affix): number {
   const word = affix === 'p' ? 'Prefix' : 'Suffix';
   const change = item.base.implicits.join('\n').match(new RegExp(`[+-]\\d+(?= ${word} Modifiers? allowed)`, 'gu'))?.reduce((total, value) => total + Number(value), 0) ?? 0;
 
-  return item.rarity === 'rare' ? Math.max(0, 3 + change) : item.rarity === 'magic' ? Math.max(0, 1 + Math.min(change, 0)) : 0;
+  return item.rarity === 'rare' ? Math.max(0, 3 + change) : item.rarity === 'magic' ? Math.max(0, 1 + change) : 0;
 }
 export const room = (item: Item, affix: Affix) => item.mods.filter(mod => mod.affix === affix).length < affixLimit(item, affix);
+
+// The 1.0.1 Astrid's Creativity rune allows one extra Crafted Modifier, with a limit of
+// one rune per item: https://poe2db.tw/us/Rune and https://poe2db.tw/us/Keywords.
+export const astridCreativity = "Astrid's Creativity";
+export const craftedLimit = (item: Pick<Item, 'sockets'>): number => item.sockets.includes(astridCreativity) ? 2 : 1;
 
 export function pool(data: CraftData, item: Item, affix?: Affix, minimum = 0, abyss = false): PoolMod[] {
   const taken = new Set(item.mods.map(mod => mod.group));

@@ -17,14 +17,13 @@ nodeTest.after(async () => {
 });
 
 nodeTest('sidebar groups crafting, builds, progression and community alike on desktop and phone', async () => {
-  const headings = ['Главное', 'Билды', 'Крафт', 'Фарм и прогресс', 'Категории предметов', 'Предметы и фильтр', 'Сообщество', 'Данные'];
+  const headings = ['Главное', 'Билды', 'Крафт', 'Фарм и прогресс', 'Категории предметов', 'Предметы и фильтр', 'Данные'];
   const expected = {
-    'Главное': ['Мастерская', 'Стратегии фарма', 'Новости', 'Все предметы', 'Уникальные'],
+    'Главное': ['Мастерская', 'Стратегии фарма', 'Новости', 'Все предметы', 'Уникальные', 'Секреты PoE'],
     'Билды': ['Стоимость билда'],
     'Крафт': ['Базы под крафт', 'Смазка амулетов', 'Алмазные самоцветы', 'Сфера удачи', 'Кольцо Кулемака', 'Алмаз суверена', 'Правила крафта'],
     'Фарм и прогресс': ['Таблички', 'Путевые камни', 'Награды кампании', 'Получить 100 лвл'],
     'Предметы и фильтр': ['Камни умений', 'Лишние дырки', 'Что скрыто на картах'],
-    'Сообщество': ['Секреты PoE'],
     'Данные': ['Метрики', 'English'],
   };
 
@@ -77,6 +76,27 @@ nodeTest('sidebar groups crafting, builds, progression and community alike on de
       assert.equal(await shelf.locator('.quick button').count(), 2);
       assert.equal(await shelf.locator('.quick [data-tip="Все предметы"]').count(), 0);
       assert.equal(await shelf.getByRole('button', { name: 'Настроить лут-фильтр', exact: true }).count(), 0);
+
+      const quickLabels = shelf.locator('.quick .shortcut-name');
+      assert.deepEqual(await quickLabels.allTextContents(), ['Избранное', 'Недавние']);
+      assert.equal((await shelf.locator('.quick + button').textContent())?.trim(), 'Секреты PoE');
+      assert.ok(await quickLabels.evaluateAll(labels => labels.every(label => label.getBoundingClientRect().width > 0)));
+
+      if (width === 1440) {
+        const workshop = shelf.getByRole('button', { name: 'Мастерская', exact: true });
+        await workshop.click();
+        await page.waitForURL(server.resolvedUrls!.local[0] + 'crafting');
+        assert.equal(await workshop.getAttribute('aria-pressed'), 'true');
+        assert.equal(await workshop.evaluate(button => button.matches(':focus-visible')), false);
+
+        // A keyboard user still sees a crisp focus indicator without the
+        // large extra ring that interfered with the active selection.
+        await page.keyboard.press('Tab');
+        const farm = shelf.getByRole('button', { name: 'Стратегии фарма', exact: true });
+        assert.equal(await farm.evaluate(button => button === document.activeElement), true);
+        assert.equal(await farm.evaluate(button => getComputedStyle(button).outlineStyle), 'solid');
+        assert.equal(await farm.evaluate(button => getComputedStyle(button).outlineOffset), '-2px');
+      }
 
       const diamond = shelf.getByRole('button', { name: 'Алмазные самоцветы', exact: true });
       assert.match(await diamond.locator('img').getAttribute('src') ?? '', /jewels\/Diamond\.webp$/u);

@@ -7,7 +7,8 @@ const folder = new URL('data/', import.meta.url);
 const stamp = new URL('craft-version.json', folder);
 
 export async function craftHash(): Promise<string> {
-  const files = (await fsPromises.readdir(folder)).filter(file => file.endsWith('.json') && file !== 'craft-version.json').sort();
+  // The evidence-only audit is published separately and never changes simulator behavior.
+  const files = (await fsPromises.readdir(folder)).filter(file => file.endsWith('.json') && file !== 'craft-version.json' && file !== 'craft-rule-audit.json').sort();
   const hash = crypto.createHash('sha256');
 
   for (const file of files)

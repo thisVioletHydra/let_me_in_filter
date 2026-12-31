@@ -136,11 +136,63 @@ void nodeTest('a fractured item refuses every gold, oil and vial, and says why b
 void nodeTest('gold marks over a revealed Desecrated line; oil and a hidden one stay refused', () => {
   const mod = { affix: 's' as const, group: 'x', text: '20% increased Cast Speed', level: 1, tags: [], rolls: [], desecrated: true };
   const item = { ...newItem(base('Lazuli Ring'), 30), rarity: 'rare' as const, mods: [mod] };
-  const marked = apply(sim, item, 'Eternal Gold', [], () => 0, 0);
+  const marked = apply(sim, item, 'Vermilion Gold', [], () => 0, 0);
   assert.equal(marked.ok, true);
   assert.equal(marked.item.mods[0]!.desecrated, undefined);
   assert.equal(marked.item.mods[0]!.affix, 's');
   assert.ok(marked.item.mods[0]!.forge);
   assert.equal(apply(sim, item, 'Sanguar Oil', [], () => 0, 0).ok, false);
-  assert.equal(apply(sim, { ...item, mods: [{ ...mod, hidden: true }] }, 'Eternal Gold', [], () => 0, 0).ok, false);
+  assert.equal(apply(sim, { ...item, mods: [{ ...mod, hidden: true }] }, 'Vermilion Gold', [], () => 0, 0).ok, false);
+});
+
+void nodeTest('greater and perfect forge materials have minimum item levels', () => {
+  const mod = { affix: 's' as const, group: 'x', text: '20% increased Cast Speed', level: 1, tags: [], rolls: [] };
+  const at = (level: number) => ({ ...newItem(base('Lazuli Ring'), level), rarity: 'rare' as const, mods: [mod] });
+
+  for (const [name, minimum] of [['Auric Gold', 35], ['Eternal Gold', 50]] as const) {
+    const below = at(minimum - 1);
+    assert.match(forgeRefusal(below, name) ?? '', new RegExp(String(minimum), 'u'));
+    assert.equal(apply(sim, below, name, [], () => 0, 0).ok, false);
+    assert.equal(apply(sim, at(minimum), name, [], () => 0, 0).ok, true);
+  }
+});
+
+void nodeTest('Void Flux transforms an elemental resistance to the equivalent chaos range', () => {
+  const fire = line(/\+\(41-45\)% to Fire Resistance$/u, 82, 45);
+  const item = { ...newItem(base('Lazuli Ring'), 82), rarity: 'rare' as const, mods: [fire] };
+  const result = apply(sim, item, 'Void Flux', [], () => 0);
+  assert.ok(result.ok, result.message);
+  assert.equal(result.item.mods[0]!.group, 'ChaosResistance');
+  assert.equal(result.item.mods[0]!.text, '+(24-27)% to Chaos Resistance');
+  assert.equal(result.item.mods[0]!.rolls[0], 27);
+  const refused = apply(sim, result.item, 'Blazing Flux', [], () => 0);
+  assert.equal(refused.ok, false);
+  assert.equal(refused.item, result.item);
+  assert.deepEqual(refused.used, []);
+  assert.match(result.message, /оценка/u);
+  const fractured = { ...item, mods: [{ ...fire, fractured: true }] };
+  assert.equal(apply(sim, fractured, 'Void Flux', [], () => 0).ok, false);
+
+  const cold = apply(sim, item, 'Chilling Flux', [], () => 0);
+  assert.equal(cold.item.mods[0]!.group, 'ColdResistance');
+  assert.equal(cold.item.mods[0]!.rolls[0], 45);
+});
+
+void nodeTest('Flux cannot create multiple modifiers of the same resistance type', () => {
+  const fire = line(/\+\(41-45\)% to Fire Resistance$/u, 82, 45);
+  const cold = line(/\+\(41-45\)% to Cold Resistance$/u, 82, 41);
+  const chaos = line(/\+\(24-27\)% to Chaos Resistance$/u, 81, 24);
+  const item = { ...newItem(base('Lazuli Ring'), 82), rarity: 'rare' as const, mods: [fire, cold, chaos] };
+
+  for (const name of ['Blazing Flux', 'Chilling Flux', 'Void Flux']) {
+    const refused = apply(sim, item, name, [], () => 0);
+    assert.equal(refused.ok, false, name);
+    assert.equal(refused.item, item);
+    assert.deepEqual(refused.used, []);
+  }
+
+  const converted = apply(sim, item, 'Crackling Flux', [], () => 0);
+  assert.ok(converted.ok);
+  assert.equal(converted.item.mods.filter(mod => mod.group === 'LightningResistance').length, 1);
+  assert.equal(converted.item.mods.length, 3);
 });

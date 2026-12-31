@@ -612,5 +612,20 @@
  "Число": "Number",
  "Условия правила в синтаксисе PoE 2": "Rule conditions in PoE 2 syntax",
  "Одно условие на строку. Игра проверяет правила сверху вниз.": "One condition per line. The game checks rules from top to bottom.",
- "Удалить правило": "Delete rule"
+ "Удалить правило": "Delete rule",
+ "Руна Astrid’s Creativity вставляется в гнездо, позволяет ещё одно Crafted свойство; ограничена одной на предмет (Limited to: 1) и остаётся в гнезде (Socket-bound).": "Astrid’s Creativity is a socketable that allows one additional Crafted Modifier. It is limited to one per item and is Socket-bound.",
+ "Освящение через Omen of Sanctification умножает текущие численные значения свойств редкого предмета на 0,78–1,22 без предварительного переброса Divine Orb. Освящённый предмет закрыт для большинства изменений.": "Sanctification through Omen of Sanctification scales current numeric modifier values on a Rare item by 0.78–1.22 without a preceding Divine Orb reroll. Most further modifications are unavailable.",
+ "Greater Forgemark (Sanguine Iron, Incurable Hide, Auric Gold) требует предмет уровня 35+, Perfect Forgemark (Sovereign Iron, Undying Hide, Eternal Gold) — 50+. Ниже указанного порога материал применить нельзя.": "Greater Forgemark materials require item level 35+, and Perfect Forgemark materials require item level 50+. These materials cannot be used below the stated minimum.",
+ "С 1.0 Blazing, Chilling, Crackling и Void Flux меняют один случайный подходящий модификатор сопротивления и не создают несколько модификаторов одного типа. Обычное одиночное сопротивление не превращается во второе такое же.": "Since 1.0, Blazing, Chilling, Crackling and Void Flux change one random eligible resistance modifier and cannot create multiple modifiers of the same type. A single ordinary resistance cannot be converted into a second modifier of an existing type.",
+ "Уточнения 1.0.1": "1.0.1 verified additions",
+ "Ancient кости требуют уровень предмета не ниже 40.": "Ancient bones require item level 40 or higher.",
+ "Нет подходящего сопротивления или его преобразование пока не моделируется.": "No eligible resistance, or its conversion is not yet simulated.",
+ "Сопротивление изменено. Значение — оценка эмулятора.": "Resistance changed. The value is a simulator estimate.",
+ "Такое сопротивление уже есть: Flux не создаёт второй однотипный модификатор.": "This resistance already exists: Flux cannot create a second modifier of the same type.",
+ "Совместное применение Blessed и Sanctification в эмуляторе не проверено.": "The simulator has not verified combining Blessed and Sanctification.",
+ "В эмуляторе нет изменяемых имплицитов.": "There are no modifiable implicits in the simulator.",
+ "Переброшены только имплициты.": "Only implicit modifiers were rerolled.",
+ "Предмет с Desecrated свойствами нельзя очернить повторно.": "An item with Desecrated modifiers cannot be desecrated again.",
+ "Достигнут лимит ремесленных свойств предмета.": "The item has reached its Crafted Modifier limit.",
+ "Astrid's Creativity: не больше одной на предмете.": "Astrid's Creativity: limited to one per item."
 }

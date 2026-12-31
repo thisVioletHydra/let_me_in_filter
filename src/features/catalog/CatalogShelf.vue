@@ -13,14 +13,15 @@
     <button :aria-pressed="group === 'Стратегии фарма'" @click="emit('open', 'Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
     <button type="button" :aria-pressed="group === 'Новости'" @click="emit('open', 'Новости')"><Newspaper :size="18" /> Новости</button>
     <div class="catalog-pair">
-      <button type="button" data-tip="Все предметы" :aria-pressed="group === 'Все предметы'" @click="emit('open', 'Все предметы')"><LayoutGrid :size="17" aria-hidden="true" /><span>Все предметы</span></button>
-      <button type="button" class="unique-link" :aria-pressed="group === 'Уникальные'" @click="emit('open', 'Уникальные')"><Shield :size="17" aria-hidden="true" /><span>Уникальные</span></button>
+      <button type="button" data-tip="Все предметы" :aria-pressed="group === 'Все предметы'" @click="emit('open', 'Все предметы')"><span>Все предметы</span></button>
+      <button type="button" class="unique-link" :aria-pressed="group === 'Уникальные'" @click="emit('open', 'Уникальные')"><span>Уникальные</span></button>
     </div>
     <div class="quick">
       <button v-for="entry in shortcuts.filter(entry => entry.name !== 'Все предметы')" :key="entry.name" :data-tip="entry.name" :aria-label="`${entry.name}: ${entry.count}`" :aria-pressed="group === entry.name" @click="emit('open', entry.name)">
-        <component :is="entry.icon" :size="17" /><span class="shortcut-name">{{ entry.name }}</span><small v-if="entry.count" aria-hidden="true">{{ entry.count }}</small>
+        <component :is="entry.icon" :size="15" aria-hidden="true" /><span class="shortcut-name">{{ entry.name }}</span><small v-if="entry.count" aria-hidden="true">{{ entry.count }}</small>
       </button>
     </div>
+    <button type="button" :aria-pressed="group === 'Секреты PoE'" @click="emit('open', 'Секреты PoE')"><KeyRound :size="18" /> Секреты PoE</button>
     <hr>
     <h3>Билды</h3>
     <button type="button" :aria-pressed="group === 'Стоимость билда'" @click="emit('open', 'Стоимость билда')"><Calculator :size="18" /> Стоимость билда</button>
@@ -59,9 +60,6 @@
     <button :aria-pressed="group === 'Лишние дырки'" @click="emit('open', 'Лишние дырки')"><CircleDot :size="18" /> Лишние дырки</button>
     <button :aria-pressed="group === 'Уровни карт'" @click="emit('open', 'Уровни карт')"><ChartNoAxesColumnIncreasing :size="18" /> Что скрыто на картах</button>
     <hr>
-    <h3>Сообщество</h3>
-    <button type="button" :aria-pressed="group === 'Секреты PoE'" @click="emit('open', 'Секреты PoE')"><KeyRound :size="18" /> Секреты PoE</button>
-    <hr>
     <h3>Данные</h3>
     <button :aria-pressed="group === 'Метрики'" @click="emit('open', 'Метрики')"><Activity :size="18" /> Метрики</button>
     <button type="button" class="language" @click="switchLanguage">{{ english ? 'Русский' : 'English' }}</button>
@@ -71,7 +69,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 
-import { Activity, BookText, Calculator, ChartNoAxesColumnIncreasing, CircleDot, Droplets, Flame, Gem, Hammer, KeyRound, Layers, LayoutGrid, ListChecks, Map as MapIcon, Newspaper, Shield, Sparkles, Trophy, WandSparkles } from 'lucide-vue-next';
+import { Activity, BookText, Calculator, ChartNoAxesColumnIncreasing, CircleDot, Droplets, Flame, Gem, Hammer, KeyRound, Layers, ListChecks, Map as MapIcon, Newspaper, Sparkles, Trophy, WandSparkles } from 'lucide-vue-next';
 import { english, switchLanguage } from '#i18n/locale.ts';
 
 import commit from 'virtual:studio-commit';

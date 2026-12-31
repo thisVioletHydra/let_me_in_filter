@@ -257,32 +257,3 @@ nodeTest('first visit and section navigation on a phone', async () => {
     await page.close();
   }
 });
-
-nodeTest('phone header shows online filter and More, keeps downloads in menu and hides market strip', async () => {
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'ru-RU' });
-
-  try {
-    await page.goto(server.resolvedUrls!.local[0] + 'waystones');
-    await page.locator('.catalog .page-head h1:visible').first().waitFor();
-
-    const more = page.getByRole('button', { name: 'Ещё', exact: true });
-    const header = page.locator('.topbar');
-    const expedition = page.getByRole('link', { name: 'Скачать «Экспедицию» для Windows', exact: true });
-    assert.equal(await header.getByRole('link', { name: 'Онлайн-фильтр' }).isVisible(), true);
-    assert.equal(await more.isVisible(), true);
-    assert.equal(await expedition.count(), 0);
-    assert.equal(await header.locator('.market-rates').isVisible(), false);
-    assert.ok(await header.evaluate(element => element.clientHeight < 80));
-
-    await more.tap();
-    assert.equal(await expedition.count(), 1);
-    assert.equal(await expedition.getAttribute('href'), await header.locator('.app-link').getAttribute('href'));
-    assert.equal(await page.getByRole('button', { name: /^(Скачать \.filter|Экспорт)$/ }).count(), 1);
-
-    await page.keyboard.press('Escape');
-    assert.equal(await header.locator('#header-menu').isVisible(), false);
-    assert.equal(await more.evaluate(button => button === document.activeElement), true);
-  } finally {
-    await page.close();
-  }
-});

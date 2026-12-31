@@ -45,30 +45,22 @@
     <slot name="back" />
     <div class="top-actions">
       <input ref="fileInput" type="file" accept=".filter,text/plain" hidden @change="importFilter">
-      <a class="button online-link" :class="{ primary: !connected }" :href="followUrl" target="_blank" rel="noopener" data-tip="Фильтр на сайте GGG: нажми там Follow, и обновления будут приходить в игру сами">
+      <a class="button primary online-link" :href="followUrl" target="_blank" rel="noopener" data-tip="Фильтр на сайте GGG: нажми там Follow, и обновления будут приходить в игру сами">
         <BellPlus :size="17" /><span class="online-long">Установить онлайн-фильтр</span><span class="online-short">Онлайн-фильтр</span>
       </a>
-      <button class="button desktop-export" data-tip="Скачать фильтр с твоими настройками" aria-label="Скачать .filter" @click="exportFilter">
-        <Download :size="17" /><span>{{ connected ? 'Экспорт' : 'Скачать .filter' }}</span>
-      </button>
-      <a class="button app-link" :href="expeditionWindowsUrl" data-tip="Цены наград экспедиции поверх игры, по Alt+E. Установщик для Windows без подписи: в SmartScreen нажми «Подробнее», затем «Выполнить в любом случае»" aria-label="Скачать «Экспедицию» для Windows">
-        <MonitorDown :size="17" /><span>Экспедиция<span class="app-long"> для Windows</span></span>
-      </a>
-      <button v-if="connected" class="button primary save-game" :disabled="saving || loading" :aria-label="saving ? 'Записываю…' : 'Сохранить в игру'" :title="saving ? 'Записываю…' : 'Сохранить в игру'" @click="save">
-        <Save :size="18" class="save-icon" aria-hidden="true" /><span>{{ saving ? 'Записываю…' : 'Сохранить в игру' }}</span>
-      </button>
       <div ref="menu" class="menu" @focusout="closeMenuOnLeave">
         <button ref="burger" type="button" class="button burger" :aria-expanded="menuOpen" aria-controls="header-menu" @click="menuOpen = !menuOpen">
           <Menu :size="19" aria-hidden="true" /><span class="desktop-menu-name">Меню</span><span class="mobile-more">Ещё</span>
         </button>
         <div v-show="menuOpen" id="header-menu" class="menu-panel" @click="selectMenuAction">
-          <button type="button" class="mobile-action" @click="exportFilter">
-            <Download :size="17" />{{ connected ? 'Экспорт' : 'Скачать .filter' }}
-          </button>
-          <a class="mobile-action" :href="expeditionWindowsUrl" title="Цены наград экспедиции поверх игры, по Alt+E. Установщик для Windows без подписи: в SmartScreen нажми «Подробнее», затем «Выполнить в любом случае»">
-            <MonitorDown :size="17" />Скачать «Экспедицию» для Windows
-          </a>
+          <h2 class="menu-section">{{ english ? 'Loot filter' : 'Лут-фильтр' }}</h2>
           <slot name="menu" />
+          <button v-if="connected" type="button" :disabled="saving || loading" @click="save">
+            <Save :size="17" aria-hidden="true" />{{ saving ? 'Записываю…' : 'Сохранить в игру' }}
+          </button>
+          <button type="button" class="menu-action" @click="exportFilter">
+            <Download :size="17" aria-hidden="true" />{{ connected ? (english ? 'Export' : 'Экспорт') : 'Скачать .filter' }}
+          </button>
           <button type="button" @click="fileInput?.click()">
             <Upload :size="17" />Импортировать свой фильтр
           </button>
@@ -78,6 +70,10 @@
           <button v-if="pages && (settings || baseRules.length || mapChanges.length)" type="button" class="reset" @click="resetSettings">
             <RotateCcw :size="17" />Сбросить мои настройки
           </button>
+          <h2 class="menu-section menu-divider">{{ english ? 'Applications' : 'Приложения' }}</h2>
+          <a class="menu-action" :href="expeditionWindowsUrl" title="Цены наград экспедиции поверх игры, по Alt+E. Установщик для Windows без подписи: в SmartScreen нажми «Подробнее», затем «Выполнить в любом случае»">
+            <MonitorDown :size="17" aria-hidden="true" />Скачать «Экспедицию» для Windows
+          </a>
           <section v-if="economy" class="mobile-market" aria-label="Ориентировочные курсы">
             <h2>Ориентировочные курсы</h2>
             <p v-if="market" class="market-league">{{ market.league }}</p>
@@ -120,6 +116,7 @@ import { useMapChangesStore } from '#features/map-tiers/map-changes.ts';
 import { useBaseRulesStore } from '#shared/studio/base-rules.ts';
 import { formatPrice, moneyIcons } from '#shared/studio/use-studio-prices.ts';
 import { expeditionWindowsUrl, followUrl } from '#shared/catalog/public-links.ts';
+import { english } from '#i18n/locale.ts';
 
 const { changes: mapChanges } = storeToRefs(useMapChangesStore());
 const { rules: baseRules } = storeToRefs(useBaseRulesStore());
@@ -213,18 +210,6 @@ const fileInput = ref<HTMLInputElement>();
 
 <style scoped>
 .online-link { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; white-space: nowrap; }
-.online-link:not(.primary) { color: var(--text); }
-.online-link:not(.primary):hover { background: #465571; color: white; }
-.app-link { display: inline-flex; align-items: center; gap: 6px; color: var(--text); text-decoration: none; white-space: nowrap; }
-.app-link:hover { background: #465571; color: white; }
-/* The header is full: the name shortens, then stays in the tooltip. */
-@media (max-width: 1700px) {
-  .topbar .app-link .app-long { display: none; }
-}
-@media (max-width: 1280px) {
-  .topbar .app-link span { display: none; }
-}
-#app:has(.workspace) .app-link span { display: none; }
 .topbar .online-link .online-long { display: inline; }
 .topbar .online-link .online-short { display: none; }
 @media (max-width: 900px) {
@@ -240,13 +225,6 @@ const fileInput = ref<HTMLInputElement>();
 @media (max-width: 800px) {
   .topbar .top-actions { margin-inline-start: auto; }
 }
-.save-game { white-space: nowrap; }
-.save-game .save-icon { display: none; }
-@media (max-width: 800px) {
-  .topbar .save-game { min-width: 36px; }
-  .topbar .save-game span { display: none; }
-  .topbar .save-game .save-icon { display: block; }
-}
 .menu { position: relative; display: flex; }
 .topbar .burger { background: transparent; color: var(--text); padding: 0 10px; }
 .topbar .burger[aria-expanded='true'] { background: #465571; }
@@ -257,16 +235,21 @@ const fileInput = ref<HTMLInputElement>();
   z-index: 30;
   display: grid;
   gap: 2px;
-  inline-size: max-content;
+  inline-size: min(340px, calc(100vw - 24px));
+  max-block-size: calc(100dvh - 90px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 6px;
   border: 1px solid var(--line-hover);
   border-radius: 12px;
   background: var(--panel-raised);
   box-shadow: 0 10px 28px rgb(0 0 0 / 35%);
 }
-.topbar .menu-panel :deep(button) {
+.topbar .menu-panel :deep(button), .topbar .menu-panel a.menu-action {
   display: flex;
+  align-items: center;
   justify-content: flex-start;
+  min-height: 44px;
   gap: 10px;
   padding: 10px 12px;
   border: 0;
@@ -275,8 +258,14 @@ const fileInput = ref<HTMLInputElement>();
   color: var(--text);
   font-size: 13px;
   font-weight: 600;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: start;
+  text-decoration: none;
 }
+.topbar .menu-panel a.menu-action:hover { background: var(--card); }
+.topbar .menu-panel svg { flex: none; }
+.menu-section { margin: 0; padding: 7px 12px 4px; color: var(--muted); font-size: 11px; font-weight: 650; }
+.menu-divider { border-top: 1px solid var(--stroke); margin-top: 4px; }
 .menu-panel .disclaimer { inline-size: 0; min-inline-size: 100%; margin: 0; padding: 8px 12px 4px; border-block-start: 1px solid var(--line-hover); color: var(--quiet); font-size: 10.5px; line-height: 1.4; }
 .topbar .menu-panel .reset { border-block-start: 1px solid var(--line-hover); border-radius: 0 0 8px 8px; }
 /* Native title tooltips wait about a second, so these show at once. */
@@ -380,9 +369,9 @@ const fileInput = ref<HTMLInputElement>();
 }
 
 .topbar .burger .desktop-menu-name { position: absolute; inline-size: 1px; block-size: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
-.topbar .menu-panel .mobile-action, .topbar .mobile-market, .topbar .mobile-more { display: none; }
+.topbar .mobile-market, .topbar .mobile-more { display: none; }
 @media (max-width: 800px) {
-  .topbar > .market-rates, .topbar .desktop-export, .topbar .app-link { display: none; }
+  #app .topbar > .market-rates { display: none; }
   .topbar .top-actions { margin-inline-start: auto; padding: 0; border: 0; gap: 4px; }
   .topbar .button { min-height: 44px; }
   .topbar .burger { min-width: 44px; padding-inline: 8px; gap: 5px; }
@@ -394,23 +383,6 @@ const fileInput = ref<HTMLInputElement>();
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-  .topbar .menu-panel :deep(button), .topbar .menu-panel .mobile-action {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 10px;
-    min-height: 44px;
-    padding: 10px 12px;
-    border-radius: 8px;
-    color: var(--text);
-    font-size: 13px;
-    font-weight: 600;
-    white-space: normal;
-    text-align: start;
-    text-decoration: none;
-  }
-  .topbar .menu-panel .mobile-action:hover { background: var(--card); }
-  .topbar .menu-panel svg { flex-shrink: 0; }
   .topbar .mobile-market { display: block; margin: 4px 0; padding: 12px; border-block-start: 1px solid var(--stroke); }
   .mobile-market h2 { margin: 0 0 8px; font-size: 13px; }
   .market-league { margin: 0 0 10px; color: var(--muted); font-size: 12px; }

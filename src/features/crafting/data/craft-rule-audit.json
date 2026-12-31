@@ -1,0 +1,1830 @@
+{
+  "schemaVersion": 1,
+  "currentPatch": "1.0.1",
+  "rules": [
+    {
+      "id": "rarity-limits",
+      "status": "supported",
+      "confidence": 8,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Keywords",
+          "kind": "game_data",
+          "detail": "Rarity: Magic ≤1 префикс/1 суффикс, Rare ≤3/3; Changes to Allowed Modifier Count меняет базовый лимит.",
+          "detailEn": "Rarity: Magic allows up to 1 prefix and 1 suffix, Rare up to 3 and 3; Changes to Allowed Modifier Count alters the base limit."
+        },
+        {
+          "url": "https://mobalytics.gg/poe-2/guides/crafting-basics-part-1",
+          "kind": "guide",
+          "detail": "Normal имеет 0 explicit, implicit при этом может присутствовать.",
+          "detailEn": "Normal has zero explicit modifiers, but may have an implicit."
+        }
+      ],
+      "note": "Лимиты явных свойств подтверждены, но белая база может иметь implicit. Исключения по лимитам есть также вне амулетов.",
+      "correctedText": "У обычной белой базы нет явных свойств; у магического экипируемого предмета обычно до 1 префикса и 1 суффикса, у редкого — до 3 и 3. Свойства изменения лимита могут менять эти числа.",
+      "noteEn": "Explicit modifier limits are confirmed, but a normal base can have an implicit. Exceptions to the limits also exist outside amulets.",
+      "correctedTextEn": "A normal white base has no explicit modifiers; equippable Magic items ordinarily allow up to 1 prefix and 1 suffix, Rare up to 3 and 3. Modifier-count adjustments can change these limits."
+    },
+    {
+      "id": "affix-implicits",
+      "status": "contradicted",
+      "confidence": -10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Keywords",
+          "kind": "game_data",
+          "detail": "Changes to Allowed Modifier Count: +1 suffix даёт Magic 1P+2S, Rare 3P+4S; -1/-1 даёт Magic 0P+0S, Rare 2P+2S.",
+          "detailEn": "Changes to Allowed Modifier Count: +1 suffix gives Magic 1P+2S and Rare 3P+4S; -1/-1 gives Magic 0P+0S and Rare 2P+2S."
+        },
+        {
+          "url": "https://pathofmuffins.com/items/lament-amulet",
+          "kind": "game_data",
+          "detail": "Снимок 1.0.1 от 24.12: у Lament Amulet базовое свойство -1 Prefix Modifier allowed.",
+          "detailEn": "1.0.1 snapshot from 24 December: Lament Amulet has the base modifier -1 Prefix Modifier allowed."
+        }
+      ],
+      "note": "Положительная поправка действует и на Magic. Прямой контрпример текущего глоссария.",
+      "correctedText": "Изменения числа разрешённых префиксов и суффиксов прибавляются к базовому лимиту своей стороны и для Magic, и для Rare. Например, +1 suffix позволяет Magic 1P+2S, Rare 3P+4S; -1 prefix оставляет Magic без префикса, Rare с максимум двумя префиксами.",
+      "noteEn": "A positive modifier-count adjustment also applies to Magic items. The current glossary provides a direct counterexample.",
+      "correctedTextEn": "Changes to allowed prefix and suffix counts apply to the base limit on the corresponding side for both Magic and Rare items. For example, +1 suffix allows Magic 1P+2S and Rare 3P+4S; -1 prefix leaves Magic with no prefix and Rare with at most two."
+    },
+    {
+      "id": "one-per-group",
+      "status": "supported",
+      "confidence": 8,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://conquestcapped.com/guides/path-of-exile-2/mod-weights/",
+          "kind": "guide",
+          "detail": "Пулы 1.0 исключают группы уже имеющихся явных модификаторов; гибриды иной группы могут сосуществовать.",
+          "detailEn": "1.0 pools exclude groups of existing explicit modifiers; hybrid modifiers in other groups can coexist."
+        },
+        {
+          "url": "https://pathofmuffins.com/items/lament-amulet",
+          "kind": "game_data",
+          "detail": "Снимок 1.0.1: таблицы допустимых модов и семейств, но не самостоятельная проверка запрета сосуществования.",
+          "detailEn": "1.0.1 snapshot: tables of eligible modifiers and families, but no independent check of the coexistence restriction."
+        }
+      ],
+      "note": "Для обычных генерируемых явных свойств подтверждено актуальным разбором пулов 1.0; не переносим на фиксированные уникальные моды, имплициты и сокеты.",
+      "correctedText": "При обычной генерации явных свойств экипировки группы уже присутствующих явных модификаторов исключены из пула; похожие свойства других групп могут сочетаться.",
+      "noteEn": "Confirmed for ordinary generated explicit modifiers by the current 1.0 pool analysis; do not extend this to fixed unique modifiers, implicits or sockets.",
+      "correctedTextEn": "When generating ordinary explicit equipment modifiers, groups already present among the explicit modifiers are excluded from the pool; similar modifiers from different groups may coexist."
+    },
+    {
+      "id": "item-level",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Keywords",
+          "kind": "game_data",
+          "detail": "Minimum Modifier Level: валюта с минимальным уровнем свойства не применяется к предмету с меньшим ilvl.",
+          "detailEn": "Minimum Modifier Level: currency with a modifier-level floor cannot be applied to an item with a lower item level."
+        },
+        {
+          "url": "https://pathofmuffins.com/items/lament-amulet",
+          "kind": "game_data",
+          "detail": "Таблица актуального пула 1.0.1 раскрывает уровень каждого тира; внутри семейства высший тир имеет наибольший уровень.",
+          "detailEn": "The current 1.0.1 pool table provides the level of each tier; within a family, the highest tier has the highest level."
+        },
+        {
+          "url": "https://mobalytics.gg/poe-2/guides/crafting-basics-part-1",
+          "kind": "guide",
+          "detail": "Прямое описание связи ilvl и допустимых тиров.",
+          "detailEn": "Direct description of the relationship between item level and eligible tiers."
+        }
+      ],
+      "note": "Уровень предмета задаёт доступные уровни обычных генерируемых свойств; не путать с уровнем персонажа и требованиями базы.",
+      "noteEn": "Item level determines the available levels of ordinary generated modifiers; do not confuse it with character level or base requirements."
+    },
+    {
+      "id": "implicits",
+      "status": "contradicted",
+      "confidence": -10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://mobalytics.gg/poe-2/guides/item-modifiers",
+          "kind": "guide",
+          "detail": "Базовые implicit сохраняются при большинстве валют, прямо названы Chaos и Alchemy.",
+          "detailEn": "Base implicits are preserved by most currency, explicitly including Chaos and Alchemy."
+        },
+        {
+          "url": "https://exiledata.com/notes/1.0.0",
+          "kind": "official_patch",
+          "detail": "Текст GGG 1.0.0 в зеркале ExileData: Fine Belt implicit обновляется до нового диапазона Divine Orb.",
+          "detailEn": "GGG 1.0.0 notes mirrored on ExileData: Divine Orb updates the Fine Belt implicit to its new range."
+        },
+        {
+          "url": "https://poe2db.tw/us/Stackable_Currency",
+          "kind": "game_data",
+          "detail": "Divine Orb изменяет числовые значения свойств предмета.",
+          "detailEn": "Divine Orb changes numerical values of item modifiers."
+        }
+      ],
+      "note": "Chaos и Alchemy не меняют implicit, однако Divine Orb относится к обычной валюте и может менять числовые значения implicit. Правило ошибочно в абсолютной форме.",
+      "correctedText": "Базовые имплициты определяются типом предмета. Transmutation, Augmentation, Regal, Alchemy, Exalted, Chaos и Annulment обычно меняют явные свойства, а Divine может менять числовое значение имплицита в допустимом диапазоне; специальные эффекты могут изменять сами имплициты.",
+      "noteEn": "Chaos and Alchemy do not change implicits, but Divine Orb is ordinary currency and can change their numerical values. The absolute claim is incorrect.",
+      "correctedTextEn": "Base implicits depend on item type. Transmutation, Augmentation, Regal, Alchemy, Exalted, Chaos and Annulment usually change explicit modifiers, while Divine can change implicit numerical values within their valid ranges; special effects can change the implicits themselves."
+    },
+    {
+      "id": "rarity-floor",
+      "status": "supported",
+      "confidence": 8,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://mobalytics.gg/poe-2/guides/crafting-basics-part-1",
+          "kind": "guide",
+          "detail": "Редкий предмет остаётся Rare при снятии свойств, возможны даже Rare без явных свойств.",
+          "detailEn": "Rare stays Rare when modifiers are removed; even Rare items with no explicit modifiers are possible."
+        },
+        {
+          "url": "https://poe2db.tw/us/Stackable_Currency",
+          "kind": "game_data",
+          "detail": "Annulment убирает случайный модификатор; Chaos заменяет случайный явный мод, не описывая изменение редкости.",
+          "detailEn": "Annulment removes a random modifier; Chaos replaces a random explicit modifier, without specifying a rarity change."
+        }
+      ],
+      "note": "Обычное снятие явных модификаторов не понижает редкость. Для абсолютного запрета всех возможных способов преобразования данных недостаточно.",
+      "correctedText": "Обычное снятие явных свойств (например, Annulment) не понижает редкость предмета: редкий может остаться редким даже с малым числом свойств.",
+      "noteEn": "Ordinary removal of explicit modifiers does not lower rarity. Evidence is insufficient to rule out every possible transformation.",
+      "correctedTextEn": "Ordinary removal of explicit modifiers (for example, Annulment) does not lower item rarity: a Rare item can remain Rare even with few modifiers."
+    },
+    {
+      "id": "one-crafted",
+      "status": "contradicted",
+      "confidence": -10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Keywords",
+          "kind": "game_data",
+          "detail": "Crafted Modifiers: базовое ограничение — один созданный гарантированным способом модификатор.",
+          "detailEn": "Crafted Modifiers: default limit of one modifier added by a guaranteed method."
+        },
+        {
+          "url": "https://pathofmuffins.com/socketables/astrids-creativity",
+          "kind": "game_data",
+          "detail": "Клиентские данные 1.0.1, 24.12: сокетная Astrid’s Creativity разрешает ещё один Crafted Modifier.",
+          "detailEn": "1.0.1 client data, 24 December: socketed Astrid’s Creativity allows one additional Crafted Modifier."
+        },
+        {
+          "url": "https://exileworkbench.com/codex/one-crafted-modifier",
+          "kind": "guide",
+          "detail": "Проверено для 1.0.1: гарантированные моды Essence/Alloy занимают общий Crafted-лимит, отмечено исключение Astrid’s Creativity.",
+          "detailEn": "Verified for 1.0.1: guaranteed Essence/Alloy modifiers occupy the shared Crafted limit; the Astrid’s Creativity exception is noted."
+        }
+      ],
+      "note": "Базовый лимит действительно один, но у текущей руны Astrid’s Creativity есть явное исключение; нельзя блокировать вторую эссенцию без его учёта.",
+      "correctedText": "Базовый предел — один Crafted Modifier одновременно от Essence/Alloy и иных гарантированных методов. Astrid’s Creativity позволяет ещё один. Проверяй текущий лимит и число уже имеющихся crafted свойств, а не всю историю эссенций.",
+      "noteEn": "The default limit is indeed one, but the current Astrid’s Creativity rune provides an explicit exception; a second essence cannot be blocked without considering it.",
+      "correctedTextEn": "Default limit: one concurrent Crafted Modifier from Essence/Alloy or other guaranteed methods. Astrid’s Creativity allows another. Check the current limit and number of existing crafted modifiers, not the entire essence history."
+    },
+    {
+      "id": "crafted-removed",
+      "status": "supported",
+      "confidence": 8,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Keywords",
+          "kind": "game_data",
+          "detail": "Crafted: ограничен один присутствующий модификатор, по остальному поведению как обычный.",
+          "detailEn": "Crafted: limited to one existing modifier, otherwise behaves like an ordinary modifier."
+        },
+        {
+          "url": "https://howtovideogame.com/path-of-exile-2-remove-runes-modifiers/",
+          "kind": "guide",
+          "detail": "Актуальный гайд: crafted можно удалить Annulment или заменить Chaos; исключены фрактурные, для следующей эссенции описаны Crystallisation.",
+          "detailEn": "Current guide: Crafted modifiers can be removed with Annulment or replaced with Chaos; fractured ones are excluded, and Crystallisation is described for the next essence."
+        }
+      ],
+      "note": "Логический вывод из текущего ограничения одновременного числа; разрешение конкретной второй операции после удаления прямым тестом не подтверждено. Фрактурное свойство удалить обычными сферами нельзя.",
+      "correctedText": "Если crafted действительно удалён, занятый им лимит освобождается; новое crafted допустимо при выполнении остальных требований валюты. Фрактурное crafted обычным удалением не снять.",
+      "noteEn": "A logical inference from the current concurrent-count limit; a specific second operation after removal has not been directly tested. Fractured modifiers cannot be removed by ordinary orbs.",
+      "correctedTextEn": "If the crafted modifier has actually been removed, its occupied slot is freed; a new crafted modifier is allowed if the currency’s other requirements are met. A fractured crafted modifier cannot be removed by ordinary removal."
+    },
+    {
+      "id": "one-desecrated",
+      "status": "contradicted",
+      "confidence": -10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Keywords",
+          "kind": "game_data",
+          "detail": "Desecrated: предмет с таким модификатором нельзя Desecrate повторно; Crafted ограничивается отдельно.",
+          "detailEn": "Desecrated: an item with such a modifier cannot be Desecrated again; Crafted has a separate limit."
+        },
+        {
+          "url": "https://exiledata.com/notes/1.0.1",
+          "kind": "official_patch",
+          "detail": "Официальный текст 1.0.1 в зеркале ExileData: Armaments of Evil предлагает Tier 5 редким предметам Бездны шанс 10% на два Desecrated Modifier.",
+          "detailEn": "Official 1.0.1 text mirrored on ExileData: Armaments of Evil gives Tier 5 Abyss rare items a 10% chance to have two Desecrated Modifiers."
+        },
+        {
+          "url": "https://poe2db.tw/us/Abyss",
+          "kind": "game_data",
+          "detail": "Grip of Kulemak имеет варианты с 0–4 custom Desecrated Modifiers.",
+          "detailEn": "Grip of Kulemak has variants with 0–4 custom Desecrated Modifiers."
+        }
+      ],
+      "note": "Обычная повторная Desecration запрещена, но это не абсолютный предел числа Desecrated. Совместимость с crafted следует из разных типов, а не из самостоятельного проверенного теста.",
+      "correctedText": "Обычная Desecration добавляет одно свойство и не применяется к уже Desecrated предмету. Некоторые специальные источники, например Armaments of Evil в 1.0.1, могут создать предмет с двумя; Grip of Kulemak может иметь до четырёх. Crafted и Desecrated — разные типы свойств.",
+      "noteEn": "Ordinary repeated Desecration is prohibited, but this is not an absolute limit on the number of Desecrated modifiers. Compatibility with crafted modifiers follows from their distinct types, not a separately verified test.",
+      "correctedTextEn": "Ordinary Desecration adds one modifier and cannot be applied to an already Desecrated item. Some special sources, such as Armaments of Evil in 1.0.1, can produce an item with two; Grip of Kulemak can have up to four. Crafted and Desecrated are distinct modifier types."
+    },
+    {
+      "id": "transmute",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Stackable_Currency",
+          "kind": "game_data",
+          "detail": "Orb of Transmutation повышает Normal до Magic и даёт один модификатор.",
+          "detailEn": "Orb of Transmutation upgrades Normal to Magic and grants one modifier."
+        }
+      ],
+      "note": "Прямое описание актуальной валюты.",
+      "noteEn": "Direct description of the current currency."
+    },
+    {
+      "id": "augment",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Stackable_Currency",
+          "kind": "game_data",
+          "detail": "Orb of Augmentation добавляет случайное свойство на Magic.",
+          "detailEn": "Orb of Augmentation adds a random modifier to a Magic item."
+        }
+      ],
+      "note": "Прямое описание актуальной валюты; действуют ограничения свободного места и допустимых групп.",
+      "noteEn": "Direct description of the current currency; available slots and eligible modifier groups still constrain it."
+    },
+    {
+      "id": "regal",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Stackable_Currency",
+          "kind": "game_data",
+          "detail": "Regal Orb повышает Magic до Rare, добавляя одно свойство.",
+          "detailEn": "Regal Orb upgrades Magic to Rare, adding one modifier."
+        }
+      ],
+      "note": "Прямое описание актуальной валюты.",
+      "noteEn": "Direct description of the current currency."
+    },
+    {
+      "id": "alchemy",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Stackable_Currency",
+          "kind": "game_data",
+          "detail": "Orb of Alchemy делает Normal/Magic предмет Rare с четырьмя случайными свойствами.",
+          "detailEn": "Orb of Alchemy upgrades a Normal or Magic item to Rare with four random modifiers."
+        },
+        {
+          "url": "https://pathofmuffins.com/currency/orb-of-alchemy",
+          "kind": "game_data",
+          "detail": "Снимок клиента 1.0.1 от 24.12 прямо указывает, что прежние свойства не сохраняются.",
+          "detailEn": "1.0.1 client snapshot from 24 December directly states that existing modifiers are not preserved."
+        }
+      ],
+      "note": "Прямой текст подтверждён снимком 1.0.1. Уточнено, что старые свойства Magic теряются.",
+      "correctedText": "Orb of Alchemy превращает Normal или Magic в Rare с четырьмя случайными свойствами, прежние явные свойства не сохраняются.",
+      "noteEn": "Direct text confirmed by the 1.0.1 snapshot. Clarified that existing Magic modifiers are lost.",
+      "correctedTextEn": "Orb of Alchemy upgrades Normal or Magic to Rare with four random modifiers; existing explicit modifiers are not preserved."
+    },
+    {
+      "id": "exalted",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Stackable_Currency",
+          "kind": "game_data",
+          "detail": "Exalted Orb добавляет одно случайное свойство Rare.",
+          "detailEn": "Exalted Orb adds one random modifier to a Rare item."
+        },
+        {
+          "url": "https://poe2db.tw/us/Keywords",
+          "kind": "game_data",
+          "detail": "Редкая вещь обычно ограничена 3 префиксами и 3 суффиксами; модификаторы вместимости меняют лимиты.",
+          "detailEn": "Rare items ordinarily allow up to 3 prefixes and 3 suffixes; capacity modifiers change the limits."
+        },
+        {
+          "url": "https://conquestcapped.com/guides/path-of-exile-2/mod-weights/",
+          "kind": "guide",
+          "detail": "Полная сторона исключена из пула; заполненная группа тоже исключается.",
+          "detailEn": "A full side is excluded from the pool; an occupied group is also excluded."
+        }
+      ],
+      "note": "Прямой текст и текущие ограничения слотов подтверждены. Свободное место не гарантирует допустимый пул при особых ограничениях.",
+      "noteEn": "Direct text and current slot limits are confirmed. A free slot does not guarantee an eligible pool under special restrictions."
+    },
+    {
+      "id": "chaos",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Stackable_Currency",
+          "kind": "game_data",
+          "detail": "Chaos Orb удаляет случайный допустимый модификатор Rare и добавляет новый случайный.",
+          "detailEn": "Chaos Orb removes a random eligible modifier from a Rare item and adds a new random one."
+        }
+      ],
+      "note": "Прямой текст описания Chaos Orb. Защищённые свойства и омены описываются отдельными правилами.",
+      "noteEn": "Direct Chaos Orb description. Protected modifiers and omens are covered by separate rules."
+    },
+    {
+      "id": "annul",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Stackable_Currency",
+          "kind": "game_data",
+          "detail": "Orb of Annulment снимает случайный модификатор с предмета.",
+          "detailEn": "Orb of Annulment removes a random modifier from an item."
+        }
+      ],
+      "note": "Прямой текст актуальной валюты; подразумевается допустимое снимаемое явное свойство.",
+      "noteEn": "Direct text of the current currency; an eligible removable explicit modifier is implied."
+    },
+    {
+      "id": "divine",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Stackable_Currency",
+          "kind": "game_data",
+          "detail": "Divine Orb перебрасывает числовые значения модификаторов предмета.",
+          "detailEn": "Divine Orb rerolls the numerical values of item modifiers."
+        }
+      ],
+      "note": "Прямой актуальный текст; не обещает замену тира или разновидности модификатора.",
+      "noteEn": "Direct current text; it does not promise to change the modifier tier or type."
+    },
+    {
+      "id": "greater-perfect",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Stackable_Currency",
+          "kind": "game_data",
+          "detail": "Индивидуальные описания всех десяти Greater/Perfect сфер указывают пороги: Transmutation и Augmentation 44/70, Chaos, Regal и Exalted 35/50.",
+          "detailEn": "Individual descriptions of all ten Greater/Perfect orbs specify the floors: Transmutation and Augmentation 44/70; Chaos, Regal and Exalted 35/50."
+        }
+      ],
+      "note": "Все пять пар совпадают. Это уровень модификатора, не тир и не требование уровня персонажа.",
+      "noteEn": "All five pairs match. This is the modifier level, not its tier or the character level requirement."
+    },
+    {
+      "id": "chance",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Stackable_Currency",
+          "kind": "game_data",
+          "detail": "Orb of Chance указывает два возможных исхода для Normal: повышение до Unique или уничтожение.",
+          "detailEn": "Orb of Chance specifies two possible outcomes for Normal: upgrade to Unique or destruction."
+        }
+      ],
+      "note": "Правило верно для обычного применения на подходящей базе, без изменяющих это действие оменов.",
+      "noteEn": "The rule is correct for ordinary application to an eligible base, without omens that alter the action."
+    },
+    {
+      "id": "mirror",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Stackable_Currency",
+          "kind": "game_data",
+          "detail": "Описание Mirror of Kalandra прямо подтверждает создание зеркальной копии предмета.",
+          "detailEn": "The Mirror of Kalandra description directly confirms creation of a Mirrored item copy."
+        }
+      ],
+      "note": "Копия именно Mirrored; правило не заявляет возможность копировать любой предмет без ограничений.",
+      "noteEn": "The copy is Mirrored; the rule does not claim that every item can be copied without restrictions."
+    },
+    {
+      "id": "fracturing",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Version_1.0.0",
+          "kind": "official_patch",
+          "detail": "Текст патчноута GGG в зеркале PoE2DB: Fracturing Orb требует четыре раскалываемых свойства редкого предмета вместо четырёх любых.",
+          "detailEn": "GGG patch notes mirrored on PoE2DB: Fracturing Orb requires four fracturable modifiers on a Rare item rather than any four."
+        },
+        {
+          "url": "https://poe2db.tw/us/Fractured_Modifiers",
+          "kind": "game_data",
+          "detail": "Текущее описание сферы подтверждает случайный выбор и закрепление одного из минимум четырёх раскалываемых свойств.",
+          "detailEn": "The current orb description confirms randomly selecting and locking one of at least four fracturable modifiers."
+        }
+      ],
+      "note": "Совпадает; новый порог введён в 1.0.",
+      "noteEn": "Matches; the new threshold was introduced in 1.0."
+    },
+    {
+      "id": "fracturing-desecrated",
+      "status": "supported",
+      "confidence": 8,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Version_1.0.0",
+          "kind": "official_patch",
+          "detail": "Текст патчноута GGG в зеркале PoE2DB: С 1.0 учитываются только раскалываемые свойства; Desecrated Modifiers не раскалываются.",
+          "detailEn": "GGG patch notes mirrored on PoE2DB: from 1.0, only fracturable modifiers count; Desecrated Modifiers cannot be fractured."
+        },
+        {
+          "url": "https://poe2db.tw/us/Fractured_Modifiers",
+          "kind": "game_data",
+          "detail": "Desecrated исключены из раскалывания, а сфера требует четыре раскалываемых свойства.",
+          "detailEn": "Desecrated modifiers are excluded from fracturing, and the orb requires four fracturable modifiers."
+        },
+        {
+          "url": "https://exileworkbench.com/codex/fracturing-orb-does-not-work",
+          "kind": "guide",
+          "detail": "Разъясняет, что три обычных свойства и одно Desecrated не подходят; стадии раскрытия отдельно не проверяет.",
+          "detailEn": "Explains that three ordinary modifiers and one Desecrated modifier are insufficient; it does not separately check reveal stages."
+        }
+      ],
+      "note": "Нераскрытое свойство логически также относится к Desecrated, но отдельного прямого подтверждения именно случая с нераскрытым свойством или теста не найдено. Не повышать до +10 и не выдавать вывод за измерение.",
+      "correctedText": "Desecrated-свойства нельзя расколоть, поэтому в четыре раскалываемых свойства для Fracturing Orb они не входят. Для нераскрытых Desecrated действует тот же логический вывод, но отдельный тест этого случая не найден.",
+      "noteEn": "An unrevealed modifier logically also falls under Desecrated, but no separate direct confirmation or test of that exact case was found. Do not raise to +10 or present inference as measurement.",
+      "correctedTextEn": "Desecrated modifiers cannot be fractured, so they do not count toward the four fracturable modifiers required by Fracturing Orb. The same inference applies to unrevealed Desecrated modifiers, but no separate test of that case was found."
+    },
+    {
+      "id": "essence-upgrade",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Essence",
+          "kind": "game_data",
+          "detail": "Актуальные описания Lesser/обычных/Greater, в частности вся тройка Essence of Alacrity, указывают Magic → Rare и гарантированный добавляемый модификатор.",
+          "detailEn": "Current Lesser/ordinary/Greater descriptions, including all three Essence of Alacrity variants, specify Magic → Rare and a guaranteed added modifier."
+        }
+      ],
+      "note": "Старый раздел Community Wiki на той же странице про Normal → Magic относится к механике до переработки; текущие предметные описания и раздел Essence Rework подтверждают новую механику. Ограничение по базе остаётся.",
+      "noteEn": "The old Community Wiki section on the same page about Normal → Magic describes the pre-rework mechanic; current item descriptions and the Essence Rework section confirm the new mechanic. Base restrictions remain."
+    },
+    {
+      "id": "essence-perfect",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Essence",
+          "kind": "game_data",
+          "detail": "Perfect и Corrupted Essence описаны как удаление случайного свойства Rare и добавление гарантированного, с ограничениями по типу предмета.",
+          "detailEn": "Perfect and Corrupted Essence descriptions specify removing a random modifier from a Rare item and adding a guaranteed one, subject to item-type restrictions."
+        },
+        {
+          "url": "https://poe2db.tw/us/Runes_of_Aldur_items",
+          "kind": "game_data",
+          "detail": "У Alloy, включая Swift, Sovereign и Celestial, та же операция над Rare: убрать случайное свойство и добавить гарантированное.",
+          "detailEn": "Alloys including Swift, Sovereign and Celestial perform the same operation on Rare: remove a random modifier and add a guaranteed one."
+        },
+        {
+          "url": "https://poe2db.tw/us/Version_1.0.0",
+          "kind": "official_patch",
+          "detail": "Текст патчноута GGG в зеркале PoE2DB: Обновлено описание двух Crystallisation: оно теперь явно включает Alloy.",
+          "detailEn": "GGG patch notes mirrored on PoE2DB: both Crystallisation descriptions were updated to explicitly include Alloy."
+        }
+      ],
+      "note": "Операция подтверждена. Гарантированное свойство зависит от конкретной эссенции/сплава и типа базы; фраза не обещает применимость к каждому редкому предмету.",
+      "noteEn": "The operation is confirmed. The guaranteed modifier depends on the specific essence/alloy and base type; the wording does not promise applicability to every Rare item."
+    },
+    {
+      "id": "crystallisation",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Omen",
+          "kind": "game_data",
+          "detail": "Тексты Sinistral и Dextral Crystallisation явно ограничивают удаляемую сторону соответственно Prefix и Suffix; применяются к Alloy, Perfect и Corrupted Essence.",
+          "detailEn": "Sinistral and Dextral Crystallisation texts explicitly restrict the removed side to Prefix and Suffix respectively; they apply to Alloy, Perfect or Corrupted Essence."
+        },
+        {
+          "url": "https://poe2db.tw/us/Version_1.0.0",
+          "kind": "official_patch",
+          "detail": "Текст патчноута GGG в зеркале PoE2DB: В 1.0 добавили упоминание Alloy в текст обоих оменов; функциональность не меняли.",
+          "detailEn": "GGG patch notes mirrored on PoE2DB: in 1.0 Alloy was added to the wording of both omens; functionality did not change."
+        }
+      ],
+      "note": "Верно; «такую эссенцию» лучше явно распространить на соответствующие Alloy.",
+      "correctedText": "Активный Omen of Sinistral Crystallisation ограничивает удаление префиксом, Omen of Dextral Crystallisation — суффиксом, при следующем применении Alloy, Perfect или Corrupted Essence.",
+      "noteEn": "Correct; it is better to explicitly extend “such an essence” to corresponding Alloys.",
+      "correctedTextEn": "Active Omen of Sinistral Crystallisation restricts removal to a prefix, Omen of Dextral Crystallisation to a suffix, on the next use of Alloy, Perfect or Corrupted Essence."
+    },
+    {
+      "id": "omen-use",
+      "status": "contradicted",
+      "confidence": -10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Omen",
+          "kind": "game_data",
+          "detail": "Описания крафтовых оменов требуют активировать их в инвентаре, а Sinistral и Dextral Exaltation, Annulment и Crystallisation относятся к префиксам/суффиксам. Omen of Gambling имеет прямое исключение: при бесплатной покупке в 50% случаев омен не тратится.",
+          "detailEn": "Crafting omen descriptions require inventory activation, while Sinistral and Dextral Exaltation, Annulment and Crystallisation refer to prefixes/suffixes. Omen of Gambling has an explicit exception: on a free purchase, in 50% of cases, the omen is not consumed."
+        },
+        {
+          "url": "https://pathofmuffins.com/currency/omen-of-whittling",
+          "kind": "game_data",
+          "detail": "В данных 1.0.1 у Whittling активация правой кнопкой и расход при срабатывании.",
+          "detailEn": "1.0.1 Whittling data specifies right-click activation and consumption when triggered."
+        }
+      ],
+      "note": "Общее правило сформулировано без исключений; подтверждён контрпример. Для метакрафтовых оменов с описанием расхода смысл верен.",
+      "correctedText": "Омен нужно активировать в инвентаре. Крафтовый омен меняет следующее подходящее действие и обычно расходуется при срабатывании; исключения определяются его описанием. Sinistral ограничивает действие префиксами, Dextral — суффиксами.",
+      "noteEn": "The general rule was stated without exceptions; a counterexample is confirmed. It is correct for metacrafting omens whose descriptions specify consumption.",
+      "correctedTextEn": "An omen must be activated in the inventory. A crafting omen alters the next eligible action and is usually consumed when triggered; exceptions are defined in its description. Sinistral limits the action to prefixes, Dextral to suffixes."
+    },
+    {
+      "id": "omen-exalt",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Omen",
+          "kind": "game_data",
+          "detail": "Omen of Greater Exaltation: следующий Exalted Orb при активном омене добавляет два случайных свойства.",
+          "detailEn": "Omen of Greater Exaltation: with the omen active, the next Exalted Orb adds two random modifiers."
+        }
+      ],
+      "note": "Совпадает, но не подразумевает превышение лимита свойств; нужно место для добавления.",
+      "noteEn": "Matches, but does not imply exceeding modifier limits; room must exist for additions."
+    },
+    {
+      "id": "omen-catalyse",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Omen",
+          "kind": "game_data",
+          "detail": "Catalysing Exaltation: следующий Exalted Orb расходует всё качество катализатора, повышая вероятность соответствующего типа свойства.",
+          "detailEn": "Catalysing Exaltation: the next Exalted Orb consumes all catalyst quality, increasing the chance of the corresponding modifier type."
+        }
+      ],
+      "note": "Подтверждено повышение шанса, не гарантия.",
+      "noteEn": "An increased chance is confirmed, not a guarantee."
+    },
+    {
+      "id": "omen-whittling",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://pathofmuffins.com/currency/omen-of-whittling",
+          "kind": "game_data",
+          "detail": "Данные явно помечены патчем 1.0.1 от 24 декабря 2026: следующий Chaos Orb удаляет модификатор самого низкого уровня.",
+          "detailEn": "Data explicitly labelled patch 1.0.1 dated 24 December 2026: the next Chaos Orb removes the lowest-level modifier."
+        },
+        {
+          "url": "https://poe2db.tw/us/Omen_of_Whittling",
+          "kind": "game_data",
+          "detail": "Внутренний идентификатор OmenOnChaosLowestLevelMod подтверждает назначение.",
+          "detailEn": "The internal identifier OmenOnChaosLowestLevelMod confirms its purpose."
+        },
+        {
+          "url": "https://www.reddit.com/r/pathofexile2crafting/comments/1yu6gtc/can_anyone_explain_wittling/",
+          "kind": "community",
+          "detail": "Свежая дискуссия иллюстрирует отличие уровня модификатора от его тира.",
+          "detailEn": "A recent discussion illustrates the distinction between modifier level and tier."
+        }
+      ],
+      "note": "Низший уровень модификатора, а не низший тир или числовое значение бонуса. При равных уровнях не обещать конкретный исход.",
+      "noteEn": "Lowest modifier level, not the lowest tier or numerical bonus value. Do not guarantee a particular outcome when levels tie."
+    },
+    {
+      "id": "omen-light",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Omen",
+          "kind": "game_data",
+          "detail": "Активный Omen of Light ограничивает следующее Orb of Annulment удалением Desecrated-свойств.",
+          "detailEn": "Active Omen of Light limits the next Orb of Annulment to removing Desecrated modifiers."
+        }
+      ],
+      "note": "Совпадает: не обычные свойства; выбор конкретного при нескольких не гарантируется.",
+      "noteEn": "Matches: not ordinary modifiers; no guarantee of which one is selected if several exist."
+    },
+    {
+      "id": "omen-chance",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Omen",
+          "kind": "game_data",
+          "detail": "Активный Omen of Chance исключает уничтожение предмета следующим Orb of Chance.",
+          "detailEn": "Active Omen of Chance prevents item destruction by the next Orb of Chance."
+        }
+      ],
+      "note": "Это не обещание уникального предмета за одну попытку, только исключение уничтожения.",
+      "noteEn": "This does not guarantee a Unique item in one attempt; it only prevents destruction."
+    },
+    {
+      "id": "omen-ancients",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Omen",
+          "kind": "game_data",
+          "detail": "Активный Omen of the Ancients переводит следующий Orb of Chance в случайный Unique того же Item Class.",
+          "detailEn": "Active Omen of the Ancients makes the next Orb of Chance produce a random Unique of the same Item Class."
+        }
+      ],
+      "note": "Класс предмета, не обязательно исходная база. Конкретный уникальный предмет не гарантирован.",
+      "noteEn": "Item class, not necessarily the original base. A particular Unique item is not guaranteed."
+    },
+    {
+      "id": "omen-sanctify",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Omen",
+          "kind": "game_data",
+          "detail": "Sanctification: следующий Divine Orb на Rare при активном омене освящает предмет.",
+          "detailEn": "Sanctification: the next Divine Orb used on a Rare item while the omen is active sanctifies the item."
+        }
+      ],
+      "note": "Правило совпадает; не заявляет исход освящения или возможность дальнейшего крафта.",
+      "noteEn": "The rule matches; it makes no claim about the sanctification outcome or subsequent crafting."
+    },
+    {
+      "id": "omen-blessed",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Omen",
+          "kind": "game_data",
+          "detail": "Активный Blessed ограничивает следующее применение Divine Orb перебросом Implicit Modifiers.",
+          "detailEn": "Active Blessed limits the next Divine Orb to rerolling Implicit Modifiers."
+        }
+      ],
+      "note": "Совпадает: численные значения имплицитов, не замена явных свойств.",
+      "noteEn": "Matches: implicit numerical values, not replacement of explicit modifiers."
+    },
+    {
+      "id": "omen-lords",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Abyss",
+          "kind": "game_data",
+          "detail": "Три описания: Sovereign — Ulaman; Liege — Amanamu; Blackblooded — Kurgal. Только следующая десекрация оружия/украшения.",
+          "detailEn": "Three descriptions: Sovereign — Ulaman; Liege — Amanamu; Blackblooded — Kurgal. Only the next Desecration of a weapon or jewellery."
+        },
+        {
+          "url": "https://pathofmuffins.com/items/class/omen",
+          "kind": "game_data",
+          "detail": "Данные Steam 1.0.1 повторяют все три эффекта без различий.",
+          "detailEn": "Steam 1.0.1 data reproduces all three effects without differences."
+        }
+      ],
+      "note": "Подтверждены все три соответствия. Омен гарантирует случайное свойство конкретного лорда, не конкретный выбранный мод.",
+      "noteEn": "All three mappings are confirmed. The omen guarantees a random modifier from a specific lord, not a particular chosen modifier."
+    },
+    {
+      "id": "omen-putrefaction",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Abyss",
+          "kind": "game_data",
+          "detail": "Описание Putrefaction: следующая попытка десекрации заменяет модификаторы, до 6 нераскрытых, и оскверняет.",
+          "detailEn": "Putrefaction description: the next Desecration attempt replaces modifiers with up to 6 unrevealed modifiers and corrupts the item."
+        },
+        {
+          "url": "https://raiddex.com/en/path-of-exile-2/items/omen-of-putrefaction",
+          "kind": "game_data",
+          "detail": "Описание предмета в данных патча 1.0.1 совпадает.",
+          "detailEn": "The item description in patch 1.0.1 data matches."
+        }
+      ],
+      "note": "Текст эффекта подтверждён. Не следует обещать сохранение отдельных прежних явных свойств.",
+      "noteEn": "The effect text is confirmed. Do not promise to preserve individual existing explicit modifiers."
+    },
+    {
+      "id": "bone-targets",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Abyss",
+          "kind": "game_data",
+          "detail": "Preserved Jawbone: Rare Weapon or Quiver; Rib: Rare Armour; Collarbone: Rare Amulet, Ring or Belt.",
+          "detailEn": "Preserved Jawbone: Rare Weapon or Quiver; Rib: Rare Armour; Collarbone: Rare Amulet, Ring or Belt."
+        },
+        {
+          "url": "https://pathofmuffins.com/items/class/stackablecurrency",
+          "kind": "game_data",
+          "detail": "Все три точных описания в срезе 1.0.1, 24.12.2026.",
+          "detailEn": "All three exact descriptions appear in the 1.0.1 snapshot dated 24 Dec 2026."
+        }
+      ],
+      "note": "Все три группы целей подтверждены. Другие виды костей существуют, это не исчерпывающий список.",
+      "noteEn": "All three target groups are confirmed. Other bone types exist; this is not an exhaustive list."
+    },
+    {
+      "id": "gnawed",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Abyss",
+          "kind": "game_data",
+          "detail": "Gnawed Jawbone, Rib и Collarbone: Maximum Item Level 64.",
+          "detailEn": "Gnawed Jawbone, Rib and Collarbone: Maximum Item Level 64."
+        },
+        {
+          "url": "https://poe2db.tw/us/Maximum_Item_Level",
+          "kind": "game_data",
+          "detail": "Ключевое слово запрещает использование валюты выше указанного уровня предмета.",
+          "detailEn": "The keyword prohibits currency use above the specified item level."
+        },
+        {
+          "url": "https://ninthskygames.com/en/poe2/keywords/desecrated-modifiers",
+          "kind": "game_data",
+          "detail": "Срез 1.0.1.2.2 подтверждает предел 64 у Gnawed.",
+          "detailEn": "The 1.0.1.2.2 snapshot confirms the Gnawed limit of 64."
+        }
+      ],
+      "note": "Максимум именно ilvl 64 включительно, не уровень персонажа.",
+      "noteEn": "The maximum is item level 64 inclusive, not character level."
+    },
+    {
+      "id": "ancient",
+      "status": "contradicted",
+      "confidence": -6,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Abyss",
+          "kind": "game_data",
+          "detail": "Для Ancient Jawbone, Rib, Collarbone напечатан Minimum Modifier Level 40.",
+          "detailEn": "Ancient Jawbone, Rib and Collarbone display Minimum Modifier Level 40."
+        },
+        {
+          "url": "https://poe2db.tw/us/Minimum_Modifier_Level",
+          "kind": "game_data",
+          "detail": "Общее исключение: более низкий мод может выпасть, если иначе соответствующий тип модификатора вообще исчез бы из пула; валюта не применяется на ilvl ниже минимума.",
+          "detailEn": "General exception: a lower-level modifier may roll if its type would otherwise disappear entirely from the pool; the currency cannot be used below the minimum item level."
+        },
+        {
+          "url": "https://pathofmuffins.com/mechanics/minimum-modifier-level",
+          "kind": "game_data",
+          "detail": "Версионированная выгрузка 1.0.0 прямо содержит исключение для типа свойства.",
+          "detailEn": "The versioned 1.0.0 export explicitly contains the modifier-type exception."
+        }
+      ],
+      "note": "Основной порог верен, но абсолютная гарантия неверна: исходное правило упускает исключение ключевого слова.",
+      "correctedText": "Ancient Jawbone, Rib и Collarbone имеют минимальный уровень модификатора 40 и не применяются на предметах ниже ilvl 40. Модификатор может быть ниже 40, если иначе его тип полностью исключался бы из пула.",
+      "noteEn": "The main threshold is correct, but the absolute guarantee is not: the original rule omits the keyword's exception.",
+      "correctedTextEn": "Ancient Jawbone, Rib and Collarbone have Minimum Modifier Level 40 and cannot be used on items below item level 40. A modifier may be below level 40 if its type would otherwise be entirely excluded from the pool."
+    },
+    {
+      "id": "reveal",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Abyss",
+          "kind": "game_data",
+          "detail": "Описание Well of Souls: раскрыть скрытое свойство и выбрать один из трёх вариантов; Omen of Abyssal Echoes позволяет перебросить один раз.",
+          "detailEn": "Well of Souls description: reveal a hidden modifier and choose one of three options; Omen of Abyssal Echoes permits one reroll."
+        },
+        {
+          "url": "https://pathofmuffins.com/items/class/omen",
+          "kind": "game_data",
+          "detail": "Срез 1.0.1: один переброс options на следующем раскрытии.",
+          "detailEn": "1.0.1 snapshot: one reroll of options on the next reveal."
+        },
+        {
+          "url": "https://brandon-van-zyl.github.io/poe2-crafting-guide/tools/desecration/",
+          "kind": "guide",
+          "detail": "Гайд отмечен 1.0, текущая игра 1.0.1: выбор одного из трёх и один reroll.",
+          "detailEn": "Guide marked 1.0, current game 1.0.1: choose one of three and reroll once."
+        }
+      ],
+      "note": "Подтверждено: один выбор и один переброс при активном омене; не бесплатная бесконечная смена.",
+      "noteEn": "Confirmed: one choice and one reroll with an active omen, not unlimited free changes."
+    },
+    {
+      "id": "bone-full",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Desecrated_Modifiers",
+          "kind": "game_data",
+          "detail": "Глоссарий: если набор модификаторов заполнен, случайный модификатор дополнительно удаляется.",
+          "detailEn": "Glossary: when modifiers are full, a random modifier is additionally removed."
+        },
+        {
+          "url": "https://pathofmuffins.com/mechanics/desecrated-modifiers",
+          "kind": "game_data",
+          "detail": "Тот же текст из 1.0.1, 24.12.2026.",
+          "detailEn": "Same text from 1.0.1, 24 Dec 2026."
+        }
+      ],
+      "note": "Подтверждено для обычной десекрации заполненного предмета. На уже десекрированный предмет обычная попытка повторно не действует; отдельные омены меняют поведение.",
+      "noteEn": "Confirmed for standard Desecration of a full item. Repeating ordinary Desecration on an already Desecrated item does not work; specific omens change the behaviour."
+    },
+    {
+      "id": "quality-cap",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://pathofmuffins.com/mechanics/quality",
+          "kind": "game_data",
+          "detail": "Глоссарий 1.0.1: обычный максимум 20%.",
+          "detailEn": "1.0.1 glossary: normal maximum 20%."
+        },
+        {
+          "url": "https://pathofexile2.com/community/post/683/comment/1569",
+          "kind": "official_patch",
+          "detail": "В патче 1.0 hard cap качества самого предмета повышен с 40 до 50%; бонусы качества из других источников не подпадают под этот предел.",
+          "detailEn": "Patch 1.0 raised the hard cap of the item's own quality from 40% to 50%; quality bonuses from other sources are not subject to this limit."
+        },
+        {
+          "url": "https://poe2db.tw/us/Quality",
+          "kind": "game_data",
+          "detail": "Базы и модификаторы, например Essence of the Breach, увеличивают максимальное качество.",
+          "detailEn": "Bases and modifiers, such as Essence of the Breach, increase maximum quality."
+        }
+      ],
+      "note": "Обычный предел 20%, жёсткий предел собственного качества 50%. Внешние бонусы к качеству исключены.",
+      "noteEn": "Normal cap 20%; hard cap of the item's own quality 50%. External quality bonuses are excluded."
+    },
+    {
+      "id": "quality-stats",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://pathofmuffins.com/mechanics/quality",
+          "kind": "game_data",
+          "detail": "Глоссарий 1.0.1: за 1% качества оружие получает 1% more физического урона, броня — 1% more Armour, Evasion, Energy Shield и Runic Ward.",
+          "detailEn": "1.0.1 glossary: each 1% quality gives weapons 1% more physical damage and armour 1% more Armour, Evasion, Energy Shield and Runic Ward."
+        },
+        {
+          "url": "https://poe2db.tw/us/Quality",
+          "kind": "game_data",
+          "detail": "Тот же термин more, а не increased, подтверждает отдельный множитель.",
+          "detailEn": "The same term 'more', rather than 'increased', confirms a separate multiplier."
+        }
+      ],
+      "note": "Механика подтверждена по описанию игры, а не личным игровым испытанием. В список защиты стоит включить также Runic Ward; качество не умножает добавленный стихийный урон оружия.",
+      "noteEn": "Confirmed from game descriptions, not personal in-game testing. Runic Ward should also be included in defences; quality does not multiply added elemental weapon damage."
+    },
+    {
+      "id": "breach-ring",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://www.poe2way.com/db/item/breach-ring/en",
+          "kind": "game_data",
+          "detail": "Срез 1.0.1: обычный предел 20 и имплицит +20, то есть 40%.",
+          "detailEn": "1.0.1 snapshot: normal cap 20 plus implicit +20, giving 40%."
+        },
+        {
+          "url": "https://www.poe2way.com/db/item/refined-breach-ring/en",
+          "kind": "game_data",
+          "detail": "Срез 1.0.1: имплицит +25, то есть 45%.",
+          "detailEn": "1.0.1 snapshot: implicit +25, giving 45%."
+        },
+        {
+          "url": "https://poe2db.tw/us/Quality",
+          "kind": "game_data",
+          "detail": "Описание Vaal Catalysing Infuser разрешает превысить максимум до 10 п.п.",
+          "detailEn": "Vaal Catalysing Infuser description permits exceeding the maximum by up to 10 percentage points."
+        },
+        {
+          "url": "https://pathofexile2.com/community/post/683/comment/1569",
+          "kind": "official_patch",
+          "detail": "Жёсткий предел собственного качества 50%.",
+          "detailEn": "Hard cap of the item's own quality: 50%."
+        }
+      ],
+      "note": "40/45% базовый предел без дополнительных модов. Инфузером можно достичь 50% (у Refined фактически ещё 5 п.п.). Учитывать дополнительные свойства максимального качества и общий hard cap.",
+      "noteEn": "40/45% base caps without additional modifiers. An Infuser can reach 50% (only another 5 percentage points for Refined). Account for additional maximum quality modifiers and the overall hard cap."
+    },
+    {
+      "id": "quality-currency",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Quality",
+          "kind": "game_data",
+          "detail": "Точные описания: Whetstone — martial weapon; Arcanist’s Etcher — wand, staff or sceptre; Armourer’s Scrap — armour.",
+          "detailEn": "Exact descriptions: Whetstone — martial weapon; Arcanist's Etcher — wand, staff or sceptre; Armourer's Scrap — armour."
+        },
+        {
+          "url": "https://pathofmuffins.com/items/class/stackablecurrency",
+          "kind": "game_data",
+          "detail": "Версионированный список валют 1.0.1 содержит те же предметы и эффекты.",
+          "detailEn": "Versioned 1.0.1 currency list contains the same items and effects."
+        }
+      ],
+      "note": "Назначения трёх валют соответствуют тексту игры.",
+      "noteEn": "The targets of all three currencies match the game text."
+    },
+    {
+      "id": "catalysts",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://pathofmuffins.com/currency/flesh-catalyst",
+          "kind": "game_data",
+          "detail": "Выгрузка 1.0.1: кольцо/амулет, качество усиливает Life, заменяет прочие виды качества.",
+          "detailEn": "1.0.1 export: Ring or Amulet, quality enhances Life and replaces other quality types."
+        },
+        {
+          "url": "https://poe2db.tw/us/Quality",
+          "kind": "game_data",
+          "detail": "Точный текст обычных катализаторов; отдельная категория Refined Catalyst для самоцветов.",
+          "detailEn": "Exact text of ordinary Catalysts; separate Refined Catalyst category for Jewels."
+        }
+      ],
+      "note": "Для обычных катализаторов верно; refined-варианты для самоцветов — отдельная группа.",
+      "noteEn": "Correct for ordinary Catalysts; Refined variants for Jewels are a separate group."
+    },
+    {
+      "id": "infusers",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Quality",
+          "kind": "game_data",
+          "detail": "Все четыре Vaal Infuser: улучшают качество, превышая максимум до 10 п.п. с риском осквернения.",
+          "detailEn": "All four Vaal Infusers improve quality beyond the maximum by up to 10 percentage points, with a risk of corruption."
+        },
+        {
+          "url": "https://pathofmuffins.com/currency/vaal-catalysing-infuser",
+          "kind": "game_data",
+          "detail": "Описание 1.0.1 также требует, чтобы предмет был уже на обычном максимуме качества или выше.",
+          "detailEn": "The 1.0.1 description also requires the item to be at or above its normal quality maximum."
+        },
+        {
+          "url": "https://pathofexile2.com/community/post/683/comment/1569",
+          "kind": "official_patch",
+          "detail": "Общий предел собственного качества 50%.",
+          "detailEn": "Overall hard cap of the item's own quality: 50%."
+        }
+      ],
+      "note": "Верно. До +10 п.п., а не гарантированные +10 за одно использование; сначала довести до максимума и учитывать общий предел 50%.",
+      "noteEn": "Correct. Up to 10 percentage points, not guaranteed +10 per use; reach the normal maximum first and account for the overall 50% cap."
+    },
+    {
+      "id": "artificer",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://pathofmuffins.com/currency/artificers-orb",
+          "kind": "game_data",
+          "detail": "Данные 1.0.1: добавляет Augment Socket в Martial Weapon, wand, staff or Armour.",
+          "detailEn": "1.0.1 data: adds an Augment Socket to a Martial Weapon, wand, staff or Armour."
+        },
+        {
+          "url": "https://proexile.com/database/items/non-unique/stackable-currency/artificers-orb/",
+          "kind": "game_data",
+          "detail": "Второй срез 1.0.1 повторяет точно ту же строку.",
+          "detailEn": "A second 1.0.1 snapshot repeats exactly the same line."
+        },
+        {
+          "url": "https://poe2k.com/db/patch-notes/1.0.1",
+          "kind": "game_data",
+          "detail": "Сравнение данных Forging Mechanism показывает этот же актуальный tooltip.",
+          "detailEn": "Forging Mechanism data comparison shows the same current tooltip."
+        }
+      ],
+      "note": "Подтверждено текущими версионированными описаниями. На странице PoE2DB Artificers_Orb старая короткая формулировка без Wand/Staff; не использовать её вместо 1.0.1.",
+      "noteEn": "Confirmed by current versioned descriptions. The PoE2DB Artificers_Orb page has outdated short wording without Wand/Staff; do not use it instead of 1.0.1."
+    },
+    {
+      "id": "socket-limit",
+      "status": "supported",
+      "confidence": 7,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://exileworkbench.com/codex/how-many-sockets",
+          "kind": "guide",
+          "detail": "Гайд для 1.0.1: нагрудник/двуручное оружие 2, прочая подходящая экипировка 1; exceptional и коррупция позволяют больше.",
+          "detailEn": "1.0.1 guide: Body Armour/Two-Handed Weapons 2, other eligible equipment 1; Exceptional items and corruption allow more."
+        },
+        {
+          "url": "https://poe2db.tw/us/Augment",
+          "kind": "game_data",
+          "detail": "Exceptional: качество выше максимума ИЛИ дополнительное гнездо. Bejewelled: не получает augment sockets.",
+          "detailEn": "Exceptional: above-maximum quality OR an additional socket. Bejewelled: cannot gain Augment Sockets."
+        },
+        {
+          "url": "https://goffmeta.com/poe-2/guides/poe-2-augments-guide",
+          "kind": "guide",
+          "detail": "Нормальный лимит 2 на нагруднике и двуручных видах, 1 на одноручных, wand, helm, gloves, boots, shields, foci.",
+          "detailEn": "Normal limit 2 for Body Armour and two-handed types, 1 for one-handed weapons, wands, helmets, gloves, boots, shields and foci."
+        }
+      ],
+      "note": "Обычные лимиты поддержаны, но формулировка универсальна: гнёзда доступны не всем классам и exceptional не всегда имеет дополнительное гнездо. Точный лимит уникальных баз может отличаться.",
+      "correctedText": "Обычно у нагрудника и двуручного оружия 2 гнезда для вставок, у остальных подходящих классов 1. Исключительная база может выпасть с одним дополнительным гнездом или с повышенным качеством; Bejewelled и специальные базы имеют свои ограничения.",
+      "noteEn": "Normal limits are supported, but the wording is universal: sockets are not available to all classes, and Exceptional items do not always have an additional socket. Exact limits for Unique bases may differ.",
+      "correctedTextEn": "Usually Body Armour and Two-Handed Weapons have 2 Augment Sockets; other eligible classes have 1. An Exceptional base may drop with one additional socket or increased quality; Bejewelled and special bases have their own restrictions."
+    },
+    {
+      "id": "replace",
+      "status": "supported",
+      "confidence": 8,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Augment",
+          "kind": "game_data",
+          "detail": "Обычные вставки можно заменить новой, нельзя штатно извлечь.",
+          "detailEn": "Ordinary Augments can be replaced with a new one but cannot normally be extracted."
+        },
+        {
+          "url": "https://poe2db.tw/us/Socket-bound_Augments",
+          "kind": "game_data",
+          "detail": "Socket-bound не извлекаются, не заменяются никаким способом; список содержит Legacy, Aldur, именные руны и ядра.",
+          "detailEn": "Socket-bound Augments cannot be extracted or replaced by any means; the list includes Legacy, Aldur, named runes and cores."
+        },
+        {
+          "url": "https://pathofexile2.com/community/post/683/comment/1831",
+          "kind": "official_patch",
+          "detail": "Патч 1.0 делает Aldur's Legacy руны Socket-bound.",
+          "detailEn": "Patch 1.0 makes Aldur's Legacy runes Socket-bound."
+        },
+        {
+          "url": "https://allthings.how/path-of-exile-2-orb-of-extraction/",
+          "kind": "guide",
+          "detail": "При замене старая вставка не возвращается; Orb of Extraction разрушает вещь, возвращая только не-Socket-bound вставки.",
+          "detailEn": "Replacing an Augment does not return the previous one; Orb of Extraction destroys the item and returns only non-Socket-bound Augments."
+        }
+      ],
+      "note": "Главное правило подтверждено. Лучше определять запрет по метке Socket-bound, а не имени руны. Повторная вставка того же предмета также может быть запрещена.",
+      "noteEn": "The main rule is confirmed. Determine the restriction using the Socket-bound tag rather than the rune's name. Inserting the same item repeatedly may also be prohibited."
+    },
+    {
+      "id": "corrupted-sockets",
+      "status": "supported",
+      "confidence": 8,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Corrupted_Items",
+          "kind": "game_data",
+          "detail": "Большинство способов крафта недоступны при осквернении; наличие специальных исключений подтверждено, но не полный список.",
+          "detailEn": "Most crafting methods are unavailable after corruption; special exceptions are confirmed, but not an exhaustive list."
+        },
+        {
+          "url": "https://poe2dex.com/guides/how-to-change-runes-poe2",
+          "kind": "guide",
+          "detail": "Свежий гайд 1.0: можно заполнить существующие гнёзда и заменить обычные вставки на осквернённых вещах; нельзя Socket-bound.",
+          "detailEn": "Recent 1.0 guide: existing sockets can be filled and ordinary Augments replaced on Corrupted items; Socket-bound Augments cannot."
+        },
+        {
+          "url": "https://poe2db.tw/us/Socket-bound_Augments",
+          "kind": "game_data",
+          "detail": "Запрет замены уже привязанной вставки действует без исключений.",
+          "detailEn": "A Socket-bound Augment cannot be replaced, without exceptions."
+        },
+        {
+          "url": "https://timesaver.gg/blog/poe2-double-corruption-guide",
+          "kind": "guide",
+          "detail": "Вторая коррупция не добавляет гнездо; новый сокет возможен при первой коррупции.",
+          "detailEn": "Double corruption does not add a socket; a new socket is possible on the first corruption."
+        }
+      ],
+      "note": "Уточнить: только совместимые обычные вставки в уже существующие гнёзда. Осквернение блокирует Artificer's Orb; специальная валюта может менять вещь иначе, но не подтверждает добавление нового гнезда.",
+      "correctedText": "В имеющиеся подходящие гнёзда осквернённого предмета можно вставлять обычные руны/ядра и заменять незакреплённые вставки. Вставки Socket-bound заменить нельзя. Artificer's Orb на осквернённый предмет не действует.",
+      "noteEn": "Clarification: only compatible ordinary Augments in existing sockets. Corruption blocks Artificer's Orb; special currency may change the item in other ways, but does not establish that a new socket can be added.",
+      "correctedTextEn": "Ordinary runes and cores can be inserted into existing eligible sockets of a Corrupted item, and unbound Augments can be replaced. Socket-bound Augments cannot be replaced. Artificer's Orb cannot be used on a Corrupted item."
+    },
+    {
+      "id": "aldur-transform",
+      "status": "supported",
+      "confidence": 7,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Runes_of_Aldur",
+          "kind": "game_data",
+          "detail": "Конвертирующие руны меняют подходящие стихийные модификаторы оружия.",
+          "detailEn": "Conversion runes change eligible elemental weapon modifiers."
+        },
+        {
+          "url": "https://github.com/thisVioletHydra/let_me_in_filter/blob/785bef498b55bb68eb77ffde48664f20c7c204bc/src/features/crafting/sim/transform.ts",
+          "kind": "repository",
+          "detail": "Конвертируются существующие раскрытые модификаторы, для которых найдены эквиваленты.",
+          "detailEn": "Existing revealed modifiers with known equivalents are converted."
+        }
+      ],
+      "note": "Не все руны Алдура конвертируют стихии. Позднее добавленные свойства и другие руны не проверены.",
+      "correctedText": "Конвертирующие руны Алдура при вставке заменяют подходящие стихийные модификаторы на эквиваленты другой стихии. Действие на поздние свойства и другие руны неизвестно; эмулятор их не меняет.",
+      "noteEn": "Not all Aldur runes convert elements. Modifiers added later and other runes were not checked.",
+      "correctedTextEn": "Aldur's conversion runes replace eligible elemental modifiers with equivalents of another element when socketed. Their effect on later modifiers and other runes is unknown; the simulator does not change those."
+    },
+    {
+      "id": "bloodvial",
+      "status": "supported",
+      "confidence": 8,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Bloodmarks",
+          "kind": "game_data",
+          "detail": "Четыре флакона, группы предметов, минимум 65, одна кровавая метка, перековка в Bloodforged.",
+          "detailEn": "Four vials, item categories, minimum 65, one Blood Mark, and reforging into Bloodforged."
+        },
+        {
+          "url": "https://poe2db.tw/us/Minimum_Modifier_Level",
+          "kind": "game_data",
+          "detail": "Минимальный уровень модификатора задаёт и нижний порог уровня предмета.",
+          "detailEn": "Minimum Modifier Level also sets a minimum item level."
+        },
+        {
+          "url": "https://poe2db.tw/us/Forgemarks",
+          "kind": "game_data",
+          "detail": "Метки нельзя ставить на предмет с расколотым свойством.",
+          "detailEn": "Marks cannot be applied to items with a Fractured modifier."
+        },
+        {
+          "url": "https://pathofexile2.com/community/post/24252",
+          "kind": "official_patch",
+          "detail": "1.0.1 добавил Eldra модификаторы щитов, фокусов и баклеров.",
+          "detailEn": "1.0.1 added Eldra modifiers for shields, foci and bucklers."
+        },
+        {
+          "url": "https://github.com/thisVioletHydra/let_me_in_filter/blob/785bef498b55bb68eb77ffde48664f20c7c204bc/src/features/crafting/sim/blood.ts",
+          "kind": "repository",
+          "detail": "Эмулятор выбирает из подходящих меток равномерно и блокирует уже имеющуюся метку.",
+          "detailEn": "The emulator selects uniformly among eligible marks and blocks an existing mark."
+        }
+      ],
+      "note": "Расположение метки подтверждается как суффикс. Равные веса и запрет замены метки — модель, не доказанные правила игры.",
+      "correctedText": "Флакон заменяет выбранный суффикс кровавой меткой на подходящем редком предмете уровня 65+. Komaki — оружие, Eldra — доспехи (в 1.0.1 добавлены щиты, фокусы и баклеры), Rithva — амулеты/кольца, Sevira — амулеты/пояса. Одна метка; предмет с расколотым свойством не подходит. При перековке метка даёт Bloodforged свойство. Равные веса, запрет замены метки и невозможность перековки пока относятся к эмулятору, а не подтверждённым ограничениям игры.",
+      "noteEn": "The marked modifier is confirmed to be a suffix. Equal weights and the prohibition on replacing a mark are model assumptions, not proven game rules.",
+      "correctedTextEn": "A vial replaces a selected suffix with a Blood Mark on an eligible Rare item of item level 65 or higher. Komaki — weapons; Eldra — armour (shields, foci and bucklers added in 1.0.1); Rithva — amulets/rings; Sevira — amulets/belts. One mark; items with Fractured modifiers are ineligible. Reforging turns the mark into a Bloodforged modifier. Equal weights, the prohibition on replacing a mark and the current inability to reforge are emulator limitations, not confirmed game restrictions."
+    },
+    {
+      "id": "forgemark",
+      "status": "supported",
+      "confidence": 8,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Forgemarks",
+          "kind": "game_data",
+          "detail": "Метки выбирают свойство, кузнец делает новые расколотые свойства; обычные до ilvl 64, Greater/Perfect требуют минимум уровня модификатора 35/50.",
+          "detailEn": "Marks select a modifier, and the smith creates new Fractured modifiers; ordinary up to item level 64, Greater/Perfect require Minimum Modifier Level 35/50."
+        },
+        {
+          "url": "https://poe2db.tw/us/Minimum_Modifier_Level",
+          "kind": "game_data",
+          "detail": "Нижний порог уровня предмета равен минимальному уровню модификатора; возможна особенность выбора, если тип полностью исключается.",
+          "detailEn": "Minimum item level equals Minimum Modifier Level; selection may differ if a modifier type would otherwise be entirely excluded."
+        },
+        {
+          "url": "https://poe2db.tw/us/Version_1.0.0",
+          "kind": "official_patch",
+          "detail": "В 1.0 введена перековка нежелательных свойств в расколотые.",
+          "detailEn": "1.0 introduced reforging unwanted modifiers into Fractured modifiers."
+        }
+      ],
+      "note": "Эмулятор не проверял нижний ilvl 35/50; повышение тира происходит при перековке. Детали выбора стороны подтверждены не полностью.",
+      "correctedText": "Железо, шкура и золото помечают выбранные свойства. Кузнец превращает метки в новые расколотые свойства. Обычные — ilvl до 64, Greater — ilvl от 35 и модификатор от 35, Perfect — ilvl от 50 и модификатор от 50. Смола, нить и масло повышают тир при перековке на один, до ilvl 35. На уже расколотый предмет метки не ставятся.",
+      "noteEn": "The simulator did not check minimum item levels 35/50; tier upgrades occur during reforging. Details of side selection are not fully confirmed.",
+      "correctedTextEn": "Iron, Hide and Gold mark selected modifiers. The smith converts marks into new Fractured modifiers. Ordinary — item level up to 64; Greater — item and modifier level at least 35; Perfect — item and modifier level at least 50. Resin, Thread and Oil upgrade the tier by one during reforging, up to item level 35. Marks cannot be applied to an already Fractured item."
+    },
+    {
+      "id": "forgemark-desecrated",
+      "status": "needs_review",
+      "confidence": 3,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Desecrated_Modifiers",
+          "kind": "game_data",
+          "detail": "Непосредственное раскалывание Desecrated-модификатора запрещено; замена его другим при перековке этим не доказана.",
+          "detailEn": "Directly fracturing a Desecrated modifier is prohibited; replacing it with another modifier during reforging is not proven by this."
+        },
+        {
+          "url": "https://poe2db.tw/us/Forgemarks",
+          "kind": "game_data",
+          "detail": "Общий текст описывает замену выбранного свойства, без отдельного случая Desecrated.",
+          "detailEn": "General text describes replacement of the selected modifier, without a separate Desecrated case."
+        },
+        {
+          "url": "https://github.com/thisVioletHydra/let_me_in_filter/blob/785bef498b55bb68eb77ffde48664f20c7c204bc/src/features/crafting/sim/forge.ts",
+          "kind": "repository",
+          "detail": "Эмулятор разрешает обычную метку на раскрытом свойстве и блокирует скрытое; повышение тира Desecrated заблокировано.",
+          "detailEn": "The emulator permits an ordinary mark on revealed modifiers and blocks hidden ones; Desecrated tier upgrades are blocked."
+        }
+      ],
+      "note": "Есть прежнее наблюдение владельца от 31.12 на кольце; независимо не повторялось. Поведение флаконов/повышения тира не подтверждено.",
+      "correctedText": "По наблюдению автора от 31.12.2026 раскрытое Desecrated свойство кольца можно заменить Forgemark и получить новое расколотое свойство. Не подтверждено независимо. Нераскрытые свойства, флаконы и повышающие тир материалы требуют проверки.",
+      "noteEn": "The owner previously observed this on a ring on 31 Dec; it has not been independently reproduced. Vial and tier-upgrade behaviour is unconfirmed.",
+      "correctedTextEn": "According to the author's observation on 31 Dec 2026, a revealed Desecrated modifier on a ring can be replaced with a Forgemark to obtain a new Fractured modifier. Not independently confirmed. Unrevealed modifiers, vials and tier-upgrading materials require verification."
+    },
+    {
+      "id": "magnitudes",
+      "status": "supported",
+      "confidence": 6,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Sovereign_Alloy",
+          "kind": "game_data",
+          "detail": "Префикс на кольце, амулете и поясе повышает величины явных сопротивлений на 20–30%.",
+          "detailEn": "A prefix on a ring, amulet or belt increases the magnitudes of explicit resistances by 20–30%."
+        },
+        {
+          "url": "https://poe2db.tw/us/Resistance",
+          "kind": "game_data",
+          "detail": "Подтверждает свойства величины явных модификаторов сопротивлений.",
+          "detailEn": "Confirms properties affecting magnitudes of explicit resistance modifiers."
+        }
+      ],
+      "note": "Округление вниз и обобщение на все виды magnitudes не подтверждены независимо.",
+      "correctedText": "Sovereign Alloy добавляет на редкое кольцо, амулет или пояс префикс +20–30% к величинам явных модификаторов сопротивлений. Точное округление и взаимодействие всех видов Magnitudes требуют отдельной проверки.",
+      "noteEn": "Rounding down and generalisation to all Magnitudes types are not independently confirmed.",
+      "correctedTextEn": "Sovereign Alloy adds a prefix of +20–30% to Magnitudes of Explicit Resistance Modifiers on a Rare Ring, Amulet or Belt. Exact rounding and interactions between all Magnitudes types require separate verification."
+    },
+    {
+      "id": "flux",
+      "status": "contradicted",
+      "confidence": -7,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Resistance",
+          "kind": "game_data",
+          "detail": "Тексты Flux ограничивают исходное сопротивление: только две прочие стихии или три стихии для Void.",
+          "detailEn": "Flux texts constrain source resistance to the other two elements, or all three for Void."
+        },
+        {
+          "url": "https://poe2db.tw/Void_Flux",
+          "kind": "game_data",
+          "detail": "Таблица эквивалентов: 8 обычных стих. диапазонов переходят в 6 хаос-диапазонов, например 41–45 → 24–27.",
+          "detailEn": "Equivalence table: 8 ordinary elemental ranges map to 6 Chaos ranges, e.g. 41–45 → 24–27."
+        },
+        {
+          "url": "https://poe2db.tw/ru/Version_1.0.0",
+          "kind": "official_patch",
+          "detail": "Патч 1.0: преобразуется один случайный модификатор; одинаковые типы больше не дублируются.",
+          "detailEn": "Patch 1.0: one random modifier is converted; identical types are no longer duplicated."
+        }
+      ],
+      "note": "Нельзя произвольно менять любое сопротивление, например хаос на огонь. В эмуляторе добавлен Void Flux для стандартных одиночных сопротивлений, с реальными эквивалентными диапазонами, но перенос положения внутри диапазона условный. Остальные варианты не моделируются. Запрет дублирования подтверждён патчем 1.0; отдельное ограничение flux-no-duplicate.",
+      "correctedText": "Blazing Flux меняет случайное сопротивление холоду или молнии на огонь; Chilling — огню или молнии на холод; Crackling — огню или холоду на молнию; Void — огню, холоду или молнии на хаос. Эмулятор моделирует обычные одиночные сопротивления по таблице эквивалентности; конкретное значение приблизительно. С 1.0 несколько модификаторов одного типа создавать нельзя.",
+      "noteEn": "Not every resistance can be converted arbitrarily, e.g. Chaos to Fire. The emulator adds Void Flux for standard single resistances, using actual equivalent ranges, but position within the range is approximated. Other variants are not simulated. The prohibition on duplicates is confirmed by patch 1.0; separate restriction flux-no-duplicate.",
+      "correctedTextEn": "Blazing Flux converts a random Cold or Lightning Resistance to Fire; Chilling converts Fire or Lightning to Cold; Crackling converts Fire or Cold to Lightning; Void converts Fire, Cold or Lightning to Chaos. The emulator models ordinary single resistances using the equivalence table; the exact value is approximate. Since 1.0, multiple modifiers of the same type cannot be created."
+    },
+    {
+      "id": "perfect-flux",
+      "status": "supported",
+      "confidence": 8,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Perfect_Flux",
+          "kind": "game_data",
+          "detail": "Метаданные валюты указывают повышение встроенного умения до уровня 20.",
+          "detailEn": "Currency metadata indicates upgrading an inherent skill to level 20."
+        },
+        {
+          "url": "https://github.com/thisVioletHydra/let_me_in_filter/blob/785bef498b55bb68eb77ffde48664f20c7c204bc/src/shared/data/item-descriptions.en.json",
+          "kind": "repository",
+          "detail": "В архиве игровых описаний указано повышение уровня умений предмета до 20.",
+          "detailEn": "Archived game descriptions state that the item's skill level is increased to 20."
+        }
+      ],
+      "note": "Текст из актуальной карточки полностью не извлечён; метаданные и архив совпадают.",
+      "noteEn": "The current item card text was not fully extracted; metadata and archive agree."
+    },
+    {
+      "id": "vaal",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Corrupted",
+          "kind": "game_data",
+          "detail": "Описание Vaal Orb прямо подтверждает непредсказуемое изменение и осквернение.",
+          "detailEn": "Vaal Orb description explicitly confirms unpredictable modification and corruption."
+        }
+      ],
+      "note": "Полная заявленная механика совпадает с игровым описанием.",
+      "noteEn": "The complete stated mechanic matches the game description."
+    },
+    {
+      "id": "vaal-outcomes",
+      "status": "supported",
+      "confidence": 8,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Corrupted",
+          "kind": "game_data",
+          "detail": "Для неуникальной экипировки перечислены отсутствие изменений, переброс до половины явных модов, зачарование, дополнительное гнездо.",
+          "detailEn": "Listed outcomes for non-Unique equipment include no change, rerolling up to half the explicit modifiers, enchantment and an additional socket."
+        },
+        {
+          "url": "https://conquestcapped.com/guides/path-of-exile-2/corruption/",
+          "kind": "guide",
+          "detail": "Гайд 1.0 различает исходы по типу предмета, включая качество кастерского оружия.",
+          "detailEn": "1.0 guide distinguishes outcomes by item type, including caster-weapon quality."
+        }
+      ],
+      "note": "Исходы зависят от класса предмета, точные вероятности не подтверждены.",
+      "correctedText": "Для неуникальной экипировки возможны отсутствие изменения, переброс до половины явных свойств, зачарование, дополнительное гнездо у подходящих классов. Исходы и их вероятности зависят от типа предмета; точные шансы не подтверждены.",
+      "noteEn": "Outcomes depend on item class; exact probabilities are unconfirmed.",
+      "correctedTextEn": "Non-Unique equipment may remain unchanged, reroll up to half its explicit modifiers, gain an enchantment, or gain an additional socket in eligible classes. Outcomes and probabilities depend on item type; exact chances are unconfirmed."
+    },
+    {
+      "id": "corrupted-orbs",
+      "status": "supported",
+      "confidence": 8,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Corrupted_Items",
+          "kind": "game_data",
+          "detail": "Большинство обычных методов крафта на осквернённых предметах недоступно.",
+          "detailEn": "Most ordinary crafting methods are unavailable on Corrupted items."
+        },
+        {
+          "url": "https://poe2db.tw/us/Corrupted",
+          "kind": "game_data",
+          "detail": "Есть специализированные валюты, прямо разрешённые для осквернённых предметов.",
+          "detailEn": "Specialised currencies explicitly allow use on Corrupted items."
+        }
+      ],
+      "note": "Обычная валюта заблокирована, но не следует распространять запрет на специализированную.",
+      "correctedText": "Обычные сферы, эссенции и кости не применяются к осквернённой экипировке; отдельно существуют валюты, разрешающие её изменение.",
+      "noteEn": "Ordinary currency is blocked, but this prohibition should not extend to specialised currency.",
+      "correctedTextEn": "Ordinary orbs, essences and bones cannot be applied to Corrupted equipment; separate currencies allow modification."
+    },
+    {
+      "id": "corrupted-catalysts",
+      "status": "supported",
+      "confidence": 6,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Corrupted_Items",
+          "kind": "game_data",
+          "detail": "Обычные методы крафта в большинстве случаев заблокированы.",
+          "detailEn": "Ordinary crafting methods are blocked in most cases."
+        },
+        {
+          "url": "https://maxdps.com/poe2/glossary",
+          "kind": "guide",
+          "detail": "Глоссарий 1.0.1 указывает запрет катализаторов на осквернённой бижутерии.",
+          "detailEn": "1.0.1 glossary states that Catalysts are prohibited on Corrupted jewellery."
+        }
+      ],
+      "note": "Craft of Exile не проверялся; качество до осквернения.",
+      "correctedText": "Обычные катализаторы не применяются к осквернённым кольцам и амулетам. Поведение Craft of Exile не проверено.",
+      "noteEn": "Craft of Exile was not checked; apply quality before corruption.",
+      "correctedTextEn": "Ordinary Catalysts cannot be applied to Corrupted Rings and Amulets. Craft of Exile behaviour has not been verified."
+    },
+    {
+      "id": "architect",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Corrupted_Items",
+          "kind": "game_data",
+          "detail": "Текст Architect’s Orb прямо допускает изменение осквернённой экипировки/самоцвета или уничтожение.",
+          "detailEn": "Architect's Orb text explicitly permits modifying Corrupted equipment/Jewels or destroying them."
+        },
+        {
+          "url": "https://poe2db.tw/us/Architects_Orb",
+          "kind": "game_data",
+          "detail": "Метаданные двойного осквернения.",
+          "detailEn": "Double-corruption metadata."
+        }
+      ],
+      "note": "Полностью подтверждено; речь об экипировке и самоцветах.",
+      "noteEn": "Fully confirmed; applies to equipment and Jewels."
+    },
+    {
+      "id": "locked",
+      "status": "supported",
+      "confidence": 7,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Sanctified_Items",
+          "kind": "game_data",
+          "detail": "Для освящённых предметов большинство методов крафта недоступно.",
+          "detailEn": "Most crafting methods are unavailable for Sanctified items."
+        },
+        {
+          "url": "https://poe2db.tw/us/Mirrored_Items",
+          "kind": "game_data",
+          "detail": "Для отзеркаленных предметов большинство методов крафта недоступно.",
+          "detailEn": "Most crafting methods are unavailable for Mirrored items."
+        },
+        {
+          "url": "https://pathofmuffins.com/currency/mirror-of-kalandra",
+          "kind": "game_data",
+          "detail": "Описание валюты запрещает изменение отзеркаленной копии.",
+          "detailEn": "The currency description prohibits modification of the Mirrored copy."
+        }
+      ],
+      "note": "Формулировка об освящённых предметах слишком абсолютная.",
+      "correctedText": "Отзеркаленную копию нельзя изменять согласно описанию Mirror. Для освящённых предметов большинство обычных методов крафта недоступно; возможные исключения требуют проверки.",
+      "noteEn": "The wording concerning Sanctified items is too absolute.",
+      "correctedTextEn": "A Mirrored copy cannot be modified according to the Mirror description. Most ordinary crafting methods are unavailable for Sanctified items; possible exceptions require verification."
+    },
+    {
+      "id": "weights",
+      "status": "internal",
+      "confidence": 9,
+      "patch": "unknown",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://github.com/thisVioletHydra/let_me_in_filter/blob/785bef498b55bb68eb77ffde48664f20c7c204bc/src/features/crafting/sim/weights.ts",
+          "kind": "repository",
+          "detail": "Взвешенный выбор с fallback на средний вес; без весов — равномерно.",
+          "detailEn": "Weighted selection falls back to the average weight; uniform if no weights are available."
+        },
+        {
+          "url": "https://github.com/thisVioletHydra/let_me_in_filter/blob/785bef498b55bb68eb77ffde48664f20c7c204bc/src/features/crafting/studio-craft-weights.ts",
+          "kind": "repository",
+          "detail": "Веса загружаются из PoE2DB.",
+          "detailEn": "Weights are loaded from PoE2DB."
+        }
+      ],
+      "note": "Внутреннее поведение подтверждено; полнота и достоверность игровых весов не установлены.",
+      "correctedText": "Эмулятор использует оценки весов PoE2DB; неизвестные веса заменяются средним, а при отсутствии данных выбор равновероятный. Шансы и затраты приблизительны; официальная полнота весов не подтверждена.",
+      "noteEn": "Internal behaviour is confirmed; completeness and reliability of game weights are undetermined.",
+      "correctedTextEn": "The emulator uses PoE2DB weight estimates; unknown weights fall back to the average, and selection is uniform if no data exists. Chances and costs are approximate; official completeness of weights is unconfirmed."
+    },
+    {
+      "id": "emulator-guesses",
+      "status": "internal",
+      "confidence": 10,
+      "patch": "unknown",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://github.com/thisVioletHydra/let_me_in_filter/blob/785bef498b55bb68eb77ffde48664f20c7c204bc/src/features/crafting/sim/engine.ts",
+          "kind": "repository",
+          "detail": "Упрощённые равновероятные исходы Vaal.",
+          "detailEn": "Simplified equally probable Vaal outcomes."
+        },
+        {
+          "url": "https://github.com/thisVioletHydra/let_me_in_filter/blob/785bef498b55bb68eb77ffde48664f20c7c204bc/src/features/crafting/sim/materials.ts",
+          "kind": "repository",
+          "detail": "Условная формула риска инфузеров.",
+          "detailEn": "Approximate Infuser risk formula."
+        },
+        {
+          "url": "https://github.com/thisVioletHydra/let_me_in_filter/blob/785bef498b55bb68eb77ffde48664f20c7c204bc/src/features/crafting/sim/gear.ts",
+          "kind": "repository",
+          "detail": "Фиксированные пределы гнёзд.",
+          "detailEn": "Fixed socket limits."
+        }
+      ],
+      "note": "Подтверждено по реализации, не является подтверждением игровых механик.",
+      "noteEn": "Confirmed from implementation; this does not confirm game mechanics."
+    },
+    {
+      "id": "emulator-gaps",
+      "status": "internal",
+      "confidence": 8,
+      "patch": "unknown",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://github.com/thisVioletHydra/let_me_in_filter/blob/785bef498b55bb68eb77ffde48664f20c7c204bc/src/features/crafting/studio-craft-sim.ts",
+          "kind": "repository",
+          "detail": "Поддерживаемые базы не включают самоцветы, таблички, камни.",
+          "detailEn": "Supported bases do not include Jewels, Tablets or Gems."
+        },
+        {
+          "url": "https://github.com/thisVioletHydra/let_me_in_filter/blob/785bef498b55bb68eb77ffde48664f20c7c204bc/src/features/crafting/sim/engine.ts",
+          "kind": "repository",
+          "detail": "Perfect Flux явно возвращает сообщение об отсутствии реализации; моделирование Orb of Chance условное.",
+          "detailEn": "Perfect Flux explicitly returns a not-implemented message; Orb of Chance modelling is approximate."
+        },
+        {
+          "url": "https://github.com/thisVioletHydra/let_me_in_filter/blob/785bef498b55bb68eb77ffde48664f20c7c204bc/tools/poe-craft/check.ts",
+          "kind": "repository",
+          "detail": "CLI использует ограниченный игровой симулятор.",
+          "detailEn": "CLI uses a limited game simulator."
+        }
+      ],
+      "note": "Не все перечисленные омены проверены отдельно, ограничения относятся только к программе.",
+      "noteEn": "Not all listed omens were checked individually; restrictions apply only to the software."
+    },
+    {
+      "id": "unique",
+      "status": "contradicted",
+      "confidence": -9,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Corrupted_Items",
+          "kind": "game_data",
+          "detail": "Vaal Cultivation Orb и Architect’s Orb прямо допускают изменение осквернённых предметов.",
+          "detailEn": "Vaal Cultivation Orb and Architect's Orb explicitly permit modifying Corrupted items."
+        },
+        {
+          "url": "https://poe2db.tw/us/Corrupted",
+          "kind": "game_data",
+          "detail": "Для уников описаны изменения величин модов и дополнительные исходы.",
+          "detailEn": "Modifier magnitude changes and additional outcomes are described for Unique items."
+        },
+        {
+          "url": "https://conquestcapped.com/guides/path-of-exile-2/corruption/",
+          "kind": "guide",
+          "detail": "Гайд 1.0 подтверждает зависимость исходов от класса снаряжения.",
+          "detailEn": "1.0 guide confirms outcomes depend on equipment class."
+        },
+        {
+          "url": "https://pathofmuffins.com/currency/mirror-of-kalandra",
+          "kind": "game_data",
+          "detail": "Mirror предназначено для неуникального предмета, уже осквернённые не подходят.",
+          "detailEn": "Mirror targets a non-Unique item; already Corrupted items are ineligible."
+        },
+        {
+          "url": "https://github.com/thisVioletHydra/let_me_in_filter/blob/785bef498b55bb68eb77ffde48664f20c7c204bc/src/features/crafting/sim/unique.ts",
+          "kind": "repository",
+          "detail": "Равные вероятности — упрощение модели.",
+          "detailEn": "Equal probabilities are a model simplification."
+        }
+      ],
+      "note": "Утверждение про только вставки после осквернения ложно; пределы и вероятности зависят от класса и условий.",
+      "correctedText": "Обычный крафт редких предметов на уникальных в общем случае недоступен; отдельные валюты меняют уники. Vaal Orb может не менять предмет, менять величины явных свойств за обычным диапазоном (0,78–1,22), добавлять зачарование или, где применимо, гнездо/качество. Точные вероятности не подтверждены. Осквернённые уники допускают вставки и специально разрешённые валюты: Architect’s Orb и Vaal Cultivation Orb (для подходящих Vaal-предметов). Mirror не действует на уникальные и осквернённые предметы.",
+      "noteEn": "The claim that only Augments are allowed after corruption is false; limits and probabilities depend on class and conditions.",
+      "correctedTextEn": "Ordinary Rare-item crafting is generally unavailable on Unique items; specific currencies modify Uniques. Vaal Orb may leave the item unchanged, alter explicit modifier magnitudes beyond their ordinary range (0.78–1.22), add an enchantment or, where applicable, add a socket/quality. Exact probabilities are unconfirmed. Corrupted Uniques allow Augments and explicitly permitted currencies: Architect's Orb and Vaal Cultivation Orb (for eligible Vaal items). Mirror cannot be used on Unique or Corrupted items."
+    },
+    {
+      "id": "astrid-crafted-limit",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Rune",
+          "kind": "game_data",
+          "detail": "Текущее описание: Limited to 1, Socket-bound, +1 Crafted Modifier для экипировки.",
+          "detailEn": "Current tooltip specifies Limited to 1, Socket-bound and an additional Crafted Modifier on equipment."
+        },
+        {
+          "url": "https://pathofmuffins.com/socketables/astrids-creativity",
+          "kind": "game_data",
+          "detail": "Снимок 1.0.1 от 24.12 подтверждает дополнительный Crafted Modifier.",
+          "detailEn": "The December 24 1.0.1 data snapshot confirms the additional Crafted Modifier."
+        },
+        {
+          "url": "https://poe2db.tw/us/Version_1.0.0",
+          "kind": "official_patch",
+          "detail": "Патч сделал Astrid’s Creativity Socket-bound.",
+          "detailEn": "The patch made Astrid’s Creativity Socket-bound."
+        }
+      ],
+      "note": "Эмулятор учитывает предел двух Crafted свойств с руной и не разрешает вставить вторую такую руну; проверено автотестом, не в игре.",
+      "noteEn": "The simulator permits two Crafted modifiers with this rune and rejects a second copy; covered by automated tests, not an in-game test."
+    },
+    {
+      "id": "sanctification-magnitude",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Version_0.5.0",
+          "kind": "official_patch",
+          "detail": "В патче освящение стало умножать текущие значения, а не перебрасывать их перед умножением.",
+          "detailEn": "The patch changed Sanctification to scale existing values rather than reroll them first."
+        },
+        {
+          "url": "https://poe2db.tw/us/Version_1.0.0",
+          "kind": "official_patch",
+          "detail": "Исправлен диапазон масштабирования: 78–122%, а не 80–120%.",
+          "detailEn": "The scaling range was corrected to 78–122%, not 80–120%."
+        },
+        {
+          "url": "https://poe2db.tw/Sanctified_Items",
+          "kind": "game_data",
+          "detail": "Текущее описание освящения подтверждает множитель и ограничение большинства последующих изменений.",
+          "detailEn": "Current Sanctification description confirms the multiplier and restrictions on most subsequent modifications."
+        }
+      ],
+      "note": "В патче 1.0.1 отмены этого правила не найдено. Комбинацию Blessed + Sanctification эмулятор пока не рассчитывает; это не запрет в игре. Точное распределение и округление неизвестны.",
+      "noteEn": "No reversal was found in patch 1.0.1. The simulator does not model the Blessed + Sanctification combination yet; this is not a game prohibition. Exact distribution and rounding are unknown."
+    },
+    {
+      "id": "forgemark-minimum-ilvl",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Minimum_Modifier_Level",
+          "kind": "game_data",
+          "detail": "Справка прямо запрещает применение валюты ниже указанного минимального уровня; перечисляет все шесть материалов с порогами 35/50.",
+          "detailEn": "The tooltip reference explicitly disallows using a currency below its minimum level and lists the six materials with 35/50 thresholds."
+        },
+        {
+          "url": "https://poe2db.tw/us/Forgemarks",
+          "kind": "game_data",
+          "detail": "Текущие описания материалов и меток совпадают по порогам 35/50.",
+          "detailEn": "Current material and Forgemark descriptions match the 35/50 thresholds."
+        }
+      ],
+      "note": "Подтверждён весь заявленный порог; тест эмулятора прошёл на границах 34/35 и 49/50. Игровой тест не выполнялся.",
+      "noteEn": "The whole minimum-level claim is confirmed; simulator tests cover 34/35 and 49/50 boundaries. No in-game test was performed."
+    },
+    {
+      "id": "flux-no-duplicate",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://pathofexile2.com/community/post/683",
+          "kind": "official_patch",
+          "detail": "Патч 1.0 изменил четыре Flux: один случайный модификатор за использование, без дублирования типа.",
+          "detailEn": "Patch 1.0 changed the four Fluxes to one random modifier per use, without duplicate types."
+        },
+        {
+          "url": "https://poe2db.tw/us/Version_1.0.0",
+          "kind": "official_patch",
+          "detail": "Зеркало официальных заметок, Item Changes: запрет нескольких модификаторов одного типа.",
+          "detailEn": "The official patch notes mirror, Item Changes, confirms the prohibition on multiple modifiers of the same type."
+        },
+        {
+          "url": "https://poe2db.tw/us/Version_1.0.1",
+          "kind": "official_patch",
+          "detail": "В опубликованных заметках 1.0.1 не указано изменений Flux; правило 1.0 остаётся действующим по доступной информации.",
+          "detailEn": "The published 1.0.1 notes list no Flux changes; the 1.0 rule remains current on available evidence."
+        },
+        {
+          "url": "https://poe2db.tw/us/Resistance",
+          "kind": "game_data",
+          "detail": "Текущие описания валют: преобразуется один случайный подходящий модификатор.",
+          "detailEn": "Current currency descriptions specify one random eligible modifier."
+        }
+      ],
+      "note": "Подтверждено патчем и текущими описаниями. При занятой группе обычного сопротивления эмулятор отказывает без расхода; гибридные строки отдельно не моделируются. Игровой тест не проводился.",
+      "noteEn": "Confirmed by patch notes and current descriptions. The simulator refuses conversion into an occupied ordinary resistance group without consuming currency; hybrid modifiers are not modeled separately. No in-game test was performed."
+    }
+  ]
+}

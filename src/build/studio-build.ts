@@ -1,6 +1,7 @@
 import type { Plugin } from 'vite';
 
 import { writeSearchPages } from './search-pages.ts';
+import { craftRulePublication } from '#features/crafting/craft-rule-audit.ts';
 
 import childProcess from 'node:child_process';
 import fsPromises from 'node:fs/promises';
@@ -97,8 +98,21 @@ export function studioBuild(): Plugin {
         return styles.reduce((page, style) => page.replace(style, ''), html).replace('  </body>', () => `${styles.join('')}  </body>`);
       },
     },
+    // Stable public endpoint for independent readers and AI tools, not a hashed
+    // JavaScript module. The same data powers the human table.
+    configureServer: (server) => {
+      server.middlewares.use((request, response, next) => {
+        const pathname = request.url?.split('?')[0];
+        if (pathname !== `${server.config.base}craft-rule-audit.json` && pathname !== '/craft-rule-audit.json')
+          return next();
+
+        response.setHeader('Content-Type', 'application/json; charset=utf-8');
+        response.end(JSON.stringify(craftRulePublication(), null, 2));
+      });
+    },
     // The service worker reads this list to keep the current build available offline.
     generateBundle: function listOfflineFiles(_options, bundle) {
+      this.emitFile({ type: 'asset', fileName: 'craft-rule-audit.json', source: JSON.stringify(craftRulePublication(), null, 2) + '\n' });
       const files = Object.keys(bundle).filter((name) => name.startsWith('assets/'));
       this.emitFile({ type: 'asset', fileName: 'offline-files.json', source: JSON.stringify(files) });
     },
