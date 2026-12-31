@@ -3,7 +3,7 @@ import { markMod, marksFor } from './blood.ts';
 import type { Augment, Base, CraftData, PoolMod } from './data.ts';
 import { augmentEffect } from './data.ts';
 import { socketLimit } from './gear.ts';
-import { maxQuality, range } from './item.ts';
+import { amplifies, maxQuality, range } from './item.ts';
 import type { Item, Mod } from './item.ts';
 import { readOrigins } from './origin.ts';
 import { parseUnique } from './paste-unique.ts';
@@ -17,7 +17,7 @@ type Part = { shape: string, spans: [number, number][] };
 const numbers = /\d+(?:\.\d+)?/gu;
 const valuesOf = (text: string) => [...text.matchAll(numbers)].map(found => Number(found[0]));
 // Lines that describe the item, not its modifiers.
-const header = /^(?:-{3,}|\{.*\}|\(.*\)|(?:Item Class|Rarity|Requires|Requirements|Level|Str|Dex|Int|Sockets|Armour|Evasion Rating|Evasion|Energy Shield|Quality|Item Level|Physical Damage|Elemental Damage|Fire Damage|Cold Damage|Lightning Damage|Chaos Damage|Critical Hit Chance|Attacks per Second|Weapon Range|Reload Time|Block chance|Spirit|Note|Stack Size)(?:\s*\(.*\))?:.*|Corrupted|Mirrored|Sanctified|Fractured Item)$/iu;
+const header = /^(?:Has \d+ Charm Slots?$|-{3,}|\{.*\}|\(.*\)|(?:Item Class|Rarity|Requires|Requirements|Level|Str|Dex|Int|Sockets|Armour|Evasion Rating|Evasion|Energy Shield|Quality|Item Level|Physical Damage|Elemental Damage|Fire Damage|Cold Damage|Lightning Damage|Chaos Damage|Critical Hit Chance|Attacks per Second|Weapon Range|Reload Time|Block chance|Spirit|Note|Stack Size)(?:\s*\(.*\))?:.*|Corrupted|Mirrored|Sanctified|Fractured Item)$/iu;
 
 function findBase(data: CraftData, lines: string[]): Base | undefined {
   // The site glues the name of a rare item to its base, so the base is looked up inside the line.
@@ -72,7 +72,7 @@ function partsOf(mod: { text: string }): Part[] {
   }));
 }
 
-type Candidate = { mod: PoolMod, parts: Part[] };
+type Candidate = { mod: PoolMod & { crafted?: boolean }, parts: Part[] };
 
 // The set of modifiers whose ranges add up to every line: a hybrid and a plain one can share a line on the site.
 function solve(wanted: { shape: string, values: number[] }[], pool: Candidate[], chosen: Candidate[]): Candidate[] | undefined {
@@ -113,7 +113,24 @@ function rolled(chosen: Candidate[], wanted: { shape: string, values: number[] }
       });
     });
 
-    return { affix: mod.affix, group: mod.group, text: mod.text, ru: mod.ru, level: mod.level, tags: mod.tags, rolls, desecrated: mod.abyss || undefined };
+    return { affix: mod.affix, group: mod.group, text: mod.text, ru: mod.ru, level: mod.level, tags: mod.tags, rolls, desecrated: mod.abyss || undefined, crafted: mod.crafted };
+  });
+}
+
+// The copy shows the numbers already made stronger by «Modifier magnitudes»: the rolled ones are read back.
+function unamplified(data: CraftData, lines: Line[], base: Base): Line[] {
+  const implicits = implicitTaker(base);
+  const found = lines.flatMap(line => amplifies(line.text) ? [{ kind: amplifies(line.text)!, factor: 1 + (valuesOf(line.text)[0] ?? 0) / 100 }] : []);
+  if (found.length === 0)
+    return lines;
+
+  return lines.map((line) => {
+    if (implicits.take(line.text))
+      return line;
+    const tags = [...data.mods, ...data.grown].filter(mod => mod.text.split('\n').some(text => shapeOf(text) === shapeOf(line.text))).flatMap(mod => mod.tags);
+    const factor = found.reduce((total, entry) => tags.includes(entry.kind) && line.mark !== 'implicit' && !amplifies(line.text) ? total * entry.factor : total, 1);
+
+    return factor === 1 ? line : { ...line, text: line.text.replace(numbers, value => String(Math.ceil(Number(value) / factor - 1e-6))) };
   });
 }
 
@@ -123,6 +140,13 @@ function explicit(data: CraftData, base: Base, level: number, lines: Line[]): { 
   const grown = ['Ring', 'Amulet', 'Belt'].includes(base.cls) ? data.grown.filter(mod => mod.level <= level).map(mod => ({ ...mod, spawn: [] })) : [];
   // Higher tiers and ordinary modifiers are tried first.
   const pool = [...rolls.sort((a, b) => Number(a.abyss ?? false) - Number(b.abyss ?? false) || b.level - a.level), ...grown.sort((a, b) => b.level - a.level)].map(mod => ({ mod, parts: partsOf(mod) }));
+  // An alloy or essence line is nowhere among the rolled ones: tried only for a line nothing else gives.
+  const given = new Set(pool.flatMap(entry => entry.parts.map(part => part.shape)));
+  for (const effect of data.essences.flatMap(essence => essence.effects)) {
+    const mod = effect.affix === null ? undefined : { ...effect, affix: effect.affix, level: 0, spawn: [], crafted: true };
+    if (mod && !partsOf(mod).some(part => given.has(part.shape)))
+      pool.push({ mod, parts: partsOf(mod) });
+  }
   const have = new Set(lines.map(line => shapeOf(line.text)));
   const usable = pool.filter(entry => entry.parts.every(part => have.has(part.shape)));
   const unknown: string[] = [];
@@ -164,7 +188,8 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
   // Everything above the base line is the class, the rarity and the name.
   const start = lines.findIndex(line => line.includes(base.name) && !/^(?:Item Class|Rarity):/iu.test(line));
   const { blocks, rest: body } = cutBlocks(lines.slice(start + 1));
-  const { read: all, skipped } = read(data, body);
+  const { read: shown, skipped } = read(data, body);
+  const all = unamplified(data, shown, base);
   const fits = (line: Line) => augmentsFor(data, base.cls, line.text);
   const sockets: string[] = [];
   const unknown: string[] = [];

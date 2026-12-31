@@ -214,3 +214,32 @@ void nodeTest('a ring of item level 75 has the second step of the Genesis spell 
   assert.deepEqual(tiers.find(([text]) => String(text).includes('Spell Damage')), ['(30-34)% increased Spell Damage', 2]);
   assert.equal(tiers.find(([text]) => String(text).includes('Accuracy'))![1], 5);
 });
+
+const lash = `Tempest LashWide Belt
+Belt
+Item Level: 82
+Requires: Level 65
+Has 2 Charm Slots
+21% increased Flask Charges gained
++125 to maximum Life
+34% increased Flask Mana Recovery rate
++35 to Strength
++54% to Lightning Resistance
++32% to Chaos Resistance
+29% increased Explicit Resistance Modifier magnitudes
++86% total Resistance
++32% total to Chaos Resistance
++35 total to Strength`;
+
+void nodeTest('resistances made stronger by the alloy are read back, shown stronger, and drop with it', () => {
+  const found = parseItem(data, lash) as Pasted;
+  assert.deepEqual(found.unknown, []);
+  assert.deepEqual(found.item.mods.map(mod => mod.affix).sort(), ['p', 'p', 'p', 's', 's', 's']);
+  const line = (part: string) => found.item.mods.find(mod => mod.text.includes(part))!;
+  assert.deepEqual([line('Lightning Resistance').rolls, line('Chaos Resistance').rolls], [[42], [25]]);
+  assert.equal(modText(found.item, line('Lightning Resistance')), '+54% to Lightning Resistance');
+  assert.equal(modText(found.item, line('Chaos Resistance')), '+32% to Chaos Resistance');
+  assert.equal(modText(found.item, line('Strength')), '+35 to Strength');
+  const without = { ...found.item, mods: found.item.mods.filter(mod => !mod.text.includes('magnitudes')) };
+  assert.equal(modText(without, line('Lightning Resistance')), '+42% to Lightning Resistance');
+});
