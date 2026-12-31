@@ -1,9 +1,9 @@
 // The item brought in from the market: the craft starts from it, and comes back to it after «Выбросить».
-import { shallowRef } from 'vue';
 import type { Ref } from 'vue';
-
-import { hasPlainQuality, socketLimit } from './sim/index.ts';
 import type { Base, Item } from './sim/index.ts';
+
+import { shallowRef } from 'vue';
+import { hasPlainQuality, socketLimit } from './sim/index.ts';
 
 type Bench = { exceptional: Ref<boolean>, fullQuality: Ref<boolean>, cls: Ref<string>, baseIndex: Ref<number>, level: Ref<number>, bases: Readonly<Ref<Base[]>>, restart: () => void };
 
@@ -19,6 +19,7 @@ export function usePastedItem(saved: Item | undefined, bench: Bench) {
     bench.level.value = next.level;
     bench.restart();
   }
+
   function setLevel(next: number): void {
     imported.value = undefined;
     bench.level.value = next;

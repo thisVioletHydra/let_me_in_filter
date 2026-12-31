@@ -9,6 +9,7 @@ const stamp = new URL('craft-version.json', folder);
 export async function craftHash(): Promise<string> {
   const files = (await fsPromises.readdir(folder)).filter(file => file.endsWith('.json') && file !== 'craft-version.json').sort();
   const hash = crypto.createHash('sha256');
+
   for (const file of files)
     // Line endings differ between checkouts and are not a change.
     hash.update(file).update((await fsPromises.readFile(new URL(file, folder), 'utf8')).replaceAll('\r', ''));

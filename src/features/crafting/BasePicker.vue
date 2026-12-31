@@ -56,20 +56,21 @@
 </template>
 
 <script setup lang="ts">
-import { storeToRefs } from 'pinia';
 // The window of bases in place of the native lists: search, pictures and the main number of each base.
+import type { Base } from './sim/index.ts';
+
+import { storeToRefs } from 'pinia';
 import { Axe, ChevronDown, Feather, HandMetal, History, LayoutGrid, Orbit, Pickaxe, Shield, Sparkles, X } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
-
 import { armours, baseClasses, jewellery } from './sim/index.ts';
-import type { Base } from './sim/index.ts';
 import { english } from '#i18n/locale.ts';
-import BaseThumbnail from './BaseThumbnail.vue';
-import ModTerm from '#shared/components/ModTerm.vue';
-import slotIcons from '#shared/data/slot-icons.json';
 import { defence, findBases, mainNumber, offered, rankBases } from './base-list.ts';
 import { useShown } from '#shared/use-shown.ts';
 import { useRecentBasesStore } from './recent-bases.ts';
+
+import BaseThumbnail from './BaseThumbnail.vue';
+import ModTerm from '#shared/components/ModTerm.vue';
+import slotIcons from '#shared/data/slot-icons.json';
 
 const props = defineProps<{ bases: Base[], current: Base }>();
 const level = defineModel<number>('level', { required: true });
@@ -135,6 +136,7 @@ function show(): void {
   // A phone would raise its keyboard over half of the list.
   if (matchMedia('(pointer: fine)').matches)
     search.value?.focus({ preventScroll: true });
+
   // The window opens on the base in hand.
   void nextTick(() => {
     grid.value?.querySelector('.chosen')?.scrollIntoView({ block: 'center' });
@@ -159,8 +161,10 @@ function steer(event: KeyboardEvent): void {
     event.preventDefault();
     pick(shown.value[active.value]!);
   }
+
   if (move === undefined || event.target !== search.value)
     return;
+
   event.preventDefault();
   active.value = Math.min(tiles.length - 1, Math.max(0, active.value + move));
   void nextTick(() => tiles[active.value]?.scrollIntoView({ block: 'nearest' }));

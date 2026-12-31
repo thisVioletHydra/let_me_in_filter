@@ -4,12 +4,12 @@
 
 <script setup lang="ts">
 import { computed, inject } from 'vue';
-import modTerms from '../data/mod-terms.json';
 import { englishName, nameMatcher } from '../peek/item-names.ts';
 import { english } from '#i18n/locale.ts';
 import { translate } from '#i18n/translate-dom.ts';
 import { itemContextKey } from '../peek/item-context.ts';
 
+import modTerms from '../data/mod-terms.json';
 import ModTerm from './ModTerm.vue';
 
 // Writes text with item names replaced by an icon chip; a chip opens the item in the catalog.

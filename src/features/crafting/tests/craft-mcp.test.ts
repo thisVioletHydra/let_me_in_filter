@@ -1,11 +1,13 @@
+import type { CraftData } from '../sim/data.ts';
+
+import { checkCraft } from '../../../../tools/poe-craft/check.ts';
+import { shares } from '../sim/weights.ts';
+
 import assert from 'node:assert/strict';
 import nodeTest from 'node:test';
 import data from '../data/craft-sim.json' with { type: 'json' };
 import presets from '../data/craft-presets.json' with { type: 'json' };
-import type { CraftData } from '../sim/data.ts';
-import { checkCraft } from '../../../../tools/poe-craft/check.ts';
 import estimates from '../data/craft-weights.json' with { type: 'json' };
-import { shares } from '../sim/weights.ts';
 
 const sim = data as unknown as CraftData;
 

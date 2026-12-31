@@ -1,7 +1,8 @@
 // The «of Aldur» runes rewrite the item's elemental modifiers into the matching ones of another element.
 import type { CraftData, PoolMod } from './data.ts';
-import { range, roll } from './item.ts';
 import type { Item, Mod, Random } from './item.ts';
+
+import { range, roll } from './item.ts';
 
 const wording = /transforms all ([\w, ]+?) modifiers(?: on the item)? (?:in)?to equivalent (Fire|Cold|Lightning|Chaos) modifiers/iu;
 const shape = (text: string) => text.replace(range, '#').replace(/\d+(?:\.\d+)?/gu, '#');

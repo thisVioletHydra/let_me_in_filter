@@ -1,9 +1,11 @@
+import type { CraftData } from '../sim/data.ts';
+
+import { make, newItem, pool } from '../sim/item.ts';
+import { tierHint, tierOf } from '../sim/tiers.ts';
+
 import assert from 'node:assert/strict';
 import nodeTest from 'node:test';
 import data from '../data/craft-sim.json' with { type: 'json' };
-import type { CraftData } from '../sim/data.ts';
-import { make, newItem, pool } from '../sim/item.ts';
-import { tierHint, tierOf } from '../sim/tiers.ts';
 
 const sim = data as unknown as CraftData;
 const base = sim.bases.find(entry => entry.name === 'Breach Ring')!;

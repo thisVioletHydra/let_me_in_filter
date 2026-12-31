@@ -1,8 +1,9 @@
 import type { CraftData, PoolMod } from './data.ts';
+import type { Item, Mod, Random, Result } from './item.ts';
+
 import { make, pool } from './item.ts';
 import { tierOf } from './tiers.ts';
 import { pickWeighted, textShape, weightOf } from './weights.ts';
-import type { Item, Mod, Random, Result } from './item.ts';
 
 // What the hidden line of this item may turn into.
 function candidates(data: CraftData, item: Item, mod: Mod): PoolMod[] {
@@ -29,6 +30,7 @@ export function lookAgain(data: CraftData, source: Item, random: Random = Math.r
   const mod = item.mods.find(entry => entry.hidden && entry.options);
   if (mod === undefined)
     return source;
+
   mod.options = draw(data, item, mod, random);
 
   return item;
@@ -46,6 +48,7 @@ export function possible(data: CraftData, item: Item): Possible[] {
   const weights = list.map(entry => weightOf(data, item.base, entry));
   const total = weights.reduce<number>((sum, weight) => sum + (weight ?? 0), 0);
   const rows = new Map<string, Possible & { level: number }>();
+
   for (const [index, entry] of list.entries()) {
     const key = `${entry.abyss ?? false}|${entry.group}|${textShape(entry.text)}`;
     const tier = tierOf(data, item, { ...entry, rolls: [] })?.tier ?? 1;
@@ -54,13 +57,20 @@ export function possible(data: CraftData, item: Item): Possible[] {
     row.tiers = [Math.min(row.tiers[0], tier), Math.max(row.tiers[1], tier)];
     if (weight !== undefined && total)
       row.share = (row.share ?? 0) + weight / total;
+
     if (entry.level > row.level)
       Object.assign(row, { text: entry.text, ru: entry.ru, level: entry.level });
+
     rows.set(key, row);
   }
 
   return [...rows.values()].sort((a, b) => Number(b.abyss) - Number(a.abyss) || (b.share ?? 0) - (a.share ?? 0))
-    .map(({ level: _, ...row }) => row);
+    .map(({ level, ...row }) => {
+      // The level only selects the representative tier; it isn't part of the result.
+      void level;
+
+      return row;
+    });
 }
 
 // The three choices of the Well of Souls; Omen of Abyssal Echoes rolls them once more.
@@ -69,6 +79,7 @@ export function reveal(data: CraftData, source: Item, omens: string[] = [], rand
   const mod = item.mods.find(entry => entry.hidden);
   if (mod === undefined)
     return { item: source, message: 'Скрытых свойств нет.', ok: false, used: [] };
+
   const again = mod.options !== undefined;
   if (again && (mod.rerolled || !omens.includes('Omen of Abyssal Echoes')))
     return { item: source, message: 'Переброс даёт только Omen of Abyssal Echoes, один раз.', ok: false, used: [] };
@@ -76,6 +87,7 @@ export function reveal(data: CraftData, source: Item, omens: string[] = [], rand
   const chosen = draw(data, item, mod, random);
   if (chosen.length === 0)
     return { item: source, message: 'Открывать нечего: мал уровень предмета.', ok: false, used: [] };
+
   mod.options = chosen;
   mod.rerolled = again;
 

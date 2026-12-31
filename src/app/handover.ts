@@ -7,6 +7,7 @@ const root = () => document.getElementById('app')!;
 
 function pathTo(element: Element, top: Element): number[] {
   const path: number[] = [];
+
   for (let node = element; node !== top && node.parentElement; node = node.parentElement)
     path.unshift([...node.parentElement.children].indexOf(node));
 
@@ -60,10 +61,12 @@ export function capture() {
           field.dispatchEvent(new Event('input', { bubbles: true }));
         }
       }
+
       for (const [index, block] of blocks().entries()) {
         if (opened[index]?.title === title(block))
           block.open = opened[index].open;
       }
+
       // The list is laid out again after the fields, so the places are set in the next task.
       window.setTimeout(() => {
         scroll(root(), places);

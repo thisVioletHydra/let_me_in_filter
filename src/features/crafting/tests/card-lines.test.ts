@@ -1,13 +1,14 @@
-import assert from 'node:assert/strict';
-import nodeTest from 'node:test';
-
-import json from '../data/craft-sim.json' with { type: 'json' };
-import { armours, augmentEffect, casterWeapons, fits, martial } from '../sim/data.ts';
 import type { CraftData } from '../sim/data.ts';
+
+import { armours, augmentEffect, casterWeapons, fits, martial } from '../sim/data.ts';
 import { newItem } from '../sim/item.ts';
 import { essenceFolders, qualityFolders } from '../essence-folders.ts';
 import { shelf } from '../sim/shelf.ts';
 import { itemStats } from '../sim/stats.ts';
+
+import assert from 'node:assert/strict';
+import nodeTest from 'node:test';
+import json from '../data/craft-sim.json' with { type: 'json' };
 
 const data = json as unknown as CraftData;
 const base = (name: string) => data.bases.find(entry => entry.name === name)!;
@@ -15,6 +16,7 @@ const base = (name: string) => data.bases.find(entry => entry.name === name)!;
 void nodeTest('every augment offered for an item class has a line to show on the card', () => {
   for (const cls of [...martial, ...armours, ...casterWeapons]) {
     const offered = shelf(data, cls).filter(group => !['Сферы', 'Эссенции', 'Сплавы', 'Кровь и железо', 'Качество'].includes(group.name)).flatMap(group => group.list);
+
     for (const name of offered)
       assert.ok(augmentEffect(data.augments.find(entry => entry.name === name), cls)?.text, `${name} on ${cls}`);
 
@@ -58,6 +60,7 @@ void nodeTest('only what fits the kind of item is on the shelf, the search keeps
   assert.ok(group('Boots', 'Руны').list.length);
   assert.ok(!group('Wand', 'Сферы').list.includes('Blazing Flux'));
   assert.ok(group('Ring', 'Сферы').list.includes('Blazing Flux'));
+
   for (const name of [...ring.list, ...ring.hidden!])
     assert.ok(data.vials.some(vial => vial.name === name), name);
 });

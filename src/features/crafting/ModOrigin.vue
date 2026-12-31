@@ -16,13 +16,14 @@
 
 <script setup lang="ts">
 // Small pictures of what a line was made with.
+import type { Mod } from './sim/index.ts';
+
 import { Gem, Sparkle } from 'lucide-vue-next';
 import { computed } from 'vue';
+import { genesisTree, originsOf } from './sim/index.ts';
 
 import genesisArt from './assets/genesis-tree.webp';
 import HoverCard from './HoverCard.vue';
-import { genesisTree, originsOf } from './sim/index.ts';
-import type { Mod } from './sim/index.ts';
 
 const props = defineProps<{ mod: Mod, spriteFor: (name: string) => string | undefined }>();
 // A source that is not a single item borrows the picture of its kind.

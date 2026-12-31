@@ -61,8 +61,7 @@ test('Vaal Orb sounds like Chaos Orb at any Chaos price', () => {
       quotes: [{ name: 'Chaos Orb', category: 'Currency', divines }],
     }, fallback);
     const { rules } = parseFilter(renderedFilter);
-    const sound = (base: string): string[] => previewDrop(rules, { base, areaLevel: 80, itemClass: 'Stackable Currency', rarity: 'Normal', itemLevel: 80, stack: 1, gemLevel: 0, waystoneTier: 0, quality: 0, sockets: 0, identified: true })
-      .rule.lines.filter((line) => line.includes('PlayAlertSound')).map((line) => line.trim());
+    const sound = (base: string): string[] => previewDrop(rules, { base, areaLevel: 80, itemClass: 'Stackable Currency', rarity: 'Normal', itemLevel: 80, stack: 1, gemLevel: 0, waystoneTier: 0, quality: 0, sockets: 0, identified: true }).rule.lines.filter((line) => line.includes('PlayAlertSound')).map((line) => line.trim());
 
     assert.deepEqual(sound('Vaal Orb'), sound('Chaos Orb'), `price ${divines}`);
   }

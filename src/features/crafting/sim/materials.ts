@@ -1,14 +1,16 @@
 // Everything that is not an orb: quality, abyss bones, fluxes, essences and augments.
-import consumables from '../data/craft-consumables.json' with { type: 'json' };
-import { fits, jewellery } from './data.ts';
 import type { CraftData } from './data.ts';
+import type { Item, Random, Result } from './item.ts';
+
+import { fits, jewellery } from './data.ts';
 import { catalysts, maxQuality, pick, remove, roll, room, side, affixLimit } from './item.ts';
 import { applyVial, vialClasses } from './blood.ts';
 import { applyForge, bench, forgeItems, rawBloodstone, reforge } from './forge.ts';
 import { isBound } from './bound.ts';
 import { effectIn } from './unique.ts';
 import { transform } from './transform.ts';
-import type { Item, Random, Result } from './item.ts';
+
+import consumables from '../data/craft-consumables.json' with { type: 'json' };
 
 export const qualityCurrency: Record<string, string[]> = consumables.quality;
 export const infusers: Record<string, string[]> = consumables.infusers;
@@ -24,8 +26,10 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
 
   if (name === rawBloodstone)
     return fail('Только на самоцветы: их в мастерской пока нет');
+
   if (forgeItems[name])
     return applyForge(data, source, name, random, socket);
+
   if (name === bench)
     return reforge(data, source, random);
 
@@ -35,9 +39,11 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
   if (catalysts[name]) {
     if (!jewellery.includes(cls))
       return fail('Катализаторы только для колец и амулетов.');
+
     const current = item.catalyst === name ? item.quality : 0;
     if (current >= maxQuality(item))
       return fail('Качество уже максимальное.');
+
     item.quality = Math.min(maxQuality(item), current + 5);
     item.catalyst = name;
 
@@ -47,8 +53,10 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
   if (qualityCurrency[name]) {
     if (!qualityCurrency[name].includes(cls))
       return fail('Не тот тип предмета.');
+
     if (item.quality >= maxQuality(item))
       return fail('Качество уже максимальное.');
+
     item.quality = Math.min(maxQuality(item), item.quality + 5);
 
     return done(`Качество ${item.quality}%.`);
@@ -57,11 +65,14 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
   if (infusers[name]) {
     if (!infusers[name].includes(cls))
       return fail('Не тот тип предмета.');
+
     const max = maxQuality(item);
     if (item.quality < max)
       return fail(`Сначала доведи качество до ${max}%.`);
+
     if (item.quality >= Math.min(max + 10, 50))
       return fail('Выше уже некуда.');
+
     // Community estimate: the first use is safe, each percent over adds 5% to the risk.
     item.corrupted = random() < (item.quality - max) * 0.05;
     item.quality++;
@@ -74,20 +85,26 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
     const [, age, kind] = bone;
     if (!bones[kind!]!.includes(cls))
       return fail('Эта кость не для такого предмета.');
+
     if (item.rarity !== 'rare')
       return fail('Нужен редкий предмет.');
+
     if (item.mods.some(mod => mod.desecrated))
       return fail('Desecrated свойство может быть только одно.');
+
     if (age === 'Gnawed' && item.level > 64)
       return fail('Gnawed кости работают до уровня предмета 64.');
+
     let affix = side(omens, 'Necromancy', used);
     const full = item.mods.length >= affixLimit(item, 'p') + affixLimit(item, 's') || (affix !== undefined && !room(item, affix));
     if (full) {
       const removed = remove(item, random, mod => affix === undefined || mod.affix === affix);
       if (removed === undefined)
         return fail('Нет места под свойство.');
+
       affix = removed.affix;
     }
+
     affix ??= pick((['p', 's'] as const).filter(value => room(item, value)), random);
     item.mods.push({ affix, group: '', text: '', rolls: [], level: age === 'Ancient' ? 40 : 0, tags: [], desecrated: true, hidden: true });
 
@@ -103,6 +120,7 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
     const options = item.mods.filter(mod => !mod.fractured && from.test(mod.text) && !mod.text.includes(`${to} Resistance`));
     if (options.length === 0)
       return fail('Нет подходящего сопротивления.');
+
     const mod = pick(options, random);
     mod.text = mod.text.replace(from, `${to} Resistance`);
     mod.origin = [...mod.origin ?? [], name];
@@ -118,10 +136,13 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
     const effect = essence.effects.find(entry => fits(entry.on, cls));
     if (effect === undefined)
       return fail('Эта эссенция не для такого предмета.');
+
     if (item.rarity !== (essence.upgrade ? 'magic' : 'rare'))
       return fail(essence.upgrade ? 'Нужен магический предмет.' : 'Нужен редкий предмет.');
+
     if (item.mods.some(mod => mod.crafted))
       return fail('Свойство от эссенции или сплава может быть только одно.');
+
     let affix = effect.affix ?? undefined;
     if (essence.upgrade) {
       item.rarity = 'rare';
@@ -132,12 +153,15 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
       const needed = affix && !room(item, affix) ? affix : undefined;
       if (forced && needed && forced !== needed)
         return fail('С этим оменом для нового свойства не освободится место.');
+
       const half = forced ?? needed;
       const removed = remove(item, random, mod => half === undefined || mod.affix === half);
       if (removed === undefined)
         return fail('Нечего заменить.');
+
       affix ??= removed.affix;
     }
+
     item.mods = item.mods.filter(mod => mod.group !== effect.group);
     const text = effect.text.replace('Strength, Dexterity or Intelligence', () => pick(['Strength', 'Dexterity', 'Intelligence'], random));
     item.mods.push({ affix, group: effect.group, text, ru: effect.ru, level: 0, tags: effect.tags, rolls: roll(text, random), crafted: true, ...essence.fractured ? { fractured: true } : {} });
@@ -150,19 +174,24 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
     const effect = effectIn(item, augment);
     if (effect === undefined)
       return fail('Это не вставить в такой предмет.');
+
     if (item.sockets.length === 0)
       return fail('Нет гнезда: сначала Artificer\'s Orb.');
+
     // Without a chosen socket only an empty one is filled: nothing is replaced unasked.
     const target = socket ?? item.sockets.indexOf(null);
     if (target < 0)
       return fail('Пустых гнёзд нет: нажми на то гнездо, вставку в котором заменить.');
+
     const old = item.sockets[target];
     if (old && isBound(old))
       return fail(`${old} не заменить: эта вставка остаётся в гнезде навсегда.`);
+
     item.sockets[target] = name;
     const rewritten = transform(data, item, name, random);
     if (rewritten)
       return done(`Вставлено в гнездо, свойств переписано: ${rewritten}.`);
+
     if (old)
       return done(`${old} уничтожена, вставлено новое.`);
 

@@ -1,10 +1,10 @@
+import { splitTerms } from '../mechanic-visuals.ts';
+
 import assert from 'node:assert/strict';
 import fsPromises from 'node:fs/promises';
 import test from 'node:test';
-
 import rules from '../data/mechanic-how-to.json' with { type: 'json' };
 import visuals from '../data/mechanic-visuals.json' with { type: 'json' };
-import { splitTerms } from '../mechanic-visuals.ts';
 
 
 test('all mechanics have an actual local graphic for every step', async () => {
@@ -13,6 +13,7 @@ test('all mechanics have an actual local graphic for every step', async () => {
   for (const [id, entry] of Object.entries(rules)) {
     const icons = visuals.steps[id as keyof typeof visuals.steps];
     assert.equal(icons.length, entry.steps.length, id);
+
     for (const path of icons)
       await fsPromises.access(new URL('../../../../public/' + path, import.meta.url));
   }
@@ -46,5 +47,6 @@ test('visual glossary and actual mirror art are local WebP assets with recorded 
     if (path.startsWith('farm-guides/how-to/'))
       assert.match(origins[path.replace('farm-guides/', '')] ?? '', /^https:\/\//u, path);
   }
+
   assert.deepEqual(Object.keys(visuals.mirrors).sort(), ['gold', 'neutral', 'purple', 'red', 'teal']);
 });

@@ -1,7 +1,8 @@
 // Проверка цепочки крафта. Своих правил здесь нет: шаги проходит движок эмулятора
 // (src/features/crafting/sim) много раз с разными бросками.
-import { apply, choose, forgeItems, maxQuality, presetItem, reveal, vialClasses } from '#features/crafting/sim/index.ts';
 import type { CraftData, Item, Random } from '#features/crafting/sim/index.ts';
+
+import { apply, choose, forgeItems, maxQuality, presetItem, reveal, vialClasses } from '#features/crafting/sim/index.ts';
 
 export type Step = { use: string; omens?: string[]; until?: string };
 export type Verdict = 'ok' | 'sometimes' | 'impossible' | 'unsupported' | 'skipped';
@@ -22,11 +23,13 @@ function run(data: CraftData, source: Item, step: Step, random: Random): Outcome
   const omens = step.omens ?? [];
   let item = source;
   const used: string[] = [];
+
   // «until: quality» повторяет валюту, пока качество не дойдёт до потолка.
   for (let tries = 0; tries < 30; tries++) {
     if (step.use === 'reveal') {
       const shown = reveal(data, item, omens, random);
       if (!shown.ok) return { item, failed: shown.message, used };
+
       used.push(...shown.used);
       item = choose(shown.item, Math.floor(random() * 3));
       // Вариантов бывает меньше трёх.
@@ -34,9 +37,11 @@ function run(data: CraftData, source: Item, step: Step, random: Random): Outcome
     } else {
       const result = strike(data, item, step.use, omens, random);
       if (!result.ok) return { item, failed: result.message, used };
+
       used.push(...result.used);
       item = result.item;
     }
+
     if (step.until !== 'quality' || item.quality >= maxQuality(item)) break;
   }
 
@@ -49,6 +54,7 @@ function strike(data: CraftData, item: Item, use: string, omens: string[], rando
   if (result.ok || (forgeItems[use] === undefined && vialClasses[use] === undefined)) return result;
 
   const order = item.mods.map((_, index) => ({ index, at: random() })).sort((a, b) => a.at - b.at);
+
   for (const { index } of order) {
     result = apply(data, item, use, omens, random, index);
     if (result.ok) break;
@@ -63,6 +69,7 @@ export function findBase(data: CraftData, name: string) {
   if (found) return found;
 
   const near = data.bases.filter((base) => base.name.toLowerCase().includes(wanted) || wanted.includes(base.cls.toLowerCase())).slice(0, 15);
+
   throw new Error(`Базы «${name}» нет. ${near.length ? `Похожие: ${near.map((base) => base.name).join(', ')}.` : 'Имя базы пиши как в игре, по-английски.'}`);
 }
 
@@ -77,6 +84,7 @@ export function checkCraft(data: CraftData, baseName: string, level: number, ste
     const reasons = new Set<string>();
     const used = new Set<string>();
     const passed: typeof items = [];
+
     for (const { item, random } of items) {
       const outcome = run(data, item, step, random);
       outcome.used.forEach((omen) => used.add(omen));
@@ -96,6 +104,7 @@ export function checkCraft(data: CraftData, baseName: string, level: number, ste
       reasons.add(`Омен не сработал на этом шаге (или эмулятор его не знает): ${idle.join(', ')}.`);
       if (verdict === 'ok') verdict = 'sometimes';
     }
+
     if (passed.length === 0) stopped = true;
     else items = passed;
 

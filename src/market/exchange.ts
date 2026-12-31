@@ -26,6 +26,7 @@ export function readMarkets(payload: unknown, league: string): { next: number, m
     throw new Error('Unexpected currency exchange response');
 
   const markets: HourMarket[] = [];
+
   for (const entry of payload.markets as unknown[]) {
     if (!isRecord(entry) || entry.league !== league)
       continue;
@@ -53,6 +54,7 @@ export function hourItems(markets: HourMarket[], keys: ReadonlyMap<string, strin
   });
 
   const rates = new Map([['Divine Orb', 1]]);
+
   for (const { a, b, x, y } of trades) {
     if (a === 'Divine Orb' && anchors.includes(b))
       rates.set(b, x / y);
@@ -86,6 +88,7 @@ export function hourItems(markets: HourMarket[], keys: ReadonlyMap<string, strin
 function typicalPrice(samples: [number, number][], units: number): number {
   const sorted = samples.toSorted(([, a], [, b]) => a - b);
   let seen = 0;
+
   for (const [count, price] of sorted) {
     seen += count;
     if (seen * 2 >= units)
@@ -97,6 +100,7 @@ function typicalPrice(samples: [number, number][], units: number): number {
 
 export function summarize(league: string, hours: ExchangeHour[]): Exchange {
   const samples = new Map<string, [number, number][]>();
+
   for (const { items } of hours) {
     for (const [key, [units, value]] of Object.entries(items)) {
       const list = samples.get(key) ?? [];

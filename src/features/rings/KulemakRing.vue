@@ -92,10 +92,10 @@ import type { Mod } from './kulemak.ts';
 
 import { computed, ref, shallowRef, watch } from 'vue';
 import { affinity, liches, model, mods, profiles } from './kulemak.ts';
+import { useRingStore } from './ring-store.ts';
 
 import RingImport from './RingImport.vue';
 import RingPrice from './RingPrice.vue';
-import { useRingStore } from './ring-store.ts';
 
 defineProps<{ icon: string, rates: ExchangeRates | undefined }>();
 const imported = shallowRef<Map<number, string[]>>();

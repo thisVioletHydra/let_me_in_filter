@@ -97,10 +97,10 @@ import { readItem } from '#app/router.ts';
 import { slug } from '#shared/catalog/slug.ts';
 import { expensiveBases, recipes, saveBases, selectedBases, topPrice } from './chance-preset.ts';
 import { itemLink } from '#shared/catalog/catalog-route.ts';
+import { uniqueSource } from '#shared/item/item-source.ts';
 
 import guideData from '#shared/data/unique-guide.json';
 import ChanceEvidence from './ChanceEvidence.vue';
-import { uniqueSource } from '#shared/item/item-source.ts';
 import CatalogPrice from '#shared/components/CatalogPrice.vue';
 import ItemSidebar from '#shared/item/ItemSidebar.vue';
 import PriceLine from '#shared/item/PriceLine.vue';

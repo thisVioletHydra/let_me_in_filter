@@ -6,10 +6,10 @@
 
 <script setup lang="ts">
 // A correction by hand, not a craft: by the right button on a line of the card, or a long press.
+import type { Mod } from './sim/index.ts';
+
 import { Trash2 } from 'lucide-vue-next';
 import { nextTick, onBeforeUnmount, ref, shallowRef, useTemplateRef } from 'vue';
-
-import type { Mod } from './sim/index.ts';
 
 const emit = defineEmits<{ remove: [mod: Mod] }>();
 const menu = useTemplateRef<HTMLElement>('menu');
@@ -52,6 +52,7 @@ const release = () => window.clearTimeout(timer);
 function press(event: PointerEvent, mod: Mod): void {
   if (event.pointerType !== 'touch')
     return;
+
   release();
   const { clientX, clientY } = event;
   timer = window.setTimeout(() => void open(mod, clientX, clientY), 500);

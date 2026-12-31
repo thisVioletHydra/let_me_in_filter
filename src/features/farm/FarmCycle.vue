@@ -117,6 +117,7 @@ function search(item?: Purchase, stats: string[] = [], anyTablet = false): strin
     stats: [{ type: 'and', filters: stats.map(id => ({ id })) }],
     filters,
   };
+
   return 'https://www.pathofexile.com/trade2/search/poe2/' + encodeURIComponent(league)
     + '?q=' + encodeURIComponent(JSON.stringify({ query, sort: { price: 'asc' } }));
 }

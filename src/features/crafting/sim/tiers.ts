@@ -1,16 +1,19 @@
 // Tier of a modifier on its item, numbered as the game does: T1 is the best there is for this base,
 // whether or not the item level lets it roll.
 import type { CraftData, PoolMod } from './data.ts';
-import { range } from './item.ts';
 import type { Item, Mod } from './item.ts';
+
+import { range } from './item.ts';
 import { textShape } from './weights.ts';
 
 type Tier = {
-  tier: number, of: number,
+  tier: number,
+  of: number,
   // Only the Genesis Tree gives it; the game writes «Tier 1» on any step of such a ladder.
   grown: boolean,
   // The best tier the item level allows, and the level the first tier asks for.
-  best: number | undefined, needs: number,
+  best: number | undefined,
+  needs: number,
   // What this tier rolls, one entry for each number of the line.
   ranges: string[],
   // Every tier of the ladder, the best first.

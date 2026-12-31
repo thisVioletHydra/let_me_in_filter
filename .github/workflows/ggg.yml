@@ -27,14 +27,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: "26"
       - name: Test session rotation offline
         run: node --test sh/ggg-upload.test.mjs
       - name: Restore the renewed key
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: .ggg-state
           key: ggg-state-${{ github.run_id }}-${{ github.run_attempt }}
@@ -51,7 +51,7 @@ jobs:
       # The old key stops working once renewed, so it is saved even when the upload fails.
       - name: Save the renewed key
         if: always() && hashFiles('.ggg-state') != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: .ggg-state
           key: ggg-state-${{ github.run_id }}-${{ github.run_attempt }}

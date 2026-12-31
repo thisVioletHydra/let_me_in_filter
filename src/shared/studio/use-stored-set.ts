@@ -19,10 +19,10 @@ function setup(key: string, initial: string[]) {
   function save(next: Set<string>): void {
     picked.value = next;
 
+    // Без хранилища отметки живут до закрытия вкладки.
     try {
       localStorage.setItem(key, JSON.stringify([...next]));
     } catch {
-      // Без хранилища отметки живут до закрытия вкладки.
     }
   }
 

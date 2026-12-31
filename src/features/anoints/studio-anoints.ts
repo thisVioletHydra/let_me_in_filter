@@ -19,7 +19,12 @@ async function download(url: string): Promise<Response> {
 
 function text(html: string): string {
   return html.replaceAll(/<br\s*\/?>/gu, '\n').replaceAll(/<[^>]+>/gu, '')
-    .replaceAll('&#39;', "'").replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&').trim();
+    .replaceAll('&#39;', "'")
+    .replaceAll('&quot;', '"')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&amp;', '&')
+    .trim();
 }
 
 // The page is a row of sections; each section is a grid of cards.
@@ -62,7 +67,10 @@ async function save(url: string): Promise<string> {
 }
 
 const [english, russian, amuletsEnglish, amuletsRussian] = await Promise.all([
-  page('us', 'Liquid_Emotions'), page('ru', 'Liquid_Emotions'), page('us', 'Amulets'), page('ru', 'Amulets'),
+  page('us', 'Liquid_Emotions'),
+  page('ru', 'Liquid_Emotions'),
+  page('us', 'Amulets'),
+  page('ru', 'Amulets'),
 ]);
 const russianCards = new Map([russian, amuletsRussian].flatMap((html) => sections(html).flatMap(({ cards }) => cards.map(card))).filter((entry) => entry.slug).map((entry) => [entry.slug, entry]));
 
@@ -79,6 +87,7 @@ function emotionNames(html: string): Map<string, { name: string, icon: string }>
 const names = emotionNames(english);
 const namesRussian = emotionNames(russian);
 const recipes = new Map<string, Card>();
+
 for (const section of sections(english).filter(({ title }) => title.includes('Passives'))) {
   for (const entry of section.cards.map(card)) {
     if (entry.mix.length === 3)
@@ -100,6 +109,7 @@ const data = {
   passives: [] as { name: string, ru: string, icon: string, stats: string[], statsRu: string[], mix: number[] }[],
   amulets: [] as { name: string, ru: string, icon: string, base?: string, mods: string[], modsRu: string[] }[],
 };
+
 for (const slug of emotions) {
   const entry = names.get(slug)!;
   data.emotions.push({ name: entry.name, ru: namesRussian.get(slug)?.name ?? '', icon: await save(entry.icon) });

@@ -95,8 +95,8 @@ import type { Mix, Passive } from './anoints.ts';
 
 import { ArrowLeft, Droplet, RotateCcw, Search } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
-
 import { amulets, categories, emotions, findPassives, inCategory, instilled } from './anoints.ts';
+
 import CatalogPrice from '#shared/components/CatalogPrice.vue';
 import SheetIcon from '#shared/components/SheetIcon.vue';
 import ModTerm from '#shared/components/ModTerm.vue';
@@ -135,6 +135,7 @@ const prices = computed(() => new Map(props.market?.quotes.map((quote) => [quote
 // Unknown if any of the three has no quote.
 function cost(indexes: number[]): number | undefined {
   let sum = 0;
+
   for (const index of indexes) {
     const price = prices.value.get(emotions[index].name);
     if (price === undefined)

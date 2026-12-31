@@ -23,12 +23,13 @@
 </template>
 
 <script setup lang="ts">
+import type { AugmentText } from '../peek/augment-words.ts';
+
 import { computed, inject, nextTick, shallowRef, useTemplateRef, watch } from 'vue';
 import { itemLines, itemUsage } from '../catalog/item-card.ts';
 import { itemInfo, itemInfoEn } from '../catalog/studio-item-info.ts';
 import { fits } from '#features/crafting/sim/data.ts';
 import { kindsRu, targetsRu } from '../peek/augment-words.ts';
-import type { AugmentText } from '../peek/augment-words.ts';
 import { itemContextKey } from '../peek/item-context.ts';
 import { englishName } from '../peek/item-names.ts';
 import { peek, peekId } from '../peek/item-peek.ts';

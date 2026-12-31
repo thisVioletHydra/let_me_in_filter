@@ -27,16 +27,19 @@
 // What was thrown and what came of it, and what that cost.
 import { History } from 'lucide-vue-next';
 import { computed } from 'vue';
+import { amount } from '#market/cost.ts';
 
 import LevelChart from '#features/level/LevelChart.vue';
 import Money from '#shared/components/Money.vue';
 import TradeMark from '#shared/components/TradeMark.vue';
-import { amount } from '#market/cost.ts';
 
 const props = defineProps<{
   log: { name: string, total: number, got?: string }[],
   bill: { total: number, rows: { name: string, count: number, cost: number | undefined }[], date: string, link: string },
-  source: { label: string, url: string } | undefined, note: string | undefined, roomy: boolean, spriteFor: (name: string) => string | undefined,
+  source: { label: string, url: string } | undefined,
+  note: string | undefined,
+  roomy: boolean,
+  spriteFor: (name: string) => string | undefined,
 }>();
 const price = defineModel<number | undefined>('price');
 // Newest first; omens are part of the throw they rode on.

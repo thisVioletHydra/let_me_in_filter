@@ -1,10 +1,11 @@
 // An item copied from the trade site or from the game (Ctrl+C) read back into an emulator item.
-import { markMod, marksFor } from './blood.ts';
 import type { Augment, Base, CraftData, PoolMod } from './data.ts';
+import type { Item, Mod } from './item.ts';
+
+import { markMod, marksFor } from './blood.ts';
 import { augmentEffect } from './data.ts';
 import { socketLimit } from './gear.ts';
 import { affixLimit, amplifies, maxQuality, range } from './item.ts';
-import type { Item, Mod } from './item.ts';
 import { readOrigins } from './origin.ts';
 import { parseUnique } from './paste-unique.ts';
 import { cutBlocks, implicitTaker, isLabel, plainLine, readBlocks, shapeOf } from './paste-blocks.ts';
@@ -36,6 +37,7 @@ function read(data: CraftData, lines: string[]): { read: Line[], skipped: string
   const found: Line[] = [];
   const skipped: string[] = [];
   let afterBonded = false;
+
   for (const raw of lines) {
     const mark = /\((rune|implicit|enchant|desecrated|fractured|crafted)\)$/iu.exec(raw)?.[1]?.toLowerCase() ?? '';
     const text = plainLine(raw).replace(/\s*\((?:rune|implicit|enchant|desecrated|fractured|crafted)\)$/iu, '').replace(/(\d)\(-?[\d.]+-[\d.]+\)/gu, '$1');
@@ -88,6 +90,7 @@ function solve(wanted: { shape: string, values: number[] }[], pool: Candidate[],
   const options = pool.filter(entry => entry.parts.some(part => part.shape === open.shape)
     && !chosen.some(other => other.mod.group === entry.mod.group)
     && chosen.filter(other => other.mod.affix === entry.mod.affix).length < affixLimit({ base, rarity: 'rare' }, entry.mod.affix));
+
   for (const option of options) {
     const found = solve(wanted, pool, [...chosen, option], base);
     if (found)
@@ -127,6 +130,7 @@ function unamplified(data: CraftData, lines: Line[], base: Base): Line[] {
   return lines.map((line) => {
     if (implicits.take(line.text))
       return line;
+
     const tags = [...data.mods, ...data.grown].filter(mod => mod.text.split('\n').some(text => shapeOf(text) === shapeOf(line.text))).flatMap(mod => mod.tags);
     const factor = found.reduce((total, entry) => tags.includes(entry.kind) && line.mark !== 'implicit' && !amplifies(line.text) ? total * entry.factor : total, 1);
 
@@ -142,11 +146,13 @@ function explicit(data: CraftData, base: Base, level: number, lines: Line[]): { 
   const pool = [...rolls.sort((a, b) => Number(a.abyss ?? false) - Number(b.abyss ?? false) || b.level - a.level), ...grown.sort((a, b) => b.level - a.level)].map(mod => ({ mod, parts: partsOf(mod) }));
   // An alloy or essence line is nowhere among the rolled ones: tried only for a line nothing else gives.
   const given = new Set(pool.flatMap(entry => entry.parts.map(part => part.shape)));
+
   for (const effect of data.essences.flatMap(essence => essence.effects)) {
     const mod = effect.affix === null ? undefined : { ...effect, affix: effect.affix, level: 0, spawn: [], crafted: true };
     if (mod && !partsOf(mod).some(part => given.has(part.shape)))
       pool.push({ mod, parts: partsOf(mod) });
   }
+
   const have = new Set(lines.map(line => shapeOf(line.text)));
   const usable = pool.filter(entry => entry.parts.every(part => have.has(part.shape)));
   const unknown: string[] = [];
@@ -158,11 +164,13 @@ function explicit(data: CraftData, base: Base, level: number, lines: Line[]): { 
 
     return known;
   });
+
   // A line nothing can reach is set aside, the rest is read without it.
   for (;;) {
     const found = solve(wanted, usable, [], base);
     if (found)
       return { mods: rolled(found, wanted), unknown };
+
     const reachable = wanted.findIndex(line => !solve([line], usable.filter(entry => entry.parts.length === 1), [], base));
     unknown.push(...wanted.splice(Math.max(0, reachable), 1).map(line => line.text));
   }
@@ -198,22 +206,27 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
   const seen = new Set<string>();
   const beforeBonded = all.some(line => line.bonded);
   const implicits = implicitTaker(base);
+
   for (const line of all) {
     if (line.bonded) {
       skipped.push(line.text);
       continue;
     }
+
     // A marked line says itself what it is; an unmarked copy puts the implicit first.
     if (line.mark === 'implicit') {
       implicits.take(line.text);
       continue;
     }
+
     if (line.mark === '' && implicits.take(line.text))
       continue;
+
     if (line.mark === 'enchant') {
       enchant = line.text;
       continue;
     }
+
     const augments = line.mark === 'rune' || line.mark === '' ? fits(line) : [];
     // The site lists rune lines above the «Bonded» ones; without them a line is a rune when no modifier reads it.
     const rune = augments.length && (line.mark === 'rune' || (beforeBonded ? !line.afterBonded : explicit(data, base, level, [line]).mods.length === 0));
@@ -221,11 +234,13 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
       sockets.push(...augments.map(augment => augment.name));
       continue;
     }
+
     // A line said twice is the total repeated under the item.
     if (seen.has(line.text)) {
       skipped.push(line.text);
       continue;
     }
+
     seen.add(line.text);
     rest.push(line);
   }
@@ -244,14 +259,17 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
   });
   const found = explicit(data, base, level, plain);
   found.mods.push(...marks);
+
   for (const line of rest) {
     const shape = shapeOf(line.text);
     const mod = found.mods.find(entry => entry.text.split('\n').some(text => shapeOf(text) === shape));
     if (mod && line.mark === 'fractured')
       mod.fractured = true;
+
     if (mod && line.mark === 'desecrated')
       mod.desecrated = true;
   }
+
   const named = readBlocks(data, base, blocks);
   found.mods.push(...named.mods);
   unknown.push(...found.unknown, ...named.unknown);

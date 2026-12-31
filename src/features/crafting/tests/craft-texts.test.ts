@@ -17,6 +17,7 @@ function strings(value: unknown, found: string[] = []): string[] {
 
 void nodeTest('no text of the craft database carries a code or a placeholder', async () => {
   const folder = 'src/features/crafting/data';
+
   for (const file of (await fsPromises.readdir(folder)).filter(name => name.endsWith('.json'))) {
     const texts = strings(JSON.parse(await fsPromises.readFile(`${folder}/${file}`, 'utf8')));
     assert.deepEqual(texts.filter(text => broken.test(text) && !text.startsWith('http')), [], file);

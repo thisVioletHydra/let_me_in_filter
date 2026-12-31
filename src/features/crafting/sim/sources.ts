@@ -1,13 +1,18 @@
 // How many of the remaining steps could still put a wanted line on the item, by the rules alone, without dice.
-import { fits } from './data.ts';
 import type { Affix, CraftData, PoolMod } from './data.ts';
-import { best, matches } from './goal.ts';
 import type { Goal, GoalStep } from './goal.ts';
 import type { Item } from './item.ts';
 
+import { fits } from './data.ts';
+import { best, matches } from './goal.ts';
+
 const orbs = /(?:Orb of Transmutation|Orb of Augmentation|Regal Orb|Exalted Orb|Orb of Alchemy|Chaos Orb)$/u;
 const levels: Record<string, [number, number]> = {
-  'Orb of Transmutation': [44, 70], 'Orb of Augmentation': [44, 70], 'Regal Orb': [35, 50], 'Exalted Orb': [35, 50], 'Chaos Orb': [35, 50],
+  'Orb of Transmutation': [44, 70],
+  'Orb of Augmentation': [44, 70],
+  'Regal Orb': [35, 50],
+  'Exalted Orb': [35, 50],
+  'Chaos Orb': [35, 50],
 };
 
 function minimum(use: string): number {
@@ -40,6 +45,7 @@ function supplies(data: CraftData, item: Item, step: GoalStep, goal: Goal): numb
   const hidden = item.mods.find(mod => mod.hidden);
   if (step.use === 'reveal')
     return hidden && rolls(data, item, goal, { affix: hidden.affix, floor: hidden.level, abyss: true, limit: 4 }) ? 1 : 0;
+
   if (orbs.test(step.use)) {
     // Chaos takes one off first, so a full side does not stop it.
     const limit = step.use.endsWith('Chaos Orb') ? 4 : /Transmutation|Augmentation/u.test(step.use) ? 1 : 3;
@@ -47,8 +53,10 @@ function supplies(data: CraftData, item: Item, step: GoalStep, goal: Goal): numb
 
     return found ? omens.includes('Omen of Greater Exaltation') || step.use === 'Orb of Alchemy' ? 2 : 1 : 0;
   }
+
   if (/(?:Jawbone|Rib|Collarbone)$/u.test(step.use))
     return rolls(data, item, goal, { affix: forced(omens, 'Necromancy'), floor: step.use.startsWith('Ancient') ? 40 : 0, abyss: true, limit: 3 }) ? 1 : 0;
+
   const effect = data.essences.find(entry => entry.name === step.use)?.effects.find(entry => fits(entry.on, item.base.cls));
 
   return effect && (goal.affix === undefined || effect.affix === goal.affix) && matches(best(effect), goal) ? 1 : 0;

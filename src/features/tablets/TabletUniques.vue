@@ -42,11 +42,12 @@ import { ChevronDown, ChevronUp, Mountain, Skull, Zap } from 'lucide-vue-next';
 import { reactive } from 'vue';
 import { league, items } from '#shared/data/uniques.json';
 import { iconSources, nextIcon } from '#shared/catalog/unique-art.ts';
+import { uniquePeek } from '#shared/peek/unique-peek.ts';
+import { statIcon } from './stat-icon.ts';
+
 import CatalogPrice from '#shared/components/CatalogPrice.vue';
 import ModTerm from '#shared/components/ModTerm.vue';
 import TradeMark from '#shared/components/TradeMark.vue';
-import { uniquePeek } from '#shared/peek/unique-peek.ts';
-import { statIcon } from './stat-icon.ts';
 
 defineProps<{ rates: ExchangeRates | undefined }>();
 

@@ -17,9 +17,9 @@
 <script setup lang="ts">
 // What the last action did, written on the item where the eyes already are. With omens it reads
 // as a sum: orb + omens → what came of it. A lost craft takes the same place, larger.
-import { Trash2 } from 'lucide-vue-next';
-
 import type { Outcome } from './omen-feedback.ts';
+
+import { Trash2 } from 'lucide-vue-next';
 
 defineProps<{ message: string, ok: boolean, lost: string | undefined, outcome: Outcome | undefined, spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ trash: [] }>();

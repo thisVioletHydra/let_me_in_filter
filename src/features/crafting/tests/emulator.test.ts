@@ -1,15 +1,17 @@
-import assert from 'node:assert/strict';
-import nodeTest from 'node:test';
-import data from '../data/craft-sim.json' with { type: 'json' };
 import type { CraftData } from '../sim/data.ts';
-import { brick } from '../sim/goal.ts';
 import type { GoalStep, Plan as Recipe } from '../sim/goal.ts';
+
+import { brick } from '../sim/goal.ts';
 import { apply } from '../sim/engine.ts';
 import { presetItem } from '../sim/presets.ts';
 import { choose, reveal } from '../sim/reveal.ts';
 import { vialRefusal } from '../sim/blood.ts';
 import { forgeRefusal } from '../sim/forge.ts';
 import { maxQuality, newItem } from '../sim/item.ts';
+
+import assert from 'node:assert/strict';
+import nodeTest from 'node:test';
+import data from '../data/craft-sim.json' with { type: 'json' };
 import presets from '../data/craft-presets.json' with { type: 'json' };
 
 type Preset = { title: string, base: string, level: number, magicMod?: string, steps: { use: string, omens?: string[], until?: string }[] };
@@ -24,8 +26,10 @@ function seeded(seed: number): () => number {
 void nodeTest('a Breach Ring takes catalysts up to 40% quality', () => {
   let item = newItem(base('Breach Ring'), 82);
   assert.equal(maxQuality(item), 40);
+
   for (let turn = 0; turn < 8; turn++)
     item = apply(sim, item, 'Flesh Catalyst').item;
+
   assert.equal(item.quality, 40);
   assert.equal(apply(sim, item, 'Flesh Catalyst').ok, false);
 });
@@ -44,6 +48,7 @@ void nodeTest('every preset can be walked to the end', () => {
     for (let seed = 1; seed <= 200; seed++) {
       const random = seeded(seed * 7919);
       let item = presetItem(sim, base(preset.base), preset);
+
       for (const step of preset.steps) {
         for (let tries = 0; ; tries++) {
           if (step.use === 'reveal') {
@@ -53,11 +58,14 @@ void nodeTest('every preset can be walked to the end', () => {
             assert.ok(result.ok, `${preset.title}, ${step.use}: ${result.message}`);
             item = result.item;
           }
+
           if (step.until !== 'quality' || item.quality >= maxQuality(item))
             break;
+
           assert.ok(tries < 20);
         }
       }
+
       assert.ok(!item.mods.some(mod => mod.hidden));
       assert.ok(item.mods.filter(mod => mod.affix === 'p').length <= 3 && item.mods.filter(mod => mod.affix === 's').length <= 3);
     }
@@ -68,6 +76,7 @@ void nodeTest('every preset can be walked to the end', () => {
 void nodeTest('every preset goal can be reached', () => {
   for (const preset of presets as (Preset & Recipe)[]) {
     let wins = 0;
+
     for (let seed = 1; seed <= 20_000 && wins === 0; seed++) {
       const random = seeded(seed * 104_729);
       let item = presetItem(sim, base(preset.base), preset);
@@ -82,11 +91,14 @@ void nodeTest('every preset goal can be reached', () => {
           do item = apply(sim, item, step.use, step.omens ?? [], random).item;
           while (step.until === 'quality' && item.quality < maxQuality(item));
         }
+
         done++;
       }
+
       if (done === preset.steps.length && brick(sim, item, preset, done, random) === undefined)
         wins++;
     }
+
     assert.ok(wins > 0, preset.title);
   }
 });
@@ -113,8 +125,10 @@ void nodeTest('a fractured item refuses every gold, oil and vial, and says why b
   const ring = base('Lazuli Ring');
   const mod = { affix: 's' as const, group: 'x', text: '20% increased Cast Speed', level: 1, tags: [], rolls: [] };
   const item = { ...newItem(ring, 80), rarity: 'rare' as const, mods: [{ ...mod, affix: 'p' as const, fractured: true }, mod] };
+
   for (const name of ['Vermilion Gold', 'Auric Gold', 'Eternal Gold', 'Sanguar Oil'])
     assert.match(forgeRefusal(item, name)!, /расколот|уровня/u, name);
+
   assert.match(vialRefusal(item, 'Bloodvial of Rithva')!, /расколот/u);
   assert.equal(forgeRefusal({ ...item, mods: [mod] }, 'Eternal Gold'), undefined);
 });

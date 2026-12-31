@@ -26,6 +26,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
+
 import data from './data/atlas-masters.json';
 
 type Setup = { talents: string[], note?: string, ours?: boolean, source?: { title: string, url: string } };

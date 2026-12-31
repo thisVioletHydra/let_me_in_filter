@@ -1,16 +1,18 @@
 // What the emulator offers on an item of this class. A shelf lists what fits; the rest is «hidden»: the
 // search still finds it and says what it is for. The league's currency is always listed whole.
 // Omens and bones live in the side column.
-import consumables from '../data/craft-consumables.json' with { type: 'json' };
-import { augmentEffect, fits, jewellery } from './data.ts';
 import type { CraftData } from './data.ts';
+import type { Item } from './item.ts';
+
+import { augmentEffect, fits, jewellery } from './data.ts';
 import { vialClasses } from './blood.ts';
 import { forgeItems, rawBloodstone } from './forge.ts';
 import { catalysts } from './item.ts';
 import { bones as boneKinds, infusers, qualityCurrency } from './materials.ts';
 import { socketLimit } from './gear.ts';
-import type { Item } from './item.ts';
 import { effectIn } from './unique.ts';
+
+import consumables from '../data/craft-consumables.json' with { type: 'json' };
 
 const qualityNames = [...Object.keys(qualityCurrency), ...Object.keys(infusers)];
 const { orbs, orbsSingle: single } = consumables;
@@ -80,8 +82,10 @@ function forUnique(shelves: Shelf[], data: CraftData, item: Item): Shelf[] {
   return shelves.map(({ name, list }) => {
     if (name === 'Сферы')
       return { name, list: list.filter(entry => !item.corrupted && uniqueOrbs.includes(entry)) };
+
     if (name === 'Качество')
       return { name, list: item.corrupted ? [] : list };
+
     if (socketNames.includes(name))
       return { name, list: data.augments.filter(entry => item.sockets.length > 0 && effectIn(item, augments.get(entry.name))).map(entry => entry.name).filter(entry => socketKinds.find(group => group.name === name)!.kinds.includes(augments.get(entry)!.kind)) };
 

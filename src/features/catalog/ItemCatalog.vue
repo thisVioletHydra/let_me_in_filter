@@ -99,6 +99,7 @@ import type { Rule } from '#filter/core/studio.ts';
 import type { TierItem } from '#market/price-tiers.ts';
 import type { useRuleLibrary } from '#shared/studio/use-rule-library.ts';
 import type { CatalogItem } from '#shared/catalog/catalog.ts';
+
 import { ChevronLeft, Clock3, Gem, LayoutGrid, List, Search, Star, X } from 'lucide-vue-next';
 import { defineAsyncComponent, computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue';
 import { marketGroup } from '#filter/core/studio.ts';
@@ -115,8 +116,8 @@ import { useShown } from '#shared/use-shown.ts';
 import { readItem, router } from '#app/router.ts';
 import { viewPath } from '#shared/catalog/catalog-route.ts';
 import { useLinkedItem } from './use-linked-item.ts';
-
 import { english } from '#i18n/locale.ts';
+
 import CatalogPrice from '#shared/components/CatalogPrice.vue';
 import CatalogShelf from './CatalogShelf.vue';
 import HomePage from '#features/home/HomePage.vue';
@@ -365,7 +366,6 @@ function navigate(event: KeyboardEvent): void {
 
 const sections = useTemplateRef<HTMLDialogElement>('sections');
 const inDialog = ref(false);
-
 async function showSections(): Promise<void> {
   inDialog.value = true;
   await nextTick();

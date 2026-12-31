@@ -22,10 +22,10 @@
 
 <script setup lang="ts">
 import { computed, inject } from 'vue';
-import combos from './data/temple-combos.json';
-
-import CatalogPrice from '#shared/components/CatalogPrice.vue';
 import { itemContextKey } from '#shared/peek/item-context.ts';
+
+import combos from './data/temple-combos.json';
+import CatalogPrice from '#shared/components/CatalogPrice.vue';
 import ItemText from '#shared/components/ItemText.vue';
 import ModTerm from '#shared/components/ModTerm.vue';
 

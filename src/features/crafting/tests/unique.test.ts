@@ -1,7 +1,7 @@
+import { apply, craftData as data, modText, parseItem, shelf } from '../sim/index.ts';
+
 import assert from 'node:assert/strict';
 import nodeTest from 'node:test';
-
-import { apply, craftData as data, modText, parseItem, shelf } from '../sim/index.ts';
 
 const splendour = `Item Class: Body Armours
 Rarity: Unique
@@ -88,6 +88,7 @@ void nodeTest('a unique from the trade site takes a Divine Orb and stays unique 
   assert.equal(item.mods.length, 1);
   assert.equal(apply(data, item, 'Exalted Orb').ok, false);
   assert.equal(apply(data, item, 'Divine Orb').ok, true);
+
   for (let seed = 0; seed < 8; seed++) {
     const result = apply(data, item, 'Vaal Orb', [], () => seed / 8);
     assert.equal(result.item.rarity, 'unique');

@@ -61,10 +61,10 @@
 </template>
 
 <script setup lang="ts">
-import { storeToRefs } from 'pinia';
 import type { Rule } from '#filter/core/studio.ts';
 import type { ChangedRule } from './map-changes.ts';
 
+import { storeToRefs } from 'pinia';
 import { Search } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef } from 'vue';
 import { command, conditions, rulePool, tags } from '#filter/core/studio.ts';

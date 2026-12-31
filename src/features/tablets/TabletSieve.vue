@@ -13,10 +13,10 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { statName } from './stat-name.ts';
 
 import data from './data/tablet-mods.json';
 import ModTerm from '#shared/components/ModTerm.vue';
-import { statName } from './stat-name.ts';
 
 // An empty type means all tablets: the sheet ranks each type separately.
 const { type } = defineProps<{ type: string }>();

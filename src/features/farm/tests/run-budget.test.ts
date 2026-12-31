@@ -1,6 +1,7 @@
+import { netPerHour } from '../run-budget.ts';
+
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { netPerHour } from '../run-budget.ts';
 
 test('net per hour uses realized revenue less the full cost and all elapsed time', () => {
   assert.equal(netPerHour(8, 3, 120), 2.5);

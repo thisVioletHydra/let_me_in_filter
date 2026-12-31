@@ -28,9 +28,9 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { useStoredSet } from '#shared/studio/use-stored-set.ts';
 
 import data from './data/campaign-rewards.json';
-import { useStoredSet } from '#shared/studio/use-stored-set.ts';
 import ModTerm from '#shared/components/ModTerm.vue';
 
 const emit = defineEmits<{ back: [] }>();

@@ -1,6 +1,7 @@
 // Переводит готовый текст на странице, чтобы у русских и английских экранов был один код.
 // Словари: ui.json, words.json, game-words.json и patterns.ts; что осталось без перевода, показывает pnpm check:smoke.
 import { patterns } from './patterns.ts';
+
 import ui from './ui.json';
 
 // Числа в ключах заменены на #, чтобы одна строка покрывала любые цены и значения.
@@ -79,6 +80,7 @@ function tree(root: Node): void {
     return;
 
   element(root);
+
   for (const child of root.childNodes)
     tree(child);
 }
@@ -86,6 +88,7 @@ function tree(root: Node): void {
 // Словари грузятся только в английской версии и до первого экрана, чтобы тексты не мигали.
 export async function loadWords(): Promise<void> {
   const loaded = await Promise.all([import('./game-words.json'), import('./words.json')]);
+
   for (const file of loaded) {
     for (const [russian, value] of Object.entries(file.default))
       words.set(russian, value);

@@ -13,10 +13,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-
-import { itemStats } from './sim/index.ts';
 import type { CraftData, Item } from './sim/index.ts';
+
+import { computed } from 'vue';
+import { itemStats } from './sim/index.ts';
+
 import ModTerm from '#shared/components/ModTerm.vue';
 
 const props = defineProps<{ data: CraftData, item: Item }>();

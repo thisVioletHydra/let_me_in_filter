@@ -35,6 +35,7 @@ test('the choice of craft bases is written into the filter and can be taken back
 test('the list of earnings puts the best recipe first and covers every base of the filter', () => {
   assert.deepEqual(earnings.map(row => row.net), earnings.map(row => row.net).sort((a, b) => b - a));
   assert.equal(earnings[0].base, 'Siphoning Wand');
+
   for (const base of filterBases.filter(name => !unpricedBases.includes(name)))
     assert.ok(earnings.some(row => row.base === base), base);
 });

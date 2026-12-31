@@ -1,16 +1,17 @@
-import assert from 'node:assert/strict';
-import nodeTest from 'node:test';
-
-import json from '../data/craft-sim.json' with { type: 'json' };
-import weights from '../data/craft-weights.json' with { type: 'json' };
 import type { CraftData } from '../sim/data.ts';
+import type { Pasted } from '../sim/paste.ts';
+
 import { apply } from '../sim/engine.ts';
 import { implicitText, modText, newItem, pool } from '../sim/item.ts';
 import { tierOf } from '../sim/tiers.ts';
 import { parseItem } from '../sim/paste.ts';
-import type { Pasted } from '../sim/paste.ts';
 import { reveal } from '../sim/reveal.ts';
 import { itemStats } from '../sim/stats.ts';
+
+import assert from 'node:assert/strict';
+import nodeTest from 'node:test';
+import json from '../data/craft-sim.json' with { type: 'json' };
+import weights from '../data/craft-weights.json' with { type: 'json' };
 
 const data = { ...json, weights: weights.pages } as unknown as CraftData;
 // The owner's example, copied from the trade site.
@@ -166,8 +167,10 @@ const spiral = [
 
 void nodeTest('the ring is read before the mark, with it and after the bench', () => {
   const [before, marked, done] = spiral.map(text => parseItem(data, text) as Pasted);
+
   for (const found of [before!, marked!, done!])
     assert.deepEqual([found.unknown, found.item.mods.length], [[], 5]);
+
   assert.ok(before!.item.mods.some(mod => mod.desecrated));
   const at = marked!.item.mods.findIndex(mod => mod.forge === 'Greater Forgemark');
   assert.equal(marked!.item.mods[at]!.affix, 'p');

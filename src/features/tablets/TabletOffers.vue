@@ -45,6 +45,7 @@
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Info } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { displayPrice, offers, stashQuery } from './tablet-offers.ts';
+import { statIcon } from './stat-icon.ts';
 
 import icons from '#shared/data/extra-icons.json';
 import data from './data/tablet-mods.json';
@@ -52,7 +53,6 @@ import snapshot from './data/tablet-offers.json';
 import ModTerm from '#shared/components/ModTerm.vue';
 import RegexField from '#shared/components/RegexField.vue';
 import TradeMark from '#shared/components/TradeMark.vue';
-import { statIcon } from './stat-icon.ts';
 
 const names = new Map(data.types.map(type => [type.item, type.name]));
 const counts = ['Все', '1 мод', '2 мода'];

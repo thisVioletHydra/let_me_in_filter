@@ -16,6 +16,7 @@
 
 <script setup lang="ts">
 import { ChevronRight, ExternalLink } from 'lucide-vue-next';
+
 import notes from './data/farm-notes.json';
 import MechanicHowTo from './MechanicHowTo.vue';
 

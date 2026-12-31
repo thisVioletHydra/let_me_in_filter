@@ -1,7 +1,8 @@
 // The currency on the cursor behaves as in the game: one throw and the hand is free,
 // with Shift held it stays for the next throw until Shift is let go.
-import { onBeforeUnmount, onMounted, shallowRef } from 'vue';
 import type { Ref } from 'vue';
+
+import { onBeforeUnmount, onMounted, shallowRef } from 'vue';
 
 export function useCursorHold(held: Ref<string>): (keep: boolean) => void {
   let kept = false;
@@ -10,10 +11,12 @@ export function useCursorHold(held: Ref<string>): (keep: boolean) => void {
     if (keep === false)
       held.value = '';
   }
+
   function letGo(event: KeyboardEvent): void {
     if (event.key === 'Shift' && kept)
       thrown(false);
   }
+
   onMounted(() => window.addEventListener('keyup', letGo));
   onBeforeUnmount(() => window.removeEventListener('keyup', letGo));
 

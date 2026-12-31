@@ -1,13 +1,14 @@
 // A vial or a forgemark asks which modifier to give up: the line of the card answers.
 import type { Ref, ShallowRef } from 'vue';
+import type { CraftData, Item, Mod } from './sim/index.ts';
 
 import { forgeItems, forgeRefusal, marksFor, vialClasses, vialRefusal } from './sim/index.ts';
-import type { CraftData, Item, Mod } from './sim/index.ts';
 
 export function useVialPick(held: Ref<string>, item: ShallowRef<Item>, use: (name: string, keep: boolean, target: number) => void) {
   return (event: MouseEvent, mod: Mod): void => {
     if (vialClasses[held.value] === undefined && forgeItems[held.value] === undefined)
       return;
+
     event.stopPropagation();
     use(held.value, event.shiftKey, item.value.mods.indexOf(mod));
   };
@@ -17,6 +18,7 @@ export function useVialPick(held: Ref<string>, item: ShallowRef<Item>, use: (nam
 export function takesLine(held: string, item: Item, mod: Mod): boolean {
   if (mod.forge !== undefined)
     return false;
+
   if (forgeItems[held])
     return forgeRefusal(item, held) === undefined;
 

@@ -55,6 +55,7 @@ const copyState = ref<'idle' | 'copied' | 'error'>('idle');
 
 function position(): void {
   if (!trigger.value || !card.value) return;
+
   const rect = trigger.value.getBoundingClientRect();
   const width = Math.min(360, window.innerWidth - 24);
   const height = card.value.offsetHeight || 230;

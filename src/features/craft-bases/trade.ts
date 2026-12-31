@@ -43,6 +43,7 @@ export function craftTrade(base: TradeBase, league: string, white: boolean, fini
       misc_filters: { filters: { corrupted: { option: 'false' }, mirrored: { option: 'false' } } },
     },
   };
+
   return 'https://www.pathofexile.com/trade2/search/poe2/' + encodeURIComponent(league)
     + '?q=' + encodeURIComponent(JSON.stringify({ query, sort: { price: 'asc' } }));
 }

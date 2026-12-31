@@ -170,6 +170,7 @@ const physRoute = computed(() => phys.value ? physTree(phys.value) : undefined);
 // У этих баз нет других рецептов, поэтому дерево занимает всю страницу.
 const special = computed(() => {
   if (current.value === crossbow.base) return craftTrees[0];
+
   if (current.value === khanda.base) return khandaTree;
 
   return bases.some(row => row.base === current.value) ? undefined : physRoute.value;
@@ -181,6 +182,7 @@ const active = computed(() => bases.find(row => row.base === current.value) ?? b
 const single = computed(() => targets.find(row => row.base === current.value) ?? essenceCrafts.find(row => row.name === current.value));
 const item = computed(() => {
   if (current.value === khanda.base) return khanda;
+
   if (special.value) return phys.value ?? crossbow;
 
   return targets.find(row => row.base === current.value) ?? active.value;

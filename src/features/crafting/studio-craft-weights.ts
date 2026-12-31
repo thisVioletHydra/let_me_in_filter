@@ -1,6 +1,7 @@
 // `pnpm studio:craft-weights` refreshes the approximate modifier weights from PoE2DB after a patch.
 // PoE2DB content is CC BY-NC-SA 3.0, and the written file keeps that licence.
 import type { CraftData } from './sim/data.ts';
+
 import { weightKey, weightPage } from './sim/weights.ts';
 
 import fsPromises from 'node:fs/promises';

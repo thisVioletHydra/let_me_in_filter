@@ -46,9 +46,9 @@
 <script setup lang="ts">
 import { Castle } from 'lucide-vue-next';
 import { inject } from 'vue';
+import { itemContextKey } from '#shared/peek/item-context.ts';
 
 import CatalogPrice from '#shared/components/CatalogPrice.vue';
-import { itemContextKey } from '#shared/peek/item-context.ts';
 import ItemText from '#shared/components/ItemText.vue';
 import ModTerm from '#shared/components/ModTerm.vue';
 

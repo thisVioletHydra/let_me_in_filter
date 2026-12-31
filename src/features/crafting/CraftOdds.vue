@@ -25,9 +25,10 @@
 </template>
 
 <script setup lang="ts">
+import type { CraftData, CraftWeights } from './sim/index.ts';
+
 import { computed, ref, shallowRef, watch } from 'vue';
 import { shares } from './sim/index.ts';
-import type { CraftData, CraftWeights } from './sim/index.ts';
 
 import ModTerm from '#shared/components/ModTerm.vue';
 

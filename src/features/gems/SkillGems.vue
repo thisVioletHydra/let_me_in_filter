@@ -53,15 +53,16 @@
 </template>
 
 <script setup lang="ts">
+import type { GemKind, GemPrice, GemRow } from './gem-prices.ts';
+
 import { useQuery } from '@tanstack/vue-query';
 import { marketQuery } from '#app/queries.ts';
 import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, Flame, ThumbsUp, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
-
 import { approximatePrice, roundShort } from '#shared/studio/approximate-price.ts';
-import meta from './data/gem-meta.json';
 import { gemBase, gemDate, gemLiked, gemSellers, gemTimes, gemTrade, gemVariants, gemWanted, topGems } from './gem-prices.ts';
-import type { GemKind, GemPrice, GemRow } from './gem-prices.ts';
+
+import meta from './data/gem-meta.json';
 import SheetIcon from '#shared/components/SheetIcon.vue';
 import ModTerm from '#shared/components/ModTerm.vue';
 import Money from '#shared/components/Money.vue';
@@ -77,6 +78,7 @@ const price = (offer: GemPrice) => approximatePrice(gemTimes(offer, kind.value),
 const main = (row: GemRow) => gemTimes(row.main!, kind.value);
 const demand = (row: GemRow) => {
   if (main(row) >= gemWanted) return { title: 'Все хотят', range: `от ×${gemWanted}`, icon: Flame, tone: 'hot' };
+
   if (main(row) >= gemLiked) return { title: 'Хорошо берут', range: `×${gemLiked}–${gemWanted}`, icon: ThumbsUp, tone: 'good' };
 
   return { title: 'Мусор', range: `меньше ×${gemLiked}`, icon: Trash2, tone: 'junk' };
@@ -100,6 +102,7 @@ const list = computed(() => {
 
   return [...rows.value].sort((a, b) => {
     if (by === 'name') return sign * a.name.localeCompare(b.name);
+
     if (!a[by] || !b[by]) return Number(!a[by]) - Number(!b[by]);
 
     return sign * (a[by].amount - b[by].amount);

@@ -40,13 +40,13 @@
 
 <script setup lang="ts">
 // The currency beside the card. A small window has tabs, a large one shows every group at once.
+import type { Shelf } from './sim/index.ts';
+
 import { Gem, Search } from 'lucide-vue-next';
 import { computed } from 'vue';
-
 import { essenceFolders, qualityFolders } from './essence-folders.ts';
 import { socketNames } from './sim/index.ts';
 import { slideTab as vSlideTab } from './slide-tab.ts';
-import type { Shelf } from './sim/index.ts';
 
 
 const props = defineProps<{ marks?: { en: string, ru: string }[], part?: 'main' | 'sockets', cls: string, shelves: Shelf[], extra: Shelf, roomy: boolean, held: string, wanted: string[], spriteFor: (name: string) => string | undefined }>();
@@ -93,6 +93,7 @@ const sections = computed(() => {
     // A large window puts the socketables on the other side of the card.
     return split.filter(section => (section.kind === 'named') !== (props.part === 'sockets'));
   }
+
   // The search of the tabbed view looks everywhere, the side column included.
   const list = text ? found([...props.shelves.flatMap(everyOf), ...everyOf(props.extra)]) : props.shelves.find(entry => entry.name === opened.value)!.list;
 

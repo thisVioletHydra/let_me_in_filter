@@ -1,9 +1,10 @@
 // When a preset is lost. A preset is data: its goal, its steps and the checkpoints of the steps that matter.
 // The rest is worked out from the item and the crafting rules, so a new preset needs no code.
 import type { CraftData, PoolMod } from './data.ts';
+import type { Item, Mod, Random } from './item.ts';
+
 import { apply } from './engine.ts';
 import { modText, range } from './item.ts';
-import type { Item, Mod, Random } from './item.ts';
 import { sources } from './sources.ts';
 
 // What the finished item is for: lines matching `mod`, at least `count` of them, with a first number of `min` or more.
@@ -28,10 +29,12 @@ const wanted = (goal: Goal) => goal.count ?? 1;
 // The next step refuses this item however the dice fall.
 function refusal(data: CraftData, item: Item, next: GoalStep, random: Random): string | undefined {
   let message = '';
+
   for (let tries = 0; tries < 12; tries++) {
     const result = apply(data, item, next.use, next.omens ?? [], random);
     if (result.ok)
       return undefined;
+
     message = result.message;
   }
 
@@ -52,9 +55,11 @@ export type Plan = { steps: GoalStep[], goal?: Goal[] };
 export function brick(data: CraftData, item: Item, preset: Plan, done: number, random: Random = Math.random): string | undefined {
   if (item.destroyed)
     return 'Предмет уничтожен.';
+
   const failed = preset.steps[done - 1]?.need?.find(need => held(item, need) < wanted(need));
   if (failed)
     return `Контрольная точка не пройдена: нет ${failed.name}.`;
+
   const next = preset.steps[done];
   const refused = next === undefined || next.use === 'reveal' ? undefined : refusal(data, item, next, random);
 

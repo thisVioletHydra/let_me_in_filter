@@ -40,11 +40,11 @@ import type { Market } from '#market/snapshot.ts';
 import { computed, inject, ref } from 'vue';
 import { items } from '#shared/data/uniques.json';
 import { viewHref, viewPath } from '#shared/catalog/catalog-route.ts';
+import { itemContextKey } from '#shared/peek/item-context.ts';
+import { netPerHour } from './run-budget.ts';
 
 import CatalogPrice from '#shared/components/CatalogPrice.vue';
-import { itemContextKey } from '#shared/peek/item-context.ts';
 import ItemText from '#shared/components/ItemText.vue';
-import { netPerHour } from './run-budget.ts';
 
 const props = defineProps<{
   example: string,

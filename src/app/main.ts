@@ -5,9 +5,9 @@ import { queryClient } from './queries.ts';
 import { bootProgress } from './boot.ts';
 import { router } from './router.ts';
 import { watchRelease } from './watch-release.ts';
-
 import { english, followLanguage } from '#i18n/locale.ts';
 import { loadWords, translatePage } from '#i18n/translate-dom.ts';
+
 import commit from 'virtual:studio-commit';
 import App from './App.vue';
 

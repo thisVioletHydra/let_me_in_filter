@@ -30,11 +30,10 @@
 <script setup lang="ts">
 import { ChevronDown, LayoutList } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
-
 import { targets } from './targets.ts';
+import { khanda, physBases } from './data/craft-trees.ts';
 
 import bases from './data/magic-bases.json';
-import { khanda, physBases } from './data/craft-trees.ts';
 
 const props = defineProps<{ current: string }>();
 const emit = defineEmits<{ choose: [name: string] }>();

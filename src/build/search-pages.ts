@@ -139,7 +139,8 @@ function englishPages(pages: Map<string, Entry>): Map<string, Entry> {
 
 function alternates(route: string): string {
   return [['ru', address(route)], ['en', address(route, 'en/')], ['x-default', address(route, 'en/')]]
-    .map(([language, url]) => '<link rel="alternate" hreflang="' + language + '" href="' + url + '">').join('\n    ');
+    .map(([language, url]) => '<link rel="alternate" hreflang="' + language + '" href="' + url + '">')
+    .join('\n    ');
 }
 
 function render(template: string, route: string, page: Entry, prefix: '' | 'en/'): string {

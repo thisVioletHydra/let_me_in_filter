@@ -49,7 +49,10 @@ export function inCategory(passive: Passive, category: string): boolean {
 }
 
 const haystacks = passives.map((passive) => [
-  passive.name, passive.ru, ...passive.stats, ...passive.statsRu,
+  passive.name,
+  passive.ru,
+  ...passive.stats,
+  ...passive.statsRu,
   ...passive.mix.flatMap((index) => [emotions[index].name, emotions[index].ru]),
 ].join('\n').toLowerCase().replaceAll('ё', 'е'));
 

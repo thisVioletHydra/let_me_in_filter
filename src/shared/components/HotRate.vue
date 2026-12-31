@@ -8,8 +8,8 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-
 import { approximatePrice, roundShort } from '../studio/approximate-price.ts';
+
 import Money from './Money.vue';
 
 // A frozen multiplier: how many times the thing costs more than its ordinary base. The price on hover is that

@@ -1,8 +1,8 @@
+import { conditions, parseFilter } from '../core/studio.ts';
+
 import assert from 'node:assert/strict';
 import fsPromises from 'node:fs/promises';
 import test from 'node:test';
-
-import { conditions, parseFilter } from '../core/studio.ts';
 
 const published = await fsPromises.readFile(new URL('../../../pages-data/let_me_in.filter', import.meta.url), 'utf8');
 

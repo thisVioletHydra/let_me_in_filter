@@ -55,10 +55,10 @@ import { computed } from 'vue';
 import { BookOpen, ExternalLink, Lightbulb, PlayCircle, Sparkles } from 'lucide-vue-next';
 import { english } from '#i18n/locale.ts';
 import { registerPhrases } from '#i18n/translate-dom.ts';
+import { asset, legends, mirrorAssets, stepAssets } from './mechanic-visuals.ts';
 
 import MechanicPhrase from './MechanicPhrase.vue';
 import DeliriumCompass from './DeliriumCompass.vue';
-import { asset, legends, mirrorAssets, stepAssets } from './mechanic-visuals.ts';
 import rules from './data/mechanic-how-to.json';
 
 type Phrase = { ru: string, en: string, color?: string };

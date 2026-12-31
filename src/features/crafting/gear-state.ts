@@ -1,9 +1,9 @@
 // The two marks of the base, and the preset steps they make needless.
-import { ref, watch } from 'vue';
 import type { Ref, ShallowRef } from 'vue';
-
-import { outfit, ready } from './sim/index.ts';
 import type { Item } from './sim/index.ts';
+
+import { ref, watch } from 'vue';
+import { outfit, ready } from './sim/index.ts';
 
 export function useGear(saved: { exceptional?: boolean, fullQuality?: boolean } | undefined) {
   const exceptional = ref(saved?.exceptional ?? false);
@@ -15,6 +15,7 @@ export function useGear(saved: { exceptional?: boolean, fullQuality?: boolean } 
     while (steps[at.value] !== undefined && ready(item, steps[at.value]!))
       at.value++;
   }
+
   // A mark switched in the middle of a craft changes the item in hand.
   function onMark(item: ShallowRef<Item>, after: () => void): void {
     watch([exceptional, fullQuality], () => {

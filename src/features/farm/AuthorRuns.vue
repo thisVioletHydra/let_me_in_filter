@@ -15,6 +15,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+
 import data from './data/farm-runs.json';
 import ItemText from '#shared/components/ItemText.vue';
 

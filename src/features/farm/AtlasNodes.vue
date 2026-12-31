@@ -13,6 +13,7 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+
 import nodesData from './data/atlas-nodes.json';
 
 defineProps<{ nodes: { name: string, pick?: string }[] }>();
@@ -25,8 +26,7 @@ async function copy(name: string): Promise<void> {
   try {
     await navigator.clipboard.writeText(name);
     copied.value = name;
-  }
-  catch {
+  } catch {
     copied.value = '';
   }
 }

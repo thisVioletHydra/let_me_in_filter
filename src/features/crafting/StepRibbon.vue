@@ -26,10 +26,11 @@
 
 <script setup lang="ts">
 // The recipe as a row of icons right under the item: done steps dim, the current one large and named.
+import type { GoalStep } from './sim/index.ts';
+
 import { Eye, Gem } from 'lucide-vue-next';
 import { computed } from 'vue';
 
-import type { GoalStep } from './sim/index.ts';
 import ItemText from '#shared/components/ItemText.vue';
 
 const props = defineProps<{ steps: (GoalStep & { text: string })[], at: number, lost: boolean, spriteFor: (name: string) => string | undefined }>();

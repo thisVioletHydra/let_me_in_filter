@@ -14,13 +14,12 @@
 
 <script setup lang="ts">
 // The side column: omens are switched on, bones are picked up and thrown, so they look different (round).
-import { Gem } from 'lucide-vue-next';
+import type { Shelf } from './sim/index.ts';
 
+import { Gem } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 import OmenPanel from './OmenPanel.vue';
-
-import type { Shelf } from './sim/index.ts';
 
 const props = defineProps<{ cls: string, idols?: Shelf, omens: string[], wanted: string[], fires: string[] | undefined, fired: string[], held: string, bones: Shelf, unique?: boolean, spriteFor: (name: string) => string | undefined }>();
 // A unique takes no omens and no bones: nothing is said about them at all.

@@ -15,7 +15,6 @@
 // Two switches of the base, framed in orange when on, as the omens are.
 import { CircleDot, Gem } from 'lucide-vue-next';
 import { computed } from 'vue';
-
 import { hasPlainQuality, socketLimit } from './sim/index.ts';
 
 const props = defineProps<{ cls: string, spriteFor: (name: string) => string | undefined }>();

@@ -10,11 +10,12 @@
 
 <script setup lang="ts">
 // The sockets stand in a row at the foot of the card, and what they give among the words: the augment in hand goes into the one clicked.
+import type { CraftData, Item } from './sim/index.ts';
+
 import { Gem } from 'lucide-vue-next';
 import { computed } from 'vue';
-
 import { effectIn } from './sim/index.ts';
-import type { CraftData, Item } from './sim/index.ts';
+
 import ModTerm from '#shared/components/ModTerm.vue';
 
 const props = defineProps<{ part: 'lines' | 'row', data: CraftData, item: Item, held: string, spriteFor: (name: string) => string | undefined }>();
@@ -31,6 +32,7 @@ const lines = computed(() => props.item.sockets.flatMap((name, index) => {
 function press(event: MouseEvent, index: number): void {
   if (augment.value === false)
     return;
+
   event.stopPropagation();
   emit('put', props.held, index, event.shiftKey);
 }

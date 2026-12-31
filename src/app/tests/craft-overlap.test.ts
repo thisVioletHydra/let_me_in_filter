@@ -37,18 +37,23 @@ for (const viewport of sizes) {
 
     const found = await page.evaluate(() => {
       const clashes: string[] = [];
+
       for (const option of document.querySelectorAll('.reveal .option')) {
         const boxes: { text: string, box: DOMRect }[] = [];
         const walker = document.createTreeWalker(option, NodeFilter.SHOW_TEXT);
+
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
           const range = document.createRange();
           range.selectNodeContents(node);
           boxes.push(...[...range.getClientRects()].filter(box => box.width > 0).map(box => ({ text: node.textContent!.trim(), box })));
         }
+
         const edge = option.getBoundingClientRect();
+
         for (const [index, one] of boxes.entries()) {
           if (one.box.right > edge.right + 1 || one.box.left < edge.left - 1)
             clashes.push(`out: ${one.text}`);
+
           for (const two of boxes.slice(index + 1)) {
             const across = Math.min(one.box.right, two.box.right) - Math.max(one.box.left, two.box.left);
             const down = Math.min(one.box.bottom, two.box.bottom) - Math.max(one.box.top, two.box.top);
@@ -105,10 +110,12 @@ nodeTest('other choices keep the window still and cost nothing; a line can be re
   const height = await size();
   const bill = await spent();
   const seen = new Set<string>();
+
   for (let index = 0; index < 8; index++) {
     await page.keyboard.press('KeyR');
     seen.add((await page.locator('.reveal .en').allTextContents()).join());
   }
+
   assert.ok(seen.size > 1);
   assert.deepEqual([await size(), await spent()], [height, bill]);
   await window_.getByRole('button', { name: 'Что может выпасть' }).click();

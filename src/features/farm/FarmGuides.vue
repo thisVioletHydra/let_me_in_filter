@@ -129,6 +129,7 @@ import { ArrowDown, ChevronRight, Repeat } from 'lucide-vue-next';
 import { english } from '#i18n/locale.ts';
 import { registerPhrases } from '#i18n/translate-dom.ts';
 import { computed, ref, useTemplateRef, watch } from 'vue';
+import { researchOf } from './research.ts';
 
 import strategies from './data/farm-strategies.json';
 import farmPhrases from '#i18n/farm.json';
@@ -145,7 +146,6 @@ import ConquerGuide from './ConquerGuide.vue';
 import IncomeText from './IncomeText.vue';
 import MasterCard from './MasterCard.vue';
 import ResearchRing from './ResearchRing.vue';
-import { researchOf } from './research.ts';
 import ItemText from '#shared/components/ItemText.vue';
 import ListCard from './ListCard.vue';
 import RunBudget from './RunBudget.vue';

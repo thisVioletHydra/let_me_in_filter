@@ -7,10 +7,10 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-
-import data from './data/tablet-mods.json';
 import { universalTabletQuery, wholeOnly } from './tablet-offers.ts';
 import { uniqueTabletQuery } from './tablet-uniques.ts';
+
+import data from './data/tablet-mods.json';
 import RegexField from '#shared/components/RegexField.vue';
 
 // The stash search for what is on screen. An empty type means all tablets, «unique» the dear uniques.

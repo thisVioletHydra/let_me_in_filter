@@ -8,6 +8,7 @@ test('waystone patterns catch only their own lines, never the reward lines', () 
   for (const language of ['EN', 'RU'] as const) {
 
     const all = [...data.mods.flatMap(mod => mod.lines[language]), ...data.rewards[language]];
+
     for (const mod of data.mods) {
       const pattern = new RegExp(mod.search[language], 'iu');
       assert.deepEqual(all.filter(line => pattern.test(line)), mod.lines[language], `${mod.id} ${language}`);

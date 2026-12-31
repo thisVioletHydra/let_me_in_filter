@@ -33,11 +33,11 @@ import { useQuery } from '@tanstack/vue-query';
 import { jsonQuery } from '#app/queries.ts';
 import { Flame, ThumbsUp, Trash2 } from 'lucide-vue-next';
 import { computed } from 'vue';
+import { wholeOnly } from './tablet-offers.ts';
+import { isPrefix, liked, storedBase, topDate, topRows, wanted } from './tablet-top.ts';
 
 import icons from '#shared/data/extra-icons.json';
 import data from './data/tablet-mods.json';
-import { wholeOnly } from './tablet-offers.ts';
-import { isPrefix, liked, storedBase, topDate, topRows, wanted } from './tablet-top.ts';
 import HotRate from '#shared/components/HotRate.vue';
 import ModTerm from '#shared/components/ModTerm.vue';
 import RegexField from '#shared/components/RegexField.vue';

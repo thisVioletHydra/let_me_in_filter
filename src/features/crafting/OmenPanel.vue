@@ -16,7 +16,6 @@
 // The omens of the emulator: they are switched on, not thrown at the item, so they stay in sight.
 // `fires` are the ones the next action would use, `fired` the ones it just used up.
 import { computed } from 'vue';
-
 import { jewellery } from './sim/index.ts';
 
 const props = defineProps<{ cls: string, on: string[], wanted: string[], fires: string[] | undefined, fired: string[], spriteFor: (name: string) => string | undefined }>();

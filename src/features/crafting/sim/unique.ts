@@ -1,9 +1,10 @@
 // A unique item is its own list of lines: no prefixes or suffixes, only values within ranges. What may
 // be done to it is narrower than for a rare one, and some uniques rewrite what their sockets take.
-import { augmentEffect } from './data.ts';
 import type { Augment } from './data.ts';
-import { range, roll } from './item.ts';
 import type { Item, Mod, Random } from './item.ts';
+
+import { augmentEffect } from './data.ts';
+import { range, roll } from './item.ts';
 
 export const isUnique = (item: Item) => item.rarity === 'unique';
 

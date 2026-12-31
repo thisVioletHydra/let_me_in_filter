@@ -1,9 +1,10 @@
 // MCP-сервер (stdio) с правилами крафта PoE 2. В сеть не ходит: всё из src/features/crafting/data.
-import { fits } from '#features/crafting/sim/index.ts';
 import type { CraftData } from '#features/crafting/sim/index.ts';
+import type { Step, Verdict } from './check.ts';
+
+import { fits } from '#features/crafting/sim/index.ts';
 import { serve } from '../mcp-stdio.ts';
 import { checkCraft, findBase } from './check.ts';
-import type { Step, Verdict } from './check.ts';
 
 import fsPromises from 'node:fs/promises';
 
@@ -43,6 +44,7 @@ async function call(name: string, args: Record<string, unknown>): Promise<string
 
   if (name === 'find_item') {
     if (query === '') throw new Error('Нужен query.');
+
     const items = Object.entries(await read<Record<string, Info>>('../../../shared/data/item-descriptions.en.json'));
     const byName = items.filter(([item]) => item.toLowerCase().includes(query));
     const found = byName.length ? byName : items.filter(([, info]) => info.stats.join(' ').toLowerCase().includes(query));
@@ -57,6 +59,7 @@ async function call(name: string, args: Record<string, unknown>): Promise<string
   if (name === 'check_craft') {
     const steps = args.steps;
     if (!Array.isArray(steps) || !steps.every((step) => typeof step?.use === 'string')) throw new Error('steps: список объектов { use, omens?, until? }.');
+
     const checked = checkCraft(data, String(args.base), level, steps as Step[], typeof args.magicMod === 'string' ? args.magicMod : undefined);
     const bad = checked.some((step) => step.verdict === 'impossible' || step.verdict === 'unsupported');
     const lines = checked.map((step, index) => `${index + 1}. ${step.use}: ${MARKS[step.verdict]}${step.reasons.length ? `. ${step.reasons.join(' ')}` : ''}`);
@@ -69,10 +72,12 @@ async function call(name: string, args: Record<string, unknown>): Promise<string
   const mods = data.mods.filter((mod) => mod.level <= level && (mod.spawn.find(([tag]) => base.tags.includes(tag))?.[1] ?? 0) > 0 && matches(mod.text, mod.ru));
   // Из одной группы на предмет встаёт одно свойство: показываем старший доступный тир.
   const best = new Map<string, (typeof mods)[number]>();
+
   for (const mod of mods) {
     const key = `${mod.abyss ? 'a' : ''}${mod.affix}|${mod.group}|${mod.text.replace(/[\d().—–-]+/gu, '#')}`;
     if ((best.get(key)?.level ?? -1) < mod.level) best.set(key, mod);
   }
+
   const list = (affix: 'p' | 's') => [...best.values()].filter((mod) => mod.affix === affix).map((mod) => `- ${mod.text} (с ${mod.level} ур.${mod.abyss ? ', только Бездна' : ''}; группа ${mod.group})`).join('\n') || '- нет';
   const essences = data.essences.flatMap((essence) => essence.effects.filter((effect) => fits(effect.on, base.cls) && matches(effect.text, effect.ru, essence.name)).map((effect) => `- ${essence.name}: ${effect.text}`));
 

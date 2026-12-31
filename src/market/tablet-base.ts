@@ -1,7 +1,8 @@
 // The price of an ordinary tablet of each type, refreshed with the site. The hot list multiplies it by the frozen multiplier.
 // A failure only logs: the site keeps the prices stored in tablet-top.json.
-import fsPromises from 'node:fs/promises';
 import { isRecord } from './is-record.ts';
+
+import fsPromises from 'node:fs/promises';
 
 const address = 'https://poe.ninja/poe2/api/economy/stash/current/item/overview?league=Conquerors%20of%20Wraeclast&type=PrecursorTablets';
 

@@ -109,20 +109,20 @@
 
 <script setup lang="ts">
 import type { Market } from '#market/snapshot.ts';
+import type { Run } from './level-100.ts';
 
 import { ArrowLeft, ChartNoAxesColumnIncreasing, Skull, Trophy } from 'lucide-vue-next';
 import { computed, ref, watch } from 'vue';
-
 import { areaLevels, deathLoss, need, omenLoss, path, penalty, runeBonus, tabletBonus, totals } from './level-100.ts';
-import type { Run } from './level-100.ts';
 import { purchaseLink } from '#features/farm/purchase-link.ts';
+import { useLevelRunStore } from './run-store.ts';
+
 import ModTerm from '#shared/components/ModTerm.vue';
 import Money from '#shared/components/Money.vue';
 import RegexField from '#shared/components/RegexField.vue';
 import StatCard from '#shared/components/StatCard.vue';
 import TradeMark from '#shared/components/TradeMark.vue';
 import LevelChart from './LevelChart.vue';
-import { useLevelRunStore } from './run-store.ts';
 
 const props = defineProps<{ market: Market | undefined, spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ back: [] }>();

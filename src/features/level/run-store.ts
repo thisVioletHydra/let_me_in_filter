@@ -1,7 +1,8 @@
+import type { Run } from './level-100.ts';
+
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
 import { pinia } from '#shared/pinia.ts';
-import type { Run } from './level-100.ts';
 
 const storageKey = 'loot.level-100';
 
@@ -18,10 +19,10 @@ const defineLevelRun = defineStore('level-run', () => {
 
   function save(run: Run): void {
     saved.value = run;
+    // Without storage the numbers live until the tab is closed.
     try {
       localStorage.setItem(storageKey, JSON.stringify(run));
     } catch {
-      // Without storage the numbers live until the tab is closed.
     }
   }
 

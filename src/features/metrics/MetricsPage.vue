@@ -57,6 +57,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useExchange } from '#shared/studio/use-exchange.ts';
 import { freshness, rowFreshness, updateQueue, verdicts } from './metrics.ts';
 import { farmMetrics, metricRows } from './metrics-rows.ts';
+
 import StatCard from '#shared/components/StatCard.vue';
 
 const props = defineProps<{ marketFetched: string | undefined, categories: string[] }>();

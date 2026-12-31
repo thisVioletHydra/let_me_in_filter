@@ -4,10 +4,10 @@
 
 <script setup lang="ts">
 // Before an orb of annulment or a bone is used: what it can do to this very item.
-import { computed } from 'vue';
-
-import { forgeItems, forgeRefusal, marksFor, modText, pool, vialClasses, vialRefusal, room } from './sim/index.ts';
 import type { CraftData, Item } from './sim/index.ts';
+
+import { computed } from 'vue';
+import { forgeItems, forgeRefusal, marksFor, modText, pool, vialClasses, vialRefusal, room } from './sim/index.ts';
 
 const props = defineProps<{ data: CraftData, item: Item, held: string, omens: string[] }>();
 const sideOf = (family: string) => props.omens.includes(`Omen of Sinistral ${family}`) ? 'p' : props.omens.includes(`Omen of Dextral ${family}`) ? 's' : undefined;
@@ -56,10 +56,13 @@ const refusal = computed(() => {
 const hint = computed(() => {
   if (refusal.value !== undefined)
     return { text: refusal.value, bad: true };
+
   if (forgeItems[props.held])
     return { text: forgeItems[props.held]!.mark ? 'Нажми на свойство: на его место встанет метка, потом перекуй у кузнеца' : 'Нажми на свойство: тир поднимется на один' };
+
   if (vialClasses[props.held])
     return vial.value;
+
   if (props.held === 'Orb of Annulment')
     return annulment.value;
 

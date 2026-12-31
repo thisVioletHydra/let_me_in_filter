@@ -4,10 +4,10 @@ import readline from 'node:readline';
 
 type Tool = { name: string; description: string; inputSchema: object };
 type Server = {
-  name: string;
-  instructions?: string;
-  tools: Tool[];
-  call: (name: string, args: Record<string, unknown>) => Promise<string> | string;
+  name: string
+  instructions?: string
+  tools: Tool[]
+  call: (name: string, args: Record<string, unknown>) => Promise<string> | string
 };
 
 type Request = { id?: number | string; method: string; params?: { protocolVersion?: string; name?: string; arguments?: Record<string, unknown> } };
@@ -42,6 +42,7 @@ export async function serve(server: Server): Promise<void> {
     } catch {
       continue;
     }
+
     // Уведомления без id ответа не ждут.
     if (request.id !== undefined) process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id: request.id, ...(await respond(server, request)) })}\n`);
   }

@@ -4,11 +4,34 @@ import type { Base, CraftData, PoolMod } from './data.ts';
 export type CraftWeights = { checked: string, source: string, license: string, pages: Record<string, Record<string, number>> };
 
 const plurals: Record<string, string> = {
-  'Amulet': 'Amulets', 'Ring': 'Rings', 'Belt': 'Belts', 'Body Armour': 'Body_Armours', 'Helmet': 'Helmets', 'Gloves': 'Gloves', 'Boots': 'Boots',
-  'Shield': 'Shields', 'Buckler': 'Bucklers', 'Focus': 'Foci', 'Quiver': 'Quivers', 'Wand': 'Wands', 'Staff': 'Staves', 'Sceptre': 'Sceptres',
-  'Bow': 'Bows', 'Crossbow': 'Crossbows', 'Spear': 'Spears', 'Warstaff': 'Quarterstaves', 'Talisman': 'Talismans', 'One Hand Mace': 'One_Hand_Maces',
-  'Two Hand Mace': 'Two_Hand_Maces', 'One Hand Sword': 'One_Hand_Swords', 'Two Hand Sword': 'Two_Hand_Swords', 'One Hand Axe': 'One_Hand_Axes',
-  'Two Hand Axe': 'Two_Hand_Axes', 'Dagger': 'Daggers', 'Claw': 'Claws', 'Flail': 'Flails',
+  'Amulet': 'Amulets',
+  'Ring': 'Rings',
+  'Belt': 'Belts',
+  'Body Armour': 'Body_Armours',
+  'Helmet': 'Helmets',
+  'Gloves': 'Gloves',
+  'Boots': 'Boots',
+  'Shield': 'Shields',
+  'Buckler': 'Bucklers',
+  'Focus': 'Foci',
+  'Quiver': 'Quivers',
+  'Wand': 'Wands',
+  'Staff': 'Staves',
+  'Sceptre': 'Sceptres',
+  'Bow': 'Bows',
+  'Crossbow': 'Crossbows',
+  'Spear': 'Spears',
+  'Warstaff': 'Quarterstaves',
+  'Talisman': 'Talismans',
+  'One Hand Mace': 'One_Hand_Maces',
+  'Two Hand Mace': 'Two_Hand_Maces',
+  'One Hand Sword': 'One_Hand_Swords',
+  'Two Hand Sword': 'Two_Hand_Swords',
+  'One Hand Axe': 'One_Hand_Axes',
+  'Two Hand Axe': 'Two_Hand_Axes',
+  'Dagger': 'Daggers',
+  'Claw': 'Claws',
+  'Flail': 'Flails',
 };
 
 // PoE2DB splits armour by attribute: Gloves_str, Gloves_dex_int and so on.
@@ -59,6 +82,7 @@ export function shares(mods: PoolMod[], weights: CraftWeights, base: Base, level
     return undefined;
 
   const groups = new Map<string, { affix: 'p' | 's', text: string, ru?: string, level: number, weight: number }>();
+
   for (const mod of mods) {
     const weight = page[weightKey(mod.affix, mod.group, mod.level, mod.text)];
     if (weight === undefined || !rollable(mod, base, level, weight))
@@ -69,9 +93,12 @@ export function shares(mods: PoolMod[], weights: CraftWeights, base: Base, level
     found.weight += weight;
     if (mod.level > found.level)
       Object.assign(found, { text: mod.text, ru: mod.ru, level: mod.level });
+
     groups.set(key, found);
   }
+
   const total = { p: 0, s: 0 };
+
   for (const group of groups.values())
     total[group.affix] += group.weight;
 

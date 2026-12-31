@@ -1,10 +1,12 @@
 // The league's smithing: an iron, hide or gold puts a mark in place of a modifier, and the Reforging
 // Bench turns every mark into a new fractured modifier. Resin, thread and oil raise a tier instead.
-import consumables from '../data/craft-consumables.json' with { type: 'json' };
 import type { CraftData, PoolMod } from './data.ts';
+import type { Item, Mod, Random, Result } from './item.ts';
+
 import { make, pool } from './item.ts';
 import { textShape, pickWeighted } from './weights.ts';
-import type { Item, Mod, Random, Result } from './item.ts';
+
+import consumables from '../data/craft-consumables.json' with { type: 'json' };
 
 type Forge = { classes: string[], mark?: 'Forgemark' | 'Greater Forgemark' | 'Perfect Forgemark' };
 
@@ -35,10 +37,13 @@ export function forgeRefusal(item: Item, name: string): string | undefined {
   const { classes, mark } = forgeItems[name]!;
   if (!classes.includes(item.base.cls))
     return 'Это не для такого предмета.';
+
   if (item.rarity !== 'rare')
     return 'Нужен редкий предмет.';
+
   if (item.mods.some(entry => entry.fractured))
     return 'Предмет с расколотым свойством уже не перековать.';
+
   // Crimson, Scarlet and Vermilion stop at item level 64, resin, thread and oil at 35.
   const limit = mark === undefined ? 35 : mark === 'Forgemark' ? 64 : 100;
 
@@ -53,19 +58,24 @@ export function applyForge(data: CraftData, source: Item, name: string, random: 
   const refusal = forgeRefusal(item, name);
   if (refusal !== undefined)
     return fail(refusal);
+
   if (mod === undefined)
     return fail('Нажми на свойство.');
+
   // A mark takes the place of a revealed Desecrated line too; resin, thread and oil leave it alone.
   if (taken(mod) || (mark === undefined && mod.desecrated))
     return fail('На это свойство метку не поставить.');
+
   if (mark === undefined) {
     const next = higher(data, item, mod);
     if (next === undefined)
       return fail('Тир выше на этом уровне предмета нет.');
+
     item.mods[target!] = make(next, random);
 
     return { item, message: 'Тир свойства поднят.', ok: true, used: [] };
   }
+
   item.mods[target!] = forgeLine(mod.affix, mark, target!);
 
   return { item, message: 'Метка поставлена. Перекуй у кузнеца.', ok: true, used: [] };
@@ -74,6 +84,7 @@ export function applyForge(data: CraftData, source: Item, name: string, random: 
 export function reforge(data: CraftData, source: Item, random: Random): Result {
   const item = structuredClone(source);
   let done = 0;
+
   for (const [index, mod] of item.mods.entries()) {
     if (mod.forge === undefined)
       continue;
@@ -84,6 +95,7 @@ export function reforge(data: CraftData, source: Item, random: Random): Result {
     const options = strong.length ? strong : all.sort((a, b) => b.level - a.level).slice(0, 1);
     if (options.length === 0)
       continue;
+
     item.mods[index] = { ...make(pickWeighted(data, item.base, options, random), random), fractured: true, origin: [...mod.origin ?? [], bench] };
     done++;
   }

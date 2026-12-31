@@ -1,8 +1,9 @@
 // What a base comes with before any currency: sockets up to the usual maximum of its kind, and,
 // when asked for, the extra socket of an exceptional base and full quality.
+import type { Item } from './item.ts';
+
 import { armours, casterWeapons, martial } from './data.ts';
 import { maxQuality } from './item.ts';
-import type { Item } from './item.ts';
 
 type Gear = { exceptional: boolean, quality: boolean };
 

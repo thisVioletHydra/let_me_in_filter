@@ -1,10 +1,11 @@
-import assert from 'node:assert/strict';
-import nodeTest from 'node:test';
-
-import json from '../data/craft-sim.json' with { type: 'json' };
 import type { CraftData } from '../sim/data.ts';
+
 import { affixLimit, implicitText, newItem, refreshed } from '../sim/item.ts';
 import { parseItem } from '../sim/paste.ts';
+
+import assert from 'node:assert/strict';
+import nodeTest from 'node:test';
+import json from '../data/craft-sim.json' with { type: 'json' };
 
 const data = json as unknown as CraftData;
 const base = (name: string) => data.bases.find(entry => entry.name === name)!;

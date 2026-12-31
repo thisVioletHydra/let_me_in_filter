@@ -45,6 +45,7 @@ nodeTest('farm pages show route source evidence and preserve links after removin
 
     const routes = strategies.flatMap(mechanic => mechanic.guides.map(guide => ({ id: mechanic.id + '/' + guide.routeId, title: guide.title })));
     const selected = process.env.RUN_ALL_FARM === '1' ? routes : routes.filter(route => ['expedition/1', 'ritual/3', 'conquer/1'].includes(route.id));
+
     for (const route of selected)
       await openRoute(page, route.id, route.title);
 
@@ -80,6 +81,7 @@ nodeTest('mechanic overview explains gameplay, nuances and sources before farm r
   page.setDefaultTimeout(30_000);
   try {
     await page.goto(root + 'farm', { waitUntil: 'domcontentloaded' });
+
     for (const [index, mechanic] of strategies.entries()) {
       await page.locator('.gallery .tile').nth(index).click();
       await page.waitForURL(root + 'farm/' + mechanic.id);
@@ -89,7 +91,11 @@ nodeTest('mechanic overview explains gameplay, nuances and sources before farm r
       const icons = block.locator('.step-icon img');
       assert.equal(await icons.count(), await block.locator('ol li').count(), mechanic.id);
       await icons.first().scrollIntoViewIfNeeded();
-      await page.waitForFunction(() => { const image = document.querySelector('.reader .step-icon img'); return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0; });
+      await page.waitForFunction(() => {
+        const image = document.querySelector('.reader .step-icon img');
+
+        return image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0;
+      });
       assert.ok(await block.locator('.tips li').count() >= 2, mechanic.id);
       await block.getByText('Источники по правилам механики · 1.0.1', { exact: true }).click();
       assert.ok(await block.locator('a[href^="https://"]').count() > 0, mechanic.id);
@@ -99,6 +105,7 @@ nodeTest('mechanic overview explains gameplay, nuances and sources before farm r
       await page.locator('.page-head .back').click();
       await page.waitForURL(root + 'farm');
     }
+
     await page.goto(root + 'farm/delirium', { waitUntil: 'domcontentloaded' });
     const colors = page.locator('.mirror-colors');
     await colors.waitFor();
@@ -147,11 +154,13 @@ nodeTest('mechanic overview explains gameplay, nuances and sources before farm r
     const reference = page.locator('.incidental .note-details');
     await reference.first().waitFor();
     assert.equal(await reference.count(), 3);
+
     for (const card of await reference.all()) {
       await card.locator('summary').first().click();
       await card.getByRole('heading', { name: 'Как играть', exact: true }).waitFor();
       assert.ok(await card.locator('ol li').count() >= 3);
     }
+
     await page.goto(root + 'en/farm/delirium', { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: 'How to play', exact: true }).waitFor();
     await page.getByRole('heading', { name: 'Mirror shard colours', exact: true }).waitFor();

@@ -31,6 +31,7 @@ for (const [width, height] of [[1728, 950], [1500, 820], [1366, 700]] as const) 
     const page = await browser.newPage({ viewport: { width, height } });
     await page.goto(`${server.resolvedUrls!.local[0]}crafting`);
     await page.locator('.emulator .item').waitFor();
+
     for (const base of ['Vaal Gloves', 'Lazuli Ring', 'Crude Bow']) {
       await page.locator('.emulator .strip button').first().click();
       await page.getByRole('dialog').getByRole('searchbox').fill(base);
@@ -38,6 +39,7 @@ for (const [width, height] of [[1728, 950], [1500, 820], [1366, 700]] as const) 
       await page.evaluate(() => document.fonts.ready);
       const before = await places(page);
       const tabs = page.locator('.emulator .board .chips button');
+
       for (let index = 0; index < await tabs.count(); index++) {
         await tabs.nth(index).click();
         const after = await places(page);
@@ -48,6 +50,7 @@ for (const [width, height] of [[1728, 950], [1500, 820], [1366, 700]] as const) 
           assert.equal(await page.evaluate(() => Math.round(document.querySelector('.emulator .item')!.getBoundingClientRect().left)), JSON.parse(before)[0][1], base);
       }
     }
+
     await page.close();
   });
 }

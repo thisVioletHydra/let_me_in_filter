@@ -14,8 +14,10 @@ export const slideTab: Directive<HTMLElement> = {
     open.set(list, to);
     if (from === to || calm())
       return;
+
     if (!from?.isConnected || !to)
       return;
+
     const start = `translate(${from.offsetLeft - to.offsetLeft}px, ${from.offsetTop - to.offsetTop}px) scale(${from.offsetWidth / to.offsetWidth}, ${from.offsetHeight / to.offsetHeight})`;
     to.animate([{ transform: start }, { transform: 'none' }], { pseudoElement: '::before', duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)' });
   },

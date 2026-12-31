@@ -1,7 +1,7 @@
+import { apply, craftData as data, originsOf, parseItem, tierOf } from '../sim/index.ts';
+
 import assert from 'node:assert/strict';
 import nodeTest from 'node:test';
-
-import { apply, craftData as data, originsOf, parseItem, tierOf } from '../sim/index.ts';
 
 const read = (text: string) => {
   const found = parseItem(data, text);

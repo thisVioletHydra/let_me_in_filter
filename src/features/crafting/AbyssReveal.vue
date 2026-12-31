@@ -37,12 +37,13 @@
 
 <script setup lang="ts">
 // The three choices of the Well of Souls. Once opened, one of them has to be taken.
+import type { CraftData, Item, Mod } from './sim/index.ts';
+
 import { List, RefreshCw, Shuffle, Undo2 } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
+import { modText, possible } from './sim/index.ts';
 
 import ModTier from './ModTier.vue';
-import { modText, possible } from './sim/index.ts';
-import type { CraftData, Item, Mod } from './sim/index.ts';
 
 
 const props = defineProps<{ data: CraftData, item: Item, options: Mod[], echo: boolean, anchor: HTMLElement | null }>();
@@ -66,12 +67,14 @@ function locate(): void {
   const box = props.anchor?.getBoundingClientRect();
   if (box === undefined)
     return;
+
   hole.value = { top: `${box.top}px`, left: `${box.left}px`, width: `${box.width}px`, height: `${box.height}px` };
   if (window.innerWidth <= 760) {
     place.value = { right: '8px', bottom: '8px', left: '8px' };
 
     return;
   }
+
   const right = window.innerWidth - box.right - gap * 2;
   const room = right >= 320 ? right : box.left - gap * 2;
   const own = Math.min(width, room);
@@ -88,9 +91,11 @@ function show(): void {
 function keys(event: KeyboardEvent): void {
   if (event.key === 'Escape')
     event.preventDefault();
+
   // By the key, so the Russian layout works too.
   if (event.code === 'KeyR' && !event.metaKey && !event.ctrlKey)
     look();
+
   dialog.value?.querySelectorAll<HTMLButtonElement>('.option')[Number(event.key) - 1]?.focus();
 }
 
@@ -107,6 +112,7 @@ watch(() => props.anchor, (card) => {
   sizes.disconnect();
   if (card === null)
     return;
+
   sizes.observe(card);
   sizes.observe(document.documentElement);
   // The item has to be in sight while choosing; a phone has it above the sheet only at the very top.

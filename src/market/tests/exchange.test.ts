@@ -1,7 +1,7 @@
+import { hourItems, keyOfBaseName, summarize } from '../exchange.ts';
+
 import assert from 'node:assert/strict';
 import test from 'node:test';
-
-import { hourItems, keyOfBaseName, summarize } from '../exchange.ts';
 
 const keys = new Map([['div', 'Divine Orb'], ['ex', 'Exalted Orb'], ['orb', 'Orb of Chance'], ['other', 'Omen']]);
 const market = (first: string, second: string, x: number, y: number) =>

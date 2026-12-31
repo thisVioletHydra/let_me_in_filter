@@ -11,8 +11,9 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-import ItemText from '#shared/components/ItemText.vue';
 import { asset, splitTerms } from './mechanic-visuals.ts';
+
+import ItemText from '#shared/components/ItemText.vue';
 import TalentCard from './TalentCard.vue';
 
 const props = defineProps<{ text: string }>();

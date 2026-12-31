@@ -19,12 +19,13 @@
 
 <script setup lang="ts">
 // A real item from the market goes into the emulator as it is, to try the next step on it.
+import type { Affix, CraftData, Item } from './sim/index.ts';
+
 import { Check, ClipboardPaste, Copy } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef, watch } from 'vue';
-import commit from 'virtual:studio-commit';
-
 import { parseItem } from './sim/index.ts';
-import type { Affix, CraftData, Item } from './sim/index.ts';
+
+import commit from 'virtual:studio-commit';
 
 const props = defineProps<{ data: CraftData }>();
 const emit = defineEmits<{ take: [item: Item] }>();
@@ -44,10 +45,10 @@ async function report(): Promise<void> {
   const result = found.value;
   const read = typeof result === 'object'
     ? [
-        `Распознано: ${result.item.base.name}, ilvl ${result.item.level}, качество ${result.item.quality}%`,
-        ...result.item.mods.map(mod => `  ${mod.affix === 'p' ? 'префикс' : 'суффикс'}: ${mod.text.replace(/\n/gu, ' / ')}`),
-        `Не распознано: ${result.unknown.join('; ')}`,
-      ]
+      `Распознано: ${result.item.base.name}, ilvl ${result.item.level}, качество ${result.item.quality}%`,
+      ...result.item.mods.map(mod => `  ${mod.affix === 'p' ? 'префикс' : 'суффикс'}: ${mod.text.replace(/\n/gu, ' / ')}`),
+      `Не распознано: ${result.unknown.join('; ')}`,
+    ]
     : [result ?? ''];
   await navigator.clipboard.writeText(['Проблема со вставкой вещи в крафт', `Версия сайта: ${commit?.hash ?? 'неизвестна'}`, ...read, '', 'Исходный текст:', text.value.trim()].join('\n'));
   copied.value = true;
@@ -56,6 +57,7 @@ async function report(): Promise<void> {
 function take(): void {
   if (item.value === undefined)
     return;
+
   emit('take', item.value);
   dialog.value?.close();
   text.value = '';

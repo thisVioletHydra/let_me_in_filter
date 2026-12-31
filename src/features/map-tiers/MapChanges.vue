@@ -80,11 +80,11 @@
 </template>
 
 <script setup lang="ts">
-import { storeToRefs } from 'pinia';
 import type { BaseRule } from '#shared/studio/base-rules.ts';
 import type { MapChange } from './map-changes.ts';
 import type { RuleRow } from '#shared/components/RuleList.vue';
 
+import { storeToRefs } from 'pinia';
 import { computed, ref } from 'vue';
 import { useMapChangesStore, moveMapChange, sameTarget, saveMapChanges, setMapChange } from './map-changes.ts';
 import { useBaseRulesStore, baseRuleSummary, newBaseRule, saveBaseRules } from '#shared/studio/base-rules.ts';

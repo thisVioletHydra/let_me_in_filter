@@ -34,13 +34,14 @@ async function previous(league: string): Promise<Cache> {
     () => fsPromises.readFile(hoursFile, 'utf8').then((text) => JSON.parse(text) as Cache),
     () => get(published) as Promise<Cache>,
   ];
+
   for (const source of sources) {
+    // No cache yet: the hours are fetched again.
     try {
       const cache = await source();
       if (cache.league === league && Array.isArray(cache.hours) && isRecord(cache.keys))
         return cache;
     } catch {
-      // No cache yet: the hours are fetched again.
     }
   }
 
@@ -70,6 +71,7 @@ async function update(): Promise<void> {
       const unknown = markets.flatMap(({ pair }) => pair).filter((id) => !keys.has(id));
       if (unknown.length) {
         names ??= await get(baseItems) as Record<string, unknown>;
+
         for (const id of unknown) {
           const item = names[id];
           if (isRecord(item) && typeof item.name === 'string')

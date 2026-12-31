@@ -90,33 +90,40 @@
 </template>
 
 <script setup lang="ts">
-import { useAbyssPeek } from './abyss-peek.ts';
-import AbyssReveal from './AbyssReveal.vue';
 import type { Market } from '#market/snapshot.ts';
+import type { Base, Item, Preset } from './sim/index.ts';
+import type { Snapshot } from './craft-session.ts';
 
+import { useAbyssPeek } from './abyss-peek.ts';
 import { ArrowLeft, ChevronDown, Trash2, Undo2 } from 'lucide-vue-next';
 import { computed, ref, shallowRef, watch, useTemplateRef } from 'vue';
 import { RouterLink } from 'vue-router';
-
-import { apply, bench, boneShelf, brick, choose, craftData, craftPresets, craftVersion, implicitText, lookAgain, maxQuality, modText, newItem, presetItem, reveal, shelf, socketNames } from './sim/index.ts';
-import type { Base, Item, Preset } from './sim/index.ts';
+import { apply, bench, brick, choose, craftData, craftPresets, craftVersion, implicitText, lookAgain, maxQuality, modText, newItem, presetItem, reveal } from './sim/index.ts';
 import { blueprint } from './blueprint.ts';
 import { marksOf, takesLine, useVialPick } from './vial-pick.ts';
 import { purchaseLink } from '#features/farm/purchase-link.ts';
+import { useCraftShelf } from './craft-shelf.ts';
+import { useCardFit } from './card-fit.ts';
+import { usePresetMenu } from './preset-menu.ts';
+import { usePastedItem } from './pasted-item.ts';
+import { useOmenFeedback } from './omen-feedback.ts';
+import { keepPictures, useCursorHold, usePointer } from './cursor-hold.ts';
+import { useLineMenu } from './line-menu.ts';
+import { useCraftBill } from './craft-bill.ts';
+import { allAttempts, amount } from '#market/cost.ts';
+import { lineKey, useCraftFeedback } from './craft-feedback.ts';
+import { useGear } from './gear-state.ts';
+import { keepCraft, readCraft } from './craft-session.ts';
+
+import AbyssReveal from './AbyssReveal.vue';
 import ModTerm from '#shared/components/ModTerm.vue';
 import Money from '#shared/components/Money.vue';
-import { useCardFit, useRoomy } from './card-fit.ts';
 import BasePicker from './BasePicker.vue';
 import NextOdds from './NextOdds.vue';
 import PasteItem from './PasteItem.vue';
 import CraftResult from './CraftResult.vue';
 import ModTier from './ModTier.vue';
-import { usePresetMenu } from './preset-menu.ts';
-import { usePastedItem } from './pasted-item.ts';
-import { useOmenFeedback } from './omen-feedback.ts';
-import { keepPictures, useCursorHold, usePointer } from './cursor-hold.ts';
 import LineMenu from './LineMenu.vue';
-import { useLineMenu } from './line-menu.ts';
 import LeaderLines from './LeaderLines.vue';
 import ItemSockets from './ItemSockets.vue';
 import ItemStats from './ItemStats.vue';
@@ -125,12 +132,6 @@ import CraftHistory from './CraftHistory.vue';
 import CurrencyBoard from './CurrencyBoard.vue';
 import ResourcePanel from './ResourcePanel.vue';
 import StepRibbon from './StepRibbon.vue';
-import { useCraftBill } from './craft-bill.ts';
-import { allAttempts, amount } from '#market/cost.ts';
-import { lineKey, useCraftFeedback } from './craft-feedback.ts';
-import { useGear } from './gear-state.ts';
-import { keepCraft, readCraft } from './craft-session.ts';
-import type { Snapshot } from './craft-session.ts';
 
 const baseUrl = import.meta.env.BASE_URL;
 const rarityNames = { normal: 'Обычный', magic: 'Магический', rare: 'Редкий', unique: 'Уникальный' };
@@ -174,6 +175,7 @@ function undo(): void {
   const last = past.value.at(-1);
   if (last === undefined)
     return;
+
   past.value = past.value.slice(0, -1);
   item.value = last.item;
   at.value = last.at;
@@ -203,11 +205,7 @@ function fresh(): void {
   ok.value = true;
 }
 function start(next: Preset | undefined): void {
-  if (preset.value?.id !== next?.id) {
-    attempts.value = 1;
-    burned.value = 0;
-    past.value = [];
-  } else {
+  if (preset.value?.id === next?.id) {
     // A thrown away item can be taken back too, with its bill.
     remember();
     // The new item starts at zero; what the thrown ones cost stays in the small total.
@@ -215,7 +213,12 @@ function start(next: Preset | undefined): void {
       attempts.value++;
       burned.value += log.value.at(-1)?.total ?? 0;
     }
+  } else {
+    attempts.value = 1;
+    burned.value = 0;
+    past.value = [];
   }
+
   spent.value = {};
   log.value = [];
   preset.value = next;
@@ -239,15 +242,10 @@ watch([cls, baseIndex, level], () => {
   fresh();
 });
 
-const tabs = computed(() => shelf(data, item.value.base.cls, item.value));
-const bones = computed(() => boneShelf(item.value.base.cls, item.value));
-const tab = ref(saved?.tab ?? 'Сферы');
-const socket = ref(saved?.socket ?? 'Руны');
-const query = ref(saved?.query ?? '');
-const roomy = useRoomy();
-// Socketables that poe.ninja has no picture of use the game's own one.
-const augmentArt = new Map([...data.augments, ...data.vials].flatMap(entry => entry.art ? [[entry.name, `${baseUrl}base-art/${entry.art}`] as const] : []));
-const icon = (name: string) => props.spriteFor(name) ?? augmentArt.get(name);
+const { tabs, bones, tab, socket, query, roomy, icon, select, release, followShelf } = useCraftShelf(data, item, held, omens, saved, name => props.spriteFor(name));
+function follow(): void {
+  followShelf(step.value?.use);
+}
 // A craft saved by an older build has a base without a picture, so it is looked up by name.
 const card = useTemplateRef<HTMLElement>('card');
 const words = useTemplateRef<HTMLElement>('words');
@@ -257,30 +255,7 @@ const ordered = computed(() => [...item.value.mods].sort((a, b) => a.affix.local
 const step = computed(() => preset.value?.steps[at.value]);
 const wanted = computed(() => step.value === undefined ? [] : [step.value.use, ...step.value.omens ?? []]);
 const lost = computed(() => preset.value === undefined ? undefined : brick(data, item.value, preset.value, at.value));
-// The tutorial opens the tab where the next thing lies.
-function follow(): void {
-  const name = step.value?.use;
-  const found = tabs.value.find(entry => entry.list.includes(name ?? ''));
-  if (found) {
-    if (socketNames.includes(found.name))
-      socket.value = found.name;
-    if (!roomy.value || !socketNames.includes(found.name))
-      tab.value = found.name;
-    query.value = '';
-  }
-  // With Shift the hand stays full while the next step asks for the same thing.
-  held.value = held.value === name ? name : '';
-}
-
 const { pointer, track } = usePointer();
-const release = () => (held.value = '');
-function select(name: string): void {
-  if (name.startsWith('Omen'))
-    omens.value = omens.value.includes(name) ? omens.value.filter(entry => entry !== name) : [...omens.value, name];
-  else
-    held.value = name;
-}
-
 function spend(names: string[], got?: string): void {
   for (const name of names) {
     spent.value[name] = (spent.value[name] ?? 0) + 1;
@@ -294,6 +269,7 @@ function advance(used: string): void {
   const unfinished = current?.until === 'quality' && item.value.quality < maxQuality(item.value);
   if (current?.use !== used || unfinished)
     return;
+
   at.value++;
   skip();
   follow();
@@ -306,12 +282,14 @@ const afterThrow = useCursorHold(held);
 function use(name: string, keep = false, socket?: number): void {
   if (name === '')
     return;
+
   if (lost.value !== undefined) {
     ok.value = false;
     message.value = 'Брик: выброси вещь или сделай шаг назад.';
 
     return;
   }
+
   const current = step.value;
   // In a preset only the next step is allowed, with its omens switched on.
   if (preset.value !== undefined && current !== undefined) {
@@ -323,12 +301,14 @@ function use(name: string, keep = false, socket?: number): void {
       return;
     }
   }
+
   const result = apply(data, item.value, name, omens.value, undefined, socket);
   forget();
   ok.value = result.ok;
   message.value = result.message;
   if (!result.ok)
     return;
+
   remember();
   changed(item.value, result.item);
   thrown(name, result.used, result.item);
@@ -353,14 +333,14 @@ const { peeked, shown } = useAbyssPeek();
 function open(): void {
   if (lost.value !== undefined)
     return;
+
   const result = reveal(data, item.value, omens.value);
   forget();
   ok.value = result.ok;
   message.value = result.message;
-  if (!result.ok) {
-
+  if (!result.ok)
     return;
-  }
+
   remember();
   changed(item.value, result.item);
   omens.value = omens.value.filter(omen => !result.used.includes(omen));
@@ -383,9 +363,28 @@ const attempts = ref(saved?.attempts ?? 1);
 const burned = ref(saved?.burned ?? 0);
 const basePrice = ref<number | undefined>(saved?.basePrice);
 keepCraft(() => ({
-  preset: preset.value?.id, cls: cls.value, baseIndex: baseIndex.value, level: level.value,
-  item: item.value, at: at.value, omens: omens.value, spent: spent.value, log: log.value, attempts: attempts.value, burned: burned.value, past: past.value,
-  imported: imported.value, exceptional: exceptional.value, fullQuality: fullQuality.value, held: held.value, tab: tab.value, socket: socket.value, query: query.value, message: message.value, ok: ok.value, basePrice: basePrice.value,
+  preset: preset.value?.id,
+  cls: cls.value,
+  baseIndex: baseIndex.value,
+  level: level.value,
+  item: item.value,
+  at: at.value,
+  omens: omens.value,
+  spent: spent.value,
+  log: log.value,
+  attempts: attempts.value,
+  burned: burned.value,
+  past: past.value,
+  imported: imported.value,
+  exceptional: exceptional.value,
+  fullQuality: fullQuality.value,
+  held: held.value,
+  tab: tab.value,
+  socket: socket.value,
+  query: query.value,
+  message: message.value,
+  ok: ok.value,
+  basePrice: basePrice.value,
 }));
 const price = computed(() => Number(basePrice.value) || 0);
 const baseLink = computed(() => purchaseLink({ label: item.value.base.name, type: item.value.base.name, price: '' }));

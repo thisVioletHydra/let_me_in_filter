@@ -28,10 +28,10 @@ const defineRing = defineStore('kulemak-ring', () => {
 
   function save(ring: SavedRing): void {
     saved.value = ring;
+    // Без хранилища кольцо живёт до закрытия вкладки.
     try {
       localStorage.setItem(storageKey, JSON.stringify(ring));
     } catch {
-      // Без хранилища кольцо живёт до закрытия вкладки.
     }
   }
 

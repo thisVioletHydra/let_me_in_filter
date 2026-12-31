@@ -1,7 +1,7 @@
+import { findBases, offered } from '../base-list.ts';
+
 import assert from 'node:assert/strict';
 import nodeTest from 'node:test';
-
-import { findBases, offered } from '../base-list.ts';
 import data from '../data/craft-sim.json' with { type: 'json' };
 
 void nodeTest('runeforged copies are not offered and every class still has bases', () => {

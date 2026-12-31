@@ -18,6 +18,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+
 import data from './data/atlas-switches.json';
 
 const props = defineProps<{ title: string, tree: string, picks: Record<string, number>, pickedOnly?: boolean }>();

@@ -167,17 +167,25 @@ export function physTree({ base, ru, level, melee, source }: typeof physBases[nu
           details: ['У свойств T1 лучший. Нужен % физического урона T1–T3, это от 135%.'],
           branches: [
             { when: '% физ. урона T1–T3', node: {
-              id: 'sell', use: [], title: 'Продавай синим', tone: 'good',
+              id: 'sell',
+              use: [],
+              title: 'Продавай синим',
+              tone: 'good',
               result: 'Дальше ничего не кидай. Уровни умений ближнего боя добавляют цены.',
               details: ['Перед продажей глянь похожие лоты на торговой площадке.'],
             } },
             { when: 'Только плоский физ. урон', node: {
-              id: 'flat', use: ['Perfect Regal Orb'], title: 'Продать дешевле или рискнуть',
+              id: 'flat',
+              use: ['Perfect Regal Orb'],
+              title: 'Продать дешевле или рискнуть',
               result: 'Perfect Regal Orb может добавить % физического урона. Шанс маленький.',
               details: ['Если лоты с таким плоским уроном уже что-то стоят, надёжнее продать как есть.'],
             } },
             { when: 'Мимо', node: {
-              id: 'trash', use: [], title: 'Выбросить', tone: 'trash',
+              id: 'trash',
+              use: [],
+              title: 'Выбросить',
+              tone: 'trash',
               result: 'Следующая база дешевле, чем спасать эту.',
               details: ['Сам белый предмет стоит мало.'],
             } },
@@ -227,7 +235,10 @@ export const khandaTree: CraftTree = {
           details: ['Свободный суффикс потом добивай обычным Exalted Orb.'],
           branches: [
             { when: 'Достаточно', node: {
-              id: 'done', use: [], title: 'Забираем', tone: 'good',
+              id: 'done',
+              use: [],
+              title: 'Забираем',
+              tone: 'good',
               result: 'Вставь руны на % физического урона (Greater Iron Rune, 18%).',
               details: [
                 'Гнёзда добавляет Artificer\'s Orb. Третье гнездо даёт только осквернение, а оно может испортить меч.',
@@ -235,7 +246,8 @@ export const khandaTree: CraftTree = {
               ],
             } },
             { when: 'Хочешь +3 к атакам', node: {
-              id: 'battle', use: ['Omen of Dextral Crystallisation', 'Perfect Essence of Battle'],
+              id: 'battle',
+              use: ['Omen of Dextral Crystallisation', 'Perfect Essence of Battle'],
               result: 'Заменит случайный суффикс на +3 к уровню всех умений атак.',
               details: [
                 'На вещи одно ремесленное свойство. Для второго сначала нужна руна Astrid\'s Creativity в гнезде.',

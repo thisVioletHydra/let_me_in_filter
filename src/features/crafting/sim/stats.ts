@@ -1,10 +1,11 @@
 // What the card's numbers come to: the base, the local properties rolled on it and its quality.
 // Quality multiplies on its own, after the «increased» lines are summed (checked against PoE2DB uniques).
+import type { CraftData } from './data.ts';
+import type { Item } from './item.ts';
+
 import { effectIn } from './unique.ts';
 import { casterWeapons } from './data.ts';
-import type { CraftData } from './data.ts';
 import { modText, range, implicitText } from './item.ts';
-import type { Item } from './item.ts';
 
 type Damage = { type: 'Physical' | 'Fire' | 'Cold' | 'Lightning' | 'Chaos', min: number, max: number };
 type Stats =
@@ -72,6 +73,7 @@ export function itemStats(data: CraftData, item: Item): Stats | undefined {
 
     return { kind: 'weapon', damage, aps, crit, dps: damage.reduce((sum, entry) => sum + average(entry), 0) * aps, physical: average(damage.find(entry => entry.type === 'Physical')) * aps };
   }
+
   // «30% increased Armour and Evasion» raises both; the flat line names one of them.
   const defence = (own = 0, name: string, plus: RegExp) => {
     if (own === 0)

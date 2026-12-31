@@ -1,10 +1,11 @@
 // The craft's own database: versioned files in ../data. Money is not here: see #market/cost.ts.
+import type { CraftData } from './data.ts';
+
 import presets from '../data/craft-presets.json' with { type: 'json' };
 import rules from '../data/craft-rules.json' with { type: 'json' };
 import json from '../data/craft-sim.json' with { type: 'json' };
 import version from '../data/craft-version.json' with { type: 'json' };
 import weights from '../data/craft-weights.json' with { type: 'json' };
-import type { CraftData } from './data.ts';
 
 export const craftData = { ...json, weights: weights.pages } as unknown as CraftData;
 export const craftWeights = weights;

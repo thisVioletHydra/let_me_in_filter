@@ -1,18 +1,48 @@
 // The item of the craft emulator and what its modifiers are made of.
-import consumables from '../data/craft-consumables.json' with { type: 'json' };
 import type { Affix, Base, CraftData, PoolMod } from './data.ts';
+
 import { pickWeighted } from './weights.ts';
 
+import consumables from '../data/craft-consumables.json' with { type: 'json' };
+
 export type Mod = {
-  affix: Affix, group: string, text: string, ru?: string, rolls: number[], level: number, tags: string[],
-  fractured?: boolean, crafted?: boolean, desecrated?: boolean, hidden?: boolean, blood?: boolean, forge?: string, unique?: boolean, vaal?: boolean, origin?: string[], options?: Mod[], rerolled?: boolean,
+  affix: Affix,
+  group: string,
+  text: string,
+  ru?: string,
+  rolls: number[],
+  level: number,
+  tags: string[],
+  fractured?: boolean,
+  crafted?: boolean,
+  desecrated?: boolean,
+  hidden?: boolean,
+  blood?: boolean,
+  forge?: string,
+  unique?: boolean,
+  vaal?: boolean,
+  origin?: string[],
+  options?: Mod[],
+  rerolled?: boolean,
 };
 export type Item = {
-  base: Base, level: number, rarity: 'normal' | 'magic' | 'rare' | 'unique', mods: Mod[],
-  quality: number, catalyst: string, sockets: (string | null)[], enchant?: string,
-  name?: string, flavour?: string,
+  base: Base,
+  level: number,
+  rarity: 'normal' | 'magic' | 'rare' | 'unique',
+  mods: Mod[],
+  quality: number,
+  catalyst: string,
+  sockets: (string | null)[],
+  enchant?: string,
+  name?: string,
+  flavour?: string,
   // The value each implicit of the base rolled; a line nobody read keeps its range.
-  implicitRolls?: (number[] | undefined)[], grant?: number, corrupted?: boolean, sanctified?: boolean, mirrored?: boolean, destroyed?: boolean,
+  implicitRolls?: (number[] | undefined)[],
+  grant?: number,
+  corrupted?: boolean,
+  sanctified?: boolean,
+  mirrored?: boolean,
+  destroyed?: boolean,
 };
 export type Result = { item: Item, message: string, ok: boolean, used: string[] };
 export type Random = () => number;

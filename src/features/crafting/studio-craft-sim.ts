@@ -3,7 +3,6 @@
 import descriptions from '#shared/data/item-descriptions.en.json';
 import russian from '#shared/data/item-descriptions.ru.json';
 import baseNames from '#shared/data/base-names.ru.json';
-
 import fsPromises from 'node:fs/promises';
 
 type RawMod = { domain: string, generation_type: string, stats?: { id: string, max: number }[], required_level: number, groups: string[], text: string | null, implicit_tags: string[], spawn_weights: { tag: string, weight: number }[] };
@@ -57,6 +56,7 @@ const gemsRu = await source<Record<string, { name: string }>>('Russian/base_item
 const gemIds = new Map(Object.keys(rawBases).map(id => [id.toLowerCase(), id]));
 const skillKey = (base: { item_class: string, name: string, implicits: string[] }) => `${base.name}|${base.implicits.join()}`;
 const skillsOf = new Map<string, Set<string>>();
+
 for (const base of Object.values(rawBases).filter(entry => entry.release_state === 'released' && entry.domain === 'item' && entry.skills_granted)) {
   const key = skillKey(base);
   skillsOf.set(key, new Set([...skillsOf.get(key) ?? [], ...base.skills_granted!]));
@@ -95,8 +95,11 @@ function builtIn(ids: string[]) {
 function statsOf(raw: RawProperties = {}) {
   return {
     damage: raw.physical_damage_max ? [raw.physical_damage_min ?? 0, raw.physical_damage_max] : undefined,
-    time: raw.attack_time ?? undefined, crit: raw.critical_strike_chance ?? undefined,
-    armour: raw.armour?.max, evasion: raw.evasion?.max, shield: raw.energy_shield?.max,
+    time: raw.attack_time ?? undefined,
+    crit: raw.critical_strike_chance ?? undefined,
+    armour: raw.armour?.max,
+    evasion: raw.evasion?.max,
+    shield: raw.energy_shield?.max,
   };
 }
 // The game's own picture of a base, mirrored by repoe-fork; one file serves the bases that share it.
@@ -174,8 +177,10 @@ const augments = Object.entries(rawAugments).filter(([, augment]) => augment.cat
 function vialsOf(id: string, tags: string[]): string[] {
   if (tags.includes('ring'))
     return ['Bloodvial of Rithva'];
+
   if (tags.includes('belt'))
     return ['Bloodvial of Sevira'];
+
   if (tags.includes('amulet'))
     return [
       ...(/WarcrySkill|BlindOnWarcry|Impurty|SigilOfPower|Spellslinger|Unleash/u.test(id) ? ['Bloodvial of Rithva'] : []),
@@ -204,6 +209,7 @@ const bloodmarks = Object.entries(mods).filter(([, mod]) => mod.domain === 'conq
 const artFolder = new URL('../../../public/base-art/', import.meta.url);
 await fsPromises.mkdir(artFolder, { recursive: true });
 const have = new Set(await fsPromises.readdir(artFolder));
+
 for (const [file, path] of pictures) {
   if (have.has(file))
     continue;
@@ -220,7 +226,8 @@ const checked = new Date().toISOString().slice(0, 10);
 const namesRu = await source<Record<string, { name: string }>>('Russian/base_items.min.json');
 const russianNames = new Map(Object.entries(rawBases).map(([id, base]) => [base.name, namesRu[id]?.name]));
 const texts = Object.fromEntries(augments.map(entry => [entry.name, {
-  ru: russianNames.get(entry.name), kind: entry.kind,
+  ru: russianNames.get(entry.name),
+  kind: entry.kind,
   lines: entry.effects.filter(effect => effect.text).map(effect => ({ on: effect.on, en: effect.text, ru: effect.ru ?? effect.text })),
 }]));
 await fsPromises.writeFile('src/features/crafting/data/augment-texts.json', `${JSON.stringify({ ...texts, ...leagueTexts })}\n`);

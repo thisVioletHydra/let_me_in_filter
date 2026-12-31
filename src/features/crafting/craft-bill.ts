@@ -1,10 +1,10 @@
 // What the craft has cost so far, for the screen. The arithmetic is in #market/cost.ts.
-import { computed } from 'vue';
 import type { Ref } from 'vue';
-
-import { costRows, costSum, runningTotal } from '#market/cost.ts';
 import type { Spent } from '#market/cost.ts';
 import type { Market } from '#market/snapshot.ts';
+
+import { computed } from 'vue';
+import { costRows, costSum, runningTotal } from '#market/cost.ts';
 
 export function useCraftBill(market: () => Market | undefined, spent: Ref<Spent>) {
   const totalWith = (before: number | undefined, name: string) => runningTotal(market(), before, name);

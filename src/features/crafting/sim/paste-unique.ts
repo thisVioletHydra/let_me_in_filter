@@ -1,6 +1,7 @@
 // A pasted unique: its name, lines, values and ranges as written; the lore at the end is kept apart.
 import type { Augment, Base, CraftData } from './data.ts';
 import type { Item, Mod } from './item.ts';
+
 import { implicitTaker, isLabel, plainLine, shapeOf } from './paste-blocks.ts';
 import { effectIn, uniqueMod } from './unique.ts';
 
@@ -11,6 +12,7 @@ const lore = /^["—–]|^- |["”]$/u;
 // Sections of the copy, cut by the dashed lines; a copy without them is one section.
 function sections(lines: string[]): string[][] {
   const found: string[][] = [[]];
+
   for (const line of lines) {
     if (/^-{3,}$/u.test(line))
       found.push([]);
@@ -42,21 +44,26 @@ export function parseUnique(data: CraftData, base: Base, lines: string[]): { ite
     return mark === 'implicit' || /Implicit/iu.test(kind) || (mark === undefined && taken);
   };
   const isLore = (text: string, kind: string) => done || (advanced ? kind === '' : lore.test(text));
+
   for (const section of all) {
     let kind = '';
     let took = false;
+
     for (const raw of section) {
       const header = /^\{\s*(.*?Modifier)\b.*\}$/iu.exec(raw)?.[1];
       if (header !== undefined)
         kind = header;
+
       const mark = tag.exec(raw)?.[1]?.toLowerCase();
       const text = plainLine(raw).replace(tag, '');
       if (service.test(text) || isLabel(data, text))
         continue;
+
       if (isLore(text, kind)) {
         flavour.push(text);
         continue;
       }
+
       const bare = text.replace(/(\d)\(-?[\d.]+-[\d.]+\)/gu, '$1');
       if (mark === 'enchant' || /Enchant/iu.test(kind))
         enchant = bare;
@@ -64,15 +71,16 @@ export function parseUnique(data: CraftData, base: Base, lines: string[]): { ite
         const augment = augmentOf(bare);
         if (augment !== undefined)
           sockets.push(augment.name);
-      }
-      else if (ownImplicit(bare, mark, kind) === false) {
+      } else if (ownImplicit(bare, mark, kind) === false) {
         mods.push(uniqueMod(text, /Vaal/iu.test(kind)));
         took = true;
       }
     }
+
     // What follows the properties of a plain copy is the lore of the item.
     done ||= took && !advanced;
   }
+
   const quality = Number(lines.map(line => /^Quality[^:]*:\s*\+(\d+)%/iu.exec(line)?.[1]).find(Boolean) ?? 0);
   const holes = lines.map(line => /^Sockets:\s*(.+)$/iu.exec(line)?.[1]).find(Boolean)?.trim().split(/\s+/u).length ?? 0;
   const level = Number(lines.map(line => /^Item Level:\s*(\d+)/iu.exec(line)?.[1]).find(Boolean) ?? 82);

@@ -44,6 +44,7 @@ async function storeJob(cache: Cache, job: Job): Promise<void> {
   // A new build may regroup the packs. Files already stored are not downloaded again:
   // when only a few are missing, fetch just those. The service worker revalidates old copies.
   const missing: string[] = [];
+
   for (const [file] of job.files) {
     if (await cache.match(base + file, { ignoreVary: true }) === undefined)
       missing.push(file);

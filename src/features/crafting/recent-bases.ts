@@ -17,10 +17,10 @@ const defineRecentBases = defineStore('recent-bases', () => {
 
   function add(name: string): void {
     names.value = [name, ...names.value.filter(other => other !== name)].slice(0, 6);
+    // A full or closed storage only loses the list of recent bases.
     try {
       localStorage.setItem(storageKey, JSON.stringify(names.value));
     } catch {
-      // A full or closed storage only loses the list of recent bases.
     }
   }
 

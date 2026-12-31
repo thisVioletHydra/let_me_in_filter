@@ -1,14 +1,17 @@
 // Deleting a line of the card by hand: not a craft, free, noted in the history, taken back by «Шаг назад».
-import { useTemplateRef } from 'vue';
 import type { Ref, ShallowRef } from 'vue';
-
 import type LineMenu from './LineMenu.vue';
-import { modText } from './sim/index.ts';
 import type { Item, Mod } from './sim/index.ts';
 
+import { useTemplateRef } from 'vue';
+import { modText } from './sim/index.ts';
+
 type Card = {
-  held: Ref<string>, item: ShallowRef<Item>, log: ShallowRef<{ name: string, total: number, got?: string }[]>,
-  message: Ref<string>, ok: Ref<boolean>,
+  held: Ref<string>,
+  item: ShallowRef<Item>,
+  log: ShallowRef<{ name: string, total: number, got?: string }[]>,
+  message: Ref<string>,
+  ok: Ref<boolean>,
   // What goes before any change of the item: the snapshot «Шаг назад» returns to.
   remember: () => void,
 };
@@ -19,6 +22,7 @@ export function useLineMenu({ held, item, log, message, ok, remember }: Card) {
   const lineMenu = (event: MouseEvent, mod: Mod): void => {
     if (held.value)
       return;
+
     event.preventDefault();
     void lines.value?.open(mod, event.clientX, event.clientY);
   };

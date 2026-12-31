@@ -17,6 +17,7 @@ const self = getCurrentInstance()!;
 function place(element: HTMLElement, card: HTMLElement): { x: number, y: number } {
   let x = 0;
   let y = 0;
+
   for (let at: HTMLElement | null = element; at && at !== card; at = at.offsetParent as HTMLElement | null) {
     x += at.offsetLeft;
     y += at.offsetTop;
@@ -30,6 +31,7 @@ function draw(): void {
   const halo = card?.querySelector<HTMLElement>('.halo');
   if (!card || !halo)
     return clear();
+
   // The halo is centred on its own point by a transform, which offsets leave out.
   const { x: cx, y: cy } = place(halo, card);
   const parts: string[] = [];
@@ -38,17 +40,20 @@ function draw(): void {
   if (rows.length) {
     // The spine joins the lines and ends at the last one: no tail into empty space.
     parts.push(`M${margin} ${rows[0]}V${rows.at(-1)}`);
+
     for (const y of rows) {
       parts.push(`M${margin} ${y}h7`);
       ends.push([margin + 7, y]);
     }
   }
+
   for (const socket of card.querySelectorAll<HTMLElement>('.row button')) {
     const at = place(socket, card);
     const x = Math.round(at.x + socket.offsetWidth / 2);
     parts.push(`M${Math.round(cx)} ${Math.round(cy + radius)}V${Math.round(at.y - 9)}H${x}V${Math.round(at.y)}`);
     ends.push([x, Math.round(at.y)]);
   }
+
   const next = parts.join('');
   if (next !== path.value) {
     path.value = next;

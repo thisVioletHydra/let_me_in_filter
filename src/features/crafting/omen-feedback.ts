@@ -1,9 +1,9 @@
 // Which omens an action takes: shown before the throw, and remembered for a moment after it.
-import { computed, onBeforeUnmount, ref, shallowRef } from 'vue';
 import type { Ref, ShallowRef } from 'vue';
-
-import { apply } from './sim/index.ts';
 import type { CraftData, Item } from './sim/index.ts';
+
+import { computed, onBeforeUnmount, ref, shallowRef } from 'vue';
+import { apply } from './sim/index.ts';
 import { lineKey } from './craft-feedback.ts';
 
 export type Outcome = { name: string, omens: string[], added: string[] };
@@ -15,6 +15,7 @@ export function useOmenFeedback(data: CraftData, item: ShallowRef<Item>, on: Ref
     const name = hovered.value || next();
     if (name === '' || on.value.length === 0 || name === 'reveal')
       return undefined;
+
     const result = apply(data, item.value, name, on.value, () => 0.5);
 
     return result.ok ? result.used : undefined;
@@ -27,6 +28,7 @@ export function useOmenFeedback(data: CraftData, item: ShallowRef<Item>, on: Ref
     fired.value = [];
     outcome.value = undefined;
   }
+
   onBeforeUnmount(forget);
 
   return {
@@ -41,6 +43,7 @@ export function useOmenFeedback(data: CraftData, item: ShallowRef<Item>, on: Ref
       const burnt = used.filter(omen => on.value.includes(omen));
       if (burnt.length === 0)
         return;
+
       on.value = on.value.filter(omen => !burnt.includes(omen));
       const known = new Set(item.value.mods.map(mod => lineKey(item.value, mod)));
       const added = after.mods.map(mod => lineKey(after, mod)).filter(line => !known.has(line)).map(line => line === 'hidden' ? 'скрытое свойство' : line);

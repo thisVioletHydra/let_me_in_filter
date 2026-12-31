@@ -69,8 +69,9 @@ import { computed } from 'vue';
 import { craftPriced } from '#shared/data/price-dates.ts';
 import { earnings } from './earnings.ts';
 import { div } from './materials.ts';
-import StatCard from '#shared/components/StatCard.vue';
 import { defaultBases, filterBases, minSaleDiv, saveCraftBases, useCraftBasesStore, unpricedBases } from './craft-bases.ts';
+
+import StatCard from '#shared/components/StatCard.vue';
 
 const { skipped: skippedCraftBases } = storeToRefs(useCraftBasesStore());
 

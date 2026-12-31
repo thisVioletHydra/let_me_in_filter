@@ -1,15 +1,17 @@
-import assert from 'node:assert/strict';
-import nodeTest from 'node:test';
-
-import json from '../data/craft-sim.json' with { type: 'json' };
 import type { CraftData } from '../sim/data.ts';
+
 import { apply } from '../sim/engine.ts';
 import { newItem } from '../sim/item.ts';
 import { itemStats } from '../sim/stats.ts';
 
+import assert from 'node:assert/strict';
+import nodeTest from 'node:test';
+import json from '../data/craft-sim.json' with { type: 'json' };
+
 const data = json as unknown as CraftData;
 const item = (name: string, mods: string[]) => ({
-  ...newItem(data.bases.find(base => base.name === name)!, 82), quality: 20,
+  ...newItem(data.bases.find(base => base.name === name)!, 82),
+  quality: 20,
   mods: mods.map(text => ({ affix: 'p' as const, group: text, text, rolls: [], level: 1, tags: [] })),
 });
 

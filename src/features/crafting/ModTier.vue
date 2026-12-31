@@ -25,13 +25,14 @@
 
 <script setup lang="ts">
 // The mark of the trade site: P red or S blue with the tier, and the values that tier rolls.
+import type { CraftData, Item, Mod } from './sim/index.ts';
+
 import { Droplet } from 'lucide-vue-next';
 import { computed } from 'vue';
+import { originsOf, range, tierHint, tierOf } from './sim/index.ts';
 
 import HoverCard from './HoverCard.vue';
 import ModOrigin from './ModOrigin.vue';
-import { originsOf, range, tierHint, tierOf } from './sim/index.ts';
-import type { CraftData, Item, Mod } from './sim/index.ts';
 
 const props = defineProps<{ data: CraftData, item: Item, mod: Mod, spriteFor?: (name: string) => string | undefined }>();
 const found = computed(() => tierOf(props.data, props.item, props.mod));

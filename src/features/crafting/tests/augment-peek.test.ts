@@ -1,17 +1,19 @@
+import type { CraftData } from '../sim/data.ts';
+
+import { apply } from '../sim/engine.ts';
+import { newItem } from '../sim/item.ts';
+
 import assert from 'node:assert/strict';
 import nodeTest from 'node:test';
-
 import texts from '../data/augment-texts.json' with { type: 'json' };
 import json from '../data/craft-sim.json' with { type: 'json' };
 import weights from '../data/craft-weights.json' with { type: 'json' };
-import type { CraftData } from '../sim/data.ts';
-import { apply } from '../sim/engine.ts';
-import { newItem } from '../sim/item.ts';
 
 const data = { ...json, weights: weights.pages } as unknown as CraftData;
 
 void nodeTest('the mini card of every augment has a Russian name and an effect', () => {
   const all = texts as unknown as Record<string, { ru?: string, lines: { en: string, ru: string }[] } | undefined>;
+
   for (const augment of data.augments) {
     const found = all[augment.name];
     assert.ok(found?.ru, augment.name);

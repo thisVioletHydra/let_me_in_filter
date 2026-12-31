@@ -26,10 +26,10 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
-
-import data from './data/waystone-mods.json';
 import { useStoredSet } from '#shared/studio/use-stored-set.ts';
 import { searchLimit, waystoneRegex } from './waystone-regex.ts';
+
+import data from './data/waystone-mods.json';
 import ModTerm from '#shared/components/ModTerm.vue';
 import RegexField from '#shared/components/RegexField.vue';
 
