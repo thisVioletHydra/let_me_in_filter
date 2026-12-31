@@ -1,6 +1,6 @@
 <template>
   <section class="gazette page-body" aria-labelledby="news-title">
-    <header class="gazette-toolbar">
+    <header class="gazette-toolbar page-head">
       <h1 id="news-title">{{ t('Новости', 'News') }}</h1>
       <button type="button" class="leave" @click="emit('back')">{{ t('← Все предметы', '← All items') }}</button>
     </header>
