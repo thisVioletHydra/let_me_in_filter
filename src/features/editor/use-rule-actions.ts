@@ -1,21 +1,24 @@
 import type { Ref } from 'vue';
-import type { FilterDocument, Rule } from '#filter/core/studio.ts';
+import type { FilterDocument } from '#filter/core/studio.ts';
 import type { useRuleLibrary } from '#shared/studio/use-rule-library.ts';
 import type { Notify } from '#shared/studio/use-studio-document.ts';
+import type { NewRuleInput } from './new-rule.ts';
 
 import { computed, ref } from 'vue';
-import { command, conditions, groupOf, rulePool, setCommand, setConditions } from '#filter/core/studio.ts';
+import { command, conditions, groupOf, rulePool, setCommand, setConditions, tags } from '#filter/core/studio.ts';
 import { colorFields, rgb } from '#shared/studio/studio-look.ts';
+import { registerPhrases } from '#i18n/translate-dom.ts';
+import { duplicateCustomRule, makeCustomRule, removeConfirmedRule } from './new-rule.ts';
 
 type RuleActionsOptions = {
   draft: Ref<FilterDocument>,
   library: ReturnType<typeof useRuleLibrary>,
   notify: Notify,
-  confirmAction: (text: string) => Promise<boolean>,
+  confirmAction: (text: string, deleteRule?: boolean) => Promise<boolean>,
 };
 
 export function useRuleActions({ draft, library, notify, confirmAction }: RuleActionsOptions) {
-  const { bases, itemName, mobilePane, selected, selectedIndex, selectGroup, selectRule } = library;
+  const { bases, itemName, mobilePane, selected, selectedIndex, selectRule } = library;
 
   const conditionKey = ref('ItemLevel');
   const conditionOperator = ref('>=');
@@ -41,17 +44,24 @@ export function useRuleActions({ draft, library, notify, confirmAction }: RuleAc
     setCommand(rule, key, id === '' ? 'None' : `${id} ${sound.value[1] || '100'}`);
   }
 
-  function addRule(): void {
-    const id = Math.max(0, ...draft.value.rules.map((rule) => rule.id)) + 1;
-    const rule: Rule = {
-      id,
-      header: 'Show # Пользовательское правило',
-      enabled: true,
-      lines: ['BaseType == "Divine Orb"', 'SetFontSize 36', 'SetBorderColor 225 180 84 255'],
-    };
+  function addRule(input: NewRuleInput): boolean {
+    const id = Math.max(0, ...draft.value.rules.map(rule => rule.id)) + 1;
+    const rule = makeCustomRule(id, input);
+
+    if (!rule || duplicateCustomRule(draft.value.rules, rule)) return false;
+
     draft.value.rules.unshift(rule);
-    selectGroup('Все правила');
+    library.chooseCategory('all');
+    library.galleryOpen.value = false;
     selectRule(rule);
+    mobilePane.value = 'library';
+    const base = tags(rule, 'BaseType')[0];
+    const message = `Создано правило для «${base}». Изменения в черновике.`;
+
+    registerPhrases({ [message]: `Rule created for “${base}”. Changes are in the draft.` });
+    notify('success', message);
+
+    return true;
   }
 
   async function copyToGroup(): Promise<void> {
@@ -110,16 +120,32 @@ export function useRuleActions({ draft, library, notify, confirmAction }: RuleAc
   }
 
   async function removeRule(): Promise<void> {
-    const previous = selectedIndex.value;
-    if (selected.value === undefined || await confirmAction('Удалить выбранное правило из черновика?') === false)
-      return;
+    const rule = selected.value;
 
-    draft.value.rules.splice(previous, 1);
-    const next = draft.value.rules[Math.min(previous, draft.value.rules.length - 1)];
-    if (next)
-      selectRule(next);
-    else
-      mobilePane.value = 'editor';
+    if (rule === null || rule === undefined) return;
+
+    const label = library.ruleName(rule);
+    const index = selectedIndex.value + 1;
+    const count = draft.value.rules.length;
+    const message = `Удалить правило №${index} «${label}»? В черновике останется ${count - 1} из ${count} правил.`;
+
+    registerPhrases({ [message]: `Delete rule #${index} “${label}”? The draft will contain ${count - 1} of ${count} rules.` });
+    const position = await removeConfirmedRule(() => draft.value.rules, rule, () => confirmAction(message, true));
+
+    if (position === undefined) return;
+
+    const next = draft.value.rules[Math.min(position, draft.value.rules.length - 1)];
+
+    library.chooseCategory('all');
+    library.galleryOpen.value = false;
+
+    if (next) selectRule(next);
+
+    mobilePane.value = 'library';
+    const removed = `Правило №${index} «${label}» удалено из черновика.`;
+
+    registerPhrases({ [removed]: `Rule #${index} “${label}” removed from the draft.` });
+    notify('success', removed);
   }
 
   function input(event: Event): string {

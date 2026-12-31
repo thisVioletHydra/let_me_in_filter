@@ -12,13 +12,12 @@
     <button :aria-pressed="group === 'Крафт'" @click="emit('open', 'Крафт')"><Hammer :size="18" /> Мастерская</button>
     <button :aria-pressed="group === 'Стратегии фарма'" @click="emit('open', 'Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
     <button type="button" :aria-pressed="group === 'Новости'" @click="emit('open', 'Новости')"><Newspaper :size="18" /> Новости</button>
-    <button class="unique-link" :aria-pressed="group === 'Уникальные'" @click="emit('open', 'Уникальные')">
-      <Shield :size="18" /> Уникальные
-    </button>
-    <button type="button" :aria-pressed="group === 'Все предметы'" @click="emit('open', 'Все предметы')"><LayoutGrid :size="18" /> Все предметы</button>
-    <button type="button" class="editor-entry" @click="emit('editor')"><SlidersHorizontal :size="18" /> Настроить лут-фильтр</button>
+    <div class="catalog-pair">
+      <button type="button" data-tip="Все предметы" :aria-pressed="group === 'Все предметы'" @click="emit('open', 'Все предметы')"><LayoutGrid :size="17" aria-hidden="true" /><span>Все предметы</span></button>
+      <button type="button" class="unique-link" :aria-pressed="group === 'Уникальные'" @click="emit('open', 'Уникальные')"><Shield :size="17" aria-hidden="true" /><span>Уникальные</span></button>
+    </div>
     <div class="quick">
-      <button v-for="entry in shortcuts" :key="entry.name" :data-tip="entry.name" :aria-label="`${entry.name}: ${entry.count}`" :aria-pressed="group === entry.name" @click="emit('open', entry.name)">
+      <button v-for="entry in shortcuts.filter(entry => entry.name !== 'Все предметы')" :key="entry.name" :data-tip="entry.name" :aria-label="`${entry.name}: ${entry.count}`" :aria-pressed="group === entry.name" @click="emit('open', entry.name)">
         <component :is="entry.icon" :size="17" /><span class="shortcut-name">{{ entry.name }}</span><small v-if="entry.count" aria-hidden="true">{{ entry.count }}</small>
       </button>
     </div>
@@ -72,7 +71,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 
-import { Activity, BookText, Calculator, ChartNoAxesColumnIncreasing, CircleDot, Droplets, Flame, Gem, Hammer, KeyRound, Layers, LayoutGrid, ListChecks, Map as MapIcon, Newspaper, Shield, SlidersHorizontal, Sparkles, Trophy, WandSparkles } from 'lucide-vue-next';
+import { Activity, BookText, Calculator, ChartNoAxesColumnIncreasing, CircleDot, Droplets, Flame, Gem, Hammer, KeyRound, Layers, LayoutGrid, ListChecks, Map as MapIcon, Newspaper, Shield, Sparkles, Trophy, WandSparkles } from 'lucide-vue-next';
 import { english, switchLanguage } from '#i18n/locale.ts';
 
 import commit from 'virtual:studio-commit';

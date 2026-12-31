@@ -4,7 +4,7 @@
       <LayoutGrid :size="19" /><span>Разделы</span>
     </button>
     <button v-if="!browsing" type="button" class="leave-editor" @click="browsing = true">
-      <ArrowLeft :size="18" />В каталог
+      <ArrowLeft :size="18" />Выйти в каталог
     </button>
     <ItemExtractor :library="library" :scene="scene" :rules="draft.rules" @shown="browsing = false" />
     <template v-if="browsing" #menu>
@@ -58,7 +58,7 @@
         <span class="workspace-step">3</span>Настройки
       </button>
     </nav>
-    <RuleLibraryPanel v-model:unit="economyUnit" :library="library" :has-economy="economy !== undefined" :rules="draft.rules" @prices="economyDialog?.open()" @add-rule="actions.addRule">
+    <RuleLibraryPanel v-model:unit="economyUnit" :library="library" :has-economy="economy !== undefined" :rules="draft.rules" @prices="economyDialog?.open()" @add-rule="newRuleDialog?.open()" @remove-rule="actions.removeRule">
       <template #search>
         <label class="search workspace-search">
           <Search :size="19" />
@@ -110,6 +110,7 @@
     <StudioNotices ref="notices" @report="validationDialog?.open()" />
   </Teleport>
   <ConfirmDialog ref="confirmDialog" />
+  <NewRuleDialog ref="newRuleDialog" :create="actions.addRule" :rules="draft.rules" />
   <ItemPeek />
 </template>
 
@@ -132,8 +133,10 @@ import { bootDone } from './boot.ts';
 import { itemContextKey } from '#shared/peek/item-context.ts';
 import { uniqueChips } from '#shared/peek/unique-chips.ts';
 import { describedItems, itemInfo } from '#shared/catalog/studio-item-info.ts';
+import { registerPhrases } from '#i18n/translate-dom.ts';
 
 import ConfirmDialog from './ConfirmDialog.vue';
+import NewRuleDialog from '#features/editor/NewRuleDialog.vue';
 import ItemPeek from '#shared/components/ItemPeek.vue';
 import ItemExtractor from '#features/editor/ItemExtractor.vue';
 import ItemCatalog from '#features/catalog/ItemCatalog.vue';
@@ -157,6 +160,8 @@ const pages = import.meta.env.MODE === 'pages';
 const tab = ref<'items' | 'code'>(savedState.tab ?? 'items');
 const inspector = ref<'look' | 'effects' | 'conditions'>(savedState.inspector ?? 'look');
 const confirmDialog = useTemplateRef<InstanceType<typeof ConfirmDialog>>('confirmDialog');
+const newRuleDialog = useTemplateRef<InstanceType<typeof NewRuleDialog>>('newRuleDialog');
+registerPhrases({ 'Выйти в каталог': 'Exit to catalog' });
 const economyDialog = useTemplateRef<InstanceType<typeof MarketPricesDialog>>('economyDialog');
 const validationDialog = useTemplateRef<InstanceType<typeof SyntaxReport>>('validationDialog');
 const notices = useTemplateRef<InstanceType<typeof StudioNotices>>('notices');
@@ -363,8 +368,8 @@ function notify(kind: 'success' | 'error' | 'warning', text: string, report?: bo
   notices.value?.notify(kind, text, report, copy);
 }
 
-function confirmAction(text: string): Promise<boolean> {
-  return confirmDialog.value?.ask(text) ?? Promise.resolve(false);
+function confirmAction(text: string, deleteRule = false): Promise<boolean> {
+  return confirmDialog.value?.ask(text, deleteRule) ?? Promise.resolve(false);
 }
 
 function openMatchedRule(): void {

@@ -158,7 +158,7 @@ nodeTest('a second click on the open subcategory keeps it, the breadcrumb opens 
 nodeTest('moving through the menu clears the search', async () => {
   const page = await browser.newPage({ viewport: { width: 1728, height: 950 } });
   await page.goto(server.resolvedUrls!.local[0]);
-  const menu = (name: string) => page.locator('.shelf > button', { hasText: name });
+  const menu = (name: string) => page.locator('.shelf > button, .shelf .catalog-pair > button', { hasText: name });
   const search = page.locator('.lookup input');
   await page.locator('.shelf button[data-tip="Все предметы"]').click();
   await search.fill('chaos');
@@ -215,7 +215,7 @@ nodeTest('section and item addresses open directly, old # links move to them, Ba
 
   await page.locator('.shelf button[data-tip="Все предметы"]').click();
   await page.waitForURL(root);
-  await page.locator('.shelf > button', { hasText: 'Уникальные' }).click();
+  await page.locator('.shelf .catalog-pair > button', { hasText: 'Уникальные' }).click();
   await page.locator('.uniques .entry').nth(2).click();
   await page.waitForURL(`${root}uniques/item/**`);
   const address = page.url();

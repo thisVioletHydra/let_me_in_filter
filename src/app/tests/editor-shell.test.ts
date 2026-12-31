@@ -16,7 +16,7 @@ nodeTest.after(async () => {
   await server.close();
 });
 
-nodeTest('catalog opens editor directly, search and workflow stay available at desktop and phone widths', async () => {
+nodeTest('catalog opens editor through More, search and workflow stay available at desktop and phone widths', async () => {
   for (const width of [1440, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'ru-RU' });
 
@@ -24,10 +24,8 @@ nodeTest('catalog opens editor directly, search and workflow stay available at d
       const home = server.resolvedUrls!.local[0] + 'home';
       await page.goto(home);
       await page.locator('.home h1').waitFor();
-      if (width < 800)
-        await page.getByRole('button', { name: 'Разделы', exact: true }).click();
-
-      await page.getByRole('button', { name: 'Настроить лут-фильтр', exact: true }).click();
+      await page.getByRole('button', { name: width < 800 ? 'Ещё' : 'Меню', exact: true }).click();
+      await page.getByRole('button', { name: 'Редактор-конструктор', exact: true }).click();
       await page.getByRole('heading', { name: 'Редактор лут-фильтра' }).waitFor();
       const workspace = page.locator('.workspace');
       const search = workspace.getByRole('searchbox', { name: 'Поиск по предмету, условию или номеру правила' });
@@ -60,7 +58,7 @@ nodeTest('catalog opens editor directly, search and workflow stay available at d
       }
 
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      await page.getByRole('button', { name: 'В каталог', exact: true }).click();
+      await page.getByRole('button', { name: 'Выйти в каталог', exact: true }).click();
       await workspace.waitFor({ state: 'hidden' });
       assert.equal(await page.url(), home);
     } finally {
@@ -74,7 +72,8 @@ nodeTest('new selection returns preview and settings to their headings without i
 
   try {
     await page.goto(server.resolvedUrls!.local[0] + 'home');
-    await page.getByRole('button', { name: 'Настроить лут-фильтр', exact: true }).click();
+    await page.getByRole('button', { name: 'Меню', exact: true }).click();
+    await page.getByRole('button', { name: 'Редактор-конструктор', exact: true }).click();
     const workspace = page.locator('.workspace');
     const preview = workspace.locator('.editor');
     const inspector = workspace.locator('.properties');

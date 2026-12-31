@@ -60,7 +60,7 @@ test('rule inspector clearly states scope and keeps visibility, effects, conditi
     assert.equal(await simulator.getByRole('slider', { name: 'Уровень зоны для проверки' }).inputValue(), '30');
     await inspector.locator('.inspector-actions summary').click();
     await inspector.getByRole('button', { name: 'Удалить' }).click();
-    const confirm = page.getByRole('dialog', { name: /Удалить выбранное правило/u });
+    const confirm = page.getByRole('dialog', { name: /Удалить правило №/u });
     await confirm.waitFor();
     await confirm.getByRole('button', { name: 'Отмена' }).click();
     await confirm.waitFor({ state: 'hidden' });

@@ -12,11 +12,13 @@
 #app > .topbar.editing .leave-editor {
   min-height: 44px;
   padding: 0 12px;
-  border: 1px solid var(--stroke);
-  background: var(--panel-raised);
-  color: var(--text);
+  border: 1px solid #f06972;
+  background: #c43843;
+  color: #fff;
+  font-weight: 750;
 }
-#app > .topbar.editing .leave-editor:hover { background: var(--card); color: var(--accent); }
+#app > .topbar.editing .leave-editor:hover { background: #ad2b36; color: #fff; }
+#app > .topbar.editing .leave-editor:focus-visible { outline: 2px solid #ffb5bc; outline-offset: 2px; }
 #app > .topbar.editing :is(.save-game, .user-settings) { display: none; }
 #app > .topbar.editing:not(:has(.save-game)) .desktop-export { display: none; }
 #app > .workspace {

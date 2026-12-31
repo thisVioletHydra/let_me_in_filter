@@ -15,7 +15,7 @@ test.after(async () => {
 });
 
 test('editor library has one search, understandable categories, preserved filters, and explicit add action', async () => {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, locale: 'ru-RU', serviceWorkers: 'block' });
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ru-RU', serviceWorkers: 'block' });
 
   try {
     const page = await context.newPage();
@@ -53,13 +53,57 @@ test('editor library has one search, understandable categories, preserved filter
     const oldCount = Number(await countBadge.innerText());
 
     await library.getByRole('button', { name: 'Добавить правило', exact: true }).click();
+    const form = page.getByRole('dialog', { name: 'Создать своё правило' });
+    const baseInput = form.locator('#rule-base');
+    const create = form.getByRole('button', { name: 'Создать правило' });
+
+    await form.waitFor();
+    assert.equal(Number(await countBadge.innerText()), oldCount);
+    assert.equal(await create.isDisabled(), true);
+    await baseInput.fill('Mageblood');
+    assert.equal(await create.isDisabled(), true);
+    await form.getByRole('button', { name: 'Отмена' }).click();
+    assert.equal(Number(await countBadge.innerText()), oldCount);
+    await library.getByRole('button', { name: 'Добавить правило', exact: true }).click();
+    await baseInput.fill('utility belt');
+    assert.equal(await create.isEnabled(), true);
+    await form.locator('#rule-title').fill('Изоляционный тест');
+    await form.getByRole('radio', { name: /Скрывать/u }).check();
+    await create.click();
+    await form.waitFor({ state: 'hidden' });
     await page.waitForFunction(expected => Number(document.querySelector('.library-mode button small')?.textContent) === expected, oldCount + 1);
+    assert.match(await results.locator('.rule-row.chosen').innerText(), /Utility Belt/u);
+    assert.match(await results.locator('.rule-row.chosen').innerText(), /Своё правило/u);
+    await library.getByRole('button', { name: 'Удалить выбранное правило' }).click();
+    const confirm = page.getByRole('dialog').filter({ hasText: 'Удалить правило' });
+
+    assert.match(await confirm.innerText(), /№1.*Utility Belt/u);
+    await confirm.getByRole('button', { name: 'Отмена' }).click();
+    assert.equal(Number(await countBadge.innerText()), oldCount + 1);
+    await library.getByRole('button', { name: 'Удалить выбранное правило' }).click();
+    await confirm.getByRole('button', { name: 'Удалить правило', exact: true }).click();
+    await page.waitForFunction(expected => Number(document.querySelector('.library-mode button small')?.textContent) === expected, oldCount);
+    await library.getByRole('button', { name: /Правила/u }).first().click();
+    const fullyVisible = () => library.evaluate(node => {
+      const list = node.querySelector('.rules-list')!;
+      const bounds = list.getBoundingClientRect();
+
+      return [...list.querySelectorAll('.rule-row')].filter(row => {
+        const rect = row.getBoundingClientRect();
+
+        return rect.top >= bounds.top - 1 && rect.bottom <= Math.min(bounds.bottom, innerHeight) + 1;
+      }).length;
+    });
+
+    assert.ok(await fullyVisible() >= 6, 'at least six rules visible at 1440×900');
+    assert.ok(await library.evaluate(node => node.scrollHeight <= node.clientHeight + 2), 'sidebar is not a nested scroll container');
     await page.setViewportSize({ width: 390, height: 844 });
     // Open the library regardless of the new numbered navigation wording.
     await page.locator('.workspace-nav button').first().click();
     await library.waitFor();
     assert.ok(await library.evaluate(node => node.getBoundingClientRect().width <= innerWidth + 1));
     assert.ok(await library.getByRole('button', { name: 'Добавить правило', exact: true }).evaluate(node => node.getBoundingClientRect().height >= 44));
+    assert.ok(await fullyVisible() >= 4, 'at least four rules visible at 390×844');
     await categories.click();
     await library.locator('#library-mechanics').waitFor();
     assert.ok(await library.evaluate(node => node.scrollWidth <= node.clientWidth + 1));
