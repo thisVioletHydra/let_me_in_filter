@@ -1,6 +1,6 @@
 <template>
   <section>
-    <h2>Затраты на попытку</h2>
+    <h2>Ориентир по расходникам</h2>
     <table v-if="cost.length">
       <thead><tr><th>Предмет</th><th>Шт.</th><th>Цена</th><th>Сумма</th></tr></thead>
       <tbody>
@@ -11,10 +11,10 @@
           <template v-else><td v-for="i in 2" :key="i"><CatalogPrice compact :divines="row.price" :rates="rates" /></td></template>
         </tr>
       </tbody>
-      <tfoot><tr><th colspan="2">Итого</th><td colspan="2"><CatalogPrice v-if="total !== undefined" compact :divines="total" :rates="rates" /><template v-else>нет цены</template></td></tr></tfoot>
+      <tfoot><tr><th colspan="2">По 1 шт.</th><td colspan="2"><CatalogPrice v-if="total !== undefined" compact :divines="total" :rates="rates" /><template v-else>нет цены</template></td></tr></tfoot>
     </table>
-    <p v-else>Без обязательной покупки на своей карте.</p>
-    <small>Только расходники стратегии. Камень пути, дополнительные таблички и золото не включены.</small>
+    <p v-else>Нет обязательного расходника в списке.</p>
+    <small>Не полный бюджет забега: учти стоимость входа, камней пути, все применения табличек и расходники.</small>
     <div class="loot" v-if="example">
       <span>Пример добычи</span>
       <a v-if="unique" :data-peek="example" data-peek-unique :href="unique.url" target="_blank" rel="noopener"><img :src="unique.icon" alt="" draggable="false">{{ example }} ↗</a>
@@ -24,10 +24,12 @@
     </div>
     <details>
       <summary>Рассчитать чистый доход в DIV/час</summary>
-      <label>Стоимость добычи, DIV<input type="number" min="0" step="any" v-model.number="loot"></label>
+      <p>Вводи только реальную выручку, а не оценку непроданного лута.</p>
+      <label>Выручка от продаж, DIV<input type="number" min="0" step="any" v-model.number="loot"></label>
       <label>Все расходы, DIV<input type="number" min="0" step="any" v-model.number="spent"></label>
-      <label>Время, мин<input type="number" min="1" v-model.number="minutes"></label>
-      <strong v-if="typeof loot === 'number' && typeof spent === 'number' && minutes && minutes > 0 && loot >= 0 && spent >= 0">{{ ((loot - spent) * 60 / minutes).toLocaleString('ru', { maximumFractionDigits: 2 }) }} DIV/час</strong>
+      <label>Полное время, мин<input type="number" min="1" v-model.number="minutes"></label>
+      <strong v-if="rate !== undefined">{{ rate.toLocaleString('ru', { maximumFractionDigits: 2 }) }} DIV/час</strong>
+      <small>Включай подготовку, забеги, неудачные попытки и время продажи.</small>
     </details>
   </section>
 </template>
@@ -42,6 +44,7 @@ import { viewHref, viewPath } from '#shared/catalog/catalog-route.ts';
 import CatalogPrice from '#shared/components/CatalogPrice.vue';
 import { itemContextKey } from '#shared/peek/item-context.ts';
 import ItemText from '#shared/components/ItemText.vue';
+import { netPerHour } from './run-budget.ts';
 
 const props = defineProps<{
   example: string,
@@ -75,9 +78,10 @@ const unique = computed(() => {
   };
 });
 const quote = computed(() => unique.value?.price ?? ctx?.priceOf(props.example));
-const spent = ref(total.value);
+const spent = ref<number>();
 const loot = ref<number>();
 const minutes = ref<number>();
+const rate = computed(() => netPerHour(loot.value, spent.value, minutes.value));
 </script>
 <style scoped>
 .loot,a { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
@@ -91,7 +95,7 @@ td,th { padding:6px 2px; border-bottom:1px solid var(--line) }
 small { color:var(--muted) }
 summary { margin-top:12px; cursor:pointer; color:var(--accent) }
 label { display:inline-grid; margin:8px 12px 8px 0; font-size:12px; gap:4px }
-input { width:130px; padding:7px; border-radius:6px; background:var(--well); color:inherit; border:1px solid var(--line) }
+input { max-width:100%; width:130px; padding:7px; border-radius:6px; background:var(--well); color:inherit; border:1px solid var(--line) }
 strong { display:block; color:#8eeace }
 @media(max-width:540px){ td:nth-child(3):not([colspan]),th:nth-child(3){ display:none } table { font-size:11px } }
 </style>

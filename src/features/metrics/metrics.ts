@@ -11,10 +11,10 @@ export type Stamp = {
 
 // What players say about a farm strategy. No verdict means nobody has checked, never that it works.
 export const verdicts = {
-  works: 'работает',
-  disputed: 'спорно',
+  works: 'доход измерен',
+  disputed: 'нужен замер',
   unchecked: 'не проверено',
-  fake: 'пиздёж',
+  fake: 'опровергнуто',
 } as const;
 
 type Verdict = keyof typeof verdicts;

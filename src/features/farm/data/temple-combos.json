@@ -32,10 +32,6 @@
       "icon": "power",
       "ru": "Генератор"
     },
-    "Extraction Chamber": {
-      "icon": "extract",
-      "ru": "Комната извлечения. Особая комната после Архитектора."
-    },
     "Tablets Vault": {
       "icon": "tablets",
       "ru": "Хранилище табличек. Особая комната после Архитектора."
@@ -47,18 +43,6 @@
     "Sacrifice Room": {
       "icon": "sacrifice",
       "ru": "Карта жертвы: убирает ненужную комнату и поднимает уровень Sacrificial Chamber."
-    },
-    "Synthflesh Lab": {
-      "icon": "synthflesh",
-      "ru": "Лаборатория синтеплоти"
-    },
-    "Flesh Surgeon": {
-      "icon": "surgeon",
-      "ru": "Хирург плоти"
-    },
-    "Level up medallion": {
-      "icon": "medallion",
-      "ru": "Медальон: поднимает комнату на уровень"
     }
   },
   "rows": [
@@ -72,19 +56,7 @@
       "room": "Royal Access Chamber",
       "tier": "",
       "reward": "Atziri's Communion",
-      "note": "Выпадает с Атзири. Редко, шанс никто не измерил."
-    },
-    {
-      "near": [
-        {
-          "room": "Architect",
-          "count": 1
-        }
-      ],
-      "room": "Extraction Chamber",
-      "tier": "",
-      "reward": "Orb of Extraction",
-      "note": "Один источник."
+      "note": "Камень поддержки может выпасть с Атзири. Royal Access Chamber открывает её дверь; нужен одновременный путь до босса. Шанс не измерен."
     },
     {
       "near": [
@@ -100,7 +72,7 @@
       "room": "Corruption Chamber",
       "tier": "III",
       "reward": "Architect's Orb",
-      "note": "Станок Corruption Instiller можно превратить в эту сферу."
+      "note": "Locus of Corruption III: можно взять Architect’s Orb вместо применения станции. Результат применения непредсказуем, возможна потеря вещи."
     },
     {
       "near": [
@@ -116,7 +88,7 @@
       "room": "Smithy",
       "tier": "III",
       "reward": "Vaal Blacksmith's Infuser",
-      "note": "Один источник."
+      "note": "Golden Forge III: питание через проходы, Golem Works. Тип Infuser зависит от оборудования; проверь предложение станка."
     },
     {
       "near": [
@@ -128,7 +100,7 @@
       "room": "Sacrificial Chamber",
       "tier": "III",
       "reward": "Vaal Cultivation Orb",
-      "note": "Станок Morphology Mechanism можно превратить в эту сферу."
+      "note": "Apex of Oblation III: Morphology Mechanism либо переносимая валюта при наличии выбора. Sacrifice Room поднимает палату по одному уровню."
     },
     {
       "near": [
@@ -140,7 +112,7 @@
       "room": "Alchemy Lab",
       "tier": "III",
       "reward": "Core Destabiliser",
-      "note": "Станок Soul Core Infuser можно превратить в эту сферу."
+      "note": "Soul Core Infuser III: проверь уровень и предложение валюты на консоли. Применение может уничтожить ядро."
     },
     {
       "near": [
@@ -152,7 +124,7 @@
       "room": "Thaumaturge",
       "tier": "III",
       "reward": "Crystallised Corruption",
-      "note": "Один источник."
+      "note": "Thaumaturge III с Sacrificial Chamber III: Gem Corrupter либо Crystallised Corruption при наличии выбора. Не гарантировано получение дорогого камня."
     },
     {
       "near": [
@@ -164,7 +136,7 @@
       "room": "Tablets Vault",
       "tier": "",
       "reward": "Ancient Infuser",
-      "note": "Один источник."
+      "note": "Tablets Vault — особая комната после Архитектора. Забери награду в доступном заходе; не гарантированная дорогая добыча."
     }
   ]
 }
