@@ -250,7 +250,7 @@ const card = useTemplateRef<HTMLElement>('card');
 const words = useTemplateRef<HTMLElement>('words');
 useCardFit(card, words);
 const art = computed(() => item.value.base.art ?? data.bases.find(base => base.name === item.value.base.name)?.art);
-const ordered = computed(() => [...item.value.mods].sort((a, b) => a.affix.localeCompare(b.affix)));
+const ordered = computed(() => [...item.value.mods].sort((a, b) => a.affix.localeCompare(b.affix) || Number(b.fractured ?? false) - Number(a.fractured ?? false)));
 const step = computed(() => preset.value?.steps[at.value]);
 const wanted = computed(() => step.value === undefined ? [] : [step.value.use, ...step.value.omens ?? []]);
 const lost = computed(() => preset.value === undefined ? undefined : brick(data, item.value, preset.value, at.value));

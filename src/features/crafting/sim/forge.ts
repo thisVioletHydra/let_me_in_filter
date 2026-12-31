@@ -17,7 +17,11 @@ export const forgeFor = (cls: string) => Object.keys(forgeItems).filter(name => 
 const levels = { 'Forgemark': 0, 'Greater Forgemark': 35, 'Perfect Forgemark': 50 };
 const russian = { 'Forgemark': 'Кузнечная метка', 'Greater Forgemark': 'Большая кузнечная метка', 'Perfect Forgemark': 'Совершенная кузнечная метка' };
 
-const taken = (mod: Mod) => [mod.desecrated, mod.hidden, mod.blood, mod.forge !== undefined].includes(true);
+const taken = (mod: Mod) => [mod.hidden, mod.blood, mod.forge !== undefined].includes(true);
+type Mark = keyof typeof levels;
+// The line a mark leaves in place of the modifier it took.
+export const forgeLine = (affix: Mod['affix'], mark: Mark, index: number): Mod => ({ affix, group: `forge-${index}`, text: mark, ru: russian[mark], rolls: [], level: 0, tags: [], forge: mark });
+export const isMark = (text: string): text is Mark => Object.hasOwn(levels, text);
 
 // The next tier of the same modifier that the item level allows.
 function higher(data: CraftData, item: Item, mod: Mod): PoolMod | undefined {
@@ -51,7 +55,8 @@ export function applyForge(data: CraftData, source: Item, name: string, random: 
     return fail(refusal);
   if (mod === undefined)
     return fail('Нажми на свойство.');
-  if (taken(mod))
+  // A mark takes the place of a revealed Desecrated line too; resin, thread and oil leave it alone.
+  if (taken(mod) || (mark === undefined && mod.desecrated))
     return fail('На это свойство метку не поставить.');
   if (mark === undefined) {
     const next = higher(data, item, mod);
@@ -61,7 +66,7 @@ export function applyForge(data: CraftData, source: Item, name: string, random: 
 
     return { item, message: 'Тир свойства поднят.', ok: true, used: [] };
   }
-  item.mods[target!] = { affix: mod.affix, group: `forge-${target}`, text: mark, ru: russian[mark], rolls: [], level: 0, tags: [], forge: mark };
+  item.mods[target!] = forgeLine(mod.affix, mark, target!);
 
   return { item, message: 'Метка поставлена. Перекуй у кузнеца.', ok: true, used: [] };
 }

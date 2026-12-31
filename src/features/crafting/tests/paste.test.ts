@@ -5,7 +5,8 @@ import json from '../data/craft-sim.json' with { type: 'json' };
 import weights from '../data/craft-weights.json' with { type: 'json' };
 import type { CraftData } from '../sim/data.ts';
 import { apply } from '../sim/engine.ts';
-import { implicitText, modText, newItem } from '../sim/item.ts';
+import { implicitText, modText, newItem, pool } from '../sim/item.ts';
+import { tierOf } from '../sim/tiers.ts';
 import { parseItem } from '../sim/paste.ts';
 import type { Pasted } from '../sim/paste.ts';
 import { reveal } from '../sim/reveal.ts';
@@ -154,4 +155,62 @@ void nodeTest('an implicit shows the number of the pasted item and of a new one,
   const found = parseItem(data, `Ruby Ring\nItem Level: 80\n+23% to Fire Resistance`) as Pasted;
   assert.equal(implicitText(found.item, 0), '+23% to Fire Resistance');
   assert.equal(implicitText(newItem(found.item.base, 80, () => 0), 0), '+20% to Fire Resistance');
+});
+
+// The owner's ring in the game: bone, mark, bench. The emulator goes the same way.
+const spiral = [
+  "Item Class: Rings\nRarity: Rare\nOblivion Spiral\nUnset Ring\n--------\nRequires: Level 52\n--------\nItem Level: 70\n--------\n{ Implicit Modifier }\nGrants 1 additional Skill Slot\n--------\n{ Prefix Modifier \"Incanter's\" (Tier: 1) — Damage, Caster }\n26(26-29)% increased Spell Damage\n{ Prefix Modifier \"Sagacious\" (Tier: 1) — Mana, Caster }\n22(19-22)% increased Mana Cost Efficiency of Spells\n{ Desecrated Prefix Modifier \"Amanamu's\" (Tier: 1) — Damage, Minion }\nMinions deal 20(15-25)% increased Damage if you've Hit Recently\n{ Suffix Modifier \"of Calamity\" (Tier: 1) — Caster, Critical }\n16(16-18)% increased Critical Hit Chance for Spells\n{ Suffix Modifier \"of Fury\" (Tier: 1) — Caster, Critical }\n18(18-21)% increased Critical Spell Damage Bonus\n",
+  "Item Class: Rings\nRarity: Rare\nOblivion Spiral\nUnset Ring\n--------\nRequires: Level 52\n--------\nItem Level: 70\n--------\n{ Implicit Modifier }\nGrants 1 additional Skill Slot\n--------\n{ Prefix Modifier \"Incanter's\" (Tier: 1) — Damage, Caster }\n26(26-29)% increased Spell Damage\n{ Prefix Modifier \"Sagacious\" (Tier: 1) — Mana, Caster }\n22(19-22)% increased Mana Cost Efficiency of Spells\n{ Prefix Modifier \"\" (Tier: 1) }\nGreater Forgemark — Unscalable Value\n{ Suffix Modifier \"of Calamity\" (Tier: 1) — Caster, Critical }\n16(16-18)% increased Critical Hit Chance for Spells\n{ Suffix Modifier \"of Fury\" (Tier: 1) — Caster, Critical }\n18(18-21)% increased Critical Spell Damage Bonus\n",
+  "Item Class: Rings\nRarity: Rare\nOblivion Spiral\nUnset Ring\n--------\nRequires: Level 52\n--------\nItem Level: 70\n--------\n{ Implicit Modifier }\nGrants 1 additional Skill Slot\n--------\n{ Fractured Prefix Modifier \"Volcanic\" (Tier: 2) — Damage, Elemental, Fire }\n30(29-34)% increased Fire Damage\n{ Prefix Modifier \"Incanter's\" (Tier: 1) — Damage, Caster }\n26(26-29)% increased Spell Damage\n{ Prefix Modifier \"Sagacious\" (Tier: 1) — Mana, Caster }\n22(19-22)% increased Mana Cost Efficiency of Spells\n{ Suffix Modifier \"of Calamity\" (Tier: 1) — Caster, Critical }\n16(16-18)% increased Critical Hit Chance for Spells\n{ Suffix Modifier \"of Fury\" (Tier: 1) — Caster, Critical }\n18(18-21)% increased Critical Spell Damage Bonus\n--------\nFractured Item\n"
+];
+
+void nodeTest('the ring is read before the mark, with it and after the bench', () => {
+  const [before, marked, done] = spiral.map(text => parseItem(data, text) as Pasted);
+  for (const found of [before!, marked!, done!])
+    assert.deepEqual([found.unknown, found.item.mods.length], [[], 5]);
+  assert.ok(before!.item.mods.some(mod => mod.desecrated));
+  const at = marked!.item.mods.findIndex(mod => mod.forge === 'Greater Forgemark');
+  assert.equal(marked!.item.mods[at]!.affix, 'p');
+  const fire = done!.item.mods.find(mod => mod.fractured)!;
+  assert.deepEqual([fire.affix, fire.text, fire.rolls], ['p', '(29-34)% increased Fire Damage', [30]]);
+  assert.equal(tierOf(data, done!.item, fire)!.tier, 2);
+  // The game writes «Tier 1» on every Genesis Tree line; the ladder by item level puts 26—29 third.
+  const spell = done!.item.mods.find(mod => mod.text === '(26-29)% increased Spell Damage')!;
+  assert.deepEqual([tierOf(data, done!.item, spell)!.tier, tierOf(data, done!.item, spell)!.grown], [3, true]);
+  // The bench can give that very line at this item level.
+  assert.ok(pool(data, marked!.item, 'p').some(entry => entry.text === fire.text && entry.level >= 35));
+  const reforged = apply(data, marked!.item, 'Reforging Bench');
+  assert.equal(reforged.item.mods[at]!.fractured, true);
+  assert.equal(reforged.item.mods[at]!.affix, 'p');
+});
+
+const loath = `Item Class: Rings
+Rarity: Rare
+Loath Band
+Sapphire Ring
+--------
+Requires: Level 56
+--------
+Item Level: 75
+--------
+{ Implicit Modifier — Elemental, Cold, Resistance }
++21(20-30)% to Cold Resistance
+--------
+{ Prefix Modifier "Deliberate" (Tier: 5) — Attack }
++90(85-123) to Accuracy Rating
+{ Prefix Modifier "Glyphic" (Tier: 1) — Damage, Caster }
+34(30-34)% increased Spell Damage
+{ Suffix Modifier "of Fury" (Tier: 1) — Caster, Critical }
+20(18-21)% increased Critical Spell Damage Bonus
+{ Suffix Modifier "of Disaster" (Tier: 1) — Caster, Critical }
+14(13-15)% increased Critical Hit Chance for Spells
+--------
+Note: ~b/o 5 chaos`;
+
+void nodeTest('a ring of item level 75 has the second step of the Genesis spell damage, the note is skipped', () => {
+  const found = parseItem(data, loath) as Pasted;
+  assert.deepEqual([found.unknown, found.item.mods.length, implicitText(found.item, 0)], [[], 4, '+21% to Cold Resistance']);
+  const tiers = found.item.mods.map(mod => [mod.text, tierOf(data, found.item, mod)!.tier]);
+  assert.deepEqual(tiers.find(([text]) => String(text).includes('Spell Damage')), ['(30-34)% increased Spell Damage', 2]);
+  assert.equal(tiers.find(([text]) => String(text).includes('Accuracy'))![1], 5);
 });

@@ -7,6 +7,8 @@ import { textShape } from './weights.ts';
 
 type Tier = {
   tier: number, of: number,
+  // Only the Genesis Tree gives it; the game writes «Tier 1» on any step of such a ladder.
+  grown: boolean,
   // The best tier the item level allows, and the level the first tier asks for.
   best: number | undefined, needs: number,
   // What this tier rolls, one entry for each number of the line.
@@ -37,7 +39,7 @@ export function tierOf(data: CraftData, item: Item, mod: Mod): Tier | undefined 
     .sort((a, b) => b.level - a.level);
   const best = ladder.findIndex(entry => entry.level <= item.level);
 
-  return { tier: ladder.indexOf(own) + 1, of: ladder.length, best: best < 0 ? undefined : best + 1, needs: ladder[0]!.level, ranges: rangesOf(own.text), ladder: ladder.map(entry => ({ ranges: rangesOf(entry.text), level: entry.level })) };
+  return { tier: ladder.indexOf(own) + 1, of: ladder.length, grown: rolled === undefined, best: best < 0 ? undefined : best + 1, needs: ladder[0]!.level, ranges: rangesOf(own.text), ladder: ladder.map(entry => ({ ranges: rangesOf(entry.text), level: entry.level })) };
 }
 
 export function tierHint(found: Tier, level: number): string {

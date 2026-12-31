@@ -1,6 +1,7 @@
 // The advanced copy of the game (Ctrl+Alt+C) names every modifier in braces: prefix or suffix, fractured, crafted.
 import { markMod, marksFor } from './blood.ts';
 import type { Affix, Base, CraftData, PoolMod } from './data.ts';
+import { forgeLine, isMark } from './forge.ts';
 import { range } from './item.ts';
 import type { Mod } from './item.ts';
 
@@ -79,7 +80,10 @@ function candidates(data: CraftData, base: Base, block: Block): Omit<PoolMod, 's
   return block.marks.includes('crafted') ? [...essences, ...rolled, ...grown] : [...rolled, ...grown, ...essences];
 }
 
-function readBlock(data: CraftData, base: Base, block: Block): Mod | undefined {
+function readBlock(data: CraftData, base: Base, block: Block, index: number): Mod | undefined {
+  const [first = ''] = block.lines;
+  if (isMark(first))
+    return forgeLine(block.affix, first, index);
   let best: { mod: Omit<PoolMod, 'spawn'>, score: number, rolls: number[] } | undefined;
   for (const mod of candidates(data, base, block)) {
     const read = score(mod.text, block.lines);
@@ -104,7 +108,7 @@ export function readBlocks(data: CraftData, base: Base, blocks: Block[]): { mods
   const mods: Mod[] = [];
   const unknown: string[] = [];
   for (const block of blocks) {
-    const mod = readBlock(data, base, block);
+    const mod = readBlock(data, base, block, mods.length);
     if (mod)
       mods.push(mod);
     else

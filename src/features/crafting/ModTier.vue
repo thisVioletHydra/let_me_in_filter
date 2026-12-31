@@ -14,6 +14,7 @@
           </tr>
         </table>
         <p v-if="found" class="side">{{ tierHint(found, item.level) }}</p>
+        <p v-if="found?.grown" class="side">Свойство Древа Генезиса: игра пишет «Tier 1» на любой ступени.</p>
       </template>
     </HoverCard>
     <small v-else class="unique"><span class="ranges"><span v-for="(entry, index) in ranges" :key="index">[{{ entry }}]</span></span></small>

@@ -108,3 +108,15 @@ void nodeTest('a fractured item refuses every gold, oil and vial, and says why b
   assert.match(vialRefusal(item, 'Bloodvial of Rithva')!, /расколот/u);
   assert.equal(forgeRefusal({ ...item, mods: [mod] }, 'Eternal Gold'), undefined);
 });
+
+void nodeTest('gold marks over a revealed Desecrated line; oil and a hidden one stay refused', () => {
+  const mod = { affix: 's' as const, group: 'x', text: '20% increased Cast Speed', level: 1, tags: [], rolls: [], desecrated: true };
+  const item = { ...newItem(base('Lazuli Ring'), 30), rarity: 'rare' as const, mods: [mod] };
+  const marked = apply(sim, item, 'Eternal Gold', [], () => 0, 0);
+  assert.equal(marked.ok, true);
+  assert.equal(marked.item.mods[0]!.desecrated, undefined);
+  assert.equal(marked.item.mods[0]!.affix, 's');
+  assert.ok(marked.item.mods[0]!.forge);
+  assert.equal(apply(sim, item, 'Sanguar Oil', [], () => 0, 0).ok, false);
+  assert.equal(apply(sim, { ...item, mods: [{ ...mod, hidden: true }] }, 'Eternal Gold', [], () => 0, 0).ok, false);
+});
