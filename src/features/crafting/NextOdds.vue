@@ -1,12 +1,12 @@
 <template>
-  <p v-if="hint" class="odds" :class="{ bad: 'bad' in hint }">{{ hint.text }}</p>
-  <!-- All the marks in sight under the card, while the vial is in hand: nothing to hover. -->
-  <ul v-if="hint && 'list' in hint" class="marks"><li v-for="line in hint.list" :key="line">{{ line }}</li></ul>
+  <p v-if="hint" ref="odds" class="odds" :class="{ bad: 'bad' in hint }">{{ hint.text }}</p>
+  <!-- All the marks in sight on the card, while the vial is in hand: nothing to hover, nothing outside covered. -->
+  <ul v-if="hint && 'list' in hint" ref="marks" class="marks" :style="{ top: `${top}px` }"><li v-for="line in hint.list" :key="line">{{ line }}</li></ul>
 </template>
 
 <script setup lang="ts">
 // Before an orb of annulment or a bone is used: what it can do to this very item.
-import { computed } from 'vue';
+import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import { forgeItems, forgeRefusal, marksFor, modText, pool, vialClasses, vialRefusal } from './sim/index.ts';
 import type { CraftData, Item } from './sim/index.ts';
@@ -67,12 +67,25 @@ const hint = computed(() => {
 
   return /(?:Jawbone|Rib|Collarbone)$/u.test(props.held) ? bone.value : undefined;
 });
+
+// Under the properties where there is room; otherwise over the name of the item, never over its lines' foot.
+const odds = useTemplateRef<HTMLElement>('odds');
+const marks = useTemplateRef<HTMLElement>('marks');
+const top = ref(6);
+watch([hint, marks], () => {
+  const list = marks.value;
+  const words = list?.parentElement?.querySelector<HTMLElement>('.item .words');
+  if (!list || !words || !odds.value)
+    return;
+  const below = odds.value.offsetTop - list.offsetHeight - 6;
+  top.value = below >= words.offsetTop + words.offsetHeight ? below : 6;
+}, { flush: 'post' });
 </script>
 
 <style scoped>
 /* At the foot of the card, where the eyes are before a throw. */
 .odds { position: absolute; z-index: 2; inset: auto 8px 8px; display: -webkit-box; overflow: hidden; margin: 0; padding: 4px 10px; border: 1px solid var(--stroke); border-radius: 10px; background: #0b0e1af5; text-align: center; font-size: 12px; line-height: 1.35; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
 .odds.bad { border-color: #e8956a; color: #e8956a; font-size: 13.5px; font-weight: 700; }
-.marks { position: absolute; z-index: 6; top: calc(100% + 6px); right: 0; left: 0; margin: 0; padding: 8px 12px; border: 1px solid var(--line-hover); border-radius: 10px; background: #0b0e1a; color: #ff8a98; list-style: none; font-size: 12.5px; line-height: 1.35; text-align: left; }
-.marks li + li { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--stroke); }
+.marks { position: absolute; z-index: 3; right: 8px; left: 8px; margin: 0; padding: 4px 10px; border: 1px solid var(--line-hover); border-radius: 10px; background: #0b0e1af5; color: #ff8a98; list-style: none; font-size: 11.5px; line-height: 1.25; text-align: left; pointer-events: none; }
+.marks li + li { margin-top: 2px; padding-top: 2px; border-top: 1px solid var(--stroke); }
 </style>

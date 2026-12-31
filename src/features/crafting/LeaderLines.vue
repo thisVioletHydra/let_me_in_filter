@@ -36,9 +36,10 @@ function draw(): void {
   const ends: [number, number][] = [];
   const rows = [...card.querySelectorAll<HTMLElement>('li:not(.line-leave-active)')].map(row => Math.round(place(row, card).y + row.offsetHeight / 2));
   if (rows.length) {
-    const last = rows.at(-1)!;
-    const foot = Math.round(Math.max(last + 26, cy + radius * .7));
-    parts.push(`M${margin} ${rows[0]}V${foot}H${margin + 20}L${Math.round(cx - radius * .7)} ${Math.round(cy + radius * .7)}`);
+    // Level under the last line, however tall it is, so the leader never climbs back over the words.
+    const under = Math.max(...[...card.querySelectorAll<HTMLElement>('li:not(.line-leave-active)')].map(row => place(row, card).y + row.offsetHeight));
+    const foot = Math.round(Math.max(under + 8, cy + radius * .7));
+    parts.push(`M${margin} ${rows[0]}V${foot}H${Math.round(cx - radius * .7)}`);
     for (const y of rows) {
       parts.push(`M${margin} ${y}h7`);
       ends.push([margin + 7, y]);
