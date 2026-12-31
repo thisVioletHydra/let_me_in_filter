@@ -44,13 +44,29 @@ export function roll(text: string, random: Random): number[] {
 }
 
 // The line as the game shows it: rolled numbers, raised by matching catalyst quality.
+// «(20-30)% increased Explicit Resistance Modifier magnitudes» makes every other modifier of that kind
+// on the item stronger; the numbers of the game are cut to whole ones.
+const amplifier = /increased Explicit (Resistance|Physical|Fire|Lightning|Cold|Chaos|Mana|Speed|Critical) Modifier magnitudes$/u;
+
+export const amplifies = (text: string): string | undefined => amplifier.exec(text)?.[1]?.toLowerCase();
+
+function magnitude(item: Item, mod: Mod): number {
+  return item.mods.reduce((factor, other) => {
+    const kind = other === mod || other.hidden ? undefined : amplifies(other.text);
+
+    return kind !== undefined && mod.tags.includes(kind) ? factor * (1 + (other.rolls[0] ?? 0) / 100) : factor;
+  }, 1);
+}
+
 export function modText(item: Item, mod: Mod, text = mod.text): string {
   let index = 0;
   const rolled = text.replace(range, () => String(mod.rolls[index++]));
-  if (catalysts[item.catalyst]?.some(tag => mod.tags.includes(tag)) !== true)
+  const catalysed = catalysts[item.catalyst]?.some(tag => mod.tags.includes(tag)) === true ? 1 + item.quality / 100 : 1;
+  const factor = catalysed * magnitude(item, mod);
+  if (factor === 1)
     return rolled;
 
-  return rolled.replace(/\d+(?:\.\d+)?/gu, value => String(Math.floor(Number(value) * (1 + item.quality / 100) * 10 + 1e-6) / 10).replace(/\.\d$/u, end => value.includes('.') ? end : ''));
+  return rolled.replace(/\d+(?:\.\d+)?/gu, value => String(Math.floor(Number(value) * factor * 10 + 1e-6) / 10).replace(/\.\d$/u, end => value.includes('.') ? end : ''));
 }
 
 export function maxQuality(item: Item): number {
