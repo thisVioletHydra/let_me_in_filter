@@ -14,6 +14,7 @@
     </div>
     <hr>
     <h3>Лут и базы</h3>
+    <button type="button" :aria-pressed="group === 'Стоимость билда'" @click="emit('open', 'Стоимость билда')"><Calculator :size="18" /> Стоимость билда</button>
     <button class="unique-link" :aria-pressed="group === 'Уникальные'" @click="emit('open', 'Уникальные')">
       <Shield :size="18" /> Уникальные
     </button>
@@ -57,7 +58,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 
-import { Activity, BookText, ChartNoAxesColumnIncreasing, CircleDot, Diamond, Droplets, Flame, Gem, Hammer, Layers, Shield, Sparkles, Trophy, WandSparkles } from 'lucide-vue-next';
+import { Activity, BookText, Calculator, ChartNoAxesColumnIncreasing, CircleDot, Diamond, Droplets, Flame, Gem, Hammer, Layers, Shield, Sparkles, Trophy, WandSparkles } from 'lucide-vue-next';
 
 import { english, switchLanguage } from '#i18n/locale.ts';
 import commit from 'virtual:studio-commit';

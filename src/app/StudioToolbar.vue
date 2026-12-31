@@ -54,8 +54,8 @@
       <a class="button app-link" :href="expeditionWindowsUrl" data-tip="Цены наград экспедиции поверх игры, по Alt+E. Установщик для Windows без подписи: в SmartScreen нажми «Подробнее», затем «Выполнить в любом случае»" aria-label="Скачать «Экспедицию» для Windows">
         <MonitorDown :size="17" /><span>Экспедиция<span class="app-long"> для Windows</span></span>
       </a>
-      <button v-if="connected" class="button primary" :disabled="saving || loading" @click="save">
-        {{ saving ? 'Записываю…' : 'Сохранить в игру' }}
+      <button v-if="connected" class="button primary save-game" :disabled="saving || loading" :aria-label="saving ? 'Записываю…' : 'Сохранить в игру'" :title="saving ? 'Записываю…' : 'Сохранить в игру'" @click="save">
+        <Save :size="18" class="save-icon" aria-hidden="true" /><span>{{ saving ? 'Записываю…' : 'Сохранить в игру' }}</span>
       </button>
       <div ref="menu" class="menu" @focusout="closeMenuOnLeave">
         <button ref="burger" type="button" class="button burger" :aria-expanded="menuOpen" aria-controls="header-menu" aria-label="Меню" @click="menuOpen = !menuOpen">
@@ -80,11 +80,11 @@
 </template>
 
 <script setup lang="ts">
-import { storeToRefs } from 'pinia';
 import type { useStudioDocument } from '#shared/studio/use-studio-document.ts';
 import type { useStudioPrices } from '#shared/studio/use-studio-prices.ts';
 
-import { BellPlus, ClipboardCopy, Download, Menu, MonitorDown, RotateCcw, Upload } from 'lucide-vue-next';
+import { storeToRefs } from 'pinia';
+import { BellPlus, ClipboardCopy, Download, Menu, MonitorDown, RotateCcw, Save, Upload } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { useMapChangesStore } from '#features/map-tiers/map-changes.ts';
 import { useBaseRulesStore } from '#shared/studio/base-rules.ts';
@@ -202,6 +202,13 @@ const fileInput = ref<HTMLInputElement>();
 /* The menu opens leftwards, so its button stays at the right edge. */
 @media (max-width: 800px) {
   .topbar .top-actions { margin-inline-start: auto; }
+}
+.save-game { white-space: nowrap; }
+.save-game .save-icon { display: none; }
+@media (max-width: 800px) {
+  .topbar .save-game { min-width: 36px; }
+  .topbar .save-game span { display: none; }
+  .topbar .save-game .save-icon { display: block; }
 }
 .menu { position: relative; display: flex; }
 .topbar .burger { background: transparent; color: var(--text); padding: 0 10px; }

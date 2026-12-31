@@ -8,6 +8,7 @@ import fsPromises from 'node:fs/promises';
 
 const site = 'https://thisviolethydra.github.io/let_me_in_filter/';
 const sections = {
+  'Стоимость билда': 'Составьте список покупок экипировки PoE 2 по экспорту PoB и оцените стоимость по снимку цен poe.ninja.',
   'Все предметы': 'Настройте лут-фильтр Path of Exile 2 по ценам poe.ninja. Найдите предмет, выберите подсветку и скачайте фильтр для игры.',
   'Главная': 'Обзор инструментов Loot Studio для Path of Exile 2. Выберите раздел для настройки фильтра, крафта или фарма.',
   'Уникальные': 'Сравните цены уникальных предметов PoE 2 в Divine Orb, их базовые типы и свойства.',
@@ -96,6 +97,7 @@ function catalog(): Map<string, Entry> {
 
 // Те же адреса под /en/. Названия и описания разделов по-английски, предметы и так английские.
 const englishSections: Record<string, [string, string]> = {
+  'Стоимость билда': ['PoE 2 build cost', 'Create a shopping list from a PoB 2 export and estimate its cost with poe.ninja prices.'],
   'Все предметы': ['PoE 2 loot filter', 'A Path of Exile 2 loot filter tiered by poe.ninja prices. Find an item, set its highlight and download the filter.'],
   'Главная': ['Loot Studio for PoE 2', 'Loot filter, prices, crafting, tablets, gems and farming strategies for Path of Exile 2.'],
   'Уникальные': ['PoE 2 unique item prices', 'Compare Path of Exile 2 unique items: prices in Divine Orbs, base types and modifiers.'],
