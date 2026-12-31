@@ -4,16 +4,17 @@
       <header class="page-head">
         <div><h1>{{ mechanic?.name ?? 'Стратегии фарма' }}</h1>
           <span v-if="mechanic" class="status" :class="mechanic.verdict.value">{{ verdictLabel[mechanic.verdict.value] }}</span>
-          <p v-if="mechanic" class="status-note"><strong><ItemText :text="mechanic.verdict.note" /></strong> <ItemText :text="mechanic.status.note" /> <span class="sources"><small>Источники:</small> <a v-for="src in mechanic.status.sources" :key="src.url" :href="src.url" target="_blank" rel="noopener">{{ src.title }}</a></span></p></div>
+          <details v-if="mechanic" class="status-note"><summary>Состояние механики и источники</summary><strong><ItemText :text="mechanic.verdict.note" /></strong> <ItemText :text="mechanic.status.note" /> <span class="sources"><small>Источники:</small> <a v-for="src in mechanic.status.sources" :key="src.url" :href="src.url" target="_blank" rel="noopener">{{ src.title }}</a></span></details></div>
         <button class="back" @click="back">← {{ guide ? 'К маршрутам' : mechanic ? 'Все механики' : 'Все предметы' }}</button>
       </header>
       <template v-if="!mechanic">
         <div class="tools">
           <span>{{ strategies.length }} механик · {{ count }} маршрутов</span>
           <select aria-label="Порядок механик" v-model="order">
-            <option value="default">По умолчанию</option><option value="income">Сначала прибыльные</option><option value="budget">Сначала дешёвые</option><option value="difficulty">Сначала простые</option>
+            <option value="default">По умолчанию</option><option v-if="hasMeasuredIncome" value="income">По замеру DIV/час</option><option value="budget">Сначала дешёвые</option><option value="difficulty">Сначала простые</option>
           </select>
         </div>
+        <FarmMethod />
         <div class="gallery">
           <button v-for="m in sorted" :key="m.id" class="tile" :style="{ '--tone': m.color }" @click="route = m.id">
             <img class="scene" :class="{ icon: icons.has(m.art), soft: m.id === 'rune' || m.id === 'trial' }" :src="art(m.art)" alt="" draggable="false">
@@ -31,6 +32,7 @@
           </button>
         </div>
         <p>Шкалы показывают сложность и вложения для первого маршрута каждой механики. 1 — минимум, 5 — максимум.</p>
+        <FarmNotes @open="route = $event" />
         <TabletFarm />
       </template>
       <div v-else class="reader" :style="{ '--tone': mechanic.color }">
@@ -49,9 +51,9 @@
             </template>
           </div>
         </div>
-        <ResearchRing v-if="guide" :key="'research' + route" class="hero-ring" details :research="researchOf(mechanic.id + '/' + guide.title)" />
-        <MasterCard v-if="guide" :key="route" :setups="'partner' in guide && guide.partner ? [guide.master, guide.partner] : [guide.master]" />
+        <MasterCard v-if="guide" :key="route" :setups="[guide.master]" />
         </div>
+        <ResearchRing v-if="guide" :key="'research' + route" details :research="researchOf(mechanic.id + '/' + guide.title)" />
         <template v-if="!guide">
           <details class="sustain">
             <summary><Repeat :size="18" />Как сустейнить</summary>
@@ -110,8 +112,6 @@
             <a :href="'https://poe2db.tw/us/' + mechanic.db" target="_blank" rel="noopener">PoE2DB · механика ↗</a>
             <a v-if="guide.db" :href="'https://poe2db.tw/us/' + guide.db" target="_blank" rel="noopener">PoE2DB · детали ↗</a>
             <a :href="'https://www.poe2wiki.net/wiki/' + (guide.wiki || mechanic.wiki)" target="_blank" rel="noopener">PoE2 Wiki ↗</a>
-            <a v-if="guide.video" :href="'https://www.youtube.com/watch?v=' + guide.video" target="_blank" rel="noopener">Видео ↗</a>
-            <a v-if="guide.plan === 'rush'" href="https://www.reddit.com/r/PathOfExile2/comments/1qk87ja/" target="_blank" rel="noopener">Пример храма · Reddit ↗</a>
           </footer>
         </template>
       </div>
@@ -123,13 +123,18 @@ import type { ExchangeRates } from '#market/economy.ts';
 import type { Market } from '#market/snapshot.ts';
 
 import { ChevronRight, Repeat } from 'lucide-vue-next';
+import { english } from '#i18n/locale.ts';
+import { registerPhrases } from '#i18n/translate-dom.ts';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 
 import strategies from './data/farm-strategies.json';
+import farmPhrases from '#i18n/farm.json';
 import Callout from './Callout.vue';
 import CrystalPlanner from './CrystalPlanner.vue';
 import FarmCycle from './FarmCycle.vue';
 import FarmRating from './FarmRating.vue';
+import FarmMethod from './FarmMethod.vue';
+import FarmNotes from './FarmNotes.vue';
 import AtlasNodes from './AtlasNodes.vue';
 import AuthorRuns from './AuthorRuns.vue';
 import ConquerGuide from './ConquerGuide.vue';
@@ -148,6 +153,8 @@ import TempleCombos from './TempleCombos.vue';
 import TradeButtons from './TradeButtons.vue';
 import TemplePlan from './TemplePlan.vue';
 
+if (english) registerPhrases(farmPhrases);
+
 const props = defineProps<{
   known: Set<string>,
   spriteFor: (name: string) => string | undefined,
@@ -159,7 +166,8 @@ const route = defineModel<string>({ required: true });
 const view = useTemplateRef('view');
 const order = ref<'default' | 'difficulty' | 'budget' | 'income'>('default');
 const count = strategies.reduce((total, m) => total + m.guides.length, 0);
-const verdictLabel: Record<string, string> = { works: 'Работает', disputed: 'Спорно', fake: 'Пиздёж' };
+const hasMeasuredIncome = strategies.some(mechanic => mechanic.guides.some(guide => incomeOf(guide) !== undefined));
+const verdictLabel: Record<string, string> = { works: 'Доход измерен', disputed: 'Нужен замер', fake: 'Опровергнуто' };
 const front = new Map(Object.entries({
   expedition: 'pop/expedition',
   ritual: 'king',
@@ -181,11 +189,11 @@ const front = new Map(Object.entries({
 const popping = new Set(['corruption', 'essence', 'box', 'circle', 'wisp', 'rogue', 'abyss', 'wild', 'expedition', 'ritual', 'breach', 'conquer', 'rune', 'chaos', 'trial', 'shrine']);
 // Small pictures: shown whole at their own size instead of being stretched like scene art.
 const icons = new Set(['breach', 'delirium']);
-const thumbnails = new Map(Object.entries({ craft: 'corruption_chamber', vault: 'vault', rush: 'cinematic', rooms: 'armoury' }));
+const thumbnails = new Map(Object.entries({ craft: 'corruption_chamber', rush: 'cinematic', rooms: 'armoury' }));
 const mechanic = computed(() => strategies.find(m => m.id === route.value.split('/')[0]));
 // The tile of a league shows its best researched route.
 function best(league: (typeof strategies)[number]) {
-  return league.guides.map(item => researchOf(league.id + '/' + item.title)).reduce((top, item) => item.percent > top.percent ? item : top);
+  return league.guides.map(item => researchOf(league.id + '/' + item.title)).reduce((top, item) => item.level > top.level ? item : top);
 }
 
 function guideId(item: { title: string, routeId?: number }, index: number) {

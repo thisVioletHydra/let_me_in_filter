@@ -91,10 +91,12 @@ p { font-size:12px; color:var(--muted) }
 .sustain[open] { padding-bottom:16px }
 .sustain p { white-space:pre-line }
 .hero-wrap { position:relative }
-.hero-wrap > .hero-ring { position:absolute; top:12px; left:12px; z-index:4 }
-/* The ring sits in the top corner; without a tall master window the title would slide under it. */
-.hero-wrap:has(> .hero-ring) .hero { padding-top:80px }
-.tile .corner { align-self:flex-end }
+.tile .corner { align-self:flex-end; margin-bottom:5px }
 .builds { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr)); gap:12px; align-items:start; margin-block:12px }
 .builds > div { display:grid; gap:12px }
 .builds:not(:has(section)) { display:none }
+
+@container(max-width:710px) { .tools { flex-wrap:wrap } .tools select { max-width:100% } header.page-head { align-items:flex-start } .status-note { overflow-wrap:anywhere } .choice { gap:12px } .gallery { margin-top:20px; row-gap:24px } }
+
+.status-note summary { cursor:pointer; color:var(--muted); min-height:36px; align-content:center }
+.status-note[open] { margin-bottom:8px }

@@ -6,6 +6,24 @@ export const craftGroup = 'Базы под крафт';
 
 const allGroup = slug('Все предметы');
 
+// Retired guides redirect to the surviving route; these numbers are stable links, not list indices.
+export const retiredFarmRoutes: Record<string, string> = {
+  'vaal/5': 'vaal/1',
+  'delirium/3': 'delirium/2',
+  'expedition/3': 'expedition/1',
+  'abyss/3': 'abyss/2',
+  'abyss/4': 'abyss/2',
+  'ritual/2': 'ritual/1',
+  'ritual/5': 'ritual/4',
+  'breach/2': 'breach/1',
+  'circle': 'corruption/1',
+  'circle/1': 'corruption/1',
+  'wisp': '',
+  'wisp/1': '',
+  'rogue': '',
+  'rogue/1': '',
+};
+
 // Путь внутри сайта. Названия пишутся латиницей, «Все предметы» живут в корне.
 export function viewPath(group: string, category = '', item = ''): string {
   const section = slug(group) === allGroup ? '' : slug(group);
@@ -13,6 +31,8 @@ export function viewPath(group: string, category = '', item = ''): string {
     return craftPath();
 
   // Маршрут фарма состоит из двух частей (delirium/3), косая черта в нём остаётся.
+  if (section === slug('Стратегии фарма')) category = retiredFarmRoutes[category] ?? category;
+
   const parts = item ? [section, 'item', slug(item)] : [section, ...category.split('/').map(slug)];
 
   return '/' + parts.filter(Boolean).join('/');

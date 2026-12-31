@@ -207,7 +207,7 @@ nodeTest('section and item addresses open directly, old # links move to them, Ba
   await open('#group=vse-predmety&item=Chaos+Orb', 'item/chaos-orb');
   assert.equal(await title.textContent(), 'Chaos Orb');
   await open('#group=%D0%92%D0%B0%D0%BB%D1%8E%D1%82%D0%B0', 'currency');
-  await open('#group=strategii-farma&category=delirium-3', 'farm/delirium/3');
+  await open('#group=strategii-farma&category=delirium-3', 'farm/delirium/2');
   await page.locator('.farm-guides .reader').waitFor();
   await page.reload();
   await page.locator('.farm-guides .reader').waitFor();

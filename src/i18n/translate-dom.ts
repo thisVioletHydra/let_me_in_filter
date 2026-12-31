@@ -8,6 +8,14 @@ const numbers = /\d+(?:[.,]\d+)?/gu;
 const words = new Map<string, string>();
 const phrases = new Map<string, string>(Object.entries(ui));
 
+// Feature-specific exact phrases travel with the lazy feature instead of the startup dictionary.
+export function registerPhrases(extra: Record<string, string>): void {
+  for (const [key, value] of Object.entries(extra)) {
+    if (!phrases.has(key)) phrases.set(key, value);
+  }
+}
+
+
 function byTemplate(core: string): string | undefined {
   const values = core.match(numbers) ?? [];
   const template = words.get(core.replace(numbers, '#'));

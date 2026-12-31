@@ -1,8 +1,8 @@
 <template>
   <section class="combos">
-    <h2>Что качать ради профита</h2>
+    <h2>Комнаты и возможные награды</h2>
     <table>
-      <thead><tr><th>Ставь рядом</th><th>Комната</th><th>Что получишь</th><th>Цена</th></tr></thead>
+      <thead><tr><th>Условия и связи</th><th>Комната</th><th>Возможная награда</th><th>Цена за шт. (снимок)</th></tr></thead>
       <tbody>
         <tr v-for="row in rows" :key="row.reward">
           <td>
@@ -16,34 +16,11 @@
         </tr>
       </tbody>
     </table>
-    <div class="secret">
-      <h3>Секрет: новые руки и ноги</h3>
-      <div class="path">
-        <span class="room"><img :src="icon('Synthflesh Lab')" alt="" draggable="false"><ModTerm en="Synthflesh Lab" ru="Лаборатория синтеплоти" /></span>
-        <span aria-hidden="true">+</span>
-        <span class="room"><img :src="icon('Generator')" alt="" draggable="false"><ModTerm en="Generator" ru="Генератор" /></span>
-        <span aria-hidden="true">→</span>
-        <span class="room main"><img :src="icon('Flesh Surgeon')" alt="" draggable="false"><ModTerm en="Flesh Surgeon" ru="Хирург плоти" /><b>III</b></span>
-        <span aria-hidden="true">→</span>
-        <span class="room limbs"><Hand :size="26" /><ModTerm en="1 конечность" ru="Станок Transcension Device: меняет руку или ногу и даёт ей новое свойство. Всего заменить можно до четырёх." /></span>
-      </div>
-      <div class="path">
-        <span class="room main"><img :src="icon('Flesh Surgeon')" alt="" draggable="false"><ModTerm en="Flesh Surgeon" ru="Хирург плоти" /><b>III</b></span>
-        <span aria-hidden="true">+</span>
-        <span class="room"><img :src="icon('Level up medallion')" alt="" draggable="false"><ModTerm en="Quipolatl's Medallion" ru="Медальон: поднимает комнату на уровень. То же даёт узел атласа Transcendent Progress." /></span>
-        <span aria-hidden="true">→</span>
-        <span class="room main"><img :src="icon('Flesh Surgeon')" alt="" draggable="false"><ModTerm en="Flesh Surgeon" ru="Хирург плоти" /><b>IV</b></span>
-        <span aria-hidden="true">→</span>
-        <span class="room limbs"><Hand :size="26" /><Hand :size="26" /><ModTerm en="2 конечности" ru="Станок Transcension Device: меняет руку или ногу и даёт ей новое свойство. Всего заменить можно до четырёх." /></span>
-      </div>
-      <p>Деньги не приносит, усиливает персонажа. Умер и воскрес: все замены пропали. <a href="https://poe2temple.blog/blog/poe2-limb-modification-guide/" target="_blank" rel="noopener">Свойства</a></p>
-    </div>
-    <small>Цена не равна доходу: сколько штук падает за забег, никто не измерил. Комнаты: <a href="https://mobalytics.gg/poe-2/guides/vaal-temple" target="_blank" rel="noopener">Mobalytics</a>, <a href="https://odealo.com/articles/path-of-exile-2-temple-guide" target="_blank" rel="noopener">Odealo</a>, <a href="https://pathofexile2.th.gl/guides/all-atziris-temple-rooms" target="_blank" rel="noopener">TH.GL</a>, <a href="https://poe2db.tw/us/Atziri's_Communion" target="_blank" rel="noopener">PoE2DB</a>.</small>
+    <small>Это условия получения возможных наград, не гарантия выпадения. Особые комнаты исчезают после закрытия доступного храма. Генератор запитывает через проходы, одного соседства недостаточно. Цены показаны за единицу из снимка рынка, не за забег. Источники: <a href="https://poe2db.tw/us/Atziris_Temple" target="_blank" rel="noopener">PoE2DB</a>, <a href="https://www.reddit.com/r/PathOfExile2/comments/1ywmfpr/ethical_guide_to_temple_farming_updated_for_10/" target="_blank" rel="noopener">маршрут игрока 1.0</a>, <a href="https://poe2db.tw/us/Atlas_passive_skill" target="_blank" rel="noopener">дерево Атласа</a>.</small>
   </section>
 </template>
 
 <script setup lang="ts">
-import { Hand } from 'lucide-vue-next';
 import { computed, inject } from 'vue';
 import combos from './data/temple-combos.json';
 
@@ -61,7 +38,7 @@ function icon(room: string): string | undefined {
   return name ? `${import.meta.env.BASE_URL}farm-guides/${name}.webp` : undefined;
 }
 
-// The dearest reward first, by today's prices.
+// Order by quoted unit price, not by profitability.
 const rows = computed(() => combos.rows
   .map(row => ({ ...row, divines: ctx?.priceOf(row.reward) }))
   .sort((a, b) => (b.divines ?? 0) - (a.divines ?? 0)));
@@ -69,7 +46,7 @@ const rows = computed(() => combos.rows
 
 <style scoped>
 .combos { grid-column: 1 / -1; display: grid; gap: 12px; min-width: 0; }
-h2, p { margin: 0; }
+h2 { margin: 0; }
 table { width: 100%; border-collapse: collapse; background: var(--panel); border-radius: 12px; overflow: hidden; }
 th, td { padding: 10px 12px; text-align: left; border-block-end: 1px solid var(--line-hover); font-size: 13px; }
 th { font-size: 11px; color: var(--muted); }
@@ -80,12 +57,6 @@ th { font-size: 11px; color: var(--muted); }
 .price { white-space: nowrap; }
 .why { margin-inline-start: 8px; color: var(--muted); }
 small { color: var(--muted); }
-.secret { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; padding: 12px; border: 1px dashed #ffd190; border-radius: 12px; font-size: 13px; }
-.secret h3, .secret p { flex-basis: 100%; margin: 0; }
-.secret h3 { font-size: 14px; color: #ffd190; }
-.secret p { color: var(--muted); }
-.path { display: flex; flex-basis: 100%; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
-.limbs { color: #ffd190; }
 @media (max-width: 700px) {
   thead { display: none; }
   table, tbody, tr, td { display: block; }

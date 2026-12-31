@@ -1,5 +1,5 @@
 <template>
-  <template v-if="text === undefined">Заработок: нет замеров</template>
+  <template v-if="text === undefined">Чистый доход не подтверждён</template>
   <template v-else>{{ before }}<img v-if="icon && after !== undefined" :src="icon" alt="Divine Orb" title="Divine Orb" draggable="false">{{ after }}</template>
 </template>
 
