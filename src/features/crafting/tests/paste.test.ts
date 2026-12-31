@@ -125,3 +125,27 @@ void nodeTest('the advanced copy of a ring keeps the affixes and the marks from 
   assert.ok(found.item.mods[0]!.fractured && found.item.mods[0]!.crafted);
   assert.deepEqual(found.item.mods.slice(1).map(mod => modText(found.item, mod)), ['20% increased Cast Speed', '17% increased Critical Spell Damage Bonus', '15% increased Critical Hit Chance for Spells']);
 });
+
+// The owner's report: the suffix said the same as the implicit and was lost.
+const loop = `Rapture LoopAmethyst Ring
+Ring
+Item Level: 79
+Requires: Level 44
++8% to Chaos Resistance
+25% increased Spell Damage
++86 to maximum Mana
+13% increased Critical Hit Chance for Spells
+17% increased Critical Spell Damage Bonus
++8% to Chaos Resistance
+~b/o 1 chaos`;
+
+void nodeTest('a modifier that says the same as the implicit is kept, the kind and the price are not', () => {
+  const found = parseItem(data, loop) as Pasted;
+
+  assert.deepEqual(found.unknown, []);
+  assert.deepEqual(found.item.mods.map(mod => mod.affix).sort(), ['p', 'p', 's', 's', 's']);
+  assert.ok(found.item.mods.some(mod => mod.text.includes('to Chaos Resistance')));
+  // A single such line is the implicit itself.
+  const bare = parseItem(data, loop.replace('\n+8% to Chaos Resistance\n~', '\n~')) as Pasted;
+  assert.equal(bare.item.mods.length, 4);
+});

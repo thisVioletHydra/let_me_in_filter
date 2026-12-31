@@ -7,7 +7,7 @@ import { maxQuality, range } from './item.ts';
 import type { Item, Mod } from './item.ts';
 import { readOrigins } from './origin.ts';
 import { parseUnique } from './paste-unique.ts';
-import { cutBlocks, plainLine, readBlocks, shapeOf } from './paste-blocks.ts';
+import { cutBlocks, implicitTaker, isLabel, plainLine, readBlocks, shapeOf } from './paste-blocks.ts';
 
 export type Pasted = { item: Item, unknown: string[], skipped: string[] };
 
@@ -17,7 +17,7 @@ type Part = { shape: string, spans: [number, number][] };
 const numbers = /\d+(?:\.\d+)?/gu;
 const valuesOf = (text: string) => [...text.matchAll(numbers)].map(found => Number(found[0]));
 // Lines that describe the item, not its modifiers.
-const header = /^(?:-{3,}|\{.*\}|\(.*\)|(?:Item Class|Rarity|Requires|Requirements|Level|Str|Dex|Int|Sockets|Armour|Evasion Rating|Evasion|Energy Shield|Quality|Item Level|Physical Damage|Elemental Damage|Fire Damage|Cold Damage|Lightning Damage|Chaos Damage|Critical Hit Chance|Attacks per Second|Weapon Range|Reload Time|Block chance|Spirit|Note|Stack Size)(?:\s*\(.*\))?:.*|Boots|Gloves|Helmet|Body Armour|Corrupted|Mirrored|Sanctified|Fractured Item)$/iu;
+const header = /^(?:-{3,}|\{.*\}|\(.*\)|(?:Item Class|Rarity|Requires|Requirements|Level|Str|Dex|Int|Sockets|Armour|Evasion Rating|Evasion|Energy Shield|Quality|Item Level|Physical Damage|Elemental Damage|Fire Damage|Cold Damage|Lightning Damage|Chaos Damage|Critical Hit Chance|Attacks per Second|Weapon Range|Reload Time|Block chance|Spirit|Note|Stack Size)(?:\s*\(.*\))?:.*|Corrupted|Mirrored|Sanctified|Fractured Item)$/iu;
 
 function findBase(data: CraftData, lines: string[]): Base | undefined {
   // The site glues the name of a rare item to its base, so the base is looked up inside the line.
@@ -32,7 +32,7 @@ function findBase(data: CraftData, lines: string[]): Base | undefined {
 }
 
 // «18(17-19)%» of the advanced copy keeps the rolled number only; marks such as «(rune)» are remembered.
-function read(lines: string[]): { read: Line[], skipped: string[] } {
+function read(data: CraftData, lines: string[]): { read: Line[], skipped: string[] } {
   const found: Line[] = [];
   const skipped: string[] = [];
   let afterBonded = false;
@@ -44,7 +44,7 @@ function read(lines: string[]): { read: Line[], skipped: string[] } {
     // The totals the trade site adds under the item are not modifiers of it.
     if (/\btotal\b/iu.test(text))
       skipped.push(text);
-    else if (!header.test(text))
+    else if (!header.test(text) && !isLabel(data, text))
       found.push({ text, mark, bonded, afterBonded });
   }
 
@@ -164,7 +164,7 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
   // Everything above the base line is the class, the rarity and the name.
   const start = lines.findIndex(line => line.includes(base.name) && !/^(?:Item Class|Rarity):/iu.test(line));
   const { blocks, rest: body } = cutBlocks(lines.slice(start + 1));
-  const { read: all, skipped } = read(body);
+  const { read: all, skipped } = read(data, body);
   const fits = (line: Line) => augmentsFor(data, base.cls, line.text);
   const sockets: string[] = [];
   const unknown: string[] = [];
@@ -172,12 +172,18 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
   let enchant: string | undefined;
   const seen = new Set<string>();
   const beforeBonded = all.some(line => line.bonded);
+  const takeImplicit = implicitTaker(base);
   for (const line of all) {
     if (line.bonded) {
       skipped.push(line.text);
       continue;
     }
-    if (line.mark === 'implicit' || base.implicits.some(entry => shapeOf(entry) === shapeOf(line.text)))
+    // A marked line says itself what it is; an unmarked copy puts the implicit first.
+    if (line.mark === 'implicit') {
+      takeImplicit(line.text);
+      continue;
+    }
+    if (line.mark === '' && takeImplicit(line.text))
       continue;
     if (line.mark === 'enchant') {
       enchant = line.text;

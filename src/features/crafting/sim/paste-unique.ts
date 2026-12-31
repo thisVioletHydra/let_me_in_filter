@@ -1,7 +1,7 @@
 // A pasted unique: its name, lines, values and ranges as written; the lore at the end is kept apart.
 import type { Augment, Base, CraftData } from './data.ts';
 import type { Item, Mod } from './item.ts';
-import { plainLine, shapeOf } from './paste-blocks.ts';
+import { implicitTaker, isLabel, plainLine, shapeOf } from './paste-blocks.ts';
 import { effectIn, uniqueMod } from './unique.ts';
 
 const service = /^(?:\{.*\}|\(.*\)|(?:Item Class|Rarity|Requires|Requirements|Level|Str|Dex|Int|Sockets|Armour|Evasion Rating|Evasion|Energy Shield|Quality|Item Level|Physical Damage|Elemental Damage|Fire Damage|Cold Damage|Lightning Damage|Chaos Damage|Critical Hit Chance|Attacks per Second|Weapon Range|Reload Time|Block chance|Spirit|Note|Stack Size)(?:\s*\(.*\))?:.*|Corrupted|Mirrored|Sanctified|Unidentified|.*\btotal\b.*)$/iu;
@@ -35,7 +35,12 @@ export function parseUnique(data: CraftData, base: Base, lines: string[]): { ite
   let enchant: string | undefined;
   let done = false;
   const augmentOf = (text: string): Augment | undefined => data.augments.find(augment => augment.effects.some(effect => shapeOf(effect.text) === shapeOf(text)));
-  const ownImplicit = (text: string, mark: string | undefined, kind: string) => mark === 'implicit' || /Implicit/iu.test(kind) || base.implicits.some(line => shapeOf(line) === shapeOf(text));
+  const takeImplicit = implicitTaker(base);
+  const ownImplicit = (text: string, mark: string | undefined, kind: string) => {
+    const taken = takeImplicit(text);
+
+    return mark === 'implicit' || /Implicit/iu.test(kind) || (mark === undefined && taken);
+  };
   const isLore = (text: string, kind: string) => done || (advanced ? kind === '' : lore.test(text));
   for (const section of all) {
     let kind = '';
@@ -46,7 +51,7 @@ export function parseUnique(data: CraftData, base: Base, lines: string[]): { ite
         kind = header;
       const mark = tag.exec(raw)?.[1]?.toLowerCase();
       const text = plainLine(raw).replace(tag, '');
-      if (service.test(text))
+      if (service.test(text) || isLabel(data, text))
         continue;
       if (isLore(text, kind)) {
         flavour.push(text);

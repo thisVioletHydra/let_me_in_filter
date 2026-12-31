@@ -113,3 +113,21 @@ export function readBlocks(data: CraftData, base: Base, blocks: Block[]): { mods
 
   return { mods, unknown };
 }
+
+// The kind of the item («Ring», «Body Armour») and the seller's price («~b/o 1 chaos») are not modifiers.
+export function isLabel(data: CraftData, line: string): boolean {
+  return line.startsWith('~') || data.bases.some(base => base.cls === line);
+}
+
+// The implicits of the base take one line each: a second line saying the same is an ordinary modifier.
+export function implicitTaker(base: Base): (text: string) => boolean {
+  const left = base.implicits.flatMap(entry => entry.split('\n')).map(shapeOf);
+
+  return (text) => {
+    const at = left.indexOf(shapeOf(text));
+    if (at !== -1)
+      left.splice(at, 1);
+
+    return at !== -1;
+  };
+}
