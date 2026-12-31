@@ -43,7 +43,9 @@
 
 <script setup lang="ts">
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, Info } from 'lucide-vue-next';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
+import { storeToRefs } from 'pinia';
+import { useTabletPreferences } from './tablet-preferences.ts';
 import { displayPrice, offers, stashQuery } from './tablet-offers.ts';
 import { statIcon } from './stat-icon.ts';
 
@@ -56,8 +58,7 @@ import TradeMark from '#shared/components/TradeMark.vue';
 
 const names = new Map(data.types.map(type => [type.item, type.name]));
 const counts = ['Все', '1 мод', '2 мода'];
-const count = ref(0);
-const descending = ref(true);
+const { count, descending } = storeToRefs(useTabletPreferences());
 const { item } = defineProps<{ item: string }>();
 const visible = computed(() => {
   const rows = offers.filter(row => (count.value === 0 || row.mods.length === count.value)

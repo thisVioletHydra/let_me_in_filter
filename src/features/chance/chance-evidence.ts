@@ -13,9 +13,11 @@ export const evidence = {
 } as const;
 
 export type ChanceStatus = keyof typeof evidence;
+export type ChanceReference = { checked: string, version: string, note: string, noteEn: string, links: { label: string, url: string }[] };
 
 const statuses = new Map<string, ChanceStatus>();
 const reports = new Map(Object.entries(audit.reports));
+const references = new Map<string, ChanceReference>(Object.entries(audit.references));
 
 for (const status of Object.keys(audit.groups) as (keyof typeof audit.groups)[]) {
   for (const pair of audit.groups[status])
@@ -28,4 +30,8 @@ export function chanceStatus(base: string, name: string): ChanceStatus {
 
 export function reportFor(base: string, name: string) {
   return reports.get(name + ' ' + base);
+}
+
+export function chanceReference(base: string, name: string): ChanceReference | undefined {
+  return references.get(name + ' ' + base);
 }

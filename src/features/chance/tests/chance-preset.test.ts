@@ -46,5 +46,52 @@ test('chance preset isolates normal bases and round trips through the published 
   }
 
   saveBases(all);
-  assert.ok(!writeFilter(withChancePreset(parsed)).includes('Hide # Loot Studio chance preset'));
+  const selected = withChancePreset(parsed);
+
+  assert.ok(!writeFilter(selected).includes('Hide # Loot Studio chance preset'));
+
+  // Ordinary eligible bases picked in the chance UI all share the same red border.
+  // Socket bonuses and minimum item levels remain separate higher-priority rules.
+  const classes: Record<string, string> = {
+    'Heavy Belt': 'Belts',
+    'Utility Belt': 'Belts',
+    'Silver Charm': 'Charms',
+    'Tribal Mask': 'Helmets',
+    'Leather Vest': 'Body Armours',
+    'Gargantuan Mana Flask': 'Mana Flasks',
+    'Commander Sword': 'Two Hand Swords',
+    'Giant Maul': 'Two Hand Maces',
+    'Intricate Crest Shield': 'Crest Shields',
+    'Primed Quiver': 'Quivers',
+    'Morning Star': 'One Hand Maces',
+    'Bloodstone Amulet': 'Amulets',
+    'Jade Amulet': 'Amulets',
+    'Conqueror Plate': 'Body Armours',
+    'Plumed Cap': 'Helmets',
+    'Stellar Amulet': 'Amulets',
+    'Gold Ring': 'Rings',
+    'Sapphire Ring': 'Rings',
+    'Attuned Wand': 'Wands',
+    'Siphoning Wand': 'Wands',
+  };
+
+  for (const { base } of recipes) {
+    const { rule } = previewDrop(selected.rules, {
+      base,
+      areaLevel: 81,
+      itemClass: classes[base]!,
+      rarity: 'Normal',
+      itemLevel: 81,
+      stack: 1,
+      gemLevel: 0,
+      waystoneTier: 0,
+      quality: 0,
+      sockets: 0,
+      identified: true,
+    });
+
+    assert.ok(rule.header.startsWith('Show'), base);
+    assert.ok(rule.lines.includes('SetBorderColor 249 53 97 255'), base);
+    assert.ok(rule.lines.includes('SetBackgroundColor 0 0 0 244'), base);
+  }
 });

@@ -65,6 +65,64 @@ test('tablet search explains language and charges and copies exactly the display
   }
 });
 
+test('tablet choices survive component remount, route changes, reload, and site language changes', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ru-RU', serviceWorkers: 'block' });
+
+  try {
+    const page = await context.newPage();
+    const base = server.resolvedUrls!.local[0]!;
+    const search = page.locator('#tablet-query');
+    const prefs = page.locator('.tablet-page .all-mods');
+
+    await page.goto(base + 'tablets');
+    await search.waitFor();
+    await page.locator('.copy .language').getByRole('button', { name: 'RU', exact: true }).click();
+    await page.locator('.copy input[type="checkbox"]').check();
+    await prefs.nth(0).locator(':scope > summary').click();
+    const count = page.locator('.offers .segment').getByRole('button').nth(1);
+    const order = page.locator('.offers .options > button.round');
+
+    await count.click();
+    await order.click();
+    await prefs.nth(1).locator(':scope > summary').click();
+    const suffix = page.locator('.tablet-page .tabs').getByRole('button', { name: 'Breach', exact: true });
+
+    await suffix.click();
+    await page.locator('.tablet-page .kinds').getByRole('button').last().click();
+    await page.waitForURL(/\/tablets\/unique\/?$/u);
+    assert.equal(await search.inputValue(), uniqueTabletQuery('RU'));
+    await page.locator('.tablet-page .kinds').getByRole('button').first().click();
+    await page.waitForURL(/\/tablets\/?$/u);
+    assert.equal(await search.inputValue(), wholeOnly(universalTabletQuery('RU'), 'RU', true));
+    await page.reload();
+    await search.waitFor();
+    assert.ok(await page.locator('.copy input[type="checkbox"]').isChecked());
+    assert.equal(await search.inputValue(), wholeOnly(universalTabletQuery('RU'), 'RU', true));
+    assert.equal(await count.getAttribute('aria-pressed'), 'true');
+    assert.match(await order.getAttribute('title') ?? '', /↑/u);
+    assert.equal(await suffix.getAttribute('aria-pressed'), 'true');
+    assert.ok(await prefs.nth(0).evaluate(element => (element as HTMLDetailsElement).open));
+    assert.ok(await prefs.nth(1).evaluate(element => (element as HTMLDetailsElement).open));
+
+    // Navigate away in the SPA, then reopen. The fresh component must read the same state.
+    await page.locator('.tablet-page .back').click();
+    await page.waitForURL(url => !url.pathname.includes('/tablets'));
+    await page.goto(base + 'en/tablets');
+    await search.waitFor();
+    assert.match(await page.locator('.copy-head').innerText(), /Tablet stash search/u);
+    assert.equal(await search.inputValue(), wholeOnly(universalTabletQuery('RU'), 'RU', true));
+    assert.equal(await count.getAttribute('aria-pressed'), 'true');
+    await page.locator('.copy .language').getByRole('button', { name: 'EN', exact: true }).click();
+    await page.locator('.copy input[type="checkbox"]').uncheck();
+    await page.reload();
+    await search.waitFor();
+    assert.equal(await search.inputValue(), universalTabletQuery('EN'));
+    assert.equal(await page.locator('.copy input[type="checkbox"]').isChecked(), false);
+  } finally {
+    await context.close();
+  }
+});
+
 test('mobile sort shares comparator and direction with desktop; trade links stay intact', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ru-RU', serviceWorkers: 'block' });
 

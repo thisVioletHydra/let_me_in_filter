@@ -105,8 +105,10 @@ import type { ClientLanguage } from '#features/craft-bases/trade.ts';
 import type { Liquid } from './data/jewel-guide.ts';
 
 import { AlertCircle, ArrowLeft, Check, Copy } from 'lucide-vue-next';
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import { english } from '#i18n/locale.ts';
+import { useGameLanguage } from '#shared/studio/game-language.ts';
+import { jewelColor, useJewelPreferences } from './jewel-preferences.ts';
 import { jewels, jewelTree } from './data/jewel-guide.ts';
 import { jewelRegex } from './jewel-regex.ts';
 
@@ -119,18 +121,25 @@ const { market, league = 'Conquerors of Wraeclast' } = defineProps<{ league?: st
 const emit = defineEmits<{ back: [] }>();
 const color = defineModel<string>({ default: '' });
 const base = import.meta.env.BASE_URL;
-const jewel = computed(() => jewels.find(entry => entry.id === color.value) ?? jewels[0]);
+const preferences = useJewelPreferences();
+const jewel = computed(() => jewels.find(entry => entry.id === (jewelColor(color.value) ?? preferences.color)) ?? jewels[0]);
+watch(color, (value) => {
+  const selected = jewelColor(value);
+  if (selected !== undefined)
+    preferences.select(selected);
+}, { immediate: true, flush: 'sync' });
 const rows = computed(() => [
   { rarity: 'magic' as const, title: 'Магические', slots: '1 префикс + 1 суффикс', sieve: jewel.value.magic },
   { rarity: 'rare' as const, title: 'Редкие', slots: '2 префикса + 2 суффикса', sieve: jewel.value.rare },
 ]);
 const t = (ru: string, en: string) => english ? en : ru;
-const language = ref<ClientLanguage>(english ? 'EN' : 'RU');
+const { language, setLanguage } = useGameLanguage(english ? 'EN' : 'RU');
 function selectLanguage(target: ClientLanguage): void {
-  if (language.value === target)
+  const changed = language.value !== target;
+  setLanguage(target);
+  if (changed === null || changed === undefined)
     return;
 
-  language.value = target;
   copied.value = undefined;
   clearTimeout(copyTimer);
 }

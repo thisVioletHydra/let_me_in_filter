@@ -112,7 +112,7 @@
           <PriceLine :divines="current.price" :rates="rates" :fetched-at="fetchedAt" />
         </template>
         <template #useful>
-          <ChanceEvidence :status="current.chance" />
+          <ChanceEvidence :status="current.chance" :reference="chanceReference(current.base, current.name)" />
           <p v-if="basis === 'Архив Wiki до 1.0'" class="rarity">Архив Wiki до 1.0 ·
             <span v-if="current.drop === '?'">нет данных</span>
             <a v-else href="https://www.poe2wiki.net/wiki/Unique_item_tier" target="_blank" rel="noopener">≈ {{ current.drop }} ↗</a>
@@ -142,7 +142,7 @@ import { items, fetchedAt } from '#shared/data/uniques.json';
 import { readStudioState, writeStudioState } from '#shared/studio/use-studio-state.ts';
 import { createModTranslator } from '#shared/catalog/unique-mods.ts';
 import { uniqueSource } from '#shared/item/item-source.ts';
-import { chanceStatus, evidence, reportFor } from '#features/chance/chance-evidence.ts';
+import { chanceReference, chanceStatus, evidence, reportFor } from '#features/chance/chance-evidence.ts';
 
 import slotIcons from '#shared/data/slot-icons.json';
 import guideData from '#shared/data/unique-guide.json';

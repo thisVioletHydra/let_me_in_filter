@@ -11,7 +11,7 @@
       </header>
 
       <template v-if="unique">
-        <TabletCopy type="unique" v-model:language="language" />
+        <TabletCopy type="unique" :language="language" @language-change="setLanguage" />
         <TabletUniques :rates="rates" />
       </template>
 
@@ -24,17 +24,17 @@
           <span>{{ shortName(entry.item) }}</span>
         </button>
       </div>
-      <TabletCopy :type="type" v-model:whole="whole" v-model:language="language" />
+      <TabletCopy :type="type" v-model:whole="whole" :language="language" @language-change="setLanguage" />
       </div>
 
       <TabletTop :type="type" :whole="whole" />
       <TabletSieve :type="type" />
-      <details class="all-mods">
+      <details class="all-mods" :open="offersOpen" @toggle="offersOpen = ($event.currentTarget as HTMLDetailsElement).open">
         <summary>Замеры обычных сочетаний</summary>
         <TabletOffers :item="type" />
       </details>
 
-      <details class="all-mods">
+      <details class="all-mods" :open="modsOpen" @toggle="modsOpen = ($event.currentTarget as HTMLDetailsElement).open">
       <summary>Все моды табличек</summary>
       <h2>Общие моды</h2>
       <div class="columns">
@@ -45,7 +45,7 @@
           </ul>
         </div>
       </div>
-      <details>
+      <details :open="othersOpen" @toggle="othersOpen = ($event.currentTarget as HTMLDetailsElement).open">
         <summary>Остальные общие моды</summary>
         <div class="columns">
           <div v-for="group in others" :key="group.title">
@@ -65,7 +65,7 @@
         <TabletModRow v-for="mod in data.own[selected]" :key="mod.en" :mod="mod" :copied="copied === mod.en" @copy="copy" />
       </ul>
 
-      <details class="sources">
+      <details class="sources" :open="sourcesOpen" @toggle="sourcesOpen = ($event.currentTarget as HTMLDetailsElement).open">
         <summary>Источники и что не проверено</summary>
         <p>{{ data.unverified }}</p>
         <ul>
@@ -82,6 +82,9 @@
 import type { ExchangeRates } from '#market/economy.ts';
 
 import { ArrowLeft, LayoutGrid } from 'lucide-vue-next';
+import { storeToRefs } from 'pinia';
+import { useTabletPreferences } from './tablet-preferences.ts';
+import { useGameLanguage } from '#shared/studio/game-language.ts';
 import { computed, defineAsyncComponent, ref } from 'vue';
 
 import icons from '#shared/data/extra-icons.json';
@@ -101,13 +104,12 @@ const emit = defineEmits<{ back: [] }>();
 const ranked = [{ title: 'Префиксы', mods: data.prefixes }, { title: 'Суффиксы', mods: data.suffixes }];
 const others = [{ title: 'Префиксы', mods: data.otherPrefixes }, { title: 'Суффиксы', mods: data.otherSuffixes }];
 const ownTypes = Object.keys(data.own) as (keyof typeof data.own)[];
-const selected = ref<keyof typeof data.own>('Abyss Tablet');
+const { selected, whole, offersOpen, modsOpen, othersOpen, sourcesOpen } = storeToRefs(useTabletPreferences());
+const { language, setLanguage } = useGameLanguage('EN');
 // The address names the view: /tablets, /tablets/breach, /tablets/unique.
 const view = defineModel<string>({ required: true });
 const unique = computed(() => view.value === 'unique');
 const type = computed(() => data.types.find(entry => shortName(entry.item).toLowerCase() === view.value)?.item ?? '');
-const whole = ref(false);
-const language = ref<'EN' | 'RU'>('EN');
 const copied = ref('');
 
 async function copy(text: string): Promise<void> {

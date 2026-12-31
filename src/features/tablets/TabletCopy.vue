@@ -8,8 +8,8 @@
       <div class="language-picker">
         <span>Язык игры</span>
         <div class="language" role="group" aria-label="Язык игры">
-          <button type="button" :aria-pressed="language === 'EN'" @click="language = 'EN'">EN</button>
-          <button type="button" :aria-pressed="language === 'RU'" @click="language = 'RU'">RU</button>
+          <button type="button" :aria-pressed="language === 'EN'" @click="emit('language-change', 'EN')">EN</button>
+          <button type="button" :aria-pressed="language === 'RU'" @click="emit('language-change', 'RU')">RU</button>
         </div>
       </div>
       <label v-if="type !== 'unique'" class="whole"><input v-model="whole" type="checkbox"> <span>Только 10+ оставшихся зарядов</span></label>
@@ -23,6 +23,8 @@
 </template>
 
 <script setup lang="ts">
+import type { GameLanguage } from '#shared/studio/game-language.ts';
+
 import { computed } from 'vue';
 import { registerPhrases } from '#i18n/translate-dom.ts';
 import { universalTabletQuery, wholeOnly } from './tablet-offers.ts';
@@ -41,9 +43,9 @@ registerPhrases({
 });
 
 // Copy the exact active expression, including the existing remaining-uses condition.
-const { type } = defineProps<{ type: string }>();
+const { type, language } = defineProps<{ type: string, language: GameLanguage }>();
+const emit = defineEmits<{ 'language-change': [language: GameLanguage] }>();
 const whole = defineModel<boolean>('whole', { default: false });
-const language = defineModel<'EN' | 'RU'>('language', { required: true });
 const query = computed(() => {
   if (type === 'unique') return { RU: uniqueTabletQuery('RU'), EN: uniqueTabletQuery('EN') };
 
@@ -51,7 +53,7 @@ const query = computed(() => {
 
   return data.guide.ranks.find(entry => entry.type === type)?.regex;
 });
-const activeQuery = computed(() => wholeOnly(query.value?.[language.value] ?? '', language.value, type !== 'unique' && whole.value));
+const activeQuery = computed(() => wholeOnly(query.value?.[language] ?? '', language, type !== 'unique' && whole.value));
 </script>
 
 <style scoped>

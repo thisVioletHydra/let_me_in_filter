@@ -23,7 +23,7 @@
         <label class="edition-select"><span>{{ t('К статье', 'Jump to article') }}</span><select :value="current" @change="choose"><option v-for="(entry, index) in news" :key="entry.id" :value="index">{{ headline(entry) }}</option></select></label>
         <span class="swipe-hint">{{ t('Листай ← →', 'Swipe ← →') }}</span>
       </div>
-      <div ref="strip" class="story-strip" role="region" :aria-label="t('Лента статей', 'Article carousel')" tabindex="0" @scroll.passive="onScroll" @keydown.self="keys">
+      <div ref="strip" class="story-strip" role="region" :aria-label="t('Лента статей', 'Article carousel')" tabindex="0" @scroll.passive="onScroll" @wheel.passive="beginScroll" @pointerdown.passive="beginScroll" @keydown.self="keys">
         <article v-for="(entry, index) in news" :key="entry.id" class="story" :data-secret="entry.id" :aria-labelledby="'headline-' + entry.id" :inert="current !== index">
           <div class="story-kicker">
             <span class="news-status" :class="statusTone(entry.id)">{{ status(entry) }}</span>
@@ -103,6 +103,10 @@ let resize: ResizeObserver | undefined;
 let previousWidth = 0;
 let lock = 0;
 let turning = false;
+let bootPending = window.lootBoot !== undefined;
+// Chromium's scrollIntoView can snap the strip to a neighbour while an article button
+// is being focused (including the first click behind the boot screen). That is not paging.
+let manualUntil = 0;
 function position(index: number): number {
   const track = strip.value;
   const slide = track?.children[index];
@@ -119,30 +123,64 @@ function turn(index: number, smooth = true): void {
 
   current.value = index;
   turning = true;
+  manualUntil = 0;
+  cancelAnimationFrame(frame);
+  frame = 0;
   window.clearTimeout(lock);
   track.scrollTo({
     left: position(index),
     behavior: smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant',
   });
   lock = window.setTimeout(() => {
+    // Finish the requested movement instead of selecting whichever slide happened
+    // to be under the viewport during a layout, focus or scroll-snap adjustment.
+    if (Math.abs(track.scrollLeft - position(index)) > 2)
+      track.scrollTo({ left: position(index), behavior: 'instant' });
+
     turning = false;
-    onScroll();
-  }, smooth ? 500 : 0);
+  }, smooth ? 500 : 50);
+}
+
+function beginScroll(event: PointerEvent | WheelEvent): void {
+  if (event instanceof WheelEvent && !event.deltaX && !event.shiftKey)
+    return;
+
+  if (event instanceof PointerEvent && event.pointerType === 'mouse' && event.target !== strip.value)
+    return;
+
+  window.clearTimeout(lock);
+  turning = false;
+  manualUntil = performance.now() + 1200;
 }
 
 function onScroll(): void {
-  if (frame || turning)
+  if (frame || turning || bootPending)
     return;
 
   frame = requestAnimationFrame(() => {
     frame = 0;
     const track = strip.value;
-    if (track === null || track === undefined)
+    if (turning || bootPending || !track?.clientWidth)
       return;
 
+    // Only a reader's scroll gesture can choose a different article. Layout,
+    // focus, and browser auto-scrolling must keep the chosen article aligned.
+    if (performance.now() > manualUntil) {
+      if (Math.abs(track.scrollLeft - position(current.value)) > 2)
+        turn(current.value, false);
+
+      return;
+    }
+
+    manualUntil = performance.now() + 1200;
     const closest = [...track.children].reduce((best, slide, index) => Math.abs(slide.getBoundingClientRect().left - track.getBoundingClientRect().left) < Math.abs(track.children[best]!.getBoundingClientRect().left - track.getBoundingClientRect().left) ? index : best, 0);
     current.value = closest;
   });
+}
+
+function bootReady(): void {
+  bootPending = false;
+  turn(current.value, false);
 }
 
 function choose(event: Event): void {
@@ -167,10 +205,18 @@ function reveal(): void {
 onMounted(async () => {
   await nextTick();
   reveal();
+  if (bootPending) {
+    if (window.lootBoot === undefined)
+      bootReady();
+    else
+      window.addEventListener('loot-ready', bootReady, { once: true });
+  }
+
   if (strip.value) {
+    previousWidth = strip.value.clientWidth;
     resize = new ResizeObserver(() => {
       const width = strip.value?.clientWidth ?? 0;
-      if (width !== previousWidth) {
+      if (width > 0 && width !== previousWidth) {
         previousWidth = width;
         turn(current.value, false);
       }
@@ -180,6 +226,7 @@ onMounted(async () => {
 });
 watch(() => props.selected, reveal);
 onBeforeUnmount(() => {
+  window.removeEventListener('loot-ready', bootReady);
   resize?.disconnect();
   cancelAnimationFrame(frame);
   window.clearTimeout(lock);

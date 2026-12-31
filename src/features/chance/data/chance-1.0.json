@@ -96,6 +96,7 @@
     "restricted": [
       "Agnar Vampiric Longsword",
       "Hiltless Arced Blade",
+      "Ingenuity Utility Belt",
       "Ako's Answer Barrier Quarterstaff",
       "Ancestral Arbalest Piercing Crossbow",
       "Bonemeld Gold Amulet",
@@ -417,6 +418,19 @@
       "Wulfsbane Painted Tower Shield",
       "Yriel's Fostering Strider Vest"
     ]
+  },
+  "references": {
+    "Ingenuity Utility Belt": {
+      "checked": "2027-01-01",
+      "version": "1.0.1",
+      "note": "Находчивость выпадает у The King in the Mists (Crux of Nothingness); её нельзя получить Сферой удачи из Utility Belt.",
+      "noteEn": "Ingenuity drops from The King in the Mists (Crux of Nothingness); it cannot be obtained by chancing a Utility Belt.",
+      "links": [
+        { "label": "PoE2DB · Ingenuity", "url": "https://poe2db.tw/us/Ingenuity" },
+        { "label": "PoE2DB · The King in the Mists", "url": "https://poe2db.tw/us/The_King_in_the_Mists" },
+        { "label": "PoE2 Wiki · 1.0", "url": "https://www.pathofexile2wiki.wiki/items/poe2-ingenuity" }
+      ]
+    }
   },
   "reports": {
     "Headhunter Heavy Belt": {

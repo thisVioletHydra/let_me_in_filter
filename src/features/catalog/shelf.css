@@ -14,7 +14,7 @@ button:hover { background: var(--panel-raised); color: var(--text); }
 button[aria-pressed=true] { color: var(--accent); background: var(--accent-wash); }
 small { color: var(--muted); font-size: 12px; }
 h2 { font-size: 16px; }
-h3 { margin: 25px 10px 10px; font-size: 12px; color: var(--quiet); }
+h3 { margin: 12px 10px 5px; font-size: 12px; font-weight: 650; color: var(--muted); }
 .shelf {
   grid-area: 1 / 1 / 3;
   background: var(--canvas);
@@ -33,6 +33,8 @@ h3 { margin: 25px 10px 10px; font-size: 12px; color: var(--quiet); }
 .shelf h2 .brand { width: auto; margin: 0 0 0 -12px; min-height: 0; gap: 10px; color: var(--text); font: inherit; }
 .shelf h2 .brand:hover { background: transparent; color: var(--accent); }
 .shelf img { width: 24px; height: 24px; object-fit: contain; }
+.shelf button > svg, .shelf button > img { flex-shrink: 0; }
+.shelf h3 { overflow-wrap: anywhere; }
 /* «Все предметы», «Избранное», «Недавние»: one row of icons, the name in an instant tooltip, the count in the corner. */
 .shelf .quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; flex-shrink: 0; }
 .shelf .quick button { position: relative; justify-content: center; margin: 0; height: 34px; min-height: 0; padding: 0; color: var(--muted); }
@@ -45,7 +47,7 @@ h3 { margin: 25px 10px 10px; font-size: 12px; color: var(--quiet); }
 .quick [data-tip]:last-child::after { left: auto; right: 0; translate: none; }
 .subgroups { border-left: 1px solid var(--line); padding-left: 7px; margin-left: 20px; }
 .subgroups button { min-height: 30px; font-size: 12px; font-weight: 500; color: var(--muted); padding: 6px 10px; }
-.shelf hr { flex-shrink: 0; margin: 4px 4px 14px; border: 0; }
+.shelf hr { flex-shrink: 0; margin: 9px 8px 10px; border: 0; border-top: 1px solid var(--stroke); }
 .shelf hr + h3 { margin-top: 2px; }
 .shelf .unique-link { color: #ffc792; }
 @media (max-width: 800px) {

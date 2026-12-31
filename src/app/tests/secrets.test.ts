@@ -80,6 +80,17 @@ test('English card links open the right chapter, distinguish mysteries and never
     await echo.getByRole('button', { name: /Item details/u }).click();
     await page.getByRole('dialog', { name: 'Echo of Kalandra' }).waitFor();
     await page.keyboard.press('Escape');
+    await page.getByRole('dialog', { name: 'Echo of Kalandra' }).waitFor({ state: 'hidden' });
+    // Focus/scrollIntoView during startup can snap one viewport to the right
+    // without any reader input; the direct-link article must stay interactive.
+    await page.waitForFunction(() => !document.getElementById('boot') || getComputedStyle(document.getElementById('boot')!).opacity === '0');
+    assert.equal(await echo.getAttribute('inert'), null);
+    await leads.evaluate(node => node.scrollTo({ left: node.clientWidth, behavior: 'instant' }));
+    await page.waitForFunction(() => {
+      const strip = document.querySelector('.story-strip')!;
+
+      return strip.scrollLeft < 2 && !document.querySelector('[data-secret="echo-of-kalandra"]')?.hasAttribute('inert');
+    });
   } finally {
     await context.close();
   }

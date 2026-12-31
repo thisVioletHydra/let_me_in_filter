@@ -134,3 +134,44 @@ test('diamond jewel menu uses the real item icon inside crafting and preserves i
     await context.close();
   }
 });
+
+test('jewel language and colour survive leaving, reload and interface-language change while an explicit route still wins', async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ru-RU', reducedMotion: 'reduce', serviceWorkers: 'block' });
+  try {
+    const page = await context.newPage();
+    const origin = server.resolvedUrls!.local[0]!;
+    await page.goto(origin + 'diamond-jewels');
+    const jewelPage = page.locator('.jewels');
+    await jewelPage.getByRole('heading', { name: 'Алмазные самоцветы' }).waitFor();
+    const languages = jewelPage.getByRole('group', { name: 'Язык игрового клиента' });
+    assert.equal(await page.evaluate(() => localStorage.getItem('loot.game-language')), null);
+    await languages.getByRole('button', { name: 'EN', exact: true }).click();
+    await jewelPage.locator('.segment').getByRole('button', { name: 'Sapphire', exact: true }).click();
+    assert.equal(await page.evaluate(() => localStorage.getItem('loot.game-language')), 'EN');
+    assert.equal(await page.evaluate(() => localStorage.getItem('loot.jewel-color')), 'sapphire');
+    await page.locator('nav.shelf').getByRole('button', { name: 'Уникальные', exact: true }).click();
+    await jewelPage.waitFor({ state: 'hidden' });
+    await page.locator('nav.shelf').getByRole('button', { name: 'Алмазные самоцветы', exact: true }).click();
+    await jewelPage.waitFor();
+    assert.equal(await languages.getByRole('button', { name: 'EN', exact: true }).getAttribute('aria-pressed'), 'true');
+    assert.equal(await jewelPage.locator('.segment').getByRole('button', { name: 'Sapphire', exact: true }).getAttribute('aria-pressed'), 'true');
+    await page.reload();
+    await jewelPage.waitFor();
+    assert.equal(await languages.getByRole('button', { name: 'EN', exact: true }).getAttribute('aria-pressed'), 'true');
+    assert.equal(await jewelPage.locator('.segment').getByRole('button', { name: 'Sapphire', exact: true }).getAttribute('aria-pressed'), 'true');
+    await page.goto(origin + 'en/diamond-jewels/emerald');
+    await jewelPage.getByRole('heading', { name: 'Diamond Jewels' }).waitFor();
+    assert.equal(await jewelPage.locator('.segment').getByRole('button', { name: 'Emerald', exact: true }).getAttribute('aria-pressed'), 'true');
+    const englishLanguages = jewelPage.getByRole('group', { name: 'Game client language' });
+    await englishLanguages.getByRole('button', { name: 'RU', exact: true }).click();
+    await page.reload();
+    await jewelPage.waitFor();
+    assert.equal(await englishLanguages.getByRole('button', { name: 'RU', exact: true }).getAttribute('aria-pressed'), 'true');
+    await page.evaluate(() => localStorage.setItem('loot.game-language', 'invalid'));
+    await page.goto(origin + 'en/diamond-jewels');
+    await jewelPage.waitFor();
+    assert.equal(await englishLanguages.getByRole('button', { name: 'EN', exact: true }).getAttribute('aria-pressed'), 'true');
+  } finally {
+    await context.close();
+  }
+});
