@@ -32,6 +32,18 @@ test('mobile menu opens secrets and preserves the collection across reloads', as
     assert.match(await ring.innerText(), /Berek.s Grip/u);
     await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('[data-secret="the-taming"] img')].every(image => image.complete && image.naturalWidth > 0));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    const grip = ring.getByRole('button', { name: /Berek.s Grip.*Уловка Берека/u });
+    await grip.click();
+    const popup = page.getByRole('dialog', { name: "Berek's Grip" });
+    await popup.waitFor();
+    assert.match(await popup.innerText(), /Кольцо с двумя камнями/u);
+    assert.match(await popup.innerText(), /Сопротивления холоду и молнии/u);
+    await page.waitForFunction(() => {
+      const art = document.querySelector<HTMLImageElement>('.annotation-dialog img');
+
+      return Boolean(art?.complete && art.naturalWidth > 0);
+    });
+    await popup.getByRole('button', { name: 'Закрыть' }).click();
     await owned.uncheck();
   } finally {
     await context.close();
@@ -48,6 +60,12 @@ test('English card links open the right chapter, distinguish mysteries and never
     assert.ok(await sword.evaluate(node => node instanceof HTMLDetailsElement && node.open));
     assert.match(await sword.innerText(), /middle statue/u);
     assert.match(await sword.getByRole('link', { name: 'In the video 1:39' }).getAttribute('href') ?? '', /t=99s$/u);
+    await sword.locator('.steps').getByRole('button', { name: 'Hiltless', exact: true }).first().click();
+    const annotation = page.getByRole('dialog', { name: 'Hiltless' });
+    await annotation.waitFor();
+    assert.match(await annotation.innerText(), /Arced Blade/u);
+    await page.keyboard.press('Escape');
+    await annotation.waitFor({ state: 'hidden' });
     const leads = page.locator('section[aria-labelledby="secrets-leads"]');
     assert.equal(await leads.locator('input[type="checkbox"]').count(), 0);
     assert.ok(await leads.locator('details').count() >= 3);

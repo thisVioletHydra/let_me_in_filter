@@ -21,12 +21,16 @@
           <ChevronDown class="chevron" :size="18" aria-hidden="true" />
         </summary>
         <div class="body">
-          <ul v-if="ingredients[entry.id]" class="ingredients" :aria-label="t('Что взять с собой', 'What to bring')"><li v-for="part in ingredients[entry.id]" :key="part.name"><img :src="base + 'unique-icons/' + part.art" alt="" loading="lazy" draggable="false"><span>{{ part.name }}</span></li></ul>
-          <p class="summary">{{ local(entry.summary) }}</p>
+          <div v-if="ingredients[entry.id]" class="ingredient-block">
+            <h3>{{ entry.id === 'runeseekers-call' ? t('Руна по этапам', 'Rune stages') : t('Предметы для обмена', 'Exchange items') }}</h3>
+            <ul class="ingredients"><li v-for="part in ingredients[entry.id]" :key="part"><button type="button" class="ingredient" aria-haspopup="dialog" @click="annotation?.open(part)"><img :src="base + 'unique-icons/' + annotations[part]?.art" alt="" loading="lazy" draggable="false"><span><strong>{{ part }}</strong><small v-if="!english">{{ annotations[part]?.ru }}</small><small>{{ annotations[part] && local(annotations[part].kind) }}</small><span class="ingredient-description">{{ annotations[part] && local(annotations[part].description) }}</span></span><Info :size="15" class="ingredient-info" aria-hidden="true" /></button></li></ul>
+          </div>
+          <div v-if="annotations[entry.name]?.art" class="reward-info"><button type="button" aria-haspopup="dialog" @click="annotation?.open(entry.name)"><Info :size="17" />{{ t('Подробнее о предмете', 'Item details') }} · {{ entry.name }}</button></div>
+          <p class="summary"><SecretPhrase :text="local(entry.summary)" @explain="annotation?.open($event)" /></p>
           <component :is="entry.type === 'route' ? 'ol' : 'ul'" v-if="entry.steps.length" :class="entry.type === 'route' ? 'steps' : 'notes'">
-            <li v-for="(step, i) in entry.steps" :key="i">{{ local(step) }}</li>
+            <li v-for="(step, i) in entry.steps" :key="i"><SecretPhrase :text="local(step)" @explain="annotation?.open($event)" /></li>
           </component>
-          <p v-if="entry.caution" class="caution"><Lightbulb :size="17" aria-hidden="true" /><span>{{ local(entry.caution) }}</span></p>
+          <p v-if="entry.caution" class="caution"><Lightbulb :size="17" aria-hidden="true" /><span><SecretPhrase :text="local(entry.caution)" @explain="annotation?.open($event)" /></span></p>
           <div class="references">
             <a :href="chapterUrl(entry.seconds)" target="_blank" rel="noopener noreferrer"><PlayCircle :size="15" aria-hidden="true" />{{ t('В ролике', 'In the video') }} {{ timestamp(entry.seconds) }}</a>
             <a v-for="source in entry.sources" :key="source.url" :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}<ExternalLink :size="13" aria-hidden="true" /></a>
@@ -36,6 +40,7 @@
         </div>
       </details>
     </section>
+    <SecretAnnotation ref="annotation" />
     <footer class="outro">
       <div><h2>{{ t('Если нашёл неизвестный предмет', 'When an unfamiliar item drops') }}</h2>
         <p>{{ t('Не продавай сразу: сначала прочти описание и квестовый текст. Именно такие подсказки привели игроков к кольцу и жезлу. Запиши локацию и условия, прежде чем тратить редкий предмет на догадку.', 'Before selling, read the description and quest text. Clues like these led players to the ring and the wand. Note the location and conditions before spending a rare item on a guess.') }}</p>
@@ -48,23 +53,29 @@
 <script setup lang="ts">
 import type { Phrase } from './secrets.ts';
 
-import { Check, ChevronDown, ExternalLink, Lightbulb, Link as LinkIcon, PlayCircle, ScrollText, Search } from 'lucide-vue-next';
-import { nextTick, onMounted, watch } from 'vue';
+import { Check, ChevronDown, ExternalLink, Info, Lightbulb, Link as LinkIcon, PlayCircle, ScrollText, Search } from 'lucide-vue-next';
+import { nextTick, onMounted, useTemplateRef, watch } from 'vue';
 import { viewHref, viewPath } from '#shared/catalog/catalog-route.ts';
 import { english } from '#i18n/locale.ts';
+import { annotations } from './annotations.ts';
 import { useSecretCollection } from './collection-store.ts';
 import { chapterUrl, collectible, secrets, timestamp, videoUrl } from './secrets.ts';
 
+import SecretAnnotation from './SecretAnnotation.vue';
+import SecretPhrase from './SecretPhrase.vue';
+
 const props = defineProps<{ selected: string }>();
+const annotation = useTemplateRef('annotation');
 const emit = defineEmits<{ back: [] }>();
 const base = import.meta.env.BASE_URL;
 const book = useSecretCollection();
 const t = (ru: string, en: string) => english ? en : ru;
 const local = (phrase: Phrase) => t(phrase.ru, phrase.en);
-const ingredients: Record<string, { name: string, art: string }[]> = {
-  'the-taming': ['Grip', 'Pass', 'Respite'].map(kind => ({ name: "Berek's " + kind, art: '2DItems_Rings_Uniques_Bereks' + kind + '.webp' })),
-  'hinekoras-will': [{ name: "Hinekora's Sight", art: '2DItems_Amulets_Uniques_HinekorasSight.webp' }],
-  makoto: [{ name: 'Hiltless', art: '2DItems_Weapons_TwoHandWeapons_TwoHandSwords_Unique_Hiltless.webp' }],
+const ingredients: Record<string, string[]> = {
+  'the-taming': ["Berek's Grip", "Berek's Pass", "Berek's Respite"],
+  'hinekoras-will': ["Hinekora's Sight"],
+  makoto: ['Hiltless'],
+  'runeseekers-call': ['Depleted Mana Rune', 'Infused Mana Rune'],
 };
 const groups = [
   { id: 'routes', title: t('Можно повторить', 'Routes to try'), entries: collectible },
@@ -113,9 +124,17 @@ watch(() => props.selected, reveal);
 .entry[open] .chevron { transform: rotate(180deg); }
 .done { color: var(--gain); flex: none; }
 .body { padding: 0 20px 16px; line-height: 1.55; }
-.ingredients { display: flex; flex-wrap: wrap; list-style: none; margin: 0 0 12px; padding: 0; gap: 6px 14px; }
-.ingredients li { display: inline-flex; align-items: center; gap: 6px; color: var(--gold); font-size: 13px; }
-.ingredients img { width: 25px; height: 25px; object-fit: contain; }
+.ingredient-block h3 { margin: 3px 0 8px; font-size: 13px; color: var(--muted); }
+.ingredients { list-style: none; margin: 0 0 12px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 7px; }
+.ingredient { padding: 8px; display: flex; gap: 10px; align-items: center; width: 100%; min-height: 70px; border: 1px solid var(--stroke); border-radius: 9px; text-align: left; background: var(--well); color: var(--gold); cursor: pointer; }
+.ingredient:hover { border-color: var(--accent); }
+.ingredient img { width: 48px; height: 48px; object-fit: contain; flex: none; }
+.ingredient span { display: grid; min-width: 0; }
+.ingredient-description { font-size: 12px; color: inherit; line-height: 1.4; margin-top: 4px; }
+.ingredient-info { flex: none; margin-left: auto; color: var(--accent); }
+.ingredient small { font-size: 12px; color: var(--muted); font-weight: normal; }
+.reward-info button { min-height: 44px; display: inline-flex; align-items: center; gap: 5px; color: var(--accent); font: inherit; background: none; padding: 0; border: 0; cursor: pointer; }
+.reward-info button:hover { text-decoration: underline; }
 .summary { margin: 2px 0 12px; }
 .steps, .notes { padding-left: 1.45rem; margin: 12px 0; }
 .steps li, .notes li { padding-left: .25rem; margin: 5px 0; }
