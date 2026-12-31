@@ -71,12 +71,15 @@ test('English card links open the right chapter, distinguish mysteries and never
     await page.waitForURL(/\/en\/news\/echo-of-kalandra\/?$/u);
     const echo = page.locator('[data-secret="echo-of-kalandra"]');
     await echo.locator('.news-status').waitFor();
-    assert.match(await echo.innerText(), /Officially disabled/u);
+    assert.match(await echo.innerText(), /Officially disabled/iu);
     assert.equal(await echo.getByRole('checkbox').count(), 0);
-    const leads = page.locator('section[aria-labelledby="secrets-leads"]');
+    const leads = page.locator('.story-strip');
     assert.equal(await leads.locator('input[type="checkbox"]').count(), 0);
-    assert.equal(await leads.locator('details').count(), 5);
-    assert.equal(await leads.locator('[data-secret="eye-of-the-dreamer"]').getByRole('link', { name: /In the video/u }).count(), 0);
+    assert.equal(await leads.locator('article').count(), 5);
+    assert.equal(await leads.locator('[data-secret="eye-of-the-dreamer"] a[href*="youtube"]').count(), 0);
+    await echo.getByRole('button', { name: /Item details/u }).click();
+    await page.getByRole('dialog', { name: 'Echo of Kalandra' }).waitFor();
+    await page.keyboard.press('Escape');
   } finally {
     await context.close();
   }
@@ -135,6 +138,63 @@ test('390px secret selector jumps to cards without taking article width or trapp
     assert.equal(await picker.inputValue(), 'makoto');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     assert.ok(await page.locator('.secret-content').evaluate(node => node.getBoundingClientRect().width >= 340));
+  } finally {
+    await context.close();
+  }
+});
+
+test('newspaper navigates horizontally with arrows, keyboard and direct story links', async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US', reducedMotion: 'reduce', serviceWorkers: 'block' });
+  try {
+    const page = await context.newPage();
+    await page.goto(server.resolvedUrls!.local[0]! + 'en/news');
+    const strip = page.getByRole('region', { name: 'Article carousel' });
+    await strip.waitFor();
+    const next = page.getByRole('button', { name: 'Next article' });
+    await next.click();
+    await page.waitForFunction(() => Math.abs(document.querySelector('.story-strip')!.scrollLeft - document.querySelector('.story-strip')!.clientWidth) < 4);
+    assert.match(await page.locator('.page-count').innerText(), /Page 2 \/ 5/u);
+    await strip.focus();
+    await page.keyboard.press('End');
+    await page.waitForFunction(() => document.querySelector('[data-secret="gatecrasher-research"]')?.hasAttribute('inert') === false);
+    assert.ok(await next.isDisabled());
+    assert.match(await page.locator('article:not([inert])').innerText(), /Resolved by patch 1.0.1/iu);
+    await page.locator('article:not([inert])').getByRole('link', { name: 'Article permalink' }).click();
+    await page.waitForURL(/\/news\/gatecrasher-research\/?$/u);
+    assert.match(await page.locator('.page-count').innerText(), /Page 5 \/ 5/u);
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('[data-secret="gatecrasher-research"]')?.hasAttribute('inert') === false);
+    assert.match(await page.locator('.page-count').innerText(), /Page 5 \/ 5/u);
+  } finally {
+    await context.close();
+  }
+});
+
+test('mobile newspaper scroll-snap supports touch swipe and no document overflow', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ru-RU', hasTouch: true, isMobile: true, deviceScaleFactor: 1, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  try {
+    const page = await context.newPage();
+    await page.goto(server.resolvedUrls!.local[0]! + 'news');
+    const strip = page.getByRole('region', { name: 'Лента статей' });
+    await strip.waitFor();
+    await page.waitForFunction(() => !document.getElementById('boot') || getComputedStyle(document.getElementById('boot')!).opacity === '0');
+    await page.locator('article:not([inert]) .story-kicker').scrollIntoViewIfNeeded();
+    const rect = await strip.boundingBox();
+    assert.ok(rect);
+    const session = await context.newCDPSession(page);
+    const y = Math.min(760, Math.max(200, rect.y + 90));
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 335, y }] });
+
+    for (const x of [300, 240, 170, 100, 40]) {
+      await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y }] });
+      await page.waitForTimeout(30);
+    }
+
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await page.waitForFunction(() => document.querySelector('.story-strip')!.scrollLeft > 100);
+    await page.waitForFunction(() => document.querySelector('[data-secret="missing-uniques"]')?.hasAttribute('inert') === false);
+    assert.match(await page.locator('.page-count').innerText(), /Страница 2 \/ 5/u);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   } finally {
     await context.close();
   }

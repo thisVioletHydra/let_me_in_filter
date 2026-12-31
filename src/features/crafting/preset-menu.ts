@@ -1,30 +1,27 @@
-// The list of presets in the header: its search and its closing.
-import type { CraftData, Preset } from './sim/index.ts';
+// Search recipe purposes and actual supplied data, not just a short title.
+import type { Base, Preset } from './sim/index.ts';
 
-import { computed, ref, useTemplateRef } from 'vue';
-import { craftPresets as presets, groupPresets } from './sim/index.ts';
+import { baseClasses } from './sim/index.ts';
 
-export function usePresetMenu(data: CraftData, pick: (entry: Preset) => void) {
-  const picker = useTemplateRef<HTMLDetailsElement>('picker');
-  const presetQuery = ref('');
-  const presetGroups = computed(() => groupPresets({ presets, bases: data.bases, query: presetQuery.value }));
+export function presetClass(entry: Preset, bases: Base[]): string {
+  return bases.find(base => base.name === entry.base)?.cls ?? '';
+}
 
-  function closePicker(): void {
-    if (picker.value)
-      picker.value.open = false;
-  }
+export function presetGroups(presets: Preset[], bases: Base[]): { cls: string, name: string, list: Preset[] }[] {
+  return [...Map.groupBy(presets, entry => presetClass(entry, bases))].map(([cls, list]) => ({ cls, name: baseClasses[cls] ?? cls, list }));
+}
 
-  // The list closes on a press anywhere else.
-  function leavePicker(event: PointerEvent): void {
-    if (picker.value?.contains(event.target as Node) === false)
-      closePicker();
-  }
+const fold = (text: string) => text.toLowerCase().replaceAll('ё', 'е').replace(/[^\p{L}\p{N}+%]+/gu, ' ').trim();
 
-  function pickPreset(entry: Preset): void {
-    closePicker();
-    presetQuery.value = '';
-    pick(entry);
-  }
+export function findPresets(presets: Preset[], bases: Base[], query: string, localize: (text: string) => string = text => text): Preset[] {
+  const words = fold(query).split(/\s+/u).filter(Boolean);
 
-  return { presetQuery, presetGroups, closePicker, leavePicker, pickPreset };
+  return presets.filter(entry => {
+    const cls = presetClass(entry, bases);
+    const goals = (entry as Preset & { goal?: { name: string, mod: string }[] }).goal ?? [];
+    const fields = [entry.title, entry.base, bases.find(base => base.name === entry.base)?.ru ?? '', cls, baseClasses[cls] ?? '', entry.note ?? '', entry.magicMod ?? '', ...goals.flatMap(goal => [goal.name, goal.mod]), ...entry.steps.flatMap(step => [step.text, step.use, ...step.omens ?? [], ...step.need?.flatMap(need => [need.name, need.mod]) ?? []])];
+    const hay = fields.map(field => fold(field + ' ' + localize(field))).join(' ');
+
+    return words.every(word => hay.includes(word));
+  });
 }

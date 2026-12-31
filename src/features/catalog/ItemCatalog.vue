@@ -27,12 +27,12 @@
     <Jewels v-if="group === 'Diamond Jewels'" v-model="category" :market="market" :sprite-for="spriteFor" :league="market?.league" @back="backHome" />
     <ExtraSockets v-if="sockets" :league="market?.league" :rules="rules" @back="backHome" />
     <AreaProgression v-if="progression" ref="areaView" :rules="rules" :sprite-for="spriteFor" @back="backHome" />
-    <component :is="selfContained[group]" v-if="selfContained[group]"  :key="group" v-bind="group === 'Секреты PoE' || group === 'Новости' ? { selected: category, news: group === 'Новости' } : {}" @back="backHome" />
+    <component :is="selfContained[group]" v-if="selfContained[group]"  :key="group" v-bind="group === 'Секреты PoE' || group === 'Новости' ? { selected: category } : {}" @back="backHome" />
     <ChanceCatalog v-if="chance" ref="chanceView" :items="items" :rates="rates" :sprite-for="spriteFor" @equipment="equipment = true; reset()" @back="backHome" @edit="emit('edit', $event)" />
     <section v-show="!standalone" class="collection page-body">
       <div class="heading page-head">
         <select v-model="group" aria-label="Категория" @change="browse(group)">
-          <option>Главная</option><option>Стоимость билда</option><option>Уникальные</option><option>Базы под крафт</option><option>Diamond Jewels</option><option>Лишние дырки</option><option>Таблички</option><option>Камни умений</option><option>Стратегии фарма</option><option>Секреты PoE</option><option>Новости</option><option>Крафт</option><option>Получить 100 лвл</option><option value="Экипировка">Сфера удачи</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option>Смазка амулетов</option><option value="Уровни карт">Что скрыто на картах</option><option>Метрики</option><option>Правила крафта</option>
+          <option>Главная</option><option>Новости</option><option>Уникальные</option><option>Базы под крафт</option><option>Diamond Jewels</option><option>Лишние дырки</option><option>Таблички</option><option>Камни умений</option><option>Стратегии фарма</option><option>Секреты PoE</option><option>Стоимость билда</option><option>Крафт</option><option>Получить 100 лвл</option><option value="Экипировка">Сфера удачи</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option>Смазка амулетов</option><option value="Уровни карт">Что скрыто на картах</option><option>Метрики</option><option>Правила крафта</option>
           <option v-for="name in [...shortcuts.map(entry => entry.name), ...categories.map(([key]) => key)]" :key="name" :value="name">{{ name }}</option>
         </select>
         <h1>{{ category || group }}</h1><small aria-live="polite">{{ results.length }}</small>
@@ -150,7 +150,7 @@ const LevelGuide = defineAsyncComponent(() => import('#features/level/LevelGuide
 const Anoints = defineAsyncComponent(() => import('#features/anoints/Anoints.vue'));
 const ChanceCatalog = defineAsyncComponent(() => import('#features/chance/ChanceCatalog.vue'));
 const chanceView = useTemplateRef<InstanceType<typeof ChanceCatalog>>('chanceView');
-const selfContained: Record<string, Component> = { 'Новости': defineAsyncComponent(() => import('#features/secrets/SecretsPage.vue')), 'Секреты PoE': defineAsyncComponent(() => import('#features/secrets/SecretsPage.vue')), 'Стоимость билда': defineAsyncComponent(() => import('#features/build-budget/BuildBudget.vue')), 'Путевые камни': defineAsyncComponent(() => import('#features/waystones/WaystoneRegex.vue')), 'Награды кампании': defineAsyncComponent(() => import('#features/campaign/CampaignRewards.vue')) };
+const selfContained: Record<string, Component> = { 'Новости': defineAsyncComponent(() => import('#features/secrets/NewsPage.vue')), 'Секреты PoE': defineAsyncComponent(() => import('#features/secrets/SecretsPage.vue')), 'Стоимость билда': defineAsyncComponent(() => import('#features/build-budget/BuildBudget.vue')), 'Путевые камни': defineAsyncComponent(() => import('#features/waystones/WaystoneRegex.vue')), 'Награды кампании': defineAsyncComponent(() => import('#features/campaign/CampaignRewards.vue')) };
 const equipment = ref(false);
 const uniques = useTemplateRef<InstanceType<typeof UniqueCatalog>>('uniques');
 const field = useTemplateRef<HTMLInputElement>('field');

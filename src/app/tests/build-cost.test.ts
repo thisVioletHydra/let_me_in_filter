@@ -201,3 +201,39 @@ nodeTest('an empty active set never silently substitutes inventory or the old se
   for (const name of [ring, rare, oldSetOnly, unused])
     assert.ok(!t.includes(name), `must not value unequipped ${name}`);
 }));
+
+nodeTest('known extended costs sort first, manual values re-sort and the import is compact', () => offline(390, async page => {
+  await openCost(page);
+  const cheap = data.items.find(entry => entry.name === unused && entry.base === 'Stellar Amulet' && !entry.variant)?.price;
+  assert.ok(cheap !== undefined && amount !== undefined && cheap < amount * 2);
+  await enter(page, profile(), scenario(slot('Amulet', 4) + slot('Ring 1', 1) + slot('Ring 2', 2) + slot('Gloves', 3)));
+  const area = cost(page);
+  const list = area.locator('.shopping > li');
+  await list.first().waitFor();
+  assert.ok(await imported(page).count() === 0);
+  assert.ok((await list.nth(0).innerText()).includes(ring));
+  assert.ok((await list.nth(1).innerText()).includes(unused));
+  assert.equal(await list.nth(2).getAttribute('data-priced'), 'false');
+  assert.ok((await area.locator('.cost-drivers li').first().innerText()).includes(ring));
+  const manual = area.getByRole('spinbutton', { name: new RegExp(rare,'u') });
+  const price = amount * 3 + cheap;
+  await manual.fill(String(price));
+  await manual.press('Enter');
+  assert.ok((await list.first().innerText()).includes(rare));
+  assert.equal(await list.first().getAttribute('data-priced'), 'true');
+  assert.ok((await area.locator('.cost-drivers li').first().innerText()).includes(rare));
+  const expected = (price + amount * 2 + cheap).toLocaleString('ru-RU', { maximumFractionDigits: 2 });
+  assert.ok((await area.locator('.summary .total').innerText()).includes(expected));
+  await manual.fill('0');
+  await manual.press('Enter');
+  assert.equal(await list.last().getAttribute('data-priced'), 'false');
+  assert.ok((await list.last().innerText()).includes(rare));
+  await manual.fill('');
+  await manual.press('Enter');
+  await area.getByRole('button', { name: 'Другой билд' }).click();
+  await imported(page).waitFor();
+  assert.ok((await imported(page).inputValue()).includes(rare));
+  await area.getByRole('button', { name: 'Скрыть импорт' }).click();
+  assert.equal(await imported(page).count(), 0);
+  await noOverflow(page);
+}));

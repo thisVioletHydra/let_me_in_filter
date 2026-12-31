@@ -621,74 +621,362 @@
   },
   {
     "id": "voodoo-focus",
-    "title": "Voodoo Focus на +1, два крита и снаряды",
+    "title": "Voodoo Focus: +1 и урон чар, без погони за двумя критами",
     "base": "Voodoo Focus",
     "level": 65,
     "magicMod": "+1 to Level of all Spell Skills",
     "steps": [
       {
         "use": "Greater Orb of Augmentation",
-        "text": "На синей базе уже есть +1 к чарам. Добавь шанс крита чар или бонус к их критическому урону.",
-        "need": [
-          {
-            "mod": "increased Critical (Hit Chance for Spells|Spell Damage Bonus)",
-            "name": "одного из двух критов чар"
-          }
-        ]
+        "text": "На базе уже +1 ко всем чарам. Ищи скорость сотворения, один из критов или полезное сопротивление. Если суффикс не подходит, не трать эссенцию."
       },
       {
         "use": "Greater Essence of Sorcery",
-        "text": "Эссенция гарантирует 18–19% more Spell Damage."
+        "text": "Гарантирует 18–19% more Spell Damage. Получился пригодный базовый фокус — можно остановиться."
       },
       {
-        "use": "Perfect Exalted Orb",
+        "use": "Exalted Orb",
+        "text": "Опциональная добивка суффикса: любой полезный стат, не обязательный второй крит.",
         "omens": [
           "Omen of Dextral Exaltation"
-        ],
-        "text": "Омен направит бросок в суффикс. Нужен второй крит.",
-        "need": [
-          {
-            "mod": "increased Critical (Hit Chance for Spells|Spell Damage Bonus)",
-            "name": "обоих критов чар",
-            "count": 2
-          }
         ]
-      },
-      {
-        "use": "Ancient Rib",
-        "omens": [
-          "Omen of Dextral Necromancy"
-        ],
-        "text": "Оставь третий префикс свободным. Кость с оменом займёт последний суффикс."
-      },
-      {
-        "use": "reveal",
-        "text": "Выбери шанс выпустить два дополнительных снаряда. Подойдёт любое значение."
       }
     ],
     "goal": [
       {
         "mod": "\\+1 to Level of all Spell Skills",
-        "name": "+1 to Level of all Spell Skills"
+        "name": "+1 ко всем чарам"
       },
       {
         "mod": "more Spell Damage$",
-        "min": 18,
-        "name": "18% more Spell Damage"
+        "name": "18% more Spell Damage",
+        "min": 18
+      }
+    ],
+    "note": "Смена цели: старый пресет требовал два крита и снаряды. По оценочным весам PoE2DB (29.12.2026) на ilvl 65 первый крит около 6,62%, второй после него около 2,75%; оба ≈0,182% на стартовую синюю базу (≈550 стартов, ≈36 эссенций после первого крита), ещё до Бездны. Реальные веса GGG не публикует. За 300 стартов шанс хотя бы одного двойного крита ≈42%. Не спамь: например, после 10 стартов без подходящего суффикса остановись и проверь цену готового фокуса. Снаряды и двойной крит не обязательны. Пока на предмете есть Crafted-мод, вторую эссенцию применить нельзя. Количество использованных эссенций и число стартовых баз — разные метрики.",
+    "source": {
+      "label": "PoE2DB: Foci, таблица свойств",
+      "url": "https://poe2db.tw/us/Foci#ModifiersCalc"
+    }
+  },
+  {
+    "id": "voodoo-focus-crit",
+    "title": "Voodoo Focus: +1 и гарантированный шанс крита",
+    "base": "Voodoo Focus",
+    "level": 65,
+    "magicMod": "+1 to Level of all Spell Skills",
+    "source": {
+      "label": "PoE2DB: Greater Essence of Seeking",
+      "url": "https://poe2db.tw/us/Greater_Essence_of_Seeking"
+    },
+    "steps": [
+      {
+        "use": "Greater Essence of Seeking",
+        "text": "На синей базе с +1 гарантированно получишь 47–53% increased Critical Hit Chance for Spells. Эссенция сделает фокус редким."
+      },
+      {
+        "use": "Exalted Orb",
+        "omens": [
+          "Omen of Sinistral Exaltation"
+        ],
+        "text": "Случайный префикс: полезны энергощит или урон чар. Можно не тратить сферу, если уже достаточно."
+      }
+    ],
+    "goal": [
+      {
+        "mod": "\\+1 to Level of all Spell Skills",
+        "name": "+1 ко всем чарам"
       },
       {
         "mod": "increased Critical Hit Chance for Spells",
-        "name": "Critical Hit Chance for Spells"
-      },
-      {
-        "mod": "increased Critical Spell Damage Bonus",
-        "name": "Critical Spell Damage Bonus"
-      },
-      {
-        "mod": "chance for Spell Skills to fire 2 additional Projectiles",
-        "name": "шанса на два дополнительных снаряда"
+        "min": 47,
+        "name": "47% increased Critical Hit Chance for Spells"
       }
     ],
-    "note": "Начни с магического фокуса с +1 к чарам без суффикса. Энергощит не обязателен."
+    "note": "Альтернативный крафт вместо Greater Essence of Sorcery: выбирай гарантированный крит или more Spell Damage, но не оба через эссенции. Для старта подходит синяя база с одним префиксом +1 и без суффикса. Купленная база с +1 стоит отдельно: введи её цену в калькулятор. Не нужно выбивать шанс крита случайно, но бонус критического урона и второй крит не гарантированы. Это не рецепт двух критов и снарядов. Сравни цену готового фокуса."
+  },
+  {
+    "id": "boots-speed-life",
+    "title": "Сапоги: 35% скорости, жизнь и сопротивления",
+    "base": "Tasalian Greaves",
+    "level": 82,
+    "magicMod": "35% increased Movement Speed",
+    "source": {
+      "label": "Игровой порядок (1.0); пример игрока",
+      "url": "https://www.reddit.com/r/PathOfExile2/comments/1yveqlh/unstoppable_boots/"
+    },
+    "note": "Старт с купленной или найденной синей базы с 35% скорости (уровень 82). На 65 доступно только 30%. Это адаптация бюджетной схемы, не обещание прибыли. Остановись на подходящей вещи; не докидывай дорогую валюту ради третьего сопротивления.",
+    "steps": [
+      {
+        "use": "Greater Orb of Augmentation",
+        "text": "Второй мод — суффикс: желательно сопротивление. Если не подходит, сравни цену новой базы."
+      },
+      {
+        "use": "Greater Essence of the Body",
+        "text": "Сделай редкой и гарантированно добавь 100–119 жизни."
+      },
+      {
+        "use": "Greater Exalted Orb",
+        "text": "Добавь случайный суффикс; сопротивление не гарантировано.",
+        "omens": [
+          "Omen of Dextral Exaltation"
+        ]
+      },
+      {
+        "use": "Exalted Orb",
+        "text": "Ещё один суффикс. Если уже хватает сопротивлений для билда, можно закончить раньше.",
+        "omens": [
+          "Omen of Dextral Exaltation"
+        ]
+      }
+    ],
+    "goal": [
+      {
+        "mod": "increased Movement Speed",
+        "name": "35% скорости",
+        "min": 35,
+        "affix": "p"
+      },
+      {
+        "mod": "to maximum Life$",
+        "name": "жизни",
+        "min": 100,
+        "affix": "p"
+      },
+      {
+        "mod": "to (Fire|Cold|Lightning|Chaos) Resistance",
+        "name": "сопротивления",
+        "count": 2
+      }
+    ]
+  },
+  {
+    "id": "gloves-skills",
+    "title": "Перчатки +2 к умениям ближнего боя",
+    "base": "Massive Mitts",
+    "level": 82,
+    "magicMod": "+2 to Level of all Melee Skills",
+    "source": {
+      "label": "SSF Crafting Guide, 1.0",
+      "url": "https://mobalytics.gg/poe-2/guides/ssf-crafting"
+    },
+    "note": "Адаптация под старт с готовым модом: +2 встречается с ilvl 41. На дорогой базе сначала сравни цену готовой вещи. Эссенция закрепляет сопротивление, остальные свойства случайны; это не рецепт топовой вещи.",
+    "steps": [
+      {
+        "use": "Greater Orb of Augmentation",
+        "text": "Добавь префикс: защиту или жизнь."
+      },
+      {
+        "use": "Greater Essence of Grounding",
+        "text": "Сделай редкой, добавив 31–35% сопротивления молнии."
+      },
+      {
+        "use": "Greater Exalted Orb",
+        "text": "Последний суффикс: сопротивление или полезный атрибут.",
+        "omens": [
+          "Omen of Dextral Exaltation"
+        ]
+      },
+      {
+        "use": "Greater Exalted Orb",
+        "text": "Добавь префикс: жизнь или защиту.",
+        "omens": [
+          "Omen of Sinistral Exaltation"
+        ]
+      }
+    ],
+    "goal": [
+      {
+        "mod": "\\+2 to Level of all (Melee|Minion) Skills",
+        "name": "+2 к уровням умений",
+        "min": 2,
+        "affix": "s"
+      },
+      {
+        "mod": "to Lightning Resistance",
+        "name": "сопротивления молнии",
+        "min": 31,
+        "affix": "s"
+      }
+    ]
+  },
+  {
+    "id": "minion-helmet-skills",
+    "title": "Шлем +2 к умениям приспешников",
+    "base": "Imperial Greathelm",
+    "level": 82,
+    "magicMod": "+2 to Level of all Minion Skills",
+    "source": {
+      "label": "SSF Crafting Guide, 1.0",
+      "url": "https://mobalytics.gg/poe-2/guides/ssf-crafting"
+    },
+    "note": "Адаптация под старт с готовым модом: +2 встречается с ilvl 41. На дорогой базе сначала сравни цену готовой вещи. Эссенция закрепляет сопротивление, остальные свойства случайны; это не рецепт топовой вещи.",
+    "steps": [
+      {
+        "use": "Greater Orb of Augmentation",
+        "text": "Добавь префикс: защиту или жизнь."
+      },
+      {
+        "use": "Greater Essence of Grounding",
+        "text": "Сделай редкой, добавив 31–35% сопротивления молнии."
+      },
+      {
+        "use": "Greater Exalted Orb",
+        "text": "Последний суффикс: сопротивление или полезный атрибут.",
+        "omens": [
+          "Omen of Dextral Exaltation"
+        ]
+      },
+      {
+        "use": "Greater Exalted Orb",
+        "text": "Добавь префикс: жизнь или защиту.",
+        "omens": [
+          "Omen of Sinistral Exaltation"
+        ]
+      }
+    ],
+    "goal": [
+      {
+        "mod": "\\+2 to Level of all (Melee|Minion) Skills",
+        "name": "+2 к уровням умений",
+        "min": 2,
+        "affix": "s"
+      },
+      {
+        "mod": "to Lightning Resistance",
+        "name": "сопротивления молнии",
+        "min": 31,
+        "affix": "s"
+      }
+    ]
+  },
+  {
+    "id": "wand-cast-levels",
+    "title": "Жезл: +2 ко всем чарам, скорость сотворения",
+    "base": "Twisted Wand",
+    "level": 82,
+    "magicMod": "(25-27)% increased Cast Speed",
+    "source": {
+      "label": "Crafting Guide 1.0, раздел Boots / Wand",
+      "url": "https://conquestcapped.com/guides/path-of-exile-2/crafting/"
+    },
+    "note": "Адаптация гайда: береги хороший суффикс. Не используй Greater Essence до Perfect, потому что Crafted-мод может быть только один. Цена готового +2 жезла иногда ниже затрат.",
+    "steps": [
+      {
+        "use": "Greater Orb of Augmentation",
+        "text": "Добавь префикс; он может уйти при следующей эссенции."
+      },
+      {
+        "use": "Regal Orb",
+        "text": "Сделай редким без Crafted-свойства."
+      },
+      {
+        "use": "Perfect Essence of Sorcery",
+        "text": "Омен направляет удаление в префикс; гарантированно +2 ко всем чарам.",
+        "omens": [
+          "Omen of Sinistral Crystallisation"
+        ]
+      }
+    ],
+    "goal": [
+      {
+        "mod": "increased Cast Speed",
+        "name": "скорости сотворения",
+        "min": 25,
+        "affix": "s"
+      },
+      {
+        "mod": "\\+2 to Level of all Spell Skills",
+        "name": "+2 ко всем чарам",
+        "min": 2,
+        "affix": "p"
+      }
+    ]
+  },
+  {
+    "id": "staff-level-damage",
+    "title": "Посох: +4 ко всем чарам и урон",
+    "base": "Permafrost Staff",
+    "level": 82,
+    "magicMod": "+4 to Level of all Spell Skills",
+    "source": {
+      "label": "PoE2DB: Staves и Essence of Sorcery",
+      "url": "https://poe2db.tw/us/Greater_Essence_of_Sorcery"
+    },
+    "note": "Готовая синяя база с +4 требует ilvl 78. Это минимальный рецепт на собственный билд, адаптация базовых правил 1.0; не обещает топовый крит или прибыль. +4 покупай только по приемлемой цене.",
+    "steps": [
+      {
+        "use": "Greater Orb of Augmentation",
+        "text": "Добавь суффикс. Скорость сотворения, крит или мана полезны; оцени перед вложением."
+      },
+      {
+        "use": "Greater Essence of Sorcery",
+        "text": "Гарантирует 67–76% more Spell Damage, сохраняя +4."
+      },
+      {
+        "use": "Exalted Orb",
+        "text": "Попробуй ещё один суффикс; не гарантия крита.",
+        "omens": [
+          "Omen of Dextral Exaltation"
+        ]
+      }
+    ],
+    "goal": [
+      {
+        "mod": "\\+4 to Level of all Spell Skills",
+        "name": "+4 ко всем чарам",
+        "min": 4,
+        "affix": "p"
+      },
+      {
+        "mod": "more Spell Damage$",
+        "name": "67% more Spell Damage",
+        "min": 67,
+        "affix": "p"
+      }
+    ]
+  },
+  {
+    "id": "shield-max-res",
+    "title": "Щит: +3% к максимуму огненного сопротивления",
+    "base": "Tawhoan Tower Shield",
+    "level": 82,
+    "magicMod": "+3% to Maximum Fire Resistance",
+    "source": {
+      "label": "PoE2DB: таблица свойств",
+      "url": "https://poe2db.tw/us/Tower_Shields#ModifiersCalc"
+    },
+    "note": "Адаптация базового метода 1.0 по пулу PoE2DB; мод к максимуму огня доступен с ilvl 81. Не путай с обычным сопротивлением и сравни готовые щиты до покупок.",
+    "steps": [
+      {
+        "use": "Greater Orb of Augmentation",
+        "text": "Добавь префикс: ищи броню или другие полезные свойства."
+      },
+      {
+        "use": "Greater Essence of Grounding",
+        "text": "Закрепи сопротивление молнии, сделай редким."
+      },
+      {
+        "use": "Exalted Orb",
+        "text": "Последний суффикс — случайный.",
+        "omens": [
+          "Omen of Dextral Exaltation"
+        ]
+      }
+    ],
+    "goal": [
+      {
+        "mod": "to Maximum Fire Resistance",
+        "name": "+3% к максимуму огня",
+        "min": 3,
+        "affix": "s"
+      },
+      {
+        "mod": "to Lightning Resistance",
+        "name": "сопротивления молнии",
+        "min": 31,
+        "affix": "s"
+      }
+    ]
   }
 ]

@@ -1,20 +1,10 @@
 <template>
-  <section class="emulator" :class="{ blueprint }" :data-update-blocked="held || undefined" @dragstart="keepPictures" aria-labelledby="emulator-title" @pointerdown="leavePicker" @pointermove="track" @pointerleave="pointer = undefined" @keydown.esc="release" @contextmenu="held && ($event.preventDefault(), release())">
+  <section class="emulator" :class="{ blueprint }" :data-update-blocked="held || undefined" @dragstart="keepPictures" aria-labelledby="emulator-title" @pointermove="track" @pointerleave="pointer = undefined" @keydown.esc="release" @contextmenu="held && ($event.preventDefault(), release())">
     <div class="inner page-body">
       <header class="page-head chips modes">
         <h1 id="emulator-title">Крафт</h1>
-        <button class="free-mode" type="button" :aria-pressed="!preset" @click="start(undefined)"><Hammer :size="16" /> Свободный крафт</button>
-        <details ref="picker" class="picker" @keydown.esc="closePicker">
-          <summary :class="{ on: preset }"><BookOpen :size="16" /><span>{{ preset?.title ?? 'Пресеты' }}</span><ChevronDown :size="16" /></summary>
-          <div class="preset-menu">
-            <input v-model="presetQuery" type="search" placeholder="Найти пресет…" aria-label="Поиск пресета">
-            <template v-for="group in presetGroups" :key="group.cls">
-              <h2>{{ group.name }}</h2>
-              <button v-for="entry in group.list" :key="entry.id" type="button" :aria-pressed="preset?.id === entry.id" @click="pickPreset(entry)">{{ entry.title }}</button>
-            </template>
-            <p v-if="!presetGroups.length" class="note">Ничего не нашлось.</p>
-          </div>
-        </details>
+        <button class="free-mode" type="button" :aria-pressed="!preset" @click="preset && start(undefined)"><Hammer :size="16" /> Свободный крафт</button>
+        <PresetPicker :current="preset" :presets="presets" :bases="data.bases" :dirty="Boolean(past.length || log.length || imported)" @pick="pickPreset" />
         <GearToggles v-model:exceptional="exceptional" v-model:quality="fullQuality" :cls="item.base.cls" :sprite-for="icon" />
         <PasteItem :data="data" @take="load" />
         <RouterLink class="craft-version" to="/crafting-rules" :title="`База крафта ${craftVersion.name} · ${dataDate}`">База крафта {{ craftVersion.name }} · {{ dataDate }}</RouterLink>
@@ -104,7 +94,7 @@ import type { Base, Item, Preset } from './sim/index.ts';
 import type { Snapshot } from './craft-session.ts';
 
 import { useAbyssPeek } from './abyss-peek.ts';
-import { ArrowLeft, ArrowUp, BookOpen, ChevronDown, Gem, Hammer, Trash2, Undo2, X } from 'lucide-vue-next';
+import { ArrowLeft, ArrowUp, Gem, Hammer, Trash2, Undo2, X } from 'lucide-vue-next';
 import { computed, ref, shallowRef, watch, useTemplateRef } from 'vue';
 import { RouterLink } from 'vue-router';
 import { apply, bench, brick, choose, craftData, craftPresets, craftVersion, implicitText, lookAgain, maxQuality, modText, newItem, presetItem, reveal } from './sim/index.ts';
@@ -113,7 +103,6 @@ import { marksOf, takesLine, useVialPick } from './vial-pick.ts';
 import { purchaseLink } from '#features/farm/purchase-link.ts';
 import { useCraftShelf } from './craft-shelf.ts';
 import { useCardFit } from './card-fit.ts';
-import { usePresetMenu } from './preset-menu.ts';
 import { usePastedItem } from './pasted-item.ts';
 import { useOmenFeedback } from './omen-feedback.ts';
 import { keepPictures, useCursorHold, usePointer } from './cursor-hold.ts';
@@ -130,6 +119,7 @@ import Money from '#shared/components/Money.vue';
 import BasePicker from './BasePicker.vue';
 import NextOdds from './NextOdds.vue';
 import PasteItem from './PasteItem.vue';
+import PresetPicker from './PresetPicker.vue';
 import CraftResult from './CraftResult.vue';
 import ModTier from './ModTier.vue';
 import LineMenu from './LineMenu.vue';
@@ -150,10 +140,10 @@ const data = craftData;
 const presets = craftPresets;
 // The date of the data itself, not of the site build: an old base must look old.
 const dataDate = new Date(craftVersion.date).toLocaleDateString('ru-RU');
-const { presetQuery, presetGroups, closePicker, leavePicker, pickPreset } = usePresetMenu(data, (entry) => {
+function pickPreset(entry: Preset): void {
   imported.value = undefined;
   start(entry);
-});
+}
 
 const stored = readCraft();
 // A preset that is gone from the new build takes its craft with it.
@@ -417,15 +407,7 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .cost { margin-left: auto; line-height: 1.15; overflow: hidden; color: var(--muted); white-space: nowrap; }
 .modes { position: relative; flex-wrap: nowrap; align-items: center; }
 .modes > button { flex: none; white-space: nowrap; }
-.picker { min-width: 0; }
-.picker summary span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.picker summary svg { flex: none; }
-.picker summary { display: flex; align-items: center; gap: 6px; border: 1px solid var(--stroke); border-radius: 12px; background: var(--card); padding: 6px 12px; cursor: pointer; list-style: none; }
-.picker summary.on { border-color: var(--accent); background: var(--accent-wash); }
-.preset-menu { position: absolute; z-index: 5; top: calc(100% + 6px); left: 0; display: grid; gap: 6px; width: min(340px, calc(100vw - 40px)); max-height: 60vh; overflow: auto; padding: 10px; border: 1px solid var(--stroke); border-radius: 14px; background: var(--panel); }
-.preset-menu input { box-sizing: border-box; width: 100%; max-width: none; }
-.preset-menu h2 { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
-.preset-menu button { text-align: left; }
+.modes :deep(.picker) { min-width: 0; }
 .note { color: var(--muted); font-size: 12.5px; }
 @container (max-width: 760px) { .modes { flex-wrap: wrap; } }
 .craft-version { min-width: 0; margin: 0 20px 0 auto; overflow: hidden; color: var(--muted); font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
@@ -545,7 +527,7 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .item :deep(.runed) { line-height: 1.45; font-size: 12.5px; }
 .item :deep(.stats) { margin-block: 6px; }
 .item :deep(.affix) { font-variant-numeric: tabular-nums; }
-.actions button:hover:not(:disabled), .modes > button:hover, .picker summary:hover { background: var(--panel-raised); }
+.actions button:hover:not(:disabled), .modes > button:hover, .modes :deep(.preset-trigger:hover) { background: var(--panel-raised); }
 .actions button:nth-child(2):hover { color: var(--loss); }
 @container (min-width: 941px) {
   .bench:not(.roomy) { grid-template-columns: minmax(0, 10fr) minmax(0, 8fr) 190px; }
@@ -580,7 +562,7 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
   .bench { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
   .resources { grid-column: 1 / -1; }
 }
-@container (max-width: 760px) { .bench { grid-template-columns: minmax(0, 1fr); } .bench > * { grid-column: 1; } .modes { flex-wrap: wrap; } .craft-version { order: 5; margin: 0; } .back { order: 6; margin-left: auto; } .picker { flex: 1 1 100%; } .picker summary { justify-content: space-between; } }
+@container (max-width: 760px) { .bench { grid-template-columns: minmax(0, 1fr); } .bench > * { grid-column: 1; } .modes { flex-wrap: wrap; } .craft-version { order: 5; margin: 0; } .back { order: 6; margin-left: auto; } .modes :deep(.picker) { flex: 1 1 100%; } }
 @media (max-width: 800px) { .emulator { grid-area: 2 / 1; } }
 .peeked { color: #8fe08f; text-decoration: underline dashed; text-underline-offset: 3px; }
 /* Nothing may move when a tab is switched: the room for a scrollbar is always kept, and the side
@@ -592,13 +574,13 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .stage:has(.odds) :deep(.result:not(.lost)) { visibility: hidden; }
 .emulator:has(.stage:hover) .hand small { display: none; }
 .free-mode { display: inline-flex; align-items: center; gap: 6px; }
-.picker summary > svg:first-child { color: var(--accent); }
+
 .selection-dock { display: none; }
 @container (min-width: 941px) and (max-width: 1280px) {
   #app .modes.page-head { flex-wrap: nowrap; gap: 5px; }
   #app .modes h1 { margin-right: 3px; font-size: 22px; }
-  .modes > button, .modes .picker summary, .modes :deep(.open) { padding-inline: 7px; font-size: 12px; }
-  .modes .picker { flex: 0 1 auto; min-width: 84px; max-width: 200px; }
+  .modes > button, .modes :deep(.preset-trigger), .modes :deep(.open) { padding-inline: 7px; font-size: 12px; }
+  .modes :deep(.picker) { flex: 0 1 auto; min-width: 84px; max-width: 200px; }
   .modes :deep(.gear) { gap: 5px; margin-left: 0; padding-left: 6px; }
   .modes :deep(.gear button) { padding: 2px 5px; gap: 4px; font-size: 12px; }
   .modes :deep(.gear img) { width: 22px; height: 22px; }
@@ -609,7 +591,7 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
   .modes h1 { grid-column: 1 / 3; grid-row: 1; }
   .modes .back { grid-column: 3; grid-row: 1; }
   .modes .free-mode { grid-column: 1; grid-row: 2; justify-content: center; min-width: 0; padding-inline: 5px; font-size: 12px; }
-  .modes .picker { grid-column: 2 / 4; grid-row: 2; min-width: 0; }
+  .modes :deep(.picker) { grid-column: 2 / 4; grid-row: 2; min-width: 0; }
   .modes :deep(.open) { grid-column: 1; grid-row: 4; justify-content: center; min-width: 0; padding-inline: 5px; font-size: 12px; }
   .modes .craft-version { grid-column: 2 / 4; grid-row: 4; font-size: 10px; align-self: center; }
   .modes :deep(.gear) { grid-column: 1 / 4; grid-row: 3; margin-left: 0; padding-left: 0; border-left: 0; flex: 1 1 100%; }
