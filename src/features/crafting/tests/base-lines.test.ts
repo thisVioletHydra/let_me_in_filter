@@ -3,7 +3,7 @@ import nodeTest from 'node:test';
 
 import json from '../data/craft-sim.json' with { type: 'json' };
 import type { CraftData } from '../sim/data.ts';
-import { affixLimit, implicitText, newItem } from '../sim/item.ts';
+import { affixLimit, implicitText, newItem, refreshed } from '../sim/item.ts';
 import { parseItem } from '../sim/paste.ts';
 
 const data = json as unknown as CraftData;
@@ -29,4 +29,16 @@ void nodeTest('a pasted item keeps its granted skill, level or not', () => {
   assert.ok(typeof found !== 'string');
   assert.deepEqual(found.unknown, []);
   assert.equal(found.item.grant, 3);
+});
+
+void nodeTest('an item kept from an older build gets what its base has now', () => {
+  const now = base('Lament Amulet');
+  const old = { ...now, grants: undefined, implicits: now.implicits.slice(1), implicitsRu: now.implicitsRu.slice(1) };
+  const kept = refreshed(data.bases, { ...newItem(old, 75), mods: [] }, () => 0);
+  assert.equal(implicitText(kept, 0), `Grants Skill: ${now.grants![0]!.en}`);
+  assert.equal(kept.level, 75);
+
+  const ring = base('Ruby Ring');
+  const rolled = newItem(ring, 82, () => 0.5);
+  assert.deepEqual(refreshed(data.bases, rolled).implicitRolls, rolled.implicitRolls);
 });

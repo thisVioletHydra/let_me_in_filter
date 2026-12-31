@@ -26,6 +26,23 @@ export const rollImplicits = (base: Base, random: Random) => base.implicits.map(
 // A base with a choice of granted skills gives each item one of them.
 export const rollGrant = (base: Base, random: Random) => base.grants && Math.floor(random() * base.grants.length);
 
+// A kept item carries a copy of its base from the build that made it. It takes the base of today, so
+// what the data has learned since (a granted skill, say) shows on it too; its own rolls stay with it.
+export function refreshed(bases: Base[], item: Item, random: Random = Math.random): Item {
+  const lines = (base: Base) => base.implicits.filter(line => !line.startsWith('Grants Skill')).join();
+  const base = bases.find(entry => entry.name === item.base.name && entry.cls === item.base.cls && lines(entry) === lines(item.base));
+  if (base === undefined)
+    return item;
+
+  const implicitRolls = base.implicits.map((line) => {
+    const at = item.base.implicits.indexOf(line);
+
+    return at === -1 ? roll(line, random) : item.implicitRolls?.[at];
+  });
+
+  return { ...item, base, implicitRolls, grant: item.grant ?? rollGrant(base, random) };
+}
+
 // An implicit of the base as this very item has it.
 export function implicitText(item: Item, index: number, text = item.base.implicits[index]!): string {
   const skill = item.grant === undefined ? undefined : item.base.grants?.[item.grant];
