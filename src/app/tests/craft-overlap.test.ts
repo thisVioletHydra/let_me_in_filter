@@ -84,3 +84,48 @@ for (const viewport of sizes) {
     await page.close();
   });
 }
+
+nodeTest('other choices keep the window still and cost nothing; a line can be removed by the right button', async () => {
+  const page = await browser.newPage({ viewport: { width: 1728, height: 950 } });
+  await page.goto(`${server.resolvedUrls!.local[0]}crafting`);
+  await page.locator('.emulator .item').waitFor();
+  const use = async (name: string) => {
+    await page.locator(`.emulator button[data-peek="${name}"]`).first().click();
+    await page.locator('.emulator .item').click({ position: { x: 20, y: 20 } });
+  };
+  await use('Orb of Alchemy');
+  await use('Orb of Annulment');
+  await use('Preserved Collarbone');
+  await page.locator('.emulator .item button.hidden-mod').click();
+  const window_ = page.locator('.reveal .window');
+  await window_.waitFor();
+  const size = async () => Math.round((await window_.boundingBox())!.height);
+  const spent = () => page.locator('.emulator .actions').textContent();
+  await page.waitForTimeout(600);
+  const height = await size();
+  const bill = await spent();
+  const seen = new Set<string>();
+  for (let index = 0; index < 8; index++) {
+    await page.keyboard.press('KeyR');
+    seen.add((await page.locator('.reveal .en').allTextContents()).join());
+  }
+  assert.ok(seen.size > 1);
+  assert.deepEqual([await size(), await spent()], [height, bill]);
+  await window_.getByRole('button', { name: 'Что может выпасть' }).click();
+  assert.ok(await page.locator('.reveal .all li').count() > 3);
+  assert.equal(await size(), height);
+  await window_.getByRole('button', { name: 'Шаг назад' }).click();
+  await window_.waitFor({ state: 'detached' });
+  await page.locator('.emulator .item button.hidden-mod').waitFor();
+
+  const rows = page.locator('.emulator .item li');
+  const count = await rows.count();
+  await rows.filter({ hasNot: page.locator('button.hidden-mod') }).first().click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Удалить строку' }).click();
+  await page.waitForTimeout(500);
+  assert.equal(await rows.count(), count - 1);
+  await page.locator('.emulator .actions button', { hasText: 'Шаг назад' }).click();
+  await page.waitForTimeout(500);
+  assert.equal(await rows.count(), count);
+  await page.close();
+});

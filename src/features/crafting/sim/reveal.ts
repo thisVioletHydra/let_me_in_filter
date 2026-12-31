@@ -1,7 +1,67 @@
 import type { CraftData, PoolMod } from './data.ts';
 import { make, pool } from './item.ts';
-import { pickWeighted } from './weights.ts';
-import type { Item, Random, Result } from './item.ts';
+import { tierOf } from './tiers.ts';
+import { pickWeighted, textShape, weightOf } from './weights.ts';
+import type { Item, Mod, Random, Result } from './item.ts';
+
+// What the hidden line of this item may turn into.
+function candidates(data: CraftData, item: Item, mod: Mod): PoolMod[] {
+  return pool(data, { ...item, mods: item.mods.filter(entry => entry !== mod) }, mod.affix, mod.level, true);
+}
+
+function draw(data: CraftData, item: Item, mod: Mod, random: Random): Mod[] {
+  const options = candidates(data, item, mod);
+  const chosen: PoolMod[] = [];
+  while (chosen.length < 3 && options.length) {
+    // One choice out of the three comes from the abyss list when there is one.
+    const abyss = options.filter(entry => entry.abyss);
+    const next = pickWeighted(data, item.base, !chosen.length && abyss.length ? abyss : options, random);
+    chosen.push(next);
+    options.splice(0, options.length, ...options.filter(entry => entry.group !== next.group));
+  }
+
+  return chosen.map(entry => ({ ...make(entry, random), desecrated: true }));
+}
+
+// Not in the game: three other choices for a look, free and with no omen spent.
+export function lookAgain(data: CraftData, source: Item, random: Random = Math.random): Item {
+  const item = structuredClone(source);
+  const mod = item.mods.find(entry => entry.hidden && entry.options);
+  if (mod === undefined)
+    return source;
+  mod.options = draw(data, item, mod, random);
+
+  return item;
+}
+
+export type Possible = { text: string, ru?: string, abyss: boolean, tiers: [number, number], share?: number };
+
+// Everything the hidden line may become, one row for each kind, with the share its known weights give it.
+export function possible(data: CraftData, item: Item): Possible[] {
+  const mod = item.mods.find(entry => entry.hidden);
+  if (mod === undefined)
+    return [];
+
+  const list = candidates(data, item, mod);
+  const weights = list.map(entry => weightOf(data, item.base, entry));
+  const total = weights.reduce<number>((sum, weight) => sum + (weight ?? 0), 0);
+  const rows = new Map<string, Possible & { level: number }>();
+  for (const [index, entry] of list.entries()) {
+    const key = `${entry.abyss ?? false}|${entry.group}|${textShape(entry.text)}`;
+    const tier = tierOf(data, item, { ...entry, rolls: [] })?.tier ?? 1;
+    const weight = weights[index];
+    const row = rows.get(key) ?? { text: entry.text, ru: entry.ru, abyss: entry.abyss ?? false, tiers: [tier, tier] as [number, number], level: -1 };
+    row.tiers = [Math.min(row.tiers[0], tier), Math.max(row.tiers[1], tier)];
+    if (weight !== undefined && total)
+      row.share = (row.share ?? 0) + weight / total;
+    if (entry.level > row.level)
+      Object.assign(row, { text: entry.text, ru: entry.ru, level: entry.level });
+    rows.set(key, row);
+  }
+
+  return [...rows.values()].sort((a, b) => Number(b.abyss) - Number(a.abyss) || (b.share ?? 0) - (a.share ?? 0))
+    .map(({ level: _, ...row }) => row);
+}
 
 // The three choices of the Well of Souls; Omen of Abyssal Echoes rolls them once more.
 export function reveal(data: CraftData, source: Item, omens: string[] = [], random: Random = Math.random): Result {
@@ -13,18 +73,10 @@ export function reveal(data: CraftData, source: Item, omens: string[] = [], rand
   if (again && (mod.rerolled || !omens.includes('Omen of Abyssal Echoes')))
     return { item: source, message: 'Переброс даёт только Omen of Abyssal Echoes, один раз.', ok: false, used: [] };
 
-  const options = pool(data, { ...item, mods: item.mods.filter(entry => entry !== mod) }, mod.affix, mod.level, true);
-  const chosen: PoolMod[] = [];
-  while (chosen.length < 3 && options.length) {
-    // One choice out of the three comes from the abyss list when there is one.
-    const abyss = options.filter(entry => entry.abyss);
-    const next = pickWeighted(data, item.base, !chosen.length && abyss.length ? abyss : options, random);
-    chosen.push(next);
-    options.splice(0, options.length, ...options.filter(entry => entry.group !== next.group));
-  }
+  const chosen = draw(data, item, mod, random);
   if (chosen.length === 0)
     return { item: source, message: 'Открывать нечего: мал уровень предмета.', ok: false, used: [] };
-  mod.options = chosen.map(entry => ({ ...make(entry, random), desecrated: true }));
+  mod.options = chosen;
   mod.rerolled = again;
 
   return { item, message: 'Выбери одно из свойств.', ok: true, used: again ? ['Omen of Abyssal Echoes'] : [] };

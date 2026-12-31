@@ -7,31 +7,57 @@
         <span>Выбери свойство</span>
         <button v-if="echo" type="button" class="again" title="Omen of Abyssal Echoes" @click="again"><RefreshCw :size="12" /> Перебросить <em>Abyssal Echoes</em></button>
       </header>
+      <div class="tools">
+        <button type="button" title="Только посмотреть: в игре такого нет, омен и деньги не тратятся" aria-keyshortcuts="R" @click="look"><Shuffle :size="13" /> Другие варианты <kbd aria-hidden="true">R</kbd></button>
+        <button type="button" :aria-pressed="listed" @click="listed = !listed"><List :size="13" /> Что может выпасть</button>
+        <button type="button" title="Отменить раскрытие" @click="emit('back')"><Undo2 :size="13" /> Шаг назад</button>
+      </div>
+      <!-- The list lies over the three choices and takes their room, so the window keeps its size. -->
+      <div class="choices">
+      <div v-if="listed" class="all">
+        <p>Доля по весам PoE2DB, приблизительно. Свойства от Бездны зелёные.</p>
+        <ul>
+          <li v-for="row in rows" :key="`${row.abyss}|${row.text}`" :class="{ abyss: row.abyss }">
+            <span>{{ row.text }}</span>
+            <small>T{{ row.tiers[0] }}{{ row.tiers[1] > row.tiers[0] ? `–T${row.tiers[1]}` : '' }}</small>
+            <small>{{ row.share === undefined ? 'вес неизвестен' : `≈${(row.share * 100).toFixed(1)}%` }}</small>
+          </li>
+        </ul>
+      </div>
       <button v-for="(option, index) in options" :key="index" type="button" class="option" :aria-keyshortcuts="String(index + 1)" @click="emit('take', index)"
         @pointerenter="emit('peek', option)" @pointerleave="emit('peek')" @focus="emit('peek', option)" @blur="emit('peek')">
         <ModTier :data="data" :item="item" :mod="option" />
         <span class="words"><span class="en">{{ modText(item, option) }}</span><span v-if="option.ru" class="ru">{{ modText(item, option, option.ru) }}</span></span>
         <kbd aria-hidden="true">{{ index + 1 }}</kbd>
       </button>
+      </div>
     </div>
   </dialog>
 </template>
 
 <script setup lang="ts">
 // The three choices of the Well of Souls. Once opened, one of them has to be taken.
-import { RefreshCw } from 'lucide-vue-next';
-import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
+import { List, RefreshCw, Shuffle, Undo2 } from 'lucide-vue-next';
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 
 import ModTier from './ModTier.vue';
-import { modText } from './sim/index.ts';
+import { modText, possible } from './sim/index.ts';
 import type { CraftData, Item, Mod } from './sim/index.ts';
 
 
 const props = defineProps<{ data: CraftData, item: Item, options: Mod[], echo: boolean, anchor: HTMLElement | null }>();
-const emit = defineEmits<{ take: [index: number], again: [], peek: [option?: Mod] }>();
+const emit = defineEmits<{ take: [index: number], again: [], look: [], back: [], peek: [option?: Mod] }>();
 const dialog = useTemplateRef<HTMLDialogElement>('dialog');
 const hole = ref<Record<string, string>>({});
 const place = ref<Record<string, string>>({});
+const listed = ref(false);
+const rows = computed(() => listed.value ? possible(props.data, props.item) : []);
+function look(): void {
+  listed.value = false;
+  emit('peek');
+  emit('look');
+  dialog.value?.focus();
+}
 const width = 420;
 const gap = 12;
 
@@ -62,6 +88,9 @@ function show(): void {
 function keys(event: KeyboardEvent): void {
   if (event.key === 'Escape')
     event.preventDefault();
+  // By the key, so the Russian layout works too.
+  if (event.code === 'KeyR' && !event.metaKey && !event.ctrlKey)
+    look();
   dialog.value?.querySelectorAll<HTMLButtonElement>('.option')[Number(event.key) - 1]?.focus();
 }
 
@@ -108,11 +137,21 @@ onBeforeUnmount(() => {
 /* The dark is the shadow of a hole cut where the card lies. */
 .shade { position: fixed; border-radius: 16px; box-shadow: 0 0 0 200vmax #000b; pointer-events: none; }
 .window { position: fixed; display: grid; gap: 6px; padding: 10px; border: 1px solid #8fe08f66; border-radius: 16px; background: var(--canvas); box-shadow: 0 18px 40px #000c; max-height: calc(100dvh - 16px); overflow: auto; }
+.tools { display: flex; flex-wrap: wrap; gap: 4px; }
+.tools button { display: inline-flex; flex: auto; justify-content: center; align-items: center; gap: 5px; height: 28px; padding: 0 8px; font-size: 12px; }
+.tools button[aria-pressed=true] { border-color: #8fe08f; }
+.choices { position: relative; display: grid; gap: 6px; }
+.all { position: absolute; z-index: 1; inset: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--stroke); border-radius: 3px; background: var(--canvas); scrollbar-width: thin; }
+.all p { margin: 0; padding: 6px 8px; color: var(--muted); font-size: 11px; }
+.all ul { margin: 0; padding: 0; list-style: none; }
+.all li { display: grid; grid-template-columns: minmax(0, 1fr) 52px 76px; gap: 6px; align-items: center; padding: 4px 8px; border-top: 1px solid var(--stroke); font-size: 12px; line-height: 1.25; white-space: pre-line; }
+.all li.abyss > span { color: #8fe08f; }
+.all small { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; text-align: right; }
 header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px; min-height: 26px; padding: 0 4px; color: #8fe08f; font-size: 14px; font-weight: 700; }
 button { font: inherit; color: inherit; border: 1px solid var(--stroke); border-radius: 10px; background: var(--card); cursor: pointer; }
 .again { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; color: var(--muted); font-size: 12px; font-weight: 400; }
 .again em { color: #8fe08f; font-style: normal; }
-.option { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; align-items: center; column-gap: 10px; min-height: 76px; padding: 8px; text-align: left; }
+.option { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; align-items: center; column-gap: 10px; height: 100px; overflow: hidden; padding: 6px 8px; text-align: left; }
 .option:hover, .option:focus-visible { border-color: #8fe08f; outline: none; background: var(--panel-raised); }
 /* Mark, ranges, words and the key each have a column of their own: nothing lies on anything. */
 .option :deep(.mark) { grid-template-columns: max-content; }
@@ -121,5 +160,5 @@ button { font: inherit; color: inherit; border: 1px solid var(--stroke); border-
 .en { color: #8fe08f; font-size: 13.5px; }
 .ru { color: var(--muted); font-size: 11.5px; }
 kbd { min-width: 18px; border: 1px solid var(--stroke); border-radius: 5px; color: var(--muted); font: 11px/18px inherit; text-align: center; }
-@media (max-width: 760px) { .option { grid-template-columns: max-content minmax(0, 1fr); min-height: 0; } kbd { display: none; } }
+@media (max-width: 760px) { .option { grid-template-columns: max-content minmax(0, 1fr); height: 94px; } kbd { display: none; } }
 </style>

@@ -26,6 +26,10 @@ export function weightPage(base: Base): string {
 export const textShape = (text: string): string => text.toLowerCase().replace(/\(-?[\d.]+[—–-]-?[\d.]+\)|\d+(?:\.\d+)?/gu, '#').replace(/[^a-z#%]+/gu, ' ').trim();
 export const weightKey = (affix: string, group: string, level: number, text: string): string => `${affix}|${group}|${level}|${textShape(text)}`;
 
+export function weightOf(data: CraftData, base: Base, mod: PoolMod): number | undefined {
+  return data.weights?.[weightPage(base)]?.[weightKey(mod.affix, mod.group, mod.level, mod.text)];
+}
+
 // A roll by weight. A modifier PoE2DB does not list (abyss ones mostly) weighs as the average of the listed;
 // without any weights every option is equal.
 export function pickWeighted(data: CraftData, base: Base, list: PoolMod[], random: () => number): PoolMod {
