@@ -1,19 +1,26 @@
 <template>
   <section class="jewels page-body" :class="jewel.id">
     <header class="page-head">
-      <div><h1>Diamond Jewels</h1></div>
+      <div><h1>{{ t('Алмазные самоцветы', 'Diamond Jewels') }}</h1><small v-if="!english" class="english-title" lang="en">Diamond Jewels</small><p class="jewel-purpose">{{ t('Найди подходящий самоцвет в тайнике', 'Find a suitable jewel in your stash') }}</p></div>
       <div class="tools">
-        <button @click="emit('back')">← Все предметы</button>
+        <button class="back-jewels" type="button" :aria-label="t('Все предметы', 'All items')" @click="emit('back')"><ArrowLeft :size="17" aria-hidden="true" /><span>{{ t('Все предметы', 'All items') }}</span></button>
       </div>
     </header>
 
     <div class="earn">
-      <button v-for="entry in copyButtons" :key="entry.language" class="copy" type="button" @click="copyRegex(entry.language)">
-        <component :is="copied?.language !== entry.language ? Copy : copied.done ? Check : AlertCircle" :size="18" />
-        <span role="status">{{ copied?.language !== entry.language ? entry.title : copied.done ? 'Скопировано' : 'Буфер недоступен' }}</span>
-      </button>
+      <div class="copy-controls">
+        <div class="language-control">
+          <small>{{ t('Язык игры', 'Game language') }}</small>
+          <div class="copy-language" role="group" :aria-label="t('Язык игрового клиента', 'Game client language')">
+            <button type="button" :aria-pressed="language === 'RU'" @click="selectLanguage('RU')">RU</button>
+            <button type="button" :aria-pressed="language === 'EN'" @click="selectLanguage('EN')">EN</button>
+          </div>
+        </div>
+        <button class="copy" type="button" @click="copyRegex(language)"><component :is="copied?.language !== language ? Copy : copied.done ? Check : AlertCircle" :size="18" aria-hidden="true" /><span>{{ t('Скопировать регулярку', 'Copy regex') }}</span></button>
+        <span class="copy-feedback" role="status">{{ copied?.language === language ? (copied.done ? t('Скопировано', 'Copied') : t('Буфер недоступен', 'Clipboard unavailable')) : '' }}</span>
+      </div>
       <a v-for="entry in marketLinks" :key="entry.rarity" :href="marketSearch(entry)" :title="entry.note" target="_blank" rel="noopener">{{ entry.title }} на трейде<TradeMark /></a>
-      <small>Регулярка для поиска в тайнике, бери под язык своей игры: подсвечивает камни на продажу. Перед выставлением сделай прайс-чек.</small>
+      <small>{{ t('Вставь регулярку в поиск тайника: выделятся самоцветы с ценными свойствами. Перед продажей проверь цену.', 'Paste the regex into stash search to highlight jewels with valuable mods. Check the price before selling.') }}</small>
     </div>
 
     <div class="picker">
@@ -97,8 +104,9 @@ import type { Market } from '#market/snapshot.ts';
 import type { ClientLanguage } from '#features/craft-bases/trade.ts';
 import type { Liquid } from './data/jewel-guide.ts';
 
-import { AlertCircle, Check, Copy } from 'lucide-vue-next';
+import { AlertCircle, ArrowLeft, Check, Copy } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, ref } from 'vue';
+import { english } from '#i18n/locale.ts';
 import { jewels, jewelTree } from './data/jewel-guide.ts';
 import { jewelRegex } from './jewel-regex.ts';
 
@@ -116,10 +124,17 @@ const rows = computed(() => [
   { rarity: 'magic' as const, title: 'Магические', slots: '1 префикс + 1 суффикс', sieve: jewel.value.magic },
   { rarity: 'rare' as const, title: 'Редкие', slots: '2 префикса + 2 суффикса', sieve: jewel.value.rare },
 ]);
-const copyButtons = [
-  { language: 'RU', title: 'Скопировать на рус' },
-  { language: 'EN', title: 'Скопировать на англ' },
-] as const;
+const t = (ru: string, en: string) => english ? en : ru;
+const language = ref<ClientLanguage>(english ? 'EN' : 'RU');
+function selectLanguage(target: ClientLanguage): void {
+  if (language.value === target)
+    return;
+
+  language.value = target;
+  copied.value = undefined;
+  clearTimeout(copyTimer);
+}
+
 const copied = ref<{ language: ClientLanguage, done: boolean }>();
 let copyTimer: ReturnType<typeof setTimeout> | undefined;
 onBeforeUnmount(() => clearTimeout(copyTimer));
@@ -230,6 +245,8 @@ function trade(rarity: 'magic' | 'rare'): string {
 .diamond { --gem:#cdd9ee }
 header,.tools { display:flex; flex-wrap:wrap; gap:10px; align-items:center }
 header { justify-content:space-between }
+.back-jewels { display:flex; align-items:center; gap:6px; min-height:44px; }
+@container (max-width:520px) { header { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:start; } header .tools .back-jewels { padding:0; width:44px; justify-content:center; } header .tools .back-jewels span { display:none; } }
 h1,h2,p { margin:0 }
 h1 { font-size:clamp(26px,3vw,36px); font-weight:500 }
 .jewels > h2 { margin-block:36px 14px; font-size:19px; font-weight:600 }
@@ -237,13 +254,24 @@ p { margin-block:6px; color:var(--quiet); font-size:14px }
 small { display:block; font-size:12.5px; color:var(--quiet) }
 button { border:1px solid var(--stroke); background:var(--card); color:var(--text); padding:7px 13px; border-radius:11px; font:inherit; font-size:14px; cursor:pointer }
 button:hover,button[aria-pressed=true] { background:var(--panel-raised) }
+.english-title { margin-top: 1px; font-size: 13px; }
+.jewel-purpose { color: var(--text); margin: 7px 0 0; }
+.copy-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
+.language-control { display: grid; gap: 3px; }
+.copy-language { display: flex; gap: 3px; border: 1px solid var(--stroke); padding: 3px; border-radius: 10px; background: var(--well); }
+.copy-language button { min-height: 36px; min-width: 44px; padding: 4px 8px; border-radius: 7px; border: 0; background: none; font-size: 12px; }
+.copy-language button[aria-pressed=true] { background: var(--accent-wash); color: var(--accent); font-weight: 700; }
+.copy-feedback { color: var(--quiet); font-size: 12px; min-height: 18px; min-width: 76px; align-self: center; }
+.copy-controls button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .earn { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:20px; padding:14px; background:var(--card); border:1px solid var(--stroke); border-radius:20px }
-.earn .copy { display:flex; align-items:center; gap:10px; padding:11px 20px; border-color:transparent; background:#4f46e5; color:white; font-weight:600; font-size:15px }
+.earn .copy { min-height:44px; display:flex; align-items:center; gap:10px; padding:11px 20px; border-color:transparent; background:#4f46e5; color:white; font-weight:600; font-size:15px }
 .earn .copy:hover { background:#6159f0 }
 .earn a { padding:11px 16px; border:1px solid var(--stroke); border-radius:11px }
 .earn a:hover { background:var(--panel-raised) }
 .earn small { flex-basis:100% }
 @container (max-width:520px) { .earn > .copy,.earn > a { display:flex; justify-content:center; width:100% } }
+.copy-controls .copy { white-space: normal; }
+@container (max-width:520px) { .copy-controls { width:100%; display:grid; grid-template-columns:auto minmax(0,1fr); } .copy-controls .copy { width:100%; min-width:0; padding:9px 8px; justify-content:center; font-size:13px; } .copy-feedback { grid-column:1 / -1; min-height:0; } .copy-feedback:empty { display:none; } .copy-language button { min-height:44px; } }
 .picker { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin-block:22px 16px }
 .howto,.howto:hover,.howto[aria-expanded=true] { padding:6px 0; border:0; border-radius:0; background:none; color:var(--accent); border-bottom:1px dashed currentcolor }
 .howto:hover { color:white }

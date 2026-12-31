@@ -10,7 +10,7 @@ import nodeTest from 'node:test';
 
 // Every section shares one frame: the menu, the header and the title must not move between them.
 // Needs an installed Chrome, or CHROME_PATH pointing at any Chromium build.
-const sections = 'Все предметы,Избранное,Уникальные,Базы под крафт,Diamond Jewels,Лишние дырки,Таблички,Уровни карт,Кольцо Кулемака,Алмаз суверена,Стратегии фарма,Валюта,Экипировка'.split(',');
+const sections = 'Все предметы,Избранное,Уникальные,Базы под крафт,Алмазные самоцветы,Лишние дырки,Таблички,Уровни карт,Кольцо Кулемака,Алмаз суверена,Стратегии фарма,Валюта,Экипировка'.split(',');
 const server = await createServer({ server: { port: 0, strictPort: false, forwardConsole: false }, logLevel: 'error' });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
 
@@ -236,7 +236,7 @@ nodeTest('first visit and section navigation on a phone', async () => {
   try {
     await page.goto(root);
     await page.locator('.home h1').waitFor();
-    await page.getByRole('button', { name: 'Начать', exact: true }).tap();
+    await page.getByRole('button', { name: 'Открыть каталог', exact: true }).tap();
     await page.waitForURL(root);
     const sections = page.getByRole('button', { name: 'Разделы', exact: true });
     const dialog = page.getByRole('dialog', { name: 'Разделы' });
@@ -253,6 +253,35 @@ nodeTest('first visit and section navigation on a phone', async () => {
     await sections.tap();
     await page.keyboard.press('Escape');
     await dialog.waitFor({ state: 'hidden' });
+  } finally {
+    await page.close();
+  }
+});
+
+nodeTest('phone header shows online filter and More, keeps downloads in menu and hides market strip', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'ru-RU' });
+
+  try {
+    await page.goto(server.resolvedUrls!.local[0] + 'waystones');
+    await page.locator('.catalog .page-head h1:visible').first().waitFor();
+
+    const more = page.getByRole('button', { name: 'Ещё', exact: true });
+    const header = page.locator('.topbar');
+    const expedition = page.getByRole('link', { name: 'Скачать «Экспедицию» для Windows', exact: true });
+    assert.equal(await header.getByRole('link', { name: 'Онлайн-фильтр' }).isVisible(), true);
+    assert.equal(await more.isVisible(), true);
+    assert.equal(await expedition.count(), 0);
+    assert.equal(await header.locator('.market-rates').isVisible(), false);
+    assert.ok(await header.evaluate(element => element.clientHeight < 80));
+
+    await more.tap();
+    assert.equal(await expedition.count(), 1);
+    assert.equal(await expedition.getAttribute('href'), await header.locator('.app-link').getAttribute('href'));
+    assert.equal(await page.getByRole('button', { name: /^(Скачать \.filter|Экспорт)$/ }).count(), 1);
+
+    await page.keyboard.press('Escape');
+    assert.equal(await header.locator('#header-menu').isVisible(), false);
+    assert.equal(await more.evaluate(button => button === document.activeElement), true);
   } finally {
     await page.close();
   }

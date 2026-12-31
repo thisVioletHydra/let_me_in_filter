@@ -11,7 +11,7 @@
       </header>
 
       <template v-if="unique">
-        <TabletCopy type="unique" />
+        <TabletCopy type="unique" v-model:language="language" />
         <TabletUniques :rates="rates" />
       </template>
 
@@ -24,8 +24,7 @@
           <span>{{ shortName(entry.item) }}</span>
         </button>
       </div>
-      <TabletCopy :type="type" :whole="whole" />
-      <label class="whole" title="Добавляет в регулярку «10 зарядов и больше»"><input v-model="whole" type="checkbox"> только целые</label>
+      <TabletCopy :type="type" v-model:whole="whole" v-model:language="language" />
       </div>
 
       <TabletTop :type="type" :whole="whole" />
@@ -108,6 +107,7 @@ const view = defineModel<string>({ required: true });
 const unique = computed(() => view.value === 'unique');
 const type = computed(() => data.types.find(entry => shortName(entry.item).toLowerCase() === view.value)?.item ?? '');
 const whole = ref(false);
+const language = ref<'EN' | 'RU'>('EN');
 const copied = ref('');
 
 async function copy(text: string): Promise<void> {
@@ -151,7 +151,14 @@ summary { cursor: pointer; color: var(--accent); margin-bottom: 14px; }
 .types button { display: grid; justify-items: center; align-content: center; gap: 4px; width: 92px; min-height: 80px; padding: 8px 4px; border-radius: 22px; font-size: 11.5px; font-weight: 600; }
 .types img { width: 34px; height: 40px; object-fit: contain; }
 .all-mods { margin-top: 28px; }
-.whole { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; }
-@container (max-width: 700px) { .columns, .wide { grid-template-columns: minmax(0, 1fr); } .types button { width: 76px; border-radius: 16px; } }
+@container (max-width: 700px) {
+  .columns, .wide { grid-template-columns: minmax(0, 1fr); }
+  .types { display: grid; width: 100%; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 6px; }
+  .types button { width: 100%; min-height: 70px; padding: 6px 2px; border-radius: 14px; }
+  .types img { width: 28px; height: 32px; }
+  .page-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  .page-head .kinds { grid-area: 2 / 1 / 3 / -1; justify-self: start; margin: 0; }
+  .page-head .back { grid-area: 1 / 2; }
+}
 @media (max-width: 800px) { .tablet-page { grid-area: 2 / 1; } }
 </style>

@@ -16,23 +16,26 @@
           <input ref="search" v-model="query" type="search" placeholder="Название, свойство, слот или босс" aria-label="Поиск уникальных предметов" @keydown="navigate">
           <kbd>/</kbd>
         </label>
-        <select v-model="basis" aria-label="Источник тира" @change="marketFilter = ''">
+        <select v-model="basis" class="desktop-filter" aria-label="Источник тира" @change="marketFilter = ''">
           <option>Тир по рынку</option>
           <option>Архив Wiki до 1.0</option>
         </select>
-        <select v-model="marketFilter" :aria-label="basis">
+        <select v-model="marketFilter" class="desktop-filter" :aria-label="basis">
           <option value="">Все тиры · {{ tierCounts.total }}</option>
           <option v-for="tier in availableTiers" :key="tier" :value="tier">{{ tier }} · {{ tierCounts.byTier.get(tier) ?? 0 }}</option>
           <option value="?">Без оценки · {{ tierCounts.byTier.get('?') ?? 0 }}</option>
         </select>
-        <select v-model="chanceFilter" aria-label="Сфера удачи">
+        <select v-model="chanceFilter" class="desktop-filter" aria-label="Сфера удачи">
           <option value="">Сфера удачи</option>
           <option v-for="(description, status) in evidence" :key="status" :value="status">{{ description[0] }}</option>
         </select>
         <select v-model="sortMode" aria-label="Сортировка">
           <option v-for="mode in modes" :key="mode">{{ mode }}</option>
         </select>
-        <button class="toggle" aria-controls="unique-slots" :aria-expanded="showSlots" :title="showSlots ? 'Скрыть категории' : 'Показать категории'" @click="showSlots = !showSlots">
+        <button class="mobile-filter" type="button" aria-haspopup="dialog" aria-controls="unique-filters" @click="filterDialog?.showModal()">
+          <SlidersHorizontal :size="16" aria-hidden="true" /> Фильтры <b v-if="filterCount">{{ filterCount }}</b>
+        </button>
+        <button class="toggle desktop-filter" aria-controls="unique-slots" :aria-expanded="showSlots" :title="showSlots ? 'Скрыть категории' : 'Показать категории'" @click="showSlots = !showSlots">
           <LayoutGrid :size="16" /> Категории <ChevronDown :size="13" />
         </button>
       </div>
@@ -48,6 +51,30 @@
           <small>{{ counts.get(slot.name) ?? 0 }}</small>
         </button>
       </div>
+      <div v-if="category || marketFilter" class="active-chips">
+        <button v-if="category" type="button" @click="category = ''">{{ category }}<X :size="15" aria-hidden="true" /></button>
+        <button v-if="marketFilter" type="button" @click="marketFilter = ''">{{ marketFilter }}<X :size="15" aria-hidden="true" /></button>
+      </div>
+      <dialog id="unique-filters" ref="filterDialog" class="unique-filter-dialog" aria-label="Фильтры" @click.self="filterDialog?.close()">
+        <div class="filter-heading"><h2>Фильтры</h2><button type="button" aria-label="Закрыть фильтры" @click="filterDialog?.close()"><X :size="20" /></button></div>
+        <p class="filter-label">Категории</p>
+        <div class="filter-categories" role="group" aria-label="Категории уникальных предметов">
+          <button type="button" :aria-pressed="!category" @click="selectSlot('')"><LayoutGrid :size="19" /><span>Все категории</span><small>{{ filtered.length }}</small></button>
+          <button v-for="slot in slots" :key="slot.name" type="button" :aria-pressed="category === slot.name" @click="selectSlot(slot.name)">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="slot.icon" /></svg>
+            <span>{{ slot.name }}</span><small>{{ counts.get(slot.name) ?? 0 }}</small>
+          </button>
+        </div>
+        <div class="filter-settings">
+          <label>Источник тира<select v-model="basis" @change="marketFilter = ''"><option>Тир по рынку</option><option>Архив Wiki до 1.0</option></select></label>
+          <label>Рыночный тир<select v-model="marketFilter"><option value="">Все тиры</option><option v-for="tier in availableTiers" :key="tier" :value="tier">{{ tier }} · {{ tierCounts.byTier.get(tier) ?? 0 }}</option><option value="?">Без оценки</option></select></label>
+          <label>Сфера удачи<select v-model="chanceFilter"><option value="">Любой статус</option><option v-for="(description, status) in evidence" :key="status" :value="status">{{ description[0] }}</option></select></label>
+        </div>
+        <div class="filter-actions">
+          <button type="button" @click="clearMobileFilters">Сбросить фильтры</button>
+          <button type="button" class="button primary" @click="filterDialog?.close()">Показать предметы <span>· {{ results.length }}</span></button>
+        </div>
+      </dialog>
     </header>
     <div ref="list" class="ranking">
       <button v-for="item in shown" :key="item.id" :data-peek="item.name" data-peek-unique class="entry" :data-forge="item.forge" :aria-pressed="current === item" @click="choose(item)">
@@ -109,7 +136,7 @@ import { iconPayload, iconSources, nextIcon } from '#shared/catalog/unique-art.t
 import { slug } from '#shared/catalog/slug.ts';
 import { readItem, readView, router } from '#app/router.ts';
 import { itemLink, viewPath } from '#shared/catalog/catalog-route.ts';
-import { ChevronDown, LayoutGrid, Search } from 'lucide-vue-next';
+import { ChevronDown, LayoutGrid, Search, SlidersHorizontal, X } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue';
 import { items, fetchedAt } from '#shared/data/uniques.json';
 import { readStudioState, writeStudioState } from '#shared/studio/use-studio-state.ts';
@@ -161,6 +188,20 @@ const opened = ref(false);
 const selected = ref(-1);
 const search = useTemplateRef<HTMLInputElement>('search');
 const list = useTemplateRef<HTMLElement>('list');
+const filterDialog = useTemplateRef<HTMLDialogElement>('filterDialog');
+const filterCount = computed(() => Number(Boolean(category.value)) + Number(Boolean(marketFilter.value)) + Number(Boolean(chanceFilter.value)) + Number(basis.value !== 'Тир по рынку'));
+
+function selectSlot(name: string): void {
+  category.value = name;
+  filterDialog.value?.close();
+}
+
+function clearMobileFilters(): void {
+  category.value = '';
+  marketFilter.value = '';
+  chanceFilter.value = '';
+  basis.value = 'Тир по рынку';
+}
 
 function marketTier(price: number, listings: number): string {
   if (listings < 10 || price <= 0 || !Number.isFinite(price + listings))

@@ -29,7 +29,7 @@ const sections = {
   'Получить 100 лвл': 'Руководство по прокачке персонажа до 100 уровня в Path of Exile 2.',
   'Кольцо Кулемака': 'Справочник по свойствам кольца Grip of Kulemak в Path of Exile 2.',
   'Алмаз суверена': 'Справочник по самоцвету Алмаз суверена в Path of Exile 2.',
-  'Diamond Jewels': 'Изучите свойства самоцветов Diamond Jewels в Path of Exile 2.',
+  'Алмазные самоцветы': 'Изучите свойства алмазных самоцветов в Path of Exile 2.',
   'Лишние дырки': 'Посмотрите варианты экипировки с дополнительными гнёздами в PoE 2.',
 };
 type Entry = { heading: string, description: string, lines: string[], links: Map<string, string> };
@@ -120,7 +120,7 @@ const englishSections: Record<string, [string, string]> = {
   'Получить 100 лвл': ['PoE 2 level 100 guide', 'How to level a Path of Exile 2 character to 100, with a time calculator.'],
   'Кольцо Кулемака': ['Grip of Kulemak', 'Modifiers of the Grip of Kulemak ring in Path of Exile 2.'],
   'Алмаз суверена': ['Sovereign diamond jewel', 'Modifiers of the sovereign diamond jewel in Path of Exile 2.'],
-  'Diamond Jewels': ['PoE 2 Diamond Jewels', 'Valuable Diamond Jewel modifiers in Path of Exile 2.'],
+  'Алмазные самоцветы': ['PoE 2 Diamond Jewels', 'Valuable Diamond Jewel modifiers in Path of Exile 2.'],
   'Лишние дырки': ['PoE 2 extra socket bases', 'Equipment with extra sockets in Path of Exile 2 and what it sells for.'],
 };
 

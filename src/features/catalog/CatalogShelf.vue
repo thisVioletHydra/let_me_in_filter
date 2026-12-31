@@ -19,7 +19,6 @@
       <Shield :size="18" /> Уникальные
     </button>
     <button :aria-pressed="group === 'Базы под крафт'" @click="emit('open', 'Базы под крафт')"><WandSparkles :size="18" /> Базы под крафт</button>
-    <button :aria-pressed="group === 'Diamond Jewels'" @click="emit('open', 'Diamond Jewels')"><Diamond :size="18" /> Diamond Jewels</button>
     <button :aria-pressed="group === 'Таблички'" @click="emit('open', 'Таблички')"><Layers :size="18" /> Таблички</button>
     <button :aria-pressed="group === 'Камни умений'" @click="emit('open', 'Камни умений')"><Sparkles :size="18" /> Камни умений</button>
     <button :aria-pressed="group === 'Смазка амулетов'" @click="emit('open', 'Смазка амулетов')"><Droplets :size="18" /> Смазка амулетов</button>
@@ -33,6 +32,7 @@
         <button v-for="label in groups.get(group)?.labels" :key="label" :aria-pressed="category === label" @click="emit('subgroup', label)">{{ label }}</button>
       </div>
     <button :aria-pressed="group === 'Кольцо Кулемака'" @click="emit('open', 'Кольцо Кулемака')"><img :src="ringIcon" alt="" draggable="false">Кольцо Кулемака</button>
+    <button :aria-pressed="group === 'Алмазные самоцветы'" @click="emit('open', 'Алмазные самоцветы')"><img :src="diamondJewelIcon" alt="" draggable="false"> Алмазные самоцветы</button>
     <button :aria-pressed="group === 'Алмаз суверена'" @click="emit('open', 'Алмаз суверена')"><img :src="diamondIcon" alt="" draggable="false">Алмаз суверена</button>
     <hr>
     <button :aria-pressed="group === 'Стратегии фарма'" @click="emit('open', 'Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
@@ -60,7 +60,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 
-import { Activity, BookText, Calculator, ChartNoAxesColumnIncreasing, CircleDot, Diamond, Droplets, Flame, Gem, Hammer, KeyRound, Layers, Newspaper, Shield, Sparkles, Trophy, WandSparkles } from 'lucide-vue-next';
+import { Activity, BookText, Calculator, ChartNoAxesColumnIncreasing, CircleDot, Droplets, Flame, Gem, Hammer, KeyRound, Layers, Newspaper, Shield, Sparkles, Trophy, WandSparkles } from 'lucide-vue-next';
 import { english, switchLanguage } from '#i18n/locale.ts';
 
 import commit from 'virtual:studio-commit';
@@ -78,6 +78,7 @@ defineProps<{
   diamondIcon: string,
 }>();
 const emit = defineEmits<{ open: [name: string], toggle: [name: string], subgroup: [label: string] }>();
+const diamondJewelIcon = import.meta.env.BASE_URL + 'jewels/Diamond.webp';
 const updatedAt = commit
   ? new Date(commit.date).toLocaleString(english ? 'en-GB' : 'ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
   : '';

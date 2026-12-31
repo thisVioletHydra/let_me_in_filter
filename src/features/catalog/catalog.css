@@ -139,3 +139,13 @@ em { color: var(--text); font-style: normal; line-height: 1.55; }
   background: var(--panel-raised);
   border-radius: 50%;
 }
+
+.history-empty { flex: 1; align-content: center; justify-items: center; text-align: center; gap: 12px; padding: 36px 20px; }
+.empty-shelf .history-empty h2 { margin: 0; color: var(--text); font-size: 20px; }
+.history-empty p { max-width: 310px; margin: 0; color: var(--muted); line-height: 1.5; font-size: 14px; }
+.history-empty .empty-icon { color: var(--accent); margin-bottom: 4px; }
+.history-empty .button { min-height: 44px; padding: 10px 17px; }
+@media (max-width: 800px) {
+  #app .empty-shelf .heading h1 { display: block; }
+  .empty-shelf .history-empty { align-content: start; padding-top: clamp(48px, 15vh, 140px); }
+}

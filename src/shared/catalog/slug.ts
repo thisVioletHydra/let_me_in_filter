@@ -22,6 +22,7 @@ const english: Record<string, string> = {
   'Избранное': 'favorites',
   'Недавние': 'recent',
   'Уникальные': 'uniques',
+  'Алмазные самоцветы': 'diamond-jewels',
   'Лишние дырки': 'extra-sockets',
   'Таблички': 'tablets',
   'Камни умений': 'skill-gems',

@@ -100,3 +100,34 @@ summary { cursor: pointer; }
 
 .chance-warning { color: #ffd18c; background: #493728; font-size: 11px; border-radius: 5px; padding: 3px 7px; }
 .chance-warning.blocked { color: #ffacac; background: #492d38; }
+
+/* The phone starts with results, not settings. Desktop keeps the original panel. */
+.mobile-filter, .active-chips { display: none; }
+.unique-filter-dialog { color: var(--text); background: var(--canvas); border: 1px solid var(--line); border-radius: 18px; width: min(420px, calc(100vw - 16px)); max-width: none; max-height: calc(100dvh - 24px); box-sizing: border-box; padding: 14px; overflow-y: auto; margin: auto; }
+.unique-filter-dialog::backdrop { background: #040713b5; }
+.filter-heading, .filter-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.filter-heading h2 { margin: 0; font-size: 18px; }
+.filter-heading button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; }
+.filter-label { margin: 12px 0 8px; color: var(--muted); font-size: 13px; font-weight: 650; }
+.filter-categories { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; max-height: 310px; overflow-y: auto; scrollbar-width: thin; }
+.filter-categories button { display: flex; align-items: center; gap: 6px; text-align: start; min-height: 44px; padding: 6px 8px; border: 1px solid var(--stroke); font-size: 12px; }
+.filter-categories button span { flex: 1; overflow-wrap: anywhere; }
+.filter-categories button svg { flex: none; }
+.filter-categories button[aria-pressed=true] { border-color: var(--accent); background: var(--accent-wash); }
+.filter-settings { display: grid; gap: 8px; margin-block: 15px; }
+.filter-settings label { display: grid; gap: 5px; color: var(--muted); }
+.filter-settings select { width: 100%; min-height: 44px; }
+.filter-actions { position: sticky; bottom: -14px; background: var(--canvas); padding: 7px 0; border-top: 1px solid var(--line); }
+.filter-actions button { min-height: 44px; font-size: 12px; }
+@media (max-width: 800px) {
+  .title .tier-buttons, .options .desktop-filter, #unique-slots { display: none !important; }
+  .options { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; overflow: visible; }
+  .options .search-box { grid-column: 1 / -1; }
+  .options select, .options .mobile-filter { min-height: 44px; }
+  .options .mobile-filter { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 11px; }
+  .mobile-filter b { background: var(--accent-solid); border-radius: 99px; padding: 2px 6px; font-size: 11px; }
+  .search-box input { height: 42px; font-size: 14px; }
+  .active-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .active-chips button { display: inline-flex; align-items: center; gap: 5px; padding: 5px 9px; min-height: 36px; border: 1px solid var(--accent); border-radius: 99px; color: var(--text); background: var(--accent-wash); }
+  .unique-filter-dialog { margin-block: auto 8px; }
+}

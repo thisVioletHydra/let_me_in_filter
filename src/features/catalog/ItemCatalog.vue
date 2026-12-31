@@ -16,7 +16,7 @@
     <CraftRules v-if="group === 'Правила крафта'" @back="backHome" />
     <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" :rates="rates" @back="backHome" />
     <KulemakRing v-if="kulemak" :icon="ringIcon" :rates="rates" @back="backHome" />
-    <AffinityJewel v-if="diamond" :rates="rates" @back="backHome" />
+    <AffinityJewel v-if="group === 'Алмаз суверена'" :rates="rates" @back="backHome" />
     <FarmGuides v-model="category" :market="market" :rates="rates" v-if="group === 'Стратегии фарма'" :known="knownNames" :sprite-for="spriteFor" @back="backHome" @open="openItem" />
     <TabletMods v-model="category" v-if="group === 'Таблички'" :rates="rates" @back="backHome" />
     <SkillGems v-model="category" v-if="group === 'Камни умений'" @back="backHome" />
@@ -24,19 +24,19 @@
     <LevelGuide v-if="group === 'Получить 100 лвл'" :market="market" :sprite-for="spriteFor" @back="backHome" />
     <Anoints v-if="group === 'Смазка амулетов'" :market="market" :rates="rates" @back="backHome" />
     <MagicBases v-if="magic" :market="market" :sprite-for="spriteFor" :league="market?.league" @back="backHome" />
-    <Jewels v-if="group === 'Diamond Jewels'" v-model="category" :market="market" :sprite-for="spriteFor" :league="market?.league" @back="backHome" />
+    <Jewels v-if="group === 'Алмазные самоцветы'" v-model="category" :market="market" :sprite-for="spriteFor" :league="market?.league" @back="backHome" />
     <ExtraSockets v-if="sockets" :league="market?.league" :rules="rules" @back="backHome" />
     <AreaProgression v-if="progression" ref="areaView" :rules="rules" :sprite-for="spriteFor" @back="backHome" />
     <component :is="selfContained[group]" v-if="selfContained[group]"  :key="group" v-bind="group === 'Секреты PoE' || group === 'Новости' ? { selected: category } : {}" @back="backHome" />
     <ChanceCatalog v-if="chance" ref="chanceView" :items="items" :rates="rates" :sprite-for="spriteFor" @equipment="equipment = true; reset()" @back="backHome" @edit="emit('edit', $event)" />
-    <section v-show="!standalone" class="collection page-body">
+    <section v-show="!standalone" class="collection page-body" :class="{ 'empty-shelf': emptyShelf }">
       <div class="heading page-head">
-        <select v-model="group" aria-label="Категория" @change="browse(group)">
-          <option>Главная</option><option>Новости</option><option>Уникальные</option><option>Базы под крафт</option><option>Diamond Jewels</option><option>Лишние дырки</option><option>Таблички</option><option>Камни умений</option><option>Стратегии фарма</option><option>Секреты PoE</option><option>Стоимость билда</option><option>Крафт</option><option>Получить 100 лвл</option><option value="Экипировка">Сфера удачи</option><option>Кольцо Кулемака</option><option>Алмаз суверена</option><option>Смазка амулетов</option><option value="Уровни карт">Что скрыто на картах</option><option>Метрики</option><option>Правила крафта</option>
+        <select v-if="!emptyShelf" v-model="group" aria-label="Категория" @change="browse(group)">
+          <option>Главная</option><option>Новости</option><option>Уникальные</option><option>Базы под крафт</option><option>Лишние дырки</option><option>Таблички</option><option>Камни умений</option><option>Стратегии фарма</option><option>Секреты PoE</option><option>Стоимость билда</option><option>Крафт</option><option>Получить 100 лвл</option><option value="Экипировка">Сфера удачи</option><option>Кольцо Кулемака</option><option>Алмазные самоцветы</option><option>Алмаз суверена</option><option>Смазка амулетов</option><option value="Уровни карт">Что скрыто на картах</option><option>Метрики</option><option>Правила крафта</option>
           <option v-for="name in [...shortcuts.map(entry => entry.name), ...categories.map(([key]) => key)]" :key="name" :value="name">{{ name }}</option>
         </select>
         <h1>{{ category || group }}</h1><small aria-live="polite">{{ results.length }}</small>
-        <div class="views">
+        <div v-if="!emptyShelf" class="views">
           <button v-if="equipment && group === 'Экипировка'" @click="equipment = false">Сфера удачи</button>
           <select v-if="group !== 'Недавние'" v-model="order" aria-label="Сортировка по цене">
             <option value="desc">Сначала дорогие</option>
@@ -46,12 +46,12 @@
           <button aria-label="Список" :aria-pressed="list" @click="list = true"><List :size="19" /></button>
         </div>
       </div>
-      <label class="lookup">
+      <label v-if="!emptyShelf" class="lookup">
         <Search :size="19" />
         <input ref="field" v-model="query" type="search" placeholder="Название, эффект или число…" aria-label="Поиск по каталогу" aria-keyshortcuts="/" @keydown="navigate">
         <kbd v-if="!query">/</kbd>
       </label>
-      <div class="filters">
+      <div v-if="!emptyShelf" class="filters">
         <select v-if="(groups.get(group)?.labels.size ?? 0) > 1" v-model="category" class="mobile-category" aria-label="Подкатегория" @change="effect = ''">
           <option value="">Все подкатегории</option><option v-for="label in groups.get(group)?.labels" :key="label">{{ label }}</option>
         </select>
@@ -77,9 +77,16 @@
         </button>
         <div v-if="shown.length < results.length" :ref="more" class="more" />
       </div>
+      <div v-else-if="emptyShelf" class="empty history-empty">
+        <component :is="group === 'Избранное' ? Star : Clock3" class="empty-icon" :size="36" aria-hidden="true" />
+        <h2>{{ group === 'Избранное' ? 'Нет избранных предметов' : 'История просмотров пуста' }}</h2>
+        <p>{{ group === 'Избранное' ? 'Отметь предмет звёздочкой, чтобы быстро найти его здесь.' : 'Открой любой предмет в каталоге, и он появится здесь.' }}</p>
+        <button type="button" class="button primary" @click="backHome">Открыть каталог</button>
+      </div>
       <div v-else class="empty">
-        <h2>{{ group === 'Избранное' && !favorites.length ? 'Отметь предмет звёздочкой' : 'Нет подходящих предметов' }}</h2>
-        <button class="button" @click="backHome">Все предметы</button>
+        <h2>Нет подходящих предметов</h2>
+        <button v-if="group === 'Избранное' || group === 'Недавние'" class="button" @click="reset">Сбросить фильтры</button>
+        <button v-else class="button" @click="backHome">Все предметы</button>
       </div>
     </section>
     <aside v-if="!standalone && current" class="detail" :key="current.name">
@@ -161,13 +168,12 @@ const magic = computed(() => group.value === 'Базы под крафт');
 const sockets = computed(() => group.value === 'Лишние дырки');
 const progression = computed(() => group.value === 'Уровни карт');
 const kulemak = computed(() => group.value === 'Кольцо Кулемака');
-const diamond = computed(() => group.value === 'Алмаз суверена');
 const metrics = computed(() => group.value === 'Метрики');
 const chance = computed(() => group.value === 'Экипировка' && !equipment.value);
 // These sections bring their own page; every other one is the shared tile list with a detail card.
-const ownPages = new Set(['Главная', 'Новости', 'Секреты PoE', 'Стоимость билда', 'Уникальные', 'Стратегии фарма', 'Таблички', 'Камни умений', 'Смазка амулетов', 'Получить 100 лвл', 'Крафт', 'Правила крафта', 'Diamond Jewels', 'Путевые камни', 'Награды кампании']);
+const ownPages = new Set(['Главная', 'Новости', 'Секреты PoE', 'Стоимость билда', 'Уникальные', 'Стратегии фарма', 'Таблички', 'Камни умений', 'Смазка амулетов', 'Получить 100 лвл', 'Крафт', 'Правила крафта', 'Алмазные самоцветы', 'Путевые камни', 'Награды кампании']);
 const standalone = computed(() => ownPages.has(group.value) || chance.value || magic.value || sockets.value
-  || progression.value || kulemak.value || diamond.value || metrics.value);
+  || progression.value || kulemak.value || group.value === 'Алмаз суверена' || metrics.value);
 const effect = ref('');
 const status = ref('');
 const tier = ref('');
@@ -192,6 +198,7 @@ const items = computed(() => catalogItems(props.rules).map((item) => {
 const groups = computed(() => catalogGroups(items.value));
 const knownNames = computed(() => new Set(items.value.map((item) => item.name)));
 const { group, category, folded } = useCatalogView(groups);
+const emptyShelf = computed(() => (group.value === 'Избранное' && favorites.value.length === 0) || (group.value === 'Недавние' && recent.value.length === 0));
 // «Сфера удачи» stands in the menu next to the other crafting goals, not among the item categories.
 const categories = computed(() => [...groups.value].filter(([name]) => name !== 'Экипировка'));
 const shortcuts = computed(() => [

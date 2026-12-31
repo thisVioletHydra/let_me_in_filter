@@ -11,6 +11,12 @@
       </header>
 
       <p class="note">Множитель показывает, во сколько раз готовый камень с 5 гнёздами дороже обычного неогранённого камня 20 уровня ({{ gemBase[kind].name }}). По лотам на трейде на {{ gemDate }}.</p>
+      <div class="mobile-sort">
+        <label for="gem-sort">Сортировка</label>
+        <select id="gem-sort" v-model="mobileSort">
+          <option v-for="option in sortOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
+        </select>
+      </div>
       <table>
         <thead>
           <tr>
@@ -36,7 +42,7 @@
             </td>
             <td v-for="variant in gemVariants" :key="variant.key" :class="variant.key">
               <div class="cell">
-                <span class="label" aria-hidden="true"><strong>{{ heads[variant.key].title }}</strong> <small>{{ heads[variant.key].extra }}</small></span>
+                <span class="label"><strong>{{ heads[variant.key].title }}</strong> <small>{{ heads[variant.key].extra }}</small></span>
                 <span v-if="row[variant.key]" class="offer" :title="`Лотов на трейде: ${row[variant.key]!.count}`">
                   <b>×{{ roundShort(gemTimes(row[variant.key]!, kind)).toLocaleString('ru') }}</b>
                   <span class="price">≈ <Money :unit="price(row[variant.key]!).unit" label>{{ price(row[variant.key]!).amount }}</Money></span>
@@ -60,6 +66,7 @@ import { marketQuery } from '#app/queries.ts';
 import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, Flame, ThumbsUp, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { approximatePrice, roundShort } from '#shared/studio/approximate-price.ts';
+import { registerPhrases } from '#i18n/translate-dom.ts';
 import { gemBase, gemDate, gemLiked, gemSellers, gemTimes, gemTrade, gemVariants, gemWanted, topGems } from './gem-prices.ts';
 
 import meta from './data/gem-meta.json';
@@ -67,6 +74,15 @@ import SheetIcon from '#shared/components/SheetIcon.vue';
 import ModTerm from '#shared/components/ModTerm.vue';
 import Money from '#shared/components/Money.vue';
 import TradeMark from '#shared/components/TradeMark.vue';
+
+registerPhrases({
+  'Камень: A–Z': 'Gem: A–Z',
+  'Камень: Z–A': 'Gem: Z–A',
+  '21/20: сначала дорогие': '21/20: highest price first',
+  '21/20: сначала дешёвые': '21/20: lowest price first',
+  '20/23: сначала дорогие': '20/23: highest price first',
+  '20/23: сначала дешёвые': '20/23: lowest price first',
+});
 
 const emit = defineEmits<{ back: [] }>();
 // The address names the tab: /skill-gems or /skill-gems/spirit.
@@ -96,6 +112,22 @@ const columns: { title: string, extra?: string, sort?: Sort }[] = [
 const sorted = ref<{ by: Sort, down: boolean }>({ by: 'main', down: true });
 // Prices start from the dearest, names from A. Gems without a price stay at the bottom either way.
 const sortBy = (by: Sort) => sorted.value = { by, down: sorted.value.by === by ? !sorted.value.down : by !== 'name' };
+const sortOptions: { value: string, label: string, by: Sort, down: boolean }[] = [
+  { value: 'name-asc', label: 'Камень: A–Z', by: 'name', down: false },
+  { value: 'name-desc', label: 'Камень: Z–A', by: 'name', down: true },
+  { value: 'main-desc', label: '21/20: сначала дорогие', by: 'main', down: true },
+  { value: 'main-asc', label: '21/20: сначала дешёвые', by: 'main', down: false },
+  { value: 'alt-desc', label: '20/23: сначала дорогие', by: 'alt', down: true },
+  { value: 'alt-asc', label: '20/23: сначала дешёвые', by: 'alt', down: false },
+];
+const mobileSort = computed({
+  get: () => sorted.value.by + (sorted.value.down ? '-desc' : '-asc'),
+  set: (value: string) => {
+    const option = sortOptions.find(entry => entry.value === value);
+
+    if (option) sorted.value = { by: option.by, down: option.down };
+  },
+});
 const list = computed(() => {
   const { by, down } = sorted.value;
   const sign = down ? -1 : 1;
@@ -177,15 +209,14 @@ tbody tr:last-child > td:last-child { border-radius: 0 0 15px; }
 .price { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); font-size: 12px; white-space: nowrap; }
 .none { color: var(--muted); font-size: 12px; opacity: .7; }
 a { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; color: var(--text); font-size: 12px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.mobile-sort { display: none; }
 /* On a phone a row becomes a small block, and every price carries the title of its column. */
 @container (max-width: 760px) {
   table, tbody { display: block; }
-  thead, thead tr { display: block; }
-  thead tr { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 14px; border-radius: 15px 15px 0 0; background: var(--panel-raised); }
-  thead th, thead th:is(.main, .alt) { display: block; position: static; padding: 0; border: 0; border-radius: 0; background: none; }
-  th.main .title strong, th.alt .title strong { font-size: 14px; }
-  thead th:nth-child(n + 3) { width: auto; }
-  thead th:nth-child(2) { display: none; }
+  .mobile-sort { display: grid; gap: 6px; margin: 0 0 12px; font-size: 13px; color: var(--muted); }
+  .mobile-sort label { font-weight: 600; }
+  .mobile-sort select { box-sizing: border-box; min-height: 44px; min-width: 0; max-width: 100%; padding: 8px 12px; border: 1px solid var(--stroke); border-radius: 10px; background: var(--panel-raised); color: var(--text); font: inherit; }
+  thead { display: none; }
   tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; padding: 10px 12px; border-bottom: 1px solid var(--stroke); }
   tbody tr:last-child { border-bottom: 0; }
   tbody tr > * { padding: 0; border: 0; }
@@ -199,7 +230,7 @@ a { display: inline-flex; align-items: center; gap: 3px; margin-left: auto; colo
   .cell { flex-direction: column; align-items: flex-start; gap: 0; }
   .offer { flex-wrap: wrap; gap: 0 8px; }
   .offer > b { min-width: 0; }
-  a { margin-left: 0; padding: 4px 0; }
+  a { margin-left: 0; min-width: 44px; min-height: 44px; width: 100%; padding: 0; }
 }
 @media (max-width: 800px) { .gem-page { grid-area: 2 / 1; } }
 </style>

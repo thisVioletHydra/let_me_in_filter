@@ -48,7 +48,7 @@
       <a class="button online-link" :class="{ primary: !connected }" :href="followUrl" target="_blank" rel="noopener" data-tip="Фильтр на сайте GGG: нажми там Follow, и обновления будут приходить в игру сами">
         <BellPlus :size="17" /><span class="online-long">Установить онлайн-фильтр</span><span class="online-short">Онлайн-фильтр</span>
       </a>
-      <button class="button" data-tip="Скачать фильтр с твоими настройками" aria-label="Скачать .filter" @click="exportFilter">
+      <button class="button desktop-export" data-tip="Скачать фильтр с твоими настройками" aria-label="Скачать .filter" @click="exportFilter">
         <Download :size="17" /><span>{{ connected ? 'Экспорт' : 'Скачать .filter' }}</span>
       </button>
       <a class="button app-link" :href="expeditionWindowsUrl" data-tip="Цены наград экспедиции поверх игры, по Alt+E. Установщик для Windows без подписи: в SmartScreen нажми «Подробнее», затем «Выполнить в любом случае»" aria-label="Скачать «Экспедицию» для Windows">
@@ -58,10 +58,16 @@
         <Save :size="18" class="save-icon" aria-hidden="true" /><span>{{ saving ? 'Записываю…' : 'Сохранить в игру' }}</span>
       </button>
       <div ref="menu" class="menu" @focusout="closeMenuOnLeave">
-        <button ref="burger" type="button" class="button burger" :aria-expanded="menuOpen" aria-controls="header-menu" aria-label="Меню" @click="menuOpen = !menuOpen">
-          <Menu :size="19" />
+        <button ref="burger" type="button" class="button burger" :aria-expanded="menuOpen" aria-controls="header-menu" @click="menuOpen = !menuOpen">
+          <Menu :size="19" aria-hidden="true" /><span class="desktop-menu-name">Меню</span><span class="mobile-more">Ещё</span>
         </button>
-        <div v-show="menuOpen" id="header-menu" class="menu-panel" @click="menuOpen = false">
+        <div v-show="menuOpen" id="header-menu" class="menu-panel" @click="selectMenuAction">
+          <button type="button" class="mobile-action" @click="exportFilter">
+            <Download :size="17" />{{ connected ? 'Экспорт' : 'Скачать .filter' }}
+          </button>
+          <a class="mobile-action" :href="expeditionWindowsUrl" title="Цены наград экспедиции поверх игры, по Alt+E. Установщик для Windows без подписи: в SmartScreen нажми «Подробнее», затем «Выполнить в любом случае»">
+            <MonitorDown :size="17" />Скачать «Экспедицию» для Windows
+          </a>
           <slot name="menu" />
           <button type="button" @click="fileInput?.click()">
             <Upload :size="17" />Импортировать свой фильтр
@@ -72,6 +78,30 @@
           <button v-if="pages && (settings || baseRules.length || mapChanges.length)" type="button" class="reset" @click="resetSettings">
             <RotateCcw :size="17" />Сбросить мои настройки
           </button>
+          <section v-if="economy" class="mobile-market" aria-label="Ориентировочные курсы">
+            <h2>Ориентировочные курсы</h2>
+            <p v-if="market" class="market-league">{{ market.league }}</p>
+            <dl class="mobile-rates">
+              <div v-for="rate in marketRates" :key="`${rate.from}-${rate.to}`">
+                <dt class="money">1 <img :src="moneyIcons[rate.from]" :alt="rate.from" width="16" height="16"></dt>
+                <dd class="money">≈ {{ formatPrice(rate.amount) }} <img :src="moneyIcons[rate.to]" :alt="rate.to" width="16" height="16"></dd>
+              </div>
+            </dl>
+            <dl v-if="market" class="mobile-snapshot">
+              <dt>Снимок</dt>
+              <dd><time :datetime="market.fetchedAt">{{ marketTime }}</time></dd>
+              <template v-if="pages">
+                <dt>Обновление</dt>
+                <dd>каждые 30 мин</dd>
+                <dt>Следующий</dt>
+                <dd>{{ nextRun }} · {{ remaining === 1 ? '≤ 1 мин' : 'через ' + remaining + ' мин' }} · {{ percent }}</dd>
+                <template v-if="pending">
+                  <dt>Статус</dt>
+                  <dd role="status">Новый снимок ещё не получен</dd>
+                </template>
+              </template>
+            </dl>
+          </section>
           <p class="disclaimer" lang="en">This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
         </div>
       </div>
@@ -125,6 +155,13 @@ const percent = computed(() => `${Math.round(progress.value * 100)}%`);
 const menuOpen = ref(false);
 const menu = ref<HTMLElement>();
 const burger = ref<HTMLButtonElement>();
+
+function selectMenuAction(event: MouseEvent): void {
+  if (event.target instanceof Element && event.target.closest('button, a')) {
+    menuOpen.value = false;
+    burger.value?.focus();
+  }
+}
 
 function closeMenuOnLeave(event: FocusEvent): void {
   // Safari does not focus clicked buttons, so only a move to a real element elsewhere closes the menu.
@@ -340,5 +377,51 @@ const fileInput = ref<HTMLInputElement>();
 }
 @media (max-width: 800px) {
   .topbar .market-rates .automatic { flex-basis: auto; }
+}
+
+.topbar .burger .desktop-menu-name { position: absolute; inline-size: 1px; block-size: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+.topbar .menu-panel .mobile-action, .topbar .mobile-market, .topbar .mobile-more { display: none; }
+@media (max-width: 800px) {
+  .topbar > .market-rates, .topbar .desktop-export, .topbar .app-link { display: none; }
+  .topbar .top-actions { margin-inline-start: auto; padding: 0; border: 0; gap: 4px; }
+  .topbar .button { min-height: 44px; }
+  .topbar .burger { min-width: 44px; padding-inline: 8px; gap: 5px; }
+  .topbar .burger .mobile-more { display: inline; }
+  .topbar .burger .desktop-menu-name { display: none; }
+  .topbar .menu-panel {
+    inline-size: min(352px, calc(100vw - 24px));
+    max-block-size: calc(100dvh - 90px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .topbar .menu-panel :deep(button), .topbar .menu-panel .mobile-action {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: normal;
+    text-align: start;
+    text-decoration: none;
+  }
+  .topbar .menu-panel .mobile-action:hover { background: var(--card); }
+  .topbar .menu-panel svg { flex-shrink: 0; }
+  .topbar .mobile-market { display: block; margin: 4px 0; padding: 12px; border-block-start: 1px solid var(--stroke); }
+  .mobile-market h2 { margin: 0 0 8px; font-size: 13px; }
+  .market-league { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+  .mobile-rates { display: grid; gap: 5px; margin: 0; }
+  .mobile-rates > div { display: flex; justify-content: space-between; gap: 10px; }
+  .mobile-market dd { margin: 0; font-size: 12px; }
+  .mobile-rates dt { font-size: 12px; }
+  .mobile-snapshot { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; margin: 12px 0 0; }
+  .mobile-snapshot dt { color: var(--muted); font-size: 12px; }
+}
+@media (max-width: 374px) {
+  .topbar .burger svg { display: none; }
 }
 </style>

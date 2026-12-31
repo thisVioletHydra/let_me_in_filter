@@ -23,6 +23,12 @@ for (const width of [1440, 390]) {
       await page.goto(server.resolvedUrls!.local[0] + 'crafting');
       const card = page.locator('.emulator .item');
       await card.waitFor();
+      await page.waitForFunction(() => {
+        const boot = document.getElementById('boot');
+
+        return boot === null || getComputedStyle(boot).opacity === '0';
+      });
+      await page.evaluate(() => document.fonts.ready);
       const trigger = page.getByRole('button', { name: 'Пресеты', exact: true });
       const dialog = page.getByRole('dialog', { name: 'Выбор пресета' });
       const open = async () => {

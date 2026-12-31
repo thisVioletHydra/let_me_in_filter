@@ -6,6 +6,13 @@
         <button class="back" title="Все предметы" aria-label="Все предметы" @click="emit('back')"><ArrowLeft :size="18" /></button>
       </header>
 
+      <div class="start">
+        <div class="start-actions">
+          <button type="button" class="mix-start" @click="chooseEmotions"><Droplet :size="18" aria-hidden="true" /><span>{{ t('Выбери 3 эмоции → получишь свойство', 'Choose 3 emotions → get a passive') }}</span></button>
+          <button type="button" class="search-start" @click="findProperty"><Search :size="18" aria-hidden="true" /><span>{{ t('Найти по свойству', 'Find by passive') }}</span></button>
+        </div>
+        <p class="mix-progress" aria-live="polite"><strong>{{ t('Выбрано', 'Selected') }} {{ selectedCount }}/3</strong><span v-if="chosenEmotions.length">{{ chosenEmotions.join(' · ') }}</span></p>
+      </div>
       <div ref="bench" class="bench">
         <div class="altar">
           <!-- Фон отдельным слоем: чтобы поменять дерево, замени файл altar.webp (7:8, без гнёзд и надписей). -->
@@ -28,7 +35,7 @@
         </div>
 
         <div class="side">
-          <ul class="emotions" aria-label="Жидкие эмоции: нажми или перетащи в гнездо">
+          <ul ref="emotionList" class="emotions" aria-label="Жидкие эмоции: нажми или перетащи в гнездо">
             <li v-for="(emotion, index) in emotions" :key="emotion.name">
               <button draggable="true" :aria-label="emotion.name" :data-peek="emotion.name" :disabled="!mix.includes(-1)" @click="put(mix.indexOf(-1), index)" @dragstart="$event.dataTransfer?.setData('text/plain', String(index))">
                 <SheetIcon :file="'anoint-icons/' + emotion.icon" :size="44" />
@@ -62,7 +69,7 @@
 
       <label class="search">
         <Search :size="22" />
-        <input v-model="query" type="search" placeholder="Свойство, эффект или эмоция…" aria-label="Поиск смазки">
+        <input ref="searchInput" v-model="query" type="search" placeholder="Свойство, эффект или эмоция…" aria-label="Поиск смазки">
         <small aria-live="polite">{{ shown.length }}</small>
       </label>
 
@@ -95,6 +102,7 @@ import type { Mix, Passive } from './anoints.ts';
 
 import { ArrowLeft, Droplet, RotateCcw, Search } from 'lucide-vue-next';
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
+import { english } from '#i18n/locale.ts';
 import { amulets, categories, emotions, findPassives, inCategory, instilled } from './anoints.ts';
 
 import CatalogPrice from '#shared/components/CatalogPrice.vue';
@@ -105,6 +113,25 @@ const props = defineProps<{ market: Market | undefined, rates: ExchangeRates | u
 const emit = defineEmits<{ back: [] }>();
 
 const mix = ref<Mix>([-1, -1, -1]);
+const t = (ru: string, en: string) => english ? en : ru;
+const chosenEmotions = computed(() => mix.value.filter(index => index >= 0).map(index => emotions[index].name));
+const selectedCount = computed(() => chosenEmotions.value.length);
+const emotionList = useTemplateRef<HTMLElement>('emotionList');
+const searchInput = useTemplateRef<HTMLInputElement>('searchInput');
+
+function chooseEmotions(): void {
+  const first = emotionList.value?.querySelector<HTMLButtonElement>('button:not(:disabled)');
+  if (first)
+    first.focus({ preventScroll: true });
+
+  (first ?? bench.value)?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+}
+
+function findProperty(): void {
+  searchInput.value?.focus({ preventScroll: true });
+  searchInput.value?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+}
+
 const amulet = ref(amulets.find((entry) => entry.name === 'Stellar Amulet') ?? amulets[0]);
 const choosing = ref(false);
 const query = ref('');
@@ -181,6 +208,16 @@ button { font: inherit; color: inherit; cursor: pointer; border: 0; border-radiu
 button:hover:not(:disabled) { background: var(--panel-raised); }
 .back { display: grid; place-items: center; width: 44px; height: 44px; }
 
+.start { margin-bottom: 12px; }
+.start-actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.start-actions button { min-height: 44px; display: inline-flex; align-items: center; justify-content: start; gap: 7px; padding: 7px 12px; border: 1px solid var(--stroke); text-align: left; line-height: 1.3; font-weight: 600; }
+.start-actions button svg { flex: none; }
+.start-actions .mix-start { color: var(--text); border-color: var(--accent); background: var(--accent-wash); }
+.start-actions .search-start { color: var(--accent); }
+.start-actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mix-progress { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; color: var(--muted); margin-top: 8px; font-size: 12px; }
+.mix-progress strong { color: var(--accent); }
+.mix-progress span { color: var(--text); overflow-wrap: anywhere; }
 .bench { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 16px; align-items: start; }
 /* Окно как в игре: свои холодные цвета под картинку, это не тема сайта. */
 .altar { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; overflow: hidden; padding: 16px 16px 14px; border: 1px solid #434b5a; border-radius: 16px; background: #0d1015; }
@@ -232,6 +269,8 @@ button:hover:not(:disabled) { background: var(--panel-raised); }
 
 @container (max-width: 820px) {
   .bench { grid-template-columns: minmax(0, 1fr); }
+  .start-actions { display: grid; grid-template-columns: 1.4fr 1fr; }
+  .start-actions button { font-size: 12px; padding: 7px 9px; }
   .altar { width: min(100%, 420px); margin: 0 auto; }
   .emotions { grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
   .emotions button { font-size: 11px; }
@@ -242,4 +281,11 @@ button:hover:not(:disabled) { background: var(--panel-raised); }
   .mix { grid-column: 2; justify-self: start; }
 }
 @media (max-width: 800px) { .anoint-page { grid-area: 2 / 1; } }
+@container (max-width: 460px) {
+  .slots { margin: 31px 0 18px; gap: clamp(9px, 4cqw, 22px); }
+  .slot { width: 72px; height: 72px; }
+  .slot :deep(.sheet-icon) { max-width: 60px; max-height: 60px; }
+  .amulet { width: 130px; height: 145px; }
+}
+
 </style>

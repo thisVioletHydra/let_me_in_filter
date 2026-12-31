@@ -7,7 +7,7 @@ import { craftGroup, viewPath } from '#shared/catalog/catalog-route.ts';
 import { unslug } from '#shared/catalog/slug.ts';
 import { readStudioState, writeStudioState } from '#shared/studio/use-studio-state.ts';
 
-const fixedSections = ['Главная', 'Новости', 'Секреты PoE', 'Стоимость билда', 'Все предметы', 'Избранное', 'Недавние', 'Уникальные', craftGroup, 'Diamond Jewels', 'Лишние дырки', 'Таблички', 'Камни умений', 'Стратегии фарма', 'Получить 100 лвл', 'Крафт', 'Кольцо Кулемака', 'Алмаз суверена', 'Смазка амулетов', 'Уровни карт', 'Путевые камни', 'Награды кампании', 'Мои базы', 'Крафт-дерево', 'Магические базы', 'Метрики', 'Правила крафта'];
+const fixedSections = ['Главная', 'Новости', 'Секреты PoE', 'Стоимость билда', 'Все предметы', 'Избранное', 'Недавние', 'Уникальные', craftGroup, 'Алмазные самоцветы', 'Лишние дырки', 'Таблички', 'Камни умений', 'Стратегии фарма', 'Получить 100 лвл', 'Крафт', 'Кольцо Кулемака', 'Алмаз суверена', 'Смазка амулетов', 'Уровни карт', 'Путевые камни', 'Награды кампании', 'Мои базы', 'Крафт-дерево', 'Магические базы', 'Метрики', 'Правила крафта'];
 
 // The section lives in the address path (/<section>/<category>) so links and Back work.
 // On the root address, the last saved section is used. Names in links are written in Latin letters.
@@ -19,7 +19,7 @@ export function useCatalogView(groups: Ref<Map<string, { labels: Set<string> }>>
 
     const found = unslug(view.group, [...fixedSections, ...groups.value.keys()]);
     // «Мои базы» теперь часть «Моих правил» рядом с уровнями зон.
-    const moved: Record<string, string> = { 'Крафт-дерево': craftGroup, 'Магические базы': craftGroup, 'Мои базы': 'Уровни карт' };
+    const moved: Record<string, string> = { 'Крафт-дерево': craftGroup, 'Магические базы': craftGroup, 'Мои базы': 'Уровни карт', 'Diamond Jewels': 'Алмазные самоцветы' };
     const name = found === 'Секреты PoE' && ['echo-of-kalandra', 'missing-uniques', 'unlisted-uniques'].includes(view.category ?? '') ? 'Новости' : (moved[found] ?? found);
     if (name === 'Новости' && view.category === 'unlisted-uniques')
       return { group: name, category: 'missing-uniques' };
