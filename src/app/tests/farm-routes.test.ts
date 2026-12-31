@@ -106,11 +106,21 @@ nodeTest('mechanic overview explains gameplay, nuances and sources before farm r
     assert.equal(await colors.locator('img.mirror-icon').count(), 5);
     const talents = page.locator('.reader .how-to button.talent');
     assert.ok(await talents.count() >= 3);
-    const talent = page.getByRole('button', { name: 'Скопировать I see your true nature now!', exact: true });
+    const talent = page.getByRole('button', { name: 'О таланте: I see your true nature now!', exact: true });
     await talent.waitFor();
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.evaluate(() => navigator.clipboard.writeText('unchanged'));
     await talent.click();
+    const talentCard = page.locator('.talent-card:popover-open');
+    await talentCard.getByText('I see your true nature now!', { exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'unchanged');
+    await talentCard.getByRole('button', { name: 'Копировать название (EN)', exact: true }).click();
+    await talentCard.getByRole('button', { name: 'Скопировано', exact: true }).waitFor();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'I see your true nature now!');
+    const bounds = await talentCard.boundingBox();
+    assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 390 && bounds.y >= 0 && bounds.y + bounds.height <= 844);
+    await page.keyboard.press('Escape');
+    await talentCard.waitFor({ state: 'hidden' });
     const compass = page.locator('.compass .track img');
     assert.equal(await compass.count(), 8);
     await page.getByRole('button', { name: 'К маршрутам', exact: true }).click();
@@ -121,6 +131,17 @@ nodeTest('mechanic overview explains gameplay, nuances and sources before farm r
     assert.ok((desktop[0] ?? 0) <= (desktop[1] ?? 0) + 1);
     await page.locator('.choice').first().click();
     await page.waitForURL(root + 'farm/delirium/1');
+
+    await page.goto(root + 'farm/vaal', { waitUntil: 'domcontentloaded' });
+    const transcendent = page.getByRole('button', { name: 'О таланте: Transcendent Progress', exact: true });
+    await transcendent.click();
+    const templeCard = page.locator('.talent-card:popover-open');
+    await templeCard.getByText('Выдающийся прогресс', { exact: true }).waitFor();
+    assert.match(await templeCard.innerText(), /не улучшает комнаты автоматически/u);
+    await templeCard.getByRole('button', { name: 'Закрыть карточку таланта', exact: true }).click();
+    await templeCard.waitFor({ state: 'hidden' });
+    const chamber = page.locator('.mechanic-phrase .entity').filter({ hasText: 'Royal Access Chamber' }).first();
+    assert.equal(await chamber.evaluate(element => getComputedStyle(element).color), 'rgb(232, 188, 143)');
 
     await page.goto(root + 'farm', { waitUntil: 'domcontentloaded' });
     const reference = page.locator('.incidental .note-details');
@@ -134,7 +155,7 @@ nodeTest('mechanic overview explains gameplay, nuances and sources before farm r
     await page.goto(root + 'en/farm/delirium', { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: 'How to play', exact: true }).waitFor();
     await page.getByRole('heading', { name: 'Mirror shard colours', exact: true }).waitFor();
-    await page.getByRole('button', { name: 'Copy I see your true nature now!', exact: true }).waitFor();
+    await page.getByRole('button', { name: 'About talent: I see your true nature now!', exact: true }).waitFor();
     assert.doesNotMatch(await page.locator('.reader .how-to').innerText(), /[а-яё]/iu);
     assert.deepEqual(errors, []);
   } finally {

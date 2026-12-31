@@ -5,17 +5,18 @@ import atlasSwitches from './data/atlas-switches.json';
 import atlasMasters from './data/atlas-masters.json';
 import data from './data/mechanic-visuals.json';
 
-export type Term = { asset: string, kind: string, ru?: string };
+export type Term = { asset: string, kind: string, ru?: string, stats?: string[], variants?: { en: string, ru: string }[] };
 export type VisualCard = { title: string, asset: string, ru: string, en: string, extraAssets?: string[] };
 
 const terms: Record<string, Term> = {};
 for (const [name, node] of Object.entries(atlasNodes))
-  terms[name] = { kind: 'node', asset: 'farm-guides/nodes/' + node.icon + '.webp', ru: node.ru };
+  terms[name] = { kind: 'node', asset: 'farm-guides/nodes/' + node.icon + '.webp', ru: node.ru, stats: node.stats };
 for (const node of atlasSwitches)
-  terms[node.name] = { kind: 'node', asset: 'farm-guides/nodes/' + node.icon + '.webp', ru: node.ru };
+  terms[node.name] = { ...terms[node.name], kind: 'node', asset: 'farm-guides/nodes/' + node.icon + '.webp', ru: node.ru, variants: node.variants };
 for (const [name, node] of Object.entries(atlasMasters))
-  terms[name] = { kind: 'node', asset: 'farm-guides/masters/' + node.icon + '.webp', ru: node.ru };
-Object.assign(terms, data.terms);
+  terms[name] = { kind: 'node', asset: 'farm-guides/masters/' + node.icon + '.webp', ru: node.ru, stats: node.stats };
+for (const [name, term] of Object.entries(data.terms))
+  terms[name] = { ...terms[name], ...term };
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 const names = Object.keys(terms).sort((a, b) => b.length - a.length).map(escape).join('|');
