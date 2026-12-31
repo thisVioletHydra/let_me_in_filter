@@ -3,13 +3,13 @@
     <figcaption>
       <b>{{ info.ru }}</b>
       <span v-if="meta" class="lore-meta" :title="meta">{{ meta }}</span>
-      <button v-if="foldable" type="button" class="text-button lore-more" @click="open = !open">{{ open ? 'свернуть' : 'подробнее' }}</button>
+      <button v-if="foldable && !expanded" type="button" class="text-button lore-more" @click="open = !open">{{ showing ? 'свернуть' : 'подробнее' }}</button>
     </figcaption>
-    <ul v-if="shown.length" :class="{ folded: !open }">
+    <ul v-if="shown.length" :class="{ folded: !showing }">
       <li v-for="line in shown" :key="line"><ItemText :text="line" /></li>
     </ul>
-    <blockquote v-if="info.flavour && open"><ItemText :text="info.flavour" /></blockquote>
-    <p v-if="info.hint" class="lore-hint" :class="{ folded: !open }" :title="open ? undefined : info.hint"><ItemText :text="info.hint" /></p>
+    <blockquote v-if="info.flavour && showing"><ItemText :text="info.flavour" /></blockquote>
+    <p v-if="info.hint" class="lore-hint" :class="{ folded: !showing }" :title="showing ? undefined : info.hint"><ItemText :text="info.hint" /></p>
   </figure>
 </template>
 
@@ -20,7 +20,7 @@ import { computed, ref, watch } from 'vue';
 
 import ItemText from '#shared/components/ItemText.vue';
 
-const props = defineProps<{ info: ItemDescription, edge?: string }>();
+const props = defineProps<{ info: ItemDescription, edge?: string, expanded?: boolean }>();
 
 // Folded, the card keeps one main line and a one-line hint so the scene keeps its place without scrolling.
 const open = ref(false);
@@ -29,7 +29,8 @@ watch(() => props.info, () => {
 });
 
 const meta = computed(() => [props.info.kind, props.info.requires?.replace(/^Требуется:\s*/u, 'требуется ')].filter(Boolean).join(' · '));
-const shown = computed(() => open.value ? props.info.stats : props.info.stats.filter((line) => !line.startsWith('Категория:')).slice(0, 1));
+const showing = computed(() => props.expanded || open.value);
+const shown = computed(() => showing.value ? props.info.stats : props.info.stats.filter((line) => !line.startsWith('Категория:')).slice(0, 1));
 const foldable = computed(() => props.info.stats.length > 1 || props.info.flavour !== undefined || (props.info.stats[0]?.length ?? 0) > 110 || (props.info.hint?.length ?? 0) > 90);
 </script>
 

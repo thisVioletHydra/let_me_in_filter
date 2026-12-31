@@ -1,0 +1,43 @@
+/* Right workspace only; the editor grid and shared controls are unchanged. */
+.inspector-heading { display: flex; align-items: flex-start; gap: 10px; justify-content: space-between; padding: 1px 0 12px; }
+.inspector-heading > div:first-child { min-width: 0; }
+.inspector-heading .inspector-step { color: var(--text); font-size: 17px; font-weight: 700; margin: 0 0 5px; line-height: 1.2; }
+.inspector-item { font-size: 13px; font-weight: 650; color: var(--accent); line-height: 1.3; overflow-wrap: anywhere; margin: 0; }
+.inspector-heading .kicker { margin: 4px 0 0; line-height: 1.35; }
+.rule-enabled { min-width: 52px; flex: none; display: grid; place-items: center; gap: 4px; font-size: 10px; color: var(--muted); }
+.rule-enabled .switch { min-height: 32px; min-width: 44px; }
+.inspector-scope, .inspector-group, .inspector-actions { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; padding: 10px; margin-bottom: 9px; overflow-wrap: anywhere; }
+.inspector-scope { background: var(--accent-wash); }
+.scope-heading { color: var(--text); display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.scope-heading svg { flex: none; color: var(--accent); }
+.inspector-scope p, .inspector-group p, .inspector-actions p { font-size: 11px; line-height: 1.5; color: var(--muted); margin: 5px 0 0; }
+.inspector-scope .scope-off { color: var(--danger); }
+.inspector-scope .scope-caption { font-size: 10px; }
+.scope-split, .inspector-group button { display: flex; justify-content: center; align-items: center; gap: 6px; min-height: 36px; padding: 6px 8px; width: 100%; margin-top: 8px; color: var(--text); overflow-wrap: anywhere; }
+.scope-split { border: 1px solid var(--accent); border-radius: 8px; background: var(--panel-raised); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.scope-split:hover { background: var(--accent-wash); border-color: var(--accent); }
+.scope-split svg, .inspector-group button svg { flex: none; color: var(--accent); }
+.inspector-nav button { min-height: 38px; font-size: 11px; white-space: nowrap; padding-inline: 4px; }
+.property h3 { font-size: 13px; margin-bottom: 6px; }
+.property .control-note { margin: 0 0 9px; color: var(--muted); line-height: 1.5; }
+.property .segmented button { min-height: 38px; display: inline-flex; justify-content: center; align-items: center; gap: 5px; }
+.property .label-row { margin-top: 13px; font-size: 12px; }
+.color-row { grid-template-columns: 55px minmax(0, 1fr) 31px; gap: 5px; }
+.color-name { font-size: 12px; }
+.color-trigger { min-height: 36px; font-size: 11px; padding: 5px; }
+.color-trigger .color-swatch { flex-basis: 24px; height: 24px; }
+.color-row .clear { min-height: 36px; min-width: 30px; }
+.swatch-alpha { flex: none; }
+.inspector-group { margin-top: 10px; }
+.inspector-group strong { font-size: 13px; }
+.inspector-group button:disabled { opacity: .5; cursor: default; }
+.inspector-actions summary { display: flex; align-items: center; gap: 7px; font-size: 12px; cursor: pointer; min-height: 30px; color: var(--text); font-weight: 600; }
+.inspector-actions summary svg { color: var(--accent); }
+.inspector-actions .property-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 9px 0 0; }
+.inspector-actions .property-actions button { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 36px; }
+.inspector-actions .property-actions .delete { margin: 0; }
+.inspector-actions .property-actions button:disabled { cursor: default; opacity: .55; }
+.properties :is(button, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (max-width: 1100px) {
+  .inspector-nav button, .property .segmented button, .scope-split, .inspector-group button, .color-trigger, .color-row .clear, .inspector-actions .property-actions button { min-height: 44px; }
+}

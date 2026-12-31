@@ -17,12 +17,14 @@ nodeTest.after(async () => {
 });
 
 nodeTest('sidebar groups crafting, builds, progression and community alike on desktop and phone', async () => {
-  const headings = ['Предметы и фильтр', 'Категории предметов', 'Билды', 'Крафт', 'Фарм и прогресс', 'Сообщество', 'Данные'];
+  const headings = ['Главное', 'Билды', 'Крафт', 'Фарм и прогресс', 'Категории предметов', 'Предметы и фильтр', 'Сообщество', 'Данные'];
   const expected = {
+    'Главное': ['Мастерская', 'Стратегии фарма', 'Новости', 'Уникальные', 'Все предметы', 'Настроить лут-фильтр'],
     'Билды': ['Стоимость билда'],
-    'Крафт': ['Мастерская', 'Базы под крафт', 'Смазка амулетов', 'Алмазные самоцветы', 'Сфера удачи', 'Кольцо Кулемака', 'Алмаз суверена', 'Правила крафта'],
-    'Фарм и прогресс': ['Стратегии фарма', 'Таблички', 'Путевые камни', 'Награды кампании', 'Получить 100 лвл'],
-    'Сообщество': ['Новости', 'Секреты PoE'],
+    'Крафт': ['Базы под крафт', 'Смазка амулетов', 'Алмазные самоцветы', 'Сфера удачи', 'Кольцо Кулемака', 'Алмаз суверена', 'Правила крафта'],
+    'Фарм и прогресс': ['Таблички', 'Путевые камни', 'Награды кампании', 'Получить 100 лвл'],
+    'Предметы и фильтр': ['Камни умений', 'Лишние дырки', 'Что скрыто на картах'],
+    'Сообщество': ['Секреты PoE'],
     'Данные': ['Метрики', 'English'],
   };
 
@@ -56,6 +58,12 @@ nodeTest('sidebar groups crafting, builds, progression and community alike on de
 
       for (const [heading, entries] of Object.entries(expected))
         assert.deepEqual(groups[heading], entries);
+
+      const primary = shelf.locator(':scope > button').first();
+      assert.equal((await primary.textContent())?.trim(), 'Мастерская');
+      const allItems = shelf.locator(':scope > button').nth(4);
+      assert.equal((await allItems.textContent())?.trim(), 'Все предметы');
+      assert.ok(await allItems.evaluate(button => button.getBoundingClientRect().bottom <= innerHeight));
 
       const diamond = shelf.getByRole('button', { name: 'Алмазные самоцветы', exact: true });
       assert.match(await diamond.locator('img').getAttribute('src') ?? '', /jewels\/Diamond\.webp$/u);

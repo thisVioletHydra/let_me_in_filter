@@ -120,7 +120,18 @@ onBeforeUnmount(() => observer.disconnect());
 
 watch(() => [props.names, props.current] as const, async () => {
   await nextTick();
-  track.value?.querySelector('.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  const element = track.value;
+  const active = element?.querySelector<HTMLElement>('.active');
+  if (element && active) {
+    // Scroll only this horizontal strip, never the preview pane itself.
+    const area = element.getBoundingClientRect();
+    const item = active.getBoundingClientRect();
+    if (item.left < area.left)
+      element.scrollLeft += item.left - area.left;
+    else if (item.right > area.right)
+      element.scrollLeft += item.right - area.right;
+  }
+
   measure();
 }, { immediate: true });
 </script>

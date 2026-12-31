@@ -1,7 +1,7 @@
 <template>
   <section class="editor workspace-pane tier-gallery" tabindex="0" :aria-label="title">
     <header class="gallery-head">
-      <h1>{{ title }}</h1>
+      <div><p class="gallery-step">{{ english ? '2. Preview' : '2. Предпросмотр' }}</p><h1>{{ title }}</h1><p class="gallery-help">{{ english ? 'Choose an item to see its drop.' : 'Выбери предмет, чтобы увидеть дроп.' }}</p></div>
       <span>{{ tiles.length }} предметов · дороже сверху</span>
     </header>
     <div class="gallery-grid">
@@ -34,6 +34,7 @@ import type { Market } from '#market/snapshot.ts';
 import type { TierItem } from '#market/price-tiers.ts';
 
 import { computed } from 'vue';
+import { english } from '#i18n/locale.ts';
 import { command, rulePool } from '#filter/core/studio.ts';
 import { findItemQuote } from '#market/economy.ts';
 import { poolLabels } from '#market/tiers.ts';
@@ -80,6 +81,8 @@ const tiles = computed(() => props.items
 .tier-gallery { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 12px; padding-block: 16px; }
 .gallery-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .gallery-head h1 { margin: 0; font-size: clamp(19px, 1.5vw, 24px); }
+.gallery-step, .gallery-help { margin: 0; font-size: 12px; color: var(--muted); }
+.gallery-step { color: var(--accent); font-weight: 700; margin-bottom: 4px; }
 .gallery-head span { color: var(--muted); font-size: 13px; }
 .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; align-content: start; overflow-y: auto; padding: 2px; }
 .gallery-tile { aspect-ratio: 1; display: grid; grid-template-rows: 1fr auto auto auto; justify-items: center; gap: 3px; padding: 10px 6px 8px; border: 1px solid color-mix(in srgb, var(--edge) 45%, transparent); border-radius: 12px; background: color-mix(in srgb, var(--edge) 8%, var(--panel)); color: var(--text); cursor: pointer; min-inline-size: 0; }

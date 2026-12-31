@@ -1,0 +1,67 @@
+/* The central workspace pane: actual in-game scene first; technical details below. */
+.scene-panel { box-sizing: border-box; padding: 16px clamp(12px, 1.4vw, 22px) 12px; min-width: 0; color: var(--text); }
+.scene-heading { display: flex; justify-content: space-between; align-items: start; gap: 8px; padding-bottom: 12px; }
+.scene-panel .scene-heading h2 { font-size: 20px; line-height: 1.25; margin: 0; letter-spacing: -.02em; font-weight: 700; }
+.scene-heading p { font-size: 13px; margin: 3px 0 0; color: var(--muted); }
+.scene-panel .preview.card { display: grid; gap: 12px; min-width: 0; }
+.scene-identity { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 10px; }
+.scene-name { min-width: 0; }
+.scene-name h1 { font-size: clamp(20px, 2vw, 27px); line-height: 1.15; font-weight: 700; overflow-wrap: anywhere; margin: 3px 0 4px; letter-spacing: -.025em; }
+.scene-name .item-category, .scene-alias { font-size: 13px; color: var(--muted); margin: 0; overflow-wrap: anywhere; white-space: normal; }
+.scene-quote { display: grid; justify-items: end; gap: 3px; line-height: 1.25; align-content: start; font-variant-numeric: tabular-nums; }
+.scene-quote > span, .scene-quote > small { color: var(--muted); font-size: 11px; }
+.scene-quote strong { font-size: 15px; }
+.scene-quote strong.money { display: inline-flex; align-items: center; gap: 5px; font-size: 19px; }
+.scene-quote .money-fraction { font-size: .72em; color: var(--muted); }
+.scene-quote .money-unit { font-size: 12px; color: var(--muted); }
+.scene-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.scene-mode { display: inline-flex; gap: 4px; padding: 3px; min-width: 0; border: 1px solid var(--stroke); border-radius: 9px; background: var(--well); }
+.scene-mode button { min-height: 34px; border: 1px solid transparent; background: transparent; color: var(--muted); border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.scene-mode button[aria-pressed="true"] { border-color: var(--stroke); color: var(--text); background: var(--panel-raised); }
+.scene-mode button:hover:not([aria-pressed="true"]) { color: var(--text); }
+.scene-zone { display: flex; gap: 6px; font-size: 13px; color: var(--muted); align-items: center; }
+.scene-zone input { width: 64px; height: 36px; color: var(--text); background: var(--well); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; font: inherit; }
+.scene-status { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 8px; --verdict: var(--success); }
+.scene-status.filtered { --verdict: var(--danger); }
+.scene-status > span:first-child { display: inline-flex; align-items: center; gap: 6px; color: var(--verdict); font-size: 13px; border: 1px solid color-mix(in srgb,var(--verdict) 35%,transparent); padding: 5px 9px; border-radius: 7px; background: color-mix(in srgb,var(--verdict) 8%,transparent); }
+.market-tier { font-size: 12px; font-weight: 650; color: var(--muted); }
+.scene-panel .preview .stage { margin: 0; min-block-size: clamp(200px, 30dvh, 300px); border: 1px solid var(--stroke); border-radius: 12px; }
+.scene-panel .drop-audio { inline-size: 40px; block-size: 40px; }
+.scene-panel .drop-beam { inset-inline-start: 61px; }
+.scene-explanation { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--stroke); border-radius: 10px; background: var(--well); }
+.scene-explanation.filtered { border-color: color-mix(in srgb,var(--danger) 40%,var(--stroke)); }
+.scene-explanation h3, .scene-examples h3 { margin: 0 0 5px; font-size: 14px; line-height: 1.3; font-weight: 650; }
+.scene-explanation p { font-size: 13px; line-height: 1.45; color: var(--muted); margin: 0; overflow-wrap: anywhere; }
+.scene-explanation .scene-limit { margin-top: 5px; }
+.scene-action { align-self: start; justify-self: start; min-height: 36px; border: 1px solid var(--accent); color: var(--text); background: var(--accent-wash); padding: 6px 10px; border-radius: 7px; font: inherit; font-size: 13px; cursor: pointer; }
+.scene-action:hover { border-color: var(--text); }
+.scene-panel .preview > .drop-test { margin: 0; padding: 0; }
+.scene-panel .drop-uncertain { margin: 0; line-height: 1.5; }
+.scene-extra { margin-block-start: 10px; border-top: 1px solid var(--stroke); }
+.scene-extra > summary, .scene-disclosure { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 42px; padding: 8px 0; color: var(--text); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; list-style: none; }
+.scene-extra > summary::-webkit-details-marker { display: none; }
+.scene-extra > summary svg, .scene-disclosure svg { color: var(--muted); flex: none; }
+.scene-extra[open] > summary svg, .scene-disclosure .rotated { transform: rotate(180deg); }
+.scene-disclosure { width: 100%; background: none; border: 0; text-align: left; }
+.scene-extra > summary:hover, .scene-disclosure:hover { color: var(--accent); }
+.scene-extra > summary:focus-visible, .scene-disclosure:focus-visible { outline-offset: -2px; }
+.scene-code, .scene-market { display: grid; gap: 8px; padding: 0 0 10px; }
+.scene-code p { color: var(--muted); font-size: 12px; margin: 0; }
+.scene-code pre { padding: 12px; border-radius: 8px; }
+.scene-panel .file-status { margin-top: 10px; }
+@media (max-width: 1100px) {
+  .scene-panel .scene-mode button, .scene-panel .scene-action, .scene-extra > summary, .scene-disclosure { min-height: 44px; }
+  .scene-panel .drop-audio { inline-size: 44px; block-size: 44px; }
+  .scene-panel .drop-beam { inset-inline-start: 65px; }
+}
+@media (max-width: 480px) {
+  .scene-heading { padding-bottom: 10px; }
+  .scene-name h1 { font-size: 20px; }
+  .scene-identity { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .scene-quote { justify-items: start; }
+  .scene-quote strong.money { font-size: 18px; }
+  .scene-mode { flex: 1; }
+  .scene-mode button { flex: 1; }
+  .scene-zone { flex: none; }
+  .scene-panel .preview .stage { min-block-size: 210px; }
+}

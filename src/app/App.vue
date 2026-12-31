@@ -1,37 +1,42 @@
 <template>
-  <StudioToolbar :files="files" :prices="prices" :data-update-blocked="updateBlocked || undefined">
+  <StudioToolbar :class="{ editing: !browsing }" :files="files" :prices="prices" :data-update-blocked="updateBlocked || undefined">
     <button v-if="browsing" class="sections-button" type="button" aria-label="Разделы" aria-haspopup="dialog" :disabled="!catalog" @click="catalog?.showSections()">
       <LayoutGrid :size="19" /><span>Разделы</span>
     </button>
-    <label v-if="!browsing" class="search">
-      <Search :size="19" />
-      <input
-        ref="search"
-        v-model="query"
-        type="search"
-        placeholder="Предмет или #номер"
-        aria-label="Поиск по предмету, условию или номеру правила"
-        aria-keyshortcuts="/"
-        @input="library.categoryPanel.value = undefined; mobilePane = 'library'"
-        @keydown="navigateSearch"
-      >
-      <kbd v-if="!query">/</kbd>
-      <small v-else aria-live="polite">{{ resultPosition }}</small>
-    </label>
+    <button v-if="!browsing" type="button" class="leave-editor" @click="browsing = true">
+      <ArrowLeft :size="18" />В каталог
+    </button>
     <ItemExtractor :library="library" :scene="scene" :rules="draft.rules" @shown="browsing = false" />
-    <template v-if="!browsing" #back>
-      <button type="button" class="leave-editor" @click="browsing = true">
-        <ArrowLeft :size="18" />Вернуться
-      </button>
-    </template>
     <template v-if="browsing" #menu>
-      <button type="button" @click="browsing = false">
+      <button type="button" @click="openEditor">
         <SlidersHorizontal :size="17" />Редактор-конструктор
       </button>
     </template>
   </StudioToolbar>
-  <ItemCatalog v-if="catalogReady" v-show="browsing" ref="catalog" :rates="economy?.rates" :market="market" :rules="draft.rules" :library="library" :sprite-for="scene.spriteFor" @edit="editItem" />
-  <main v-if="!browsing" class="workspace" :data-pane="mobilePane">
+  <ItemCatalog v-if="catalogReady" v-show="browsing" ref="catalog" :rates="economy?.rates" :market="market" :rules="draft.rules" :library="library" :sprite-for="scene.spriteFor" @edit="editItem" @editor="openEditor" />
+  <main v-if="!browsing" ref="workspace" class="workspace" :data-pane="mobilePane" aria-labelledby="editor-title">
+    <header class="workspace-intro">
+      <div class="workspace-title">
+        <h1 id="editor-title">Редактор лут-фильтра</h1>
+        <p>Выбери предмет, проверь его вид в игре и настрой правило.</p>
+      </div>
+      <div class="workspace-publish">
+        <div class="workspace-save-info">
+          <p class="workspace-save-state" :class="{ dirty: files.dirty.value }" role="status">
+            {{ files.dirty.value ? 'Есть несохранённые изменения' : 'Нет несохранённых изменений' }}
+          </p>
+          <p class="workspace-save-hint">
+            {{ files.connected.value ? 'Записывает файл в папку игры. Обнови фильтр в PoE 2.' : pages ? 'Скачивание сохраняет настройки в этом браузере.' : 'Скачай файл, затем установи его в игре.' }}
+          </p>
+        </div>
+        <button v-if="files.connected.value" class="button primary workspace-save" type="button" :disabled="files.saving.value || files.loading.value" @click="files.save">
+          <Save :size="18" aria-hidden="true" />{{ files.saving.value ? 'Записываю…' : 'Сохранить в игру' }}
+        </button>
+        <button v-else class="button primary workspace-save" type="button" :disabled="files.loading.value" @click="files.exportFilter">
+          <Download :size="18" aria-hidden="true" />Скачать .filter
+        </button>
+      </div>
+    </header>
     <nav class="workspace-nav segmented full" aria-label="Области редактора">
       <button
         type="button"
@@ -39,7 +44,7 @@
         :aria-pressed="mobilePane === 'library'"
         @click="mobilePane = 'library'"
       >
-        Правила
+        <span class="workspace-step">1</span>Выбор
       </button>
       <button
         type="button"
@@ -47,13 +52,31 @@
         :aria-pressed="mobilePane === 'editor'"
         @click="mobilePane = 'editor'"
       >
-        Сцена
+        <span class="workspace-step">2</span>Предпросмотр
       </button>
       <button type="button" :class="{ active: mobilePane === 'properties' }" :aria-pressed="mobilePane === 'properties'" :disabled="!selected" @click="mobilePane = 'properties'">
-        Свойства
+        <span class="workspace-step">3</span>Настройки
       </button>
     </nav>
-    <RuleLibraryPanel v-model:unit="economyUnit" :library="library" :has-economy="economy !== undefined" :rules="draft.rules" @prices="economyDialog?.open()" @add-rule="actions.addRule" />
+    <RuleLibraryPanel v-model:unit="economyUnit" :library="library" :has-economy="economy !== undefined" :rules="draft.rules" @prices="economyDialog?.open()" @add-rule="actions.addRule">
+      <template #search>
+        <label class="search workspace-search">
+          <Search :size="19" />
+          <input
+            ref="search"
+            v-model="query"
+            type="search"
+            placeholder="Предмет или #номер"
+            aria-label="Поиск по предмету, условию или номеру правила"
+            aria-keyshortcuts="/"
+            @input="library.categoryPanel.value = undefined; mobilePane = 'library'"
+            @keydown="navigateSearch"
+          >
+          <kbd v-if="!query">/</kbd>
+          <small v-else aria-live="polite">{{ resultPosition }}</small>
+        </label>
+      </template>
+    </RuleLibraryPanel>
     <TierGallery v-if="library.tierItems.value && library.galleryOpen.value" :items="library.tierItems.value" :title="library.libraryResultsTitle.value" :market="market" :unit="economyUnit" :convert-price="prices.convertPrice" :sprite-for="scene.spriteFor" @choose="library.pickItem" />
     <ItemEditorPanel
       v-else
@@ -68,6 +91,11 @@
       @craft="openCraft"
     />
     <RuleInspector :scene="scene" v-model:inspector="inspector" :actions="actions" :library="library" :rule-count="draft.rules.length" />
+    <aside v-if="!selected" class="workspace-empty properties workspace-pane">
+      <h2>3. Настройки</h2>
+      <p>Выбери правило, чтобы изменить видимость и оформление.</p>
+      <button class="button" type="button" @click="focusLibrarySearch">Выбрать правило</button>
+    </aside>
   </main>
 
   <Teleport to="body">
@@ -90,7 +118,7 @@ import type { TierItem } from '#market/price-tiers.ts';
 import type { FilterDocument } from '#filter/core/studio.ts';
 
 import { parseFilter, tags } from '#filter/core/studio.ts';
-import { ArrowLeft, LayoutGrid, Search, SlidersHorizontal } from 'lucide-vue-next';
+import { ArrowLeft, Download, LayoutGrid, Save, Search, SlidersHorizontal } from 'lucide-vue-next';
 import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref, useTemplateRef, watch } from 'vue';
 import { useDropScene } from '#features/editor/use-drop-scene.ts';
 import { useRuleActions } from '#features/editor/use-rule-actions.ts';
@@ -138,6 +166,7 @@ const { activeGroup, marketPool, mobilePane, pickRule, query, selected, selected
 activeGroup.value = savedState.group ?? activeGroup.value;
 query.value = savedState.query ?? query.value;
 const search = useTemplateRef<HTMLInputElement>('search');
+const workspace = useTemplateRef<HTMLElement>('workspace');
 const results = library.visibleRules;
 const cursor = ref(-1);
 const resultPosition = computed(() => cursor.value < 0
@@ -146,6 +175,37 @@ const resultPosition = computed(() => cursor.value < 0
 
 watch(results, () => {
   cursor.value = -1;
+});
+
+// The preview and controls retain their scroll while editing. A different
+// rule or explicitly chosen example should start at its own heading.
+const pendingPaneScroll = new Set<'editor' | 'properties'>();
+function resetVisibleEditorPanes(): void {
+  for (const name of pendingPaneScroll) {
+    const pane = workspace.value?.querySelector<HTMLElement>(`:scope > .${name}`);
+    if (pane === null || pane === undefined || pane.getClientRects().length === 0)
+      continue;
+
+    pane.scrollTop = 0;
+    pendingPaneScroll.delete(name);
+  }
+}
+
+watch([library.selectedId, library.example, library.itemName], ([rule, example, item], [previousRule, previousExample, previousItem]) => {
+  // Changing conditions may change the computed item name without choosing
+  // an example. Don't interrupt editing (or reselecting the same item).
+  if (rule === previousRule && (example === previousExample || item === previousItem))
+    return;
+
+  pendingPaneScroll.add('editor');
+  pendingPaneScroll.add('properties');
+  void nextTick(resetVisibleEditorPanes);
+});
+watch([mobilePane, browsing], () => {
+  // On narrow screens the second pane can still be display:none. Reset it
+  // when it next becomes visible, not the currently chosen library.
+  if (pendingPaneScroll.size)
+    void nextTick(resetVisibleEditorPanes);
 });
 
 function hasModifier(event: KeyboardEvent): boolean {
@@ -166,8 +226,15 @@ function focusSearch(event: KeyboardEvent): void {
     return;
   }
 
-  search.value?.focus();
-  search.value?.select();
+  focusLibrarySearch();
+}
+
+function focusLibrarySearch(): void {
+  mobilePane.value = 'library';
+  void nextTick(() => {
+    search.value?.focus();
+    search.value?.select();
+  });
 }
 
 onMounted(() => window.addEventListener('keydown', focusSearch));
@@ -274,6 +341,11 @@ watch(scene.testDrop, (active) => {
   if (active)
     browsing.value = false;
 });
+
+function openEditor(): void {
+  mobilePane.value = 'library';
+  browsing.value = false;
+}
 
 function editItem(item: TierItem): void {
   library.chooseCategory('all');
@@ -407,3 +479,5 @@ function showIssue(block: number): void {
   .sections-button span { display: none; }
 }
 </style>
+
+<style src="./styles/editor-layout.css"></style>

@@ -1,13 +1,14 @@
 <template>
   <section class="property verdict" aria-label="Проверка видимости">
-    <h3>Видимость в зоне</h3>
+    <h3>Проверка в зоне</h3>
+    <p class="simulation-note">Симуляция текущего черновика. Она не изменяет правило и не показывает состояние опубликованного фильтра.</p>
     <strong>{{ sceneName }}</strong>
-    <label>Уровень зоны <output>{{ sample.areaLevel }}</output>
+    <label>Уровень зоны для проверки <output>{{ sample.areaLevel }}</output>
       <input v-model.number="sample.areaLevel" type="range" min="1" max="100" aria-label="Уровень зоны для проверки">
     </label>
     <div class="result" :class="{ hiddenDrop: hidden }" aria-live="polite">
       <b>{{ hidden ? 'Скрыто' : 'Показано' }}</b>
-      <span>{{ !matched ? 'По умолчанию' : ruleNumber ? 'Правило №' + ruleNumber : 'Своя настройка' }}</span>
+      <span>{{ !matched ? 'По умолчанию' : ruleNumber ? 'Правило №' + ruleNumber : 'Доп. правило' }}<template v-if="verdict.unresolved.length"> · предварительно</template></span>
     </div>
     <p v-if="matched">
       {{ explanation }}
@@ -21,7 +22,7 @@
     <button class="text-button" type="button" @click="testDrop = !testDrop; emit('preview')">
       {{ testDrop ? 'Вернуться к виду правила' : 'Показать результат на сцене' }}
     </button>
-    <details open>
+    <details>
       <summary>Условия выбранного правила</summary>
       <div v-for="(line, position) in conditions(selected)" :key="position" class="condition">
         <span>{{ line.trim().split(' ')[0] }}</span>
@@ -77,7 +78,8 @@ function describe(line: string) {
 .verdict output { color: var(--accent); font-weight: 700; }
 .result { background: #19332f; color: var(--success); padding: 8px; border-radius: 6px; }
 .hiddenDrop { background: #402530; color: var(--danger); }
-.verdict button { margin: 9px 0; }
+.simulation-note { line-height: 1.5; margin: 0 0 8px; }
+.verdict button { margin: 9px 0; min-height: 36px; }
 .verdict summary { cursor: pointer; padding: 9px 0; border-top: 1px solid var(--line); }
 .condition { font-size: 11px; padding: 4px 0; color: var(--muted); }
 .condition span:last-child { text-align: end; color: var(--text); }

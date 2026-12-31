@@ -8,7 +8,7 @@
         :group="group" :category="category" :folded="folded" :equipment="equipment"
         :groups="groups" :categories="categories" :shortcuts="shortcuts" :sprite-for="spriteFor"
         :ring-icon="ringIcon" :diamond-icon="diamondIcon"
-        @open="open($event); closeSections()" @toggle="toggleGroup($event); closeSections()" @subgroup="openCategory($event); closeSections()"
+        @editor="closeSections(); emit('editor')" @open="open($event); closeSections()" @toggle="toggleGroup($event); closeSections()" @subgroup="openCategory($event); closeSections()"
       />
     </Teleport>
     <HomePage v-if="group === 'Главная'" @back="backHome" />
@@ -137,7 +137,7 @@ const props = defineProps<{
   library: ReturnType<typeof useRuleLibrary>,
   spriteFor: (name: string) => string | undefined,
 }>();
-const emit = defineEmits<{ edit: [item: TierItem] }>();
+const emit = defineEmits<{ editor: [], edit: [item: TierItem] }>();
 const MagicBases = defineAsyncComponent(() => import('#features/craft-bases/MagicBases.vue'));
 const Jewels = defineAsyncComponent(() => import('#features/jewels/Jewels.vue'));
 const ExtraSockets = defineAsyncComponent(() => import('#features/sockets/ExtraSockets.vue'));

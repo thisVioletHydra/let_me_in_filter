@@ -8,17 +8,17 @@
       :aria-label="`Валюта цен: ${unit}. Переключить на ${nextUnit}`"
       @click="unit = nextUnit"
     >
-      <img draggable="false" :src="moneyIcons[unit]" alt="" width="20" height="20">
+      <img draggable="false" :src="moneyIcons[unit]" alt="" width="20" height="20"><span>{{ unit }}</span>
     </button>
     <button v-if="hasEconomy" type="button" title="Цены тиров и формула порогов" aria-label="Цены тиров" @click="emit('prices')">
-      <ChartColumn :size="17" />
+      <ChartColumn :size="17" aria-hidden="true" /><span>Цены</span>
     </button>
     <button v-if="divine" type="button" title="Divine Orb — опора тира S (1 div)" aria-label="Открыть правило Divine Orb" @click="emit('divine')">
       <img draggable="false" :src="moneyIcons.Divine" alt="" width="18" height="18">
-      <b>S</b>
+      <span>Divine</span><b>S</b>
     </button>
     <button type="button" :title="`Скрытые правила: ${hiddenCount}`" :aria-label="`Скрытые правила: ${hiddenCount}`" @click="emit('hidden')">
-      <EyeOff :size="17" />
+      <EyeOff :size="17" aria-hidden="true" /><span>Скрытые</span>
       <b>{{ hiddenCount }}</b>
     </button>
   </div>
@@ -39,10 +39,11 @@ const nextUnit = computed(() => units[(units.indexOf(unit.value) + 1) % units.le
 </script>
 
 <style scoped>
-.quick-actions { display: flex; align-items: center; gap: 4px; margin-inline: auto 8px; }
-.quick-actions button { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 3px; min-inline-size: 34px; block-size: 34px; padding: 0 7px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); font-size: 11px; cursor: pointer; }
-.quick-actions button:hover, .quick-actions button:focus-visible { background: var(--panel-raised); color: white; }
-.quick-actions button:focus-visible { outline: 2px solid var(--accent, var(--accent)); outline-offset: -2px; }
+.quick-actions { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: stretch; gap: 6px; }
+.quick-actions button { min-inline-size: 0; min-height: 44px; padding: 6px; display: flex; align-items: center; justify-content: center; gap: 5px; border: 1px solid var(--line); border-radius: 9px; background: var(--panel-raised); color: var(--text); font-size: 11px; cursor: pointer; overflow-wrap: anywhere; }
+.quick-actions button:hover, .quick-actions button:focus-visible { border-color: var(--accent); color: var(--accent); }
+.quick-actions button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.quick-actions button :is(img,svg) { flex: none; }
 .quick-actions b { font-weight: 700; color: var(--text); }
 .quick-unit { border-color: color-mix(in srgb, #e8c37a 50%, var(--line)); }
 </style>
