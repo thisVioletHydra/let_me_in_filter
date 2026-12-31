@@ -3,7 +3,7 @@ import { markMod, marksFor } from './blood.ts';
 import type { Augment, Base, CraftData, PoolMod } from './data.ts';
 import { augmentEffect } from './data.ts';
 import { socketLimit } from './gear.ts';
-import { amplifies, maxQuality, range } from './item.ts';
+import { affixLimit, amplifies, maxQuality, range } from './item.ts';
 import type { Item, Mod } from './item.ts';
 import { readOrigins } from './origin.ts';
 import { parseUnique } from './paste-unique.ts';
@@ -75,7 +75,7 @@ function partsOf(mod: { text: string }): Part[] {
 type Candidate = { mod: PoolMod & { crafted?: boolean }, parts: Part[] };
 
 // The set of modifiers whose ranges add up to every line: a hybrid and a plain one can share a line on the site.
-function solve(wanted: { shape: string, values: number[] }[], pool: Candidate[], chosen: Candidate[]): Candidate[] | undefined {
+function solve(wanted: { shape: string, values: number[] }[], pool: Candidate[], chosen: Candidate[], base: Base): Candidate[] | undefined {
   const sum = (shape: string, index: number, side: 0 | 1) => chosen.reduce((total, entry) => total + entry.parts.filter(part => part.shape === shape).reduce((part, found) => part + (found.spans[index]?.[side] ?? 0), 0), 0);
   const open = wanted.find(line => line.values.some((value, index) => value < sum(line.shape, index, 0) || value > sum(line.shape, index, 1)) || !chosen.some(entry => entry.parts.some(part => part.shape === line.shape)));
   if (open === undefined)
@@ -87,9 +87,9 @@ function solve(wanted: { shape: string, values: number[] }[], pool: Candidate[],
 
   const options = pool.filter(entry => entry.parts.some(part => part.shape === open.shape)
     && !chosen.some(other => other.mod.group === entry.mod.group)
-    && chosen.filter(other => other.mod.affix === entry.mod.affix).length < 3);
+    && chosen.filter(other => other.mod.affix === entry.mod.affix).length < affixLimit({ base, rarity: 'rare' }, entry.mod.affix));
   for (const option of options) {
-    const found = solve(wanted, pool, [...chosen, option]);
+    const found = solve(wanted, pool, [...chosen, option], base);
     if (found)
       return found;
   }
@@ -160,10 +160,10 @@ function explicit(data: CraftData, base: Base, level: number, lines: Line[]): { 
   });
   // A line nothing can reach is set aside, the rest is read without it.
   for (;;) {
-    const found = solve(wanted, usable, []);
+    const found = solve(wanted, usable, [], base);
     if (found)
       return { mods: rolled(found, wanted), unknown };
-    const reachable = wanted.findIndex(line => !solve([line], usable.filter(entry => entry.parts.length === 1), []));
+    const reachable = wanted.findIndex(line => !solve([line], usable.filter(entry => entry.parts.length === 1), [], base));
     unknown.push(...wanted.splice(Math.max(0, reachable), 1).map(line => line.text));
   }
 }
@@ -259,7 +259,7 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
   const count = (affix: 'p' | 's') => found.mods.filter(mod => mod.affix === affix).length;
   const magic = lines.some(line => /^Rarity:\s*Magic/iu.test(line)) && count('p') <= 1 && count('s') <= 1;
   const rarity = found.mods.length === 0 ? 'normal' : magic ? 'magic' : 'rare';
-  const item: Item = { base, level, rarity, mods: found.mods, quality: 0, catalyst: '', sockets: [...sockets], implicitRolls: implicits.rolls, enchant, corrupted: lines.includes('Corrupted') || undefined, mirrored: lines.includes('Mirrored') || undefined, sanctified: lines.includes('Sanctified') || undefined };
+  const item: Item = { base, level, rarity, mods: found.mods, quality: 0, catalyst: '', sockets: [...sockets], implicitRolls: implicits.rolls, grant: implicits.grant(), enchant, corrupted: lines.includes('Corrupted') || undefined, mirrored: lines.includes('Mirrored') || undefined, sanctified: lines.includes('Sanctified') || undefined };
   item.quality = Math.min(maxQuality(item), numberOf(/^Quality[^:]*:\s*\+(\d+)%/iu));
   // The copy shows every socket the item has, more than a fresh one would get.
   const holes = lines.map(line => /^Sockets:\s*(.+)$/iu.exec(line)?.[1]).find(Boolean)?.trim().split(/\s+/u).length ?? 0;

@@ -3,6 +3,7 @@
   "checked": "2026-12-29",
   "rules": [
     {"group": "Свойства и лимиты", "id": "rarity-limits", "status": "гайд", "text": "У белого предмета нет свойств, у магического до 1 префикса и 1 суффикса, у редкого до 3 и 3; имплициты некоторых амулетов меняют эти числа.", "sources": ["https://mobalytics.gg/poe-2/guides/crafting-basics-part-1"]},
+    {"group": "Свойства и лимиты", "id": "affix-implicits", "status": "не проверено", "text": "Имплицит «-1 Prefix Modifier allowed» (и подобные у амулетов и колец) меняет, сколько свойств влезает: редкий берёт 3 плюс поправка, магический теряет и единственное место этой стороны, а прибавка действует только на редкий.", "sources": ["https://poe2db.tw/us/Lament_Amulet"]},
     {"group": "Свойства и лимиты", "id": "one-per-group", "status": "не проверено", "text": "Два свойства из одной группы на одном предмете не встречаются.", "sources": []},
     {"group": "Свойства и лимиты", "id": "item-level", "status": "гайд", "text": "Уровень предмета ограничивает, какие тиры свойств могут выпасть.", "sources": ["https://mobalytics.gg/poe-2/guides/crafting-basics-part-1"]},
     {"group": "Свойства и лимиты", "id": "implicits", "status": "гайд", "text": "Имплициты идут от базы и обычными сферами не меняются.", "sources": ["https://mobalytics.gg/poe-2/guides/crafting-basics-part-1"]},

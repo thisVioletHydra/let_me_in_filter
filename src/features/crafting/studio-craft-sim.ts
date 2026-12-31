@@ -7,7 +7,7 @@ import baseNames from '#shared/data/base-names.ru.json';
 import fsPromises from 'node:fs/promises';
 
 type RawMod = { domain: string, generation_type: string, stats?: { id: string, max: number }[], required_level: number, groups: string[], text: string | null, implicit_tags: string[], spawn_weights: { tag: string, weight: number }[] };
-type RawBase = { name: string, item_class: string, domain: string, release_state: string, tags: string[], implicits: string[], drop_level: number, visual_identity?: { dds_file: string }, properties?: RawProperties };
+type RawBase = { name: string, item_class: string, domain: string, release_state: string, tags: string[], implicits: string[], skills_granted?: string[], drop_level: number, visual_identity?: { dds_file: string }, properties?: RawProperties };
 type RawProperties = { physical_damage_min?: number, physical_damage_max?: number, attack_time?: number, critical_strike_chance?: number, armour?: { max: number }, evasion?: { max: number }, energy_shield?: { max: number } };
 type RawAugment = { type_id: string, categories: Record<string, { stat_text: string[] }> };
 
@@ -50,6 +50,30 @@ function implicitsOf(ids: string[]): { implicits: string[], implicitsRu: string[
   });
 
   return { implicits: lines.map(line => line.en), implicitsRu: lines.map(line => line.ru) };
+}
+// The skill a base grants is a gem the game names among its items. A base that may come with one of
+// several (some amulets, the Shrine Sceptre) keeps the whole list: an item gets one of them.
+const gemsRu = await source<Record<string, { name: string }>>('Russian/base_items.min.json');
+const gemIds = new Map(Object.keys(rawBases).map(id => [id.toLowerCase(), id]));
+const skillKey = (base: { item_class: string, name: string, implicits: string[] }) => `${base.name}|${base.implicits.join()}`;
+const skillsOf = new Map<string, Set<string>>();
+for (const base of Object.values(rawBases).filter(entry => entry.release_state === 'released' && entry.domain === 'item' && entry.skills_granted)) {
+  const key = skillKey(base);
+  skillsOf.set(key, new Set([...skillsOf.get(key) ?? [], ...base.skills_granted!]));
+}
+function grantedBy(base: { item_class: string, name: string, implicits: string[] }, lines: { implicits: string[], implicitsRu: string[] }) {
+  const skills = [...skillsOf.get(skillKey(base)) ?? []].flatMap((id) => {
+    const gem = gemIds.get(id.toLowerCase());
+    const name = gem === undefined ? undefined : rawBases[gem]!.name;
+
+    return name && !name.startsWith('[') ? [{ en: name, ru: gemsRu[gem!]?.name ?? name }] : [];
+  });
+  if (skills.length === 0)
+    return lines;
+
+  const one = skills.length === 1 ? skills[0]! : { en: 'Random Skill', ru: 'случайное' };
+
+  return { implicits: [`Grants Skill: ${one.en}`, ...lines.implicits], implicitsRu: [`Дарует умение: ${one.ru}`, ...lines.implicitsRu], ...skills.length > 1 ? { grants: skills } : {} };
 }
 function builtIn(ids: string[]) {
   const all = ids.flatMap(id => mods[id]?.text ? [] : mods[id]?.stats ?? []);
@@ -99,7 +123,7 @@ const bases = Object.values(rawBases)
 
     return true;
   })
-  .map(base => ({ name: base.name, stats: { ...statsOf(base.properties), ...builtIn(base.implicits) }, art: artOf(base.visual_identity?.dds_file), cls: base.item_class, level: base.drop_level, tags: base.tags, ru: names[base.name], ...implicitsOf(base.implicits) }))
+  .map(base => ({ name: base.name, stats: { ...statsOf(base.properties), ...builtIn(base.implicits) }, art: artOf(base.visual_identity?.dds_file), cls: base.item_class, level: base.drop_level, tags: base.tags, ru: names[base.name], ...grantedBy(base, implicitsOf(base.implicits)) }))
   .sort((a, b) => a.cls.localeCompare(b.cls) || a.level - b.level);
 
 const baseTags = new Set(bases.flatMap(base => base.tags));

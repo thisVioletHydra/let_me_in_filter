@@ -130,7 +130,17 @@ const slot = /\((-?\d+(?:\.\d+)?)[—–-](-?\d+(?:\.\d+)?)\)|\d+(?:\.\d+)?/gu;
 export function implicitTaker(base: Base) {
   const open = base.implicits.map(entry => ({ shape: shapeOf(entry), slots: [...entry.matchAll(slot)].map(found => found[1] !== undefined), taken: false }));
   const rolls: (number[] | undefined)[] = base.implicits.map(() => undefined);
-  const take = (text: string): boolean => {
+  let grant: number | undefined;
+  const take = (line: string): boolean => {
+    // The game writes the level of a granted skill; the base names the skill alone.
+    const text = line.replace(/^(Grants Skill: )Level \d+ /u, '$1');
+    const chosen = base.grants?.findIndex(skill => text === `Grants Skill: ${skill.en}`) ?? -1;
+    if (chosen !== -1 && open[0]!.taken === false) {
+      open[0]!.taken = true;
+      grant = chosen;
+
+      return true;
+    }
     const at = open.findIndex(entry => entry.taken === false && entry.shape === shapeOf(text));
     if (at === -1)
       return false;
@@ -141,5 +151,5 @@ export function implicitTaker(base: Base) {
     return true;
   };
 
-  return { take, rolls };
+  return { take, rolls, grant: () => grant };
 }

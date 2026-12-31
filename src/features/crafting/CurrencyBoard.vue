@@ -43,7 +43,7 @@
 import { Gem, Search } from 'lucide-vue-next';
 import { computed } from 'vue';
 
-import { essenceFolders } from './essence-folders.ts';
+import { essenceFolders, qualityFolders } from './essence-folders.ts';
 import { socketNames } from './sim/index.ts';
 import { slideTab as vSlideTab } from './slide-tab.ts';
 import type { Shelf } from './sim/index.ts';
@@ -71,8 +71,9 @@ const off = computed<Record<string, string>>(() => Object.assign({}, props.extra
 // Only a search shows what is for other equipment, and says what for.
 const mark = (name: string) => off.value[name]!.replace('Не для этой вещи, ', '');
 const everyOf = (entry: Shelf) => [...entry.list, ...entry.hidden ?? []];
-// The open essence tab stands in folders; a search stays a list with names.
-const folders = (list: string[]) => opened.value === 'Эссенции' && !query.value.trim() ? essenceFolders(list) : undefined;
+// Essences and quality stand in folders; a search stays a list with names.
+const sorted: Record<string, typeof essenceFolders> = { 'Эссенции': essenceFolders, 'Качество': qualityFolders };
+const folders = (list: string[], name = opened.value) => query.value.trim() || list.length === 0 ? undefined : sorted[name]?.(list);
 const sections = computed(() => {
   const text = query.value.trim().toLowerCase();
   const found = (list: string[]) => list.filter(name => name.toLowerCase().includes(text));
@@ -86,7 +87,7 @@ const sections = computed(() => {
     const split = [
       { name: opened.value, kind: 'named', list: top, folders: folders(top) },
       { name: shown.name, kind: 'icons rest', chips: sockets.filter(entry => entry.name !== 'Идолы'), list: found(text ? sockets.flatMap(everyOf) : shown.list) },
-      { name: quality.name, kind: 'icons', list: found(text ? everyOf(quality) : quality.list) },
+      { name: quality.name, kind: 'icons', list: found(text ? everyOf(quality) : quality.list), folders: folders(quality.list, quality.name) },
     ];
 
     // A large window puts the socketables on the other side of the card.
@@ -135,6 +136,7 @@ legend { padding: 0 5px; color: var(--muted); font-size: 11px; line-height: 14px
 .family button:hover { border-color: #c49b68; }
 .family button.wanted { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-wash); }
 .family img { width: 100%; height: 100%; object-fit: contain; }
+.roomy .icons .folders { align-content: start; min-height: 74px; }
 .board:not(.roomy) .folders { height: clamp(340px, 100dvh - 330px, 640px); overflow: auto; padding-bottom: 22px; }
 .grid { display: grid; align-content: start; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 .grid button { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 3px 8px; text-align: left; font-size: 12.5px; line-height: 1.25; }

@@ -12,20 +12,27 @@ export type Item = {
   quality: number, catalyst: string, sockets: (string | null)[], enchant?: string,
   name?: string, flavour?: string,
   // The value each implicit of the base rolled; a line nobody read keeps its range.
-  implicitRolls?: (number[] | undefined)[], corrupted?: boolean, sanctified?: boolean, mirrored?: boolean, destroyed?: boolean,
+  implicitRolls?: (number[] | undefined)[], grant?: number, corrupted?: boolean, sanctified?: boolean, mirrored?: boolean, destroyed?: boolean,
 };
 export type Result = { item: Item, message: string, ok: boolean, used: string[] };
 export type Random = () => number;
 export const catalysts: Record<string, string[]> = consumables.catalysts;
 
 export function newItem(base: Base, level: number, random: Random = Math.random): Item {
-  return { base, level, rarity: 'normal', mods: [], quality: 0, catalyst: '', sockets: [], implicitRolls: rollImplicits(base, random) };
+  return { base, level, rarity: 'normal', mods: [], quality: 0, catalyst: '', sockets: [], implicitRolls: rollImplicits(base, random), grant: rollGrant(base, random) };
 }
 
 export const rollImplicits = (base: Base, random: Random) => base.implicits.map(line => roll(line, random));
+// A base with a choice of granted skills gives each item one of them.
+export const rollGrant = (base: Base, random: Random) => base.grants && Math.floor(random() * base.grants.length);
 
 // An implicit of the base as this very item has it.
 export function implicitText(item: Item, index: number, text = item.base.implicits[index]!): string {
+  const skill = item.grant === undefined ? undefined : item.base.grants?.[item.grant];
+  // The skill line comes first; the translation is asked for by passing the Russian line.
+  if (index === 0 && skill)
+    return text === item.base.implicits[0] ? `Grants Skill: ${skill.en}` : `Дарует умение: ${skill.ru}`;
+
   const rolls = item.implicitRolls?.[index];
   let at = 0;
 
@@ -75,10 +82,15 @@ export function maxQuality(item: Item): number {
   return lines.reduce((total, line) => total + Number(/^\+(\d+)% to Maximum Quality$/u.exec(line)?.[1] ?? 0), 20);
 }
 
-function limit(item: Item): number {
-  return item.rarity === 'rare' ? 3 : item.rarity === 'magic' ? 1 : 0;
+// Some amulets and rings change how many prefixes or suffixes they take («-1 Prefix Modifier allowed»).
+// A magic item loses the only one too; what a base adds is for rare items.
+export function affixLimit(item: Pick<Item, 'base' | 'rarity'>, affix: Affix): number {
+  const word = affix === 'p' ? 'Prefix' : 'Suffix';
+  const change = item.base.implicits.join('\n').match(new RegExp(`[+-]\\d+(?= ${word} Modifiers? allowed)`, 'gu'))?.reduce((total, value) => total + Number(value), 0) ?? 0;
+
+  return item.rarity === 'rare' ? Math.max(0, 3 + change) : item.rarity === 'magic' ? Math.max(0, 1 + Math.min(change, 0)) : 0;
 }
-export const room = (item: Item, affix: Affix) => item.mods.filter(mod => mod.affix === affix).length < limit(item);
+export const room = (item: Item, affix: Affix) => item.mods.filter(mod => mod.affix === affix).length < affixLimit(item, affix);
 
 export function pool(data: CraftData, item: Item, affix?: Affix, minimum = 0, abyss = false): PoolMod[] {
   const taken = new Set(item.mods.map(mod => mod.group));

@@ -5,7 +5,7 @@ import json from '../data/craft-sim.json' with { type: 'json' };
 import { armours, augmentEffect, casterWeapons, fits, martial } from '../sim/data.ts';
 import type { CraftData } from '../sim/data.ts';
 import { newItem } from '../sim/item.ts';
-import { essenceFolders } from '../essence-folders.ts';
+import { essenceFolders, qualityFolders } from '../essence-folders.ts';
 import { shelf } from '../sim/shelf.ts';
 import { itemStats } from '../sim/stats.ts';
 
@@ -66,4 +66,11 @@ void nodeTest('every essence on the shelf stands in exactly one folder', () => {
   const names = shelf(data, 'Ring').find(group => group.name === 'Эссенции')!.list;
   const placed = essenceFolders(names).flatMap(folder => folder.rows.flat());
   assert.deepEqual([...placed].sort(), [...names].sort());
+});
+
+void nodeTest('every catalyst has a folder of its own meaning', () => {
+  const names = shelf(data, 'Ring').find(group => group.name === 'Качество')!.list;
+  const folders = qualityFolders(names);
+  assert.deepEqual(folders.flatMap(folder => folder.rows.flat()).sort(), [...names].sort());
+  assert.deepEqual(folders.find(folder => folder.name === 'Качество')!.rows.flat(), ['Vaal Catalysing Infuser']);
 });

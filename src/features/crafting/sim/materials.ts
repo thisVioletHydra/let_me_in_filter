@@ -2,7 +2,7 @@
 import consumables from '../data/craft-consumables.json' with { type: 'json' };
 import { fits, jewellery } from './data.ts';
 import type { CraftData } from './data.ts';
-import { catalysts, maxQuality, pick, remove, roll, room, side } from './item.ts';
+import { catalysts, maxQuality, pick, remove, roll, room, side, affixLimit } from './item.ts';
 import { applyVial, vialClasses } from './blood.ts';
 import { applyForge, bench, forgeItems, rawBloodstone, reforge } from './forge.ts';
 import { isBound } from './bound.ts';
@@ -81,7 +81,7 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
     if (age === 'Gnawed' && item.level > 64)
       return fail('Gnawed кости работают до уровня предмета 64.');
     let affix = side(omens, 'Necromancy', used);
-    const full = item.mods.length >= 6 || (affix !== undefined && !room(item, affix));
+    const full = item.mods.length >= affixLimit(item, 'p') + affixLimit(item, 's') || (affix !== undefined && !room(item, affix));
     if (full) {
       const removed = remove(item, random, mod => affix === undefined || mod.affix === affix);
       if (removed === undefined)

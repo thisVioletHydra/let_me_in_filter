@@ -1,5 +1,5 @@
-// The essences on the board stand in folders by what they give, the way the omens do. A row is one
-// essence with its tiers, weakest first.
+// Essences and quality currency stand on the board in folders by what they give, the way the omens do.
+// A row of essences is one essence with its tiers, weakest first.
 const meanings: [string, string[]][] = [
   ['Сопротивления', ['Insulation', 'Thawing', 'Grounding', 'Ruin']],
   ['Жизнь и мана', ['the Body', 'the Mind']],
@@ -24,4 +24,22 @@ export function essenceFolders(names: string[]): Folder[] {
 
   return [...meanings.map(([name, families]) => ({ name, rows: rows(families) })), { name: rest, rows: single.length > 0 ? [single] : [] }]
     .filter(folder => folder.rows.length > 0);
+}
+
+const qualities: [string, string[]][] = [
+  ['Жизнь и мана', ['Flesh Catalyst', 'Neural Catalyst']],
+  ['Защита', ['Carapace Catalyst']],
+  ['Атрибуты', ['Adaptive Catalyst']],
+  ['Стихии', ['Xoph\'s Catalyst', 'Tul\'s Catalyst', 'Esh\'s Catalyst']],
+  ['Физ. и хаос', ['Uul-Netol\'s Catalyst', 'Chayula\'s Catalyst']],
+  ['Атака и чары', ['Reaver Catalyst', 'Sibilant Catalyst', 'Skittering Catalyst']],
+  ['Союзники', ['Necrotic Catalyst']],
+];
+
+// The catalysts by what they strengthen; whetstones, scraps and infusers only add quality.
+export function qualityFolders(names: string[]): Folder[] {
+  const known = qualities.flatMap(([, list]) => list);
+
+  return [...qualities.map(([name, list]) => ({ name, rows: [list.filter(one => names.includes(one))] })), { name: 'Качество', rows: [names.filter(name => !known.includes(name))] }]
+    .filter(folder => folder.rows[0]!.length > 0);
 }

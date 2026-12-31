@@ -6,7 +6,7 @@
 // Before an orb of annulment or a bone is used: what it can do to this very item.
 import { computed } from 'vue';
 
-import { forgeItems, forgeRefusal, marksFor, modText, pool, vialClasses, vialRefusal } from './sim/index.ts';
+import { forgeItems, forgeRefusal, marksFor, modText, pool, vialClasses, vialRefusal, room } from './sim/index.ts';
 import type { CraftData, Item } from './sim/index.ts';
 
 const props = defineProps<{ data: CraftData, item: Item, held: string, omens: string[] }>();
@@ -26,7 +26,7 @@ const annulment = computed(() => {
 
 const bone = computed(() => {
   const affix = sideOf('Necromancy');
-  const free = (side: 'p' | 's') => props.item.mods.filter(mod => mod.affix === side).length < 3;
+  const free = (side: 'p' | 's') => room(props.item, side);
   const sides = (['p', 's'] as const).filter(side => (affix === undefined ? free(side) : side === affix));
   const options = sides.flatMap(side => pool(props.data, props.item, side, 0, true));
   if (options.length === 0 || props.item.rarity !== 'rare')

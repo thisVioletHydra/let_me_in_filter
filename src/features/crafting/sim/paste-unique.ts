@@ -76,7 +76,7 @@ export function parseUnique(data: CraftData, base: Base, lines: string[]): { ite
   const quality = Number(lines.map(line => /^Quality[^:]*:\s*\+(\d+)%/iu.exec(line)?.[1]).find(Boolean) ?? 0);
   const holes = lines.map(line => /^Sockets:\s*(.+)$/iu.exec(line)?.[1]).find(Boolean)?.trim().split(/\s+/u).length ?? 0;
   const level = Number(lines.map(line => /^Item Level:\s*(\d+)/iu.exec(line)?.[1]).find(Boolean) ?? 82);
-  const item: Item = { base, level, name, flavour: flavour.join('\n') || undefined, rarity: 'unique', mods, quality, catalyst: '', sockets: [], implicitRolls: implicits.rolls, enchant, corrupted: lines.includes('Corrupted') || undefined, mirrored: lines.includes('Mirrored') || undefined };
+  const item: Item = { base, level, name, flavour: flavour.join('\n') || undefined, rarity: 'unique', mods, quality, catalyst: '', sockets: [], implicitRolls: implicits.rolls, grant: implicits.grant(), enchant, corrupted: lines.includes('Corrupted') || undefined, mirrored: lines.includes('Mirrored') || undefined };
   item.sockets = sockets.filter(augment => effectIn(item, data.augments.find(entry => entry.name === augment)));
   while (item.sockets.length < holes)
     item.sockets.push(null);
