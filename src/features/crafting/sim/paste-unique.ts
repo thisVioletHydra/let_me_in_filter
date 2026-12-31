@@ -35,9 +35,9 @@ export function parseUnique(data: CraftData, base: Base, lines: string[]): { ite
   let enchant: string | undefined;
   let done = false;
   const augmentOf = (text: string): Augment | undefined => data.augments.find(augment => augment.effects.some(effect => shapeOf(effect.text) === shapeOf(text)));
-  const takeImplicit = implicitTaker(base);
+  const implicits = implicitTaker(base);
   const ownImplicit = (text: string, mark: string | undefined, kind: string) => {
-    const taken = takeImplicit(text);
+    const taken = implicits.take(text.replace(/(\d)\(-?[\d.]+-[\d.]+\)/gu, '$1'));
 
     return mark === 'implicit' || /Implicit/iu.test(kind) || (mark === undefined && taken);
   };
@@ -76,7 +76,7 @@ export function parseUnique(data: CraftData, base: Base, lines: string[]): { ite
   const quality = Number(lines.map(line => /^Quality[^:]*:\s*\+(\d+)%/iu.exec(line)?.[1]).find(Boolean) ?? 0);
   const holes = lines.map(line => /^Sockets:\s*(.+)$/iu.exec(line)?.[1]).find(Boolean)?.trim().split(/\s+/u).length ?? 0;
   const level = Number(lines.map(line => /^Item Level:\s*(\d+)/iu.exec(line)?.[1]).find(Boolean) ?? 82);
-  const item: Item = { base, level, name, flavour: flavour.join('\n') || undefined, rarity: 'unique', mods, quality, catalyst: '', sockets: [], enchant, corrupted: lines.includes('Corrupted') || undefined, mirrored: lines.includes('Mirrored') || undefined };
+  const item: Item = { base, level, name, flavour: flavour.join('\n') || undefined, rarity: 'unique', mods, quality, catalyst: '', sockets: [], implicitRolls: implicits.rolls, enchant, corrupted: lines.includes('Corrupted') || undefined, mirrored: lines.includes('Mirrored') || undefined };
   item.sockets = sockets.filter(augment => effectIn(item, data.augments.find(entry => entry.name === augment)));
   while (item.sockets.length < holes)
     item.sockets.push(null);

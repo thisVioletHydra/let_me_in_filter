@@ -172,7 +172,7 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
   let enchant: string | undefined;
   const seen = new Set<string>();
   const beforeBonded = all.some(line => line.bonded);
-  const takeImplicit = implicitTaker(base);
+  const implicits = implicitTaker(base);
   for (const line of all) {
     if (line.bonded) {
       skipped.push(line.text);
@@ -180,10 +180,10 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
     }
     // A marked line says itself what it is; an unmarked copy puts the implicit first.
     if (line.mark === 'implicit') {
-      takeImplicit(line.text);
+      implicits.take(line.text);
       continue;
     }
-    if (line.mark === '' && takeImplicit(line.text))
+    if (line.mark === '' && implicits.take(line.text))
       continue;
     if (line.mark === 'enchant') {
       enchant = line.text;
@@ -234,7 +234,7 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
   const count = (affix: 'p' | 's') => found.mods.filter(mod => mod.affix === affix).length;
   const magic = lines.some(line => /^Rarity:\s*Magic/iu.test(line)) && count('p') <= 1 && count('s') <= 1;
   const rarity = found.mods.length === 0 ? 'normal' : magic ? 'magic' : 'rare';
-  const item: Item = { base, level, rarity, mods: found.mods, quality: 0, catalyst: '', sockets: [...sockets], enchant, corrupted: lines.includes('Corrupted') || undefined, mirrored: lines.includes('Mirrored') || undefined, sanctified: lines.includes('Sanctified') || undefined };
+  const item: Item = { base, level, rarity, mods: found.mods, quality: 0, catalyst: '', sockets: [...sockets], implicitRolls: implicits.rolls, enchant, corrupted: lines.includes('Corrupted') || undefined, mirrored: lines.includes('Mirrored') || undefined, sanctified: lines.includes('Sanctified') || undefined };
   item.quality = Math.min(maxQuality(item), numberOf(/^Quality[^:]*:\s*\+(\d+)%/iu));
   // The copy shows every socket the item has, more than a fresh one would get.
   const holes = lines.map(line => /^Sockets:\s*(.+)$/iu.exec(line)?.[1]).find(Boolean)?.trim().split(/\s+/u).length ?? 0;

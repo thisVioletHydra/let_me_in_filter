@@ -33,7 +33,7 @@
               <p class="meta"><b class="rarity">{{ rarityNames[item.rarity] }}</b><b v-if="item.corrupted" class="corrupted"> · осквернён</b> · Item Level {{ item.level }}<template v-if="item.quality || item.catalyst"> · Quality <b>+{{ item.quality }}%</b> / {{ maxQuality(item) }}%</template><template v-if="item.catalyst"> · <span class="term" :data-peek="item.catalyst">{{ item.catalyst }}</span></template></p>
               <ItemStats :data="data" :item="item" />
               <p v-if="item.enchant" class="enchant">{{ item.enchant }}</p>
-              <p v-for="(line, index) in item.base.implicits" :key="line" class="implicit"><ModTerm :en="line" :ru="item.base.implicitsRu[index] || line" /></p>
+              <p v-for="(line, index) in item.base.implicits" :key="line" class="implicit"><ModTerm :en="implicitText(item, index)" :ru="implicitText(item, index, item.base.implicitsRu[index] || line)" /></p>
               <ItemSockets part="lines" :data="data" :item="item" :held="held" :sprite-for="icon" @put="(name, socket, keep) => use(name, keep, socket)" />
               <TransitionGroup name="line" tag="ul">
                 <li v-for="mod in ordered" :key="`${mod.affix}|${mod.group}|${mod.text}`" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted, blood: mod.blood, forge: mod.forge, vaal: mod.vaal, target: takesLine(held, item, mod) }" @click="pickSuffix($event, mod)">
@@ -97,7 +97,7 @@ import { ArrowLeft, ChevronDown, Trash2, Undo2 } from 'lucide-vue-next';
 import { computed, ref, shallowRef, watch, useTemplateRef } from 'vue';
 import { RouterLink } from 'vue-router';
 
-import { apply, bench, boneShelf, brick, choose, craftData, craftPresets, craftVersion, maxQuality, modText, newItem, reveal, shelf, socketNames } from './sim/index.ts';
+import { apply, bench, boneShelf, brick, choose, craftData, craftPresets, craftVersion, implicitText, maxQuality, modText, newItem, reveal, shelf, socketNames } from './sim/index.ts';
 import type { Base, Item, Preset } from './sim/index.ts';
 import { blueprint } from './blueprint.ts';
 import { marksOf, takesLine, useVialPick } from './vial-pick.ts';

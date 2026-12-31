@@ -120,14 +120,22 @@ export function isLabel(data: CraftData, line: string): boolean {
 }
 
 // The implicits of the base take one line each: a second line saying the same is an ordinary modifier.
-export function implicitTaker(base: Base): (text: string) => boolean {
-  const left = base.implicits.flatMap(entry => entry.split('\n')).map(shapeOf);
+// The number the line shows is the one the item rolled.
+const slot = /\((-?\d+(?:\.\d+)?)[—–-](-?\d+(?:\.\d+)?)\)|\d+(?:\.\d+)?/gu;
 
-  return (text) => {
-    const at = left.indexOf(shapeOf(text));
-    if (at !== -1)
-      left.splice(at, 1);
+export function implicitTaker(base: Base) {
+  const open = base.implicits.map(entry => ({ shape: shapeOf(entry), slots: [...entry.matchAll(slot)].map(found => found[1] !== undefined), taken: false }));
+  const rolls: (number[] | undefined)[] = base.implicits.map(() => undefined);
+  const take = (text: string): boolean => {
+    const at = open.findIndex(entry => entry.taken === false && entry.shape === shapeOf(text));
+    if (at === -1)
+      return false;
+    open[at]!.taken = true;
+    const values = [...text.matchAll(numbers)].map(found => Number(found[0]));
+    rolls[at] = values.filter((_, index) => open[at]!.slots[index]);
 
-    return at !== -1;
+    return true;
   };
+
+  return { take, rolls };
 }

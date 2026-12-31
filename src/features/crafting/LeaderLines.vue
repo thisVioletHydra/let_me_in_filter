@@ -3,7 +3,7 @@
 </template>
 
 <script setup lang="ts">
-// Leader lines of the drawing: from the item's picture to every property and socket of the card.
+// Leader lines of the drawing: along the properties, and from the item's picture to every socket of the card.
 // They run behind the words, along the margin and under the last line, so nothing is crossed out.
 import { getCurrentInstance, onBeforeUnmount, onMounted, ref } from 'vue';
 
@@ -36,10 +36,8 @@ function draw(): void {
   const ends: [number, number][] = [];
   const rows = [...card.querySelectorAll<HTMLElement>('li:not(.line-leave-active)')].map(row => Math.round(place(row, card).y + row.offsetHeight / 2));
   if (rows.length) {
-    // Level under the last line, however tall it is, so the leader never climbs back over the words.
-    const under = Math.max(...[...card.querySelectorAll<HTMLElement>('li:not(.line-leave-active)')].map(row => place(row, card).y + row.offsetHeight));
-    const foot = Math.round(Math.max(under + 8, cy + radius * .7));
-    parts.push(`M${margin} ${rows[0]}V${foot}H${Math.round(cx - radius * .7)}`);
+    // The spine joins the lines and ends at the last one: no tail into empty space.
+    parts.push(`M${margin} ${rows[0]}V${rows.at(-1)}`);
     for (const y of rows) {
       parts.push(`M${margin} ${y}h7`);
       ends.push([margin + 7, y]);

@@ -16,9 +16,10 @@
 
 <script setup lang="ts">
 // Small pictures of what a line was made with.
-import { Gem, Sparkle, TreeDeciduous } from 'lucide-vue-next';
+import { Gem, Sparkle } from 'lucide-vue-next';
 import { computed } from 'vue';
 
+import genesisArt from './assets/genesis-tree.webp';
 import HoverCard from './HoverCard.vue';
 import { genesisTree, originsOf } from './sim/index.ts';
 import type { Mod } from './sim/index.ts';
@@ -34,7 +35,7 @@ const stands: Record<string, { art?: string, note: string }> = {
 const entries = computed(() => originsOf(props.mod).map((name) => {
   const stand = stands[name];
 
-  return { name, note: stand?.note, art: props.spriteFor(stand?.art ?? name), icon: name === genesisTree ? TreeDeciduous : name === 'Crafted' ? Gem : Sparkle };
+  return { name, note: stand?.note, art: name === genesisTree ? genesisArt : props.spriteFor(stand?.art ?? name), icon: name === 'Crafted' ? Gem : Sparkle };
 }));
 </script>
 

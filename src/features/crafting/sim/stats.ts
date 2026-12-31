@@ -3,7 +3,7 @@
 import { effectIn } from './unique.ts';
 import { casterWeapons } from './data.ts';
 import type { CraftData } from './data.ts';
-import { modText, range } from './item.ts';
+import { modText, range, implicitText } from './item.ts';
 import type { Item } from './item.ts';
 
 type Damage = { type: 'Physical' | 'Fire' | 'Cold' | 'Lightning' | 'Chaos', min: number, max: number };
@@ -20,7 +20,7 @@ function lines(data: CraftData, item: Item): string[] {
     return effectIn(item, rune)?.text ?? [];
   });
 
-  return [...item.base.implicits.map(middle), ...item.mods.filter(mod => !mod.hidden).map(mod => modText(item, mod)), ...runes]
+  return [...item.base.implicits.map((_, index) => middle(implicitText(item, index))), ...item.mods.filter(mod => !mod.hidden).map(mod => modText(item, mod)), ...runes]
     .flatMap(text => text.split('\n'));
 }
 

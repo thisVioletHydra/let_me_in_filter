@@ -3,7 +3,7 @@
 import { armours, martial } from './data.ts';
 import type { CraftData } from './data.ts';
 import { pickWeighted } from './weights.ts';
-import { add, catalysts, make, modText, pick, pool, remove, roll, side } from './item.ts';
+import { add, catalysts, make, modText, pick, pool, remove, roll, side, rollImplicits } from './item.ts';
 import { socketLimit } from './gear.ts';
 import { markNew, markOld } from './origin.ts';
 import { divineBeyond } from './unique.ts';
@@ -134,6 +134,7 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
           mod.rolls = mod.rolls.map(value => Math.round(value * scale));
         }
       }
+      item.implicitRolls = rollImplicits(item.base, random);
       if (sanctify)
         item.sanctified = true;
 

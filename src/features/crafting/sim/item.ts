@@ -10,14 +10,26 @@ export type Mod = {
 export type Item = {
   base: Base, level: number, rarity: 'normal' | 'magic' | 'rare' | 'unique', mods: Mod[],
   quality: number, catalyst: string, sockets: (string | null)[], enchant?: string,
-  name?: string, flavour?: string, corrupted?: boolean, sanctified?: boolean, mirrored?: boolean, destroyed?: boolean,
+  name?: string, flavour?: string,
+  // The value each implicit of the base rolled; a line nobody read keeps its range.
+  implicitRolls?: (number[] | undefined)[], corrupted?: boolean, sanctified?: boolean, mirrored?: boolean, destroyed?: boolean,
 };
 export type Result = { item: Item, message: string, ok: boolean, used: string[] };
 export type Random = () => number;
 export const catalysts: Record<string, string[]> = consumables.catalysts;
 
-export function newItem(base: Base, level: number): Item {
-  return { base, level, rarity: 'normal', mods: [], quality: 0, catalyst: '', sockets: [] };
+export function newItem(base: Base, level: number, random: Random = Math.random): Item {
+  return { base, level, rarity: 'normal', mods: [], quality: 0, catalyst: '', sockets: [], implicitRolls: rollImplicits(base, random) };
+}
+
+export const rollImplicits = (base: Base, random: Random) => base.implicits.map(line => roll(line, random));
+
+// An implicit of the base as this very item has it.
+export function implicitText(item: Item, index: number, text = item.base.implicits[index]!): string {
+  const rolls = item.implicitRolls?.[index];
+  let at = 0;
+
+  return rolls ? text.replace(range, whole => String(rolls[at++] ?? whole)) : text;
 }
 
 export const pick = <T>(list: T[], random: Random): T => list[Math.floor(random() * list.length)]!;

@@ -5,7 +5,7 @@ import json from '../data/craft-sim.json' with { type: 'json' };
 import weights from '../data/craft-weights.json' with { type: 'json' };
 import type { CraftData } from '../sim/data.ts';
 import { apply } from '../sim/engine.ts';
-import { modText } from '../sim/item.ts';
+import { implicitText, modText, newItem } from '../sim/item.ts';
 import { parseItem } from '../sim/paste.ts';
 import type { Pasted } from '../sim/paste.ts';
 import { reveal } from '../sim/reveal.ts';
@@ -148,4 +148,10 @@ void nodeTest('a modifier that says the same as the implicit is kept, the kind a
   // A single such line is the implicit itself.
   const bare = parseItem(data, loop.replace('\n+8% to Chaos Resistance\n~', '\n~')) as Pasted;
   assert.equal(bare.item.mods.length, 4);
+});
+
+void nodeTest('an implicit shows the number of the pasted item and of a new one, not its range', () => {
+  const found = parseItem(data, `Ruby Ring\nItem Level: 80\n+23% to Fire Resistance`) as Pasted;
+  assert.equal(implicitText(found.item, 0), '+23% to Fire Resistance');
+  assert.equal(implicitText(newItem(found.item.base, 80, () => 0), 0), '+20% to Fire Resistance');
 });
