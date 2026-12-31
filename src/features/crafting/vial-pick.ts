@@ -1,8 +1,8 @@
 // A vial or a forgemark asks which modifier to give up: the line of the card answers.
 import type { Ref, ShallowRef } from 'vue';
 
-import { forgeItems, forgeRefusal, vialClasses, vialRefusal } from './sim/index.ts';
-import type { Item, Mod } from './sim/index.ts';
+import { forgeItems, forgeRefusal, marksFor, vialClasses, vialRefusal } from './sim/index.ts';
+import type { CraftData, Item, Mod } from './sim/index.ts';
 
 export function useVialPick(held: Ref<string>, item: ShallowRef<Item>, use: (name: string, keep: boolean, target: number) => void) {
   return (event: MouseEvent, mod: Mod): void => {
@@ -21,4 +21,12 @@ export function takesLine(held: string, item: Item, mod: Mod): boolean {
     return forgeRefusal(item, held) === undefined;
 
   return vialClasses[held] !== undefined && mod.affix === 's' && vialRefusal(item, held) === undefined;
+}
+
+// What the vial in hand can give this item: listed beside the vials, so nothing covers the card.
+export function marksOf(data: CraftData, item: Item, held: string): string[] {
+  if (vialClasses[held] === undefined || vialRefusal(item, held) !== undefined)
+    return [];
+
+  return marksFor(data, item.base, held).filter(mark => mark.level <= item.level).map(mark => mark.text.replaceAll('\n', ', '));
 }

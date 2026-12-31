@@ -68,7 +68,7 @@
           </div>
         </div>
 
-        <CurrencyBoard v-model:tab="tab" v-model:socket="socket" v-model:query="query" class="stash" :part="roomy ? 'main' : undefined" :shelves="tabs" :extra="bones" :cls="item.base.cls" :roomy="roomy" :held="held" :wanted="wanted" :sprite-for="icon"
+        <CurrencyBoard v-model:tab="tab" v-model:socket="socket" v-model:query="query" class="stash" :part="roomy ? 'main' : undefined" :marks="marksOf(data, item, held)" :shelves="tabs" :extra="bones" :cls="item.base.cls" :roomy="roomy" :held="held" :wanted="wanted" :sprite-for="icon"
           @take="select" @use="use" @hover="hovered = $event" />
 
         <div class="wing">
@@ -100,7 +100,7 @@ import { RouterLink } from 'vue-router';
 import { apply, bench, boneShelf, brick, choose, craftData, craftPresets, craftVersion, maxQuality, modText, newItem, reveal, shelf, socketNames } from './sim/index.ts';
 import type { Base, Item, Preset } from './sim/index.ts';
 import { blueprint } from './blueprint.ts';
-import { takesLine, useVialPick } from './vial-pick.ts';
+import { marksOf, takesLine, useVialPick } from './vial-pick.ts';
 import { purchaseLink } from '#features/farm/purchase-link.ts';
 import ModTerm from '#shared/components/ModTerm.vue';
 import Money from '#shared/components/Money.vue';
