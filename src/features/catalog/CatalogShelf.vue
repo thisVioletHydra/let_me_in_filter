@@ -36,6 +36,7 @@
     <button :aria-pressed="group === 'Алмаз суверена'" @click="emit('open', 'Алмаз суверена')"><img :src="diamondIcon" alt="" draggable="false">Алмаз суверена</button>
     <hr>
     <button :aria-pressed="group === 'Стратегии фарма'" @click="emit('open', 'Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
+    <button type="button" :aria-pressed="group === 'Новости'" @click="emit('open', 'Новости')"><Newspaper :size="18" /> Новости</button>
     <button type="button" :aria-pressed="group === 'Секреты PoE'" @click="emit('open', 'Секреты PoE')"><KeyRound :size="18" /> Секреты PoE</button>
     <button :aria-pressed="group === 'Получить 100 лвл'" @click="emit('open', 'Получить 100 лвл')"><Trophy :size="18" /> Получить 100 лвл</button>
     <hr>
@@ -59,7 +60,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue';
 
-import { Activity, BookText, Calculator, ChartNoAxesColumnIncreasing, CircleDot, Diamond, Droplets, Flame, Gem, Hammer, KeyRound, Layers, Shield, Sparkles, Trophy, WandSparkles } from 'lucide-vue-next';
+import { Activity, BookText, Calculator, ChartNoAxesColumnIncreasing, CircleDot, Diamond, Droplets, Flame, Gem, Hammer, KeyRound, Layers, Newspaper, Shield, Sparkles, Trophy, WandSparkles } from 'lucide-vue-next';
 import { english, switchLanguage } from '#i18n/locale.ts';
 
 import commit from 'virtual:studio-commit';

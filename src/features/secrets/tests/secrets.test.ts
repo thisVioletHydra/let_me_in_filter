@@ -25,8 +25,12 @@ test('verified routes have named rewards, bilingual instructions, linked evidenc
   for (const entry of secrets) {
     assert.match(entry.id, /^[a-z0-9-]+$/u);
     assert.ok(entry.summary.ru && entry.summary.en);
-    assert.ok(entry.seconds >= 0 && entry.seconds < 343);
-    assert.equal(new URL(chapterUrl(entry.seconds)).searchParams.get('t'), entry.seconds + 's');
+    if (entry.seconds === undefined) {
+      assert.ok(entry.checked);
+    } else {
+      assert.ok(entry.seconds >= 0 && entry.seconds < 343);
+      assert.equal(new URL(chapterUrl(entry.seconds)).searchParams.get('t'), entry.seconds + 's');
+    }
 
     for (const source of entry.sources)
       assert.equal(new URL(source.url).protocol, 'https:');

@@ -8,7 +8,8 @@ import fsPromises from 'node:fs/promises';
 
 const site = 'https://thisviolethydra.github.io/let_me_in_filter/';
 const sections = {
-  'Секреты PoE': 'Скрытые рецепты и обмены уникальных предметов Path of Exile 2: пошаговые маршруты, источники и нерешённые загадки.',
+  'Новости': 'Новости и расследования Path of Exile 2: официальные сообщения, зацепки и неподтверждённые версии.',
+  'Секреты PoE': 'Скрытые рецепты и обмены уникальных предметов Path of Exile 2: пошаговые маршруты и подтверждённые истории.',
   'Стоимость билда': 'Составьте список покупок экипировки PoE 2 по экспорту PoB и оцените стоимость по снимку цен poe.ninja.',
   'Все предметы': 'Настройте лут-фильтр Path of Exile 2 по ценам poe.ninja. Найдите предмет, выберите подсветку и скачайте фильтр для игры.',
   'Главная': 'Обзор инструментов Loot Studio для Path of Exile 2. Выберите раздел для настройки фильтра, крафта или фарма.',
@@ -98,7 +99,8 @@ function catalog(): Map<string, Entry> {
 
 // Те же адреса под /en/. Названия и описания разделов по-английски, предметы и так английские.
 const englishSections: Record<string, [string, string]> = {
-  'Секреты PoE': ['PoE 2 secrets', 'Hidden unique item exchanges in Path of Exile 2, with step-by-step routes, sources and unresolved mysteries.'],
+  'Новости': ['PoE 2 news', 'Path of Exile 2 news, investigations, official statements and unverified theories.'],
+  'Секреты PoE': ['PoE 2 secrets', 'Hidden unique item exchanges in Path of Exile 2, with step-by-step routes and confirmed stories.'],
   'Стоимость билда': ['PoE 2 build cost', 'Create a shopping list from a PoB 2 export and estimate its cost with poe.ninja prices.'],
   'Все предметы': ['PoE 2 loot filter', 'A Path of Exile 2 loot filter tiered by poe.ninja prices. Find an item, set its highlight and download the filter.'],
   'Главная': ['Loot Studio for PoE 2', 'Loot filter, prices, crafting, tablets, gems and farming strategies for Path of Exile 2.'],

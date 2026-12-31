@@ -14,6 +14,7 @@ function letter(char: string): string {
 
 // Разделы и подразделы называются в адресе по-английски. У нового раздела добавь имя сюда.
 const english: Record<string, string> = {
+  'Новости': 'news',
   'Секреты PoE': 'secrets',
   'Стоимость билда': 'build-cost',
   'Главная': 'home',

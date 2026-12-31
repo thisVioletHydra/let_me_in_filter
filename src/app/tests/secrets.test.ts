@@ -66,17 +66,75 @@ test('English card links open the right chapter, distinguish mysteries and never
     assert.match(await annotation.innerText(), /Arced Blade/u);
     await page.keyboard.press('Escape');
     await annotation.waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('[data-secret="echo-of-kalandra"]').count(), 0);
+    await page.goto(server.resolvedUrls!.local[0]! + 'en/secrets/echo-of-kalandra');
+    await page.waitForURL(/\/en\/news\/echo-of-kalandra\/?$/u);
+    const echo = page.locator('[data-secret="echo-of-kalandra"]');
+    await echo.locator('.news-status').waitFor();
+    assert.match(await echo.innerText(), /Officially disabled/u);
+    assert.equal(await echo.getByRole('checkbox').count(), 0);
     const leads = page.locator('section[aria-labelledby="secrets-leads"]');
     assert.equal(await leads.locator('input[type="checkbox"]').count(), 0);
-    assert.ok(await leads.locator('details').count() >= 3);
-    const echo = leads.locator('[data-secret="echo-of-kalandra"]');
-    await echo.locator('summary').click();
-    await page.waitForFunction(() => {
-      const art = document.querySelector<HTMLImageElement>('[data-secret="echo-of-kalandra"] img');
+    assert.equal(await leads.locator('details').count(), 5);
+    assert.equal(await leads.locator('[data-secret="eye-of-the-dreamer"]').getByRole('link', { name: /In the video/u }).count(), 0);
+  } finally {
+    await context.close();
+  }
+});
 
-      return Boolean(art?.complete && art.naturalWidth > 0);
+test('desktop secret index opens collapsed cards, remains sticky and follows manual scrolling', async () => {
+  const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'ru-RU', reducedMotion: 'reduce', serviceWorkers: 'block' });
+  try {
+    const page = await context.newPage();
+    await page.goto(server.resolvedUrls!.local[0]! + 'secrets');
+    const nav = page.getByRole('navigation', { name: 'Навигация по секретам' });
+    const makoto = nav.locator('[data-nav="makoto"]');
+    await makoto.focus();
+    await page.keyboard.press('Enter');
+    const sword = page.locator('[data-secret="makoto"]');
+    await sword.getByRole('checkbox').waitFor();
+    await page.waitForFunction(() => document.querySelector('[data-nav="makoto"]')?.getAttribute('aria-current') === 'location');
+    assert.ok(await sword.evaluate(node => node.getBoundingClientRect().top >= document.querySelector('.secrets')!.getBoundingClientRect().top - 2));
+    await sword.getByRole('checkbox').check();
+    const last = nav.locator('[data-nav="prospero"]');
+    await last.click();
+    await page.waitForFunction(() => document.querySelector<HTMLDetailsElement>('[data-secret="prospero"]')?.open === true);
+    assert.equal(await last.getAttribute('aria-current'), 'location');
+    assert.ok(await nav.evaluate(node => {
+      const rect = node.getBoundingClientRect();
+      const scroll = document.querySelector('.secrets')!.getBoundingClientRect();
+
+      return rect.top >= scroll.top - 2 && rect.bottom <= scroll.bottom + 2;
+    }));
+    await page.locator('.secrets').evaluate(node => node.scrollTo({ top: 0, behavior: 'instant' }));
+    await page.waitForFunction(() => document.querySelector('[data-nav="the-taming"]')?.getAttribute('aria-current') === 'location');
+    assert.ok(await sword.getByRole('checkbox').isChecked());
+  } finally {
+    await context.close();
+  }
+});
+
+test('390px secret selector jumps to cards without taking article width or trapping scrolling', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'en-US', reducedMotion: 'reduce', serviceWorkers: 'block' });
+  try {
+    const page = await context.newPage();
+    await page.goto(server.resolvedUrls!.local[0]! + 'en/secrets');
+    const picker = page.getByLabel('Jump to a secret');
+    await picker.selectOption('prospero');
+    const last = page.locator('[data-secret="prospero"]');
+    await page.waitForFunction(() => {
+      const card = document.querySelector<HTMLDetailsElement>('[data-secret="prospero"]');
+      const nav = document.querySelector('.secret-nav');
+
+      return card?.open && !!nav && card.getBoundingClientRect().top < innerHeight && card.getBoundingClientRect().bottom > nav.getBoundingClientRect().bottom;
     });
-    assert.equal(await echo.getByRole('checkbox').count(), 0);
+    assert.equal(await picker.inputValue(), 'prospero');
+    assert.ok(await last.isVisible());
+    await picker.selectOption('makoto');
+    await page.locator('[data-secret="makoto"]').getByRole('checkbox').waitFor();
+    assert.equal(await picker.inputValue(), 'makoto');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    assert.ok(await page.locator('.secret-content').evaluate(node => node.getBoundingClientRect().width >= 340));
   } finally {
     await context.close();
   }
