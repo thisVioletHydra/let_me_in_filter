@@ -200,5 +200,14 @@ const texts = Object.fromEntries(augments.map(entry => [entry.name, {
   lines: entry.effects.filter(effect => effect.text).map(effect => ({ on: effect.on, en: effect.text, ru: effect.ru ?? effect.text })),
 }]));
 await fsPromises.writeFile('src/features/crafting/data/augment-texts.json', `${JSON.stringify({ ...texts, ...leagueTexts })}\n`);
-await fsPromises.writeFile('src/features/crafting/data/craft-sim.json', `${JSON.stringify({ checked, bases, mods: pool, essences, augments, vials: league, bloodmarks, grown })}\n`);
+// The export has a placeholder and slips of its own in a few lines. tests/craft-texts.test.ts lets no code through.
+const mended: [string, string][] = [
+  ['Legacy of Legacy of &lt;Utility Flask&gt;', "Grants one random Mage's Legacy: a permanent flask buff out of 14, as on Mageblood"],
+  ['Наследие - Legacy of &lt;Utility Flask&gt;', 'Даёт одно случайное Наследие мага: постоянный эффект флакона, один из 14, как на поясе Mageblood'],
+  ['Критические удары]', 'Критические удары'],
+  ['Спасени от молнии', 'Спасение от молнии'],
+  ['Выхывает срабатывание', 'Вызывает срабатывание'],
+];
+const made = JSON.stringify({ checked, bases, mods: pool, essences, augments, vials: league, bloodmarks, grown });
+await fsPromises.writeFile('src/features/crafting/data/craft-sim.json', `${mended.reduce((text, [from, to]) => text.replaceAll(from, to), made)}\n`);
 console.log(`${bases.length} bases, ${pool.length} mods, ${essences.length} essences, ${augments.length} augments`);

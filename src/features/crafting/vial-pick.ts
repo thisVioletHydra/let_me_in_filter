@@ -24,9 +24,11 @@ export function takesLine(held: string, item: Item, mod: Mod): boolean {
 }
 
 // What the vial in hand can give this item: listed beside the vials, so nothing covers the card.
-export function marksOf(data: CraftData, item: Item, held: string): string[] {
+export function marksOf(data: CraftData, item: Item, held: string): { en: string, ru: string }[] {
   if (vialClasses[held] === undefined || vialRefusal(item, held) !== undefined)
     return [];
 
-  return marksFor(data, item.base, held).filter(mark => mark.level <= item.level).map(mark => mark.text.replaceAll('\n', ', '));
+  const line = (text: string) => text.replaceAll('\n', ', ');
+
+  return marksFor(data, item.base, held).filter(mark => mark.level <= item.level).map(mark => ({ en: line(mark.text), ru: line(mark.ru ?? '') }));
 }

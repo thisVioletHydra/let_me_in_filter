@@ -20,7 +20,10 @@
       </div>
     </div>
     <!-- Under the vials while one is in hand: all its marks in sight, the card stays clear. -->
-    <ul v-if="marks?.length" class="marks"><li v-for="line in marks" :key="line">{{ line }}</li></ul>
+    <div v-if="marks?.length" class="marks">
+      <p>Флакон случайно даст одно из этих свойств: {{ marks.length }}</p>
+      <ul><li v-for="line in marks" :key="line.en">{{ line.en }}<small v-if="line.ru">{{ line.ru }}</small></li></ul>
+    </div>
   </div>
 </template>
 
@@ -34,7 +37,7 @@ import { slideTab as vSlideTab } from './slide-tab.ts';
 import type { Shelf } from './sim/index.ts';
 
 
-const props = defineProps<{ marks?: string[], part?: 'main' | 'sockets', cls: string, shelves: Shelf[], extra: Shelf, roomy: boolean, held: string, wanted: string[], spriteFor: (name: string) => string | undefined }>();
+const props = defineProps<{ marks?: { en: string, ru: string }[], part?: 'main' | 'sockets', cls: string, shelves: Shelf[], extra: Shelf, roomy: boolean, held: string, wanted: string[], spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ take: [name: string], use: [name: string], hover: [name: string] }>();
 const tab = defineModel<string>('tab', { required: true });
 const query = defineModel<string>('query', { required: true });
@@ -135,8 +138,13 @@ p { margin: 0; color: var(--muted); font-size: 12px; }
 .roomy .icons:last-child .grid { min-height: 74px; align-content: start; }
 /* The league's currency stands three in a row, as in the game's exchange. */
 .board .section[data-group="Кровь и железо"] .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.marks { flex: none; margin: 0; padding: 6px 10px; border: 1px solid var(--line-hover); border-radius: 10px; background: #0b0e1af5; color: #ff8a98; list-style: none; font-size: 12.5px; line-height: 1.3; }
-.marks li + li { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--stroke); }
+.marks { flex: none; max-height: 60dvh; overflow: auto; padding: 6px 10px; border: 1px solid var(--line-hover); border-radius: 10px; background: #0b0e1af5; font-size: 12.5px; line-height: 1.3; scrollbar-width: thin; }
+.marks p { margin: 0 0 4px; color: var(--text); font-weight: 700; font-size: 12.5px; }
+.marks ul { margin: 0; padding: 0; color: #ff8a98; list-style: none; }
+.marks li { padding-top: 4px; margin-top: 4px; border-top: 1px solid var(--stroke); }
+/* Hover is off while the vial is in hand, so the translation stands in sight; the English site needs none. */
+.marks small { display: block; color: var(--muted); font-size: 11.5px; }
+:global(html[lang="en"] .marks small) { display: none; }
 /* The vials take only their own height then, and the list follows right after them. */
 .board.marked:not(.roomy) .grid { height: auto; max-height: clamp(130px, 100dvh - 440px, 420px); padding-bottom: 0; mask-image: none; }
 .board.marked.roomy .named { flex: 0 1 auto; }
