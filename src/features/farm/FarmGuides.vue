@@ -37,10 +37,11 @@
       </template>
       <div v-else class="reader" :style="{ '--tone': mechanic.color }">
         <div class="hero-wrap">
-        <div class="hero">
+        <div class="hero" :class="{ overview: !guide }">
           <img :class="{ icon: icons.has(mechanic.art) }" :src="art(mechanic.art)" alt="" draggable="false">
-          <div><small>{{ guide ? 'МАРШРУТ · ' + routeNumber : 'ВЫБОР МАРШРУТА' }}</small>
-            <h2>{{ guide?.title ?? mechanic.name + ': выбери маршрут' }}</h2>
+          <div><small v-if="guide">{{ 'МАРШРУТ · ' + routeNumber }}</small>
+            <h2>{{ guide?.title ?? 'Как проходит механика' }}</h2>
+            <button v-if="!guide" class="jump-routes" type="button" @click="jumpToRoutes">К маршрутам <ArrowDown :size="15" aria-hidden="true" /></button>
             <template v-if="guide">
               <ItemText :text="guide.goal" v-bind="links" />
               <p class="income-line">
@@ -55,6 +56,8 @@
         </div>
         <ResearchRing v-if="guide" :key="'research' + route" details :research="researchOf(mechanic.id + '/' + guide.title)" />
         <template v-if="!guide">
+          <MechanicHowTo :id="mechanic.id" />
+          <h2 ref="routesTitle" class="routes-title" tabindex="-1">Маршруты фарма</h2>
           <details class="sustain">
             <summary><Repeat :size="18" />Как сустейнить</summary>
             <CrystalPlanner v-if="mechanic.id === 'vaal'" part="sustain" :league="market?.league" />
@@ -122,7 +125,7 @@
 import type { ExchangeRates } from '#market/economy.ts';
 import type { Market } from '#market/snapshot.ts';
 
-import { ChevronRight, Repeat } from 'lucide-vue-next';
+import { ArrowDown, ChevronRight, Repeat } from 'lucide-vue-next';
 import { english } from '#i18n/locale.ts';
 import { registerPhrases } from '#i18n/translate-dom.ts';
 import { computed, ref, useTemplateRef, watch } from 'vue';
@@ -135,6 +138,7 @@ import FarmCycle from './FarmCycle.vue';
 import FarmRating from './FarmRating.vue';
 import FarmMethod from './FarmMethod.vue';
 import FarmNotes from './FarmNotes.vue';
+import MechanicHowTo from './MechanicHowTo.vue';
 import AtlasNodes from './AtlasNodes.vue';
 import AuthorRuns from './AuthorRuns.vue';
 import ConquerGuide from './ConquerGuide.vue';
@@ -164,6 +168,12 @@ const props = defineProps<{
 const emit = defineEmits<{ back: [], open: [name: string] }>();
 const route = defineModel<string>({ required: true });
 const view = useTemplateRef('view');
+const routesTitle = useTemplateRef('routesTitle');
+
+function jumpToRoutes(): void {
+  routesTitle.value?.focus({ preventScroll: true });
+  routesTitle.value?.scrollIntoView({ block: 'start' });
+}
 const order = ref<'default' | 'difficulty' | 'budget' | 'income'>('default');
 const count = strategies.reduce((total, m) => total + m.guides.length, 0);
 const hasMeasuredIncome = strategies.some(mechanic => mechanic.guides.some(guide => incomeOf(guide) !== undefined));

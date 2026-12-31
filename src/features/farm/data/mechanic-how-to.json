@@ -1,0 +1,941 @@
+{
+  "vaal": {
+    "steps": [
+      {
+        "ru": "Открой Fate of the Vaal через древние маяки кампании. На Атласе ищи Lira Vaal или поставь Temple Tablet. Активируй маяки и собирай кристаллы.",
+        "en": "Unlock Fate of the Vaal through ancient campaign beacons. On the Atlas find Lira Vaal or use a Temple Tablet. Activate beacons and collect crystals."
+      },
+      {
+        "ru": "Потрать шесть кристаллов в Temple Console. Соедини вход, проходы и нужные комнаты непрерывной дорогой.",
+        "en": "Spend six crystals at the Temple Console. Connect the entrance, paths and target rooms."
+      },
+      {
+        "ru": "Пройди храм, убей охрану комнат, используй станки или забери доступные переносимые награды.",
+        "en": "Clear temple rooms, use their crafting stations or collect portable rewards when available."
+      },
+      {
+        "ru": "Для Atziri убей Royal Architect в храме уровня 75+, поставь Royal Access Chamber и пройди к Atziri’s Chamber. После победы используй медальон для сокровищницы.",
+        "en": "For Atziri, defeat the Royal Architect in a level 75+ temple, place the Royal Access Chamber and reach Atziri’s Chamber. After winning, use the medallion for the vault."
+      },
+      {
+        "ru": "Собери новые кристаллы и перестрой храм под босса или комнаты III–IV.",
+        "en": "Collect more crystals and rebuild for the boss or tier III–IV rooms."
+      }
+    ],
+    "tips": [
+      {
+        "ru": "Сначала сделай центральный проход, потом добавляй специализированные ветки.",
+        "en": "Build a central path before adding specialised branches."
+      },
+      {
+        "ru": "Доступные Restricted Rooms исчезают после выхода: Royal Access и Atziri проходи в одном заходе.",
+        "en": "Accessible Restricted Rooms disappear on exit; clear Royal Access and Atziri in the same visit."
+      },
+      {
+        "ru": "Transcendent Progress открывает уровень IV, но не улучшает комнаты автоматически.",
+        "en": "Transcendent Progress unlocks tier IV but does not upgrade rooms automatically."
+      },
+      {
+        "ru": "Уровень храма зависит от уровней карт, где собраны кристаллы. Для Atziri не смешивай их с низкими тирами.",
+        "en": "Temple level depends on the areas where crystals were collected. Avoid mixing low-tier maps when targeting Atziri."
+      }
+    ],
+    "sources": [
+      {
+        "title": "PoE2DB · Version 0.5.0",
+        "url": "https://poe2db.tw/us/Version_0.5.0"
+      },
+      {
+        "title": "PoE2DB · Atziris Temple",
+        "url": "https://poe2db.tw/us/Atziris_Temple"
+      },
+      {
+        "title": "PoE2DB · Fate of the Vaal",
+        "url": "https://poe2db.tw/us/Fate_of_the_Vaal"
+      },
+      {
+        "title": "Reddit · 30.12.2026",
+        "url": "https://www.reddit.com/r/PathOfExile2/comments/1ywmfpr/ethical_guide_to_temple_farming_updated_for_10/"
+      }
+    ]
+  },
+  "expedition": {
+    "steps": [
+      {
+        "ru": "Найди раскопки или добавь Expedition Tablet. Для островов начни The Grand Expedition у Farrow в Ziggurat Refuge, затем пройди цепочку через Ruins of Kingsmarch.",
+        "en": "Find a dig site or use an Expedition Tablet. For islands start The Grand Expedition with Farrow at Ziggurat Refuge and follow the quest through Ruins of Kingsmarch."
+      },
+      {
+        "ru": "Осмотри метки сундуков, рунических монстров и Verisium Remnants. Расставь взрывчатку в нужном порядке.",
+        "en": "Scout chest markers, Runic monsters and Verisium Remnants. Place explosives in your intended order."
+      },
+      {
+        "ru": "Подорви цепочку, зачисти врагов и открой выкопанные сундуки. Если найден Remnant, выбери рецепт и убей его волны.",
+        "en": "Detonate the chain, clear enemies and open excavated chests. If there is a Remnant, choose a recipe and defeat its waves."
+      },
+      {
+        "ru": "Собирай Expedition Logbook с рунических монстров. У пройденной прибрежной карты на Атласе найди кораблик Uncharted Waters, изучи слухи и используй журнал. Grand Expedition — целая карта с Waystone.",
+        "en": "Collect Expedition Logbooks from Runic monsters. At a completed coastal map, find the Uncharted Waters boat on the Atlas, check rumours and use a logbook. Grand Expedition is a full Waystone map."
+      }
+    ],
+    "tips": [
+      {
+        "ru": "Sown Seeds увеличивает шанс журнала на 50% за каждый рунический модификатор монстра, но не гарантирует его.",
+        "en": "Sown Seeds increases the logbook drop chance by 50% per Runic monster modifier, without guaranteeing a drop."
+      },
+      {
+        "ru": "Полезные останки взрывай раньше: перенесённые рунические свойства действуют на последующие цели. Не выбирай вариант Double or Nothing, отключающий перенос.",
+        "en": "Detonate useful remnants early: inherited runic modifiers affect later targets. Avoid the Double or Nothing choice that disables transfer."
+      },
+      {
+        "ru": "The Quest Continues добавляет до трёх свойств Grand Expedition и +1 к уровню области.",
+        "en": "The Quest Continues allows up to three additional Grand Expedition modifiers and +1 area level."
+      },
+      {
+        "ru": "В 1.0.1 исправили Trapped Azmeri Spirits на Prairie Grand Expedition. Старые маршруты на этом баге неактуальны.",
+        "en": "Patch 1.0.1 fixed Trapped Azmeri Spirits in Prairie Grand Expedition. Old routes based on that bug are obsolete."
+      }
+    ],
+    "sources": [
+      {
+        "title": "PoE2DB · Expedition",
+        "url": "https://poe2db.tw/us/Expedition"
+      },
+      {
+        "title": "PoE2DB · The Grand Expedition",
+        "url": "https://poe2db.tw/us/The_Grand_Expedition"
+      },
+      {
+        "title": "PoE2DB · Verisium Remnant",
+        "url": "https://poe2db.tw/us/Verisium_Remnant"
+      },
+      {
+        "title": "PoE2DB · Grand Expedition",
+        "url": "https://poe2db.tw/us/Grand_Expedition"
+      },
+      {
+        "title": "PoE2DB · Version 1.0.1",
+        "url": "https://poe2db.tw/us/Version_1.0.1"
+      }
+    ]
+  },
+  "abyss": {
+    "steps": [
+      {
+        "ru": "Найди Бездну на Атласе или поставь Abyss Tablet. Для цепочки боссов пройди Abyssal Power от Lurking Creature до Well of Souls и закрой три раны.",
+        "en": "Find an Abyss on the Atlas or use an Abyss Tablet. For boss progression, follow Abyssal Power from the Lurking Creature to the Well of Souls and close the three wounds."
+      },
+      {
+        "ru": "Иди вдоль трещин, убивай ослабленных врагов. Когда ветви закроются у ямы, отбей волны и проверь награду Abyssal Trove.",
+        "en": "Follow the fissures and kill weakened enemies. Once branches close at the pit, clear the waves and check the Abyssal Trove."
+      },
+      {
+        "ru": "Последняя Бездна может открыть Abyssal Depths вместо тайника. Спустись без ключа, убей финального редкого монстра и открой ларцы; на высоком уровне возможны боссы.",
+        "en": "The final Abyss can open Abyssal Depths instead of a trove. Enter without a key, defeat the final rare and unlock coffers; bosses may appear at high levels."
+      },
+      {
+        "ru": "Забирай кости и омены для Desecrated Modifiers. Kulemak’s Invitation открывает отдельного босса Vessel of Kulemak в Well of Souls; приглашение можно продать.",
+        "en": "Collect bones and Omens for Desecrated Modifiers. Kulemak’s Invitation unlocks the separate Vessel of Kulemak boss in the Well of Souls or can be sold."
+      }
+    ],
+    "tips": [
+      {
+        "ru": "Balance of Power выбирает фракцию Amanamu / Kurgal / Ulaman только для Бездны без трещин.",
+        "en": "Balance of Power selects Amanamu / Kurgal / Ulaman only for non-fissure Abysses."
+      },
+      {
+        "ru": "С 1.0 Amanamu’s Void не гарантирует омен. На шанс оменов влияет количество предметов (quantity), не путай с rarity.",
+        "en": "Since 1.0 Amanamu’s Void no longer guarantees an Omen. Omen drops scale with item quantity, not item rarity."
+      },
+      {
+        "ru": "Armaments of Evil в 1.0.1 предлагает три варианта: редкий предмет Tier 5 с одним Desecrated Modifier, шанс 10% на два или максимум гнёзд. Это не бонус к оменам.",
+        "en": "In 1.0.1 Armaments of Evil offers Tier 5 rares with one Desecrated Modifier, a 10% chance of two, or maximum sockets. This is not an Omen bonus."
+      },
+      {
+        "ru": "Повышенный шанс Abyssal Depths на табличках — не гарантированный вход. Сравни добычу и время глубин с обычным проходом.",
+        "en": "Increased Abyssal Depths chance on tablets is not a guaranteed entry. Compare Depths loot and time against regular clears."
+      }
+    ],
+    "sources": [
+      {
+        "title": "PoE2DB · Abyss",
+        "url": "https://poe2db.tw/us/Abyss"
+      },
+      {
+        "title": "PoE2DB · Abyssal Depths",
+        "url": "https://poe2db.tw/us/Abyssal_Depths"
+      },
+      {
+        "title": "PoE2DB · Abyssal Power",
+        "url": "https://poe2db.tw/us/Abyssal_Power"
+      },
+      {
+        "title": "PoE2DB · Kulemaks Invitation",
+        "url": "https://poe2db.tw/us/Kulemaks_Invitation"
+      },
+      {
+        "title": "PoE2DB · Version 1.0.0",
+        "url": "https://poe2db.tw/us/Version_1.0.0"
+      },
+      {
+        "title": "PoE2DB · Version 1.0.1",
+        "url": "https://poe2db.tw/us/Version_1.0.1"
+      }
+    ]
+  },
+  "ritual": {
+    "steps": [
+      {
+        "ru": "Ищи Ritual на Атласе или добавь Ritual Tablet. После первой встречи открой Caer Tarth и поговори с Aoife.",
+        "en": "Find Ritual on the Atlas or use a Ritual Tablet. After the first encounter, unlock Caer Tarth and talk to Aoife."
+      },
+      {
+        "ru": "Убей врагов вокруг алтаря, активируй его и добей воскресших в круге, чтобы получить Tribute.",
+        "en": "Kill enemies around the altar, activate it and kill the revived monsters inside the circle to earn Tribute."
+      },
+      {
+        "ru": "Следуй за следом к остальным алтарям. Закончи все: поздние алтари возрождают и предыдущих врагов; некоторые награды открываются только после нескольких встреч.",
+        "en": "Follow the trail to the remaining altars. Clear them all: later altars revive earlier enemies and some rewards unlock after several rituals."
+      },
+      {
+        "ru": "Открой Show Ritual Rewards → Favours. Купи нужное, дорогой предмет отложи через Defer Item(s), затем при запасе дани обнови витрину (Reroll Rewards).",
+        "en": "Open Show Ritual Rewards → Favours. Buy rewards, defer expensive ones via Defer Item(s), then reroll if you have Tribute left."
+      },
+      {
+        "ru": "Отдай остаток дани Королю (Offer Tribute to the King). Полная шкала даёт An Audience with the King → Crux of Nothingness → Head of the King → Rite of the Nameless в Caer Tarth.",
+        "en": "Offer spare Tribute to the King. Fill the bar for An Audience with the King → Crux of Nothingness → Head of the King → Rite of the Nameless at Caer Tarth."
+      }
+    ],
+    "tips": [
+      {
+        "ru": "Витрина не ставит игру на паузу: сначала зачисти окрестности.",
+        "en": "The reward window does not pause the game; clear nearby threats first."
+      },
+      {
+        "ru": "Отложенный предмет может вернуться не на следующей карте. Следи за предупреждением о последнем появлении и оставляй дань на отсрочку перед обновлением.",
+        "en": "Deferred items may not return on the next map. Watch the last-appearance warning and reserve Tribute before rerolling."
+      },
+      {
+        "ru": "Royal Lenience разрешает отсрочку за дань, уже отданную Королю, но её расход на 500% больше.",
+        "en": "Royal Lenience lets you defer using tribute already offered to the King, consuming 500% more Offered Tribute."
+      },
+      {
+        "ru": "Rite of the Nameless — цепочка из пяти карт; Ongoing Chants добавляет шестую. В 1.0 четыре старых Chaotic Omens удалены.",
+        "en": "Rite of the Nameless is a five-map chain; Ongoing Chants adds a sixth. Four old Chaotic Omens were removed in 1.0."
+      }
+    ],
+    "sources": [
+      {
+        "title": "PoE2DB · Ritual",
+        "url": "https://poe2db.tw/us/Ritual"
+      },
+      {
+        "title": "Mobalytics · Ritual",
+        "url": "https://mobalytics.gg/poe-2/guides/ritual"
+      },
+      {
+        "title": "All Things How · Deferral",
+        "url": "https://allthings.how/path-of-exile-2-ritual-atlas-tree-farming/"
+      },
+      {
+        "title": "PoE2DB · Version 1.0.0",
+        "url": "https://poe2db.tw/us/Version_1.0.0"
+      }
+    ]
+  },
+  "breach": {
+    "steps": [
+      {
+        "ru": "Ищи фиолетовую руку Breach на Атласе или добавь Breach Tablet. Для прогрессии найди Monastery of the Keepers.",
+        "en": "Find the purple Breach hand on the Atlas or use a Breach Tablet. For progression, find Monastery of the Keepers."
+      },
+      {
+        "ru": "В Unstable Breach коснись руки и убивай врагов внутри растущего круга: убийства продлевают таймер. После стабилизации вернись к центру и убей сильных врагов.",
+        "en": "Touch the hand in an Unstable Breach and kill enemies inside the expanding ring to extend the timer. Return to the centre after stabilisation and kill the stronger enemies."
+      },
+      {
+        "ru": "В Breach Hive возьми благословение Chayula, прожги стены к ядру и защищай Ailith от волн. Если она погибнет, улей останется.",
+        "en": "In a Breach Hive, take Chayula’s blessing, burn through walls to the core and defend Ailith against waves. If she dies, the Hive remains."
+      },
+      {
+        "ru": "Собирай Breach Splinters и Wombgifts. В Genesis Tree при монастыре трать Hiveblood на дары: Lavish — валюта и катализаторы; Ornate — амулеты; Signet — кольца; Banded — пояса.",
+        "en": "Collect Breach Splinters and Wombgifts. Spend Hiveblood at the monastery’s Genesis Tree: Lavish for currency and Catalysts, Ornate for amulets, Signet for rings, Banded for belts."
+      },
+      {
+        "ru": "Объедини 300 Breach Splinters в инвентаре в Revelatory Wombgift и вырасти Breachstone. Раскрой Stronghold на Атласе, пройди Hive Colony и убей Tul и Esh ради Breachlord Sac. Он открывает Twisted Domain у The Dreamer.",
+        "en": "Combine 300 Breach Splinters in your inventory into a Revelatory Wombgift and grow a Breachstone. Reveal the Stronghold on the Atlas, clear its Hive Colony and defeat Tul and Esh for a Breachlord Sac. Use it at The Dreamer to enter the Twisted Domain."
+      }
+    ],
+    "tips": [
+      {
+        "ru": "Для растущего круга удобнее открытые карты. Касайся Clasped Hands по пути и подбирай добычу после закрытия.",
+        "en": "Open maps suit expanding Breaches. Touch Clasped Hands on the way and pick up loot after closure."
+      },
+      {
+        "ru": "Лимит Hiveblood — 100 000. Трать её до заполнения.",
+        "en": "Hiveblood is capped at 100,000. Spend it before reaching the limit."
+      },
+      {
+        "ru": "С 1.0.0c разрыв и улей могут появиться на одной карте, но это не гарантированный двойной спавн.",
+        "en": "Since 1.0.0c an Unstable Breach and a Hive may share a map; this is not guaranteed."
+      },
+      {
+        "ru": "Moment of Risk даёт 5% шанса повышенного уровня дара за каждый явный мод карты и +2 редких монстра при стабилизации.",
+        "en": "Moment of Risk grants a 5% chance per explicit map modifier for a higher-level gift and two extra rare monsters upon stabilisation."
+      }
+    ],
+    "sources": [
+      {
+        "title": "PoE2DB · Breach",
+        "url": "https://poe2db.tw/us/Breach"
+      },
+      {
+        "title": "PoE2DB · Hiveblood",
+        "url": "https://poe2db.tw/us/Hiveblood"
+      },
+      {
+        "title": "Mobalytics · Breach",
+        "url": "https://mobalytics.gg/poe-2/guides/breach?_lang=en_us"
+      },
+      {
+        "title": "GGG · 1.0.0c",
+        "url": "https://pathofexile2.com/es/community/post/12865"
+      }
+    ]
+  },
+  "conquer": {
+    "steps": [
+      {
+        "ru": "Собирай Supplies из охраняемых тайников и сдавай Varric. В эндгейме построй Stronghold и выбери Ezomyte, Maraketh или Karui.",
+        "en": "Collect Supplies from guarded caches and return them to Varric. In endgame, build a Stronghold and select Ezomyte, Maraketh or Karui."
+      },
+      {
+        "ru": "Улучшай здания за Supplies, набирай войска за золото, пополняй армию на соседних картах.",
+        "en": "Upgrade buildings with Supplies, recruit troops with gold and replenish the army on nearby maps."
+      },
+      {
+        "ru": "Выбери боевую карту, расставь войска с учётом сильных сторон противника и участвуй в бою.",
+        "en": "Choose a battle map, position troops to counter enemy strengths and take part in combat."
+      },
+      {
+        "ru": "После победы на T15+ используй Beckon Warlord, если кнопка доступна. Открывай замки, проходи осады и забирай сокровища.",
+        "en": "After winning on T15+, use Beckon Warlord when available. Unlock castles, complete sieges and claim treasuries."
+      },
+      {
+        "ru": "Заверши сюжет и победи Sevira, Sovereign of Silas, чтобы открыть войну фракций. Командиров с войсками и Waystones можно отправлять на карты отдельно.",
+        "en": "Complete the storyline and defeat Sevira, Sovereign of Silas to unlock faction warfare. Commanders with troops and Waystones can run maps separately."
+      }
+    ],
+    "tips": [
+      {
+        "ru": "Противник масштабируется с силой армии: важны состав и запас пополнения, а не только число войск.",
+        "en": "Enemies scale with army strength; composition and replenishment matter more than raw troop count."
+      },
+      {
+        "ru": "В 1.0.1 Warlord призывается только на T15+; кнопка появляется не после каждой битвы.",
+        "en": "In 1.0.1 Warlords can be summoned only on T15+; not every battle offers the button."
+      },
+      {
+        "ru": "Если армия погибла, Reattempt возвращает к началу битвы с войсками.",
+        "en": "If your army dies, Reattempt resets the battle with your troops."
+      },
+      {
+        "ru": "Награды включают золото, экипировку и материалы Reforging; дорогая валюта не гарантирована.",
+        "en": "Rewards include gold, equipment and Reforging materials; valuable currency is not guaranteed."
+      }
+    ],
+    "sources": [
+      {
+        "title": "PoE2DB · Version 1.0.0",
+        "url": "https://poe2db.tw/us/Version_1.0.0"
+      },
+      {
+        "title": "PoE2DB · Version 1.0.1",
+        "url": "https://poe2db.tw/us/Version_1.0.1"
+      },
+      {
+        "title": "Reddit · Conquerors",
+        "url": "https://www.reddit.com/r/PathOfExile2/comments/1ypcfht/intro_to_conquerors_of_wraeclast_mechanic/"
+      }
+    ]
+  },
+  "rune": {
+    "steps": [
+      {
+        "ru": "Найди Expedition с Verisium Remnants. Expedition Tablet добавляет встречу; две таблички добавляют Remnant. Grand Expedition открывается через Expedition Logbook.",
+        "en": "Find an Expedition with Verisium Remnants. An Expedition Tablet adds an encounter; two tablets add a Remnant. Open Grand Expedition with an Expedition Logbook."
+      },
+      {
+        "ru": "Подойди к останку: число слотов и уже вписанная руна определяют доступные Runeshapes. Выбери рецепт по награде и опасным свойствам.",
+        "en": "Interact with the Remnant: slot count and its initial rune determine available Runeshapes. Choose a recipe based on its reward and danger."
+      },
+      {
+        "ru": "Подтверди рецепт и убей все волны. Длинная комбинация означает больше волн и накопленных свойств.",
+        "en": "Confirm the recipe and defeat every wave. A longer shape adds more waves and cumulative modifiers."
+      },
+      {
+        "ru": "Забери награду и металл Verisium. Runeforging у Farrow доступен после The Runeseeker; Feeling Lucky? открывает продажу Liquid Verisium.",
+        "en": "Collect the reward and Verisium. Farrow offers Runeforging after The Runeseeker; Feeling Lucky? unlocks Liquid Verisium."
+      }
+    ],
+    "tips": [
+      {
+        "ru": "Золотая рамка означает передачу рунического свойства последующим монстрам. Полезные останки активируй раньше.",
+        "en": "The gold border marks a rune modifier inherited by subsequent monsters. Activate useful remnants early."
+      },
+      {
+        "ru": "Power Rune усиливает остальные рунические свойства, а не гарантирует появление дорогого рецепта.",
+        "en": "Power Rune enhances other runic modifiers; it does not guarantee a valuable recipe."
+      },
+      {
+        "ru": "Double or Nothing меняет перенос свойств, а не количество слотов.",
+        "en": "Double or Nothing changes modifier inheritance, not slot count."
+      },
+      {
+        "ru": "Liquid Verisium запускает случайную комбинацию. Рецепты ×10 Divine и Mirror существуют с уровня 70+, но шанс появления не известен.",
+        "en": "Liquid Verisium starts a random combination. The ten-Divine and Mirror recipes exist at area level 70+, but their appearance odds are unknown."
+      }
+    ],
+    "sources": [
+      {
+        "title": "PoE2DB · Version 0.5.5",
+        "url": "https://poe2db.tw/us/Version_0.5.5"
+      },
+      {
+        "title": "PoE2DB · Verisium Remnant",
+        "url": "https://poe2db.tw/us/Verisium_Remnant"
+      },
+      {
+        "title": "PoE2DB · Feeling Lucky ",
+        "url": "https://poe2db.tw/us/Feeling_Lucky_"
+      },
+      {
+        "title": "PoE2DB · Runeshape Combinations",
+        "url": "https://poe2db.tw/us/Runeshape_Combinations"
+      },
+      {
+        "title": "Reddit · Runeshapes",
+        "url": "https://www.reddit.com/r/PathOfExile2/comments/1yxwyyy/best_way_to_find_10_rune/"
+      }
+    ]
+  },
+  "corruption": {
+    "steps": [
+      {
+        "ru": "Найди заражённые карты и Corrupted Nexus на Атласе.",
+        "en": "Find corrupted maps and a Corrupted Nexus on the Atlas."
+      },
+      {
+        "ru": "На заражённой карте убивай врагов рядом друг с другом: слившаяся порча может породить дополнительных сильных монстров.",
+        "en": "On corrupted maps kill enemies close together; coalescing corruption can spawn powerful monsters."
+      },
+      {
+        "ru": "Открой Corrupted Nexus камнем с минимум четырьмя свойствами и убей осквернённого босса.",
+        "en": "Enter the Nexus with a waystone that has at least four modifiers and defeat the Corrupted Boss."
+      },
+      {
+        "ru": "Оставшиеся заражённые соседние карты станут очищенными. Пройди их и убивай группы Cleansed monsters.",
+        "en": "Remaining corrupted neighbour maps become Cleansed. Clear them, including Cleansed monster packs."
+      }
+    ],
+    "tips": [
+      {
+        "ru": "Не проходи всех соседей до Nexus, если цель — очищенные карты.",
+        "en": "Leave corrupted neighbours uncompleted if you want Cleansed maps."
+      },
+      {
+        "ru": "После Burning Monolith узел Healing the Land добавляет в областях 75+ восемь групп с шансом Fracturing Orb.",
+        "en": "After Burning Monolith, Healing the Land adds eight packs in level 75+ areas with a chance of Fracturing Orbs."
+      }
+    ],
+    "sources": [
+      {
+        "title": "PoE2DB · Coalesced Corruption",
+        "url": "https://poe2db.tw/us/Coalesced_Corruption"
+      },
+      {
+        "title": "PoE2DB · Corrupted Nexus",
+        "url": "https://poe2db.tw/us/Corrupted_Nexus"
+      },
+      {
+        "title": "PoE2DB · Cleansed",
+        "url": "https://poe2db.tw/us/Cleansed"
+      }
+    ]
+  },
+  "essence": {
+    "steps": [
+      {
+        "ru": "Найди монстра, заключённого в кристаллы.",
+        "en": "Find a monster imprisoned in crystals."
+      },
+      {
+        "ru": "Проверь перечисленные сущности и их ранги, зачисти площадку для боя.",
+        "en": "Check the listed essences and tiers and clear room for the fight."
+      },
+      {
+        "ru": "Оставь нужный набор как есть или примени Vaal Orb до освобождения.",
+        "en": "Keep a desirable set or use a Vaal Orb before releasing the monster."
+      },
+      {
+        "ru": "Нажми на кристалл три раза, если монстр ещё заперт. Убей его и забери сущности.",
+        "en": "Click the crystal three times if the monster remains imprisoned. Defeat it and collect the essences."
+      }
+    ],
+    "tips": [
+      {
+        "ru": "Осквернение может изменить награду или сразу выпустить монстра. Не рискуй сущностью, которая тебе нужна.",
+        "en": "Corruption may change the reward or immediately release the monster. Do not risk an essence you need."
+      },
+      {
+        "ru": "Multi-Dimensional Lattice разрешает добавить одну сущность с помощью Exalted Orb. Без пассива не трать сферу.",
+        "en": "Multi-Dimensional Lattice enables adding one essence with an Exalted Orb. Do not spend the orb without that passive."
+      }
+    ],
+    "sources": [
+      {
+        "title": "PoE2DB · Essence",
+        "url": "https://poe2db.tw/us/Essence"
+      },
+      {
+        "title": "Reddit · Essence",
+        "url": "https://www.reddit.com/r/PathOfExile2/comments/1yud6jh/some_essential_info_for_the_newer_players/"
+      }
+    ]
+  },
+  "box": {
+    "steps": [
+      {
+        "ru": "Найди ларец и зачисти место вокруг.",
+        "en": "Find a strongbox and clear the surrounding area."
+      },
+      {
+        "ru": "Проверь тип и свойства. Белый ларец можно улучшить Orb of Alchemy до открытия.",
+        "en": "Check its type and properties. Upgrade a normal box with an Orb of Alchemy before opening if desired."
+      },
+      {
+        "ru": "Открой ларец, отойди от опасных эффектов и убей всех охранников.",
+        "en": "Open the box, avoid dangerous effects and defeat all guards."
+      },
+      {
+        "ru": "Забери добычу после разблокировки. Если доступно повторное открытие, повтори бой.",
+        "en": "Collect the unlocked loot. If reopening is available, repeat the fight."
+      }
+    ],
+    "tips": [
+      {
+        "ru": "Cryptic Key применяют к ещё не открытому ларцу ради дополнительного открытия. Обычный ларец не требует ключа.",
+        "en": "Use a Cryptic Key on an unopened strongbox for an additional opening. A regular box needs no key."
+      },
+      {
+        "ru": "Jado: Mysterious Gifts даёт 5% шанс ключа с редкого монстра из ларца и 1% с уникального монстра, не с самого ларца.",
+        "en": "Jado’s Mysterious Gifts grants a 5% key chance on rare strongbox monsters and 1% on unique monsters, not the box itself."
+      }
+    ],
+    "sources": [
+      {
+        "title": "PoE2DB · Strongbox",
+        "url": "https://poe2db.tw/us/Strongbox"
+      },
+      {
+        "title": "PoE2DB · Jados Spycraft",
+        "url": "https://poe2db.tw/us/Jados_Spycraft"
+      }
+    ]
+  },
+  "circle": {
+    "steps": [
+      {
+        "ru": "Найди круг призыва на карте и зачисти площадку.",
+        "en": "Find a Summoning Circle on your map and clear the area."
+      },
+      {
+        "ru": "Активируй три каменных столба круга и победи призванного босса.",
+        "en": "Activate the circle’s three stone pillars and defeat the summoned boss."
+      },
+      {
+        "ru": "Активируй чекпоинт круга. Найди руну реактивации, если она есть, затем вернись к кругу для следующего боя.",
+        "en": "Activate the circle checkpoint. Find a reactivation rune if present, then return to the circle for another fight."
+      }
+    ],
+    "tips": [
+      {
+        "ru": "Дополнительные круги заменяются рунами реактивации. Lord of the Runes после Burning Monolith добавляет круг и руны в Ezomyte Cities уровня 75+.",
+        "en": "Extra circles become reactivation runes. After Burning Monolith, Lord of the Runes adds a circle and runes to level 75+ Ezomyte Cities."
+      },
+      {
+        "ru": "Для Fracturing Orb нужен вариант Gift of the Cleansed на круги; 5% шанс относится только к боссу с дополнительным свойством.",
+        "en": "For Fracturing Orbs use the circle option of Gift of the Cleansed; the 5% chance applies only to bosses with an extra modifier."
+      },
+      {
+        "ru": "Руна создаёт чекпоинт только после активации чекпоинта самого круга.",
+        "en": "A rune spawns a checkpoint only after the circle checkpoint is activated."
+      }
+    ],
+    "sources": [
+      {
+        "title": "PoE2DB · Summoning Circle",
+        "url": "https://poe2db.tw/us/Summoning_Circle"
+      },
+      {
+        "title": "PoE2DB · Cleansed",
+        "url": "https://poe2db.tw/us/Cleansed"
+      },
+      {
+        "title": "PoE2DB · Version 1.0.0",
+        "url": "https://poe2db.tw/us/Version_1.0.0"
+      }
+    ]
+  },
+  "wisp": {
+    "steps": [
+      {
+        "ru": "Найди светящийся огонёк Azmeri Spirit.",
+        "en": "Find a glowing Azmeri Spirit wisp."
+      },
+      {
+        "ru": "Подойди: дух побежит и затронет обычных и волшебных врагов по пути.",
+        "en": "Approach it: the spirit flees, influencing normal and magic enemies on the way."
+      },
+      {
+        "ru": "Убивай затронутых врагов, не уничтожая потенциального редкого носителя заранее.",
+        "en": "Kill influenced enemies while keeping a possible rare host alive."
+      },
+      {
+        "ru": "Когда дух вселится, убей одержимого монстра ради усиленной добычи, включая шанс идолов и Rite of Passage.",
+        "en": "Once the spirit possesses a monster, defeat it for enhanced loot including a chance at idols and Rite of Passage."
+      }
+    ],
+    "tips": [
+      {
+        "ru": "Чем больше врагов затронет дух, тем сильнее одержимость. Не зачищай весь путь до погони.",
+        "en": "The more enemies the spirit influences, the stronger the possession. Avoid clearing the entire route first."
+      },
+      {
+        "ru": "Symbiotic Strongboxes позволяет духам вселяться в ларцы. Повторное высвобождение духов не гарантировано.",
+        "en": "Symbiotic Strongboxes lets spirits inhabit strongboxes. Releasing spirits again is not guaranteed."
+      }
+    ],
+    "sources": [
+      {
+        "title": "PoE2DB · Azmeri Spirit",
+        "url": "https://poe2db.tw/us/Azmeri_Spirit"
+      }
+    ]
+  },
+  "rogue": {
+    "steps": [
+      {
+        "ru": "Встреть Rogue Exile на карте: отдельный предмет для призыва не нужен.",
+        "en": "Encounter a Rogue Exile on a map; no separate summoning item is required."
+      },
+      {
+        "ru": "Отдели изгнанника от других врагов и избегай его атак: он использует умения и экипировку игрока.",
+        "en": "Separate the exile from other enemies and avoid its attacks; it uses player skills and gear."
+      },
+      {
+        "ru": "Победи изгнанника и забери его экипировку, включая использованные им уникальные вещи.",
+        "en": "Defeat the exile and collect its equipment, including any uniques it wore."
+      },
+      {
+        "ru": "Проверь базы, уровень, гнёзда и свойства выпавших предметов.",
+        "en": "Inspect item bases, levels, sockets and modifiers."
+      }
+    ],
+    "tips": [
+      {
+        "ru": "Если изгнанник убьёт тебя, он уйдёт через портал вместе с вещами.",
+        "en": "If the exile defeats you, it portals away with its gear."
+      },
+      {
+        "ru": "Forest Adept повышает частоту встреч в лесах; Uncommon Alliances на 70+ может дать пару или побег на соседнюю карту с улучшением вещей. Это не тот же исход, что смерть игрока.",
+        "en": "Forest Adept raises encounter frequency in forests; Uncommon Alliances at 70+ can create a pair or an upgraded exile on a neighbouring map. This differs from an exile killing you."
+      }
+    ],
+    "sources": [
+      {
+        "title": "PoE2DB · Rogue Exile",
+        "url": "https://poe2db.tw/us/Rogue_Exile"
+      },
+      {
+        "title": "PoE2DB · Version 1.0.1",
+        "url": "https://poe2db.tw/us/Version_1.0.1"
+      }
+    ]
+  },
+  "delirium": {
+    "steps": [
+      {
+        "ru": "Найди зеркало на карте: гарантировать его можно с Delirium Tablet. Карты возле Withered Willow позволяют открыть очки дерева Делириума.",
+        "en": "Find a map with a mirror or add one with a Delirium Tablet. Maps near the Withered Willow let you earn Delirium Atlas points."
+      },
+      {
+        "ru": "Пройди сквозь зеркало — начнётся движущийся туман. Держись внутри и двигайся к боссу, иначе туман исчезнет. Лопай обычные зеркала для монстров и цветные осколки для особых встреч.",
+        "en": "Walk through the mirror to start the moving fog. Stay inside and follow it towards the boss or it dissipates. Shatter ordinary mirrors for monsters and coloured shards for special encounters."
+      },
+      {
+        "ru": "Убей босса внутри тумана. Это может открыть Grand Mirror на соседнем узле. Активируй его после победы над обоими боссами и выбери область Атласа.",
+        "en": "Kill the map boss in the fog to potentially reveal a nearby Grand Mirror. Defeat both bosses there, activate the mirror and select an Atlas region."
+      },
+      {
+        "ru": "В постоянном тумане убивай редких врагов и боссов. При 100% одна из оставшихся карт превращается в Simulacrum; сложность можно поднять до 200%.",
+        "en": "Kill rares and bosses in persistent fog. At 100%, one remaining map becomes a Simulacrum; intensity can rise to 200%."
+      },
+      {
+        "ru": "Собирай Liquid Emotions, осколки и награды особых встреч. Simulacrum проходится волнами; осколки подбирай в процессе карты, а не жди финальной выплаты.",
+        "en": "Collect Liquid Emotions, splinters and special encounter rewards. Simulacrum is wave-based; pick up splinters during maps instead of waiting for an end-of-fog payout."
+      }
+    ],
+    "tips": [
+      {
+        "ru": "«Компас» внизу — шкала глубины и оставшегося времени тумана: ромб показывает твоё положение, значки сверху — особые встречи. Три маленькие полосы снизу, по наблюдениям игроков, отражают накопленные усиления от Escalation Shards.",
+        "en": "The bottom “compass” is a depth and fog-time bar: the diamond shows your position, the icons above are special encounters. According to player observations, three small bars underneath track accumulated Escalation Shard modifiers."
+      },
+      {
+        "ru": "Is this about me... or you? доступен после прохождения Simulacrum; с ним монстры Делириума в зонах карт 75+ могут ронять Simulacrum Splinters. 300 осколков образуют отдельный предмет для запуска Simulacrum.",
+        "en": "Is this about me... or you? unlocks after completing a Simulacrum; it permits Simulacrum Splinter drops from Delirium monsters in level-75+ map areas. A stack of 300 forms a separate Simulacrum entry item."
+      },
+      {
+        "ru": "I see your true nature now! после активации Grand Mirror открывает Capricious Shards. Один и тот же цвет может соответствовать разным встречам; точная награда не обещана.",
+        "en": "I see your true nature now! unlocks Capricious Shards after activating a Grand Mirror. A single colour can denote different encounters; it does not guarantee particular loot."
+      }
+    ],
+    "sources": [
+      {
+        "title": "PoE2DB · Delirium",
+        "url": "https://poe2db.tw/us/Delirium"
+      },
+      {
+        "title": "PoE2DB · Fracturing Mirror Shards",
+        "url": "https://poe2db.tw/Fracturing_Mirror_Shards"
+      },
+      {
+        "title": "POE2Page · UI icons",
+        "url": "https://poe2page.com/poe2/guides/endgame/guide-article-content-update-05-endgame-delirium-mechanics/"
+      },
+      {
+        "title": "Reddit · player report",
+        "url": "https://www.reddit.com/r/PathOfExile2/comments/1yy1px2/can_someone_explain_what_these_three_bars_mean/"
+      },
+      {
+        "title": "Ninth Sky Games · Simulacrum",
+        "url": "https://ninthskygames.com/en/poe2/guides/poe2-delirium-simulacrum-guide"
+      },
+      {
+        "title": "GGG · 1.0.1",
+        "url": "https://pathofexile2.com/community/post/24252"
+      },
+      {
+        "title": "GGG / PoE2DB · Delirium 0.5",
+        "url": "https://poe2db.tw/us/Version_0.5.0"
+      },
+      {
+        "title": "GGG / PoE2DB · 0.5.3",
+        "url": "https://poe2db.tw/us/Version_0.5.3"
+      }
+    ],
+    "colors": [
+      {
+        "color": "neutral",
+        "ru": "Обычный / белёсый: дополнительные монстры Делириума.",
+        "en": "Ordinary / whitish: additional Delirium monsters."
+      },
+      {
+        "color": "teal",
+        "ru": "Зелёный / бирюзовый: разные эффекты Escalation — больше зеркал, пауза тумана, усиление редких монстров. После разблокировки Capricious возможен эффект Grand Mirror; цвет сам по себе его не гарантирует.",
+        "en": "Green / teal: several Escalation effects — more mirrors, a fog pause or extra modifiers on rares. Once Capricious effects are unlocked, this colour can also signify a Grand Mirror effect; colour alone does not guarantee one."
+      },
+      {
+        "color": "purple",
+        "ru": "Фиолетовый: Pure Escalation — обычные зеркала выпускают более сильных Pure Emotion монстров.",
+        "en": "Purple: Pure Escalation — ordinary mirrors release stronger Pure Emotion monsters."
+      },
+      {
+        "color": "gold",
+        "ru": "Оранжевый / золотистый: босс Делириума (Kosis или Omniphobia); после разблокировки Capricious возможна копия босса карты.",
+        "en": "Orange / gold: a Delirium boss (Kosis or Omniphobia); a mirrored map boss is also possible once Capricious effects are unlocked."
+      },
+      {
+        "color": "red",
+        "ru": "Красный: вход в Loathsome Mire. Следуй потоку до награды: амулет с двумя нанесёнными пассивами и на один префикс либо суффикс меньшей вместимостью.",
+        "en": "Red: entrance to the Loathsome Mire. Follow the flow to its reward: an amulet with two instilled notables and one fewer allowed prefix or suffix."
+      }
+    ]
+  },
+  "chaos": {
+    "steps": [
+      {
+        "ru": "В III акте открой храм Хаоса через Chimeral Wetlands. Для эндгейм-фарма получи или купи Inscribed Ultimatum с Number of Trials: 10 и вставь в алтарь.",
+        "en": "Unlock the Temple of Chaos in Act 3 via the Chimeral Wetlands. For endgame farming, obtain or buy an Inscribed Ultimatum with Number of Trials: 10 and use the altar."
+      },
+      {
+        "ru": "Выбирай одну из предлагаемых помех, затем выполни цель комнаты: убийство монстров, выживание, сопровождение статуи и другие задачи. Помехи сохраняются.",
+        "en": "Choose an offered tribulation, then complete the room objective: kill enemies, survive, escort a statue or another task. Tribulations persist."
+      },
+      {
+        "ru": "Проверяй сундук после каждой комнаты. После десятого раунда забери награды: валюту, Soul Cores и Fate последнего босса.",
+        "en": "Check the chest after each room. At round ten, collect currency, Soul Cores and the final boss’s Fate."
+      },
+      {
+        "ru": "Продолжение до 20 и 30 комнат не требует нового ключа. Сохраняются помехи и качество наград; за следующие завершённые десятки выдаются другие Fate.",
+        "en": "Continuing to 20 and 30 rooms does not need another entry. Tribulations and reward quality carry over; subsequent completed sets award different Fates."
+      },
+      {
+        "ru": "Один Cowardly Fate, один Deadly Fate и один Victorious Fate открывают дверь к Trialmaster после завершения испытания. Можно продать их вместо боя.",
+        "en": "One Cowardly Fate, one Deadly Fate and one Victorious Fate open the Trialmaster door after completing the trial. You can sell them instead of fighting him."
+      }
+    ],
+    "tips": [
+      {
+        "ru": "Не складывай помехи, с которыми билд не справляется. Уже забранный лут из комнат сохранится даже при позднем провале.",
+        "en": "Avoid stacking tribulations your build cannot handle. Loot already collected from rooms survives later failures."
+      },
+      {
+        "ru": "С версии 0.5.5 можно выйти и возобновить испытание с той же комнаты; старое правило о невозможности прерывания не актуально.",
+        "en": "Since 0.5.5 you can leave and resume the same room; the old no-pause rule is outdated."
+      },
+      {
+        "ru": "При продолжении может предлагаться ставка double-or-nothing; она необязательна. Не рискуй валютой ради первой проверки билда.",
+        "en": "Continuation can offer an optional double-or-nothing wager. Do not risk extra currency just to test your build."
+      }
+    ],
+    "sources": [
+      {
+        "title": "PoE2DB · The Trial of Chaos",
+        "url": "https://poe2db.tw/The_Trial_of_Chaos"
+      },
+      {
+        "title": "PoE2DB · Version 0.5.5",
+        "url": "https://poe2db.tw/us/Version_0.5.5"
+      },
+      {
+        "title": "PoE2DB · Ascendancy class",
+        "url": "https://poe2db.tw/us/Ascendancy_class"
+      },
+      {
+        "title": "Reddit · player report",
+        "url": "https://www.reddit.com/r/PathOfExile2/comments/1yqjphk/nobody_talking_about_trial_of_chaos_farming/"
+      }
+    ]
+  },
+  "trial": {
+    "steps": [
+      {
+        "ru": "Открой испытание во II акте: убей Balbala, the Traitor в Traitor’s Passage. Для фарма используй Djinn Barya с четырьмя испытаниями (75+ уровень зоны).",
+        "en": "Unlock the trial in Act 2 by defeating Balbala, the Traitor in Traitor’s Passage. For farming use a Djinn Barya with four trials (area level 75+)."
+      },
+      {
+        "ru": "Размести обычные Relics на алтаре. В первую очередь подними Honour Resistance до обычного предела 75%.",
+        "en": "Place regular Relics at the altar. Reach the normal 75% Honour Resistance cap first."
+      },
+      {
+        "ru": "Выбирай следующую комнату по карте и возможным Afflictions. Собирай Sacred Water и ключи; трать воду у торговцев на Boons, восстанавливай Честь в святынях.",
+        "en": "Choose the next room using the map and possible Afflictions. Collect Sacred Water and keys; buy Boons from merchants and restore Honour at shrines."
+      },
+      {
+        "ru": "После каждого этажа победи босса и открой доступные сундуки ключами соответствующего цвета. Пройди Test of Strength, Will, Cunning и Time.",
+        "en": "After each floor, defeat its boss and open available chests using matching keys. Complete the Tests of Strength, Will, Cunning and Time."
+      },
+      {
+        "ru": "На четвёртом этаже убей Zarokh, the Temporal. Собери реликвии, самоцветы и содержимое сундуков. Уникальные расходуемые реликвии могут задавать особое условие получения награды.",
+        "en": "Kill Zarokh, the Temporal on floor four. Collect relics, jewels and chest loot. Unique consumable relics can impose a challenge tied to a special reward."
+      }
+    ],
+    "tips": [
+      {
+        "ru": "Нулевая Честь завершает забег даже с полным здоровьем. В актуальном глоссарии начальная/максимальная Честь учитывает Life, Energy Shield и Runic Ward.",
+        "en": "Zero Honour ends a run even at full health. Current game data defines starting/maximum Honour using Life, Energy Shield and Runic Ward."
+      },
+      {
+        "ru": "75% — стандартный предел Honour Resistance. Повышающие максимальный предел реликвии позволяют дойти до 90%; не путай сопротивление и его максимум.",
+        "en": "75% is the default Honour Resistance cap. Relics raising the maximum can increase it to 90%; ordinary resistance and its cap are distinct."
+      },
+      {
+        "ru": "The Desperate Alliance расходуется при запуске испытания: Zarokh наносит на 100% больше урона и получает на 75% меньше, зато при победе даёт Against the Darkness. Не бери для первого забега.",
+        "en": "The Desperate Alliance is consumed when applied: Zarokh deals 100% more damage and takes 75% less, but drops Against the Darkness on victory. Do not use it for your first run."
+      }
+    ],
+    "sources": [
+      {
+        "title": "PoE2DB · Trial of the Sekhemas",
+        "url": "https://poe2db.tw/us/Trial_of_the_Sekhemas"
+      },
+      {
+        "title": "PoE2DB · Honour",
+        "url": "https://poe2db.tw/Honour"
+      },
+      {
+        "title": "PoE2DB · Honour Resistance",
+        "url": "https://poe2db.tw/Honour_Resistance"
+      },
+      {
+        "title": "PoE2DB · The Desperate Alliance",
+        "url": "https://poe2db.tw/us/The_Desperate_Alliance"
+      },
+      {
+        "title": "PoE2DB · Ascendancy class",
+        "url": "https://poe2db.tw/us/Ascendancy_class"
+      },
+      {
+        "title": "Reddit · player report",
+        "url": "https://www.reddit.com/r/PathOfExile2/comments/1yxrv97/the_sekhemas_guide/"
+      }
+    ]
+  },
+  "boss": {
+    "steps": [
+      {
+        "ru": "Двигайся по Атласу, найди цитадели и открой путь к их боссам. Цитадели требуют Waystone T15+.",
+        "en": "Explore the Atlas, locate Citadels and unlock paths to their bosses. Citadels require a T15+ Waystone."
+      },
+      {
+        "ru": "Iron Citadel → Ancient Crisis Fragment; Copper Citadel → Faded Crisis Fragment; Stone Citadel → Weathered Crisis Fragment. Собери по одному или купи недостающие.",
+        "en": "Iron Citadel → Ancient Crisis Fragment; Copper Citadel → Faded Crisis Fragment; Stone Citadel → Weathered Crisis Fragment. Gather one of each, or buy missing pieces."
+      },
+      {
+        "ru": "Найди The Burning Monolith в крепости Атласа, помести три фрагмента в устройство у входа. Проверь, что открываешь обычного Арбитра, а не вариант Arbiter of Divinity.",
+        "en": "Locate The Burning Monolith in the Atlas fortress, then insert the three fragments at its entrance. Check that you are opening the regular Arbiter, not the Arbiter of Divinity encounter."
+      },
+      {
+        "ru": "В бою приоритет — выживание: перемещайся из отмеченных зон и вовремя занимай безопасные участки. Убив босса, подними его уникальные предметы и другую добычу.",
+        "en": "Prioritise survival in the fight: leave telegraphed hazards and reach safe areas in time. Kill the boss and collect unique drops and other loot."
+      }
+    ],
+    "tips": [
+      {
+        "ru": "Модификатор Waystone Drop Chance повышает шанс дополнительного Crisis Fragment с босса цитадели. Это ещё не гарантия второго.",
+        "en": "Waystone Drop Chance improves the chance of another Crisis Fragment from a Citadel boss. It does not guarantee a second one."
+      },
+      {
+        "ru": "Prism of Belief и Morior Invictus имеют сильно различающиеся по цене варианты. Сравнивай фактический вариант, а не максимальную цену предмета.",
+        "en": "Prism of Belief and Morior Invictus have rolls of very different value. Price your actual variant, not the highest possible listing."
+      },
+      {
+        "ru": "Арбитр божественности — отдельный бой с другими ключами. Не переносить доходность старой системы Difficulty 1–4 автоматически на текущие версии встреч.",
+        "en": "The Arbiter of Divinity is a separate encounter with different keys. Do not transfer old Difficulty 1–4 profit estimates to current encounter variants."
+      },
+      {
+        "ru": "Проверь цену продажи набора фрагментов до входа. Реальные продажи ключей могут быть более надёжной стратегией, чем редкий дроп босса.",
+        "en": "Check the fragment set’s sale price before entering. Selling keys can be more reliable than chasing a rare boss drop."
+      }
+    ],
+    "sources": [
+      {
+        "title": "PoE2DB · Citadel",
+        "url": "https://poe2db.tw/us/Citadel"
+      },
+      {
+        "title": "PoE2DB · The Burning Monolith",
+        "url": "https://poe2db.tw/us/The_Burning_Monolith"
+      },
+      {
+        "title": "PoE2DB · EndGame",
+        "url": "https://poe2db.tw/us/EndGame"
+      },
+      {
+        "title": "Farm of Exile · Arbiter",
+        "url": "https://farmofexile.com/poe2/article/the-arbiter-of-ash"
+      }
+    ]
+  }
+}

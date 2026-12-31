@@ -100,3 +100,8 @@ p { font-size:12px; color:var(--muted) }
 
 .status-note summary { cursor:pointer; color:var(--muted); min-height:36px; align-content:center }
 .status-note[open] { margin-bottom:8px }
+
+.hero.overview { min-height:98px; padding-block:18px; }
+.jump-routes { display:inline-flex; align-items:center; min-height:40px; gap:6px; padding:0 10px 0 0; background:none; border:0; font-size:13px; color:var(--text); }
+.jump-routes:hover { background:none; text-decoration:underline; }
+.routes-title { font-size:20px; margin-top:4px; }

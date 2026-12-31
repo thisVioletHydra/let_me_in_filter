@@ -69,3 +69,60 @@ nodeTest('farm pages show route source evidence and preserve links after removin
     await context.close();
   }
 });
+
+nodeTest('mechanic overview explains gameplay, nuances and sources before farm routes, on mobile and desktop', async () => {
+  const root = server.resolvedUrls!.local[0];
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ru-RU', serviceWorkers: 'block' });
+  await context.route(/^https?:/u, route => new URL(route.request().url()).origin === new URL(root).origin ? route.continue() : route.abort());
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.setDefaultTimeout(30_000);
+  try {
+    await page.goto(root + 'farm', { waitUntil: 'domcontentloaded' });
+    for (const [index, mechanic] of strategies.entries()) {
+      await page.locator('.gallery .tile').nth(index).click();
+      await page.waitForURL(root + 'farm/' + mechanic.id);
+      const block = page.locator('.reader .how-to');
+      await block.getByRole('heading', { name: 'Как играть', exact: true }).waitFor();
+      assert.ok(await block.locator('ol li').count() >= 3, mechanic.id);
+      assert.ok(await block.locator('.tips li').count() >= 2, mechanic.id);
+      await block.getByText('Источники по правилам механики · 1.0.1', { exact: true }).click();
+      assert.ok(await block.locator('a[href^="https://"]').count() > 0, mechanic.id);
+      const width = await page.locator('.farm-guides').evaluate(element => [element.scrollWidth, element.clientWidth]);
+      assert.ok((width[0] ?? 0) <= (width[1] ?? 0) + 1, mechanic.id);
+      assert.equal(await page.locator('.choice').count(), mechanic.guides.length);
+      await page.locator('.page-head .back').click();
+      await page.waitForURL(root + 'farm');
+    }
+    await page.goto(root + 'farm/delirium', { waitUntil: 'domcontentloaded' });
+    const colors = page.locator('.mirror-colors');
+    await colors.waitFor();
+    assert.equal(await colors.locator('li').count(), 5);
+    await page.getByRole('button', { name: 'К маршрутам', exact: true }).click();
+    assert.equal(await page.locator('.routes-title').evaluate(element => element === document.activeElement), true);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    assert.equal(await page.locator('.reader .how-to').count(), 1);
+    const desktop = await page.locator('.farm-guides').evaluate(element => [element.scrollWidth, element.clientWidth]);
+    assert.ok((desktop[0] ?? 0) <= (desktop[1] ?? 0) + 1);
+    await page.locator('.choice').first().click();
+    await page.waitForURL(root + 'farm/delirium/1');
+
+    await page.goto(root + 'farm', { waitUntil: 'domcontentloaded' });
+    const reference = page.locator('.incidental .note-details');
+    await reference.first().waitFor();
+    assert.equal(await reference.count(), 3);
+    for (const card of await reference.all()) {
+      await card.locator('summary').first().click();
+      await card.getByRole('heading', { name: 'Как играть', exact: true }).waitFor();
+      assert.ok(await card.locator('ol li').count() >= 3);
+    }
+    await page.goto(root + 'en/farm/delirium', { waitUntil: 'domcontentloaded' });
+    await page.getByRole('heading', { name: 'How to play', exact: true }).waitFor();
+    await page.getByRole('heading', { name: 'Mirror shard colours', exact: true }).waitFor();
+    assert.doesNotMatch(await page.locator('.reader .how-to').innerText(), /[а-яё]/iu);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+});
