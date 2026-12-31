@@ -31,7 +31,9 @@
 }
 #app .blueprint .bench:not(.roomy) :is(.stash, .resources, .sockets) { background-color: var(--panel); }
 #app .blueprint :is(.stash, .resources, .sockets, fieldset, .history, .spent) { border-radius: 3px; }
-#app .blueprint :is(button, input, summary, .open) { border-radius: 3px; }
+#app .blueprint :is(button, input, summary, .open, .reveal .window, .reveal .shade, .preset-menu) { border-radius: 3px; }
+/* What opens over the page is solid: the panels behind must not show through. */
+#app .blueprint :is(dialog, .preset-menu, [popover]) { --panel: var(--canvas); }
 #app .blueprint :is(legend, h2:not(.item h2), h3) { text-transform: uppercase; letter-spacing: .08em; }
 
 /* The item is the main drawing: a double thin frame, marks at the corners, construction lines behind. */

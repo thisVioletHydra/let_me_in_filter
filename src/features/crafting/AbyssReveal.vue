@@ -20,7 +20,7 @@
 <script setup lang="ts">
 // The three choices of the Well of Souls. Once opened, one of them has to be taken.
 import { RefreshCw } from 'lucide-vue-next';
-import { onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue';
+import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue';
 
 import ModTier from './ModTier.vue';
 import { modText } from './sim/index.ts';
@@ -32,7 +32,7 @@ const emit = defineEmits<{ take: [index: number], again: [], peek: [option?: Mod
 const dialog = useTemplateRef<HTMLDialogElement>('dialog');
 const hole = ref<Record<string, string>>({});
 const place = ref<Record<string, string>>({});
-const width = 340;
+const width = 420;
 const gap = 12;
 
 // Right of the card, where the omens are; left of it when the screen ends; a bottom sheet on a phone.
@@ -47,9 +47,9 @@ function locate(): void {
     return;
   }
   const right = window.innerWidth - box.right - gap * 2;
-  const room = right >= 260 ? right : box.left - gap * 2;
+  const room = right >= 320 ? right : box.left - gap * 2;
   const own = Math.min(width, room);
-  const left = right >= 260 ? box.right + gap : box.left - gap - own;
+  const left = right >= 320 ? box.right + gap : box.left - gap - own;
   place.value = { top: `${Math.max(8, box.top)}px`, left: `${left}px`, width: `${own}px` };
 }
 
@@ -71,19 +71,34 @@ function again(): void {
   dialog.value?.focus();
 }
 
+// After a reload the card does not exist yet when the window does, and its size still changes with the
+// fonts and the pictures: the place is found again each time.
+const sizes = new ResizeObserver(locate);
+watch(() => props.anchor, (card) => {
+  sizes.disconnect();
+  if (card === null)
+    return;
+  sizes.observe(card);
+  sizes.observe(document.documentElement);
+  // The item has to be in sight while choosing; a phone has it above the sheet only at the very top.
+  card.scrollIntoView({ block: window.innerWidth <= 760 ? 'start' : 'nearest' });
+  locate();
+}, { immediate: true, flush: 'post' });
+
 onMounted(() => {
-  // A phone has the card above the sheet only if the card is at the top of the screen.
-  if (window.innerWidth <= 760)
-    props.anchor?.scrollIntoView({ block: 'start' });
   show();
   dialog.value?.focus();
   locate();
   window.addEventListener('resize', locate);
   window.addEventListener('scroll', locate, true);
+  window.addEventListener('load', locate, true);
+  void document.fonts.ready.then(locate, locate);
 });
 onBeforeUnmount(() => {
   window.removeEventListener('resize', locate);
   window.removeEventListener('scroll', locate, true);
+  window.removeEventListener('load', locate, true);
+  sizes.disconnect();
 });
 </script>
 
@@ -92,20 +107,19 @@ onBeforeUnmount(() => {
 .reveal::backdrop { background: transparent; }
 /* The dark is the shadow of a hole cut where the card lies. */
 .shade { position: fixed; border-radius: 16px; box-shadow: 0 0 0 200vmax #000b; pointer-events: none; }
-.window { position: fixed; display: grid; gap: 6px; padding: 10px; border: 1px solid #8fe08f66; border-radius: 16px; background: var(--panel); box-shadow: 0 18px 40px #000c; }
+.window { position: fixed; display: grid; gap: 6px; padding: 10px; border: 1px solid #8fe08f66; border-radius: 16px; background: var(--canvas); box-shadow: 0 18px 40px #000c; max-height: calc(100dvh - 16px); overflow: auto; }
 header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px; min-height: 26px; padding: 0 4px; color: #8fe08f; font-size: 14px; font-weight: 700; }
 button { font: inherit; color: inherit; border: 1px solid var(--stroke); border-radius: 10px; background: var(--card); cursor: pointer; }
 .again { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; color: var(--muted); font-size: 12px; font-weight: 400; }
 .again em { color: #8fe08f; font-style: normal; }
-.option { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; column-gap: 8px; min-height: 76px; padding: 8px; text-align: left; }
+.option { display: grid; grid-template-columns: max-content minmax(0, 1fr) auto; align-items: center; column-gap: 10px; min-height: 76px; padding: 8px; text-align: left; }
 .option:hover, .option:focus-visible { border-color: #8fe08f; outline: none; background: var(--panel-raised); }
-/* The tier stands to the left of the words, the range under them. */
-.option :deep(small) { display: contents; }
-.option :deep(small > b) { grid-area: 1 / 1 / 3; justify-self: start; }
-.option :deep(.ranges) { grid-area: 2 / 2; justify-content: flex-start; margin-top: 3px; font-size: 11.5px; }
-.words { display: grid; grid-area: 1 / 2; min-width: 0; line-height: 1.25; }
+/* Mark, ranges, words and the key each have a column of their own: nothing lies on anything. */
+.option :deep(.mark) { grid-template-columns: max-content; }
+.option :deep(small) { grid-template-columns: 30px 66px; }
+.words { display: grid; row-gap: 3px; min-width: 0; line-height: 1.25; overflow-wrap: anywhere; white-space: pre-line; }
 .en { color: #8fe08f; font-size: 13.5px; }
 .ru { color: var(--muted); font-size: 11.5px; }
-kbd { grid-area: 1 / 3 / 3; min-width: 18px; border: 1px solid var(--stroke); border-radius: 5px; color: var(--muted); font: 11px/18px inherit; text-align: center; }
-@media (max-width: 760px) { .option { min-height: 0; } kbd { display: none; } }
+kbd { min-width: 18px; border: 1px solid var(--stroke); border-radius: 5px; color: var(--muted); font: 11px/18px inherit; text-align: center; }
+@media (max-width: 760px) { .option { grid-template-columns: max-content minmax(0, 1fr); min-height: 0; } kbd { display: none; } }
 </style>
