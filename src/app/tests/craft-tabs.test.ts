@@ -49,3 +49,26 @@ nodeTest('the tabs on the two sides of the card are independent and stay open', 
   assert.deepEqual(await open(), chosen, 'after a reload');
   await page.close();
 });
+
+nodeTest('the mobile currency dock selects, returns to the item and cancels without spending', async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, locale: 'ru-RU', reducedMotion: 'reduce' });
+  await page.goto(`${server.resolvedUrls!.local[0]}crafting`);
+  const item = page.locator('.emulator .item');
+  await item.waitFor();
+  const currency = page.getByRole('button', { name: 'Orb of Transmutation', exact: true });
+  const dock = page.locator('.selection-dock');
+  await currency.click();
+  await dock.waitFor();
+  assert.ok(await item.evaluate(element => element.classList.contains('normal')));
+  await dock.getByRole('button', { name: 'К предмету', exact: true }).click();
+  await item.click();
+  assert.ok(await item.evaluate(element => element.classList.contains('magic')));
+  await dock.waitFor({ state: 'hidden' });
+  await page.getByRole('button', { name: 'Шаг назад' }).click();
+  assert.ok(await item.evaluate(element => element.classList.contains('normal')));
+  await currency.click();
+  await dock.getByRole('button', { name: 'Отмена' }).click();
+  await dock.waitFor({ state: 'hidden' });
+  assert.ok(await item.evaluate(element => element.classList.contains('normal')));
+  await page.close();
+});

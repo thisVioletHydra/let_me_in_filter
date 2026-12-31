@@ -4,7 +4,7 @@
       <h2><History :size="15" /> История</h2>
       <ol v-if="thrown.length">
         <li v-for="entry in thrown" :key="entry.number" :value="entry.number">
-          <img v-if="spriteFor(entry.name)" :src="spriteFor(entry.name)" alt=""><span class="term" :data-peek="entry.name">{{ entry.name }}</span><em v-if="entry.got">→ {{ entry.got }}</em>
+          <img v-if="spriteFor(entry.name)" :src="spriteFor(entry.name)" alt=""><span class="term" :data-peek="entry.name">{{ entry.name }}</span><em v-if="entry.got" :title="entry.got">→ {{ entry.got }}</em>
         </li>
       </ol>
       <p v-else class="note">Примените валюту, чтобы увидеть результат.</p>
@@ -13,7 +13,7 @@
     <div class="spending">
       <LevelChart title="Потрачено, divine" :height="roomy ? 150 : 160" :width="roomy ? 230 : 720" :labels="line.map((_, index) => String(index))" :series="[{ tone: 'chosen', values: line }]" :tip="tip" />
       <details v-if="bill.total" class="note" :open="!roomy">
-        <summary>Расчёт: {{ bill.total }} шт.</summary>
+        <summary><Receipt :size="14" /> Расчёт: {{ bill.total }} шт.</summary>
         <p v-for="row in bill.rows" :key="row.name"><span class="term" :data-peek="row.name">{{ row.name }}</span> ×{{ row.count }}: <Money v-if="row.cost !== undefined" unit="Divine">{{ amount(row.cost) }}</Money><template v-else>цены нет, в сумму не входит</template></p>
         <label>Цена одной базы, divine <input v-model.number="price" type="number" min="0" step="0.1"></label>
         <p><a :href="bill.link" target="_blank" rel="noopener">Цена базы на трейде<TradeMark /></a></p>
@@ -25,7 +25,7 @@
 
 <script setup lang="ts">
 // What was thrown and what came of it, and what that cost.
-import { History } from 'lucide-vue-next';
+import { History, Receipt } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { amount } from '#market/cost.ts';
 
@@ -58,6 +58,7 @@ const tip = (index: number) => {
 .list, .spending { min-width: 0; max-height: 100%; overflow: auto; scrollbar-width: thin; }
 ol { margin: 0; padding: 0; list-style: none; font-size: 12.5px; }
 li { display: flex; align-items: center; gap: 6px; min-height: 24px; white-space: nowrap; }
+summary svg { vertical-align: -2px; color: var(--accent); }
 li img { flex: none; width: 20px; height: 20px; object-fit: contain; }
 em { min-width: 0; overflow: hidden; color: var(--muted); font-style: normal; text-overflow: ellipsis; }
 .note { color: var(--muted); font-size: 12.5px; }

@@ -1,12 +1,12 @@
 <template>
   <div class="omens" role="group" aria-label="Омены">
-    <h2>Омены<small v-if="count">включено: {{ count }}</small></h2>
+    <h2><span><Sparkles :size="15" /> Омены</span><small v-if="count">включено: {{ count }}</small></h2>
     <fieldset v-for="group in shown" :key="group.name" class="folder">
       <legend>{{ group.name }}</legend>
       <button v-for="omen in group.list" :key="omen.name" type="button" :data-peek="omen.name" :aria-label="omen.name" :aria-pressed="on.includes(omen.name)"
         :class="{ wanted: wanted.includes(omen.name), fires: fires?.includes(omen.name), idle: fires && on.includes(omen.name) && !fires.includes(omen.name), fired: fired.includes(omen.name) }"
         @click="emit('toggle', omen.name)">
-        <img v-if="spriteFor(omen.name)" :src="spriteFor(omen.name)" alt=""><b v-if="omen.mark">{{ omen.mark }}</b>
+        <img v-if="spriteFor(omen.name)" :src="spriteFor(omen.name)" alt=""><Check v-if="on.includes(omen.name)" class="selected" :size="12" /><b v-if="omen.mark">{{ omen.mark }}</b>
       </button>
     </fieldset>
   </div>
@@ -15,6 +15,7 @@
 <script setup lang="ts">
 // The omens of the emulator: they are switched on, not thrown at the item, so they stay in sight.
 // `fires` are the ones the next action would use, `fired` the ones it just used up.
+import { Check, Sparkles } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { jewellery } from './sim/index.ts';
 
@@ -43,6 +44,9 @@ const count = computed(() => shown.value.flatMap(group => group.list).filter(ome
 .folder { display: flex; gap: 4px; min-width: 0; margin: 0; padding: 2px 6px 6px; border: 1px solid var(--stroke); border-radius: 12px; }
 legend { padding: 0 5px; color: var(--muted); font-size: 11px; line-height: 14px; }
 h2 { flex-basis: 100%; display: flex; justify-content: space-between; align-items: baseline; height: 20px; margin: 0; font-size: 13px; }
+h2 span { display: inline-flex; align-items: center; gap: 6px; }
+h2 span svg { color: var(--accent); }
+.selected { position: absolute; left: 1px; top: 1px; border-radius: 50%; background: #f08a24; color: #121212; }
 h2 small { color: var(--accent); font-weight: 400; }
 button { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 2px; border: 2px solid var(--stroke); border-radius: 10px; background: var(--card); cursor: pointer; transition: opacity .2s; }
 button.wanted { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
@@ -55,6 +59,7 @@ button.fired { animation: fired 1.1s ease-out; }
 @keyframes fired { 0%, 30% { border-color: #ffc069; box-shadow: 0 0 12px 2px #f08a24; } }
 img { width: 100%; height: 100%; object-fit: contain; }
 b { position: absolute; right: 2px; bottom: 0; color: var(--text); font-size: 10px; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+@media (max-width: 800px) { button { width: 44px; height: 44px; } .folder { flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) {
   button { transition: none; }
   button.fired { animation: none; }

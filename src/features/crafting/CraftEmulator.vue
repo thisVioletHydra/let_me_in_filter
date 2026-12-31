@@ -3,9 +3,9 @@
     <div class="inner page-body">
       <header class="page-head chips modes">
         <h1 id="emulator-title">Крафт</h1>
-        <button type="button" :aria-pressed="!preset" @click="start(undefined)">Свободный крафт</button>
+        <button class="free-mode" type="button" :aria-pressed="!preset" @click="start(undefined)"><Hammer :size="16" /> Свободный крафт</button>
         <details ref="picker" class="picker" @keydown.esc="closePicker">
-          <summary :class="{ on: preset }"><span>{{ preset?.title ?? 'Пресеты' }}</span><ChevronDown :size="16" /></summary>
+          <summary :class="{ on: preset }"><BookOpen :size="16" /><span>{{ preset?.title ?? 'Пресеты' }}</span><ChevronDown :size="16" /></summary>
           <div class="preset-menu">
             <input v-model="presetQuery" type="search" placeholder="Найти пресет…" aria-label="Поиск пресета">
             <template v-for="group in presetGroups" :key="group.cls">
@@ -17,7 +17,7 @@
         </details>
         <GearToggles v-model:exceptional="exceptional" v-model:quality="fullQuality" :cls="item.base.cls" :sprite-for="icon" />
         <PasteItem :data="data" @take="load" />
-        <RouterLink class="craft-version" to="/crafting-rules">База крафта {{ craftVersion.name }} · {{ dataDate }}</RouterLink>
+        <RouterLink class="craft-version" to="/crafting-rules" :title="`База крафта ${craftVersion.name} · ${dataDate}`">База крафта {{ craftVersion.name }} · {{ dataDate }}</RouterLink>
         <button class="back" title="Все предметы" aria-label="Все предметы" @click="emit('back')"><ArrowLeft :size="18" /></button>
       </header>
 
@@ -82,6 +82,15 @@
         <CraftHistory v-model:price="basePrice" class="below" :log="log" :bill="{ total: spentTotal, rows, date: priceDate, link: baseLink }" :source="preset?.source" :note="preset?.note" :roomy="roomy" :sprite-for="icon" />
       </div>
     </div>
+    <Transition name="dock">
+      <aside v-if="held" class="selection-dock" aria-label="Выбранная валюта">
+        <img v-if="icon(held)" :src="icon(held)" alt="">
+        <Gem v-else :size="22" />
+        <span>{{ held }}</span>
+        <button type="button" title="К предмету" aria-label="К предмету" @click="card?.scrollIntoView({ block: 'center' })"><ArrowUp :size="20" /></button>
+        <button type="button" title="Отмена" aria-label="Отмена" @click="release"><X :size="19" /></button>
+      </aside>
+    </Transition>
     <div v-if="held && pointer" class="hand" :style="{ transform: `translate(${pointer.x + 12}px, ${pointer.y + 12}px)` }" aria-hidden="true">
       <img v-if="icon(held)" :src="icon(held)" alt=""><span v-else>{{ held }}</span>
       <small>Shift: кидать подряд</small>
@@ -95,7 +104,7 @@ import type { Base, Item, Preset } from './sim/index.ts';
 import type { Snapshot } from './craft-session.ts';
 
 import { useAbyssPeek } from './abyss-peek.ts';
-import { ArrowLeft, ChevronDown, Trash2, Undo2 } from 'lucide-vue-next';
+import { ArrowLeft, ArrowUp, BookOpen, ChevronDown, Gem, Hammer, Trash2, Undo2, X } from 'lucide-vue-next';
 import { computed, ref, shallowRef, watch, useTemplateRef } from 'vue';
 import { RouterLink } from 'vue-router';
 import { apply, bench, brick, choose, craftData, craftPresets, craftVersion, implicitText, lookAgain, maxQuality, modText, newItem, presetItem, reveal } from './sim/index.ts';
@@ -582,6 +591,43 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
    message, and nothing hanging by the cursor covers it. */
 .stage:has(.odds) :deep(.result:not(.lost)) { visibility: hidden; }
 .emulator:has(.stage:hover) .hand small { display: none; }
+.free-mode { display: inline-flex; align-items: center; gap: 6px; }
+.picker summary > svg:first-child { color: var(--accent); }
+.selection-dock { display: none; }
+@container (min-width: 941px) and (max-width: 1280px) {
+  #app .modes.page-head { flex-wrap: nowrap; gap: 5px; }
+  #app .modes h1 { margin-right: 3px; font-size: 22px; }
+  .modes > button, .modes .picker summary, .modes :deep(.open) { padding-inline: 7px; font-size: 12px; }
+  .modes .picker { flex: 0 1 auto; min-width: 84px; max-width: 200px; }
+  .modes :deep(.gear) { gap: 5px; margin-left: 0; padding-left: 6px; }
+  .modes :deep(.gear button) { padding: 2px 5px; gap: 4px; font-size: 12px; }
+  .modes :deep(.gear img) { width: 22px; height: 22px; }
+  .modes .craft-version { flex: 1 1 auto; margin-right: 0; text-align: right; font-size: 11px; }
+}
+@container (max-width: 760px) {
+  #app .modes.page-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 36px; gap: 6px; }
+  .modes h1 { grid-column: 1 / 3; grid-row: 1; }
+  .modes .back { grid-column: 3; grid-row: 1; }
+  .modes .free-mode { grid-column: 1; grid-row: 2; justify-content: center; min-width: 0; padding-inline: 5px; font-size: 12px; }
+  .modes .picker { grid-column: 2 / 4; grid-row: 2; min-width: 0; }
+  .modes :deep(.open) { grid-column: 1; grid-row: 4; justify-content: center; min-width: 0; padding-inline: 5px; font-size: 12px; }
+  .modes .craft-version { grid-column: 2 / 4; grid-row: 4; font-size: 10px; align-self: center; }
+  .modes :deep(.gear) { grid-column: 1 / 4; grid-row: 3; margin-left: 0; padding-left: 0; border-left: 0; flex: 1 1 100%; }
+  .modes :deep(.gear button) { flex: 1 1 0; min-width: 0; padding: 2px 6px; }
+  .modes .craft-version { flex: 1; }
+  .modes .back { flex: none; }
+  .inner { padding-bottom: 92px; }
+  .item { height: 320px; }
+  #app .emulator.blueprint .halo { width: 210px; height: 210px; }
+  .bench { gap: 10px; margin-top: 8px; }
+  .selection-dock { position: fixed; z-index: 24; bottom: max(10px, env(safe-area-inset-bottom)); left: 10px; right: 10px; display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--canvas); border: 1px solid var(--accent); border-radius: 16px; box-shadow: 0 8px 32px #0009; }
+  .selection-dock span { flex: 1; font-size: 13px; line-height: 1.25; min-width: 0; overflow-wrap: anywhere; }
+  .selection-dock img { width: 32px; height: 32px; object-fit: contain; flex: none; }
+  .selection-dock button { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; padding: 0; }
+  .dock-enter-active, .dock-leave-active { transition: transform .24s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+  .dock-enter-from, .dock-leave-to { transform: translateY(16px) scale(.97); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .dock-enter-active, .dock-leave-active { transition: none; } }
 </style>
 <style src="./blueprint.css"></style>
 <style src="./motion.css"></style>

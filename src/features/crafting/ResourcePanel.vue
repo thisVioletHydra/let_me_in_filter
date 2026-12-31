@@ -43,4 +43,5 @@ button:hover { border-color: #c49b68; }
 button.wanted { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
 button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
 img { width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 800px) { button { width: 44px; height: 44px; } .idols button { flex-basis: 44px; height: 44px; } }
 </style>

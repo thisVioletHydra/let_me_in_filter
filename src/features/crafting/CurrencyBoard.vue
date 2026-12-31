@@ -2,13 +2,13 @@
   <div class="board" :class="{ roomy, marked: marks?.length }">
     <div v-if="part !== 'sockets'" class="tools">
       <div v-slide-tab class="chips" role="group" aria-label="Что применить">
-        <button v-for="entry in tabbed" :key="entry.name" type="button" :aria-pressed="opened === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="open(entry.name)">{{ entry.name }}</button>
+        <button v-for="entry in tabbed" :key="entry.name" type="button" :aria-pressed="opened === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="open(entry.name)"><component :is="tabIcon(entry.name)" :size="14" />{{ entry.name }}</button>
       </div>
       <label class="orb-search"><Search :size="16" /><input v-model="query" type="search" data-update-kept placeholder="Найти…" aria-label="Поиск валюты"></label>
     </div>
     <div v-for="section in sections" :key="section.name" class="section" :class="section.kind" :data-group="section.name">
       <div v-if="section.chips" v-slide-tab class="chips small" role="group" aria-label="Вставки">
-        <button v-for="entry in section.chips" :key="entry.name" type="button" :aria-pressed="section.name === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="socket = entry.name">{{ entry.name }}</button>
+        <button v-for="entry in section.chips" :key="entry.name" type="button" :aria-pressed="section.name === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="socket = entry.name"><component :is="tabIcon(entry.name)" :size="14" />{{ entry.name }}</button>
       </div>
       <h2 v-else-if="roomy && section.kind !== 'named'">{{ section.name }}</h2>
       <p v-if="!section.list.length">{{ query ? 'Не найдено.' : 'Для этой базы нет.' }}</p>
@@ -42,7 +42,7 @@
 // The currency beside the card. A small window has tabs, a large one shows every group at once.
 import type { Shelf } from './sim/index.ts';
 
-import { Gem, Search } from 'lucide-vue-next';
+import { CircleDot, Droplets, FlaskConical, Gem, Hammer, Hexagon, Search, Sparkles, Star, Swords } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { essenceFolders, qualityFolders } from './essence-folders.ts';
 import { socketNames } from './sim/index.ts';
@@ -64,6 +64,18 @@ function open(name: string): void {
 
 // A large window keeps the socketables and, at the bottom, quality in sight below the two big groups.
 // An open tab stays open whatever the item: only the person changes it.
+const tabIcons = {
+  'Сферы': CircleDot,
+  'Эссенции': Droplets,
+  'Сплавы': Hammer,
+  'Кровь и железо': Swords,
+  'Качество': Sparkles,
+  'Руны': Hexagon,
+  'Ядра душ': Gem,
+  'Идолы': Star,
+  'Другое': FlaskConical,
+};
+const tabIcon = (name: string) => tabIcons[name as keyof typeof tabIcons] ?? Gem;
 const below = ['Качество', ...socketNames];
 const tabbed = computed(() => props.shelves.filter(entry => props.roomy ? !below.includes(entry.name) : entry.list.length > 0 || ['Сплавы', 'Руны', 'Кровь и железо', tab.value].includes(entry.name)));
 const opened = computed(() => tabbed.value.some(entry => entry.name === tab.value) ? tab.value : 'Сферы');
@@ -116,11 +128,13 @@ button[aria-pressed="true"] { border-color: var(--accent); background: var(--acc
 /* The search keeps a readable width: with no room beside the tabs it takes the next line. */
 .roomy .tools { display: flex; flex-wrap: wrap; gap: 8px; }
 .roomy .tools .chips { gap: 4px; }
-.roomy .tools .chips button { padding: 6px 10px; }
+.roomy .tools .chips button { padding: 6px 7px; gap: 4px; }
 .roomy .orb-search { flex: 1 1 150px; }
 .chips button { border-color: transparent; background: transparent; color: var(--muted); }
 .chips button:hover { color: var(--text); }
-.chips button { position: relative; z-index: 1; }
+.chips button { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 5px; }
+.chips button svg { flex: none; color: var(--quiet); }
+.chips button[aria-pressed="true"] svg { color: var(--accent); }
 /* The backing of the open tab is a layer of its own, so it can travel; see slide-tab.ts. */
 .chips button[aria-pressed=true] { z-index: 0; isolation: isolate; color: var(--text); background: transparent; }
 .chips button[aria-pressed=true]::before { content: ''; position: absolute; z-index: -1; inset: -1px; border: 1px solid var(--accent); border-radius: inherit; background: var(--accent-wash); transform-origin: 0 0; pointer-events: none; }
@@ -180,9 +194,16 @@ legend { padding: 0 5px; color: var(--muted); font-size: 11px; line-height: 14px
 .board.marked:not(.roomy) .grid { height: auto; max-height: clamp(130px, 100dvh - 440px, 420px); padding-bottom: 0; mask-image: none; }
 .board.marked.roomy .named { flex: 0 1 auto; }
 @container (min-width: 941px) {
-  .board:not(.roomy) .chips { gap: 4px; }
-  .board:not(.roomy) .chips button { padding: 4px 8px; font-size: 12.5px; }
+  .board:not(.roomy) .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding: 2px; gap: 2px; }
+  .board:not(.roomy) .chips button { flex: none; gap: 3px; padding: 4px 5px; font-size: 12px; }
   .board:not(.roomy) .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
   .board:not(.roomy) .grid button { font-size: 12px; padding: 2px 5px; line-height: 1.15; min-height: 36px; }
+}
+@container (max-width: 760px) {
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+  .chips button { flex: none; min-height: 42px; padding: 6px 8px; }
+  .board:not(.roomy) .grid button, .family button { min-height: 44px; }
+  .board:not(.roomy) .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .board .section[data-group="Кровь и железо"] .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>
