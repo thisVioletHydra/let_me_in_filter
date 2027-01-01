@@ -24,6 +24,7 @@
       </div>
       <a v-for="entry in marketLinks" :key="entry.rarity" :href="marketSearch(entry)" :title="entry.note" target="_blank" rel="noopener">{{ entry.title }} на трейде<TradeMark /></a>
       <small>{{ t(activePreset.description, activePreset.descriptionEn) }}</small>
+      <small class="regex-sources">{{ t('Источники: рынок Conquerors of Wraeclast, 01.01.2027 — последние цены снятых объявлений, не подтверждённые продажи;', 'Sources: Conquerors of Wraeclast market, 2027-01-01 — last asking prices of delisted items, not confirmed sales;') }} <a href="https://poe2fun.com/gearHistory/jewels" target="_blank" rel="noopener">POE2FUN ↗</a> · <a href="https://mobalytics.gg/poe-2/builds/resurrect-chayula-ice-shot" target="_blank" rel="noopener">Ice Shot 1.0 ↗</a></small>
     </div>
 
     <div class="picker">
@@ -138,11 +139,12 @@ const rows = computed(() => [
 ]);
 const t = (ru: string, en: string) => english ? en : ru;
 const regexPresets = [
-  { id: 'price-check', ru: 'Прайс-чек', en: 'Price check', description: 'Широкий поиск: урон от 10%, крит/ES от 14% и другие сильные свойства. Это кандидаты, не гарантия продажи.', descriptionEn: 'Broad scan: damage from 10%, crit/ES from 14%, and other strong rolls. Candidates, not guaranteed sales.' },
-  { id: 'pair', ru: 'Два свойства', en: 'Two modifiers', description: 'Скорость, щит или мана плюс урон или крит игрока. Перед продажей проверь цену.', descriptionEn: 'Speed, shield or mana plus player damage or crit. Check trade before selling.' },
+  { id: 'combinations', ru: 'Сочетания', en: 'Combinations', description: 'Один полезный префикс и один суффикс, даже со средними роллами. Кандидаты для проверки цены, не гарантия продажи.', descriptionEn: 'One useful prefix and one suffix, even with medium rolls. Price-check candidates, not guaranteed sales.' },
+  { id: 'price-check', ru: 'Прайс-чек', en: 'Price check', description: 'Сильные одиночные свойства: урон от 10%, крит/ES от 14% и другие. Кандидаты, не гарантия продажи.', descriptionEn: 'Single strong rolls: damage from 10%, crit/ES from 14%, and others. Candidates, not guaranteed sales.' },
+  { id: 'pair', ru: 'Скорость + урон', en: 'Speed + damage', description: 'Скорость, щит или мана плюс урон или крит игрока. Перед продажей проверь цену.', descriptionEn: 'Speed, shield or mana plus player damage or crit. Check trade before selling.' },
   { id: 'minion', ru: 'Приспешники', en: 'Minions', description: 'Отдельно: урон или здоровье приспешников плюс их скорость или крит. Перед продажей проверь цену.', descriptionEn: 'Minion damage or life plus their speed or crit. Check trade before selling.' },
 ] satisfies { id: JewelRegexPreset, ru: string, en: string, description: string, descriptionEn: string }[];
-const regexPreset = ref<JewelRegexPreset>('price-check');
+const regexPreset = ref<JewelRegexPreset>('combinations');
 const activePreset = computed(() => regexPresets.find(option => option.id === regexPreset.value)!);
 
 function selectRegexPreset(value: JewelRegexPreset): void {
@@ -298,6 +300,8 @@ button:hover,button[aria-pressed=true] { background:var(--panel-raised) }
 .earn .copy:hover { background:#6159f0 }
 .earn a { padding:11px 16px; border:1px solid var(--stroke); border-radius:11px }
 .earn a:hover { background:var(--panel-raised) }
+.earn .regex-sources a { padding:0; border:0; font-size:inherit; }
+.earn .regex-sources a:hover { background:none; text-decoration:underline; }
 .earn small { flex-basis:100% }
 @container (max-width:520px) { .earn > .copy,.earn > a { display:flex; justify-content:center; width:100% } }
 .copy-controls .copy { white-space: normal; }
