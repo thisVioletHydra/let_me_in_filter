@@ -11,9 +11,9 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
-const EVERY: Duration = Duration::from_secs(1800);
+const EVERY: Duration = Duration::from_secs(90);
 /// The button asks GitHub no more often than this, however often it is pressed.
-const COOLDOWN: u64 = 300;
+const COOLDOWN: u64 = 30;
 /// One check at a time, so a package is not downloaded twice.
 static LOOKING: AtomicBool = AtomicBool::new(false);
 
@@ -75,7 +75,8 @@ pub fn start(app: &AppHandle) {
         loop {
             tauri::async_runtime::block_on(look(&app, at_start, None));
             at_start = false;
-            std::thread::sleep(EVERY);
+            // Spread installations across the polling interval.
+            std::thread::sleep(EVERY + Duration::from_secs(u64::from(std::process::id() % 31)));
         }
     });
 }
@@ -140,6 +141,9 @@ impl Drop for Looking {
 /// Offline or a broken release leaves the running version as it is.
 async fn look(app: &AppHandle, at_start: bool, tell: Option<mpsc::Sender<String>>) {
     if LOOKING.swap(true, Ordering::SeqCst) {
+        if let Some(tell) = tell {
+            let _ = tell.send("Проверяю…".into());
+        }
         return;
     }
     let _looking = Looking;

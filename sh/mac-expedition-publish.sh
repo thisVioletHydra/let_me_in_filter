@@ -5,12 +5,13 @@
 set -eu
 repo=thisVioletHydra/let_me_in_filter
 branch=claude/project-thread-oe5eai
-EXPEDITION_VERSION=$(curl -fsSL "https://github.com/$repo/releases/download/expedition-windows/latest.json" |
+EXPEDITION_VERSION=$( (curl -fsSL "https://github.com/$repo/releases/download/expedition-windows/latest-windows-x86_64.json" || curl -fsSL "https://github.com/$repo/releases/download/expedition-windows/latest.json") |
   node -p 'JSON.parse(require("fs").readFileSync(0, "utf8")).version')
 export EXPEDITION_VERSION
 pubkey=$(gh api "repos/$repo/actions/variables/EXPEDITION_UPDATE_PUBKEY" -q .value)
 work=$(mktemp -d)
-printf '{"version":"%s","plugins":{"updater":{"pubkey":"%s"}}}' "$EXPEDITION_VERSION" "$pubkey" >"$work/conf.json"
+test -n "$pubkey"
+printf '{"version":"%s","plugins":{"updater":{"pubkey":"%s","endpoints":["https://github.com/%s/releases/download/expedition-windows/latest-{{target}}-{{arch}}.json","https://github.com/%s/releases/download/expedition-windows/latest.json"]}}}' "$EXPEDITION_VERSION" "$pubkey" "$repo" "$repo" >"$work/conf.json"
 pnpm install --frozen-lockfile
 pnpm desktop:build --bundles app --config "$work/conf.json"
 COPYFILE_DISABLE=1 tar -czf "$work/Expedition.app.tar.gz" -C src-tauri/target/release/bundle/macos 'Экспедиция.app'

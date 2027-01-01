@@ -9,6 +9,11 @@ on:
       - 'sh/expedition-*'
       - '.github/workflows/expedition-windows.yml'
   workflow_dispatch:
+    inputs:
+      full_updater_test:
+        description: 'Run full install/upgrade regression on both platforms'
+        type: boolean
+        default: true
 permissions:
   contents: write
 concurrency:
@@ -23,6 +28,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
@@ -32,6 +39,8 @@ jobs:
           workspaces: src-tauri
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:types
+      - name: Release gate and signature contracts
+        run: node --test sh/expedition-release.test.mjs
       # The Rust build script wants the built page.
       - run: pnpm exec vite build --mode desktop
       - run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets --locked
@@ -40,6 +49,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
@@ -55,15 +66,35 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
         run: |
+          SECONDS=0
           node sh/expedition-release.mjs config
-          pnpm desktop:build --config ci.conf.json
+          pnpm desktop:build --bundles nsis --config ci.conf.json
           mkdir -p out
           cp src-tauri/target/release/bundle/nsis/*-setup.exe out/Expedition-setup.exe
-          cp src-tauri/target/release/bundle/nsis/*-setup.exe.sig out/Expedition-setup.exe.sig 2>/dev/null || true
+          cp src-tauri/target/release/bundle/nsis/*-setup.exe.sig out/Expedition-setup.exe.sig
+          printf 'Windows package duration: %s s\n' "$SECONDS" >> "$GITHUB_STEP_SUMMARY"
       - name: Read a stand-in reward list and show prices
         shell: pwsh
         run: ./sh/expedition-windows-e2e.ps1 -App src-tauri/target/release/expedition.exe
-      - name: An older build updates itself to a newer one
+      - name: Determine whether updater regression is required
+        id: updater
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          PLATFORM: windows-x86_64
+          FORCE_FULL: ${{ inputs.full_updater_test }}
+        run: |
+          BEFORE="$(gh release download expedition-windows --pattern "latest-$PLATFORM.json" --output - 2>/dev/null | node -e 'let s=""; process.stdin.on("data", x=>s+=x); process.stdin.on("end", ()=>{try{const c=JSON.parse(s).commit; if(/^[0-9a-f]{40}$/.test(c)) console.log(c)}catch{}})' || true)"
+          if [[ "$GITHUB_EVENT_NAME" != push ]]; then
+            full=true
+          else
+            full="$(node sh/expedition-release-policy.mjs "$BEFORE")"
+          fi
+          printf 'full=%s\n' "$full" >> "$GITHUB_OUTPUT"
+          printf 'Updater roundtrip (%s): %s\n' "$PLATFORM" "$full" >> "$GITHUB_STEP_SUMMARY"
+      - name: Full old-to-new updater regression
+        if: steps.updater.outputs.full == 'true'
         run: node sh/expedition-update-e2e.mjs
       - uses: actions/upload-artifact@v4
         if: always()
@@ -72,11 +103,13 @@ jobs:
           path: |
             out
             e2e-en
-          if-no-files-found: warn
+          if-no-files-found: error
   mac:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '26'
@@ -91,62 +124,91 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
         run: |
+          SECONDS=0
           node sh/expedition-release.mjs config
           pnpm desktop:build --bundles app --config ci.conf.json
           mkdir -p out
           built=src-tauri/target/release/bundle/macos
-          cp $built/*.app.tar.gz out/Expedition.app.tar.gz 2>/dev/null || true
-          cp $built/*.app.tar.gz.sig out/Expedition.app.tar.gz.sig 2>/dev/null || true
-      - name: An older build updates itself to a newer one
+          cp "$built"/*.app.tar.gz out/Expedition.app.tar.gz
+          cp "$built"/*.app.tar.gz.sig out/Expedition.app.tar.gz.sig
+          mkdir -p smoke
+          tar -xzf out/Expedition.app.tar.gz -C smoke
+          test -x "smoke/Экспедиция.app/Contents/MacOS/expedition"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "smoke/Экспедиция.app/Contents/Info.plist")" = "$EXPEDITION_VERSION"
+          printf 'Mac package duration: %s s\n' "$SECONDS" >> "$GITHUB_STEP_SUMMARY"
+      - name: Launch packaged Mac application (smoke)
+        shell: bash
+        run: |
+          "smoke/Экспедиция.app/Contents/MacOS/expedition" > mac-smoke.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true' EXIT
+          sleep 5
+          if ! kill -0 "$pid" 2>/dev/null; then
+            cat mac-smoke.log
+            exit 1
+          fi
+      - name: Determine whether updater regression is required
+        id: updater
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          PLATFORM: darwin-aarch64
+          FORCE_FULL: ${{ inputs.full_updater_test }}
+        run: |
+          BEFORE="$(gh release download expedition-windows --pattern "latest-$PLATFORM.json" --output - 2>/dev/null | node -e 'let s=""; process.stdin.on("data", x=>s+=x); process.stdin.on("end", ()=>{try{const c=JSON.parse(s).commit; if(/^[0-9a-f]{40}$/.test(c)) console.log(c)}catch{}})' || true)"
+          if [[ "$GITHUB_EVENT_NAME" != push ]]; then
+            full=true
+          else
+            full="$(node sh/expedition-release-policy.mjs "$BEFORE")"
+          fi
+          printf 'full=%s\n' "$full" >> "$GITHUB_OUTPUT"
+          printf 'Updater roundtrip (%s): %s\n' "$PLATFORM" "$full" >> "$GITHUB_STEP_SUMMARY"
+      - name: Full old-to-new updater regression
+        if: steps.updater.outputs.full == 'true'
         run: node sh/expedition-update-e2e.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: expedition-mac
           path: out
-          if-no-files-found: ignore
-  # The site links to this fixed release, so its download address never changes.
-  # Windows goes out as soon as it is ready: GitHub can keep a Mac waiting for long.
+          if-no-files-found: error
   publish:
     needs: [checks, build]
-    if: needs.checks.result == 'success' && needs.build.result == 'success'
     runs-on: ubuntu-latest
+    concurrency:
+      group: expedition-release-assets
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
       - uses: actions/download-artifact@v4
         with:
           name: expedition-windows
           path: built
-      - env:
+      - name: Verify and publish signed build update
+        env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          node sh/expedition-release.mjs latest built/out
-          gh release view expedition-windows >/dev/null 2>&1 ||
-            gh release create expedition-windows --target "$GITHUB_SHA" --latest=false --title 'Экспедиция' --notes 'Цены наград экспедиции поверх игры.'
-          # The list of versions goes last, when the packages it names are already there.
-          find built/out -type f ! -name latest.json ! -name '*.sig' -print0 | xargs -0 gh release upload expedition-windows --clobber
-          if [ -f built/out/latest.json ]; then gh release upload expedition-windows built/out/latest.json --clobber; fi
-  # The same release once more, now with the Mac package and both systems in the list.
+          PUBKEY: ${{ vars.EXPEDITION_UPDATE_PUBKEY }}
+        run: node sh/expedition-publish.mjs built/out/Expedition-setup.exe
   publish-mac:
-    needs: [publish, mac]
+    needs: [checks, mac]
     runs-on: ubuntu-latest
+    concurrency:
+      group: expedition-release-assets
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/setup-node@v4
         with:
-          name: expedition-windows
-          path: built
+          node-version: '26'
       - uses: actions/download-artifact@v4
-        # Without the update key the Mac job has no package to hand over.
-        continue-on-error: true
         with:
           name: expedition-mac
-          path: built/out
-      - env:
+          path: built
+      - name: Verify and publish signed mac update
+        env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          node sh/expedition-release.mjs latest built/out
-          gh release view expedition-windows >/dev/null 2>&1 ||
-            gh release create expedition-windows --target "$GITHUB_SHA" --latest=false --title 'Экспедиция' --notes 'Цены наград экспедиции поверх игры.'
-          # The list of versions goes last, when the packages it names are already there.
-          find built/out -type f ! -name latest.json ! -name '*.sig' -print0 | xargs -0 gh release upload expedition-windows --clobber
-          if [ -f built/out/latest.json ]; then gh release upload expedition-windows built/out/latest.json --clobber; fi
+          PUBKEY: ${{ vars.EXPEDITION_UPDATE_PUBKEY }}
+        run: node sh/expedition-publish.mjs built/Expedition.app.tar.gz

@@ -19,7 +19,7 @@ mod update;
 #[tauri::command]
 fn diagnostics(app: tauri::AppHandle) -> serde_json::Value {
     #[cfg(any(target_os = "macos", windows))]
-    return serde_json::json!({"supported":true,"message":engine::status(),"allowed":platform::permitted(),"enabled":engine::enabled(),"version":app.package_info().version.to_string(),"snapshot":pricing::info()});
+    return serde_json::json!({"supported":true,"message":engine::status(),"allowed":platform::permitted(),"enabled":engine::enabled(),"version":app.package_info().version.to_string(),"snapshot":pricing::info(),"runeCatalog":runes::revision()});
     #[cfg(not(any(target_os = "macos", windows)))]
     {
         let _ = app;

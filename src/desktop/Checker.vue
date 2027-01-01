@@ -38,6 +38,9 @@
             <span class="value" :class="{ warn: age > 30 }">{{ price }}</span>
           </p>
           <template v-if="info.supported">
+            <p v-if="info.runeCatalog > 0" class="item">
+              <span>База рун</span><span class="value">r{{ info.runeCatalog }}</span>
+            </p>
             <button type="button" class="item" :title="checked || 'Проверить обновления'" @click="check">
               <RefreshCw :size="16" /><span>Проверить обновления</span>
               <span class="value" role="status">{{ version }}</span>
@@ -66,7 +69,7 @@ import TomeArt from './TomeArt.vue';
 declare const __BUILD__: string;
 const build = __BUILD__;
 const modifier = navigator.userAgent.includes('Windows') ? 'Alt' : '⌥ Option';
-const info = ref({ supported: false, enabled: false, allowed: false, message: '', version: '', snapshot: null as [string, string] | null });
+const info = ref({ supported: false, enabled: false, allowed: false, message: '', version: '', runeCatalog: 0, snapshot: null as [string, string] | null });
 const age = ref(0);
 const error = ref('');
 let timer: number | undefined;

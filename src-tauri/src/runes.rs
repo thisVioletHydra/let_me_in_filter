@@ -3,7 +3,11 @@
 //! position here is in pixels of a 1080 line window. A row is its runes, looked up in
 //! the table of combinations; a row that is not there is left to the text reader.
 use crate::frame::Reward;
-use std::{collections::HashMap, sync::LazyLock};
+use std::sync::LazyLock;
+
+#[path = "rune_catalog.rs"]
+mod catalog;
+pub use catalog::{revision, start};
 
 /// Centre of the first icon, the step to the next and the right end of the reward names.
 const FIRST: f64 = 73.;
@@ -23,24 +27,11 @@ const LONGEST: usize = 10;
 const SURE: f32 = 0.6;
 const WEAKEST: f32 = 0.25;
 
-struct Table {
-    templates: Vec<[f32; SIZE * SIZE]>,
-    recipes: HashMap<Vec<usize>, (String, u16)>,
-}
-static TABLE: LazyLock<Table> = LazyLock::new(|| {
-    let templates = include_bytes!("runes.bin")
+static TEMPLATES: LazyLock<Vec<[f32; SIZE * SIZE]>> = LazyLock::new(|| {
+    include_bytes!("runes.bin")
         .chunks_exact(SIZE * SIZE)
         .map(|cell| normalized(|i| f32::from(cell[i])).expect("runes.bin"))
-        .collect();
-    let recipes: Vec<(Vec<usize>, String, u16)> =
-        serde_json::from_str(include_str!("runes.json")).expect("runes.json");
-    Table {
-        templates,
-        recipes: recipes
-            .into_iter()
-            .map(|(runes, reward, count)| (runes, (reward, count)))
-            .collect(),
-    }
+        .collect()
 });
 
 /// Zero mean and unit length, so a dot product is the correlation. Nothing for a flat patch.
@@ -105,7 +96,7 @@ impl Picture {
                     else {
                         continue;
                     };
-                    for (rune, template) in TABLE.templates.iter().enumerate() {
+                    for (rune, template) in TEMPLATES.iter().enumerate() {
                         let like: f32 = patch.iter().zip(template).map(|(a, b)| a * b).sum();
                         if like > best.0 {
                             best = (like, rune);
@@ -122,13 +113,13 @@ impl Picture {
 
     /// The reward of the row at this height. The whole row has to be a known combination:
     /// a part of one is often another, worth something else.
-    fn row(&self, y: usize) -> Option<&'static (String, u16)> {
+    fn row<'a>(&self, y: usize, catalog: &'a catalog::Catalog) -> Option<&'a (String, u16)> {
         let glyphs: Vec<_> = (0..LONGEST)
             .map(|i| self.rune(column(i), y, SLACK, SLACK))
             .take_while(|&(like, _)| like >= WEAKEST)
             .collect();
         let ids: Vec<_> = glyphs.iter().map(|&(_, id)| id).collect();
-        if let Some(exact) = TABLE.recipes.get(&ids) {
+        if let Some(exact) = catalog.recipes.get(&ids) {
             return Some(exact);
         }
         // Text can correlate weakly with a glyph. Unlike a real slot, the text
@@ -141,7 +132,7 @@ impl Picture {
         if end < ids.len() && end >= 2 && (0..end).all(|i| {
             glyphs[i].0 >= SURE && self.frame_contrast(column(i), y).0 >= 45
         }) {
-            return TABLE.recipes.get(&ids[..end]);
+            return catalog.recipes.get(&ids[..end]);
         }
         None
     }
@@ -173,6 +164,9 @@ fn column(i: usize) -> usize {
 
 /// Rewards of the rows in a BGRA picture of the whole game window.
 pub fn read(bgra: &[u8], width: usize, height: usize) -> Vec<Reward> {
+    read_with_catalog(bgra, width, height, &catalog::snapshot())
+}
+fn read_with_catalog(bgra: &[u8], width: usize, height: usize, catalog: &catalog::Catalog) -> Vec<Reward> {
     if height < 600 || width * 1080 < height * WIDE || bgra.len() < width * height * 4 {
         return Vec::new();
     }
@@ -203,7 +197,7 @@ pub fn read(bgra: &[u8], width: usize, height: usize) -> Vec<Reward> {
             })
             .max_by(|a, b| a.0.total_cmp(&b.0))
             .map_or(TOP + best * 2, |(_, y)| y);
-        if let Some((name, count)) = picture.row(y) {
+        if let Some((name, count)) = picture.row(y, catalog) {
             rewards.push(Reward {
                 name: name.clone(),
                 count: *count,
@@ -341,7 +335,7 @@ fn trailing_text_is_not_a_faint_fourth_rune() {
         let picture = Picture { planes: [p.clone(), p] };
         let confidence = picture.rune(x, y, SLACK, SLACK).0;
         if (WEAKEST..0.36).contains(&confidence) {
-            assert_eq!(picture.row(y).map(|r| r.0.as_str()), Some("Verisium Manifestations"));
+            assert_eq!(picture.row(y, &catalog::snapshot()).map(|r| r.0.as_str()), Some("Verisium Manifestations"));
             reproduced = true;
             break;
         }
@@ -381,4 +375,25 @@ fn screenshot_missing_rewards_synthetic() {
     }
     let rows = read(&pixels, width, height);
     assert_eq!(rows.iter().map(|r| r.name.as_str()).collect::<Vec<_>>(), combos.iter().map(|(_, name)| *name).collect::<Vec<_>>());
+}
+
+
+#[test]
+fn hot_catalog_drives_the_public_pixel_path() {
+    let (w, h) = (1920, 1080);
+    let mut pixels = vec![0u8; w * h * 4];
+    let template = include_bytes!("runes.bin");
+    for (i, id) in [26usize, 17, 9].into_iter().enumerate() {
+        for j in 0..SIZE * SIZE {
+            let at = ((180 + j / SIZE - SIZE / 2) * w + column(i) + j % SIZE - SIZE / 2) * 4;
+            pixels[at..at+3].fill(template[id * SIZE * SIZE + j]);
+        }
+    }
+    let old = read(&pixels, w, h);
+    assert_eq!((old[0].name.as_str(), old[0].count), ("Verisium Manifestations", 1));
+    let next = catalog::parse(br#"{"schema":1,"revision":2,"templateSet":"glyph28-292976255052d1fd","rows":1,"recipes":[[[26,17,9],"Example Reward",2]]}"#).unwrap();
+    let rows = read_with_catalog(&pixels, w, h, &next);
+    assert_eq!(rows.len(), 1);
+    assert_eq!((rows[0].name.as_str(), rows[0].count), ("Example Reward", 2));
+    assert_eq!((old[0].x, old[0].y), (rows[0].x, rows[0].y));
 }

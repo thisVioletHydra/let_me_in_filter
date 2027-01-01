@@ -12,6 +12,8 @@ pub fn arm(app: tauri::AppHandle) -> Result<(), String> {
         app.global_shortcut()
             .register("Alt+KeyE")
             .map_err(|e| e.to_string())?;
+        use tauri::Manager;
+        crate::runes::start(app.path().app_cache_dir().ok());
         pricing::start();
         platform::warm();
         *armed = true;

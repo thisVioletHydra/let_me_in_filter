@@ -2,12 +2,14 @@
 
 Save https://poe2db.tw/us/Runeshape_Combinations to a file and run, from the repository:
     python3 sh/expedition-runes.py page.html
-Needs Pillow. Writes src-tauri/src/runes.json and runes.bin; run again after a game patch.
+Needs Pillow. Also generates the versioned data-only catalog pages-data/expedition-runes.json.
+Use --catalog-only for an existing glyph set (never changes the native fallback files).
 """
 import html
 import io
 import json
 import re
+from pathlib import Path
 import sys
 import urllib.request
 
@@ -45,9 +47,34 @@ for block in re.split(r'<div class="col"><div class="d-flex border-top rounded">
 
 # Runes that give different rewards, say at different levels, are left to the text reader.
 recipes = [[list(runes), *next(iter(rewards))] for runes, rewards in sorted(found.items()) if len(rewards) == 1]
-with open('src-tauri/src/runes.bin', 'wb') as file:
-    file.write(templates)
-with open('src-tauri/src/runes.json', 'w', encoding='utf-8') as file:
-    rows = ',\n'.join(json.dumps(recipe, separators=(',', ':')) for recipe in recipes)
-    file.write('[\n' + rows + '\n]\n')
-print(f'{len(names)} runes, {len(recipes)} recipes, {len(found) - len(recipes)} ambiguous')
+# Images are not hot-patchable: a changed glyph set/order requires a signed native release.
+catalog_only = '--catalog-only' in sys.argv[2:]
+old_binary = Path('src-tauri/src/runes.bin')
+if catalog_only and bytes(templates) != old_binary.read_bytes():
+    raise SystemExit('The glyph set changed. A native release is required; no files were written.')
+if not 1 <= len(recipes) <= 2048:
+    raise SystemExit('Unexpected recipe count; no files were written.')
+for ids, name, count in recipes:
+    if not (2 <= len(ids) <= 10 and max(ids) < len(names) and 1 <= count <= 1000
+            and re.fullmatch(r"[A-Za-z0-9 '(),:-]{1,96}", name)
+            and name.strip() == name and re.search(r'[A-Za-z0-9]', name)):
+        raise SystemExit(f'Invalid recipe: {ids!r} {name!r} {count!r}; no files were written.')
+fingerprint = 0xcbf29ce484222325
+for value in templates:
+    fingerprint = ((fingerprint ^ value) * 0x100000001b3) & 0xffffffffffffffff
+template_set = f'glyph28-{fingerprint:016x}'
+catalog_path = Path('pages-data/expedition-runes.json')
+previous = json.loads(catalog_path.read_text(encoding='utf-8'))
+changed = previous['templateSet'] != template_set or previous['recipes'] != recipes
+revision = previous['revision'] + int(changed)
+header = dict(schema=1, revision=revision, templateSet=template_set, rows=len(recipes))
+rows = ',\n'.join(json.dumps(recipe, separators=(',', ':')) for recipe in recipes)
+body = '[\n' + rows + '\n]'
+document = json.dumps(header, separators=(',', ':'))[:-1] + ',"recipes":' + body + '}\n'
+if len(document.encode()) > 256 * 1024:
+    raise SystemExit('Feed exceeds the size limit; no files were written.')
+if not catalog_only:
+    old_binary.write_bytes(templates)
+    Path('src-tauri/src/runes.json').write_text(body + '\n', encoding='utf-8')
+catalog_path.write_text(document, encoding='utf-8')
+print(f'{len(names)} runes, {len(recipes)} recipes, revision {revision}, {len(found) - len(recipes)} ambiguous')

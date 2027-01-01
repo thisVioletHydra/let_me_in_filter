@@ -31,8 +31,8 @@ windows = { version = "0.62", features = [
     "Win32_UI_WindowsAndMessaging",
 ] }
 
-# The program ships to players: spend build time on a smaller download.
+# ThinLTO preserves cross-crate optimisation without serialising release builds.
 [profile.release]
-lto = true
-codegen-units = 1
+lto = "thin"
+codegen-units = 8
 strip = true

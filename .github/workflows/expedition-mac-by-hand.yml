@@ -10,6 +10,9 @@ permissions:
 jobs:
   sign:
     runs-on: ubuntu-latest
+    concurrency:
+      group: expedition-release-assets
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,6 +22,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Sign and publish
         env:
+          PUBKEY: ${{ vars.EXPEDITION_UPDATE_PUBKEY }}
           GH_TOKEN: ${{ github.token }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
@@ -26,14 +30,10 @@ jobs:
           read -r version sum < mac-release/package.txt
           gh release download expedition-mac-staging -p Expedition.app.tar.gz
           echo "$sum  Expedition.app.tar.gz" | sha256sum -c
-          gh release download expedition-windows -p latest.json
-          # One list names one version: the Mac package joins the Windows one it matches.
-          test "$(jq -r .version latest.json)" = "$version"
+          # A manual Mac package may join the Windows release only if it matches.
+          gh release download expedition-windows -p latest-windows-x86_64.json || gh release download expedition-windows -p latest.json
+          manifest=latest-windows-x86_64.json
+          test -f "$manifest" || manifest=latest.json
+          test "$(jq -r .version "$manifest")" = "$version"
           pnpm tauri signer sign Expedition.app.tar.gz >/dev/null
-          jq --rawfile signature Expedition.app.tar.gz.sig \
-            --arg url "https://github.com/$GITHUB_REPOSITORY/releases/download/expedition-windows/Expedition.app.tar.gz" \
-            '.platforms["darwin-aarch64"] = {signature: ($signature | rtrimstr("\n")), url: $url}' \
-            latest.json > new.json
-          mv new.json latest.json
-          gh release upload expedition-windows --clobber Expedition.app.tar.gz
-          gh release upload expedition-windows --clobber latest.json
+          GITHUB_SHA="" EXPEDITION_VERSION="$version" node sh/expedition-publish.mjs Expedition.app.tar.gz
