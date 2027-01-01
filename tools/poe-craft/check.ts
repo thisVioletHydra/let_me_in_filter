@@ -99,6 +99,11 @@ export function checkCraft(data: CraftData, baseName: string, level: number, ste
     }
 
     let verdict: Verdict = passed.length === 0 ? 'impossible' : passed.length < items.length ? 'sometimes' : 'ok';
+    if (step.use === 'reveal' && items.some(({ item }) => item.mods.some(mod => mod.hidden && mod.markReplacement))) {
+      reasons.add('Раскрытие Mark of the Abyssal Lord приблизительное: обычный пул кости, точный порог тира и шансы неизвестны.');
+      if (verdict === 'ok') verdict = 'sometimes';
+    }
+
     const idle = passed.length ? (step.omens ?? []).filter((omen) => !used.has(omen)) : [];
     if (idle.length) {
       reasons.add(`Омен не сработал на этом шаге (или эмулятор его не знает): ${idle.join(', ')}.`);

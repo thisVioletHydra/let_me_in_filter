@@ -14,6 +14,7 @@
           </tr>
         </table>
         <p v-if="found" class="side">{{ tierHint(found, item.level) }}</p>
+        <p v-if="mod.markRevealEstimate" class="side">Приблизительное раскрытие Mark of the Abyssal Lord: точный порог тира и шансы неизвестны.</p>
         <p v-if="found?.grown" class="side">Свойство Древа Генезиса: игра пишет «Tier 1» на любой ступени.</p>
       </template>
     </HoverCard>

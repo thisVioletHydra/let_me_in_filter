@@ -4,6 +4,8 @@ import type { Goal, GoalStep } from './goal.ts';
 import type { Item } from './item.ts';
 
 import { fits } from './data.ts';
+import { affixLimit } from './item.ts';
+import { revealFloor } from './reveal.ts';
 import { best, matches } from './goal.ts';
 
 const orbs = /(?:Orb of Transmutation|Orb of Augmentation|Regal Orb|Exalted Orb|Orb of Alchemy|Chaos Orb)$/u;
@@ -43,6 +45,12 @@ function rolls(data: CraftData, item: Item, goal: Goal, roll: Roll): boolean {
 function supplies(data: CraftData, item: Item, step: GoalStep, goal: Goal): number {
   const omens = step.omens ?? [];
   const hidden = item.mods.find(mod => mod.hidden);
+  if (step.use === 'reveal' && hidden?.markReplacement) {
+    const remaining = { ...item, mods: item.mods.filter(mod => mod !== hidden) };
+
+    return rolls(data, remaining, goal, { affix: hidden.affix, floor: revealFloor(hidden), abyss: true, limit: affixLimit(item, hidden.affix) }) ? 1 : 0;
+  }
+
   if (hidden?.markReplacement)
     return 0;
 
@@ -57,8 +65,12 @@ function supplies(data: CraftData, item: Item, step: GoalStep, goal: Goal): numb
     return found ? omens.includes('Omen of Greater Exaltation') || step.use === 'Orb of Alchemy' ? 2 : 1 : 0;
   }
 
-  if (/(?:Jawbone|Rib|Collarbone)$/u.test(step.use) && item.mods.some(mod => mod.group === 'Essence of the Abyss' || /^(?:Bears the )?Mark of the Abyssal Lord$/u.test(mod.text)))
-    return 0;
+  const mark = item.mods.find(mod => mod.group === 'Essence of the Abyss' || /^(?:Bears the )?Mark of the Abyssal Lord$/u.test(mod.text));
+  if (mark && /(?:Jawbone|Rib|Collarbone)$/u.test(step.use)) {
+    const remaining = { ...item, mods: item.mods.filter(mod => mod !== mark) };
+
+    return rolls(data, remaining, goal, { affix: mark.affix, floor: step.use.startsWith('Ancient') ? 40 : 0, abyss: true, limit: affixLimit(item, mark.affix) }) ? 1 : 0;
+  }
 
   if (/(?:Jawbone|Rib|Collarbone)$/u.test(step.use))
     return rolls(data, item, goal, { affix: forced(omens, 'Necromancy'), floor: step.use.startsWith('Ancient') ? 40 : 0, abyss: true, limit: 3 }) ? 1 : 0;

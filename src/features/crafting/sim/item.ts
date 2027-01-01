@@ -17,8 +17,11 @@ export type Mod = {
   crafted?: boolean,
   desecrated?: boolean,
   hidden?: boolean,
-  // The Mark replacement is known, but its higher-tier reveal pool is not modeled.
+  // The Mark determines an exact replacement slot; its tier enhancement is not quantified.
   markReplacement?: boolean,
+  markRevealEstimate?: boolean,
+  // Provenance only, not an assumed numeric cutoff for a later reveal.
+  markSource?: { affix: Affix, group: string, text: string, level: number },
   blood?: boolean,
   forge?: string,
   unique?: boolean,

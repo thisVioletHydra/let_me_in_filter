@@ -370,8 +370,8 @@ function take(index: number): void {
   remember();
   const chosen = choose(item.value, index);
   changed(item.value, chosen);
+  message.value = hiddenMod.value?.markReplacement ? 'Свойство открыто (приблизительная модель).' : 'Свойство открыто.';
   item.value = chosen;
-  message.value = 'Свойство открыто.';
   ok.value = true;
   advance('reveal');
 }

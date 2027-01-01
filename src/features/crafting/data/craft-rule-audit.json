@@ -1876,10 +1876,16 @@
           "kind": "game_data",
           "detail": "Кольца и прочая перечисленная экипировка могут получить метку как префикс или суффикс.",
           "detailEn": "Rings and the other listed equipment can receive the mark as a prefix or suffix."
+        },
+        {
+          "url": "https://poe2db.tw/us/Mark_of_the_Abyssal_Lord",
+          "kind": "game_data",
+          "detail": "Текущий игровой глоссарий подтверждает замену самой метки скрытым свойством более высокого тира; не определяет порог или распределение.",
+          "detailEn": "Current game glossary confirms the mark itself is replaced with an unrevealed higher-tier modifier, without defining a cutoff or distribution."
         }
       ],
-      "note": "Уточнение: другая Desecrated строка блокирует повторную попытку. Точные тиры и сочетания с оменами не установлены. Эмулятор заменяет метку на заглушку и не симулирует дальнейшее раскрытие. Вставка предмета с уже имеющейся меткой не поддерживается; результат показывает ошибку, чтобы метка не пропала при импорте.",
-      "noteEn": "Existing Desecrated modifiers block another attempt. Exact tiers and omen interactions are unverified. The simulator replaces the mark with a placeholder and does not simulate subsequent unveiling. Pasting an item with an existing mark is unsupported; the importer refuses so the mark is not silently dropped."
+      "note": "Другая Desecrated строка блокирует повторную попытку. Точный повышенный тир и сочетания с направляющими оменами не установлены. Эмулятор заменяет метку и позволяет выбрать вариант из обычного допустимого пула кости на той же стороне; это демонстрация, не установленный пул Mark и не гарантия тира. Вероятности скрыты, результат помечен приблизительным. Omen of Abyssal Echoes применяет обычный однократный переброс. Вставка предмета с меткой неизвестной стороны отклоняется, чтобы не потерять её при импорте.",
+      "noteEn": "Existing Desecrated modifiers block another attempt. The exact tier enhancement and directional omen interactions are unverified. The simulator replaces the mark and offers an illustrative ordinary eligible bone pool on the same side; this is not a verified Mark pool or guaranteed tier. Odds are withheld and the result is marked approximate. Abyssal Echoes uses its normal one reroll. Importing a mark with unknown side is refused rather than dropping it."
     },
     {
       "id": "unrevealed-forgemark-fracture-risk",

@@ -7,6 +7,7 @@
         <span>Выбери свойство</span>
         <button v-if="echo" type="button" class="again" title="Omen of Abyssal Echoes" @click="again"><RefreshCw :size="12" /> Перебросить <em>Abyssal Echoes</em></button>
       </header>
+      <p v-if="markEstimate" class="estimate" role="note">Пример раскрытия Mark of the Abyssal Lord. Игра повышает тир, но точный порог и шансы неизвестны. Здесь обычный пул кости, не гарантия тира или свойства. <a href="https://poe2db.tw/us/Mark_of_the_Abyssal_Lord" target="_blank" rel="noopener noreferrer">Источник</a></p>
       <div class="tools">
         <button type="button" title="Только посмотреть: в игре такого нет, омен и деньги не тратятся" aria-keyshortcuts="R" @click="look"><Shuffle :size="13" /> Другие варианты <kbd aria-hidden="true">R</kbd></button>
         <button type="button" :aria-pressed="listed" @click="listed = !listed"><List :size="13" /> Что может выпасть</button>
@@ -15,12 +16,13 @@
       <!-- The list lies over the three choices and takes their room, so the window keeps its size. -->
       <div class="choices">
       <div v-if="listed" class="all">
-        <p>Доля по весам PoE2DB, приблизительно. Свойства от Бездны зелёные.</p>
+        <p v-if="markEstimate">Примерный пул без шансов. Свойства от Бездны зелёные.</p>
+        <p v-else>Доля по весам PoE2DB, приблизительно. Свойства от Бездны зелёные.</p>
         <ul>
           <li v-for="row in rows" :key="`${row.abyss}|${row.text}`" :class="{ abyss: row.abyss }">
             <span>{{ row.text }}</span>
             <small>T{{ row.tiers[0] }}{{ row.tiers[1] > row.tiers[0] ? `–T${row.tiers[1]}` : '' }}</small>
-            <small>{{ row.share === undefined ? 'вес неизвестен' : `≈${(row.share * 100).toFixed(1)}%` }}</small>
+            <small>{{ markEstimate ? '—' : row.share === undefined ? 'вес неизвестен' : `≈${(row.share * 100).toFixed(1)}%` }}</small>
           </li>
         </ul>
       </div>
@@ -52,6 +54,7 @@ const dialog = useTemplateRef<HTMLDialogElement>('dialog');
 const hole = ref<Record<string, string>>({});
 const place = ref<Record<string, string>>({});
 const listed = ref(false);
+const markEstimate = computed(() => props.item.mods.some(mod => mod.hidden && mod.markReplacement));
 const rows = computed(() => listed.value ? possible(props.data, props.item) : []);
 function look(): void {
   listed.value = false;
@@ -143,6 +146,8 @@ onBeforeUnmount(() => {
 /* The dark is the shadow of a hole cut where the card lies. */
 .shade { position: fixed; border-radius: 16px; box-shadow: 0 0 0 200vmax #000b; pointer-events: none; }
 .window { position: fixed; display: grid; gap: 6px; padding: 10px; border: 1px solid #8fe08f66; border-radius: 16px; background: var(--canvas); box-shadow: 0 18px 40px #000c; max-height: calc(100dvh - 16px); overflow: auto; }
+.estimate { color: var(--muted); font-size: 12px; line-height: 1.35; margin: 0; padding: 6px 8px; border-left: 2px solid var(--gold); background: var(--card); }
+.estimate a { color: var(--gold); }
 .tools { display: flex; flex-wrap: wrap; gap: 4px; }
 .tools button { display: inline-flex; flex: auto; justify-content: center; align-items: center; gap: 5px; height: 28px; padding: 0 8px; font-size: 12px; }
 .tools button[aria-pressed=true] { border-color: #8fe08f; }

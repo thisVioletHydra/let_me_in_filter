@@ -45,8 +45,8 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
   if (item.destroyed)
     return fail('Предмета больше нет: выброси его и возьми новый.');
 
-  if (item.mods.some(mod => mod.markReplacement))
-    return fail('Раскрытие после Mark of the Abyssal Lord пока не моделируется.');
+  if (item.mods.some(mod => mod.hidden && mod.markReplacement))
+    return fail('Сначала раскрой свойство после Mark of the Abyssal Lord.');
 
   // Corruption closes the item, yet the sockets it has still take augments.
   if (locked(data, item, name))

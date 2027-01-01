@@ -1,13 +1,21 @@
 import type { CraftData, PoolMod } from './data.ts';
 import type { Item, Mod, Random, Result } from './item.ts';
 
-import { make, pool } from './item.ts';
+import { make, pool, room } from './item.ts';
 import { tierOf } from './tiers.ts';
 import { estimateFor, pickWeighted, textShape, weightOf } from './weights.ts';
 
-// What the hidden line of this item may turn into.
+// Old saved Mark placeholders had no Ancient floor. Recover it only from a known bone origin.
+export const revealFloor = (mod: Mod): number => Math.max(mod.level, mod.markReplacement && mod.origin?.some(name => /^Ancient (?:Jawbone|Rib|Collarbone)$/u.test(name)) ? 40 : 0);
+
+// Mark's higher-tier effect is not quantified in the game text. Use the ordinary bone
+// pool as an illustrative superset, never infer a threshold from the replaced affix.
 function candidates(data: CraftData, item: Item, mod: Mod): PoolMod[] {
-  return pool(data, { ...item, mods: item.mods.filter(entry => entry !== mod) }, mod.affix, mod.level, true);
+  const remaining = { ...item, mods: item.mods.filter(entry => entry !== mod) };
+  if (mod.markReplacement && !room(remaining, mod.affix))
+    return [];
+
+  return pool(data, remaining, mod.affix, revealFloor(mod), true);
 }
 
 function draw(data: CraftData, item: Item, mod: Mod, random: Random): Mod[] {
@@ -21,7 +29,7 @@ function draw(data: CraftData, item: Item, mod: Mod, random: Random): Mod[] {
     options.splice(0, options.length, ...options.filter(entry => entry.group !== next.group));
   }
 
-  return chosen.map(entry => ({ ...make(entry, random), desecrated: true }));
+  return chosen.map(entry => ({ ...make(entry, random), desecrated: true, ...mod.markReplacement ? { markRevealEstimate: true, markSource: mod.markSource } : {} }));
 }
 
 // Not in the game: three other choices for a look, free and with no omen spent.
@@ -41,13 +49,13 @@ export type Possible = { text: string, ru?: string, abyss: boolean, tiers: [numb
 // Everything the hidden line may become, one row for each kind, with the share its known weights give it.
 export function possible(data: CraftData, item: Item): Possible[] {
   const mod = item.mods.find(entry => entry.hidden);
-  if (mod === undefined || mod.markReplacement)
+  if (mod === undefined)
     return [];
 
   const list = candidates(data, item, mod);
   const weights = list.map(entry => weightOf(data, item.base, entry));
   // The Focus estimate is not measured reveal odds; avoid reporting a stale raw-weight share.
-  const hasEstimate = list.some((entry, index) => estimateFor(item.base, entry, weights[index]) !== undefined);
+  const hasEstimate = mod.markReplacement || list.some((entry, index) => estimateFor(item.base, entry, weights[index]) !== undefined);
   const total = hasEstimate ? 0 : weights.reduce<number>((sum, weight) => sum + (weight ?? 0), 0);
   const rows = new Map<string, Possible & { level: number }>();
 
@@ -82,9 +90,6 @@ export function reveal(data: CraftData, source: Item, omens: string[] = [], rand
   if (mod === undefined)
     return { item: source, message: 'Скрытых свойств нет.', ok: false, used: [] };
 
-  if (mod.markReplacement)
-    return { item: source, message: 'Раскрытие после Mark of the Abyssal Lord пока не моделируется.', ok: false, used: [] };
-
   const again = mod.options !== undefined;
   if (again && (mod.rerolled || !omens.includes('Omen of Abyssal Echoes')))
     return { item: source, message: 'Переброс даёт только Omen of Abyssal Echoes, один раз.', ok: false, used: [] };
@@ -96,7 +101,7 @@ export function reveal(data: CraftData, source: Item, omens: string[] = [], rand
   mod.options = chosen;
   mod.rerolled = again;
 
-  return { item, message: 'Выбери одно из свойств.', ok: true, used: again ? ['Omen of Abyssal Echoes'] : [] };
+  return { item, message: mod.markReplacement ? 'Выбери одно из свойств (приблизительная модель).' : 'Выбери одно из свойств.', ok: true, used: again ? ['Omen of Abyssal Echoes'] : [] };
 }
 
 export function choose(source: Item, index: number): Item {

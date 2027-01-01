@@ -1,6 +1,6 @@
 // Everything that is not an orb: quality, abyss bones, fluxes, essences and augments.
 import type { CraftData } from './data.ts';
-import type { Item, Random, Result } from './item.ts';
+import type { Item, Mod, Random, Result } from './item.ts';
 
 import { fits, jewellery } from './data.ts';
 import { catalysts, maxQuality, pick, remove, roll, room, side, affixLimit, astridCreativity, craftedLimit } from './item.ts';
@@ -103,16 +103,16 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
     const marks = item.mods.filter(mod => mod.group === 'Essence of the Abyss' || /^(?:Bears the )?Mark of the Abyssal Lord$/u.test(mod.text));
     const mark = marks[0];
     const ambiguousMark = marks.length > 1 || mark?.fractured || mark?.hidden;
-    if (mark && (ambiguousMark || omens.length > 0))
+    if (mark && (ambiguousMark || omens.some(omen => omen !== 'Omen of Abyssal Echoes')))
       return fail('Сочетание Mark of the Abyssal Lord с другой меткой, расколом или оменом пока не моделируется.');
 
     if (mark) {
-      // The game glossary guarantees removal of this modifier, rather than a random one.
-      // Preserve its slot for the placeholder. The exact reveal floor, and the side if
-      // either affix has room, are not independently established. Stop before rolling.
-      item.mods[item.mods.indexOf(mark)] = { affix: mark.affix, group: '', text: '', rolls: [], level: 0, tags: [], desecrated: true, hidden: true, markReplacement: true };
+      // Game glossary guarantees removal of the Mark. Preserve its slot and the known bone
+      // floor; the Mark's extra tier effect is undisclosed and the reveal is illustrative.
+      // https://poe2db.tw/us/Mark_of_the_Abyssal_Lord
+      item.mods[item.mods.indexOf(mark)] = { affix: mark.affix, group: '', text: '', rolls: [], level: age === 'Ancient' ? 40 : 0, tags: [], desecrated: true, hidden: true, markReplacement: true, markSource: mark.markSource, origin: [...mark.origin ?? [], name] };
 
-      return done('Mark of the Abyssal Lord заменена; раскрытие повышенного тира пока не моделируется.');
+      return done('Метка заменена. Открой скрытое свойство: точный порог повышенного тира неизвестен.');
     }
 
     let affix = side(omens, 'Necromancy', used);
@@ -196,6 +196,7 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
       return fail('Достигнут лимит ремесленных свойств предмета.');
 
     let affix = effect.affix ?? undefined;
+    let markSource: Mod['markSource'];
     if (essence.upgrade) {
       item.rarity = 'rare';
       affix ??= room(item, 'p') ? 'p' : 's';
@@ -212,11 +213,13 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
         return fail('Нечего заменить.');
 
       affix ??= removed.affix;
+      if (name === 'Essence of the Abyss')
+        markSource = removed.markSource ?? { affix: removed.affix, group: removed.group, text: removed.text, level: removed.level };
     }
 
     item.mods = item.mods.filter(mod => mod.group !== effect.group);
     const text = effect.text.replace('Strength, Dexterity or Intelligence', () => pick(['Strength', 'Dexterity', 'Intelligence'], random));
-    item.mods.push({ affix, group: effect.group, text, ru: effect.ru, level: 0, tags: effect.tags, rolls: roll(text, random), crafted: true, ...essence.fractured ? { fractured: true } : {} });
+    item.mods.push({ affix, group: effect.group, text, ru: effect.ru, level: 0, tags: effect.tags, rolls: roll(text, random), crafted: true, ...markSource ? { markSource } : {}, ...essence.fractured ? { fractured: true } : {} });
 
     return done('Добавлено гарантированное свойство.');
   }

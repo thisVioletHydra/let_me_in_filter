@@ -4,7 +4,7 @@ import type { Item, Mod } from '../sim/item.ts';
 import { apply } from '../sim/engine.ts';
 import { newItem } from '../sim/item.ts';
 import { parseItem } from '../sim/paste.ts';
-import { possible, reveal } from '../sim/reveal.ts';
+import { choose, possible, reveal } from '../sim/reveal.ts';
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -32,10 +32,19 @@ test('Essence of the Abyss is the only modifier removed, at any roll and even wi
       assert.equal(replaced.ok, true, replaced.message);
       assert.equal(replaced.item.mods.length, original.mods.length);
       assert.deepEqual(replaced.item.mods.filter(mod => !mod.hidden), keepers);
-      assert.equal(replaced.item.mods.find(mod => mod.hidden)?.markReplacement, true);
-      assert.deepEqual(possible(sim, replaced.item), []);
-      assert.equal(reveal(sim, replaced.item).ok, false);
-      assert.equal(apply(sim, replaced.item, 'Exalted Orb').ok, false);
+      const possibilities = possible(sim, replaced.item);
+
+      assert.ok(possibilities.length);
+      assert.ok(possibilities.every(entry => entry.share === undefined));
+      const shown = reveal(sim, replaced.item, [], () => value);
+
+      assert.ok(shown.ok, shown.message);
+      assert.ok(shown.item.mods.find(mod => mod.hidden)?.options?.length);
+      const chosen = choose(shown.item, 0);
+
+      assert.equal(chosen.mods.length, original.mods.length);
+      assert.deepEqual(chosen.mods.filter(mod => !mod.desecrated), keepers);
+      assert.equal(chosen.mods.filter(mod => mod.desecrated && !mod.hidden).length, 1);
       assert.deepEqual(original, before);
     }
   }
