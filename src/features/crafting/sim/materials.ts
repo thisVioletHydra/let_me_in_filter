@@ -163,24 +163,22 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
       const equivalent = data.mods.find(entry => entry.group === group && entry.affix === mod.affix && entry.text === text
         && entry.spawn.some(([tag, weight]) => weight > 0 && item.base.tags.includes(tag)));
 
-      return equivalent === undefined ? [] : [{ mod, equivalent, low, high, previousLow: Number(match[1]), previousHigh: Number(match[2]) }];
+      return equivalent === undefined ? [] : [{ mod, equivalent }];
     });
 
     if (options.length === 0)
       return fail('Нет подходящего сопротивления или его преобразование пока не моделируется.');
 
-    const { mod, equivalent, low, high, previousLow, previousHigh } = pick(options, random);
-    // Exact roll preservation is not documented; keep the percentile as an explicit simulator approximation.
-    const fraction = Math.max(0, Math.min(1, ((mod.rolls[0] ?? previousLow) - previousLow) / (previousHigh - previousLow)));
+    const { mod, equivalent } = pick(options, random);
     mod.text = equivalent.text;
     mod.origin = [...mod.origin ?? [], name];
     mod.group = equivalent.group;
     mod.ru = equivalent.ru;
     mod.level = equivalent.level;
     mod.tags = equivalent.tags;
-    mod.rolls = [Math.round(low + fraction * (high - low))];
+    mod.rolls = roll(equivalent.text, random);
 
-    return done('Сопротивление изменено. Значение — оценка эмулятора.');
+    return done('Сопротивление изменено. Значение переброшено в диапазоне нового свойства.');
   }
 
   const essence = data.essences.find(entry => entry.name === name);

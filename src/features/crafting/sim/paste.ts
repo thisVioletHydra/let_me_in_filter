@@ -7,6 +7,7 @@ import { augmentEffect } from './data.ts';
 import { socketLimit } from './gear.ts';
 import { affixLimit, amplifies, maxQuality, range } from './item.ts';
 import { readOrigins } from './origin.ts';
+import { localPaste } from './paste-local.ts';
 import { parseUnique } from './paste-unique.ts';
 import { pastedRarity } from './paste-rarity.ts';
 import { cutBlocks, implicitTaker, isLabel, itemLines, plainLine, readBlocks, shapeOf } from './paste-blocks.ts';
@@ -185,10 +186,13 @@ function unique(data: CraftData, base: Base, lines: string[]): Pasted {
 }
 
 export function parseItem(data: CraftData, source: string): Pasted | string {
-  const lines = itemLines(source);
+  const lines = localPaste(data, itemLines(source));
+  if (typeof lines === 'string')
+    return lines;
+
   const base = findBase(data, lines);
   if (base === undefined)
-    return 'Не нашёл базу: в тексте должно быть английское название, например Luxurious Slippers.';
+    return 'Не нашёл базу: вставь название базы на русском или английском либо скопируй вещь в игре через Ctrl+C.';
 
   // The imported mark can occupy either affix. Refuse instead of silently dropping it or inventing a side.
   if (lines.some(line => /^(?:Bears the )?Mark of the Abyssal Lord(?: \((?:crafted|fractured)\))?$/iu.test(plainLine(line))))

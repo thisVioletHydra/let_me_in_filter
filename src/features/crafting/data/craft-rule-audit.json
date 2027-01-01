@@ -1452,12 +1452,24 @@
           "kind": "official_patch",
           "detail": "Патч 1.0: преобразуется один случайный модификатор; одинаковые типы больше не дублируются.",
           "detailEn": "Patch 1.0: one random modifier is converted; identical types are no longer duplicated."
+        },
+        {
+          "url": "https://guides-factory.com/guides/poe2-es-helmet-crafting-guide",
+          "kind": "guide",
+          "detail": "Гайд для 1.0: автор сообщает о последовательном изменении значений сопротивления от 37 до 40 при чередовании флаксов в рамках одного тира.",
+          "detailEn": "1.0 guide: the author reports resistance values changing from 37 to 40 by alternating Fluxes within the same tier."
+        },
+        {
+          "url": "https://www.reddit.com/r/PathOfExile2/comments/1ufmd35",
+          "kind": "community",
+          "detail": "Более раннее наблюдение игрока: флакс перебрасывает значение в пределах тира. Это косвенное подтверждение; точное распределение вероятностей не установлено.",
+          "detailEn": "Earlier player observation: Flux rerolls the value within the tier. This is supporting evidence; the exact probability distribution is not established."
         }
       ],
-      "note": "Нельзя произвольно менять любое сопротивление, например хаос на огонь. В эмуляторе добавлен Void Flux для стандартных одиночных сопротивлений, с реальными эквивалентными диапазонами, но перенос положения внутри диапазона условный. Остальные варианты не моделируются. Запрет дублирования подтверждён патчем 1.0; отдельное ограничение flux-no-duplicate.",
-      "correctedText": "Blazing Flux меняет случайное сопротивление холоду или молнии на огонь; Chilling — огню или молнии на холод; Crackling — огню или холоду на молнию; Void — огню, холоду или молнии на хаос. Эмулятор моделирует обычные одиночные сопротивления по таблице эквивалентности; конкретное значение приблизительно. С 1.0 несколько модификаторов одного типа создавать нельзя.",
-      "noteEn": "Not every resistance can be converted arbitrarily, e.g. Chaos to Fire. The emulator adds Void Flux for standard single resistances, using actual equivalent ranges, but position within the range is approximated. Other variants are not simulated. The prohibition on duplicates is confirmed by patch 1.0; separate restriction flux-no-duplicate.",
-      "correctedTextEn": "Blazing Flux converts a random Cold or Lightning Resistance to Fire; Chilling converts Fire or Lightning to Cold; Crackling converts Fire or Cold to Lightning; Void converts Fire, Cold or Lightning to Chaos. The emulator models ordinary single resistances using the equivalence table; the exact value is approximate. Since 1.0, multiple modifiers of the same type cannot be created."
+      "note": "Нельзя произвольно менять любое сопротивление, например хаос на огонь. Эмулятор моделирует стандартные одиночные сопротивления по реальным эквивалентным диапазонам. Наблюдения игроков, включая гайд для 1.0, подтверждают переброс значения внутри целевого диапазона, а не перенос прежнего положения. Эмулятор использует равномерный целочисленный бросок; точное распределение в игре не подтверждено. Остальные варианты не моделируются. Запрет дублирования подтверждён патчем 1.0; отдельное ограничение flux-no-duplicate.",
+      "correctedText": "Blazing Flux меняет случайное сопротивление холоду или молнии на огонь; Chilling — огню или молнии на холод; Crackling — огню или холоду на молнию; Void — огню, холоду или молнии на хаос. Эмулятор моделирует обычные одиночные сопротивления по таблице эквивалентности; значение заново бросается в целевом диапазоне (например, 40% → 36–40%, для Void → 20–23%). Равномерность броска — допущение эмулятора. С 1.0 несколько модификаторов одного типа создавать нельзя.",
+      "noteEn": "Not every resistance can be converted arbitrarily, e.g. Chaos to Fire. The emulator models standard single resistances using actual equivalent ranges. Player observations, including a 1.0 guide, support rerolling within the target range rather than preserving the old roll position. The emulator uses a uniform integer roll; the exact in-game distribution is unconfirmed. Other variants are not simulated. The prohibition on duplicates is confirmed by patch 1.0; separate restriction flux-no-duplicate.",
+      "correctedTextEn": "Blazing Flux converts a random Cold or Lightning Resistance to Fire; Chilling converts Fire or Lightning to Cold; Crackling converts Fire or Cold to Lightning; Void converts Fire, Cold or Lightning to Chaos. The emulator models ordinary single resistances using the equivalence table; the value is rerolled within the target range (e.g. 40% → 36–40%, or 20–23% for Void). Uniform probability is a simulator assumption. Since 1.0, multiple modifiers of the same type cannot be created."
     },
     {
       "id": "perfect-flux",

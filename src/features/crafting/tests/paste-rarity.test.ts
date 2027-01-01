@@ -152,3 +152,41 @@ void test('cleaning a listing footer cannot turn a named rare into a magic pair 
   assert.deepEqual(ambiguous.unknown, [unknownMod]);
   assert.equal(ambiguous.item.rarity, 'rare');
 });
+
+void test('Russian bare base names select the correct workshop item without generating affixes', () => {
+  for (const [name, expected] of [['Друидский фокус', 'Druidic Focus'], ['Алый амулет', 'Crimson Amulet']]) {
+    const { item, unknown } = parse(name);
+
+    assert.equal(item.base.name, expected);
+    assert.equal(item.rarity, 'normal');
+    assert.deepEqual(item.mods, []);
+    assert.deepEqual(unknown, []);
+  }
+});
+
+void test('Russian client magic clipboard preserves rarity, exact affixes, rolls and item level', async () => {
+  const raw = await fsPromises.readFile(new URL('./fixtures/druidic-focus-ru.txt', import.meta.url), 'utf8');
+  const { item, unknown } = parse(raw.replaceAll('\n', '\r\n'));
+
+  assert.equal(item.base.name, 'Druidic Focus');
+  assert.equal(item.rarity, 'magic');
+  assert.equal(item.level, 79);
+  assert.equal(item.quality, 20);
+  assert.deepEqual(unknown, []);
+  assert.deepEqual(item.mods.map(mod => [mod.affix, modText(item, mod)]), [
+    ['p', '+1 to Level of all Spell Skills'],
+    ['s', '57% increased Critical Hit Chance for Spells'],
+  ]);
+});
+
+void test('Russian rare is not downgraded and unsupported explicit mods are not silently invented or lost', async () => {
+  const raw = await fsPromises.readFile(new URL('./fixtures/druidic-focus-ru.txt', import.meta.url), 'utf8');
+  const odd = '+19% к выдуманной силе';
+  const { item, unknown } = parse(raw.replace('Волшебный', 'Редкий').replace('Друидский фокус мага', 'Око бури\nДруидский фокус') + odd);
+
+  assert.equal(item.rarity, 'rare');
+  assert.equal(item.base.name, 'Druidic Focus');
+  assert.deepEqual(unknown, [odd]);
+  assert.equal(item.mods.length, 2);
+  assert.equal(typeof parseItem(data, 'Несуществующая основа'), 'string');
+});

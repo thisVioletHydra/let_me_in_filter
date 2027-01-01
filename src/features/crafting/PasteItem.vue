@@ -2,7 +2,7 @@
   <button type="button" class="open" aria-haspopup="dialog" @click="dialog?.showModal()"><ClipboardPaste :size="16" /> Вставить вещь</button>
   <dialog ref="dialog" aria-label="Вставить вещь" @click.self="dialog?.close()">
     <div class="window">
-      <textarea v-model="text" rows="12" spellcheck="false" placeholder="Вставь текст вещи: с сайта торговли или из игры (Ctrl+C)" aria-label="Текст вещи" />
+      <textarea v-model="text" rows="12" spellcheck="false" placeholder="Вставь название базы или текст вещи на русском или английском (Ctrl+C)" aria-label="Текст вещи" />
       <p v-if="typeof found === 'string'" class="bad">{{ found }}</p>
       <template v-else-if="found">
         <p><b>{{ found.item.name ?? found.item.base.name }}</b> · ilvl {{ found.item.level }} · качество {{ found.item.quality }}% · <template v-if="found.item.name">уникальный, свойств {{ found.item.mods.length }}</template><template v-else>префиксов {{ count('p') }}, суффиксов {{ count('s') }}</template><template v-if="runes"> · {{ runes }}</template></p>

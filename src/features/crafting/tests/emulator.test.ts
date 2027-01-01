@@ -185,18 +185,18 @@ void nodeTest('Void Flux transforms an elemental resistance to the equivalent ch
   assert.ok(result.ok, result.message);
   assert.equal(result.item.mods[0]!.group, 'ChaosResistance');
   assert.equal(result.item.mods[0]!.text, '+(24-27)% to Chaos Resistance');
-  assert.equal(result.item.mods[0]!.rolls[0], 27);
+  assert.equal(result.item.mods[0]!.rolls[0], 24);
   const refused = apply(sim, result.item, 'Blazing Flux', [], () => 0);
   assert.equal(refused.ok, false);
   assert.equal(refused.item, result.item);
   assert.deepEqual(refused.used, []);
-  assert.match(result.message, /оценка/u);
+  assert.match(result.message, /переброшено/u);
   const fractured = { ...item, mods: [{ ...fire, fractured: true }] };
   assert.equal(apply(sim, fractured, 'Void Flux', [], () => 0).ok, false);
 
   const cold = apply(sim, item, 'Chilling Flux', [], () => 0);
   assert.equal(cold.item.mods[0]!.group, 'ColdResistance');
-  assert.equal(cold.item.mods[0]!.rolls[0], 45);
+  assert.equal(cold.item.mods[0]!.rolls[0], 41);
 });
 
 void nodeTest('Flux cannot create multiple modifiers of the same resistance type', () => {
