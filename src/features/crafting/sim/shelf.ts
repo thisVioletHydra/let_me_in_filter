@@ -10,6 +10,7 @@ import { forgeItems, rawBloodstone } from './forge.ts';
 import { catalysts } from './item.ts';
 import { bones as boneKinds, infusers, qualityCurrency } from './materials.ts';
 import { socketLimit } from './gear.ts';
+import { isCurrentAugment } from './current-augments.ts';
 import { effectIn } from './unique.ts';
 
 import consumables from '../data/craft-consumables.json' with { type: 'json' };
@@ -87,7 +88,7 @@ function forUnique(shelves: Shelf[], data: CraftData, item: Item): Shelf[] {
       return { name, list: item.corrupted ? [] : list };
 
     if (socketNames.includes(name))
-      return { name, list: data.augments.filter(entry => item.sockets.length > 0 && effectIn(item, augments.get(entry.name))).map(entry => entry.name).filter(entry => socketKinds.find(group => group.name === name)!.kinds.includes(augments.get(entry)!.kind)) };
+      return { name, list: data.augments.filter(entry => isCurrentAugment(entry) && item.sockets.length > 0 && effectIn(item, augments.get(entry.name))).map(entry => entry.name).filter(entry => socketKinds.find(group => group.name === name)!.kinds.includes(augments.get(entry)!.kind)) };
 
     return { name, list: [] };
   });
@@ -103,7 +104,7 @@ function classShelf(data: CraftData, target: string): Shelf[] {
   const essences = new Map(data.essences.map(entry => [entry.name, entry]));
   const augments = new Map(data.augments.map(entry => [entry.name, entry]));
   // Each kind of socketable has its own group; plain runes open theirs.
-  const socketables = [...data.augments].sort((a, b) => Number(!a.name.endsWith(' Rune')) - Number(!b.name.endsWith(' Rune')));
+  const socketables = data.augments.filter(isCurrentAugment).sort((a, b) => Number(!a.name.endsWith(' Rune')) - Number(!b.name.endsWith(' Rune')));
   const quality = { ...Object.fromEntries(Object.keys(catalysts).map(name => [name, jewellery])), ...qualityCurrency, ...infusers };
 
   const essenceShelf = (title: string, names: string[]) => split(title, names, name => essences.get(name)!.effects.map(effect => effect.on), name => essences.get(name)!.effects.some(effect => fits(effect.on, target)));

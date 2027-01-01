@@ -48,6 +48,7 @@ const summaries: Record<string, [string, string]> = {
   catalysts: ['Новый тип катализатора заменяет накопленное качество', 'A different catalyst replaces accumulated quality'],
   infusers: ['Инфузер → до +10% сверх потолка, риск осквернения', 'Infuser → up to +10% above cap, corruption risk'],
   artificer: ['Artificer’s Orb → новое гнездо', 'Artificer’s Orb → added socket'],
+  'retired-runes': ['Vision Rune всех тиров и Legacy of Kingsguard недоступны в новом крафте', 'All Vision Rune tiers and Legacy of Kingsguard are unavailable for new crafts'],
   'socket-limit': ['Обычно 1 гнездо; нагрудник и двуручное оружие — 2', 'Normally 1 socket; body armour and two-handed weapon — 2'],
   replace: ['Замена вставки уничтожает старую; привязанные не заменить', 'Replacing an insert destroys the old one; bound inserts cannot be replaced'],
   'corrupted-sockets': ['Осквернённый: менять вставки можно, добавить гнездо нельзя', 'Corrupted: replace inserts, but cannot add a socket'],

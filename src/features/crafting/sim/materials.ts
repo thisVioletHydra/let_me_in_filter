@@ -7,6 +7,7 @@ import { catalysts, maxQuality, pick, remove, roll, room, side, affixLimit, astr
 import { applyVial, vialClasses } from './blood.ts';
 import { applyForge, bench, forgeItems, rawBloodstone, reforge } from './forge.ts';
 import { isBound } from './bound.ts';
+import { isCurrentAugment } from './current-augments.ts';
 import { effectIn } from './unique.ts';
 import { transform } from './transform.ts';
 
@@ -221,6 +222,9 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
 
   const augment = data.augments.find(entry => entry.name === name);
   if (augment) {
+    if (!isCurrentAugment(augment))
+      return fail('Эта руна недоступна для нового крафта в текущей лиге.');
+
     const effect = effectIn(item, augment);
     if (effect === undefined)
       return fail('Это не вставить в такой предмет.');

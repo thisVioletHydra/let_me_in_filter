@@ -1,8 +1,10 @@
 import type { CraftData } from '../sim/data.ts';
 
 import { armours, augmentEffect, casterWeapons, fits, martial } from '../sim/data.ts';
+import { apply } from '../sim/engine.ts';
 import { newItem } from '../sim/item.ts';
 import { essenceFolders, qualityFolders } from '../essence-folders.ts';
+import { parseItem } from '../sim/paste.ts';
 import { shelf } from '../sim/shelf.ts';
 import { itemStats } from '../sim/stats.ts';
 
@@ -13,6 +15,64 @@ import json from '../data/craft-sim.json' with { type: 'json' };
 const data = json as unknown as CraftData;
 const base = (name: string) => data.bases.find(entry => entry.name === name)!;
 
+// GGG 1.0.0: Vision Runes are no longer obtainable; Legacy of Kingsguard is disabled.
+// https://pathofexile2.com/community/post/683
+const retiredRunes = ['Lesser Vision Rune', 'Vision Rune', 'Greater Vision Rune', 'Perfect Vision Rune', 'Legacy of Kingsguard'];
+
+void nodeTest('new crafts omit retired runes from normal, unique and searchable shelves', () => {
+  const armour = { ...newItem(data.bases.find(entry => entry.cls === 'Body Armour')!, 82), sockets: [null] };
+
+  for (const item of [armour, { ...armour, rarity: 'unique' as const }]) {
+    const groups = shelf(data, item.base.cls, item);
+    const names = groups.flatMap(group => [...group.list, ...group.hidden ?? [], ...Object.keys(group.off ?? {})]);
+
+    for (const name of retiredRunes)
+      assert.ok(!names.includes(name), name);
+
+    assert.ok(groups.find(group => group.name === 'Руны')?.list.includes('Greater Mind Rune'));
+    assert.ok(groups.find(group => group.name === 'Ядра душ')?.list.length);
+  }
+});
+
+void nodeTest('direct socket actions cannot add retired runes, but an existing legacy line is readable', () => {
+  const item = { ...newItem(data.bases.find(entry => entry.cls === 'Body Armour')!, 82), sockets: [null] };
+
+  for (const name of retiredRunes) {
+    const result = apply(data, item, name);
+    assert.equal(result.ok, false, name);
+    assert.deepEqual(result.item.sockets, [null]);
+    assert.deepEqual(result.used, []);
+  }
+
+  assert.match(augmentEffect(data.augments.find(entry => entry.name === 'Greater Vision Rune'), item.base.cls)?.text ?? '', /16% increased Life and Mana Recovery from Flasks/u);
+  const active = apply(data, item, 'Greater Mind Rune');
+  assert.ok(active.ok);
+  assert.deepEqual(active.item.sockets, ['Greater Mind Rune']);
+});
+
+void nodeTest('a pasted legacy armour retains its socketed Greater Vision Rune and flask effect', () => {
+  const pasted = parseItem(data, [
+    'Item Class: Body Armours',
+    'Rarity: Rare',
+    'Legacy Vest',
+    'Rusted Cuirass',
+    '--------',
+    'Sockets: S',
+    'Item Level: 82',
+    '--------',
+    '16% increased Life and Mana Recovery from Flasks (rune)',
+  ].join('\n'));
+
+  assert.notEqual(typeof pasted, 'string');
+  if (typeof pasted === 'string') assert.fail(pasted);
+
+  assert.deepEqual(pasted.unknown, []);
+  assert.deepEqual(pasted.item.sockets.filter(Boolean), ['Greater Vision Rune']);
+  const rune = data.augments.find(entry => entry.name === pasted.item.sockets[0]);
+
+  assert.equal(augmentEffect(rune, pasted.item.base.cls)?.text, '16% increased Life and Mana Recovery from Flasks');
+});
+
 void nodeTest('every augment offered for an item class has a line to show on the card', () => {
   for (const cls of [...martial, ...armours, ...casterWeapons]) {
     const offered = shelf(data, cls).filter(group => !['Сферы', 'Эссенции', 'Сплавы', 'Кровь и железо', 'Качество'].includes(group.name)).flatMap(group => group.list);
@@ -20,8 +80,8 @@ void nodeTest('every augment offered for an item class has a line to show on the
     for (const name of offered)
       assert.ok(augmentEffect(data.augments.find(entry => entry.name === name), cls)?.text, `${name} on ${cls}`);
 
-    // Nothing that has a line for this class is left off the shelf.
-    for (const entry of data.augments.filter(augment => augment.effects.some(effect => effect.text && fits(effect.on, cls))))
+    // Every currently obtainable augment with an effect belongs on the shelf. Historical effects still exist.
+    for (const entry of data.augments.filter(augment => !retiredRunes.includes(augment.name) && augment.effects.some(effect => effect.text && fits(effect.on, cls))))
       assert.ok(offered.includes(entry.name), `${entry.name} missing for ${cls}`);
   }
 });

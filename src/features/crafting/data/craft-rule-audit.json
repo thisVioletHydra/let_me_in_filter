@@ -2017,6 +2017,29 @@
       ],
       "note": "Не распространять на любые заклинания; проверять совместимость по таблице. Карточка валюты описывает Martial Weapon, а таблица не перечисляет Claw; в эмуляторе есть Claw, но нет Traps. Допустимость на Claw требует проверки.",
       "noteEn": "Do not generalize to all spells; check the eligible classes in the table. The currency card says Martial Weapon, while the table omits Claw; the simulator has Claw but not Traps. Claw eligibility needs verification."
+    },
+    {
+      "id": "retired-runes",
+      "status": "supported",
+      "confidence": 9,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://pathofexile2.com/community/post/683/comment/1831",
+          "kind": "official_patch",
+          "detail": "В разделе Augment Changes патча 1.0.0 указано: руны Vision больше не добываются; Legacy of Kingsguard отключена, ранее существовавшие предметы не затронуты. В патчноутах 1.0.1 возвращение этих рун не указано.",
+          "detailEn": "The 1.0.0 Augment Changes section removes Vision Runes from acquisition and disables Legacy of Kingsguard while preserving existing items. The 1.0.1 notes do not list a reversal."
+        },
+        {
+          "url": "https://poe2db.tw/us/Version_1.0.0",
+          "kind": "game_database",
+          "detail": "Копия патчноута 1.0.0 содержит оба изменения.",
+          "detailEn": "The 1.0.0 patch-note archive records both changes."
+        }
+      ],
+      "note": "Мастерская не предлагает эти пять рун в новом крафте; данные старых вставок сохранены для импорта и расчёта характеристик. Отсутствие иконки само по себе не доказывает отключение.",
+      "noteEn": "The Workshop excludes these five runes from new crafts while retaining data for historical sockets, imports and stats. An absent icon is not evidence of a disabled item."
     }
   ]
 }
