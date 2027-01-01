@@ -34,7 +34,7 @@
 
     <div v-if="visibleActs.length" class="act-grid">
       <article v-for="act in visibleActs" :key="act.key" class="act-card" :class="{ complete: act.done === act.total }" :aria-labelledby="'act-' + act.key">
-        <header class="act-banner" :style="{ '--act-art': 'url(' + artBase + act.key + (act.key === 'act-6' ? '.svg)' : '.webp)') }">
+        <header class="act-banner" :style="{ '--act-art': 'url(' + artBase + act.key + '.webp)' }">
           <div class="act-banner-inner">
             <div class="act-heading">
               <span class="act-number" aria-hidden="true">{{ act.number }}</span>

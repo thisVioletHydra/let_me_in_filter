@@ -2,12 +2,16 @@ import { chromium } from 'playwright-core';
 import { createServer } from 'vite';
 
 import assert from 'node:assert/strict';
+import fsPromises from 'node:fs/promises';
 import process from 'node:process';
 import test from 'node:test';
 
 const server = await createServer({ server: { port: 0, strictPort: false, forwardConsole: false }, logLevel: 'error' });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
 const key = 'loot.campaign-rewards';
+const data = JSON.parse(await fsPromises.readFile(new URL('../../features/campaign/data/campaign-rewards.json', import.meta.url), 'utf8')) as { acts: { rewards: { id: string }[] }[] };
+const rewardIds = data.acts.flatMap(act => act.rewards.map(reward => `reward-${reward.id}`));
+const rewardCount = rewardIds.length;
 
 test.before(async () => { await server.listen(); });
 test.after(async () => {
@@ -16,7 +20,7 @@ test.after(async () => {
 });
 
 for (const width of [390, 1440]) {
-  void test(`all 22 campaign rewards open meaningful independent routes at ${width}px`, async () => {
+  void test(`all ${rewardCount} campaign rewards open meaningful independent routes at ${width}px`, async () => {
     const context = await browser.newContext({ viewport: { width, height: 844 }, locale: 'ru-RU', reducedMotion: 'reduce', serviceWorkers: 'block' });
     const root = server.resolvedUrls!.local[0];
     const origin = new URL(root).origin;
@@ -39,10 +43,11 @@ for (const width of [390, 1440]) {
       const progress = campaign.locator('[role=progressbar]');
 
       await rows.last().waitFor();
-      assert.equal(await rows.count(), 22);
+      assert.equal(await rows.count(), rewardCount);
+      assert.deepEqual(await rows.getByRole('checkbox').evaluateAll(elements => elements.map(element => element.id)), rewardIds);
       const seen = new Set<string>();
 
-      for (let n = 0; n < 22; n++) {
+      for (let n = 0; n < rewardCount; n++) {
         const row = rows.nth(n);
         const checkbox = row.getByRole('checkbox');
         const id = await checkbox.getAttribute('id');
@@ -94,7 +99,7 @@ for (const width of [390, 1440]) {
       assert.equal(await progress.getAttribute('aria-valuenow'), '1');
       assert.deepEqual(await page.evaluate(name => JSON.parse(localStorage.getItem(name) ?? '[]'), key), ['winter-wolf']);
       await campaign.locator('.filters button').nth(1).click();
-      assert.equal(await rows.count(), 21);
+      assert.equal(await rows.count(), rewardCount - 1);
       await campaign.locator('.filters button').nth(2).click();
       assert.equal(await rows.count(), 1);
       await page.reload();

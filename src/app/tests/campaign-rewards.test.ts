@@ -42,6 +42,7 @@ for (const english of [false, true]) {
       assert.equal(await campaign.locator('[role=progressbar]').getAttribute('aria-valuemax'), String(ids.length));
       assert.equal(await checkboxes.first().isChecked(), true, 'previously saved reward remains checked');
       assert.equal(await campaign.locator('.act-banner').first().evaluate(element => getComputedStyle(element, '::before').backgroundImage.includes('/campaign-art/act-1.webp')), true);
+      assert.equal(await campaign.locator('.act-banner').nth(5).evaluate(element => getComputedStyle(element, '::before').backgroundImage.includes('/campaign-art/act-6.webp')), true);
       assert.equal(await campaign.locator('.progress-meter > div').evaluate(element => getComputedStyle(element).transitionDuration), '0s', 'reduced motion disables transitions');
       assert.ok(await campaign.evaluate(element => element.scrollWidth <= element.clientWidth + 1), 'no content overflow');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no document overflow');
