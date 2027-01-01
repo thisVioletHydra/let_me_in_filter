@@ -17,9 +17,10 @@ nodeTest.after(async () => {
 });
 
 nodeTest('sidebar groups crafting, builds, progression and community alike on desktop and phone', async () => {
-  const headings = ['Главное', 'Билды', 'Крафт', 'Фарм и прогресс', 'Категории предметов', 'Предметы и фильтр', 'Данные'];
+  const headings = ['Главное', 'Предметы', 'Билды', 'Крафт', 'Фарм и прогресс', 'Категории предметов', 'Предметы и фильтр', 'Данные'];
   const expected = {
-    'Главное': ['Мастерская', 'Стратегии фарма', 'Новости', 'Все предметы', 'Уникальные', 'Секреты PoE'],
+    'Главное': ['Мастерская', 'Стратегии фарма', 'Новости', 'Секреты PoE'],
+    'Предметы': ['Все', 'Уникальные'],
     'Билды': ['Стоимость билда'],
     'Крафт': ['Базы под крафт', 'Смазка амулетов', 'Алмазные самоцветы', 'Сфера удачи', 'Кольцо Кулемака', 'Алмаз суверена', 'Правила крафта'],
     'Фарм и прогресс': ['Таблички', 'Путевые камни', 'Награды кампании', 'Получить 100 лвл'],
@@ -61,7 +62,7 @@ nodeTest('sidebar groups crafting, builds, progression and community alike on de
         assert.deepEqual(groups[heading], entries);
 
       const pair = shelf.locator('.catalog-pair');
-      const allItems = pair.getByRole('button', { name: 'Все предметы', exact: true });
+      const allItems = pair.getByRole('button', { name: 'Все', exact: true });
       const uniques = pair.getByRole('button', { name: 'Уникальные', exact: true });
       const boxes = await pair.locator('button').evaluateAll(buttons => buttons.map(button => {
         const box = button.getBoundingClientRect();
@@ -77,9 +78,10 @@ nodeTest('sidebar groups crafting, builds, progression and community alike on de
       assert.equal(await shelf.locator('.quick [data-tip="Все предметы"]').count(), 0);
       assert.equal(await shelf.getByRole('button', { name: 'Настроить лут-фильтр', exact: true }).count(), 0);
 
+      const quickGroup = await shelf.locator('.quick').evaluate(quick => [...quick.parentElement!.querySelectorAll('h3')].filter(heading => Boolean(heading.compareDocumentPosition(quick) & Node.DOCUMENT_POSITION_FOLLOWING)).at(-1)?.textContent);
+      assert.equal(quickGroup?.trim(), 'Предметы');
       const quickLabels = shelf.locator('.quick .shortcut-name');
       assert.deepEqual(await quickLabels.allTextContents(), ['Избранное', 'Недавние']);
-      assert.equal((await shelf.locator('.quick + button').textContent())?.trim(), 'Секреты PoE');
       assert.ok(await quickLabels.evaluateAll(labels => labels.every(label => label.getBoundingClientRect().width > 0)));
 
       if (width === 1440) {
@@ -112,3 +114,45 @@ nodeTest('sidebar groups crafting, builds, progression and community alike on de
     }
   }
 });
+
+for (const [width, english] of [[1440, false], [390, true]] as const) {
+  nodeTest(`item group opens both catalogs and marks only the current one (${width}, ${english ? 'EN' : 'RU'})`, async () => {
+    const page = await browser.newPage({ viewport: { width, height: 844 }, locale: english ? 'en-US' : 'ru-RU' });
+    const base = server.resolvedUrls!.local[0] + (english ? 'en/' : '');
+    const shelf = page.locator('nav.shelf:visible');
+    const all = shelf.getByRole('button', { name: english ? 'All' : 'Все', exact: true });
+    const uniques = shelf.getByRole('button', { name: english ? 'Uniques' : 'Уникальные', exact: true });
+    const openShelf = async () => {
+      if (width < 800)
+        await page.getByRole('button', { name: english ? 'Sections' : 'Разделы', exact: true }).click();
+
+      await shelf.waitFor();
+    };
+
+    try {
+      await page.goto(base + 'home');
+      await page.locator('.home h1').waitFor();
+      await openShelf();
+      await shelf.getByRole('heading', { name: english ? 'Items' : 'Предметы', exact: true }).waitFor({ timeout: 5000 });
+      assert.equal(await all.count(), 1);
+      assert.equal(await uniques.count(), 1);
+      assert.equal(await shelf.getByRole('button', { name: english ? 'All items' : 'Все предметы', exact: true }).count(), 0);
+
+      await all.click();
+      await page.waitForURL(base);
+      await page.locator('.collection .tiles button').first().waitFor();
+      await openShelf();
+      assert.equal(await all.getAttribute('aria-pressed'), 'true');
+      assert.equal(await uniques.getAttribute('aria-pressed'), 'false');
+
+      await uniques.click();
+      await page.waitForURL(base + 'uniques');
+      await page.locator('.uniques .ranking .entry').first().waitFor();
+      await openShelf();
+      assert.equal(await all.getAttribute('aria-pressed'), 'false');
+      assert.equal(await uniques.getAttribute('aria-pressed'), 'true');
+    } finally {
+      await page.close();
+    }
+  });
+}

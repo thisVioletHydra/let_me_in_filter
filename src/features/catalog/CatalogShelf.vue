@@ -12,8 +12,11 @@
     <button :aria-pressed="group === 'Крафт'" @click="emit('open', 'Крафт')"><Hammer :size="18" /> Мастерская</button>
     <button :aria-pressed="group === 'Стратегии фарма'" @click="emit('open', 'Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
     <button type="button" :aria-pressed="group === 'Новости'" @click="emit('open', 'Новости')"><Newspaper :size="18" /> Новости</button>
-    <div class="catalog-pair">
-      <button type="button" data-tip="Все предметы" :aria-pressed="group === 'Все предметы'" @click="emit('open', 'Все предметы')"><span>Все предметы</span></button>
+    <button type="button" :aria-pressed="group === 'Секреты PoE'" @click="emit('open', 'Секреты PoE')"><KeyRound :size="18" /> Секреты PoE</button>
+    <hr>
+    <h3 :id="itemsHeadingId">Предметы</h3>
+    <div class="catalog-pair" role="group" :aria-labelledby="itemsHeadingId">
+      <button type="button" data-tip="Все предметы" :aria-pressed="group === 'Все предметы'" @click="emit('open', 'Все предметы')"><span>Все</span></button>
       <button type="button" class="unique-link" :aria-pressed="group === 'Уникальные'" @click="emit('open', 'Уникальные')"><span>Уникальные</span></button>
     </div>
     <div class="quick">
@@ -21,7 +24,6 @@
         <component :is="entry.icon" :size="15" aria-hidden="true" /><span class="shortcut-name">{{ entry.name }}</span><small v-if="entry.count" aria-hidden="true">{{ entry.count }}</small>
       </button>
     </div>
-    <button type="button" :aria-pressed="group === 'Секреты PoE'" @click="emit('open', 'Секреты PoE')"><KeyRound :size="18" /> Секреты PoE</button>
     <hr>
     <h3>Билды</h3>
     <button type="button" :aria-pressed="group === 'Стоимость билда'" @click="emit('open', 'Стоимость билда')"><Calculator :size="18" /> Стоимость билда</button>
@@ -70,6 +72,7 @@
 import type { Component } from 'vue';
 
 import { Activity, BookText, Calculator, ChartNoAxesColumnIncreasing, CircleDot, Droplets, Flame, Gem, Hammer, KeyRound, Layers, ListChecks, Map as MapIcon, Newspaper, Sparkles, Trophy, WandSparkles } from 'lucide-vue-next';
+import { useId } from 'vue';
 import { english, switchLanguage } from '#i18n/locale.ts';
 
 import commit from 'virtual:studio-commit';
@@ -87,6 +90,7 @@ defineProps<{
   diamondIcon: string,
 }>();
 const emit = defineEmits<{ editor: [], open: [name: string], toggle: [name: string], subgroup: [label: string] }>();
+const itemsHeadingId = useId();
 const diamondJewelIcon = import.meta.env.BASE_URL + 'jewels/Diamond.webp';
 const updatedAt = commit
   ? new Date(commit.date).toLocaleString(english ? 'en-GB' : 'ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
