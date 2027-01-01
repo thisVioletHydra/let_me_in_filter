@@ -2,7 +2,7 @@
   <p v-if="part === 'lines' && lines.length" class="runed"><ModTerm v-for="line in lines" :key="line.key" :en="line.text" :ru="line.ru" /></p>
   <div v-if="part === 'row' && item.sockets.length" class="row" :class="{ pick: augment }" role="group" aria-label="Гнёзда">
     <button v-for="(name, index) in item.sockets" :key="index" type="button" :class="{ filled: name, sealed: isBound(name) }" :data-peek="held ? undefined : name ?? undefined" :data-peek-for="item.base.cls"
-      :aria-label="name ?? 'Пустое гнездо'" :aria-description="isBound(name) ? boundNotice : undefined" :title="isBound(name) ? boundNotice : name || held ? undefined : 'Пустое гнездо'" @click="press($event, index)" @dragover.prevent @drop.prevent.stop="drop($event, index)">
+      :aria-label="name ?? 'Пустое гнездо'" :aria-description="isBound(name) ? boundNotice : undefined" :title="isBound(name) ? boundNotice : name || held ? undefined : 'Пустое гнездо'" @click="press($event, index)" @dragover.prevent @drop.prevent="drop($event, index)">
       <img v-if="name && spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else-if="name" :size="22" /><span v-if="isBound(name)" class="seal" aria-hidden="true"><LockKeyhole :size="11" /></span>
     </button>
   </div>
@@ -38,8 +38,11 @@ function press(event: MouseEvent, index: number): void {
 }
 function drop(event: DragEvent, index: number): void {
   const name = event.dataTransfer?.getData('text/plain') ?? '';
-  if (augmentOf(name))
+  // Normal currency continues to the workspace's drop handler, just like a click.
+  if (augmentOf(name)) {
+    event.stopPropagation();
     emit('put', name, index, false);
+  }
 }
 </script>
 

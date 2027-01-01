@@ -1,7 +1,7 @@
 <template>
   <div v-if="lost" class="result lost" role="alert">
     <p><b>Брик, начинай заново</b><span>{{ lost }}</span></p>
-    <button type="button" @click="emit('trash')"><Trash2 :size="17" /> Выбросить</button>
+    <button type="button" @click.stop="emit('trash')"><Trash2 :size="17" /> Выбросить</button>
   </div>
   <p v-else v-show="message" class="result" :class="{ bad: !ok }" aria-live="polite">
     <template v-if="ok && outcome">

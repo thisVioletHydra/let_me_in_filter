@@ -13,8 +13,9 @@
 
       <div class="bench" :class="{ roomy, 'empty-workspace': empty }">
         <div class="side">
-          <div class="stage">
-            <article v-if="!empty" ref="card" class="item" :data-item-state="frameStates[0]" :class="[item.rarity, { gone: item.destroyed, socketed: item.sockets.length, holding: held }]" tabindex="0" aria-label="Предмет: применить выбранное" @mousedown.prevent @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
+          <!-- Currency may land on the card or the result/hint laid over it. Route both through one handler. -->
+          <div class="stage" @click="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
+            <article v-if="!empty" ref="card" class="item" :data-item-state="frameStates[0]" :class="[item.rarity, { gone: item.destroyed, socketed: item.sockets.length, holding: held }]" tabindex="0" aria-label="Предмет: применить выбранное" @mousedown.prevent @keydown.enter.self="use(held, $event.shiftKey)">
               <template v-if="blueprint"><span class="stamp left">ILVL {{ item.level }}</span><span class="stamp right">REV {{ craftVersion.name }}</span><LeaderLines /></template>
               <div v-if="art" class="halo" aria-hidden="true"><img class="art" :src="`${baseUrl}base-art/${art}`" alt="" draggable="false"></div>
               <CraftStateBurst v-if="burst" :key="burst.id" :state="burst.state" />
