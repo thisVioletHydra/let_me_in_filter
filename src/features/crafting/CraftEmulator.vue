@@ -14,7 +14,7 @@
       <div class="bench" :class="{ roomy, 'empty-workspace': empty }">
         <div class="side">
           <!-- Currency may land on the card or the result/hint laid over it. Route both through one handler. -->
-          <div class="stage" @click="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
+          <div class="stage" @click="use(held, $event.shiftKey)" @contextmenu="!empty && lineMenu($event)" @dragover.prevent @drop.prevent="drop">
             <article v-if="!empty" ref="card" class="item" :data-item-state="frameStates[0]" :class="[item.rarity, { gone: item.destroyed, socketed: item.sockets.length, holding: held }]" tabindex="0" aria-label="Предмет: применить выбранное" @mousedown.prevent @keydown.enter.self="use(held, $event.shiftKey)">
               <template v-if="blueprint"><span class="stamp left">ILVL {{ item.level }}</span><span class="stamp right">REV {{ craftVersion.name }}</span><LeaderLines /></template>
               <div v-if="art" class="halo" aria-hidden="true"><img class="art" :src="`${baseUrl}base-art/${art}`" alt="" draggable="false"></div>
@@ -48,7 +48,8 @@
             <NextOdds v-if="!empty && !hiddenMod" :data="data" :item="item" :held="held" :omens="omens" />
           </div>
 
-          <LineMenu ref="lines" @remove="removeLine" />
+          <LineMenu ref="lines" :add-blocked="manualBlocked" @remove="removeLine" @add="manualPicker?.show()" />
+          <ManualAffixPicker v-if="!empty" ref="manual-picker" :data="data" :item="item" :blocked="manualBlocked" @add="addLine" @release="release" />
           <AbyssReveal v-if="!empty && hiddenMod?.options && !lost" :anchor="card" :data="data" :item="item" :options="hiddenMod.options" :echo="omens.includes('Omen of Abyssal Echoes') && !hiddenMod?.rerolled" @take="take" @again="open" @look="item = lookAgain(data, item)" @back="undo" @peek="peeked = $event" />
 
           <div class="strip" :class="{ guided: preset }">
@@ -131,6 +132,7 @@ import PresetPicker from './PresetPicker.vue';
 import CraftResult from './CraftResult.vue';
 import ModTier from './ModTier.vue';
 import LineMenu from './LineMenu.vue';
+import ManualAffixPicker from './ManualAffixPicker.vue';
 import LeaderLines from './LeaderLines.vue';
 import ItemSockets from './ItemSockets.vue';
 import ItemStats from './ItemStats.vue';
@@ -339,7 +341,7 @@ function use(name: string, keep = false, socket?: number): void {
 }
 
 const pickSuffix = useVialPick(held, item, use);
-const { lines, lineMenu, removeLine } = useLineMenu({ held, item, log, message, ok, remember: () => (forget(), remember()) });
+const { lines, lineMenu, removeLine, manualPicker, manualBlocked, addLine } = useLineMenu({ data, guided: () => Boolean(step.value), held, item, log, message, ok, remember: () => (forget(), remember()) });
 function drop(event: DragEvent): void {
   const name = event.dataTransfer?.getData('text/plain') ?? '';
   if (!name.startsWith('Omen'))

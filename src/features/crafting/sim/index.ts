@@ -25,3 +25,6 @@ export * from './unique.ts';
 export * from './weights.ts';
 
 export { morphGroup, morphRule } from './morph.ts';
+
+export * from './manual-mod.ts';
+export { affixKey } from './affix-identity.ts';

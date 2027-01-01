@@ -20,7 +20,7 @@ import type { Mod } from './sim/index.ts';
 
 import { Gem, Sparkle } from 'lucide-vue-next';
 import { computed } from 'vue';
-import { genesisTree, originsOf } from './sim/index.ts';
+import { genesisTree, manualOrigin, originsOf } from './sim/index.ts';
 
 import genesisArt from './assets/genesis-tree.webp';
 import HoverCard from './HoverCard.vue';
@@ -31,6 +31,7 @@ const stands: Record<string, { art?: string, note: string }> = {
   [genesisTree]: { note: 'Breach' },
   Desecrated: { art: 'Preserved Collarbone', note: 'Кость Бездны' },
   Fractured: { art: 'Fracturing Orb', note: 'Расколото: не изменить' },
+  [manualOrigin]: { note: 'Тестовое свойство добавлено вручную, без броска валюты.' },
   Crafted: { note: 'Эссенция или сплав' },
 };
 const entries = computed(() => originsOf(props.mod).map((name) => {

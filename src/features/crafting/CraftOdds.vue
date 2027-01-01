@@ -8,16 +8,20 @@
         <label>ур. <input v-model.number="level" type="number" min="1" max="100" aria-label="Уровень предмета"></label>
       </p>
       <p class="note">Шанс в модели при первом ролле на своей стороне (префикс или суффикс), по указанным весам. {{ label("Неизвестные веса могут менять доли всех свойств; доли условны.", "Unknown weights may change every share; these odds are conditional.") }} GGG реальные веса не публикует. Вес 1 может быть заглушкой для нового свойства — это не измеренный шанс игры. Источник: <a :href="weights.source" target="_blank" rel="noreferrer">PoE2DB</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noreferrer">{{ weights.license }}</a>.</p>
+      <p v-if="list" class="note">{{ label("Строка объединяет доступные тиры с весами в модели; слева показан лучший тир, справа шанс всей группы, не только этого тира.", "Each row combines eligible tiers with model weights; the left shows the best tier and the right the chance of the whole group, not that tier alone.") }}</p>
       <div v-if="list" class="columns">
         <table v-for="side in sides" :key="side.affix">
           <thead><tr><th scope="col">{{ side.title }}</th><th scope="col">Шанс</th></tr></thead>
           <tbody>
             <tr v-for="(row, index) in list.filter(entry => entry.affix === side.affix)" :key="index">
-              <td><ModTerm :en="row.text" :ru="row.ru ?? ''" /></td>
+              <td><ModTerm :en="row.text" :ru="row.ru ?? ''" /><small v-if="row.tierCount > 1" class="unknown"> · {{ label("Тиров в модели", "Tiers in model") }}: {{ row.tierCount }}</small></td>
               <td>
                 <template v-if="row.estimate">
                   ≈{{ formatShare(row.share) }}% <small class="unknown">· ESTIMATE · {{ label("условно", "conditional") }}</small><br>
-                  <small>{{ label("Вес", "Weight") }} {{ row.estimate.weight }} · <a :href="row.estimate.source" target="_blank" rel="noreferrer">PoE Crafting Solver</a> · {{ row.estimate.patch }}</small><br>
+                  <small>{{ row.tierCount > 1 ? label("Вес группы", "Group weight") : label("Вес", "Weight") }} {{ row.weight }}<template v-if="row.estimate.weight !== row.weight"> ({{ label("из них оценочные", "estimated portion") }} {{ row.estimate.weight }})</template> · <a :href="row.estimate.source" target="_blank" rel="noreferrer">{{ row.estimate.sourceName }}</a> · {{ row.estimate.patch }} · {{ row.estimate.checked }}</small><br>
+                  <small>≈{{ formatShare(row.overallShare) }}% {{ label("в модели с обеими свободными сторонами", "in the model with both sides open") }}</small><br>
+                  <small v-if="row.estimate.methodology"><a :href="row.estimate.methodology" target="_blank" rel="noreferrer">{{ label("Как оценивали веса", "Weight methodology") }}</a> · {{ label("оценка сообщества", "community estimate") }}</small>
+                  <small v-if="row.estimate.corroboration"><a :href="row.estimate.corroboration" target="_blank" rel="noreferrer">{{ label("Сумма сверена с Craft of Exile Beta", "Total cross-checked with Craft of Exile Beta") }}</a></small><br>
                   <small v-if="row.sensitivity">{{ label("Сценарий", "Scenario") }} {{ row.estimate.low }}–{{ row.estimate.high }}: {{ formatShare(row.sensitivity[0]) }}–{{ formatShare(row.sensitivity[1]) }}% {{ label("(не доверительный интервал)", "(not a confidence interval)") }}</small>
                 </template>
                 <span v-else-if="row.placeholder" class="unknown" title="Вес 1 может быть заглушкой; реальный шанс неизвестен">{{ label("Неизвестно · вес 1", "Unknown · weight 1") }}</span>

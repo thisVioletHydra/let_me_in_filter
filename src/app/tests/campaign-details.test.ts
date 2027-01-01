@@ -29,6 +29,9 @@ for (const width of [390, 1440]) {
     });
     const page = await context.newPage();
     page.setDefaultTimeout(5000);
+    // Cold Vite navigation competes with other browser suites in CI. Keep
+    // the interaction timeout small; only document navigation gets headroom.
+    page.setDefaultNavigationTimeout(20000);
     try {
       await page.goto(root + 'campaign-rewards', { waitUntil: 'domcontentloaded' });
       const campaign = page.locator('.campaign');

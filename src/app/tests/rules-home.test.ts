@@ -134,9 +134,11 @@ test('Focus spell level weight is disclosed as a scenario, not a measured probab
     await block.getByLabel('Уровень предмета').fill('82');
     const row = block.getByRole('row').filter({ hasText: '+1 to Level of all Spell Skills' });
     await row.waitFor();
-    assert.ok(await block.locator('a[href^="https://poecraftingsolver.com/mods/foci"]').count(), 'source of estimated weight 500 should be visible');
+    assert.ok(await block.locator('a[href^="https://poecraftingsolver.com/mods/foci"]').count(), 'source of estimated spell damage weights should be visible');
+    assert.ok(await block.locator('a[href*="craftofexile.com"]').count(), 'source of estimated weight 250 should be visible');
     const description = await block.innerText();
-    assert.match(description, /500/u);
+    assert.match(description, /250/u);
+    assert.match(await row.innerText(), /0[.,]65\d?\s*%/u);
     assert.match(description, /100\s*[–—-]\s*1[\s\u00a0]?000/u);
     assert.match(description, /приблиз|оцен|не измер|неизвест/u);
   } finally {

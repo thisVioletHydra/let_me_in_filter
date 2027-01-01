@@ -55,21 +55,60 @@ export function weightOf(data: CraftData, base: Base, mod: PoolMod): number | un
   return data.weights?.[weightPage(base)]?.[weightKey(mod.affix, mod.group, mod.level, mod.text)];
 }
 
-// Independent estimate for one ordinary Focus prefix in 1.0.1. Keep PoE2DB's
-// source weight intact. The endpoints are sensitivity cases, not a confidence interval.
+// Narrow community estimates for the six known placeholder Focus prefix tiers.
+// Preserve PoE2DB's raw values and the normal fallback for all other classes/mods.
+// CoE Beta shows weight 250 at ilvl 100 (calculator screenshot supplied 2027-01-01);
+// CoE's current data is 1.0.1.1, updated Dec 23. Its source is community testing,
+// not a published GGG weight table. The sensitivity endpoints are scenarios.
+export type WeightEstimate = {
+  patch: string,
+  checked: string,
+  source: string,
+  sourceName: string,
+  methodology?: string,
+  corroboration?: string,
+  weight: number,
+  low?: number,
+  high?: number,
+};
+const coeFocusSource = 'https://beta.craftofexile.com/?game=poe2&group=6&item=2584&class=39&details=eyJpIjoiTWV0YWRhdGEvSXRlbXMvQXJtb3Vycy9Gb2NpaS9Gb3VyRm9jdXM3IiwibSI6W10sIm5zIjowLCJzIjpbXSwicSI6bnVsbCwicXQiOm51bGwsImwiOjEwMCwiciI6Im5vcm1hbCIsImlmIjpbXSwiaXAiOltdLCJlIjpbXSwicCI6e30sImRpIjpbXSwiaWciOjAsIm1zIjowLCJmIjpbImEiXSwicHQiOm51bGwsImlkIjpudWxsfQ%3D%3D&method=0&flags=';
 export const focusSpellEstimate = {
-  patch: '1.0.1',
+  patch: '1.0.1.1',
   checked: '2027-01-01',
-  source: 'https://poecraftingsolver.com/mods/foci/',
-  weight: 500,
+  source: coeFocusSource,
+  sourceName: 'Craft of Exile Beta',
+  methodology: 'https://www.craftofexile.com/weightings?game=poe2',
+  weight: 250,
   low: 100,
   high: 1000,
 } as const;
 
-export function estimateFor(base: Base, mod: PoolMod, raw: number | undefined) {
-  return raw === 1 && base.cls === 'Focus' && !mod.abyss
-    && mod.affix === 'p' && mod.group === 'IncreaseSocketedGemLevel' && mod.level === 33
-    && mod.text === '+1 to Level of all Spell Skills' ? focusSpellEstimate : undefined;
+// Solver lists these tier weights independently; their total 4000 matches the
+// user's CoE calculator snapshot. Match the exact tier text and minimum level.
+const focusDamageTiers = [
+  { level: 1, text: '(10-12)% more Spell Damage', weight: 1000 },
+  { level: 12, text: '(13-15)% more Spell Damage', weight: 1000 },
+  { level: 25, text: '(16-17)% more Spell Damage', weight: 1000 },
+  { level: 40, text: '(18-19)% more Spell Damage', weight: 600 },
+  { level: 55, text: '(20-21)% more Spell Damage', weight: 400 },
+] as const;
+
+export function estimateFor(base: Base, mod: PoolMod, raw: number | undefined): WeightEstimate | undefined {
+  if (raw !== 1 || base.cls !== 'Focus')
+    return undefined;
+
+  if (mod.abyss || mod.affix !== 'p')
+    return undefined;
+
+  if (mod.group === 'IncreaseSocketedGemLevel' && mod.level === 33 && mod.text === '+1 to Level of all Spell Skills')
+    return focusSpellEstimate;
+
+  if (mod.group !== 'WeaponCasterDamagePrefix')
+    return undefined;
+
+  const tier = focusDamageTiers.find(entry => entry.level === mod.level && entry.text === mod.text);
+
+  return tier && { patch: '1.0.1', checked: '2027-01-01', source: 'https://poecraftingsolver.com/mods/foci/', sourceName: 'PoE Crafting Solver', corroboration: coeFocusSource, weight: tier.weight };
 }
 
 export function effectiveWeightOf(data: CraftData, base: Base, mod: PoolMod): number | undefined {
@@ -90,7 +129,7 @@ export function pickWeighted(data: CraftData, base: Base, list: PoolMod[], rando
   return list[index < 0 ? list.length - 1 : index]!;
 }
 
-type Share = { affix: 'p' | 's', text: string, ru?: string, share: number, placeholder: boolean, conditional: boolean, estimate?: typeof focusSpellEstimate, sensitivity?: [number, number] };
+type Share = { affix: 'p' | 's', text: string, ru?: string, share: number, overallShare: number, weight: number, tierCount: number, placeholder: boolean, conditional: boolean, estimate?: WeightEstimate, sensitivity?: [number, number] };
 
 // Spawn tags decide eligibility. A positive source weight of 1 may be a placeholder
 // rather than a measured weight; it is not evidence that the affix cannot roll.
@@ -106,7 +145,7 @@ export function shares(mods: PoolMod[], weights: CraftWeights, base: Base, level
   if (page === undefined)
     return undefined;
 
-  const groups = new Map<string, { affix: 'p' | 's', text: string, ru?: string, level: number, weight: number, placeholder: boolean, estimate?: typeof focusSpellEstimate }>();
+  const groups = new Map<string, { affix: 'p' | 's', text: string, ru?: string, level: number, weight: number, tierCount: number, placeholder: boolean, estimate?: WeightEstimate }>();
   const uncertain = { p: false, s: false };
 
   for (const mod of mods) {
@@ -120,10 +159,12 @@ export function shares(mods: PoolMod[], weights: CraftWeights, base: Base, level
       continue;
 
     const key = `${mod.affix}|${mod.group}`;
-    const found = groups.get(key) ?? { affix: mod.affix, text: mod.text, ru: mod.ru, level: -1, weight: 0, placeholder: false };
+    const found = groups.get(key) ?? { affix: mod.affix, text: mod.text, ru: mod.ru, level: -1, weight: 0, tierCount: 0, placeholder: false };
     found.weight += estimate?.weight ?? weight;
+    found.tierCount++;
     found.placeholder ||= weight === 1;
-    if (estimate) found.estimate = estimate;
+    if (estimate)
+      found.estimate = found.estimate ? { ...found.estimate, weight: found.estimate.weight + estimate.weight, low: undefined, high: undefined } : estimate;
 
     if (mod.level > found.level)
       Object.assign(found, { text: mod.text, ru: mod.ru, level: mod.level });
@@ -136,8 +177,8 @@ export function shares(mods: PoolMod[], weights: CraftWeights, base: Base, level
   for (const group of groups.values())
     total[group.affix] += group.weight;
 
-  return [...groups.values()].map(group => ({ affix: group.affix, text: group.text, ru: group.ru, share: group.weight / total[group.affix], placeholder: group.placeholder, conditional: uncertain[group.affix], estimate: group.estimate,
-    sensitivity: group.estimate ? [
+  return [...groups.values()].map(group => ({ affix: group.affix, text: group.text, ru: group.ru, share: group.weight / total[group.affix], overallShare: group.weight / (total.p + total.s), weight: group.weight, tierCount: group.tierCount, placeholder: group.placeholder, conditional: uncertain[group.affix], estimate: group.estimate,
+    sensitivity: group.estimate?.low !== undefined && group.estimate.high !== undefined ? [
       (group.weight - group.estimate.weight + group.estimate.low) / (total[group.affix] - group.estimate.weight + group.estimate.low),
       (group.weight - group.estimate.weight + group.estimate.high) / (total[group.affix] - group.estimate.weight + group.estimate.high),
     ] as [number, number] : undefined }))
