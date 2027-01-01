@@ -1,7 +1,8 @@
 <template>
   <section class="diamond">
     <div class="wrap page-body">
-      <header class="page-head sovereign-hero" :style="{'--hero-art': 'url(' + heroArt + ')'}">
+      <header class="page-head"><h1>{{ jewelName }}</h1><button @click="$emit('back')">← Все предметы</button></header>
+      <div class="sovereign-hero" :style="{'--hero-art': 'url(' + heroArt + ')'}">
         <svg class="hero-engraving" viewBox="0 0 420 260" fill="none" aria-hidden="true">
           <g stroke="currentColor"><circle cx="245" cy="100" r="92"/><circle cx="245" cy="100" r="76" stroke-dasharray="1 7"/><path d="M245 0v200M145 100h200M174 29l142 142M174 171 316 29" stroke-dasharray="2 5"/>
             <path d="m245 21 67 38 9 80-76 65-76-65 9-80 67-38Z"/><path d="m245 21-31 63 31 120 31-120-31-63ZM178 59l36 25 31 15 31-15 36-25m-143 80 45-55m62 0 45 55M245 99v105"/>
@@ -11,9 +12,8 @@
         </svg>
         <div class="hero-main">
           <div class="art-plinth"><img class="jewel-art" :src="jewelArt" alt=""></div>
-          <div class="hero-text"><small class="eyebrow">Наказ Бледного владыки · Diamond</small><h1>{{ jewelName }}</h1><span>Не более одного на персонажа · {{ selected.length }} из 3 свойств</span></div>
+          <div class="hero-text"><small class="eyebrow">Уникальный самоцвет · Diamond</small><p class="hero-name">Наказ Бледного владыки</p><span>Не более одного на персонажа · {{ selected.length }} из 3 свойств</span></div>
         </div>
-        <button class="hero-back" @click="$emit('back')">← Все предметы</button>
         <div class="hero-meters">
           <div class="hero-total" aria-live="polite"><Sparkles :size="18"/><div><small>Активно бонусов</small><strong>{{ activeTotal }} / {{ possibleTotal }}</strong></div></div>
           <div class="hero-branches">
@@ -23,7 +23,7 @@
           </div>
         </div>
         <p class="hero-hint"><Info :size="15"/> 1 надетая вещь с тегом = 1 уровень этого тега.</p>
-      </header>
+      </div>
       <div class="tabs" aria-label="Режим самоцвета">
         <button :aria-pressed="!top" @click="top = false"><SlidersHorizontal :size="16" /> Конструктор</button>
         <button :aria-pressed="top" @click="top = true"><Trophy :size="16" /> Топы по билдам</button>
@@ -252,18 +252,18 @@ onBeforeUnmount(() => window.removeEventListener('paste', paste, true));
 .page-head { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
 
 .sovereign-hero {
-  isolation:isolate; position:relative; overflow:hidden; display:block; padding:18px 20px 14px; border:1px solid #967d7b85; border-radius:15px;
+  isolation:isolate; position:relative; overflow:hidden; display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; padding:14px 20px 12px; border:1px solid #967d7b85; border-radius:15px;
   background:linear-gradient(100deg,#10182afc 0%,#1c1b2dea 45%,#29233788 100%),var(--hero-art) right 40% / cover no-repeat,#191c2c;
   box-shadow:inset 0 0 0 3px #090c1773,inset 0 0 0 4px #b2957330,0 10px 24px #05071333;
 }
 .sovereign-hero::before { content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(ellipse at 90% 0%,#b2879a2e,transparent 45%),linear-gradient(135deg,transparent 25%,#e4c2d209 26%,transparent 27% 62%,#c1b6de18 63%,transparent 64%); }
 .hero-engraving { position:absolute; width:min(52%,440px); height:100%; right:-5%; top:0; z-index:-1; color:#d0b18b; opacity:.19; pointer-events:none; }
-.hero-main { display:flex; gap:15px; align-items:center; padding-right:100px }
+.hero-main { display:flex; gap:15px; align-items:center; min-width:0; flex:1 1 320px }
 .art-plinth { position:relative; flex:none; display:grid; place-items:center; width:78px; height:78px; border-radius:16px; border:1px solid #dbb88d4a; background:radial-gradient(circle,#77374755,#121729 66%); box-shadow:inset 0 0 12px #bd8c7840 }
 .art-plinth::before { content:''; position:absolute; inset:9px; border:1px solid #d4ab8580; transform:rotate(45deg); border-radius:5px; pointer-events:none }
 .jewel-art { position:relative; width:68px; height:68px; object-fit:contain; filter:drop-shadow(0 0 13px #c082a47a) }
-.hero-back { position:absolute; right:13px; top:13px; background:#10182acc; font-size:12px }
-.hero-meters { display:flex; gap:10px; align-items:stretch; margin-top:14px }
+.hero-name { font-size:clamp(16px,2cqw,21px); font-weight:760; color:#edd5b8; line-height:1.2; margin:3px 0 }
+.hero-meters { display:flex; gap:10px; align-items:stretch; margin-top:0; flex:1 1 360px }
 .hero-total { display:flex; gap:8px; align-items:center; padding:9px 12px; border:1px solid #83c9ba44; background:#0817208f; border-radius:9px; color:#9bebce; min-width:150px }
 .hero-total small { display:block; color:#b9d8d4; font-size:11px }
 .hero-total strong { display:block; color:#a7f3d8; font-size:26px; line-height:1.18; font-variant-numeric:tabular-nums }
@@ -275,7 +275,7 @@ onBeforeUnmount(() => window.removeEventListener('paste', paste, true));
 .hero-branch span { display:block; font-size:13px; color:var(--text); font-weight:750; font-variant-numeric:tabular-nums }
 .hero-branch i { display:block; height:3px; border-radius:5px; margin-top:4px; background:#7883a12f; overflow:hidden }
 .hero-branch em { display:block;height:100%;background:var(--tier);border-radius:5px;transition:width .3s ease }
-.hero-hint { display:flex;gap:6px;align-items:flex-start; margin-top:9px; color:#c9bfcc; font-size:12px }
+.hero-hint { flex:1 0 100%; display:flex;gap:6px;align-items:flex-start; margin-top:0; color:#c9bfcc; font-size:12px }
 .hero-hint svg { flex:none; color:#d1ac8c; margin-top:2px }
 @media(prefers-reduced-motion:no-preference) { .art-plinth { animation:plinth-glow 5s ease-in-out infinite alternate } li.active .level { animation:award .38s ease-out both } }
 @keyframes plinth-glow { to { box-shadow:inset 0 0 17px #bf7d895d,0 0 17px #93536b30 } }
@@ -358,7 +358,7 @@ input { max-width:100% }
 a { color:#b8c7ff }
 footer { font-size:12px; gap:12px }
 @container(max-width:720px) { .choices,.progress-grid { grid-template-columns:1fr } }
-@container(max-width:520px) { .bottom { grid-template-columns:1fr } .sovereign-hero { padding:12px } .hero-main { padding:21px 0 0; gap:10px } .art-plinth {width:52px;height:52px;border-radius:10px} .art-plinth::before {inset:7px} .jewel-art { width:45px;height:45px } .hero-back {right:9px;top:7px;padding:3px 6px;font-size:10px} .hero-meters { display:grid; gap:6px; margin-top:12px } .hero-total {justify-content:flex-start; padding:5px 9px; min-width:0} .hero-total div {display:flex;align-items:center;gap:8px} .hero-total strong {font-size:21px} .hero-branch {padding:5px;gap:3px} .hero-branch svg {width:11px} .hero-hint {font-size:11px;margin-top:7px} .gear-row { align-items:flex-start } .counter .step,.ticks button { width:34px;height:34px } }
+@container(max-width:520px) { .bottom { grid-template-columns:1fr } .sovereign-hero { padding:12px } .hero-main { gap:10px; flex:1 1 100% } .art-plinth {width:52px;height:52px;border-radius:10px} .art-plinth::before {inset:7px} .jewel-art { width:45px;height:45px } .hero-meters { display:grid; gap:6px; margin:0; flex:1 1 100% } .hero-total {justify-content:flex-start; padding:5px 9px; min-width:0} .hero-total div {display:flex;align-items:center;gap:8px} .hero-total strong {font-size:21px} .hero-branch {padding:5px;gap:3px} .hero-branch svg {width:11px} .hero-hint {font-size:11px;margin-top:0} .gear-row { align-items:flex-start } .counter .step,.ticks button { width:34px;height:34px } }
 @media(max-width:800px) { .diamond { grid-area:2 / 1 } }
 @media(prefers-reduced-motion:reduce) { .track span,.hero-branch em { transition:none } }
 </style>

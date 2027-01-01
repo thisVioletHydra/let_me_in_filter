@@ -4,14 +4,19 @@
       <h1 id="news-title">{{ t('Новости', 'News') }}</h1>
       <button type="button" class="leave" @click="emit('back')">{{ t('← Все предметы', '← All items') }}</button>
     </header>
-    <div class="gazette-paper">
-      <header class="masthead" :style="{ '--masthead-art': 'url(' + base + 'farm-guides/news-newspaper.webp)' }">
+    <div class="gazette-paper" :style="{ '--paper-art': 'url(' + base + 'farm-guides/gazette-paper.webp)', '--masthead-art': 'url(' + base + 'farm-guides/gazette-chronicle.webp)' }">
+      <header class="masthead">
         <div class="edition"><span>{{ t('Хроника изгнанников', 'Chronicle of exiles') }}</span><span>{{ t('Печатный лист', 'News sheet') }}</span></div>
         <div class="masthead-title">
           <p>{{ t('Новости с улиц', 'News from the streets') }}</p>
           <h2>{{ t('Вестник Рэкласта', 'Wraeclast Gazette') }}</h2>
           <p class="masthead-sub">{{ t('Расследования · зацепки · официальные вести', 'Investigations · leads · official dispatches') }}</p>
         </div>
+        <figure class="living-plate" aria-hidden="true">
+          <img :src="base + 'farm-guides/gazette-chronicle.webp'" alt="" draggable="false">
+          <span class="plate-mist"></span><span class="plate-grain"></span>
+          <figcaption>{{ t('Ожившая гравюра · улицы Рэкласта', 'Living engraving · streets of Wraeclast') }}</figcaption>
+        </figure>
         <p class="strap">{{ t('Отделяем слухи от фактов. Читай заметки, сверяй источники.', 'Separate rumours from facts. Read the dispatches and check their sources.') }}</p>
       </header>
       <div class="edition-controls">
