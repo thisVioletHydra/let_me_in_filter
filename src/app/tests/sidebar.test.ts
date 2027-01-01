@@ -67,13 +67,20 @@ nodeTest('sidebar groups crafting, builds, progression and community alike on de
       const boxes = await pair.locator('button').evaluateAll(buttons => buttons.map(button => {
         const box = button.getBoundingClientRect();
 
-        return [box.left, box.top, box.bottom, box.height];
+        return { left: box.left, right: box.right, top: box.top, bottom: box.bottom, height: box.height, fits: button.scrollWidth <= button.clientWidth && button.scrollHeight <= button.clientHeight };
       }));
       assert.equal(await allItems.count(), 1);
       assert.equal(await uniques.count(), 1);
-      assert.ok(boxes[0]![0]! < boxes[1]![0]!);
-      assert.equal(boxes[0]![1], boxes[1]![1]);
-      assert.ok(boxes[0]![2]! <= 900 && boxes[0]![3]! >= 44);
+      assert.ok(boxes[0]!.right <= boxes[1]!.left);
+      assert.equal(boxes[0]!.top, boxes[1]!.top);
+      assert.ok(boxes.every(box => box.bottom <= 900 && box.fits));
+      if (width > 800) {
+        assert.ok(boxes.every(box => box.height >= 32 && box.height <= 34), 'desktop segments should be compact, 32–34px tall');
+        assert.ok(await pair.evaluate(element => element.getBoundingClientRect().height < 44), 'desktop frame should be under 44px');
+      } else {
+        assert.ok(boxes.every(box => box.height >= 44), 'both phone touch targets must stay at least 44px tall');
+      }
+
       assert.equal(await shelf.locator('.quick button').count(), 2);
       assert.equal(await shelf.locator('.quick [data-tip="Все предметы"]').count(), 0);
       assert.equal(await shelf.getByRole('button', { name: 'Настроить лут-фильтр', exact: true }).count(), 0);
