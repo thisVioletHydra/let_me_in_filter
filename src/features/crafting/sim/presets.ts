@@ -5,12 +5,16 @@ import type { Item } from './item.ts';
 import { make, newItem, pool } from './item.ts';
 
 type Step = GoalStep & { text: string, until?: string };
-export type Preset = { id: string, title: string, base: string, level: number, magicMod?: string, source?: { label: string, url: string }, note?: string, steps: Step[] };
+export type Preset = { id: string, title: string, base: string, level: number, magicMod?: string, magicSuffix?: string, source?: { label: string, url: string }, note?: string, steps: Step[] };
 
-export function presetItem(data: CraftData, base: Base, preset: Pick<Preset, 'level' | 'magicMod'>): Item {
+export function presetItem(data: CraftData, base: Base, preset: Pick<Preset, 'level' | 'magicMod' | 'magicSuffix'>): Item {
   const item = newItem(base, preset.level);
-  if (preset.magicMod === undefined)
+  if (preset.magicMod === undefined) {
+    if (preset.magicSuffix !== undefined)
+      throw new Error('A second starting modifier requires a starting prefix.');
+
     return item;
+  }
 
   item.rarity = 'magic';
   const mod = pool(data, item).find(entry => entry.text === preset.magicMod);
@@ -18,6 +22,16 @@ export function presetItem(data: CraftData, base: Base, preset: Pick<Preset, 'le
     throw new Error(`Invalid starting modifier for ${base.name}: ${preset.magicMod}`);
 
   item.mods.push(make(mod, Math.random));
+
+  if (preset.magicSuffix !== undefined) {
+    // A purchased blue two-mod base is still restricted to legal natural affixes
+    // at its item level. The pool also rejects a duplicate modifier group.
+    const suffix = mod.affix === 'p' ? pool(data, item).find(entry => entry.affix === 's' && entry.text === preset.magicSuffix) : undefined;
+    if (suffix === undefined)
+      throw new Error(`Invalid starting suffix for ${base.name}: ${preset.magicSuffix}`);
+
+    item.mods.push(make(suffix, Math.random));
+  }
 
   return item;
 }

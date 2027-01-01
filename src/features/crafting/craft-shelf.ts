@@ -4,6 +4,7 @@ import type { CraftData, Item } from './sim/index.ts';
 import { computed, ref } from 'vue';
 import { boneShelf, shelf, socketNames } from './sim/index.ts';
 import { useRoomy } from './card-fit.ts';
+import { augmentIcons } from './augment-icons.ts';
 
 type SavedShelf = { tab: string, socket?: string, query: string };
 
@@ -15,7 +16,11 @@ export function useCraftShelf(data: CraftData, item: Ref<Item>, held: Ref<string
   const query = ref(saved?.query ?? '');
   const roomy = useRoomy();
   // Socketables that poe.ninja has no picture of use the game's own one.
-  const augmentArt = new Map([...data.augments, ...data.vials].flatMap(entry => entry.art ? [[entry.name, `${import.meta.env.BASE_URL}base-art/${entry.art}`] as const] : []));
+  const augmentArt = new Map([...data.augments, ...data.vials].flatMap((entry) => {
+    const art = augmentIcons[entry.name] ?? entry.art;
+
+    return art ? [[entry.name, `${import.meta.env.BASE_URL}base-art/${art}`] as const] : [];
+  }));
   const icon = (name: string) => spriteFor(name) ?? augmentArt.get(name);
 
   // The tutorial opens the tab where the next thing lies.

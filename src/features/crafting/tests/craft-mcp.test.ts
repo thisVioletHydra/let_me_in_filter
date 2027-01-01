@@ -13,7 +13,7 @@ const sim = data as unknown as CraftData;
 
 void nodeTest('check_craft accepts every preset', () => {
   for (const preset of presets) {
-    const bad = checkCraft(sim, preset.base, preset.level, preset.steps, preset.magicMod).filter(step => step.verdict !== 'ok');
+    const bad = checkCraft(sim, preset.base, preset.level, preset.steps, preset.magicMod, preset.magicSuffix).filter(step => step.verdict !== 'ok');
     assert.deepEqual(bad, [], preset.title);
   }
 });

@@ -122,3 +122,24 @@ for (const width of [390, 1440]) {
     }
   });
 }
+
+test('Focus spell level weight is disclosed as a scenario, not a measured probability', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, locale: 'ru-RU' });
+  try {
+    await page.goto(server.resolvedUrls!.local[0] + 'crafting-rules');
+    const block = page.locator('details').filter({ has: page.locator('summary').filter({ hasText: 'Шансы свойств' }) }).first();
+    await block.locator(':scope > summary').click();
+    await block.getByLabel('Тип предмета').selectOption('Focus');
+    await block.getByLabel('База').selectOption('Voodoo Focus');
+    await block.getByLabel('Уровень предмета').fill('82');
+    const row = block.getByRole('row').filter({ hasText: '+1 to Level of all Spell Skills' });
+    await row.waitFor();
+    assert.ok(await block.locator('a[href^="https://poecraftingsolver.com/mods/foci"]').count(), 'source of estimated weight 500 should be visible');
+    const description = await block.innerText();
+    assert.match(description, /500/u);
+    assert.match(description, /100\s*[–—-]\s*1[\s\u00a0]?000/u);
+    assert.match(description, /приблиз|оцен|не измер|неизвест/u);
+  } finally {
+    await page.close();
+  }
+});

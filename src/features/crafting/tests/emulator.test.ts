@@ -14,7 +14,7 @@ import nodeTest from 'node:test';
 import data from '../data/craft-sim.json' with { type: 'json' };
 import presets from '../data/craft-presets.json' with { type: 'json' };
 
-type Preset = { title: string, base: string, level: number, magicMod?: string, steps: { use: string, omens?: string[], until?: string }[] };
+type Preset = { title: string, base: string, level: number, magicMod?: string, magicSuffix?: string, steps: { use: string, omens?: string[], until?: string }[] };
 const sim = data as unknown as CraftData;
 const base = (name: string) => sim.bases.find(entry => entry.name === name)!;
 function seeded(seed: number): () => number {

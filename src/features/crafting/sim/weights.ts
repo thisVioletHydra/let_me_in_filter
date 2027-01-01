@@ -55,11 +55,33 @@ export function weightOf(data: CraftData, base: Base, mod: PoolMod): number | un
   return data.weights?.[weightPage(base)]?.[weightKey(mod.affix, mod.group, mod.level, mod.text)];
 }
 
+// Independent estimate for one ordinary Focus prefix in 1.0.1. Keep PoE2DB's
+// source weight intact. The endpoints are sensitivity cases, not a confidence interval.
+export const focusSpellEstimate = {
+  patch: '1.0.1',
+  checked: '2027-01-01',
+  source: 'https://poecraftingsolver.com/mods/foci/',
+  weight: 500,
+  low: 100,
+  high: 1000,
+} as const;
+
+export function estimateFor(base: Base, mod: PoolMod, raw: number | undefined) {
+  return raw === 1 && base.cls === 'Focus' && !mod.abyss
+    && mod.affix === 'p' && mod.group === 'IncreaseSocketedGemLevel' && mod.level === 33
+    && mod.text === '+1 to Level of all Spell Skills' ? focusSpellEstimate : undefined;
+}
+
+export function effectiveWeightOf(data: CraftData, base: Base, mod: PoolMod): number | undefined {
+  const raw = weightOf(data, base, mod);
+
+  return estimateFor(base, mod, raw)?.weight ?? raw;
+}
+
 // A roll by weight. A modifier PoE2DB does not list (abyss ones mostly) weighs as the average of the listed;
 // without any weights every option is equal.
 export function pickWeighted(data: CraftData, base: Base, list: PoolMod[], random: () => number): PoolMod {
-  const page = data.weights?.[weightPage(base)];
-  const listed = list.map(mod => page?.[weightKey(mod.affix, mod.group, mod.level, mod.text)]);
+  const listed = list.map(mod => effectiveWeightOf(data, base, mod));
   const known = listed.filter(weight => weight !== undefined);
   const mean = known.length ? known.reduce((sum, weight) => sum + weight, 0) / known.length : 1;
   let left = random() * listed.reduce<number>((sum, weight) => sum + (weight ?? mean), 0);
@@ -68,7 +90,7 @@ export function pickWeighted(data: CraftData, base: Base, list: PoolMod[], rando
   return list[index < 0 ? list.length - 1 : index]!;
 }
 
-type Share = { affix: 'p' | 's', text: string, ru?: string, share: number, placeholder: boolean };
+type Share = { affix: 'p' | 's', text: string, ru?: string, share: number, placeholder: boolean, conditional: boolean, estimate?: typeof focusSpellEstimate, sensitivity?: [number, number] };
 
 // Spawn tags decide eligibility. A positive source weight of 1 may be a placeholder
 // rather than a measured weight; it is not evidence that the affix cannot roll.
@@ -84,17 +106,25 @@ export function shares(mods: PoolMod[], weights: CraftWeights, base: Base, level
   if (page === undefined)
     return undefined;
 
-  const groups = new Map<string, { affix: 'p' | 's', text: string, ru?: string, level: number, weight: number, placeholder: boolean }>();
+  const groups = new Map<string, { affix: 'p' | 's', text: string, ru?: string, level: number, weight: number, placeholder: boolean, estimate?: typeof focusSpellEstimate }>();
+  const uncertain = { p: false, s: false };
 
   for (const mod of mods) {
     const weight = page[weightKey(mod.affix, mod.group, mod.level, mod.text)];
-    if (weight === undefined || !rollable(mod, base, level, weight))
+    if (rollable(mod, base, level, weight ?? 1) === false)
+      continue;
+
+    const estimate = estimateFor(base, mod, weight);
+    uncertain[mod.affix] ||= weight === undefined || weight === 1;
+    if (weight === undefined)
       continue;
 
     const key = `${mod.affix}|${mod.group}`;
     const found = groups.get(key) ?? { affix: mod.affix, text: mod.text, ru: mod.ru, level: -1, weight: 0, placeholder: false };
-    found.weight += weight;
+    found.weight += estimate?.weight ?? weight;
     found.placeholder ||= weight === 1;
+    if (estimate) found.estimate = estimate;
+
     if (mod.level > found.level)
       Object.assign(found, { text: mod.text, ru: mod.ru, level: mod.level });
 
@@ -106,6 +136,10 @@ export function shares(mods: PoolMod[], weights: CraftWeights, base: Base, level
   for (const group of groups.values())
     total[group.affix] += group.weight;
 
-  return [...groups.values()].map(group => ({ affix: group.affix, text: group.text, ru: group.ru, share: group.weight / total[group.affix], placeholder: group.placeholder }))
+  return [...groups.values()].map(group => ({ affix: group.affix, text: group.text, ru: group.ru, share: group.weight / total[group.affix], placeholder: group.placeholder, conditional: uncertain[group.affix], estimate: group.estimate,
+    sensitivity: group.estimate ? [
+      (group.weight - group.estimate.weight + group.estimate.low) / (total[group.affix] - group.estimate.weight + group.estimate.low),
+      (group.weight - group.estimate.weight + group.estimate.high) / (total[group.affix] - group.estimate.weight + group.estimate.high),
+    ] as [number, number] : undefined }))
     .sort((a, b) => b.share - a.share);
 }

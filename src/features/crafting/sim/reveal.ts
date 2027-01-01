@@ -3,7 +3,7 @@ import type { Item, Mod, Random, Result } from './item.ts';
 
 import { make, pool } from './item.ts';
 import { tierOf } from './tiers.ts';
-import { pickWeighted, textShape, weightOf } from './weights.ts';
+import { estimateFor, pickWeighted, textShape, weightOf } from './weights.ts';
 
 // What the hidden line of this item may turn into.
 function candidates(data: CraftData, item: Item, mod: Mod): PoolMod[] {
@@ -46,7 +46,9 @@ export function possible(data: CraftData, item: Item): Possible[] {
 
   const list = candidates(data, item, mod);
   const weights = list.map(entry => weightOf(data, item.base, entry));
-  const total = weights.reduce<number>((sum, weight) => sum + (weight ?? 0), 0);
+  // The Focus estimate is not measured reveal odds; avoid reporting a stale raw-weight share.
+  const hasEstimate = list.some((entry, index) => estimateFor(item.base, entry, weights[index]) !== undefined);
+  const total = hasEstimate ? 0 : weights.reduce<number>((sum, weight) => sum + (weight ?? 0), 0);
   const rows = new Map<string, Possible & { level: number }>();
 
   for (const [index, entry] of list.entries()) {

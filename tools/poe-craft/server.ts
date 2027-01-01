@@ -24,7 +24,7 @@ const TOOLS = [
     description: 'Проверяет рецепт по шагам: какой шаг невозможен и почему. Вызывай для каждого рецепта, прежде чем отдать его человеку. base по-английски (Breach Ring), use это имя валюты, эссенции, кости или руны по-английски, либо reveal. until: "quality" повторяет шаг до максимума качества.',
     inputSchema: {
       type: 'object',
-      properties: { base: text, level: { type: 'number', description: 'Уровень предмета' }, magicMod: { type: 'string', description: 'Для старта с магической базы укажи точный английский текст одного обычного свойства из find_mods.' }, steps: { type: 'array', items: { type: 'object', properties: { use: text, omens: { type: 'array', items: text }, until: text }, required: ['use'] } } },
+      properties: { base: text, level: { type: 'number', description: 'Уровень предмета' }, magicMod: { type: 'string', description: 'Для старта с магической базы укажи точный английский текст одного обычного свойства из find_mods.' }, magicSuffix: { type: 'string', description: 'Необязательный второй обычный суффикс купленной магической базы при magicMod-префиксе, точный текст find_mods.' }, steps: { type: 'array', items: { type: 'object', properties: { use: text, omens: { type: 'array', items: text }, until: text }, required: ['use'] } } },
       required: ['base', 'level', 'steps'],
     },
   },
@@ -60,7 +60,7 @@ async function call(name: string, args: Record<string, unknown>): Promise<string
     const steps = args.steps;
     if (!Array.isArray(steps) || !steps.every((step) => typeof step?.use === 'string')) throw new Error('steps: список объектов { use, omens?, until? }.');
 
-    const checked = checkCraft(data, String(args.base), level, steps as Step[], typeof args.magicMod === 'string' ? args.magicMod : undefined);
+    const checked = checkCraft(data, String(args.base), level, steps as Step[], typeof args.magicMod === 'string' ? args.magicMod : undefined, typeof args.magicSuffix === 'string' ? args.magicSuffix : undefined);
     const bad = checked.some((step) => step.verdict === 'impossible' || step.verdict === 'unsupported');
     const lines = checked.map((step, index) => `${index + 1}. ${step.use}: ${MARKS[step.verdict]}${step.reasons.length ? `. ${step.reasons.join(' ')}` : ''}`);
 

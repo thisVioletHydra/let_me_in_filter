@@ -73,9 +73,9 @@ export function findBase(data: CraftData, name: string) {
   throw new Error(`Базы «${name}» нет. ${near.length ? `Похожие: ${near.map((base) => base.name).join(', ')}.` : 'Имя базы пиши как в игре, по-английски.'}`);
 }
 
-export function checkCraft(data: CraftData, baseName: string, level: number, steps: Step[], magicMod?: string): Checked[] {
+export function checkCraft(data: CraftData, baseName: string, level: number, steps: Step[], magicMod?: string, magicSuffix?: string): Checked[] {
   const base = findBase(data, baseName);
-  let items: { item: Item; random: Random }[] = Array.from({ length: RUNS }, (_, index) => ({ item: presetItem(data, base, { level, magicMod }), random: seeded((index + 1) * 7919) }));
+  let items: { item: Item; random: Random }[] = Array.from({ length: RUNS }, (_, index) => ({ item: presetItem(data, base, { level, magicMod, magicSuffix }), random: seeded((index + 1) * 7919) }));
   let stopped = false;
 
   return steps.map((step) => {

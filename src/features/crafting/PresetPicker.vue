@@ -24,6 +24,7 @@
                   <strong>{{ localized(entry.title) }}</strong>
                   <span class="base">{{ entry.base }} · ilvl {{ entry.level }}</span>
                   <span class="source">{{ entry.source ? localized(entry.source.label) : label('Без внешнего источника', 'No external source') }}</span>
+                  <span v-if="entry.magicMod" class="seed-label">{{ label('Готовая синяя база', 'Starting magic base') }}{{ entry.magicSuffix ? ' · 2 mods' : ' · 1 mod' }}</span>
                   <span class="meta">{{ label('Этапов:', 'Stages:') }} {{ entry.steps.length }}<span v-if="entry.steps.some(step => step.need?.length)" class="risk">{{ label('Проверки модов', 'Modifier checkpoints') }}</span><span v-if="entry.id === current?.id" class="active"><Check :size="13" />{{ label('Активен', 'Active') }}</span></span>
                 </span>
                 <span class="mark" aria-hidden="true"><Check v-if="entry.id === chosen?.id" :size="16" /></span>
@@ -33,7 +34,7 @@
           <p v-if="!found.length" class="empty">{{ label('Ничего не найдено. Попробуй другое свойство или базу.', 'Nothing found. Try another modifier or base.') }}</p>
         </div>
         <footer>
-          <div class="chosen"><strong>{{ chosen ? localized(chosen.title) : label('Выбери рецепт', 'Choose a recipe') }}</strong><small v-if="chosen && current?.id !== chosen.id && dirty">{{ label('Текущий крафт будет заменён.', 'Your current craft will be replaced.') }}</small><small v-else-if="chosen">{{ chosen.base }} · ilvl {{ chosen.level }}</small><small v-if="chosen?.note" class="chosen-note">{{ localized(chosen.note) }}</small><small v-if="chosen">{{ label('Стоимость и результат зависят от бросков.', 'Cost and result depend on rolls.') }}</small></div>
+          <div class="chosen"><strong>{{ chosen ? localized(chosen.title) : label('Выбери рецепт', 'Choose a recipe') }}</strong><small v-if="chosen && current?.id !== chosen.id && dirty">{{ label('Текущий крафт будет заменён.', 'Your current craft will be replaced.') }}</small><small v-else-if="chosen">{{ chosen.base }} · ilvl {{ chosen.level }}</small><small v-if="chosen?.magicMod" class="chosen-seed">{{ label('Преднастроенная база для теста: купить или найти с этими свойствами; не результат броска валютой.', 'Preset test base: buy or find it with these modifiers; not a currency roll.') }} {{ chosen.magicMod }}<template v-if="chosen.magicSuffix"> · {{ chosen.magicSuffix }}</template></small><small v-if="chosen?.note" class="chosen-note">{{ localized(chosen.note) }}</small><small v-if="chosen">{{ label('Стоимость и результат зависят от бросков.', 'Cost and result depend on rolls.') }}</small></div>
           <button type="button" class="apply" :disabled="!chosen" @click="apply"><ArrowRight :size="17" />{{ chosen && chosen.id === current?.id ? label('Вернуться к рецепту', 'Return to recipe') : label('Начать рецепт', 'Start recipe') }}</button>
         </footer>
       </div>
@@ -145,6 +146,7 @@ function apply(): void {
 .info strong { font-size: 14px; line-height: 1.3; overflow-wrap: anywhere; }
 .source { color: var(--muted); font-size: 11px; overflow-wrap: anywhere; }
 .risk { color: var(--accent); }
+.seed-label, .chosen-seed { color:#a9b4ff; font-size:11px; }
 .base { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 10px; }
 .active, .mark { color: var(--accent); display: flex; align-items: center; gap: 3px; }

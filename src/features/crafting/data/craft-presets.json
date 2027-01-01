@@ -696,6 +696,44 @@
     "note": "Альтернативный крафт вместо Greater Essence of Sorcery: выбирай гарантированный крит или more Spell Damage, но не оба через эссенции. Для старта подходит синяя база с одним префиксом +1 и без суффикса. Купленная база с +1 стоит отдельно: введи её цену в калькулятор. Не нужно выбивать шанс крита случайно, но бонус критического урона и второй крит не гарантированы. Это не рецепт двух критов и снарядов. Сравни цену готового фокуса."
   },
   {
+    "id": "tasalian-focus-double-crit",
+    "title": "Tasalian Focus: +1 и два крита (готовая синяя база)",
+    "base": "Tasalian Focus",
+    "level": 82,
+    "magicMod": "+1 to Level of all Spell Skills",
+    "magicSuffix": "(30-34)% increased Critical Spell Damage Bonus",
+    "source": {
+      "label": "PoE2DB: Greater Essence of Seeking",
+      "url": "https://poe2db.tw/us/Greater_Essence_of_Seeking"
+    },
+    "steps": [
+      {
+        "use": "Greater Essence of Seeking",
+        "text": "Синяя база уже имеет +1 и T1 критический урон. Эссенция делает её редкой и добавляет 47–53% шанса крита для чар."
+      }
+    ],
+    "goal": [
+      {
+        "mod": "\\+1 to Level of all Spell Skills",
+        "name": "+1 ко всем чарам",
+        "affix": "p"
+      },
+      {
+        "mod": "increased Critical Spell Damage Bonus",
+        "min": 30,
+        "name": "30% increased Critical Spell Damage Bonus",
+        "affix": "s"
+      },
+      {
+        "mod": "increased Critical Hit Chance for Spells",
+        "min": 47,
+        "name": "47% increased Critical Hit Chance for Spells",
+        "affix": "s"
+      }
+    ],
+    "note": "Тестовая база: заранее купи или найди магический Tasalian Focus ilvl 82 с +1 ко всем чарам (префикс, ilvl мода 33) и 30–34% increased Critical Spell Damage Bonus (суффикс T1, ilvl мода 59). Пресет ставит эти два легальных натуральных свойства сразу, а не обещает их выпадение. Укажи цену базы отдельно. Greater Essence of Seeking сохраняет оба и добавляет Crafted-шанс крита 47–53%. На этом цель достигнута. Дальше по желанию Exalted Orb с Omen of Sinistral Exaltation на свободный префикс или Omen of Dextral Exaltation на оставшийся суффикс: итоговые моды случайны, цену проверяй на трейде. Вторую эссенцию без дополнительного Crafted-слота не применяй."
+  },
+  {
     "id": "boots-speed-life",
     "title": "Сапоги: 35% скорости, жизнь и сопротивления",
     "base": "Tasalian Greaves",
