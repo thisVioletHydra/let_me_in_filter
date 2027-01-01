@@ -25,14 +25,14 @@ async function paste(page: Page, text: string) {
   await dialog.waitFor({ state: 'hidden' });
 }
 
-async function fracture(page: Page) {
-  const transfer = await page.evaluateHandle(() => {
+async function throwOrb(page: Page, name: string) {
+  const transfer = await page.evaluateHandle(currency => {
     const payload = new DataTransfer();
 
-    payload.setData('text/plain', 'Fracturing Orb');
+    payload.setData('text/plain', currency);
 
     return payload;
-  });
+  }, name);
 
   await page.locator('.emulator article.item').dispatchEvent('drop', { dataTransfer: transfer });
   await transfer.dispose();
@@ -55,7 +55,7 @@ for (const width of [390, 1440]) {
       const before = await card.boundingBox();
 
       await page.evaluate(() => { Math.random = () => 0.1; });
-      await fracture(page);
+      await throwOrb(page, 'Fracturing Orb');
       assert.equal(await locked.count(), 1);
       await bolt.waitFor({ state: 'attached', timeout: 900 });
       assert.equal(await bolt.count(), 1);
@@ -82,33 +82,57 @@ for (const width of [390, 1440]) {
         if (!(svg instanceof SVGSVGElement) || !(filament instanceof SVGPathElement))
           return [];
 
+        const bounds = svg.viewBox.baseVal;
+
         svg.pauseAnimations();
         const sample = (time: number) => {
           svg.setCurrentTime(time);
 
-          return Array.from({ length: 17 }, (_, index) => {
-            const point = filament.getPointAtLength(filament.getTotalLength() * index / 16);
+          return Array.from({ length: 65 }, (_, index) => {
+            const point = filament.getPointAtLength(filament.getTotalLength() * index / 64);
 
-            return [Number(point.x.toFixed(2)), Number(point.y.toFixed(2))];
+            return [(point.x - bounds.x) / bounds.width, (point.y - bounds.y) / bounds.height] as const;
           });
         };
-        const frames = [sample(.027), sample(.105)];
+        const frames = [sample(.12), sample(.24), sample(.42)];
         svg.unpauseAnimations();
 
         return frames;
       });
-      assert.equal(shapes.length, 2);
-      assert.notDeepEqual(shapes[0], shapes[1], 'liquid current must change the actual path geometry, not just clip/fade');
+      assert.equal(shapes.length, 3);
+      const interiors = shapes.map(frame => frame.filter(([x]) => x >= .15 && x <= .85).map(([, y]) => y));
+      assert.ok(interiors.every(frame => frame.length >= 20), 'the current should reach across the center of the row');
+      assert.ok(
+        interiors.some(frame => frame.filter(y => y >= .15 && y <= .75).length / frame.length >= .33),
+        'a lightning strike traverses the modifier interior, not only the lower U-shaped border'
+      );
+      const profiles = interiors.map(frame => {
+        const mean = frame.reduce((sum, y) => sum + y, 0) / frame.length;
+
+        return frame.map(y => Math.round((y - mean) * 100));
+      });
+      assert.ok(
+        profiles.some((profile, index) => index > 0 && JSON.stringify(profile) !== JSON.stringify(profiles[0])),
+        'liquid current must deform, not just translate a fixed cord or change its opacity'
+      );
 
       await bolt.waitFor({ state: 'detached', timeout: 3500 });
       assert.equal(await locked.count(), 1);
       assert.notEqual(await locked.evaluate(element => getComputedStyle(element).color), normal, 'static fractured gold must persist');
-      await fracture(page);
+      await throwOrb(page, 'Exalted Orb');
+      assert.equal(await rows.count(), 5, 'a subsequent legal orb must work after the strike');
+      assert.equal(await locked.count(), 1);
+      assert.equal(await bolt.count(), 0);
+      await throwOrb(page, 'Fracturing Orb');
       assert.equal(await bolt.count(), 0);
       assert.equal(await locked.count(), 1);
       await page.reload();
       await locked.waitFor();
       assert.equal(await bolt.count(), 0);
+      await page.getByRole('button', { name: 'Шаг назад' }).click();
+      await rows.nth(4).waitFor({ state: 'detached' });
+      assert.equal(await rows.count(), 4);
+      assert.equal(await locked.count(), 1);
       await page.getByRole('button', { name: 'Шаг назад' }).click();
       assert.equal(await locked.count(), 0);
       assert.equal(await bolt.count(), 0);
@@ -127,7 +151,7 @@ void test('reduced-motion fracture locks the modifier without running the bolt',
   try {
     await page.goto(server.resolvedUrls!.local[0] + 'crafting');
     await paste(page, item);
-    await fracture(page);
+    await throwOrb(page, 'Fracturing Orb');
     assert.equal(await page.locator('.emulator article.item li.fractured').count(), 1);
     assert.equal(await page.locator('[data-fracture-bolt]').evaluateAll(elements => elements.flatMap(element => element.getAnimations({ subtree: true })).filter(anim => anim.playState === 'running').length), 0);
   } finally {
