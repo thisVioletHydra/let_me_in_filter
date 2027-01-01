@@ -39,7 +39,7 @@
           </p>
           <template v-if="info.supported">
             <p v-if="info.runeCatalog > 0" class="item">
-              <span>База рун</span><span class="value">r{{ info.runeCatalog }}</span>
+              <BookOpen :size="16" /><span>База рун</span><span class="value">r{{ info.runeCatalog }}</span>
             </p>
             <button type="button" class="item" :title="checked || 'Проверить обновления'" @click="check">
               <RefreshCw :size="16" /><span>Проверить обновления</span>
@@ -51,7 +51,7 @@
             </button>
           </template>
         </template>
-        <p class="state" :class="{ error }" role="status" :title="state">{{ state }}</p>
+        <p class="state" :class="{ error }" role="status" :title="state"><span>{{ state }}</span></p>
       </div>
     </div>
   </main>
@@ -60,7 +60,7 @@
 <script setup lang="ts">
 import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
-import { Bug, ChevronRight, Coins, Menu, RefreshCw, Shield } from 'lucide-vue-next';
+import { BookOpen, Bug, ChevronRight, Coins, Menu, RefreshCw, Shield } from 'lucide-vue-next';
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 
 import BugReport from './BugReport.vue';
@@ -271,7 +271,7 @@ header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .checker .update button { padding: 3px 10px; font-size: 12px; }
 .checker .menu .burger { display: grid; place-items: center; width: 34px; height: 34px; margin-left: auto; padding: 0; background: none; border: 0; color: var(--steel); opacity: 0.35; transition: opacity 0.15s, color 0.15s, scale 0.08s; }
 .checker .menu .burger:hover, .checker .menu.open .burger { opacity: 1; color: var(--steel-light); }
-.sheet { position: absolute; top: 40px; right: 0; width: 300px; box-sizing: border-box; padding: 4px; text-align: left; font-size: 13px; background: rgb(9 13 23 / 97%); border: 1px solid #334460; border-radius: 8px; visibility: hidden; opacity: 0; transition: opacity 0.15s, visibility 0.15s; }
+.sheet { position: absolute; top: 40px; right: 0; width: min(300px, calc(100vw - 20px)); max-height: calc(100vh - 60px); overflow-y: auto; box-sizing: border-box; padding: 4px; text-align: left; font-size: 13px; background: rgb(9 13 23 / 97%); border: 1px solid #334460; border-radius: 8px; visibility: hidden; opacity: 0; transition: opacity 0.15s, visibility 0.15s; }
 .sheet.shown { visibility: visible; opacity: 1; }
 /* Every row is the same: icon, name, then its value or an arrow at the right edge. */
 .checker .sheet .item { display: grid; grid-template-columns: 16px auto minmax(0, 1fr); align-items: center; gap: 10px; box-sizing: border-box; width: 100%; height: 38px; margin: 0; padding: 0 10px; font: inherit; color: inherit; text-align: left; background: none; border: 0; border-radius: 5px; }
@@ -281,9 +281,11 @@ header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .checker .sheet button.item:active { scale: 1; background: #1d2b4a; }
 .value { overflow: hidden; max-width: 100%; white-space: nowrap; text-overflow: ellipsis; color: var(--steel); font-variant-numeric: tabular-nums; }
 .value.warn { color: #e8c27a; }
-.checker .sheet .state { display: -webkit-box; overflow: hidden; margin: 0; padding: 8px 10px 6px; min-height: 3em; font-size: 11px; line-height: 1.5; color: var(--steel); overflow-wrap: anywhere; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.checker .sheet .state { margin: 0; padding: 8px 10px 6px; font-size: 11px; line-height: 1.5; color: var(--steel); overflow-wrap: anywhere; }
+.checker .sheet .state > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
 .sheet .item + .state { border-top: 1px solid #1f2b42; margin-top: 4px; }
-.checker .sheet .state.error { color: #ffb0ba; -webkit-line-clamp: 6; }
+.checker .sheet .state.error { color: #ffb0ba; }
+.checker .sheet .state.error > span { -webkit-line-clamp: 6; }
 .checker kbd {
   padding: 4px 14px;
   font: 18px 'Alegreya SC', serif;
@@ -320,7 +322,8 @@ header { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 @keyframes found { 25% { filter: brightness(2.2) drop-shadow(0 0 34px var(--frost)); scale: 1.12; } }
 [data-scan='failed'] .relic, [data-scan='failed'] .action { animation: shake 0.45s; }
 [data-scan='failed'] .sheet { border-color: #ff7a8a; }
-.checker[data-scan='failed'] .sheet .state { color: #ffb0ba; -webkit-line-clamp: 6; }
+.checker[data-scan='failed'] .sheet .state { color: #ffb0ba; }
+.checker[data-scan='failed'] .sheet .state > span { -webkit-line-clamp: 6; }
 .checker[data-scan='pressed'] .burger, .checker[data-scan='found'] .burger { opacity: 1; color: var(--frost); }
 .checker[data-scan='failed'] .burger { opacity: 1; color: #ff7a8a; }
 @keyframes shake { 20%, 60% { translate: -9px 0; } 40%, 80% { translate: 9px 0; } }

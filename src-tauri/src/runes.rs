@@ -9,6 +9,11 @@ use std::sync::LazyLock;
 mod catalog;
 pub use catalog::{revision, start};
 
+/// Only the currently validated recipe names may receive supplement quotes.
+pub fn reward_names() -> std::collections::HashSet<String> {
+    catalog::snapshot().recipes.values().map(|(name, _)| name.clone()).collect()
+}
+
 /// Centre of the first icon, the step to the next and the right end of the reward names.
 const FIRST: f64 = 73.;
 const STEP: f64 = 40.5;

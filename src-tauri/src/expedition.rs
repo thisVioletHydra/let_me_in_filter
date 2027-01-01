@@ -243,10 +243,59 @@ fn price(name: &str, market: &Market) -> Option<f64> {
     best.1
         .filter(|_| best.0 <= limit && (best.0 < 3 || second > best.0 + 1))
 }
+/// A wrapped label can appear below the rune glyphs. Match the exact reward
+/// identity and stack first, one-to-one; never discard a different nearby row
+/// solely because it happens to be within the larger wrap window.
+fn duplicates(values: &[(&Line, Option<(f64, bool)>)], runes: &[Reward]) -> (Vec<bool>, Vec<Option<f64>>) {
+    fn same_identity(line: &Line, rune: &Reward) -> bool {
+        let (count, name) = match reward(&line.text) {
+            Some((count, name)) => (count, name.to_owned()),
+            None => (1, explicit_reward(&line.text).unwrap_or_else(|| line.text.clone())),
+        };
+        if count != rune.count { return false; }
+        let (base, level) = rune.name.split_once(" (Level ").unwrap_or((&rune.name, ""));
+        let translated = russian_names().get(base).map(|ru| {
+            if level.is_empty() { ru.clone() } else { format!("{ru} (Уровень {level}") }
+        });
+        let name = plain(&name);
+        name == plain(&rune.name) || translated.is_some_and(|ru| name == plain(&ru))
+    }
+    let mut matches = Vec::new();
+    for (li, (line, _)) in values.iter().enumerate() {
+        for (ri, rune) in runes.iter().enumerate() {
+            let dy = (rune.y - line.y).abs();
+            if dy < 0.02 || (dy <= 0.05 && (rune.x-line.x).abs() <= 0.06 && same_identity(line, rune)) {
+                matches.push((!same_identity(line, rune), dy, li, ri));
+            }
+        }
+    }
+    matches.sort_by(|a,b| a.0.cmp(&b.0).then_with(|| a.1.total_cmp(&b.1)));
+    let mut used_runes = vec![false; runes.len()];
+    let mut used_lines = vec![false; values.len()];
+    let mut aligned = vec![None; runes.len()];
+    for (different, dy, li, ri) in matches {
+        if !used_runes[ri] && !used_lines[li] {
+            used_runes[ri] = true;
+            used_lines[li] = true;
+            if !different && dy >= 0.02 { aligned[ri] = Some(values[li].0.y); }
+        }
+    }
+    (used_lines, aligned)
+}
 /// One row per reward. A reward with no quote says so instead of leaving a gap.
 /// Only the dearest row is marked; of equal ones, the first.
 /// A row read by its runes wins over the text read at the same height.
 pub fn evaluate(lines: &[Line], runes: &[Reward], market: &Market) -> Vec<Row> {
+    let names = crate::runes::reward_names();
+    let reason = |name: &str| {
+        if name.eq_ignore_ascii_case("Verisium Pile") {
+            "объём неизвестен"
+        } else if names.iter().any(|key| key.strip_suffix(" (Level 20)").is_some_and(|base| base.eq_ignore_ascii_case(name))) {
+            "ур. неизвестен"
+        } else {
+            "нет цены"
+        }
+    };
     let mut values: Vec<(&Line, Option<(f64, bool)>)> = lines
         .iter()
         .filter_map(|line| match reward(&line.text) {
@@ -254,7 +303,7 @@ pub fn evaluate(lines: &[Line], runes: &[Reward], market: &Market) -> Vec<Row> {
                 Some((line, price(name, market).map(|unit| (unit * f64::from(q), false))))
             }
             _ if skill(&line.text) => Some((line, explicit_reward(&line.text)
-                .and_then(|key| market.exact(&key)))),
+                .and_then(|key| (reason(&key) == "нет цены").then(|| market.exact(&key)).flatten()))),
             _ => (any_of_a_kind(&line.text) || gamble(&line.text).is_some())
                 .then_some((line, None)),
         })
@@ -274,19 +323,22 @@ pub fn evaluate(lines: &[Line], runes: &[Reward], market: &Market) -> Vec<Row> {
     // The OCR can lose the last word of a gem name: its price tag stays at the list's edge.
     let right = values.iter().map(|(line, _)| line.x).fold(0., f64::max);
     // (x, y, price, gamble rank) of every row.
-    let mut rows: Vec<(f64, f64, Option<f64>, Option<u8>, bool)> = values
+    let (consumed, aligned) = duplicates(&values, runes);
+    let mut rows: Vec<(f64, f64, Option<f64>, Option<u8>, bool, &str)> = values
         .into_iter()
-        .filter(|(line, _)| !runes.iter().any(|r| (r.y - line.y).abs() < 0.02))
+        .enumerate()
+        .filter_map(|(i, value)| (!consumed[i]).then_some(value))
         .map(|(line, v)| {
             let x = if skill(&line.text) { right } else { line.x };
-            (x, line.y, v.map(|p| p.0), gamble(&line.text), v.is_some_and(|p| p.1))
+            let key = explicit_reward(&line.text).unwrap_or_else(|| line.text.clone());
+            (x, line.y, v.map(|p| p.0), gamble(&line.text), v.is_some_and(|p| p.1), reason(&key))
         })
         .collect();
     // The table gives exact English names: no guessing at a neighbour's price.
-    rows.extend(runes.iter().map(|r| {
-        let unit = market.exact(&r.name);
+    rows.extend(runes.iter().enumerate().map(|(i, r)| {
+        let unit = (reason(&r.name) == "нет цены").then(|| market.exact(&r.name)).flatten();
         let value = unit.map(|p| p.0 * f64::from(r.count));
-        (r.x, r.y, value, gamble(&r.name), unit.is_some_and(|p| p.1))
+        (r.x, aligned[i].unwrap_or(r.y), value, gamble(&r.name), unit.is_some_and(|p| p.1), reason(&r.name))
     }));
     rows.sort_by(|a, b| a.1.total_cmp(&b.1));
     let max = rows.iter().filter_map(|row| row.2).fold(0., f64::max);
@@ -302,12 +354,12 @@ pub fn evaluate(lines: &[Line], runes: &[Reward], market: &Market) -> Vec<Row> {
     });
     rows.into_iter()
         .enumerate()
-        .map(|(i, (x, y, v, rank, estimated))| Row {
+        .map(|(i, (x, y, v, rank, estimated, unknown))| Row {
             estimated,
             text: match (v, rank) {
                 (Some(_), _) => String::new(),
                 (None, Some(_)) => "гембл".into(),
-                (None, None) => "нет цены".into(),
+                (None, None) => unknown.into(),
             },
             chaos: v.map(|v| v * market.chaos),
             div: v,
@@ -526,4 +578,43 @@ fn rune_rows_always_win_over_conflicting_ocr() {
     assert_eq!(rows.iter().map(|r| r.div).collect::<Vec<_>>(), vec![Some(20.), None, Some(0.03)]);
     assert!(rows[0].best);
     assert!(!rows[1].best);
+}
+
+#[test]
+fn wrapped_labels_merge_once_without_losing_neighbour() {
+    let mut market = Market { chaos: 100., ..Market::default() };
+    market.prices.insert("Rain of Blades (Level 20)".into(), 1.);
+    market.prices.insert("Chaos Orb".into(), 0.01);
+    let runes = [Reward { name: "Rain of Blades (Level 20)".into(), count: 1, x: 0.25, y: 0.20 }];
+    let lines = [
+        Line { text: "Skill Level 20: Rain of Blades".into(), x: 0.25, y: 0.243 },
+        Line { text: "3x Chaos Orb".into(), x: 0.25, y: 0.247 },
+    ];
+    let rows = evaluate(&lines, &runes, &market);
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows[0].y, 0.243);
+    assert_eq!(rows.iter().map(|row| row.div).collect::<Vec<_>>(), vec![Some(1.), Some(0.03)]);
+    let lines = [
+        Line { text: "Skill Level 20: Rain of Blades".into(), x: 0.25, y: 0.243 },
+        Line { text: "Skill Level 20: Rain of Blades".into(), x: 0.25, y: 0.249 },
+    ];
+    assert_eq!(evaluate(&lines, &runes, &market).len(), 2);
+}
+
+#[test]
+fn offset_duplicate_and_distinct_neighbor() {
+    let mut m = Market { chaos: 100., ..Market::default() };
+    m.prices.insert("Rain of Blades (Level 20)".into(), 5.);
+    m.prices.insert("Wardbound Minions (Level 20)".into(), 7.);
+    let runes = [Reward { name: "Rain of Blades (Level 20)".into(), count: 1, x: 0.3, y: 0.20 }];
+    let lines = [
+        Line { text: "Skill Level 20: Rain of Blades".into(), x: 0.3, y: 0.2348 },
+        Line { text: "Skill Level 20: Wardbound Minions".into(), x: 0.3, y: 0.275 },
+    ];
+    let rows = evaluate(&lines, &runes, &m);
+    assert_eq!(rows.len(), 2);
+    assert_eq!(rows.iter().map(|r|r.div).collect::<Vec<_>>(), vec![Some(5.), Some(7.)]);
+    let lines = [Line { text: "Skill Level 20: Wardbound Minions".into(), x: 0.3, y: 0.2348 }];
+    let rows = evaluate(&lines, &runes, &m);
+    assert_eq!(rows.len(), 2, "different known reward is not duplicate even at same offset");
 }

@@ -6,36 +6,24 @@
   "statistic": "P25 asking price (listings, not sales)",
   "quotes": [
     {
-      "key": "Verisium Manifestations (Level 20)",
-      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
-      "unit": "Exalted Orb",
-      "amount": 1,
-      "listings": 180,
-      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/verisium-manifestations"
-    },
-    {
-      "key": "Powered by Verisium (Level 20)",
-      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
-      "unit": "Exalted Orb",
-      "amount": 7,
-      "listings": 166,
-      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/powered-by-verisium"
-    },
-    {
-      "key": "Remnants of Kalguur (Level 20)",
-      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
-      "unit": "Chaos Orb",
-      "amount": 1.05,
-      "listings": 509,
-      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/remnants-of-kalguur"
-    },
-    {
-      "key": "Grim Pillars (Level 20)",
+      "key": "Animus Exchange (Level 20)",
       "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
       "unit": "Exalted Orb",
       "amount": 2,
-      "listings": 118,
-      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/grim-pillars"
+      "listings": 295,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/animus-exchange/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Animus Splinters (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Exalted Orb",
+      "amount": 1,
+      "listings": 270,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/animus-splinters/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
     },
     {
       "key": "Bitter Dead (Level 20)",
@@ -43,15 +31,229 @@
       "unit": "Exalted Orb",
       "amount": 7,
       "listings": 173,
-      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/bitter-dead/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged"
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/bitter-dead/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
     },
     {
-      "key": "Scouring Flame",
+      "key": "Conductive Runes (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Exalted Orb",
+      "amount": 0.79,
+      "listings": 355,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/conductive-runes/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Detonate Living (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Exalted Orb",
+      "amount": 1,
+      "listings": 141,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/detonate-living/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Eternal March (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Exalted Orb",
+      "amount": 1,
+      "listings": 81,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/eternal-march/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Explosive Transmutation (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Chaos Orb",
+      "amount": 1.01,
+      "listings": 504,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/explosive-transmutation/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Fragments Of The Past (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Exalted Orb",
+      "amount": 1.25,
+      "listings": 80,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/fragments-of-the-past/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Frostflame Nova (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Exalted Orb",
+      "amount": 4,
+      "listings": 205,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/frostflame-nova/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Grim Pillars (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Exalted Orb",
+      "amount": 2,
+      "listings": 118,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/grim-pillars/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Hollow Shell (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Exalted Orb",
+      "amount": 1,
+      "listings": 142,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/hollow-shell/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Leylines (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Exalted Orb",
+      "amount": 0.79,
+      "listings": 91,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/leylines/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Powered by Verisium (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Exalted Orb",
+      "amount": 7,
+      "listings": 166,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/powered-by-verisium/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Rain of Blades (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Exalted Orb",
+      "amount": 1,
+      "listings": 347,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/rain-of-blades/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Remnants of Kalguur (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Chaos Orb",
+      "amount": 1.05,
+      "listings": 509,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/remnants-of-kalguur/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Repulsion (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Exalted Orb",
+      "amount": 12,
+      "listings": 563,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/repulsion/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Runic Reprieve (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Exalted Orb",
+      "amount": 0.79,
+      "listings": 45,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/runic-reprieve/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Skyfall (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Exalted Orb",
+      "amount": 0.79,
+      "listings": 489,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/skyfall/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Triskelion Cascade (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Exalted Orb",
+      "amount": 1,
+      "listings": 166,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/triskelion-cascade/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Verisium Manifestations (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Exalted Orb",
+      "amount": 1,
+      "listings": 180,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/verisium-manifestations/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Voltaic Barrier (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Exalted Orb",
+      "amount": 4,
+      "listings": 168,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/voltaic-barrier/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Wardbound Minions (Level 20)",
+      "cohort": "standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "unit": "Exalted Orb",
+      "amount": 1,
+      "listings": 421,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/skill-gems/wardbound-minions/cohort/standard~level-20+quality-0-19+sockets-2-4+runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Concussive Runes",
       "cohort": "runeforged",
       "unit": "Chaos Orb",
-      "amount": 2.96,
-      "listings": 1498,
-      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/support-gems/scouring-flame"
+      "amount": 1.97,
+      "listings": 418,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/support-gems/concussive-runes/cohort/standard~runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Fist Of Kalguur",
+      "cohort": "runeforged",
+      "unit": "Exalted Orb",
+      "amount": 1,
+      "listings": 27,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/support-gems/fist-of-kalguur/cohort/standard~runeforged",
+      "observedAt": 1798675200,
+      "expiresAt": 1798848000
+    },
+    {
+      "key": "Healing Runes",
+      "cohort": "runeforged",
+      "unit": "Exalted Orb",
+      "amount": 0.79,
+      "listings": 414,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/support-gems/healing-runes/cohort/standard~runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
     },
     {
       "key": "Runeforged Blades",
@@ -59,7 +261,39 @@
       "unit": "Exalted Orb",
       "amount": 1,
       "listings": 19,
-      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/support-gems/runeforged-blades"
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/support-gems/runeforged-blades/cohort/standard~runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Runic Extraction",
+      "cohort": "runeforged",
+      "unit": "Exalted Orb",
+      "amount": 10,
+      "listings": 74,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/support-gems/runic-extraction/cohort/standard~runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Runic Infusion",
+      "cohort": "runeforged",
+      "unit": "Exalted Orb",
+      "amount": 1.75,
+      "listings": 36,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/support-gems/runic-infusion/cohort/standard~runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
+    },
+    {
+      "key": "Scouring Flame",
+      "cohort": "runeforged",
+      "unit": "Chaos Orb",
+      "amount": 2.96,
+      "listings": 1498,
+      "source": "https://www.poeoverlay.com/market-history/poe2/conquerors-of-wraeclast/support-gems/scouring-flame/cohort/standard~runeforged",
+      "observedAt": 1798761600,
+      "expiresAt": 1798934400
     }
   ]
 }
