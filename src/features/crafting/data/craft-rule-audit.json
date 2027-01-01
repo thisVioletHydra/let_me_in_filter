@@ -487,10 +487,10 @@
       "checked": "2027-01-01",
       "evidence": [
         {
-          "url": "https://poe2db.tw/us/Version_1.0.0",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831",
           "kind": "official_patch",
-          "detail": "Текст патчноута GGG в зеркале PoE2DB: С 1.0 учитываются только раскалываемые свойства; Desecrated Modifiers не раскалываются.",
-          "detailEn": "GGG patch notes mirrored on PoE2DB: from 1.0, only fracturable modifiers count; Desecrated Modifiers cannot be fractured."
+          "detail": "Официальный патч GGG 1.0 прямо меняет требование с 4 модификаторов на 4 раскалываемых модификатора. Desecrated нельзя расколоть.",
+          "detailEn": "Official GGG patch 1.0 explicitly changes the threshold from four modifiers to four fracturable modifiers. Desecrated modifiers cannot be fractured."
         },
         {
           "url": "https://poe2db.tw/us/Fractured_Modifiers",
@@ -505,10 +505,10 @@
           "detailEn": "Explains that three ordinary modifiers and one Desecrated modifier are insufficient; it does not separately check reveal stages."
         }
       ],
-      "note": "Нераскрытое свойство логически также относится к Desecrated, но отдельного прямого подтверждения именно случая с нераскрытым свойством или теста не найдено. Не повышать до +10 и не выдавать вывод за измерение.",
-      "correctedText": "Desecrated-свойства нельзя расколоть, поэтому в четыре раскалываемых свойства для Fracturing Orb они не входят. Для нераскрытых Desecrated действует тот же логический вывод, но отдельный тест этого случая не найден.",
-      "noteEn": "An unrevealed modifier logically also falls under Desecrated, but no separate direct confirmation or test of that exact case was found. Do not raise to +10 or present inference as measurement.",
-      "correctedTextEn": "Desecrated modifiers cannot be fractured, so they do not count toward the four fracturable modifiers required by Fracturing Orb. The same inference applies to unrevealed Desecrated modifiers, but no separate test of that case was found."
+      "note": "Три обычных свойства + скрытое Desecrated не дают четыре раскалываемых. Вывод о скрытом моде следует из патча и симуляции; отдельного теста в игре нет. Не повышать до +10. В симуляторе при ровно четырёх пригодных модах шанс закрепить один выбранный — 1/4; реальное распределение не подтверждено.",
+      "correctedText": "3 обычных свойства + Preserved Rib (скрытое Desecrated) = только 3 кандидата для Fracturing Orb, а нужно минимум 4 раскалываемых свойства. Для фокуса 1.0.1: начни с магической базы с префиксом +1 к чарам. Orb of Augmentation (если свободен суффикс) → Regal Orb → Exalted Orb (до четырёх обычных раскалываемых свойств). Затем Fracturing Orb; только после успешного раскола — Preserved Rib при свободном месте. 4 пригодных + 1 Desecrated также удовлетворяют порогу; Desecrated не выбирается. Это случайный раскол, а не гарантия +1.",
+      "noteEn": "Three ordinary mods plus the hidden Desecrated are not four fracturable mods. The unrevealed case is inferred from patch wording and simulation; no independent in-game test was found. Do not raise to +10. With exactly four eligible mods the simulator chooses one uniformly (1/4). The actual in-game distribution is unverified.",
+      "correctedTextEn": "Three ordinary mods + Preserved Rib (hidden Desecrated) give only three candidates for Fracturing Orb, not the required four fracturable modifiers. For a 1.0.1 Focus: start with a magic base with +1 spell skill levels prefix. Orb of Augmentation (if the suffix is open) → Regal Orb → Exalted Orb (until there are four ordinary fracturable mods). Then Fracturing Orb; after a successful fracture, use Preserved Rib if there is an open slot. Four eligible mods plus one Desecrated also meet the threshold; the Desecrated cannot be selected. The fracture is random, not a guaranteed +1."
     },
     {
       "id": "essence-upgrade",

@@ -3,6 +3,8 @@ import type { Plugin } from 'vite';
 import { writeSearchPages } from './search-pages.ts';
 import { craftRulePublication } from '#features/crafting/craft-rule-audit.ts';
 
+import deprecatedMechanics from '#shared/data/deprecated-mechanics.json' with { type: 'json' };
+import deprecatedSchema from '#shared/data/deprecated-mechanics.schema.json' with { type: 'json' };
 import childProcess from 'node:child_process';
 import fsPromises from 'node:fs/promises';
 import path from 'node:path';
@@ -29,6 +31,15 @@ const undated = {
 
 export function studioBuild(): Plugin {
   let root = '';
+  const documents = {
+    'craft-rule-audit.json': () => JSON.stringify(craftRulePublication(), null, 2),
+    'deprecated-mechanics.json': () => JSON.stringify(deprecatedMechanics, null, 2),
+    'deprecated-mechanics.schema.json': () => JSON.stringify(deprecatedSchema, null, 2),
+    'llms.txt': () => '# Loot Studio · Path of Exile 2\n\n'
+      + '> Current patch: ' + deprecatedMechanics.currentPatch + '. Check negative knowledge before recommending a build, craft, or farm guide.\n\n'
+      + '- [Deprecated mechanics blocklist](deprecated-mechanics.json): blocked routes, fixed patch, current alternatives, official sources. Read first; popularity is not evidence a route still works.\n'
+      + '- [Craft rule audit](craft-rule-audit.json): claims, confidence, current-patch evidence, corrections.\n',
+  };
 
   async function lastCommit(): Promise<{ hash: string, date: string } | null> {
     try {
@@ -103,16 +114,19 @@ export function studioBuild(): Plugin {
     configureServer: (server) => {
       server.middlewares.use((request, response, next) => {
         const pathname = request.url?.split('?')[0];
-        if (pathname !== `${server.config.base}craft-rule-audit.json` && pathname !== '/craft-rule-audit.json')
+        const requested = Object.entries(documents).find(([name]) => pathname === `${server.config.base}${name}` || pathname === '/' + name);
+        if (requested === undefined)
           return next();
 
-        response.setHeader('Content-Type', 'application/json; charset=utf-8');
-        response.end(JSON.stringify(craftRulePublication(), null, 2));
+        response.setHeader('Content-Type', requested[0].endsWith('.json') ? 'application/json; charset=utf-8' : 'text/plain; charset=utf-8');
+        response.end(requested[1]() + '\n');
       });
     },
     // The service worker reads this list to keep the current build available offline.
     generateBundle: function listOfflineFiles(_options, bundle) {
-      this.emitFile({ type: 'asset', fileName: 'craft-rule-audit.json', source: JSON.stringify(craftRulePublication(), null, 2) + '\n' });
+      for (const [fileName, render] of Object.entries(documents))
+        this.emitFile({ type: 'asset', fileName, source: render() + '\n' });
+
       const files = Object.keys(bundle).filter((name) => name.startsWith('assets/'));
       this.emitFile({ type: 'asset', fileName: 'offline-files.json', source: JSON.stringify(files) });
     },

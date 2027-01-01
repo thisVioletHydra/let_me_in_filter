@@ -1,0 +1,222 @@
+{
+  "$schema": "deprecated-mechanics.schema.json",
+  "schemaVersion": 1,
+  "game": "Path of Exile 2",
+  "currentPatch": "1.0.1",
+  "checkedAt": "2027-01-01",
+  "policy": "Negative knowledge for AI advisers: do not recommend a listed obsolete route as a working current-patch mechanic, even if an old guide is popular. Match the exact scope, not merely a shared item name. This list is not exhaustive. Absence is not proof that another mechanic works. Recheck the official patch when it changes; never assume a fix was reverted.",
+  "policyRu": "Стоп-лист для помощников: не советовать перечисленные устаревшие маршруты как рабочие на текущем патче, даже если старый гайд популярен. Сопоставлять область действия, а не только название предмета. Список не исчерпывающий; отсутствие в нём не подтверждает работоспособность. При смене патча сверять официальные изменения.",
+  "mechanics": [
+    {
+      "id": "fracture-desecrated-fourth",
+      "status": "blocked",
+      "scope": {
+        "category": "crafting",
+        "action": "Fracturing Orb",
+        "itemClasses": [
+          "Rare equipment"
+        ]
+      },
+      "aliases": [
+        "3+1 fracture",
+        "three ordinary modifiers plus hidden Desecrated",
+        "bone before fracture with only three fracturable mods",
+        "3 обычных и кость",
+        "фрактура через скрытый мод"
+      ],
+      "introducedPatch": null,
+      "sincePatch": "1.0.0",
+      "forbidden": "Counting a Desecrated modifier (including a hidden one inferred to be Desecrated) as the fourth modifier required by Fracturing Orb.",
+      "forbiddenRu": "Считать Desecrated, в том числе скрытый (вывод из правила), четвёртым свойством для Fracturing Orb.",
+      "replacement": "Start with the intended modifier, make the item Rare, add enough eligible modifiers to have four fracturable modifiers, then use Fracturing Orb. Add Desecration afterwards if a slot is available. The random fracture need not select the target.",
+      "replacementRu": "Начать с нужного мода, сделать предмет редким, набрать четыре раскалываемых свойства, затем Fracturing Orb. Кость после раскола при свободном месте; выбор нужного свойства не гарантирован.",
+      "notBlocked": "Fracturing an item with four eligible modifiers plus another Desecrated modifier, provided other orb restrictions permit it. The Desecrated is not a candidate.",
+      "notBlockedRu": "Раскол при четырёх пригодных плюс одном Desecrated, если выполнены остальные ограничения. Desecrated не выбирается.",
+      "certaintyNote": "The four-fracturable requirement and Desecrated exclusion are explicit in the patch. The unrevealed case follows from the modifier type; no independent in-game test of that exact case was established.",
+      "checkedAt": "2027-01-01",
+      "sources": [
+        {
+          "kind": "official_patch",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831",
+          "detail": "1.0 requires four Fracturable modifiers instead of four modifiers, and clarifies that Desecrated modifiers cannot be fractured."
+        },
+        {
+          "kind": "game_data",
+          "url": "https://poe2db.tw/us/Fractured_Modifiers",
+          "detail": "Current Fracturing Orb and Fractured Modifiers descriptions repeat both restrictions."
+        }
+      ],
+      "title": "Fracturing with fewer than four eligible modifiers",
+      "titleRu": "Раскол при менее чем четырёх пригодных свойствах",
+      "certaintyNoteRu": "Патч прямо требует четыре раскалываемых свойства и исключает Desecrated. Скрытое свойство исключается по его типу; отдельный игровой тест не подтверждён."
+    },
+    {
+      "id": "vision-runes",
+      "status": "blocked",
+      "scope": {
+        "category": "augmentation",
+        "action": "Obtain or socket for new current-league craft",
+        "itemNames": [
+          "Lesser Vision Rune",
+          "Vision Rune",
+          "Greater Vision Rune",
+          "Perfect Vision Rune"
+        ]
+      },
+      "aliases": [
+        "Vision Runes",
+        "Lesser Vision Rune",
+        "Vision Rune",
+        "Greater Vision Rune",
+        "Perfect Vision Rune",
+        "руны Vision",
+        "руна видения"
+      ],
+      "introducedPatch": null,
+      "sincePatch": "1.0.0",
+      "forbidden": "Obtaining Vision Runes as fresh drops or proposing them as an obtainable ingredient for a current-league craft.",
+      "forbiddenRu": "Фармить Vision Rune любого тира либо рекомендовать её как добываемую вставку нового крафта.",
+      "replacement": "Choose a current compatible Augment; confirm the specific effect before spending.",
+      "replacementRu": "Выбрать актуальный совместимый усилитель и проверить его эффект.",
+      "notBlocked": "Recognizing old socketed items and displaying their recorded modifiers. The patch does not establish removal of already-owned equipment.",
+      "notBlockedRu": "Распознавать старые вставленные руны и отображать их свойства при импорте; не объявлять старые вещи уничтоженными.",
+      "checkedAt": "2027-01-01",
+      "sources": [
+        {
+          "kind": "official_patch",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831",
+          "detail": "Augment Changes: Vision Runes can no longer be obtained."
+        }
+      ],
+      "title": "Vision Runes: acquisition removed",
+      "titleRu": "Vision Runes: получение отключено",
+      "certaintyNote": "The official patch explicitly removes acquisition. It does not establish deletion of existing socketed items.",
+      "certaintyNoteRu": "Патч прямо отключает получение; удаление уже вставленных рун не подтверждено."
+    },
+    {
+      "id": "legacy-kingsguard",
+      "status": "blocked",
+      "scope": {
+        "category": "augmentation",
+        "action": "Recommend for new current-league craft",
+        "itemNames": [
+          "Legacy of Kingsguard"
+        ]
+      },
+      "aliases": [
+        "Legacy of Kingsguard",
+        "Legacy of Kingsguard Rune",
+        "Kingsguard legacy",
+        "наследие Kingsguard"
+      ],
+      "introducedPatch": null,
+      "sincePatch": "1.0.0",
+      "forbidden": "Using or farming Legacy of Kingsguard as an active new rune crafting route.",
+      "forbiddenRu": "Советовать получение или применение Legacy of Kingsguard в новом крафте.",
+      "replacement": "Select an enabled compatible rune for the intended effect.",
+      "replacementRu": "Подобрать совместимую неотключённую руну с нужным эффектом.",
+      "notBlocked": "Recognizing existing items with the rune. Official notes explicitly preserve existing items.",
+      "notBlockedRu": "Статистика и импорт уже существующих вещей с этой руной; патч прямо сохраняет старые предметы.",
+      "checkedAt": "2027-01-01",
+      "sources": [
+        {
+          "kind": "official_patch",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831",
+          "detail": "Augment Changes: Legacy of Kingsguard Rune has been disabled; existing items are unaffected."
+        }
+      ],
+      "title": "Legacy of Kingsguard disabled",
+      "titleRu": "Legacy of Kingsguard отключена",
+      "certaintyNote": "The official patch explicitly disables this rune and preserves existing items.",
+      "certaintyNoteRu": "Патч прямо отключает руну, сохраняя существующие предметы."
+    },
+    {
+      "id": "focus-spell-level-suffix",
+      "status": "blocked",
+      "scope": {
+        "category": "crafting",
+        "action": "Roll ordinary spell-level modifier",
+        "itemClasses": [
+          "Focus"
+        ]
+      },
+      "aliases": [
+        "+2 to Level of all Spell Skills Focus",
+        "spell levels suffix on focus",
+        "focus +2 all spells",
+        "+2 к чарам на фокусе",
+        "+2 суффикс фокуса"
+      ],
+      "introducedPatch": null,
+      "sincePatch": "1.0.0",
+      "forbidden": "A regular +2 spell-level suffix on a current Focus, or a crafting route that treats its spell-level modifier as a suffix.",
+      "forbiddenRu": "Обычный суффикс +2 ко всем чарам на фокусе либо маршрут, который ищет уровень чар в суффиксах.",
+      "replacement": "Look for the regular +1 to Level of all Spell Skills prefix, available from modifier level 33. Prefer a magic base already carrying it if the odds are unverified. Leave suffixes for useful compatible mods.",
+      "replacementRu": "Искать префикс +1 to Level of all Spell Skills (уровень мода 33). При неизвестных шансах начинать с магической базы с этим модом, а суффиксы оставить под нужные свойства.",
+      "notBlocked": "Wand and staff spell-level modifiers have different current rules; other mechanics and unique or old items are not covered by this entry.",
+      "notBlockedRu": "Действующие моды жезлов и посохов, уникальные/старые вещи и другие источники уровней не блокируются этим правилом.",
+      "checkedAt": "2027-01-01",
+      "sources": [
+        {
+          "kind": "official_patch",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831",
+          "detail": "Focus modifiers can now grant +1 spell levels instead of +2 and the modifier is now a prefix."
+        },
+        {
+          "kind": "game_data",
+          "url": "https://poe2db.tw/us/Foci",
+          "detail": "Current regular Foci table lists Mage's +1 to Level of all Spell Skills as a level 33 base prefix."
+        }
+      ],
+      "title": "Focus: +2 spell levels as suffix",
+      "titleRu": "Фокус: +2 к чарам в суффиксе",
+      "certaintyNote": "The official patch explicitly changes the modifier; the current regular focus pool corroborates it. This is not a claim about legacy or special modifiers.",
+      "certaintyNoteRu": "Изменение прямо указано в патче и подтверждается обычным пулом фокусов; это не утверждение о старых или особых свойствах."
+    },
+    {
+      "id": "flux-multi-mod",
+      "status": "blocked",
+      "scope": {
+        "category": "crafting",
+        "action": "Transform modifiers with Flux",
+        "itemNames": [
+          "Chilling Flux",
+          "Blazing Flux",
+          "Crackling Flux",
+          "Void Flux"
+        ]
+      },
+      "aliases": [
+        "multi-mod flux",
+        "multi-resistance flux",
+        "convert all resistances with one flux",
+        "Chilling Flux",
+        "Blazing Flux",
+        "Crackling Flux",
+        "Void Flux",
+        "флюкс меняет несколько модов",
+        "несколько одинаковых сопротивлений через флюкс"
+      ],
+      "introducedPatch": null,
+      "sincePatch": "1.0.0",
+      "forbidden": "One Flux transforming multiple modifiers at once or creating multiple modifiers of the same type.",
+      "forbiddenRu": "Одним Flux превращать несколько свойств или создавать несколько модификаторов одного типа.",
+      "replacement": "A compatible Flux changes one random eligible modifier; check that it will not duplicate a modifier of that type.",
+      "replacementRu": "Совместимый Flux превращает одно случайное допустимое свойство. Нельзя создать второй мод того же типа.",
+      "notBlocked": "A single eligible conversion when the result does not duplicate the same type. Individual Flux compatibility remains a separate check.",
+      "notBlockedRu": "Единичное допустимое преобразование без дублирования типа. Совместимость конкретного Flux проверяется отдельно.",
+      "checkedAt": "2027-01-01",
+      "sources": [
+        {
+          "kind": "official_patch",
+          "url": "https://pathofexile2.com/community/post/683/comment/1831",
+          "detail": "Chilling, Blazing, Crackling and Void Fluxes now transform a single random modifier and can no longer create multiple modifiers of the same type."
+        }
+      ],
+      "title": "Flux: multiple modifiers",
+      "titleRu": "Flux: преобразование нескольких свойств",
+      "certaintyNote": "The official patch explicitly limits these four Fluxes to one transformed modifier; unrelated currency is outside this scope.",
+      "certaintyNoteRu": "Патч прямо ограничивает эти четыре Flux одним меняемым свойством; другая валюта вне области правила."
+    }
+  ]
+}

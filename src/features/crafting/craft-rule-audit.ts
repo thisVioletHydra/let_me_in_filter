@@ -118,6 +118,7 @@ export function craftRulePublication() {
   return {
     schemaVersion: 1,
     scoreAppliesTo: 'originalText',
+    deprecatedMechanics: 'deprecated-mechanics.json',
     currentPatch: auditManifest.currentPatch,
     sourcePatch: original.patch,
     sourceChecked: original.checked,

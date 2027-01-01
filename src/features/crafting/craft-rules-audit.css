@@ -5,6 +5,7 @@
 .lead { color: var(--text); font-size: 15px; font-weight: 650; }
 .lead strong { color: var(--accent); }
 .audit-caption { margin-top: 6px; color: var(--muted); font-size: 12px; max-width: 740px; }
+.audit-actions { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
 .export-link { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; flex-shrink: 0; text-decoration: none; color: var(--text); font-size: 13px; }
 .export-link svg { flex: none; color: var(--accent); }
 .audit-totals { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; margin: 12px 0 0; color: var(--muted); font-size: 12px; }

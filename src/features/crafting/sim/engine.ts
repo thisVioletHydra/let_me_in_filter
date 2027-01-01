@@ -195,8 +195,11 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
     }
     case 'Fracturing Orb': {
       const options = item.mods.filter(mod => !mod.desecrated);
-      if (item.rarity !== 'rare' || options.length < 4 || item.mods.some(mod => mod.fractured && !mod.crafted))
-        return fail('Нужен редкий предмет с четырьмя свойствами (без Desecrated) и без расколотых.');
+      if (item.rarity !== 'rare' || item.mods.some(mod => mod.fractured && !mod.crafted))
+        return fail('Нужен редкий предмет без уже расколотого обычного свойства.');
+
+      if (options.length < 4)
+        return fail(`Нужно минимум 4 раскалываемых свойства, сейчас ${options.length}. Desecrated (даже скрытые) не считаются.`);
 
       const chosen = pick(options, random);
       chosen.fractured = true;

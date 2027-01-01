@@ -9,7 +9,9 @@
         <p class="lead">{{ label('Проверка правил PoE 2 · текущий патч', 'PoE 2 rule audit · current patch') }} <strong>{{ auditManifest.currentPatch }}</strong></p>
         <p class="audit-caption">{{ label('Оценка −10…+10 относится к исходному утверждению, это не шанс успеха. Зелёный APPROVED означает прямое подтверждение текущим патчем. Уточнение ещё не означает APPROVED.', 'The score −10 to +10 applies to the original claim, not a probability. Green APPROVED means direct current confirmation. A correction is not automatically APPROVED.') }}</p>
       </div>
-      <a class="export-link button" :href="exportUrl" target="_blank" rel="noopener noreferrer"><FileJson :size="18" aria-hidden="true" />{{ label('JSON для ИИ', 'AI-readable JSON') }}<ExternalLink :size="14" aria-hidden="true" /></a>
+      <div class="audit-actions"><a class="export-link button" :href="exportUrl" target="_blank" rel="noopener noreferrer"><FileJson :size="18" aria-hidden="true" />{{ label('JSON для ИИ', 'AI-readable JSON') }}<ExternalLink :size="14" aria-hidden="true" /></a>
+        <DeprecatedMechanics />
+      </div>
     </div>
     <div class="audit-totals">
       <span><strong>{{ auditedRules.length }}</strong> {{ label('правил', 'rules') }}</span>
@@ -92,6 +94,7 @@ import ItemText from '#shared/components/ItemText.vue';
 import AuditEvidencePanel from './AuditEvidencePanel.vue';
 import AuditStatusBadge from './AuditStatusBadge.vue';
 import CraftOdds from './CraftOdds.vue';
+import DeprecatedMechanics from './DeprecatedMechanics.vue';
 
 const emit = defineEmits<{ back: [] }>();
 const query = ref('');
