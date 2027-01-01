@@ -72,10 +72,21 @@ for (const width of [390, 1440]) {
       assert.deepEqual(await card.boundingBox(), before);
       const motion = await bolt.evaluate(element => element.getAnimations({ subtree: true }).map(anim => ({
         iterations: anim.effect?.getTiming().iterations,
+        duration: anim.effect?.getTiming().duration,
         keyframes: anim.effect instanceof KeyframeEffect ? anim.effect.getKeyframes() : [],
       })));
 
       assert.ok(motion.some(anim => anim.iterations !== Infinity && anim.keyframes.length > 1), 'bolt must animate once');
+      const strike = motion.find(anim => anim.iterations === 1 && anim.keyframes.length > 1);
+      const duration = Number(strike?.duration);
+      assert.ok(duration >= 850 && duration <= 950, `liquid lightning should last around 900ms, actually ${duration}ms`);
+      const channel = await bolt.locator('svg').evaluate(svg => [...svg.querySelectorAll('animate, animateTransform')].map(animation => ({
+        property: animation.getAttribute('attributeName'),
+        seconds: (animation as SVGAnimationElement).getSimpleDuration(),
+      })));
+      assert.ok(channel.some(animation => animation.property === 'd'));
+      assert.ok(channel.some(animation => animation.property === 'gradientTransform'));
+      assert.ok(channel.every(animation => Math.abs(animation.seconds * 1000 - duration) < 1), 'the shape, moving pulse and noise must be slowed together with the visible strike');
       const shapes = await bolt.evaluate(element => {
         const svg = element.querySelector('svg');
         const filament = svg?.querySelector('defs path');

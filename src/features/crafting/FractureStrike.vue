@@ -5,16 +5,16 @@
         <filter :id="filterId" filterUnits="userSpaceOnUse" x="-34" y="-18" width="390" height="72" color-interpolation-filters="sRGB">
           <feTurbulence type="fractalNoise" baseFrequency=".075 .15" :numOctaves="3" seed="11" result="noise" />
           <feOffset in="noise" dx="-18" dy="-8" result="flowOne">
-            <animate attributeName="dx" from="-18" to="22" dur=".7s" fill="freeze" />
-            <animate attributeName="dy" from="-8" to="9" dur=".7s" fill="freeze" />
+            <animate attributeName="dx" from="-18" to="22" dur=".9s" fill="freeze" />
+            <animate attributeName="dy" from="-8" to="9" dur=".9s" fill="freeze" />
           </feOffset>
           <feOffset in="noise" dx="12" dy="7" result="flowTwo">
-            <animate attributeName="dx" from="12" to="-17" dur=".7s" fill="freeze" />
-            <animate attributeName="dy" from="7" to="-9" dur=".7s" fill="freeze" />
+            <animate attributeName="dx" from="12" to="-17" dur=".9s" fill="freeze" />
+            <animate attributeName="dy" from="7" to="-9" dur=".9s" fill="freeze" />
           </feOffset>
           <feComposite in="flowOne" in2="flowTwo" operator="arithmetic" k2=".5" k3=".5" result="liquidField" />
           <feDisplacementMap in="SourceGraphic" in2="liquidField" scale="8" xChannelSelector="R" yChannelSelector="G">
-            <animate attributeName="scale" values="5;12;9;4" dur=".7s" fill="freeze" />
+            <animate attributeName="scale" values="5;12;9;4" dur=".9s" fill="freeze" />
           </feDisplacementMap>
         </filter>
         <linearGradient :id="pulseId" gradientUnits="userSpaceOnUse" x1="-148" x2="25" y1="0" y2="0">
@@ -24,13 +24,13 @@
           <stop offset=".74" stop-color="#fff2c1" />
           <stop offset=".91" stop-color="#ffbc5e" stop-opacity=".95" />
           <stop offset="1" stop-color="#ff8a24" stop-opacity="0" />
-          <animateTransform attributeName="gradientTransform" type="translate" values="0 0;310 0;465 0" keyTimes="0;.53;1" dur=".7s" fill="freeze" />
+          <animateTransform attributeName="gradientTransform" type="translate" values="0 0;310 0;465 0" keyTimes="0;.53;1" dur=".9s" fill="freeze" />
         </linearGradient>
         <path :id="pathId" :d="frames[0]">
-          <animate attributeName="d" :values="frames.join(';')" dur=".7s" fill="freeze" />
+          <animate attributeName="d" :values="frames.join(';')" dur=".9s" fill="freeze" />
         </path>
         <path :id="forkId" :d="forks[0]">
-          <animate attributeName="d" :values="forks.join(';')" dur=".7s" fill="freeze" />
+          <animate attributeName="d" :values="forks.join(';')" dur=".9s" fill="freeze" />
         </path>
       </defs>
       <g :filter="'url(#' + filterId + ')'" :stroke="'url(#' + pulseId + ')'">
@@ -91,7 +91,7 @@ const forks = shapes.map((points, frame) => {
   grid-area: auto !important;
   overflow: hidden;
   pointer-events: none;
-  animation: fracture-strike .7s linear both;
+  animation: fracture-strike .9s linear both;
 }
 .fracture-strike svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .bolt-halo { stroke-width: 9.5; opacity: .55; filter: blur(3.4px); }

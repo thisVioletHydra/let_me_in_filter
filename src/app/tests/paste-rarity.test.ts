@@ -1,0 +1,54 @@
+import { chromium } from 'playwright-core';
+import { createServer } from 'vite';
+
+import assert from 'node:assert/strict';
+import process from 'node:process';
+import test from 'node:test';
+
+const server = await createServer({ server: { port: 0, strictPort: false, forwardConsole: false }, logLevel: 'error' });
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
+test.before(async () => { await server.listen(); });
+test.after(async () => {
+  await browser.close();
+  await server.close();
+});
+
+const sample = "Mage's Sacred Focus\n\nFocus\n\nEnergy Shield: 81\n\n---\n\nItem Level: 80\n\nRequires: Level 75, 107 Int\n\n---\n\n+1 to Level of all Spell Skills\n\n---\n\n~b/o 1 divine";
+
+for (const width of [390, 1440]) {
+  void test('trade magic focus is blue and supports the intended essence in the workshop at ' + width, async () => {
+    const page = await browser.newPage({ viewport: { width, height: 940 }, reducedMotion: 'reduce' });
+
+    try {
+      await page.goto(server.resolvedUrls!.local[0] + 'crafting');
+      await page.getByRole('button', { name: 'Вставить вещь' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Вставить вещь' });
+
+      await dialog.getByRole('textbox').fill(sample);
+      await dialog.getByRole('button', { name: 'В крафт' }).click();
+      await dialog.waitFor({ state: 'hidden' });
+      const card = page.locator('.emulator article.item');
+
+      assert.ok(await card.evaluate(element => element.classList.contains('magic')), 'imported trade magic must have the blue card');
+      assert.match(await card.innerText(), /Sacred Focus/u);
+      assert.match(await card.innerText(), /\+1 to Level of all Spell Skills/u);
+      assert.match(await card.innerText(), /Магический/u);
+      const name = 'Greater Essence of Seeking';
+
+      await page.getByRole('searchbox', { name: 'Поиск валюты' }).first().fill(name);
+      const essence = page.locator('button[data-peek=' + JSON.stringify(name) + ']:visible').first();
+
+      assert.notEqual(await essence.getAttribute('aria-disabled'), 'true');
+      await essence.click();
+      await card.click({ position: { x: 16, y: 16 } });
+      assert.ok(await card.evaluate(element => element.classList.contains('rare')));
+      assert.match(await card.innerText(), /\+1 to Level of all Spell Skills/u);
+      assert.match(await card.innerText(), /increased Critical Hit Chance for Spells/u);
+      await page.getByRole('button', { name: 'Шаг назад' }).click();
+      assert.ok(await card.evaluate(element => element.classList.contains('magic')));
+      assert.match(await card.innerText(), /\+1 to Level of all Spell Skills/u);
+    } finally {
+      await page.close();
+    }
+  });
+}

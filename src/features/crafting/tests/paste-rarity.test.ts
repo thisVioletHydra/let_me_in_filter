@@ -1,0 +1,115 @@
+import { apply, craftData as data, modText, parseItem } from '../sim/index.ts';
+
+import assert from 'node:assert/strict';
+import test from 'node:test';
+
+// Exact copy the owner supplied from the trade card, whose title is actually blue.
+const tradeMagic = `Mage's Sacred Focus
+
+Focus
+
+Energy Shield: 81
+
+---
+
+Item Level: 80
+
+Requires: Level 75, 107 Int
+
+---
+
++1 to Level of all Spell Skills
+
+---
+
+~b/o 1 divine`;
+
+function parse(source: string) {
+  const result = parseItem(data, source);
+
+  assert.ok(typeof result !== 'string', String(result));
+
+  return result;
+}
+
+void test('the exact trade copy preserves the blue focus and allows magic-only upgrade', () => {
+  const { item, unknown } = parse(tradeMagic);
+
+  assert.deepEqual(unknown, []);
+  assert.equal(item.base.name, 'Sacred Focus');
+  assert.equal(item.level, 80);
+  assert.equal(item.rarity, 'magic');
+  assert.deepEqual(item.mods.map(mod => [mod.affix, modText(item, mod)]), [['p', '+1 to Level of all Spell Skills']]);
+  const upgraded = apply(data, item, 'Greater Essence of Seeking', [], () => .1);
+
+  assert.ok(upgraded.ok, upgraded.message);
+  assert.equal(upgraded.item.rarity, 'rare');
+  assert.ok(upgraded.item.mods.some(mod => modText(upgraded.item, mod) === '+1 to Level of all Spell Skills'));
+});
+
+void test('trade magic title with prefix and suffix infers magic', () => {
+  const dual = tradeMagic.replace("Mage's Sacred Focus", "Mage's Sacred Focus of Ardour").replace('+1 to Level of all Spell Skills', '+1 to Level of all Spell Skills\n21% increased Energy Shield Recharge Rate');
+  const { item, unknown } = parse(dual);
+
+  assert.deepEqual(unknown, []);
+  assert.equal(item.rarity, 'magic');
+  assert.deepEqual(item.mods.map(mod => mod.affix).sort(), ['p', 's']);
+});
+
+void test('trade magic title with just a suffix infers magic', () => {
+  const copy = tradeMagic.replace("Mage's Sacred Focus", 'Sacred Focus of Ardour').replace('+1 to Level of all Spell Skills', '21% increased Energy Shield Recharge Rate');
+  const { item, unknown } = parse(copy);
+
+  assert.deepEqual(unknown, []);
+  assert.equal(item.rarity, 'magic');
+  assert.deepEqual(item.mods.map(mod => mod.affix), ['s']);
+});
+
+void test('verified cast speed suffix infers magic but a mismatched affix name does not', () => {
+  const copied = tradeMagic.replace("Mage's Sacred Focus", 'Sacred Focus of Prestidigitation').replace('+1 to Level of all Spell Skills', '25% increased Cast Speed');
+  const valid = parse(copied);
+
+  assert.deepEqual(valid.unknown, []);
+  assert.equal(valid.item.rarity, 'magic');
+  assert.deepEqual(valid.item.mods.map(mod => mod.affix), ['s']);
+  const invalid = parse(copied.replace('of Prestidigitation', 'of Ardour'));
+
+  assert.deepEqual(invalid.unknown, []);
+  assert.equal(invalid.item.rarity, 'rare');
+});
+
+void test('one-mod named rare trade items stay rare, even if the mod count fits magic', () => {
+  for (const header of ['Doom SpellSacred Focus', 'Doom Spell\nSacred Focus']) {
+    const { item, unknown } = parse(tradeMagic.replace("Mage's Sacred Focus", header));
+
+    assert.deepEqual(unknown, []);
+    assert.equal(item.rarity, 'rare');
+    assert.equal(item.mods.length, 1);
+  }
+});
+
+void test('explicit rarity overrides inferred title and affix count', () => {
+  for (const rarity of ['Rare', 'Magic']) {
+    const { item, unknown } = parse('Item Class: Foci\nRarity: ' + rarity + '\n' + tradeMagic);
+
+    assert.deepEqual(unknown, []);
+    assert.equal(item.rarity, rarity.toLowerCase());
+    assert.equal(item.mods.length, 1);
+  }
+
+  const unique = parse('Item Class: Foci\nRarity: Unique\n' + tradeMagic.replace("Mage's Sacred Focus", "Mage's Sacred Focus\nSacred Focus"));
+
+  assert.equal(unique.item.rarity, 'unique');
+});
+
+void test('a bare normal trade base and explicit normal copy remain normal', () => {
+  const normal = tradeMagic.replace("Mage's Sacred Focus", 'Sacred Focus').replace('+1 to Level of all Spell Skills\n', '');
+
+  for (const copy of [normal, 'Item Class: Foci\nRarity: Normal\n' + normal]) {
+    const { item, unknown } = parse(copy);
+
+    assert.deepEqual(unknown, []);
+    assert.equal(item.rarity, 'normal');
+    assert.equal(item.mods.length, 0);
+  }
+});

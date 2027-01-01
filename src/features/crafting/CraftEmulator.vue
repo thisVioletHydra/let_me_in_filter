@@ -470,17 +470,17 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .item[data-item-state="mirrored"] { --seal-ink: #9de8ff; }
 .item[data-item-state="destroyed"] { --seal-ink: #c4adb4; }
 #app .emulator .item[data-item-state] { --halo: var(--seal-ink); --rim: var(--seal-ink); border-color: var(--seal-ink); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--seal-ink) 64%, #090d18), inset 0 0 0 4px #090d18, inset 0 0 0 5px color-mix(in srgb, var(--seal-ink) 50%, transparent), inset 0 0 26px color-mix(in srgb, var(--seal-ink) 13%, transparent); }
-/* Travelling light paints its own frame. Corruption starts at the frame itself,
-   so its red perimeter must already be present while the fissures grow inward. */
+/* The travelling holy/destroyed light paints its own frame. Corruption and
+   glass impact need an immediate permanent rim around their spreading effects. */
 @media (prefers-reduced-motion: no-preference) {
-  #app .emulator .item[data-item-state]:has(.craft-burst:not([data-craft-burst="corrupted"])) { --halo: #758398; --rim: #758398; border-color: #758398; box-shadow: inset 0 0 0 3px #090d18, inset 0 0 0 4px #75839870; }
+  #app .emulator .item[data-item-state]:has(.craft-burst[data-craft-burst="sanctified"], .craft-burst[data-craft-burst="destroyed"]) { --halo: #758398; --rim: #758398; border-color: #758398; box-shadow: inset 0 0 0 3px #090d18, inset 0 0 0 4px #75839870; }
   .item:has(.craft-burst[data-craft-burst="sanctified"], .craft-burst[data-craft-burst="destroyed"]) :deep(.edge-art) { animation: paint-seal 1.06s cubic-bezier(.25,.11,.25,1) both; }
   .item:has(.craft-burst[data-craft-burst="sanctified"]) :deep(.edge-art) { animation-duration: .84s; }
   .item:has(.craft-burst[data-craft-burst="corrupted"]) :deep(.edge-art) { animation: infect-seal .12s ease-out both; }
-  .item:has(.craft-burst[data-craft-burst="mirrored"]) :deep(.edge-art) { animation: shatter-seal .46s ease-out both; }
+  .item:has(.craft-burst[data-craft-burst="mirrored"]) :deep(.edge-art) { animation: shatter-seal .12s ease-out both; }
 }
 @keyframes infect-seal { from { opacity: .8; } to { opacity: 1; } }
-@keyframes shatter-seal { 0%,14% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes shatter-seal { from { opacity: .8; } to { opacity: 1; } }
 @keyframes paint-seal {
   0% { clip-path: polygon(0 0,0 0,0 0,0 0,0 0); }
   50% { clip-path: polygon(0 0,100% 0,100% 0,0 100%,0 100%); }

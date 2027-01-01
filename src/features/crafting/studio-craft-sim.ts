@@ -1,11 +1,13 @@
 // `pnpm studio:craft-sim` rebuilds the emulator data: bases, modifier pools and augments from repoe-fork,
 // essence and alloy effects from the committed item descriptions.
+import { affixPoolSignature } from './sim/affix-identity.ts';
+
 import descriptions from '#shared/data/item-descriptions.en.json';
 import russian from '#shared/data/item-descriptions.ru.json';
 import baseNames from '#shared/data/base-names.ru.json';
 import fsPromises from 'node:fs/promises';
 
-type RawMod = { domain: string, generation_type: string, stats?: { id: string, max: number }[], required_level: number, groups: string[], text: string | null, implicit_tags: string[], spawn_weights: { tag: string, weight: number }[] };
+type RawMod = { name?: string, domain: string, generation_type: string, stats?: { id: string, max: number }[], required_level: number, groups: string[], text: string | null, implicit_tags: string[], spawn_weights: { tag: string, weight: number }[] };
 type RawBase = { name: string, item_class: string, domain: string, release_state: string, tags: string[], implicits: string[], skills_granted?: string[], drop_level: number, visual_identity?: { dds_file: string }, properties?: RawProperties };
 type RawProperties = { physical_damage_min?: number, physical_damage_max?: number, attack_time?: number, critical_strike_chance?: number, armour?: { max: number }, evasion?: { max: number }, energy_shield?: { max: number } };
 type RawAugment = { type_id: string, categories: Record<string, { stat_text: string[] }> };
@@ -135,7 +137,7 @@ const pool = Object.values(mods)
   // Only the tags some base can have decide, in the game's order; the first match wins.
   .map(mod => ({ mod, spawn: mod.spawn_weights.filter(entry => baseTags.has(entry.tag)).map(entry => [entry.tag, entry.weight] as const) }))
   .filter(({ spawn }) => spawn.some(([, weight]) => weight > 0))
-  .map(({ mod, spawn }) => ({ affix: mod.generation_type === 'prefix' ? 'p' : 's', level: mod.required_level, group: mod.groups[0] ?? '', text: plain(mod.text!), ru: ruText.get(mod), tags: mod.implicit_tags, spawn, ...mod.domain === 'desecrated' ? { abyss: true } : {} }));
+  .map(({ mod, spawn }) => ({ affix: mod.generation_type === 'prefix' ? 'p' : 's', level: mod.required_level, group: mod.groups[0] ?? '', text: plain(mod.text!), ru: ruText.get(mod), tags: mod.implicit_tags, spawn, ...mod.domain === 'desecrated' ? { abyss: true } : {}, affixName: mod.name || undefined }));
 
 // Modifiers only the Genesis Tree gives: the emulator never rolls them, but reads them on a pasted item.
 const grown = Object.values(mods)
@@ -239,6 +241,10 @@ const mended: [string, string][] = [
   ['Спасени от молнии', 'Спасение от молнии'],
   ['Выхывает срабатывание', 'Вызывает срабатывание'],
 ];
-const made = JSON.stringify({ checked, bases, mods: pool, essences, augments, vials: league, bloodmarks, grown });
-await fsPromises.writeFile('src/features/crafting/data/craft-sim.json', `${mended.reduce((text, [from, to]) => text.replaceAll(from, to), made)}\n`);
+const unnamed = pool.map(({ affixName: _affixName, ...entry }) => entry);
+const made = JSON.stringify({ checked, bases, mods: unnamed, essences, augments, vials: league, bloodmarks, grown });
+const final = mended.reduce((text, [from, to]) => text.replaceAll(from, to), made);
+const finalPool = (JSON.parse(final) as { mods: typeof unnamed }).mods;
+await fsPromises.writeFile('src/features/crafting/data/craft-affixes.json', `${JSON.stringify({ source: 'https://repoe-fork.github.io/poe2/mods.json', checked, poolSignature: affixPoolSignature(finalPool), names: pool.map(entry => entry.affixName ?? '') })}\n`);
+await fsPromises.writeFile('src/features/crafting/data/craft-sim.json', `${final}\n`);
 console.log(`${bases.length} bases, ${pool.length} mods, ${essences.length} essences, ${augments.length} augments`);
