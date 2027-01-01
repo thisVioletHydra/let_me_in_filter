@@ -2148,7 +2148,7 @@ PlayEffect Yellow
 Show # Magic bases | affix
 Rarity == Magic
 BaseType == "Ornate Knife" "Plate Piercer"
-ItemLevel >= 80
+ItemLevel >= 79
 Corrupted False
 Identified True
 HasExplicitMod >=1 "of Celebration"
@@ -2161,7 +2161,7 @@ PlayEffect Purple Temp
 # studio-disabled Show # Magic bases | affix | off
 # studio-disabled Rarity == Magic
 # studio-disabled BaseType == "Gemini Bow"
-# studio-disabled ItemLevel >= 80
+# studio-disabled ItemLevel >= 79
 # studio-disabled Corrupted False
 # studio-disabled Identified True
 # studio-disabled HasExplicitMod >=1 "Tyrannical" "Merciless"
@@ -2187,7 +2187,7 @@ PlayEffect Purple Temp
 Show # Magic bases | affix
 Rarity == Magic
 BaseType == "Siphoning Wand" "Attuned Wand"
-ItemLevel >= 80
+ItemLevel >= 79
 Corrupted False
 Identified True
 HasExplicitMod >=1 "Sorceror's"
@@ -2709,7 +2709,7 @@ PlayEffect Purple
 Show # Magic bases | priority
 Rarity == Magic
 BaseType == "Siphoning Wand" "Ornate Knife" "Attuned Wand" "Plate Piercer"
-ItemLevel >= 80
+ItemLevel >= 79
 Corrupted False
 Identified False
 UnidentifiedItemTier >= 3
@@ -2721,7 +2721,7 @@ MinimapIcon 1 Purple Cross
 # studio-disabled Show # Magic bases | priority | off
 # studio-disabled Rarity == Magic
 # studio-disabled BaseType == "Gemini Bow"
-# studio-disabled ItemLevel >= 80
+# studio-disabled ItemLevel >= 79
 # studio-disabled Corrupted False
 # studio-disabled Identified False
 # studio-disabled UnidentifiedItemTier >= 3
@@ -2733,7 +2733,7 @@ MinimapIcon 1 Purple Cross
 Show # Magic bases | priority
 Rarity == Magic
 BaseType == "Siphoning Wand" "Ornate Knife" "Attuned Wand" "Plate Piercer"
-ItemLevel >= 80
+ItemLevel >= 79
 Corrupted False
 Identified False
 AreaLevel <= 64
@@ -2745,7 +2745,7 @@ MinimapIcon 1 Purple Cross
 # studio-disabled Show # Magic bases | priority | off
 # studio-disabled Rarity == Magic
 # studio-disabled BaseType == "Gemini Bow"
-# studio-disabled ItemLevel >= 80
+# studio-disabled ItemLevel >= 79
 # studio-disabled Corrupted False
 # studio-disabled Identified False
 # studio-disabled AreaLevel <= 64
