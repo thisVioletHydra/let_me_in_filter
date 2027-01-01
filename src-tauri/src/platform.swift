@@ -99,6 +99,7 @@ private struct Row: Decodable {
   let text: String
   let chaos, div: Double?
   let x, y: Double
+  let estimated: Bool?
   let best: Bool
 }
 
@@ -151,6 +152,7 @@ private func price(_ row: Row) -> NSAttributedString {
     }
     write(" " + name, 11, .heavy, color)
   }
+  if row.estimated == true { write("≈ ", 13, .bold, gold) }
   if let chaos = row.chaos { money(chaos, 0, "C", colour(157, 143, 255)) }
   // Below a tenth of a divine the long tail says nothing that chaos does not.
   if let div = row.div, div >= 0.1 {
@@ -204,8 +206,30 @@ public func warmOcr() {
   try? VNImageRequestHandler(cgImage: image).perform([request])
 }
 
+// Same 1080-line BGRA coordinate system used by the Windows rune reader.
+public typealias ReadRunePixels = @convention(c) (
+  UnsafeMutableRawPointer?, UnsafePointer<UInt8>?, UInt, UInt
+) -> Void
+
+private func readRunePixels(_ image: CGImage, _ target: UnsafeMutableRawPointer?,
+                            _ read: ReadRunePixels) {
+  let h = min(image.height, 1080)
+  guard h >= 600 else { return }
+  let w = Int((Double(image.width) * Double(h) / Double(image.height)).rounded())
+  guard (1...8192).contains(w),
+    let ctx = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: w * 4,
+                        space: CGColorSpaceCreateDeviceRGB(),
+                        bitmapInfo: CGBitmapInfo.byteOrder32Little.rawValue |
+                          CGImageAlphaInfo.premultipliedFirst.rawValue),
+    let data = ctx.data else { return }
+  ctx.interpolationQuality = .high
+  ctx.draw(image, in: CGRect(x: 0, y: 0, width: CGFloat(w), height: CGFloat(h)))
+  read(target, data.assumingMemoryBound(to: UInt8.self), UInt(w), UInt(h))
+}
+
 @_cdecl("scan_game")
-public func scanGame(_ quiet: Bool) -> UnsafeMutablePointer<CChar>? {
+public func scanGame(_ quiet: Bool, _ target: UnsafeMutableRawPointer?,
+                     _ read: @escaping ReadRunePixels) -> UnsafeMutablePointer<CChar>? {
   guard CGPreflightScreenCaptureAccess() else {
     return strdup("Нет разрешения на запись экрана")
   }
@@ -232,10 +256,11 @@ public func scanGame(_ quiet: Bool) -> UnsafeMutablePointer<CChar>? {
       let image = try await SCScreenshotManager.captureImage(
         contentFilter: filter, configuration: config)
       let captured = Date()
+      readRunePixels(image, target, read)
       let request = VNRecognizeTextRequest()
       request.recognitionLanguages = ["en-US"]
       request.usesLanguageCorrection = false
-      try VNImageRequestHandler(cgImage: image).perform([request])
+      try? VNImageRequestHandler(cgImage: image).perform([request])
       var lines = [[String: Any]]()
       for observation in request.results ?? [] {
         guard let item = observation.topCandidates(1).first, item.confidence >= 0.3 else {

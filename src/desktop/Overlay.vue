@@ -7,6 +7,7 @@
     :class="{ best: row.best }"
     :style="place(row)"
   >
+    <span v-if="row.estimated" title="Оценка по объявлениям, не по продажам">≈</span>
     <template v-for="money in prices(row)" :key="money.unit">
       <span class="money">
         <b>{{ money.whole }}<small>{{ money.fraction }}</small></b>
@@ -25,7 +26,7 @@ import { onMounted, onUnmounted, ref } from 'vue';
 import chaosIcon from '../../src-tauri/src/money/chaos.webp';
 import divineIcon from '../../src-tauri/src/money/divine.webp';
 
-interface Row { text: string; chaos?: number | null; div?: number | null; x: number; y: number; best: boolean }
+interface Row { estimated?: boolean; text: string; chaos?: number | null; div?: number | null; x: number; y: number; best: boolean }
 
 const rows = ref<Row[]>([]);
 let unlisten: (() => void) | undefined;

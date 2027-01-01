@@ -112,7 +112,7 @@ const menu = ref<HTMLElement>();
 
 // Every click answers with a ring; a click outside the menu also closes it.
 function press(event: PointerEvent): void {
-  if (!menu.value?.contains(event.target as Node))
+  if (menu.value?.contains(event.target as Node) !== true)
     opened.value = false;
 
   ripple(event);

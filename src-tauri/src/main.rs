@@ -12,7 +12,7 @@ mod platform;
 mod pricing;
 #[cfg(any(target_os = "macos", windows))]
 mod report;
-#[cfg(any(windows, all(test, target_os = "macos")))]
+#[cfg(any(windows, target_os = "macos"))]
 mod runes;
 #[cfg(any(target_os = "macos", windows))]
 mod update;

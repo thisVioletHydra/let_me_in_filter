@@ -9,6 +9,7 @@ use std::{
 pub struct Market {
     pub prices: HashMap<String, f64>,
     pub chaos: f64,
+    pub estimates: HashMap<String, (f64, u64, u64)>,
 }
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -61,8 +62,47 @@ pub(crate) fn parse(body: &str) -> Option<Cached> {
     Some(Cached {
         league: snapshot.league,
         at: snapshot.fetched_at,
-        market: Market { prices, chaos },
+        market: Market { prices, chaos, ..Default::default() },
     })
+}
+
+const BUNDLED: &str = include_str!("../../pages-data/expedition-gems.json");
+const FEED: &str = "https://thisviolethydra.github.io/let_me_in_filter/expedition-gems.json";
+const ACTIVE: [&str; 5] = ["Verisium Manifestations", "Powered by Verisium", "Remnants of Kalguur", "Grim Pillars", "Bitter Dead"];
+const SUPPORT: [&str; 2] = ["Scouring Flame", "Runeforged Blades"];
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Supplement { league: String, observed_at: u64, expires_at: u64, quotes: Vec<Listing> }
+#[derive(Deserialize)]
+struct Listing { key: String, cohort: String, unit: String, amount: f64, listings: u32 }
+fn now() -> u64 { SystemTime::now().duration_since(UNIX_EPOCH).unwrap_or_default().as_secs() }
+impl Market {
+    pub fn exact(&self, name: &str) -> Option<(f64,bool)> { self.exact_at(name, now()) }
+    fn exact_at(&self, name: &str, at: u64) -> Option<(f64,bool)> {
+        self.prices.get(name).map(|v| (*v,false)).or_else(|| {
+            let &(value, observed, expires) = self.estimates.get(name)?;
+            (observed..expires).contains(&at).then_some((value,true))
+        })
+    }
+}
+fn add_estimates(cache: &mut Cached, body: &str, at: u64) -> Option<()> {
+    let feed: Supplement = serde_json::from_str(body).ok()?;
+    if feed.league != "Conquerors of Wraeclast" || feed.league != cache.league ||
+        !(feed.observed_at..feed.expires_at).contains(&at) ||
+        feed.expires_at - feed.observed_at > 48 * 3600 { return None; }
+    for q in feed.quotes {
+        let active = q.key.strip_suffix(" (Level 20)").is_some_and(|s| ACTIVE.contains(&s));
+        if !(active && q.cohort == "standard~level-20+quality-0-19+sockets-2-4+runeforged" ||
+             SUPPORT.contains(&q.key.as_str()) && q.cohort == "runeforged") ||
+            !matches!(q.unit.as_str(), "Exalted Orb" | "Chaos Orb") ||
+            q.listings == 0 || q.amount <= 0. || cache.market.prices.contains_key(&q.key) {continue;}
+        let Some(rate) = cache.market.prices.get(&q.unit) else {continue;};
+        let value = rate * q.amount;
+        if value.is_finite() && value > 0. {
+            cache.market.estimates.insert(q.key, (value,feed.observed_at,feed.expires_at));
+        }
+    }
+    Some(())
 }
 
 // Cloudflare Cron starts at :13 and :43 UTC. Allow for build time and spread clients.
@@ -90,7 +130,14 @@ fn fetch(tag: &mut Option<String>) -> Result<Option<Cached>, ()> {
     if response.status() != 200 {
         return Err(());
     }
-    let next = parse(&response.body_mut().read_to_string().map_err(|_| ())?).ok_or(())?;
+    let mut next = parse(&response.body_mut().read_to_string().map_err(|_| ())?).ok_or(())?;
+    let public = ureq::get(FEED).config().timeout_global(Some(Duration::from_secs(3))).build()
+        .call().ok().filter(|r| r.status() == 200)
+        .and_then(|mut r| r.body_mut().with_config().limit(32 * 1024).read_to_string().ok());
+    let at = now();
+    if public.as_deref().and_then(|body| add_estimates(&mut next, body, at)).is_none() {
+        add_estimates(&mut next, BUNDLED, at);
+    }
     *tag = response
         .headers()
         .get("ETag")
@@ -192,4 +239,26 @@ fn live() {
     for row in rows {
         assert!(row.text.is_empty());
     }
+}
+
+#[test]
+fn supplemental_listing_contract() {
+    const JAN1: u64 = 1798761600;
+    let body = r#"{"league":"Conquerors of Wraeclast","fetchedAt":"2027-01-01T16:00:00Z","quotes":[{"name":"Chaos Orb","divines":0.05},{"name":"Exalted Orb","divines":0.003},{"name":"Scouring Flame","divines":0.12}]}"#;
+    let mut c = parse(body).unwrap();
+    assert!(add_estimates(&mut c, BUNDLED, JAN1 - 1).is_none());
+    assert!(add_estimates(&mut c, BUNDLED, JAN1 + 48*3600).is_none());
+    add_estimates(&mut c, BUNDLED, JAN1).unwrap();
+    assert_eq!(c.market.estimates.len(), 6);
+    let quote = |key| c.market.exact_at(key, JAN1);
+    assert_eq!(quote("Bitter Dead (Level 20)"), Some((7.*0.003, true)));
+    assert_eq!(quote("Remnants of Kalguur (Level 20)"), Some((1.05*0.05, true)));
+    assert_eq!(quote("Scouring Flame"), Some((0.12, false)));
+    for key in ["Bitter Dead", "Bitter Dead (Level 19)", "Pile", "Skill: Bitter Dead"] { assert_eq!(quote(key),None); }
+    assert!(c.market.exact_at("Bitter Dead (Level 20)",JAN1+48*3600).is_none());
+    let mut other = parse(&body.replace("Conquerors of Wraeclast","Standard")).unwrap();
+    assert!(add_estimates(&mut other, BUNDLED, JAN1).is_none());
+    let mut no_ex = parse(&body.replace("Exalted Orb","Other Orb")).unwrap();
+    add_estimates(&mut no_ex, BUNDLED, JAN1).unwrap();
+    assert!(no_ex.market.exact_at("Bitter Dead (Level 20)",JAN1).is_none());
 }

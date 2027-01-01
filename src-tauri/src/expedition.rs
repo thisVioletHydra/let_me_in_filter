@@ -10,13 +10,14 @@ pub struct Row {
     x: f64,
     y: f64,
     best: bool,
+    estimated: bool,
 }
 /// OCR coordinates jitter between frames; only a real change, such as a scroll, redraws.
 pub fn same(a: &[Row], b: &[Row]) -> bool {
     a.len() == b.len()
         && a.iter()
             .zip(b)
-            .all(|(a, b)| a.text == b.text && a.div == b.div && (a.y - b.y).abs() < 0.004)
+            .all(|(a, b)| a.estimated == b.estimated && a.text == b.text && a.div == b.div && (a.y - b.y).abs() < 0.004)
 }
 /// Window title of the reward list, in the clients the checker reads.
 const TITLES: [&str; 2] = ["Runeshape Combinations", "Рунотворческие комбинации"];
@@ -143,11 +144,36 @@ fn gamble(text: &str) -> Option<u8> {
         .map(|&(_, rank)| rank)
 }
 /// A skill gem of a given level, written without a stack size:
-/// "Уровень умения 20: Дождь клинков". Nobody quotes these.
+/// Also retain this row if OCR damaged its level; never infer the missing price.
 fn skill(text: &str) -> bool {
     let read = plain(text);
     let head: String = read.chars().take(13).collect();
     distance(&head, "уровеньумения") <= 2 || read.starts_with("skilllevel")
+        || explicit_reward(text).is_some()
+}
+/// A labeled skill or support (or the bare pile) is a reward even without a stack.
+fn explicit_reward(text: &str) -> Option<String> {
+    let text = text.trim().trim_start_matches(['•', '·']).trim();
+    if text.eq_ignore_ascii_case("Verisium Pile") {
+        return Some("Verisium Pile".into());
+    }
+    let (label, name) = text.split_once(':')?;
+    let name = name.trim();
+    if name.is_empty() {
+        return None;
+    }
+    let head = label.trim().to_lowercase();
+    if matches!(head.as_str(), "skill" | "support" | "умение" | "поддержка") {
+        return Some(name.into());
+    }
+    let (prefix, digits) = head.rsplit_once(' ')?;
+    let marker = match prefix.trim_end() {
+        "skill level" => "Level",
+        "уровень умения" => "Уровень",
+        _ => return None,
+    };
+    let level = digits.parse::<u8>().ok().filter(|n| (1..=20).contains(n))?;
+    Some(format!("{name} ({marker} {level})"))
 }
 fn unnoted(name: &str) -> &str {
     let name = name.trim();
@@ -221,13 +247,15 @@ fn price(name: &str, market: &Market) -> Option<f64> {
 /// Only the dearest row is marked; of equal ones, the first.
 /// A row read by its runes wins over the text read at the same height.
 pub fn evaluate(lines: &[Line], runes: &[Reward], market: &Market) -> Vec<Row> {
-    let mut values: Vec<(&Line, Option<f64>)> = lines
+    let mut values: Vec<(&Line, Option<(f64, bool)>)> = lines
         .iter()
         .filter_map(|line| match reward(&line.text) {
             Some((q, name)) if q > 0 => {
-                Some((line, price(name, market).map(|unit| unit * f64::from(q))))
+                Some((line, price(name, market).map(|unit| (unit * f64::from(q), false))))
             }
-            _ => (any_of_a_kind(&line.text) || gamble(&line.text).is_some() || skill(&line.text))
+            _ if skill(&line.text) => Some((line, explicit_reward(&line.text)
+                .and_then(|key| market.exact(&key)))),
+            _ => (any_of_a_kind(&line.text) || gamble(&line.text).is_some())
                 .then_some((line, None)),
         })
         .collect();
@@ -246,19 +274,19 @@ pub fn evaluate(lines: &[Line], runes: &[Reward], market: &Market) -> Vec<Row> {
     // The OCR can lose the last word of a gem name: its price tag stays at the list's edge.
     let right = values.iter().map(|(line, _)| line.x).fold(0., f64::max);
     // (x, y, price, gamble rank) of every row.
-    let mut rows: Vec<(f64, f64, Option<f64>, Option<u8>)> = values
+    let mut rows: Vec<(f64, f64, Option<f64>, Option<u8>, bool)> = values
         .into_iter()
         .filter(|(line, _)| !runes.iter().any(|r| (r.y - line.y).abs() < 0.02))
         .map(|(line, v)| {
             let x = if skill(&line.text) { right } else { line.x };
-            (x, line.y, v, gamble(&line.text))
+            (x, line.y, v.map(|p| p.0), gamble(&line.text), v.is_some_and(|p| p.1))
         })
         .collect();
     // The table gives exact English names: no guessing at a neighbour's price.
     rows.extend(runes.iter().map(|r| {
-        let unit = market.prices.get(&r.name);
-        let value = unit.map(|unit| unit * f64::from(r.count));
-        (r.x, r.y, value, gamble(&r.name))
+        let unit = market.exact(&r.name);
+        let value = unit.map(|p| p.0 * f64::from(r.count));
+        (r.x, r.y, value, gamble(&r.name), unit.is_some_and(|p| p.1))
     }));
     rows.sort_by(|a, b| a.1.total_cmp(&b.1));
     let max = rows.iter().filter_map(|row| row.2).fold(0., f64::max);
@@ -274,7 +302,8 @@ pub fn evaluate(lines: &[Line], runes: &[Reward], market: &Market) -> Vec<Row> {
     });
     rows.into_iter()
         .enumerate()
-        .map(|(i, (x, y, v, rank))| Row {
+        .map(|(i, (x, y, v, rank, estimated))| Row {
+            estimated,
             text: match (v, rank) {
                 (Some(_), _) => String::new(),
                 (None, Some(_)) => "гембл".into(),
@@ -427,4 +456,74 @@ fn russian() {
     market.prices.insert("Руна разрушения Сакаваля".into(), 3.);
     assert_eq!(price("Руна пакляти Сакавапя", &market), Some(2.));
     assert!(!skill("Уровень монстров: 80"));
+}
+
+#[cfg(test)]
+mod screenshot_reward_contract {
+    use super::*;
+
+    const SKILLS: [&str; 5] = ["Verisium Manifestations", "Powered by Verisium", "Remnants of Kalguur", "Grim Pillars", "Bitter Dead"];
+
+    fn prices() -> Market {
+        let mut market = Market { chaos: 100., ..Market::default() };
+        for (i, name) in SKILLS.iter().enumerate() {
+            market.prices.insert(format!("{name} (Level 20)"), (i + 1) as f64);
+            market.prices.insert(format!("{name} (Level 19)"), 91.);
+        }
+        market.prices.insert("Scouring Flame".into(), 7.);
+        market.prices.insert("Thaumaturgic Flux (Level 19)".into(), 8.);
+        market.prices.insert("Chaos Orb".into(), 0.01);
+        market
+    }
+
+    fn result(text: &str, market: &Market) -> Option<f64> {
+        let lines = [Line { text: text.to_string(), x: 0.5, y: 0.4 }];
+        let rows = evaluate(&lines, &[], market);
+        assert_eq!(rows.len(), 1, "missing or duplicate OCR badge: {text}");
+        if rows[0].div.is_none() { assert!(!rows[0].text.is_empty(), "missing unknown marker"); }
+        rows[0].div
+    }
+
+    #[test]
+    fn explicit_skill_level_uses_its_own_quote() {
+        for (i, name) in SKILLS.iter().enumerate() {
+            assert_eq!(result(&format!("Skill Level 20: {name}"), &prices()), Some((i+1) as f64));
+        }
+    }
+
+    #[test]
+    fn unspecified_levels_never_borrow_a_levelled_quote() {
+        for name in SKILLS { assert_eq!(result(&format!("Skill: {name}"), &prices()), None); }
+    }
+
+    #[test]
+    fn supports_pile_and_control_currency_remain_visible() {
+        let market = prices();
+        assert_eq!(result("Support: Scouring Flame", &market), Some(7.));
+        assert_eq!(result("Support: Runeforged Blades", &market), None);
+        assert_eq!(result("Verisium Pile", &market), None);
+        assert_eq!(result("1x Thaumaturgic Flux (Level 19)", &market), Some(8.));
+        assert_eq!(result("3x Chaos Orb", &market), Some(0.03));
+    }
+}
+
+#[test]
+fn rune_rows_always_win_over_conflicting_ocr() {
+    let mut market = Market { chaos: 100., ..Market::default() };
+    market.prices.insert("Verisium Manifestations (Level 20)".into(), 20.);
+    market.prices.insert("Chaos Orb".into(), 0.01);
+    let runes = [
+        Reward { name: "Verisium Manifestations (Level 20)".into(), count: 1, x: 0.25, y: 0.20 },
+        Reward { name: "Bitter Dead (Level 20)".into(), count: 1, x: 0.25, y: 0.30 },
+    ];
+    let lines = [
+        Line { text: "3x Chaos Orb".into(), x: 0.25, y: 0.20 },
+        Line { text: "3x Chaos Orb".into(), x: 0.25, y: 0.30 },
+        Line { text: "3x Chaos Orb".into(), x: 0.25, y: 0.40 },
+    ];
+    let rows = evaluate(&lines, &runes, &market);
+    assert_eq!(rows.len(), 3);
+    assert_eq!(rows.iter().map(|r| r.div).collect::<Vec<_>>(), vec![Some(20.), None, Some(0.03)]);
+    assert!(rows[0].best);
+    assert!(!rows[1].best);
 }

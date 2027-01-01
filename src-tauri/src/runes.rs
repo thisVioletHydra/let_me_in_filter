@@ -123,12 +123,47 @@ impl Picture {
     /// The reward of the row at this height. The whole row has to be a known combination:
     /// a part of one is often another, worth something else.
     fn row(&self, y: usize) -> Option<&'static (String, u16)> {
-        let runes: Vec<usize> = (0..LONGEST)
+        let glyphs: Vec<_> = (0..LONGEST)
             .map(|i| self.rune(column(i), y, SLACK, SLACK))
             .take_while(|&(like, _)| like >= WEAKEST)
-            .map(|(_, rune)| rune)
             .collect();
-        TABLE.recipes.get(&runes)
+        let ids: Vec<_> = glyphs.iter().map(|&(_, id)| id).collect();
+        if let Some(exact) = TABLE.recipes.get(&ids) {
+            return Some(exact);
+        }
+        // Text can correlate weakly with a glyph. Unlike a real slot, the text
+        // has no vertical frame above/below its baseline. Trim only an entirely
+        // unframed, weak tail after a high-confidence run of framed icons.
+        let mut end = ids.len();
+        while end > 0 && glyphs[end - 1].0 < 0.36 && self.frame_contrast(column(end - 1), y).1 < 32 {
+            end -= 1;
+        }
+        if end < ids.len() && end >= 2 && (0..end).all(|i| {
+            glyphs[i].0 >= SURE && self.frame_contrast(column(i), y).0 >= 45
+        }) {
+            return TABLE.recipes.get(&ids[..end]);
+        }
+        None
+    }
+
+    /// Contrast across both expected vertical tile borders at two heights.
+    /// Letters near the row centre must not act as another socketed rune.
+    fn frame_contrast(&self, x: usize, y: usize) -> (u8, u8) {
+        let plane = &self.planes[0];
+        let mut range = (u8::MAX, 0);
+        for cy in [y - 10, y + 10] {
+            for cx in [x - 16, x + 16] {
+                let (mut min, mut max) = (u8::MAX, 0);
+                for px in cx - 4..=cx + 4 {
+                    let value = ((cy - 1..=cy + 1)
+                        .map(|py| u16::from(plane[py * WIDE + px])).sum::<u16>() / 3) as u8;
+                    min = min.min(value);
+                    max = max.max(value);
+                }
+                range = (range.0.min(max - min), range.1.max(max - min));
+            }
+        }
+        range
     }
 }
 
@@ -230,4 +265,120 @@ fn screenshots() {
             "1x Unique Jewellery",
         ]
     );
+}
+
+/// Render the two Expedition lists using only the known rune glyphs, no OCR text.
+/// The level-20 combination and its unlevelled counterpart must stay distinct.
+#[test]
+fn expedition_gem_combinations_without_ocr() {
+    let panels: &[&[(&[usize], &str)]] = &[
+        &[
+            (&[21, 2, 9, 12, 11], "Thaumaturgic Flux (Level 19)"),
+            (&[26, 20, 9, 14, 7], "Verisium Manifestations (Level 20)"),
+            (&[11, 2, 9, 31, 7], "Powered by Verisium (Level 20)"),
+            (&[6, 28, 9, 20, 7], "Remnants of Kalguur (Level 20)"),
+            (&[19, 2, 9, 21, 7], "Grim Pillars (Level 20)"),
+            (&[26, 24, 9, 30, 7], "Bitter Dead (Level 20)"),
+        ],
+        &[
+            (&[15, 6, 9], "Verisium Pile"),
+            (&[19, 18, 9], "Scouring Flame"),
+            (&[19, 16, 9], "Runeforged Blades"),
+            (&[26, 17, 9], "Verisium Manifestations"),
+            (&[11, 2, 9], "Powered by Verisium"),
+            (&[6, 29, 9], "Remnants of Kalguur"),
+            (&[19, 14, 9], "Grim Pillars"),
+            (&[26, 14, 9], "Bitter Dead"),
+        ],
+    ];
+    let templates = include_bytes!("runes.bin");
+    for panel in panels {
+        let mut pixels = vec![0_u8; 1920 * 1080 * 4];
+        for (row, (ids, _)) in panel.iter().enumerate() {
+            for (i, id) in ids.iter().enumerate() {
+                for j in 0..SIZE * SIZE {
+                    let x = column(i) - SIZE / 2 + j % SIZE;
+                    let y = 180 + 52 * row - SIZE / 2 + j / SIZE;
+                    let at = (1920 * y + x) * 4;
+                    pixels[at..at + 3].fill(templates[id * SIZE * SIZE + j]);
+                }
+            }
+        }
+        let actual = read(&pixels, 1920, 1080);
+        assert_eq!(actual.iter().map(|r| r.name.as_str()).collect::<Vec<_>>(),
+                   panel.iter().map(|(_, name)| *name).collect::<Vec<_>>());
+    }
+}
+
+#[test]
+fn trailing_text_is_not_a_faint_fourth_rune() {
+    let mut plane = vec![128; WIDE * HIGH];
+    let y = 200;
+    let templates = include_bytes!("runes.bin");
+    for (i, id) in [26, 17, 9].iter().enumerate() {
+        let x = column(i);
+        for j in 0..SIZE * SIZE {
+            plane[(y - SIZE / 2 + j / SIZE) * WIDE + x - SIZE / 2 + j % SIZE] =
+                templates[id * SIZE * SIZE + j];
+        }
+        for py in y - 14..=y + 14 {
+            for px in [x - 16, x + 16] {
+                plane[py * WIDE + px] = 8;
+            }
+        }
+    }
+    // A weak glyph-like pattern in the middle of the next unframed text column.
+    let x = column(3);
+    let mut reproduced = false;
+    for depth in 2..=10 {
+        let mut p = plane.clone();
+        for j in 0..SIZE * SIZE {
+            if (j / SIZE).abs_diff(SIZE / 2) <= depth {
+                p[(y - SIZE / 2 + j / SIZE) * WIDE + x - SIZE / 2 + j % SIZE] =
+                    templates[11 * SIZE * SIZE + j];
+            }
+        }
+        let picture = Picture { planes: [p.clone(), p] };
+        let confidence = picture.rune(x, y, SLACK, SLACK).0;
+        if (WEAKEST..0.36).contains(&confidence) {
+            assert_eq!(picture.row(y).map(|r| r.0.as_str()), Some("Verisium Manifestations"));
+            reproduced = true;
+            break;
+        }
+    }
+    assert!(reproduced, "fixture must reproduce a weak false positive");
+}
+
+/// Controlled images made solely from repository-owned rune templates. No player screenshot.
+#[test]
+fn screenshot_missing_rewards_synthetic() {
+    let templates = include_bytes!("runes.bin");
+    let width = 1920;
+    let height = 1080;
+    let mut pixels = vec![0; width * height * 4];
+    let combos: &[(&[usize], &str)] = &[
+        (&[26, 20, 9, 14, 7], "Verisium Manifestations (Level 20)"),
+        (&[11, 2, 9, 31, 7], "Powered by Verisium (Level 20)"),
+        (&[6, 28, 9, 20, 7], "Remnants of Kalguur (Level 20)"),
+        (&[19, 2, 9, 21, 7], "Grim Pillars (Level 20)"),
+        (&[26, 24, 9, 30, 7], "Bitter Dead (Level 20)"),
+        (&[15, 6, 9], "Verisium Pile"),
+        (&[19, 18, 9], "Scouring Flame"),
+        (&[19, 16, 9], "Runeforged Blades"),
+    ];
+    for (row, (combo, _)) in combos.iter().enumerate() {
+        let y = 170 + 55 * row;
+        for (i, &rune) in combo.iter().enumerate() {
+            let x = column(i);
+            for py in 0..SIZE {
+                for px in 0..SIZE {
+                    let value = templates[rune * SIZE * SIZE + py * SIZE + px];
+                    let at = ((y - SIZE / 2 + py) * width + x - SIZE / 2 + px) * 4;
+                    pixels[at..at+4].copy_from_slice(&[value,value,value,255]);
+                }
+            }
+        }
+    }
+    let rows = read(&pixels, width, height);
+    assert_eq!(rows.iter().map(|r| r.name.as_str()).collect::<Vec<_>>(), combos.iter().map(|(_, name)| *name).collect::<Vec<_>>());
 }
