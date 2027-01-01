@@ -52,10 +52,10 @@
           </div>
         </header>
         <ul class="reward-list">
-          <li v-for="reward in act.rewards" :key="reward.id" class="reward-row" :class="{ taken: picked.has(reward.id) }">
+          <li v-for="reward in act.rewards" :key="reward.id" class="reward-row" :class="{ taken: picked.has(reward.id), expanded: expanded.has(reward.id) }" @click="toggleRow($event, reward.id)">
             <span class="reward-emblem"><component :is="rewardIcon(reward.options)" :size="20" aria-hidden="true" /></span>
             <div class="reward-copy">
-              <label class="location" :for="'reward-' + reward.id"><MapPin :size="13" aria-hidden="true" />{{ reward.where }}</label>
+              <button :id="'guide-toggle-' + reward.id" type="button" class="location reward-toggle" :aria-expanded="expanded.has(reward.id)" :aria-controls="'guide-' + reward.id" @click.stop="toggleGuide(reward.id)"><MapPin :size="13" aria-hidden="true" /><span>{{ reward.where }}</span><ChevronDown :size="16" class="guide-chevron" aria-hidden="true" /></button>
               <div :id="'bonus-' + reward.id" class="reward-options">
                 <div v-for="(option, index) in reward.options" :key="option.en" class="reward-option">
                   <span v-if="index" class="alternative">или</span>
@@ -64,9 +64,14 @@
               </div>
             </div>
             <label class="check-target" :for="'reward-' + reward.id">
-              <input :id="'reward-' + reward.id" type="checkbox" :checked="picked.has(reward.id)" :aria-describedby="'bonus-' + reward.id" @change="toggleReward(reward.id)">
+              <input :id="'reward-' + reward.id" type="checkbox" :checked="picked.has(reward.id)" :aria-labelledby="'guide-toggle-' + reward.id" :aria-describedby="'bonus-' + reward.id" @change="toggleReward(reward.id)">
               <span class="check-mark" aria-hidden="true"><Check :size="17" :stroke-width="3" /></span>
             </label>
+            <div :id="'guide-' + reward.id" v-show="expanded.has(reward.id)" class="reward-guide" :aria-labelledby="'guide-toggle-' + reward.id" @click.stop>
+              <h3>Как получить</h3>
+              <ol><li v-for="step in guide(reward.id)[english ? 'en' : 'ru']" :key="step">{{ step }}</li></ol>
+              <a :href="guide(reward.id).source" target="_blank" rel="noopener noreferrer">PoE2DB <ExternalLink :size="12" aria-hidden="true" /></a>
+            </div>
           </li>
         </ul>
       </article>
@@ -95,7 +100,7 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowLeft, BookOpen, Check, CheckCircle2, Circle, ExternalLink, Flame, FlaskRound, HeartPulse, ListChecks, MapPin, RotateCcw, ScrollText, Shield, Snowflake, Sparkles, Trophy, Zap } from 'lucide-vue-next';
+import { ArrowLeft, BookOpen, Check, ChevronDown, CheckCircle2, Circle, ExternalLink, Flame, FlaskRound, HeartPulse, ListChecks, MapPin, RotateCcw, ScrollText, Shield, Snowflake, Sparkles, Trophy, Zap } from 'lucide-vue-next';
 import { computed, nextTick, ref, useTemplateRef } from 'vue';
 import { english } from '#i18n/locale.ts';
 import { registerPhrases } from '#i18n/translate-dom.ts';
@@ -103,8 +108,10 @@ import { useStoredSet } from '#shared/studio/use-stored-set.ts';
 
 import ModTerm from '#shared/components/ModTerm.vue';
 import data from './data/campaign-rewards.json';
+import rewardGuides from './data/reward-guides.json';
 
 registerPhrases({
+  'Как получить': 'How to obtain',
   'Постоянные бонусы персонажа': 'Permanent character bonuses',
   'Прогресс кампании': 'Campaign progress',
   'Все бонусы собраны': 'All bonuses collected',
@@ -126,6 +133,21 @@ type Filter = 'all' | 'remaining' | 'completed';
 const emit = defineEmits<{ back: [] }>();
 const { picked, toggle, clear } = useStoredSet('loot.campaign-rewards', []);
 const rewardFilter = ref<Filter>('all');
+const expanded = ref(new Set<string>());
+const guide = (id: string) => rewardGuides[id as keyof typeof rewardGuides];
+
+function toggleGuide(id: string): void {
+  if (expanded.value.has(id))
+    expanded.value.delete(id);
+  else
+    expanded.value.add(id);
+}
+
+function toggleRow(event: MouseEvent, id: string): void {
+  if (event.target instanceof Element && !event.target.closest('button, input, label, a, .reward-guide'))
+    toggleGuide(id);
+}
+
 const campaign = useTemplateRef<HTMLElement>('campaign');
 const resetDialog = useTemplateRef<HTMLDialogElement>('reset-dialog');
 const resetButton = useTemplateRef<HTMLButtonElement>('reset-button');

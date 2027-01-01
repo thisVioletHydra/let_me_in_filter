@@ -141,14 +141,14 @@
        "ru": "30% увеличение брони, уклонения и энергетического щита"
       },
       {
-       "en": "+15% of Armour also applies to Elemental Damage, or Deflection, or faster Energy Shield Recharge",
-       "ru": "+15% брони против стихий, или отклонение 12% от уклонения, или 12% ускорение начала перезарядки щита"
+       "en": "+15% of Armour also applies to Elemental Damage; Deflection Rating equal to 12% of Evasion Rating; 12% faster start of Energy Shield Recharge",
+       "ru": "+15% брони применяется к стихийному урону; рейтинг отклонения равен 12% рейтинга уклонения; 12% ускорение начала перезарядки энергетического щита"
       }
      ]
     },
     {
      "id": "hinekora",
-     "where": "Navali · Eye of Hinekora",
+     "where": "The Silent Hall · Eye of Hinekora",
      "options": [
       {
        "en": "5% increased maximum Mana",
@@ -200,7 +200,7 @@
     },
     {
      "id": "justice",
-     "where": "Goddess of Justice · Solitary Confinement",
+     "where": "Goddess of Justice · The Chapel",
      "options": [
       {
        "en": "30% increased Life Recovery from Flasks",
@@ -277,12 +277,8 @@
      "where": "Expedition Remnant",
      "options": [
       {
-       "en": "5% increased maximum Life",
-       "ru": "5% увеличение максимума здоровья"
-      },
-      {
-       "en": "5% increased maximum Mana",
-       "ru": "5% увеличение максимума маны"
+       "en": "5% increased maximum Life and Mana",
+       "ru": "5% увеличение максимума здоровья и маны"
       }
      ]
     }
