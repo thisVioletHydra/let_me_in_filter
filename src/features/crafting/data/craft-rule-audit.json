@@ -914,8 +914,8 @@
     },
     {
       "id": "bone-full",
-      "status": "approved",
-      "confidence": 10,
+      "status": "contradicted",
+      "confidence": -8,
       "patch": "1.0.1",
       "checked": "2027-01-01",
       "evidence": [
@@ -930,10 +930,18 @@
           "kind": "game_data",
           "detail": "Тот же текст из 1.0.1, 24.12.2026.",
           "detailEn": "Same text from 1.0.1, 24 Dec 2026."
+        },
+        {
+          "url": "https://pathofmuffins.com/mechanics/mark-of-the-abyssal-lord",
+          "kind": "game_data",
+          "detail": "Данные клиента 1.0.1 (24.12): метка всегда заменяется скрытым Desecrated свойством более высокого тира.",
+          "detailEn": "Game data 1.0.1 (24 Dec): the mark is always replaced by a higher-tier Unrevealed Desecrated modifier."
         }
       ],
-      "note": "Подтверждено для обычной десекрации заполненного предмета. На уже десекрированный предмет обычная попытка повторно не действует; отдельные омены меняют поведение.",
-      "noteEn": "Confirmed for standard Desecration of a full item. Repeating ordinary Desecration on an already Desecrated item does not work; specific omens change the behaviour."
+      "note": "Случайное удаление подтверждено для обычной десекрации, но наличие Mark of the Abyssal Lord — доказанное исключение.",
+      "noteEn": "Random removal is confirmed for ordinary Desecration, but Mark of the Abyssal Lord is a confirmed exception.",
+      "correctedText": "Кость на заполненном предмете обычно снимает случайное свойство; если присутствует Mark of the Abyssal Lord, заменяется сама метка.",
+      "correctedTextEn": "On a full item a bone ordinarily removes a random modifier; if Mark of the Abyssal Lord is present the mark itself is replaced."
     },
     {
       "id": "quality-cap",
@@ -1222,11 +1230,17 @@
           "kind": "guide",
           "detail": "Вторая коррупция не добавляет гнездо; новый сокет возможен при первой коррупции.",
           "detailEn": "Double corruption does not add a socket; a new socket is possible on the first corruption."
+        },
+        {
+          "url": "https://www.pathofexile.com/forum/view-thread/3975218",
+          "kind": "official_patch",
+          "detail": "В 0.5.4 девять вставок, в том числе Astrid’s Creativity, запретили устанавливать в осквернённые или освящённые предметы.",
+          "detailEn": "In 0.5.4 nine augments, including Astrid’s Creativity, were forbidden on Corrupted or Sanctified items."
         }
       ],
-      "note": "Уточнить: только совместимые обычные вставки в уже существующие гнёзда. Осквернение блокирует Artificer's Orb; специальная валюта может менять вещь иначе, но не подтверждает добавление нового гнезда.",
+      "note": "Уточнить: только совместимые обычные вставки в уже существующие гнёзда. Осквернение блокирует Artificer's Orb; специальная валюта может менять вещь иначе, но не подтверждает добавление нового гнезда. В 0.5.4 GGG отдельно запретила Astrid’s Creativity, Katla’s Gloom, Kolr’s Hunt, Medved’s Tending, Raven-Touched Shard, Serle’s Triumph, Thrud’s Might, Uhtred’s Sidereus, Vorana’s Carnage; сохранность всего списка в 1.0.1 отдельно не проверена.",
       "correctedText": "В имеющиеся подходящие гнёзда осквернённого предмета можно вставлять обычные руны/ядра и заменять незакреплённые вставки. Вставки Socket-bound заменить нельзя. Artificer's Orb на осквернённый предмет не действует.",
-      "noteEn": "Clarification: only compatible ordinary Augments in existing sockets. Corruption blocks Artificer's Orb; special currency may change the item in other ways, but does not establish that a new socket can be added.",
+      "noteEn": "Clarification: only compatible ordinary Augments in existing sockets. Corruption blocks Artificer's Orb; special currency may change the item in other ways, but does not establish that a new socket can be added. In 0.5.4 GGG separately forbade Astrid’s Creativity, Katla’s Gloom, Kolr’s Hunt, Medved’s Tending, Raven-Touched Shard, Serle’s Triumph, Thrud’s Might, Uhtred’s Sidereus and Vorana’s Carnage; the full list was not independently rechecked for 1.0.1.",
       "correctedTextEn": "Ordinary runes and cores can be inserted into existing eligible sockets of a Corrupted item, and unbound Augments can be replaced. Socket-bound Augments cannot be replaced. Artificer's Orb cannot be used on a Corrupted item."
     },
     {
@@ -1352,11 +1366,23 @@
           "kind": "repository",
           "detail": "Эмулятор разрешает обычную метку на раскрытом свойстве и блокирует скрытое; повышение тира Desecrated заблокировано.",
           "detailEn": "The emulator permits an ordinary mark on revealed modifiers and blocks hidden ones; Desecrated tier upgrades are blocked."
+        },
+        {
+          "url": "https://www.reddit.com/r/PathOfExile2/comments/1yjlawm/psa_you_can_descreated_your_item_twice_before/",
+          "kind": "community",
+          "detail": "Игрок описал снятие пометки Desecrated при повышении тира раскрытого свойства на низкоуровневом оружии до 1.0.1.",
+          "detailEn": "A player reported losing the Desecrated label when tier-upgrading a revealed modifier on a low-level weapon before 1.0.1."
+        },
+        {
+          "url": "https://www.reddit.com/r/pathofexile2crafting/comments/1ywb5vc/how_to_get_spirit_on_this/",
+          "kind": "community",
+          "detail": "29.12: в обсуждении амулета советуют заменить раскрытый Desecrated через Forgemark и снова применить кость; опубликован совет, не подтверждённый результат.",
+          "detailEn": "29 Dec amulet discussion suggests replacing a revealed Desecrated modifier via Forgemark and applying a bone again; this is advice, not a documented successful result."
         }
       ],
-      "note": "Есть прежнее наблюдение владельца от 31.12 на кольце; независимо не повторялось. Поведение флаконов/повышения тира не подтверждено.",
+      "note": "Есть прежнее наблюдение владельца от 31.12 на кольце; независимо не повторялось. Поведение флаконов/повышения тира не подтверждено. Отдельный опыт игрока до 1.0.1 с повышением тира не подтверждает все материалы; требуется свежая проверка. 29.12 в обсуждении амулета совет также встречается, но не сопровождается демонстрацией результата; статус требует проверки.",
       "correctedText": "По наблюдению автора от 31.12.2026 раскрытое Desecrated свойство кольца можно заменить Forgemark и получить новое расколотое свойство. Не подтверждено независимо. Нераскрытые свойства, флаконы и повышающие тир материалы требуют проверки.",
-      "noteEn": "The owner previously observed this on a ring on 31 Dec; it has not been independently reproduced. Vial and tier-upgrade behaviour is unconfirmed.",
+      "noteEn": "The owner previously observed this on a ring on 31 Dec; it has not been independently reproduced. Vial and tier-upgrade behaviour is unconfirmed. A separate player report predating 1.0.1 described a tier upgrade; it does not establish all materials and needs a current test. A 29 Dec amulet discussion repeats the advice but does not demonstrate the outcome; independent confirmation remains required.",
       "correctedTextEn": "According to the author's observation on 31 Dec 2026, a revealed Desecrated modifier on a ring can be replaced with a Forgemark to obtain a new Fractured modifier. Not independently confirmed. Unrevealed modifiers, vials and tier-upgrading materials require verification."
     },
     {
@@ -1417,8 +1443,8 @@
     },
     {
       "id": "perfect-flux",
-      "status": "supported",
-      "confidence": 8,
+      "status": "approved",
+      "confidence": 10,
       "patch": "1.0.1",
       "checked": "2027-01-01",
       "evidence": [
@@ -1433,10 +1459,16 @@
           "kind": "repository",
           "detail": "В архиве игровых описаний указано повышение уровня умений предмета до 20.",
           "detailEn": "Archived game descriptions state that the item's skill level is increased to 20."
+        },
+        {
+          "url": "https://pathofmuffins.com/currency/perfect-flux",
+          "kind": "game_data",
+          "detail": "1.0.1: повышает уровень умений, которые даёт предмет, до 20.",
+          "detailEn": "1.0.1: upgrades the skills granted by an item to level 20."
         }
       ],
-      "note": "Текст из актуальной карточки полностью не извлечён; метаданные и архив совпадают.",
-      "noteEn": "The current item card text was not fully extracted; metadata and archive agree."
+      "note": "Подтверждено прямым текстом текущего клиента. Речь об умениях, которые даёт сам предмет, не об установленных камнях или фактическом уровне персонажа.",
+      "noteEn": "Confirmed by direct current game text. Applies to item-granted skills, not socketed gems or the character's effective skill level."
     },
     {
       "id": "vaal",
@@ -1825,6 +1857,166 @@
       ],
       "note": "Подтверждено патчем и текущими описаниями. При занятой группе обычного сопротивления эмулятор отказывает без расхода; гибридные строки отдельно не моделируются. Игровой тест не проводился.",
       "noteEn": "Confirmed by patch notes and current descriptions. The simulator refuses conversion into an occupied ordinary resistance group without consuming currency; hybrid modifiers are not modeled separately. No in-game test was performed."
+    },
+    {
+      "id": "abyssal-lord-mark-desecration",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://pathofmuffins.com/mechanics/mark-of-the-abyssal-lord",
+          "kind": "game_data",
+          "detail": "Данные клиента 1.0.1 (24.12): метка всегда заменяется скрытым Desecrated свойством более высокого тира.",
+          "detailEn": "Game data 1.0.1 (24 Dec): the mark is always replaced by a higher-tier Unrevealed Desecrated modifier."
+        },
+        {
+          "url": "https://poe2db.tw/us/Essence_of_the_Abyss",
+          "kind": "game_data",
+          "detail": "Кольца и прочая перечисленная экипировка могут получить метку как префикс или суффикс.",
+          "detailEn": "Rings and the other listed equipment can receive the mark as a prefix or suffix."
+        }
+      ],
+      "note": "Уточнение: другая Desecrated строка блокирует повторную попытку. Точные тиры и сочетания с оменами не установлены. Эмулятор заменяет метку на заглушку и не симулирует дальнейшее раскрытие. Вставка предмета с уже имеющейся меткой не поддерживается; результат показывает ошибку, чтобы метка не пропала при импорте.",
+      "noteEn": "Existing Desecrated modifiers block another attempt. Exact tiers and omen interactions are unverified. The simulator replaces the mark with a placeholder and does not simulate subsequent unveiling. Pasting an item with an existing mark is unsupported; the importer refuses so the mark is not silently dropped."
+    },
+    {
+      "id": "unrevealed-forgemark-fracture-risk",
+      "status": "needs_review",
+      "confidence": 5,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://www.reddit.com/r/PathOfExile2/comments/1yqh3ds/psa_fractured_forgemarks_cannot_be_revealed_at/",
+          "kind": "community",
+          "detail": "Игрок предупреждает о нераскрываемой расколотой метке.",
+          "detailEn": "Player warns of an unrevealable fractured mark."
+        },
+        {
+          "url": "https://www.reddit.com/r/PathOfExile2/comments/1yu08y5/reforging_bench_says_my_mace_has_no_forgemark_but/",
+          "kind": "community",
+          "detail": "26.12: похожий случай со снимком предмета и отказом станка.",
+          "detailEn": "26 Dec: similar case showing the item and bench refusing."
+        }
+      ],
+      "note": "Не подтверждено GGG или нашим игровым тестом; не считать раскол любого другого свойства таким же случаем.",
+      "noteEn": "Not confirmed by GGG or our own in-game test; this does not establish that fracturing another modifier causes the same issue."
+    },
+    {
+      "id": "komaki-sceptre-reforge",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://pathofexile2.com/community/post/24252",
+          "kind": "official_patch",
+          "detail": "GGG перечисляет исправление перековки скипетров с меткой Komaki.",
+          "detailEn": "GGG lists the fix for reforging sceptres with Komaki marks."
+        }
+      ],
+      "note": "Только исправление конкретной ошибки, не подтверждение любых сочетаний меток.",
+      "noteEn": "Specific bug fix only, not confirmation of every combination of marks."
+    },
+    {
+      "id": "jewellery-weights-101",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Version_1.0.1",
+          "kind": "official_patch",
+          "detail": "Патчноут GGG в зеркале PoE2DB публикует относительные изменения частот.",
+          "detailEn": "GGG patch notes mirrored by PoE2DB state relative frequency changes."
+        }
+      ],
+      "note": "Это относительные изменения, не абсолютные шансы. Повторно не умножать веса из базы 1.0.1.",
+      "noteEn": "These are relative changes, not absolute odds. Do not apply them again to a 1.0.1 weight database."
+    },
+    {
+      "id": "fractured-equip-level",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://pathofmuffins.com/mechanics/fractured-modifiers",
+          "kind": "game_data",
+          "detail": "Глоссарий 1.0.1 подтверждает снижение требования к уровню персонажа по сравнению с обычным модом.",
+          "detailEn": "The 1.0.1 glossary confirms lower character level impact than the corresponding ordinary modifier."
+        }
+      ],
+      "note": "Это требование уровня персонажа, не снижение Item Level для крафта. Формула не указана.",
+      "noteEn": "This concerns character equip level, not the item level for crafting. Formula not provided."
+    },
+    {
+      "id": "aldur-legacy-source",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Version_1.0.0",
+          "kind": "official_patch",
+          "detail": "Патчноут 1.0.0: запрет обратной установки руны в исходный уникальный предмет.",
+          "detailEn": "1.0.0 patch notes forbid socketing a rune back into its source Unique item."
+        },
+        {
+          "url": "https://pathofexile2.com/community/post/683/comment/1453",
+          "kind": "official_patch",
+          "detail": "Официальный источник изменений 1.0.",
+          "detailEn": "Official source for the 1.0 changes."
+        }
+      ],
+      "note": "Не означает запрет всех рун на любом уникальном предмете.",
+      "noteEn": "Does not forbid all runes in every Unique item."
+    },
+    {
+      "id": "sanguar-essence-suffix",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Essence_of_the_Sanguar",
+          "kind": "game_data",
+          "detail": "Таблица текущих модификаторов: Staves, Wands; Suffix; диапазон 20–30.",
+          "detailEn": "Current modifier table: Staves, Wands; Suffix; range 20–30."
+        }
+      ],
+      "note": "Эффект проверен по данным игры, фактическая пригодность к билду не оценивалась.",
+      "noteEn": "The effect is confirmed by game data; build viability is not assessed."
+    },
+    {
+      "id": "bloodbound-essence-suffix",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Bloodbound_Essence",
+          "kind": "game_data",
+          "detail": "Указаны виды оружия, тип Suffix и диапазон 21–27.",
+          "detailEn": "Lists weapon types, Suffix modifier type and the range 21–27."
+        },
+        {
+          "url": "https://poe.ninja/poe2/economy/conquerorsofwraeclast/essences/bloodbound-essence",
+          "kind": "game_database",
+          "detail": "Описание карточки валюты: Martial Weapon.",
+          "detailEn": "Currency card description: Martial Weapon."
+        }
+      ],
+      "note": "Не распространять на любые заклинания; проверять совместимость по таблице. Карточка валюты описывает Martial Weapon, а таблица не перечисляет Claw; в эмуляторе есть Claw, но нет Traps. Допустимость на Claw требует проверки.",
+      "noteEn": "Do not generalize to all spells; check the eligible classes in the table. The currency card says Martial Weapon, while the table omits Claw; the simulator has Claw but not Traps. Claw eligibility needs verification."
     }
   ]
 }

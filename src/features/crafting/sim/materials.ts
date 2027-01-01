@@ -98,6 +98,21 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
     if (age === 'Ancient' && item.level < 40)
       return fail('Ancient кости требуют уровень предмета не ниже 40.');
 
+    const marks = item.mods.filter(mod => mod.group === 'Essence of the Abyss' || /^(?:Bears the )?Mark of the Abyssal Lord$/u.test(mod.text));
+    const mark = marks[0];
+    const ambiguousMark = marks.length > 1 || mark?.fractured || mark?.hidden;
+    if (mark && (ambiguousMark || omens.length > 0))
+      return fail('Сочетание Mark of the Abyssal Lord с другой меткой, расколом или оменом пока не моделируется.');
+
+    if (mark) {
+      // The game glossary guarantees removal of this modifier, rather than a random one.
+      // Preserve its slot for the placeholder. The exact reveal floor, and the side if
+      // either affix has room, are not independently established. Stop before rolling.
+      item.mods[item.mods.indexOf(mark)] = { affix: mark.affix, group: '', text: '', rolls: [], level: 0, tags: [], desecrated: true, hidden: true, markReplacement: true };
+
+      return done('Mark of the Abyssal Lord заменена; раскрытие повышенного тира пока не моделируется.');
+    }
+
     let affix = side(omens, 'Necromancy', used);
     const full = item.mods.length >= affixLimit(item, 'p') + affixLimit(item, 's') || (affix !== undefined && !room(item, affix));
     if (full) {

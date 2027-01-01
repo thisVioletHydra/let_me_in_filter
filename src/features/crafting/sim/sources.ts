@@ -43,6 +43,9 @@ function rolls(data: CraftData, item: Item, goal: Goal, roll: Roll): boolean {
 function supplies(data: CraftData, item: Item, step: GoalStep, goal: Goal): number {
   const omens = step.omens ?? [];
   const hidden = item.mods.find(mod => mod.hidden);
+  if (hidden?.markReplacement)
+    return 0;
+
   if (step.use === 'reveal')
     return hidden && rolls(data, item, goal, { affix: hidden.affix, floor: hidden.level, abyss: true, limit: 4 }) ? 1 : 0;
 
@@ -53,6 +56,9 @@ function supplies(data: CraftData, item: Item, step: GoalStep, goal: Goal): numb
 
     return found ? omens.includes('Omen of Greater Exaltation') || step.use === 'Orb of Alchemy' ? 2 : 1 : 0;
   }
+
+  if (/(?:Jawbone|Rib|Collarbone)$/u.test(step.use) && item.mods.some(mod => mod.group === 'Essence of the Abyss' || /^(?:Bears the )?Mark of the Abyssal Lord$/u.test(mod.text)))
+    return 0;
 
   if (/(?:Jawbone|Rib|Collarbone)$/u.test(step.use))
     return rolls(data, item, goal, { affix: forced(omens, 'Necromancy'), floor: step.use.startsWith('Ancient') ? 40 : 0, abyss: true, limit: 3 }) ? 1 : 0;

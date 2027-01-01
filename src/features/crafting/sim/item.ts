@@ -17,6 +17,8 @@ export type Mod = {
   crafted?: boolean,
   desecrated?: boolean,
   hidden?: boolean,
+  // The Mark replacement is known, but its higher-tier reveal pool is not modeled.
+  markReplacement?: boolean,
   blood?: boolean,
   forge?: string,
   unique?: boolean,

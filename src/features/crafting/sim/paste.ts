@@ -188,6 +188,10 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
   if (base === undefined)
     return 'Не нашёл базу: в тексте должно быть английское название, например Luxurious Slippers.';
 
+  // The imported mark can occupy either affix. Refuse instead of silently dropping it or inventing a side.
+  if (lines.some(line => /^(?:Bears the )?Mark of the Abyssal Lord(?: \((?:crafted|fractured)\))?$/iu.test(plainLine(line))))
+    return 'Импорт предмета с Mark of the Abyssal Lord пока не поддерживается: метка потеряется. Создай её в мастерской.';
+
   if (lines.some(line => /^Rarity:\s*Unique/iu.test(line)))
     return unique(data, base, lines);
 

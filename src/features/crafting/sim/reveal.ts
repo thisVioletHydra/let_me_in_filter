@@ -41,7 +41,7 @@ export type Possible = { text: string, ru?: string, abyss: boolean, tiers: [numb
 // Everything the hidden line may become, one row for each kind, with the share its known weights give it.
 export function possible(data: CraftData, item: Item): Possible[] {
   const mod = item.mods.find(entry => entry.hidden);
-  if (mod === undefined)
+  if (mod === undefined || mod.markReplacement)
     return [];
 
   const list = candidates(data, item, mod);
@@ -79,6 +79,9 @@ export function reveal(data: CraftData, source: Item, omens: string[] = [], rand
   const mod = item.mods.find(entry => entry.hidden);
   if (mod === undefined)
     return { item: source, message: 'Скрытых свойств нет.', ok: false, used: [] };
+
+  if (mod.markReplacement)
+    return { item: source, message: 'Раскрытие после Mark of the Abyssal Lord пока не моделируется.', ok: false, used: [] };
 
   const again = mod.options !== undefined;
   if (again && (mod.rerolled || !omens.includes('Omen of Abyssal Echoes')))
