@@ -29,7 +29,7 @@ async function drop(page: Page, name: string) {
 
 for (const [action, state] of [['Vaal Orb', 'corrupted'], ['Orb of Chance', 'destroyed']] as const) {
   for (const width of [390, 1440]) {
-    void test('successful ' + action + ' sweeps a diagonal glint across the item at ' + width, async () => {
+    void test('successful ' + action + ' uses its own shape without blocking the item at ' + width, async () => {
       const page = await browser.newPage({ viewport: { width, height: 940 }, reducedMotion: 'no-preference' });
       try {
         // Guaranteed failure of Chance, and a deterministic Vaal outcome.
@@ -78,10 +78,42 @@ for (const [action, state] of [['Vaal Orb', 'corrupted'], ['Orb of Chance', 'des
 
           return records;
         });
-        const glint = measured.find(record => record.linear && record.dx > 20 && record.dy > 10 && Math.max(record.width, record.height) >= 80);
-        assert.ok(glint, 'expected broad diagonal light moving right and down, not a radial puff: ' + JSON.stringify(measured));
-        assert.equal(glint.pointer, 'none');
-        assert.ok(measured.every(record => !/puff|cloud/iu.test(record.name)), 'no old puff animation on bricking');
+        const glint = measured.find(record => record.linear && Math.abs(record.dx) > 20 && Math.abs(record.dy) > 10 && Math.max(record.width, record.height) >= 80);
+        if (state === 'destroyed') {
+          assert.ok(glint, 'expected broad diagonal light, not a radial puff: ' + JSON.stringify(measured));
+          assert.equal(glint.pointer, 'none');
+        } else {
+          assert.equal(glint, undefined, 'corruption must spread from a point instead of reusing the holy diagonal sweep');
+          const growingCracks = await effect.evaluate(node => {
+            const shapes = [...node.querySelectorAll('svg path, svg polyline, svg line')];
+            const animations = node.getAnimations({ subtree: true });
+
+            // Multiple connected pieces and time-varying visibility/geometry; do not accept a
+            // static branching silhouette or the old diagonal path simply recoloured in red.
+            const branches = shapes.length >= 3 || shapes.some(shape => (shape.getAttribute('d')?.match(/[Mm]/gu)?.length ?? 0) >= 3);
+            const grows = animations.some(animation => {
+              if (!(animation.effect instanceof KeyframeEffect) || !(animation.effect.target instanceof Element))
+                return false;
+
+              const target = animation.effect.target;
+              if (!shapes.some(shape => target === shape || target.contains(shape)))
+                return false;
+
+              const frames = animation.effect.getKeyframes();
+
+              return ['strokeDashoffset', 'strokeDasharray', 'clipPath', 'maskSize', 'scale', 'transform'].some(key => new Set(frames.map(frame => frame[key as keyof typeof frame])).size > 1);
+            });
+
+            return branches && grows;
+          });
+
+          assert.ok(growingCracks, 'corruption must visibly reveal its branching crack network over time');
+          assert.equal(await effect.evaluate(node => getComputedStyle(node).pointerEvents), 'none');
+        }
+
+        if (state === 'destroyed')
+          assert.ok(measured.every(record => !/puff|cloud/iu.test(record.name)), 'no old puff animation on bricking');
+
         assert.deepEqual(await card.boundingBox(), box);
         await effect.waitFor({ state: 'detached', timeout: 3500 });
         assert.equal(await card.getAttribute('data-item-state'), state);

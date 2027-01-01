@@ -474,9 +474,13 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
    The new seal and item flags are already real; only the edge and halo wait for the light. */
 @media (prefers-reduced-motion: no-preference) {
   #app .emulator .item[data-item-state]:has(.craft-burst) { --halo: #758398; --rim: #758398; border-color: #758398; box-shadow: inset 0 0 0 3px #090d18, inset 0 0 0 4px #75839870; }
-  .item:has(.craft-burst) :deep(.edge-art) { animation: paint-seal 1.06s cubic-bezier(.25,.11,.25,1) both; }
+  .item:has(.craft-burst[data-craft-burst="sanctified"], .craft-burst[data-craft-burst="destroyed"]) :deep(.edge-art) { animation: paint-seal 1.06s cubic-bezier(.25,.11,.25,1) both; }
   .item:has(.craft-burst[data-craft-burst="sanctified"]) :deep(.edge-art) { animation-duration: .84s; }
+  .item:has(.craft-burst[data-craft-burst="corrupted"]) :deep(.edge-art) { animation: infect-seal 1.06s ease-out both; }
+  .item:has(.craft-burst[data-craft-burst="mirrored"]) :deep(.edge-art) { animation: open-reflection-seal 1.06s ease-out both; }
 }
+@keyframes infect-seal { 0% { opacity: 0; } 32% { opacity: .35; } 100% { opacity: 1; } }
+@keyframes open-reflection-seal { 0%,20% { clip-path: inset(0 50%); opacity: 0; } 75%,100% { clip-path: inset(0 0); opacity: 1; } }
 @keyframes paint-seal {
   0% { clip-path: polygon(0 0,0 0,0 0,0 0,0 0); }
   50% { clip-path: polygon(0 0,100% 0,100% 0,0 100%,0 100%); }
