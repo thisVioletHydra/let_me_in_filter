@@ -14,7 +14,7 @@ PlayEffect Yellow
 Show # Magic bases | affix
 Rarity == Magic
 BaseType == "Ornate Knife" "Plate Piercer"
-ItemLevel >= 79
+ItemLevel >= 80
 Corrupted False
 Identified True
 HasExplicitMod >=1 "of Celebration"
@@ -27,7 +27,7 @@ PlayEffect Purple Temp
 Show # Magic bases | affix
 Rarity == Magic
 BaseType == "Gemini Bow"
-ItemLevel >= 79
+ItemLevel >= 80
 Corrupted False
 Identified True
 HasExplicitMod >=1 "Tyrannical" "Merciless"
@@ -53,7 +53,7 @@ PlayEffect Purple Temp
 Show # Magic bases | affix
 Rarity == Magic
 BaseType == "Attuned Wand" "Siphoning Wand"
-ItemLevel >= 79
+ItemLevel >= 80
 Corrupted False
 Identified True
 HasExplicitMod >=1 "Sorceror's"
@@ -275,7 +275,7 @@ MinimapIcon 2 Purple Cross
 Show # Magic bases | priority
 Rarity == Magic
 BaseType == "Ornate Knife" "Gemini Bow" "Plate Piercer" "Attuned Wand" "Siphoning Wand"
-ItemLevel >= 79
+ItemLevel >= 80
 Corrupted False
 Identified False
 UnidentifiedItemTier >= 3
@@ -287,7 +287,7 @@ MinimapIcon 1 Purple Cross
 Show # Magic bases | priority
 Rarity == Magic
 BaseType == "Ornate Knife" "Gemini Bow" "Plate Piercer" "Attuned Wand" "Siphoning Wand"
-ItemLevel >= 79
+ItemLevel >= 80
 Corrupted False
 Identified False
 AreaLevel <= 64
@@ -1158,7 +1158,7 @@ Show
 Class == "Boots" "Gloves" "Helmets" "Body Armours"
 Rarity Rare Magic Normal
 Quality >= 1
-AreaLevel <= 79
+AreaLevel <= 78
 SetBorderColor 255 198 116 244
 SetFontSize 36
 
@@ -1171,7 +1171,7 @@ SetFontSize 36
 Show
 Rarity Rare Magic Normal
 Quality >= 1
-AreaLevel <= 79
+AreaLevel <= 78
 SetBorderColor 49 153 97 244
 SetFontSize 36
 
@@ -1179,7 +1179,7 @@ Show
 Class == "Life Flasks" "Mana Flasks"
 Rarity Magic Normal
 Quality >= 1
-AreaLevel <= 79
+AreaLevel <= 78
 SetBorderColor 49 153 97 244
 SetFontSize 36
 
@@ -1215,7 +1215,7 @@ SetFontSize 36
 Show
 Rarity Normal Magic Rare
 Quality >= 1
-AreaLevel <= 79
+AreaLevel <= 78
 SetBorderColor 49 153 97 244
 SetFontSize 36
 

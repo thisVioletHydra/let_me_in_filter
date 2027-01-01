@@ -68,8 +68,9 @@ for (const path of ['../../filter/data/originFilter.filter', '../../../pages-dat
     assert.equal(shown({ itemLevel: 84, unidentifiedItemTier: 1 }), false);
     assert.equal(shown({ base: 'Ancestral Tiara', sockets: 2, unidentifiedItemTier: 1 }), true);
     assert.equal(shown({ base: 'Ruby', itemClass: 'Jewels' }), true);
-    // Salvage quality stops mattering from area level 80.
-    assert.equal(shown({ base: 'Ultimate Life Flask', itemClass: 'Life Flasks', quality: 10, areaLevel: 79 }), true);
+    // Salvage quality stops mattering from area level 79.
+    assert.equal(shown({ base: 'Ultimate Life Flask', itemClass: 'Life Flasks', quality: 10, areaLevel: 78 }), true);
+    assert.equal(shown({ base: 'Ultimate Life Flask', itemClass: 'Life Flasks', quality: 10, areaLevel: 79 }), false);
     assert.equal(shown({ base: 'Ultimate Life Flask', itemClass: 'Life Flasks', quality: 10, areaLevel: 80 }), false);
     assert.equal(shown({ rarity: 'Normal', base: 'Blacksteel Sabatons', itemClass: 'Boots' }), true);
   });
