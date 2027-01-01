@@ -477,10 +477,10 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
   .item:has(.craft-burst[data-craft-burst="sanctified"], .craft-burst[data-craft-burst="destroyed"]) :deep(.edge-art) { animation: paint-seal 1.06s cubic-bezier(.25,.11,.25,1) both; }
   .item:has(.craft-burst[data-craft-burst="sanctified"]) :deep(.edge-art) { animation-duration: .84s; }
   .item:has(.craft-burst[data-craft-burst="corrupted"]) :deep(.edge-art) { animation: infect-seal .12s ease-out both; }
-  .item:has(.craft-burst[data-craft-burst="mirrored"]) :deep(.edge-art) { animation: open-reflection-seal 1.06s ease-out both; }
+  .item:has(.craft-burst[data-craft-burst="mirrored"]) :deep(.edge-art) { animation: shatter-seal .46s ease-out both; }
 }
 @keyframes infect-seal { from { opacity: .8; } to { opacity: 1; } }
-@keyframes open-reflection-seal { 0%,20% { clip-path: inset(0 50%); opacity: 0; } 75%,100% { clip-path: inset(0 0); opacity: 1; } }
+@keyframes shatter-seal { 0%,14% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes paint-seal {
   0% { clip-path: polygon(0 0,0 0,0 0,0 0,0 0); }
   50% { clip-path: polygon(0 0,100% 0,100% 0,0 100%,0 100%); }

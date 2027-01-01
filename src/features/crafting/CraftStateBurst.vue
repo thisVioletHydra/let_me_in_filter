@@ -18,28 +18,7 @@
         </g>
       </svg>
     </template>
-    <template v-else-if="state === 'mirrored'">
-      <i class="glass-field" />
-      <svg class="reflection" viewBox="0 0 100 100" preserveAspectRatio="none">
-        <g class="glass-panel first">
-          <path class="glass-surface" d="M2 6 44 11 50 26 45 50 50 74 44 89 2 94Z" />
-          <path class="glass-rim" d="M2 6 44 11 50 26 45 50 50 74 44 89 2 94Z" />
-          <path class="glass-shard" d="M3 7 44 12 17 42 3 28ZM17 42 45 50 6 86 3 63ZM17 42 50 26 45 50Z" />
-          <path class="glass-line" d="M5 15 14 34 42 13M4 60 17 42 42 72 49 74M5 86 17 73" />
-        </g>
-        <g class="glass-panel second">
-          <path class="glass-surface" d="M98 6 56 11 50 26 55 50 50 74 56 89 98 94Z" />
-          <path class="glass-rim" d="M98 6 56 11 50 26 55 50 50 74 56 89 98 94Z" />
-          <path class="glass-shard" d="M97 7 56 12 83 42 97 28ZM83 42 55 50 94 86 97 63ZM83 42 50 26 55 50Z" />
-          <path class="glass-line" d="M95 15 86 34 58 13M96 60 83 42 58 72 51 74M95 86 83 73" />
-        </g>
-        <path class="glass-seam" pathLength="1" d="M50 7 50 93" />
-        <g class="glass-splinters">
-          <path d="M47 17 39 8 45 29ZM53 17 61 8 55 29ZM47 83 39 92 45 71ZM53 83 61 92 55 71Z" />
-          <path d="M28 52 9 44 17 55ZM72 52 91 44 83 55Z" />
-        </g>
-      </svg>
-    </template>
+    <MirrorShatter v-else-if="state === 'mirrored'" />
     <template v-else>
       <i class="mirror-painted" />
       <i class="mirror-wave" />
@@ -50,6 +29,8 @@
 
 <script setup lang="ts">
 import type { FrameState } from './item-frame.ts';
+
+import MirrorShatter from './MirrorShatter.vue';
 
 defineProps<{ state: FrameState }>();
 </script>
@@ -116,7 +97,7 @@ defineProps<{ state: FrameState }>();
 }
 /* Corruption grows from the frame into the card like a spreading stain. The
    branching fissures remain anchored while their tips advance. No travelling ray. */
-.blood-field, .glass-field, .blood-network, .reflection {
+.blood-field, .blood-network {
   position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none;
 }
 .blood-field {
@@ -154,50 +135,6 @@ defineProps<{ state: FrameState }>();
   100% { opacity: .46; transform: scale(1.08); }
 }
 @keyframes blood-join { 0%,28% { opacity: 0; } 56% { opacity: .7; } 100% { opacity: 0; } }
-/* Two mirrored faces move inward from opposite edges, aligning around the
-   reflection axis before breaking into weak angular refractions. The panes only
-   tint the background; live text is never duplicated, flipped or covered. */
-.glass-field {
-  background: radial-gradient(ellipse 35% 100% at 0 50%, #78c6ee34, transparent), radial-gradient(ellipse 35% 100% at 100% 50%, #78c6ee34, transparent);
-  box-shadow: inset 0 0 0 2px #9adff688, inset 0 0 20px #598ca944;
-  animation: glass-edge-in var(--burst-duration) ease-out both;
-}
-.glass-panel { transform-box: view-box; transform-origin: center; animation-duration: var(--burst-duration); animation-timing-function: cubic-bezier(.19,.62,.24,1); animation-fill-mode: both; }
-.glass-panel.first { animation-name: glass-in-left; }
-.glass-panel.second { animation-name: glass-in-right; }
-.glass-surface { fill: #70afce19; }
-.glass-rim, .glass-line, .glass-seam, .glass-shard, .glass-splinters path { stroke-linejoin: bevel; vector-effect: non-scaling-stroke; }
-.glass-rim { fill: none; stroke: #bbecffbc; stroke-width: 1.1; }
-.glass-shard { fill: #b7eaff1c; stroke: #9bdcff53; stroke-width: .75; }
-.glass-line { fill: none; stroke: #f0fcffb0; stroke-width: .75; }
-.glass-seam { fill: none; stroke: #d5f5ff; stroke-width: 2; filter: drop-shadow(0 0 5px #8edcff); stroke-dasharray: 1; stroke-dashoffset: 1; animation: glass-axis var(--burst-duration) ease-out both; }
-.glass-splinters { fill: #b7eaff3d; stroke: #bceaffb0; stroke-width: .8; transform-origin: center; transform-box: view-box; animation: glass-split var(--burst-duration) ease-out both; }
-@keyframes glass-in-left {
-  0% { transform: translateX(-48%) scaleX(.65); opacity: 0; }
-  18% { opacity: .77; }
-  45% { transform: translateX(1%) scaleX(1); opacity: .86; }
-  60% { transform: translateX(-1%) scaleX(1); opacity: .65; }
-  100% { transform: translateX(-9%) scaleX(.86); opacity: 0; }
-}
-@keyframes glass-in-right {
-  0% { transform: translateX(48%) scaleX(.65); opacity: 0; }
-  18% { opacity: .77; }
-  45% { transform: translateX(-1%) scaleX(1); opacity: .86; }
-  60% { transform: translateX(1%) scaleX(1); opacity: .65; }
-  100% { transform: translateX(9%) scaleX(.86); opacity: 0; }
-}
-@keyframes glass-axis {
-  0%,19% { stroke-dashoffset: 1; opacity: 0; }
-  43% { stroke-dashoffset: 0; opacity: .86; }
-  63% { opacity: .6; }
-  100% { stroke-dashoffset: 0; opacity: 0; }
-}
-@keyframes glass-split {
-  0%,27% { transform: scale(.78); opacity: 0; }
-  52% { transform: scale(1.02); opacity: .75; }
-  100% { transform: scale(1.14); opacity: 0; }
-}
-@keyframes glass-edge-in { 0% { opacity: 0; } 38% { opacity: .8; } 100% { opacity: .45; } }
 @keyframes mirror-sweep {
   0% { transform: translate(-85%,-85%); opacity: 0; }
   14% { opacity: .8; }
