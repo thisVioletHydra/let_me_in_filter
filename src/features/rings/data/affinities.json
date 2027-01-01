@@ -8,7 +8,12 @@
       "+12% к сопротивлению огню",
       "+1% к максимальному сопротивлению огню"
     ],
-    "stat": "explicit.stat_1867001943|1"
+    "stat": "explicit.stat_1867001943|1",
+    "effectsEn": [
+      "10% increased Fire Damage",
+      "+12% to Fire Resistance",
+      "+1% to Maximum Fire Resistance"
+    ]
   },
   {
     "name": "Lesser Glacial Affinity",
@@ -19,7 +24,12 @@
       "+12% к сопротивлению холоду",
       "+1% к максимальному сопротивлению холоду"
     ],
-    "stat": "explicit.stat_1867001943|2"
+    "stat": "explicit.stat_1867001943|2",
+    "effectsEn": [
+      "10% increased Cold Damage",
+      "+12% to Cold Resistance",
+      "+1% to Maximum Cold Resistance"
+    ]
   },
   {
     "name": "Lesser Fulmination Affinity",
@@ -30,7 +40,12 @@
       "+12% к сопротивлению молнии",
       "+1% к максимальному сопротивлению молнии"
     ],
-    "stat": "explicit.stat_1867001943|3"
+    "stat": "explicit.stat_1867001943|3",
+    "effectsEn": [
+      "10% increased Lightning Damage",
+      "+12% to Lightning Resistance",
+      "+1% to Maximum Lightning Resistance"
+    ]
   },
   {
     "name": "Lesser Entropy Affinity",
@@ -41,7 +56,12 @@
       "+1% к максимальному сопротивлению хаосу",
       "5% получаемого физического урона от ударов становится уроном хаосом"
     ],
-    "stat": "explicit.stat_1867001943|4"
+    "stat": "explicit.stat_1867001943|4",
+    "effectsEn": [
+      "+11% to Chaos Resistance",
+      "+1% to Maximum Chaos Resistance",
+      "5% of Physical Damage from Hits taken as Chaos Damage"
+    ]
   },
   {
     "name": "Lesser Impact Affinity",
@@ -52,7 +72,12 @@
       "20% повышение скорости накопления шкалы оглушения",
       "Открывающие удары сокрушают врагов"
     ],
-    "stat": "explicit.stat_1867001943|5"
+    "stat": "explicit.stat_1867001943|5",
+    "effectsEn": [
+      "12% increased Physical Damage",
+      "20% increased Stun Buildup",
+      "Opening Blows Crush targets"
+    ]
   },
   {
     "name": "Lesser Leadership Affinity",
@@ -63,7 +88,12 @@
       "Приспешники имеют 12% увеличение урона",
       "Приспешники воскрешаются на 8% быстрее"
     ],
-    "stat": "explicit.stat_1867001943|6"
+    "stat": "explicit.stat_1867001943|6",
+    "effectsEn": [
+      "Minions have +12% to all Elemental Resistances",
+      "Minions deal 12% increased Damage",
+      "Minions Revive 8% faster"
+    ]
   },
   {
     "name": "Lesser Vitae Affinity",
@@ -74,7 +104,12 @@
       "8% полученного урона восполняется в виде здоровья",
       "Регенерация 0.2% здоровья в секунду"
     ],
-    "stat": "explicit.stat_1867001943|7"
+    "stat": "explicit.stat_1867001943|7",
+    "effectsEn": [
+      "+30 to maximum Life",
+      "8% of Damage taken Recouped as Life",
+      "Regenerate 0.2% of maximum Life per second"
+    ]
   },
   {
     "name": "Lesser Anima Affinity",
@@ -85,7 +120,12 @@
       "8% полученного урона восполняется в виде маны",
       "20% повышение скорости регенерации маны"
     ],
-    "stat": "explicit.stat_1867001943|8"
+    "stat": "explicit.stat_1867001943|8",
+    "effectsEn": [
+      "+30 to maximum Mana",
+      "8% of Damage taken Recouped as Mana",
+      "20% increased Mana Regeneration Rate"
+    ]
   },
   {
     "name": "Lesser Resilience Affinity",
@@ -96,7 +136,12 @@
       "+100 к броне",
       "2% предотвращенного получаемого физического урона восполняется в виде здоровья"
     ],
-    "stat": "explicit.stat_1867001943|9"
+    "stat": "explicit.stat_1867001943|9",
+    "effectsEn": [
+      "12% increased Armour",
+      "+100 to Armour",
+      "2% of Physical Damage prevented Recouped as Life"
+    ]
   },
   {
     "name": "Lesser Elusion Affinity",
@@ -107,7 +152,12 @@
       "+100 к уклонению",
       "Дарует отклонение урона в размере 12% от уклонения"
     ],
-    "stat": "explicit.stat_1867001943|10"
+    "stat": "explicit.stat_1867001943|10",
+    "effectsEn": [
+      "12% increased Evasion Rating",
+      "+100 to Evasion Rating",
+      "Gain Deflection Rating equal to 12% of Evasion Rating"
+    ]
   },
   {
     "name": "Lesser Aegis Affinity",
@@ -118,7 +168,12 @@
       "+50 к максимуму энергетического щита",
       "8% ускорение начала перезарядки энергетического щита"
     ],
-    "stat": "explicit.stat_1867001943|11"
+    "stat": "explicit.stat_1867001943|11",
+    "effectsEn": [
+      "12% increased maximum Energy Shield",
+      "+50 to maximum Energy Shield",
+      "8% faster start of Energy Shield Recharge"
+    ]
   },
   {
     "name": "Lesser Menace Affinity",
@@ -129,7 +184,12 @@
       "15% уменьшение дополнительного критического урона от ударов по вам",
       "8% повышение шанса критического удара"
     ],
-    "stat": "explicit.stat_1867001943|12"
+    "stat": "explicit.stat_1867001943|12",
+    "effectsEn": [
+      "10% increased Critical Damage Bonus",
+      "Hits against you have 15% reduced Critical Damage Bonus",
+      "8% increased Critical Hit Chance"
+    ]
   },
   {
     "name": "Lesser Agility Affinity",
@@ -140,7 +200,12 @@
       "2% повышение скорости передвижения",
       "8% повышение скорости перезарядки умений"
     ],
-    "stat": "explicit.stat_1867001943|13"
+    "stat": "explicit.stat_1867001943|13",
+    "effectsEn": [
+      "4% increased Skill Speed",
+      "2% increased Movement Speed",
+      "8% increased Cooldown Recovery Rate"
+    ]
   },
   {
     "name": "Lesser Influence Affinity",
@@ -151,7 +216,12 @@
       "4% увеличение эффективности удержания ресурсов умениями аур",
       "8% увеличение силы умений аур"
     ],
-    "stat": "explicit.stat_1867001943|14"
+    "stat": "explicit.stat_1867001943|14",
+    "effectsEn": [
+      "12% increased Presence Area of Effect",
+      "4% increased Reservation Efficiency of Aura Skills",
+      "Aura Skills have 8% increased Magnitudes"
+    ]
   },
   {
     "name": "Lesser Assault Affinity",
@@ -162,7 +232,12 @@
       "2% повышение скорости атаки",
       "8% увеличение эффективности расхода ресурсов атаками"
     ],
-    "stat": "explicit.stat_1867001943|15"
+    "stat": "explicit.stat_1867001943|15",
+    "effectsEn": [
+      "8% increased Attack Damage",
+      "2% increased Attack Speed",
+      "8% increased Cost Efficiency of Attacks"
+    ]
   },
   {
     "name": "Lesser Arcana Affinity",
@@ -173,7 +248,12 @@
       "8% увеличение урона от чар",
       "8% увеличение эффективности расхода ресурсов чарами"
     ],
-    "stat": "explicit.stat_1867001943|16"
+    "stat": "explicit.stat_1867001943|16",
+    "effectsEn": [
+      "2% increased Cast Speed",
+      "8% increased Spell Damage",
+      "8% increased Cost Efficiency of Spells"
+    ]
   },
   {
     "name": "Lesser Defiance Affinity",
@@ -184,7 +264,12 @@
       "14% увеличение порога стихийных состояний",
       "+11% к сопротивлению хаосу"
     ],
-    "stat": "explicit.stat_1867001943|17"
+    "stat": "explicit.stat_1867001943|17",
+    "effectsEn": [
+      "+8% to all Elemental Resistances",
+      "14% increased Elemental Ailment Threshold",
+      "+11% to Chaos Resistance"
+    ]
   },
   {
     "name": "Lesser Wasting Affinity",
@@ -195,7 +280,12 @@
       "8% увеличение шанса наложения состояний",
       "Наносящие урон состояния наносят урон на 6% быстрее"
     ],
-    "stat": "explicit.stat_1867001943|18"
+    "stat": "explicit.stat_1867001943|18",
+    "effectsEn": [
+      "12% increased Duration of Damaging Ailments on Enemies",
+      "8% increased chance to inflict Ailments",
+      "Damaging Ailments deal damage 6% faster"
+    ]
   },
   {
     "name": "Lesser Bewitchment Affinity",
@@ -206,7 +296,12 @@
       "На 8% быстрее активация проклятия",
       "10% увеличение области действия проклятий"
     ],
-    "stat": "explicit.stat_1867001943|19"
+    "stat": "explicit.stat_1867001943|19",
+    "effectsEn": [
+      "25% reduced effect of Curses on you",
+      "8% faster Curse Activation",
+      "10% increased Area of Effect of Curses"
+    ]
   },
   {
     "name": "Moderate Molten Affinity",
@@ -219,7 +314,14 @@
       "12% увеличение урона от огня",
       "1% предотвращенного урона от огня восполняется в виде здоровья"
     ],
-    "stat": "explicit.stat_3850797892|1"
+    "stat": "explicit.stat_3850797892|1",
+    "effectsEn": [
+      "+1% to Maximum Fire Resistance",
+      "20% reduced Magnitude of Ignite on you",
+      "5% increased Attack and Cast Speed with Fire Skills",
+      "12% increased Fire Damage",
+      "1% of Fire Damage prevented Recouped as Life"
+    ]
   },
   {
     "name": "Moderate Scorching Affinity",
@@ -232,7 +334,14 @@
       "12% увеличение длительности поджога на врагах",
       "Подожженные вами враги имеют -5% к сопротивлению огню"
     ],
-    "stat": "explicit.stat_3850797892|2"
+    "stat": "explicit.stat_3850797892|2",
+    "effectsEn": [
+      "+1% to Maximum Fire Resistance",
+      "20% reduced Magnitude of Ignite on you",
+      "Ignites you inflict deal Damage 12% faster",
+      "12% increased Ignite Duration on Enemies",
+      "Enemies Ignited by you have -5% to Fire Resistance"
+    ]
   },
   {
     "name": "Moderate Infernal Affinity",
@@ -245,7 +354,14 @@
       "12% увеличение урона от огня",
       "+1 к максимуму насыщения огнём"
     ],
-    "stat": "explicit.stat_3850797892|3"
+    "stat": "explicit.stat_3850797892|3",
+    "effectsEn": [
+      "+1% to Maximum Fire Resistance",
+      "20% reduced Magnitude of Ignite on you",
+      "20% increased Elemental Infusion duration",
+      "12% increased Fire Damage",
+      "+1 to maximum Fire Infusions"
+    ]
   },
   {
     "name": "Moderate Glacial Affinity",
@@ -258,7 +374,14 @@
       "12% увеличение длительности заморозки на врагах",
       "Восстанавливает 1% от максимума маны в секунду, если вы замораживали цель за последние 8 секунд"
     ],
-    "stat": "explicit.stat_3850797892|4"
+    "stat": "explicit.stat_3850797892|4",
+    "effectsEn": [
+      "+1% to Maximum Cold Resistance",
+      "20% reduced Freeze Duration on you",
+      "20% increased Freeze Buildup",
+      "12% increased Freeze Duration on Enemies",
+      "Recover 1% of maximum Mana per second if you've Frozen a target in the past 8 seconds"
+    ]
   },
   {
     "name": "Moderate Arctic Affinity",
@@ -271,7 +394,14 @@
       "30% увеличение силы накладываемого вами охлаждения",
       "Враги постоянно получают увеличенный на 2% урон за каждую секунду наложенного вами охлаждения, вплоть до максимума в 10%"
     ],
-    "stat": "explicit.stat_3850797892|5"
+    "stat": "explicit.stat_3850797892|5",
+    "effectsEn": [
+      "+1% to Maximum Cold Resistance",
+      "20% reduced Effect of Chill on you",
+      "20% increased Chill Duration on Enemies",
+      "30% increased Magnitude of Chill you inflict",
+      "Enemies permanently take 2% increased Damage for each second they've ever been Chilled by you, up to a maximum of 10%"
+    ]
   },
   {
     "name": "Moderate Gelid Affinity",
@@ -284,7 +414,14 @@
       "12% увеличение урона от холода",
       "+1 к максимуму насыщения холодом"
     ],
-    "stat": "explicit.stat_3850797892|6"
+    "stat": "explicit.stat_3850797892|6",
+    "effectsEn": [
+      "+1% to Maximum Cold Resistance",
+      "20% reduced Freeze Duration on you",
+      "20% increased Elemental Infusion duration",
+      "12% increased Cold Damage",
+      "+1 to maximum Cold Infusions"
+    ]
   },
   {
     "name": "Moderate Fulmination Affinity",
@@ -297,7 +434,14 @@
       "12% увеличение урона от молнии",
       "+5 к уклонению за каждыенедавно полученные 50 урона от молнии от ударов"
     ],
-    "stat": "explicit.stat_3850797892|7"
+    "stat": "explicit.stat_3850797892|7",
+    "effectsEn": [
+      "+1% to Maximum Lightning Resistance",
+      "20% reduced effect of Shock on you",
+      "5% increased Attack and Cast Speed with Lightning Skills",
+      "12% increased Lightning Damage",
+      "+5 to Evasion Rating per 50 Lightning Damage taken from Hits Recently"
+    ]
   },
   {
     "name": "Moderate Static Affinity",
@@ -310,7 +454,14 @@
       "20% увеличение силы накладываемого вами шока",
       "Враги, на которых вы накладываете шок, ослепляются на 4 секунды"
     ],
-    "stat": "explicit.stat_3850797892|8"
+    "stat": "explicit.stat_3850797892|8",
+    "effectsEn": [
+      "+1% to Maximum Lightning Resistance",
+      "20% reduced effect of Shock on you",
+      "20% increased chance to Shock",
+      "20% increased Magnitude of Shock you inflict",
+      "Enemies you Shock are Blinded for 4 seconds"
+    ]
   },
   {
     "name": "Moderate Charged Affinity",
@@ -323,7 +474,14 @@
       "12% увеличение урона от молнии",
       "+1 к максимуму насыщения молнией"
     ],
-    "stat": "explicit.stat_3850797892|9"
+    "stat": "explicit.stat_3850797892|9",
+    "effectsEn": [
+      "+1% to Maximum Lightning Resistance",
+      "20% reduced effect of Shock on you",
+      "20% increased Elemental Infusion duration",
+      "12% increased Lightning Damage",
+      "+1 to maximum Lightning Infusions"
+    ]
   },
   {
     "name": "Moderate Entropy Affinity",
@@ -336,7 +494,14 @@
       "11% увеличение силы истощения",
       "Накладываемое вами Истощение имеет бесконечную длительность"
     ],
-    "stat": "explicit.stat_3850797892|10"
+    "stat": "explicit.stat_3850797892|10",
+    "effectsEn": [
+      "+1% to Maximum Chaos Resistance",
+      "+13% to Chaos Resistance",
+      "23% increased Decay inflicted",
+      "11% increased Withered Magnitude",
+      "Withered you inflict has infinite Duration"
+    ]
   },
   {
     "name": "Moderate Viscera Affinity",
@@ -349,7 +514,14 @@
       "Наложенное вами кровотечение наносит урон на 12% быстрее",
       "Накладываемое вами на врагов с малым количеством здоровья кровотечение усугубляется"
     ],
-    "stat": "explicit.stat_3850797892|11"
+    "stat": "explicit.stat_3850797892|11",
+    "effectsEn": [
+      "25% chance for Attacks to Maim on Hit against Bleeding Enemies",
+      "12% increased Physical Damage",
+      "12% increased Magnitude of Bleeding you inflict",
+      "Bleeding you inflict deals damage 12% faster",
+      "Bleeding you inflict on Low Life targets is Aggravated"
+    ]
   },
   {
     "name": "Moderate Lancing Affinity",
@@ -362,7 +534,14 @@
       "+3 максимуму накладываемых вами Проколов на врагов",
       "50% к превосходящему шансу извлечь дополнительный Прокол"
     ],
-    "stat": "explicit.stat_3850797892|12"
+    "stat": "explicit.stat_3850797892|12",
+    "effectsEn": [
+      "Maim targets you Extract Impale from for 4 seconds",
+      "12% increased Physical Damage",
+      "12% increased Impale Magnitude",
+      "You can apply +3 Maximum Impales on targets",
+      "50% Surpassing chance to extract an additional Impale"
+    ]
   },
   {
     "name": "Moderate Subdual Affinity",
@@ -375,7 +554,14 @@
       "12% увеличение длительности пригвождения",
       "Критический урон по пригвождённым врагам удачлив — из двух бросков урона выбирается больший"
     ],
-    "stat": "explicit.stat_3850797892|13"
+    "stat": "explicit.stat_3850797892|13",
+    "effectsEn": [
+      "Enemies are Maimed for 4 seconds after becoming Unpinned",
+      "12% increased Physical Damage",
+      "33% increased Pin Buildup",
+      "12% increased Pin Duration",
+      "Damage with Critical Hits against Pinned targets is Lucky"
+    ]
   },
   {
     "name": "Moderate Crushing Affinity",
@@ -388,7 +574,14 @@
       "20% усиление эффекта полностью разрушенной брони",
       "Разрушает 33% брони при наложении сильного оглушения на врага"
     ],
-    "stat": "explicit.stat_3850797892|14"
+    "stat": "explicit.stat_3850797892|14",
+    "effectsEn": [
+      "Break 30% increased Armour",
+      "12% increased Physical Damage",
+      "30% increased Stun Buildup",
+      "20% increased effect of Fully Broken Armour",
+      "Break 33% of Armour on Heavy Stunning an Enemy"
+    ]
   },
   {
     "name": "Moderate Osteomancy Affinity",
@@ -401,7 +594,14 @@
       "+2 к максимуму зарядов Осквернителя",
       "10% шанс получить 1 заряд Осквернителя, когда вы наносите удар по редкому или уникальному врагу умением костей"
     ],
-    "stat": "explicit.stat_3850797892|15"
+    "stat": "explicit.stat_3850797892|15",
+    "effectsEn": [
+      "10% increased Defiler Magnitude",
+      "12% increased Physical Damage",
+      "12% increased Damage with Bone Skills",
+      "+2 to maximum Defiler",
+      "10% chance to gain 1 Defiler when you Hit a Rare or Unique target with a Bone Skill"
+    ]
   },
   {
     "name": "Moderate Root Affinity",
@@ -414,7 +614,14 @@
       "Растения с 12% шансом могут мгновенно разрастись",
       "Физический урон умениями растений пригвождает"
     ],
-    "stat": "explicit.stat_3850797892|16"
+    "stat": "explicit.stat_3850797892|16",
+    "effectsEn": [
+      "12% increased Skill Effect Duration for Plant Skills",
+      "12% increased Physical Damage",
+      "12% increased Damage with Plant Skills",
+      "Plants have a 12% chance to immediately Overgrow",
+      "Physical Damage with Plant Skills is Pinning"
+    ]
   },
   {
     "name": "Moderate Leadership Affinity",
@@ -427,7 +634,14 @@
       "Приспешники имеют +11% к сопротивлению хаосу",
       "12% увеличение эффективности удержания ресурсов умениями приспешников"
     ],
-    "stat": "explicit.stat_3850797892|17"
+    "stat": "explicit.stat_3850797892|17",
+    "effectsEn": [
+      "Minions have 12% increased maximum Life",
+      "Minions have 15% additional Physical Damage Reduction",
+      "Minions Regenerate 1% of maximum Life per second",
+      "Minions have +11% to Chaos Resistance",
+      "12% increased Reservation Efficiency of Minion Skills"
+    ]
   },
   {
     "name": "Moderate Horde Affinity",
@@ -440,7 +654,14 @@
       "Приспешники имеют 20% увеличение урона",
       "+2 к лимиту приспешников, призываемых умениями временных приспешников"
     ],
-    "stat": "explicit.stat_3850797892|18"
+    "stat": "explicit.stat_3850797892|18",
+    "effectsEn": [
+      "20% increased Minion Duration",
+      "Minions have 12% increased Movement Speed",
+      "Temporary Minion Skills have +1 to Limit of Minions summoned",
+      "Minions deal 20% increased Damage",
+      "Temporary Minion Skills have +2 to Limit of Minions summoned"
+    ]
   },
   {
     "name": "Moderate Bond Affinity",
@@ -453,7 +674,14 @@
       "18% увеличение эффективности удержания ресурсов умениями компаньонов",
       "Восстанавливает 15% от вашего максимума здоровья за 4 секунды при возрождении компаньона"
     ],
-    "stat": "explicit.stat_3850797892|19"
+    "stat": "explicit.stat_3850797892|19",
+    "effectsEn": [
+      "Companions have 5% increased Movement Speed",
+      "Companions have +22% to all Elemental Resistances",
+      "Companions have 30% increased maximum Life",
+      "18% increased Reservation Efficiency of Companion Skills",
+      "Recover 15% of your maximum Life over 4 seconds when a Companion Revives"
+    ]
   },
   {
     "name": "Moderate Adjuration Affinity",
@@ -466,7 +694,14 @@
       "Приспешники наносят увеличенный на 12% урон умениями-приказами",
       "+1 к максимуму зарядов Кукловода"
     ],
-    "stat": "explicit.stat_3850797892|20"
+    "stat": "explicit.stat_3850797892|20",
+    "effectsEn": [
+      "Minions deal 20% increased Damage with Command Skills",
+      "20% increased Duration of each Puppet Master stack",
+      "35% Surpassing Chance to gain a Puppet Master stack whenever you use a Command Skill",
+      "Minions deal 12% increased Damage with Command Skills",
+      "+1 maximum stacks of Puppet Master"
+    ]
   },
   {
     "name": "Moderate Vitae Affinity",
@@ -479,7 +714,14 @@
       "25% повышение скорости регенерации здоровья",
       "Вы считаетесь имеющим полное здоровье, пока у вас малое количество здоровья"
     ],
-    "stat": "explicit.stat_3850797892|21"
+    "stat": "explicit.stat_3850797892|21",
+    "effectsEn": [
+      "Regenerate 0.5% of maximum Life per second",
+      "4% increased maximum Life",
+      "10% of Damage taken Recouped as Life",
+      "25% increased Life Regeneration rate",
+      "You count as on Full Life while you are on Low Life"
+    ]
   },
   {
     "name": "Moderate Thirst Affinity",
@@ -492,7 +734,14 @@
       "25% повышение скорости регенерации здоровья",
       "Флаконы здоровья получают зарядов в секунду: 1"
     ],
-    "stat": "explicit.stat_3850797892|22"
+    "stat": "explicit.stat_3850797892|22",
+    "effectsEn": [
+      "20% increased Life Recovery from Flasks",
+      "4% increased maximum Life",
+      "33% increased Life Flask Charges gained",
+      "25% increased Life Regeneration rate",
+      "Life Flasks gain 1 charges per Second"
+    ]
   },
   {
     "name": "Moderate Hunger Affinity",
@@ -505,7 +754,14 @@
       "Увеличенный на 30% урон при похищении здоровья",
       "Здоровье похищается на 12% быстрее"
     ],
-    "stat": "explicit.stat_3850797892|23"
+    "stat": "explicit.stat_3850797892|23",
+    "effectsEn": [
+      "33% increased amount of Life Leeched",
+      "4% increased maximum Life",
+      "Recover 2% of maximum Life on Kill",
+      "30% increased Damage while Leeching Life",
+      "Leech Life 12% faster"
+    ]
   },
   {
     "name": "Moderate Sanguimancy Affinity",
@@ -518,7 +774,14 @@
       "25% повышение скорости регенерации здоровья",
       "20% увеличение эффективности расхода здоровья"
     ],
-    "stat": "explicit.stat_3850797892|24"
+    "stat": "explicit.stat_3850797892|24",
+    "effectsEn": [
+      "25% of Spell Mana Cost Converted to Life Cost",
+      "4% increased maximum Life",
+      "10% of Damage taken Recouped as Life",
+      "25% increased Life Regeneration rate",
+      "20% increased Life Cost Efficiency"
+    ]
   },
   {
     "name": "Moderate Anima Affinity",
@@ -531,7 +794,14 @@
       "8% повышение скорости восстановления маны",
       "Вы считаетесь имеющим полную ману, пока у вас малое количество маны"
     ],
-    "stat": "explicit.stat_3850797892|25"
+    "stat": "explicit.stat_3850797892|25",
+    "effectsEn": [
+      "12% increased Mana Cost Efficiency",
+      "4% increased maximum Mana",
+      "8% of Damage is taken from Mana before Life",
+      "8% increased Mana Recovery rate",
+      "You count as on Full Mana while you are on Low Mana"
+    ]
   },
   {
     "name": "Moderate Welling Affinity",
@@ -544,7 +814,14 @@
       "30% повышение скорости регенерации маны",
       "Флаконы маны получают зарядов в секунду: 1"
     ],
-    "stat": "explicit.stat_3850797892|26"
+    "stat": "explicit.stat_3850797892|26",
+    "effectsEn": [
+      "20% increased Mana Recovery from Flasks",
+      "4% increased maximum Mana",
+      "33% increased Mana Flask Charges gained",
+      "30% increased Mana Regeneration Rate",
+      "Mana Flasks gain 1 charges per Second"
+    ]
   },
   {
     "name": "Moderate Satiety Affinity",
@@ -557,7 +834,14 @@
       "Увеличенный на 30% урон при похищении маны",
       "Похищает ману на 12% быстрее"
     ],
-    "stat": "explicit.stat_3850797892|27"
+    "stat": "explicit.stat_3850797892|27",
+    "effectsEn": [
+      "33% increased amount of Mana Leeched",
+      "4% increased maximum Mana",
+      "Recover 2% of maximum Mana on Kill",
+      "30% increased Damage while Leeching Mana",
+      "Leech Mana 12% faster"
+    ]
   },
   {
     "name": "Moderate Resilience Affinity",
@@ -570,7 +854,14 @@
       "30% увеличение брони от надетого нательного доспеха",
       "Защищает с 150% брони при малом количестве здоровья"
     ],
-    "stat": "explicit.stat_3850797892|28"
+    "stat": "explicit.stat_3850797892|28",
+    "effectsEn": [
+      "+12% of Armour also applies to Elemental Damage",
+      "16% increased Armour",
+      "30% increased Stun Threshold",
+      "30% increased Armour from Equipped Body Armour",
+      "Defend with 150% of Armour while on Low Life"
+    ]
   },
   {
     "name": "Moderate Elusion Affinity",
@@ -583,7 +874,14 @@
       "30% увеличение уклонения от вашего нательного доспеха",
       "Восстанавливает 2% от суммарного уклонения на вашем снаряжении в виде здоровья за 4 секунды, когда вы отклоняете удар"
     ],
-    "stat": "explicit.stat_3850797892|29"
+    "stat": "explicit.stat_3850797892|29",
+    "effectsEn": [
+      "Gain Deflection Rating equal to 16% of Evasion Rating",
+      "16% increased Evasion Rating",
+      "Prevent +1% of Damage from Deflected Hits",
+      "30% increased Evasion Rating from Equipped Body Armour",
+      "Recover 2% of the total Evasion Rating on your Equipped Items as Life over 4 seconds when you Deflect a Hit"
+    ]
   },
   {
     "name": "Moderate Aegis Affinity",
@@ -596,7 +894,14 @@
       "Добавляет 20% от максимума энергетического щита к вашему порогу оглушения",
       "10% получаемого физического урона восполняется в виде энергетического щита"
     ],
-    "stat": "explicit.stat_3850797892|30"
+    "stat": "explicit.stat_3850797892|30",
+    "effectsEn": [
+      "12% faster start of Energy Shield Recharge",
+      "16% increased maximum Energy Shield",
+      "Add 20% of maximum Energy Shield to your Ailment Threshold",
+      "Add 20% of maximum Energy Shield to your Stun Threshold",
+      "10% of Physical Damage taken Recouped as Energy Shield"
+    ]
   },
   {
     "name": "Moderate Initiative Affinity",
@@ -609,7 +914,14 @@
       "15% увеличение бонуса к критическому урону",
       "Открывающие удары имеют +2% к шансу критического удара"
     ],
-    "stat": "explicit.stat_3850797892|31"
+    "stat": "explicit.stat_3850797892|31",
+    "effectsEn": [
+      "Opening Blows have 15% increased Critical Damage Bonus",
+      "Hits against you have 20% reduced Critical Damage Bonus",
+      "Opening Blows have 12% increased Critical Hit Chance",
+      "15% increased Critical Damage Bonus",
+      "Opening Blows have +2% to Critical Hit Chance"
+    ]
   },
   {
     "name": "Moderate Marksman Affinity",
@@ -622,7 +934,14 @@
       "+1% к шансу критического удара по помеченым врагам",
       "Ваши помеченые цели получают увеличенный на 7% урон от критических ударов"
     ],
-    "stat": "explicit.stat_3850797892|32"
+    "stat": "explicit.stat_3850797892|32",
+    "effectsEn": [
+      "15% increased Effect of your Mark Skills",
+      "Hits against you have 20% reduced Critical Damage Bonus",
+      "15% increased Critical Damage Bonus",
+      "+1% to Critical Hit Chance against Marked enemies",
+      "Your Marked targets take 7% increased Damage from Critical Hits"
+    ]
   },
   {
     "name": "Moderate Reaper Affinity",
@@ -635,7 +954,14 @@
       "12% увеличение порога Добивания",
       "1% увеличение бонуса критического урона за каждые 5% порога добивания"
     ],
-    "stat": "explicit.stat_3850797892|33"
+    "stat": "explicit.stat_3850797892|33",
+    "effectsEn": [
+      "15% increased Critical Damage Bonus if you have Culled an Enemy Recently",
+      "Hits against you have 20% reduced Critical Damage Bonus",
+      "15% increased Critical Hit Chance if you have Culled an Enemy Recently",
+      "12% increased Culling Strike Threshold",
+      "1% increased Critical Damage Bonus per 5% increased Culling Strike Threshold"
+    ]
   },
   {
     "name": "Moderate Skulking Affinity",
@@ -648,7 +974,14 @@
       "12% увеличение бонуса к критическому урону",
       "+2% к шансу критического удара умениями засады"
     ],
-    "stat": "explicit.stat_3850797892|34"
+    "stat": "explicit.stat_3850797892|34",
+    "effectsEn": [
+      "15% increased Critical Damage Bonus with Ambushing Skills",
+      "Hits against you have 20% reduced Critical Damage Bonus",
+      "15% increased Critical Hit chance with Ambushing Skills",
+      "12% increased Critical Damage Bonus",
+      "+2% to Critical Hit chance with Ambushing Skills"
+    ]
   },
   {
     "name": "Moderate Agility Affinity",
@@ -661,7 +994,14 @@
       "8% повышение скорости передвижения во время бега",
       "Вы не можете получить сильное оглушение во время спринта, если недавно вы получали удар"
     ],
-    "stat": "explicit.stat_3850797892|35"
+    "stat": "explicit.stat_3850797892|35",
+    "effectsEn": [
+      "3% increased Movement Speed",
+      "Buffs on you expire 5% slower",
+      "Remove a random Ailment when you start Sprinting",
+      "8% increased Movement Speed while Sprinting",
+      "Cannot be Heavy Stunned while Sprinting if you've been Hit Recently"
+    ]
   },
   {
     "name": "Moderate Tumble Affinity",
@@ -674,7 +1014,14 @@
       "+1 м к дистанции кувырка, если недавно вы не совершали кувырок",
       "Во время кувырка на вашу скорость не влияют замедления"
     ],
-    "stat": "explicit.stat_3850797892|36"
+    "stat": "explicit.stat_3850797892|36",
+    "effectsEn": [
+      "3% increased Movement Speed",
+      "12% faster Dodge Roll if you haven't Dodge Rolled Recently",
+      "Remove a random Ailment when you Dodge Roll if you haven't Dodge Rolled Recently",
+      "+1 metre to Dodge Roll distance if you haven't Dodge Rolled Recently",
+      "Your speed is unaffected by Slows while Dodge Rolling"
+    ]
   },
   {
     "name": "Moderate Alacrity Affinity",
@@ -687,7 +1034,14 @@
       "5% повышение скорости перезарядки умений за каждое недавно используемое вами отдельное умение с перезарядкой",
       "10% увеличение урона от ударов за каждое отдельное умение на перезарядке"
     ],
-    "stat": "explicit.stat_3850797892|37"
+    "stat": "explicit.stat_3850797892|37",
+    "effectsEn": [
+      "3% increased Movement Speed",
+      "10% reduced Slowing Potency of Debuffs on You",
+      "10% increased Cooldown Recovery Rate",
+      "5% increased Cooldown Recovery Rate per different Skill with a Cooldown you've used Recently",
+      "10% increased Damage with Hits per different Skill on Cooldown"
+    ]
   },
   {
     "name": "Moderate Influence Affinity",
@@ -700,7 +1054,14 @@
       "16% увеличение области действия присутствия",
       "Союзники в вашем присутствии получают +12% к сопротивлению всем стихиям"
     ],
-    "stat": "explicit.stat_3850797892|38"
+    "stat": "explicit.stat_3850797892|38",
+    "effectsEn": [
+      "6% increased Reservation Efficiency of Aura Skills",
+      "Aura Skills have 12% increased Magnitudes",
+      "Allies in your Presence have +11% to Chaos Resistance",
+      "16% increased Presence Area of Effect",
+      "Allies in your Presence have +12% to all Elemental Resistances"
+    ]
   },
   {
     "name": "Moderate Vigour Affinity",
@@ -713,7 +1074,14 @@
       "16% увеличение области действия присутствия",
       "Союзники в вашем присутствии регенерируют 1% от их максимума здоровья в секунду"
     ],
-    "stat": "explicit.stat_3850797892|39"
+    "stat": "explicit.stat_3850797892|39",
+    "effectsEn": [
+      "6% increased Reservation Efficiency of Aura Skills",
+      "Aura Skills have 12% increased Magnitudes",
+      "Regenerate 1% of maximum Life per second while an Ally is in your Presence",
+      "16% increased Presence Area of Effect",
+      "Allies in your Presence Regenerate 1% of their Maximum Life per second"
+    ]
   },
   {
     "name": "Moderate Morale Affinity",
@@ -726,7 +1094,14 @@
       "16% увеличение области действия присутствия",
       "Союзники в вашем присутствии имеют 50% повышение скорости регенерации маны"
     ],
-    "stat": "explicit.stat_3850797892|40"
+    "stat": "explicit.stat_3850797892|40",
+    "effectsEn": [
+      "6% increased Reservation Efficiency of Aura Skills",
+      "Aura Skills have 12% increased Magnitudes",
+      "50% increased Mana Regeneration Rate while an Ally is in your Presence",
+      "16% increased Presence Area of Effect",
+      "Allies in your Presence have 50% increased Mana Regeneration Rate"
+    ]
   },
   {
     "name": "Moderate Enhancement Affinity",
@@ -739,7 +1114,14 @@
       "+0.2 м к дальности ударов ближнего боя",
       "Удары наносят урон по площади"
     ],
-    "stat": "explicit.stat_3850797892|41"
+    "stat": "explicit.stat_3850797892|41",
+    "effectsEn": [
+      "14% increased Attack Damage",
+      "+0.1 metres to Melee Strike Range",
+      "4% increased Attack Speed",
+      "+0.2 metres to Melee Strike Range",
+      "Strikes deal Splash Damage"
+    ]
   },
   {
     "name": "Moderate Bastion Affinity",
@@ -752,7 +1134,14 @@
       "+1% к максимуму шанса блока",
       "30% увеличение урона атаками, если недавно вы блокировали удар блокирующим умением"
     ],
-    "stat": "explicit.stat_3850797892|42"
+    "stat": "explicit.stat_3850797892|42",
+    "effectsEn": [
+      "15% increased Block chance",
+      "Your Heavy Stun buildup empties 25% faster",
+      "4% increased Attack Speed",
+      "+1% to maximum Block chance",
+      "30% increased Attack Damage if you've Blocked a Hit with a Blocking Skill Recently"
+    ]
   },
   {
     "name": "Moderate Berserk Affinity",
@@ -765,7 +1154,14 @@
       "+3 к максимуму свирепости",
       "6% повышение скорости умений при максимуме свирепости"
     ],
-    "stat": "explicit.stat_3850797892|43"
+    "stat": "explicit.stat_3850797892|43",
+    "effectsEn": [
+      "Gain 5 Rage when Hit by an Enemy",
+      "Gain 2 Rage on Hit",
+      "6% chance that if you would gain Rage on Hit, you instead gain up to your maximum Rage",
+      "+3 to Maximum Rage",
+      "6% increased Skill Speed while at maximum Rage"
+    ]
   },
   {
     "name": "Moderate Flow Affinity",
@@ -778,7 +1174,14 @@
       "Умения наносят увеличенный на 4% урон за каждое потраченное комбо",
       "Восстанавливает 1% от максимума здоровья за 4 секунды за каждое потраченное для использования этого умения комбо"
     ],
-    "stat": "explicit.stat_3850797892|44"
+    "stat": "explicit.stat_3850797892|44",
+    "effectsEn": [
+      "Skills lose Combo 20% slower",
+      "20% Chance to build an additional Combo on Hit",
+      "4% increased Attack Speed",
+      "Skills deal 4% increased Damage per Combo consumed",
+      "Recover 1% of maximum Life over 4 seconds per Combo expended for skill use"
+    ]
   },
   {
     "name": "Moderate Boast Affinity",
@@ -791,7 +1194,14 @@
       "20% увеличение области действия боевых кличей",
       "Улучшенные атаки наносят 8% от урона в виде дополнительного физического урона"
     ],
-    "stat": "explicit.stat_3850797892|45"
+    "stat": "explicit.stat_3850797892|45",
+    "effectsEn": [
+      "Empowered Attacks deal 20% increased Damage",
+      "12% increased total Power counted by Warcries",
+      "Warcries Empower 1 additional Attacks",
+      "Warcry Skills have 20% increased Area of Effect",
+      "Empowered Attacks Gain 8% of Damage as Extra Physical Damage"
+    ]
   },
   {
     "name": "Moderate Monument Affinity",
@@ -804,7 +1214,14 @@
       "12% увеличение урона атаками, пока у вас есть тотем",
       "+1 к максимальному количеству призванных тотемов, использующих атаки"
     ],
-    "stat": "explicit.stat_3850797892|46"
+    "stat": "explicit.stat_3850797892|46",
+    "effectsEn": [
+      "12% increased Cost Efficiency of Attacks",
+      "Attacks used by Totems have 6% increased Attack Speed",
+      "6% increased Attack Speed while you have a Totem",
+      "12% increased Attack Damage while you have a Totem",
+      "+1 to maximum number of Summoned Totems which use Attacks"
+    ]
   },
   {
     "name": "Moderate Siege Affinity",
@@ -817,7 +1234,14 @@
       "12% увеличение урона от чар по области",
       "30% увеличение области действия чар, если недавно вы не сотворяли чары"
     ],
-    "stat": "explicit.stat_3850797892|47"
+    "stat": "explicit.stat_3850797892|47",
+    "effectsEn": [
+      "Spell Skills have 12% increased Area of Effect",
+      "4% increased Cast Speed",
+      "Area Skills have 20% chance to Knock Enemies Back on Hit",
+      "12% increased Spell Area Damage",
+      "Spells have 30% increased Area of Effect if you haven't Cast a Spell Recently"
+    ]
   },
   {
     "name": "Moderate Slinger Affinity",
@@ -830,7 +1254,14 @@
       "12% увеличение урона от чар",
       "Снаряды чар наносят удар по цепи +1 раз(-а)"
     ],
-    "stat": "explicit.stat_3850797892|48"
+    "stat": "explicit.stat_3850797892|48",
+    "effectsEn": [
+      "15% increased Projectile Speed for Spell Skills",
+      "4% increased Cast Speed",
+      "15% chance for Spell Skills to fire 2 additional Projectiles",
+      "12% increased Spell Damage",
+      "Projectiles from Spells Chain +1 times"
+    ]
   },
   {
     "name": "Moderate Idolatry Affinity",
@@ -843,7 +1274,14 @@
       "12% увеличение урона от чар, пока у вас есть тотем",
       "+1 к максимальному количеству призванных тотемов, сотворяющих чары"
     ],
-    "stat": "explicit.stat_3850797892|49"
+    "stat": "explicit.stat_3850797892|49",
+    "effectsEn": [
+      "12% increased Cost Efficiency of Spells",
+      "Spells Cast by Totems have 6% increased Cast Speed",
+      "6% increased Cast Speed while you have a Totem",
+      "12% increased Spell Damage while you have a Totem",
+      "+1 to maximum number of Summoned Totems which cast Spells"
+    ]
   },
   {
     "name": "Moderate Principle Affinity",
@@ -856,7 +1294,14 @@
       "Вызываемые чары наносят увеличенный на 12% урон",
       "20% увеличение максимума энергии вызываемых умений"
     ],
-    "stat": "explicit.stat_3850797892|50"
+    "stat": "explicit.stat_3850797892|50",
+    "effectsEn": [
+      "Meta Skills gain 12% increased Energy",
+      "Invocation Spells have 12% increased Critical Damage Bonus",
+      "Invocated Spells have 20% chance to consume half as much Energy",
+      "Invocated Spells deal 12% increased Damage",
+      "Invocated skills have 20% increased Maximum Energy"
+    ]
   },
   {
     "name": "Moderate Dispersion Affinity",
@@ -869,7 +1314,14 @@
       "16% увеличение порога стихийных состояний",
       "5% получаемого урона от холода и молнии становится уроном от огня"
     ],
-    "stat": "explicit.stat_3850797892|51"
+    "stat": "explicit.stat_3850797892|51",
+    "effectsEn": [
+      "+15% to Fire Resistance",
+      "+1% to Maximum Fire Resistance",
+      "30% reduced Magnitude of Ignite on you",
+      "16% increased Elemental Ailment Threshold",
+      "5% of Cold and Lightning Damage taken as Fire"
+    ]
   },
   {
     "name": "Moderate Insulation Affinity",
@@ -882,7 +1334,14 @@
       "16% увеличение порога стихийных состояний",
       "5% получаемого урона от огня и молнии становится уроном от огня"
     ],
-    "stat": "explicit.stat_3850797892|52"
+    "stat": "explicit.stat_3850797892|52",
+    "effectsEn": [
+      "+15% to Cold Resistance",
+      "+1% to Maximum Cold Resistance",
+      "30% reduced Effect of Chill on you",
+      "16% increased Elemental Ailment Threshold",
+      "5% of Fire and Lightning Damage taken as Cold"
+    ]
   },
   {
     "name": "Moderate Conduction Affinity",
@@ -895,7 +1354,14 @@
       "16% увеличение порога стихийных состояний",
       "5% получаемого урона от огня и холода становится уроном от молнии"
     ],
-    "stat": "explicit.stat_3850797892|53"
+    "stat": "explicit.stat_3850797892|53",
+    "effectsEn": [
+      "+15% to Lightning Resistance",
+      "+1% to Maximum Lightning Resistance",
+      "30% reduced effect of Shock on you",
+      "16% increased Elemental Ailment Threshold",
+      "5% of Fire and Cold Damage taken as Lightning"
+    ]
   },
   {
     "name": "Moderate Order Affinity",
@@ -908,7 +1374,14 @@
       "16% увеличение порога стихийных состояний",
       "5% получаемого урона хаосом от ударов становится уроном от случайной стихии"
     ],
-    "stat": "explicit.stat_3850797892|54"
+    "stat": "explicit.stat_3850797892|54",
+    "effectsEn": [
+      "+13% to Chaos Resistance",
+      "+1% to Maximum Chaos Resistance",
+      "30% reduced effect of Withered on you",
+      "16% increased Elemental Ailment Threshold",
+      "5% of Chaos Damage from Hits taken as Damage of a random Element"
+    ]
   },
   {
     "name": "Moderate Virulence Affinity",
@@ -921,7 +1394,14 @@
       "12% уменьшение длительности состояний на вас",
       "На цели одновременно может действовать +1 ваших ядов"
     ],
-    "stat": "explicit.stat_3850797892|55"
+    "stat": "explicit.stat_3850797892|55",
+    "effectsEn": [
+      "20% chance to Poison on Hit",
+      "12% increased Poison Duration",
+      "8% increased Magnitude of Poison you inflict",
+      "12% reduced duration of Ailments on you",
+      "Targets can be affected by +1 of your Poisons at the same time"
+    ]
   },
   {
     "name": "Moderate Anemia Affinity",
@@ -934,7 +1414,14 @@
       "12% уменьшение длительности состояний на вас",
       "20% шанс усугубить кровотечение на врагах, по которым вы наносите удар атаками"
     ],
-    "stat": "explicit.stat_3850797892|56"
+    "stat": "explicit.stat_3850797892|56",
+    "effectsEn": [
+      "Bleeding you inflict deals damage 8% faster",
+      "12% increased Bleeding Duration",
+      "8% increased Magnitude of Bleeding you inflict",
+      "12% reduced duration of Ailments on you",
+      "20% chance to Aggravate Bleeding on targets you Hit with Attacks"
+    ]
   },
   {
     "name": "Moderate Bewitchment Affinity",
@@ -947,7 +1434,14 @@
       "12% увеличение силы проклятий",
       "Вы можете наложить дополнительное проклятие"
     ],
-    "stat": "explicit.stat_3850797892|57"
+    "stat": "explicit.stat_3850797892|57",
+    "effectsEn": [
+      "12% increased Mana Cost Efficiency of Curses",
+      "Curse Skills have 12% increased Cast Speed",
+      "Enemies you Curse have -5% to all Resistances",
+      "12% increased Curse Magnitudes",
+      "You can apply an additional Curse"
+    ]
   },
   {
     "name": "Moderate Ruination Affinity",
@@ -960,7 +1454,14 @@
       "12% увеличение силы проклятий",
       "Восстанавливает 1% от вашего максимума маны в секунду, если недавно вы накладывали проклятие"
     ],
-    "stat": "explicit.stat_3850797892|58"
+    "stat": "explicit.stat_3850797892|58",
+    "effectsEn": [
+      "15% faster Curse Activation",
+      "Curse Skills have 12% increased Cast Speed",
+      "20% less Curse Duration",
+      "12% increased Curse Magnitudes",
+      "Recover 1% of your maximum Mana per second if you inflicted a Curse Recently"
+    ]
   },
   {
     "name": "Moderate Liturgy Affinity",
@@ -973,7 +1474,14 @@
       "12% увеличение силы проклятий",
       "На вас действует Колдовской выброс, пока вы находитесь на проклятой земле"
     ],
-    "stat": "explicit.stat_3850797892|59"
+    "stat": "explicit.stat_3850797892|59",
+    "effectsEn": [
+      "12% increased Mana Cost Efficiency of Curses",
+      "12% increased Area of Effect of Curses",
+      "Curse Skills have +1 to Limit",
+      "12% increased Curse Magnitudes",
+      "You have Arcane Surge while on Cursed Ground"
+    ]
   },
   {
     "name": "Greater Molten Affinity",
@@ -988,7 +1496,16 @@
       "Умения огня покрывают врагов пеплом на 4 секунд(-ы) при нанесении удара",
       "+1 к уровню всех камней умений огня"
     ],
-    "stat": "explicit.stat_2541588780|1"
+    "stat": "explicit.stat_2541588780|1",
+    "effectsEn": [
+      "+20% to Fire Resistance",
+      "33% reduced Magnitude of Ignite on you",
+      "+1% to Maximum Fire Resistance",
+      "Gain 10% of Damage as Extra Fire Damage",
+      "Hits Ignore enemy Fire Resistance",
+      "Fire Skills Cover Enemies in Ash for 4 seconds on Hit",
+      "+1 to Level of all Fire Skills"
+    ]
   },
   {
     "name": "Greater Glacial Affinity",
@@ -1003,7 +1520,16 @@
       "Замороженные вами враги получают увеличенный на 12% урон",
       "+1 к уровню всех камней умений холода"
     ],
-    "stat": "explicit.stat_2541588780|2"
+    "stat": "explicit.stat_2541588780|2",
+    "effectsEn": [
+      "+20% to Cold Resistance",
+      "33% reduced Freeze Duration on you",
+      "+1% to Maximum Cold Resistance",
+      "Gain 10% of Damage as Extra Cold Damage",
+      "Hits Ignore enemy Cold Resistance",
+      "Enemies Frozen by you take 12% increased Damage",
+      "+1 to Level of all Cold Skills"
+    ]
   },
   {
     "name": "Greater Fulmination Affinity",
@@ -1018,7 +1544,16 @@
       "Урон от молнии по наэлектризованным врагам удачлив",
       "+1 к уровню всех камней умений молнии"
     ],
-    "stat": "explicit.stat_2541588780|3"
+    "stat": "explicit.stat_2541588780|3",
+    "effectsEn": [
+      "+20% to Lightning Resistance",
+      "33% reduced effect of Shock on you",
+      "+1% to Maximum Lightning Resistance",
+      "Gain 10% of Damage as Extra Lightning Damage",
+      "Hits Ignore enemy Lightning Resistance",
+      "Lightning Damage is Lucky against Electrocuted targets",
+      "+1 to Level of all Lightning Skills"
+    ]
   },
   {
     "name": "Greater Entropy Affinity",
@@ -1033,7 +1568,16 @@
       "Сопротивление хаосу у врагов в вашем присутствии равно 0",
       "+1 к уровню всех камней умений хаоса"
     ],
-    "stat": "explicit.stat_2541588780|4"
+    "stat": "explicit.stat_2541588780|4",
+    "effectsEn": [
+      "11% increased Withered Magnitude",
+      "+17% to Chaos Resistance",
+      "+1% to Maximum Chaos Resistance",
+      "Gain 11% of Damage as Extra Chaos Damage",
+      "37% increased Decay inflicted",
+      "Chaos Resistance of Enemies in your Presence is 0",
+      "+1 to Level of all Chaos Skills"
+    ]
   },
   {
     "name": "Greater Impact Affinity",
@@ -1048,7 +1592,16 @@
       "30% увеличение порога оглушения",
       "+1 к уровню всех физических камней умений"
     ],
-    "stat": "explicit.stat_2541588780|5"
+    "stat": "explicit.stat_2541588780|5",
+    "effectsEn": [
+      "50% reduced Duration of Bleeding on You",
+      "40% increased Stun Buildup",
+      "20% increased Physical Damage",
+      "Gain 10% of Damage as Extra Physical Damage",
+      "Hits have 20% chance to ignore Enemy Monster Physical Damage Reduction",
+      "30% increased Stun Threshold",
+      "+1 to Level of all Physical Skills"
+    ]
   },
   {
     "name": "Greater Leadership Affinity",
@@ -1063,7 +1616,16 @@
       "6% увеличение эффективности удержания ресурсов умениями приспешников",
       "На ваших приспешников действует Гигантизм"
     ],
-    "stat": "explicit.stat_2541588780|6"
+    "stat": "explicit.stat_2541588780|6",
+    "effectsEn": [
+      "Minions have +20% to all Elemental Resistances",
+      "Minions have 16% increased maximum Life",
+      "Minions deal 18% increased Damage",
+      "Minions Revive 12% faster",
+      "Minions don't die until 4 seconds after their Life is reduced to 0",
+      "6% increased Reservation Efficiency of Minion Skills",
+      "Your Minions are Gigantic"
+    ]
   },
   {
     "name": "Greater Vitae Affinity",
@@ -1078,7 +1640,16 @@
       "2% шанс восстановить все здоровье при убийстве врага",
       "Восстанавливает 100% от вашего максимума здоровья при достижении малого количества здоровья, но не чаще одного раза каждые 30 секунд"
     ],
-    "stat": "explicit.stat_2541588780|7"
+    "stat": "explicit.stat_2541588780|7",
+    "effectsEn": [
+      "+60 to maximum Life",
+      "12% of Damage taken Recouped as Life",
+      "Regenerate 1% of maximum Life per second",
+      "3% increased Life Recovery rate per 5% missing Unreserved Life",
+      "6% increased maximum Life",
+      "2% chance to Recover all Life when you Kill an Enemy",
+      "Recover 100% of your maximum Life on reaching Low Life, no more than once every 30 seconds"
+    ]
   },
   {
     "name": "Greater Anima Affinity",
@@ -1093,7 +1664,16 @@
       "20% повышение скорости восстановления маны",
       "Дарует Колдовской всплеск на 8 секунд после расхода суммарно 100% от вашего максимума маны"
     ],
-    "stat": "explicit.stat_2541588780|8"
+    "stat": "explicit.stat_2541588780|8",
+    "effectsEn": [
+      "+60 to maximum Mana",
+      "20% of Damage taken Recouped as Mana",
+      "12% of Damage is taken from Mana before Life",
+      "3% increased Mana Regeneration Rate per 10% missing Mana",
+      "6% increased maximum Mana",
+      "20% increased Mana Recovery rate",
+      "Gain Arcane Surge for 8 seconds after spending a total of 100% of your maximum Mana"
+    ]
   },
   {
     "name": "Greater Resilience Affinity",
@@ -1108,7 +1688,16 @@
       "50% увеличение брони от надетого нательного доспеха",
       "Получает 6% от суммарного значения брони на вашем снаряжении в виде обороны на 8 секунд каждые 8 секунд"
     ],
-    "stat": "explicit.stat_2541588780|9"
+    "stat": "explicit.stat_2541588780|9",
+    "effectsEn": [
+      "+20% of Armour also applies to Chaos Damage",
+      "+200 to Armour",
+      "Ignore all Movement Penalties from Armour",
+      "+300 to Stun Threshold",
+      "20% of Armour also applies to Elemental Damage for each of your Elemental Resistances which is below 50%",
+      "50% increased Armour from Equipped Body Armour",
+      "Gain 6% of the total Armour on your Equipped Items as Guard for 8 seconds every 8 seconds"
+    ]
   },
   {
     "name": "Greater Elusion Affinity",
@@ -1123,7 +1712,16 @@
       "50% увеличение уклонения от вашего нательного доспеха",
       "+400 к уклонению, если недавно вы отклоняли удар"
     ],
-    "stat": "explicit.stat_2541588780|10"
+    "stat": "explicit.stat_2541588780|10",
+    "effectsEn": [
+      "30% increased Blind Effect",
+      "+200 to Evasion Rating",
+      "10% increased Deflection Rating",
+      "Prevent +2% of Damage from Deflected Hits",
+      "5% increased Movement Speed if all Equipped Armour Items grant Evasion Rating",
+      "50% increased Evasion Rating from Equipped Body Armour",
+      "+400 to Evasion Rating if you've Deflected a Hit Recently"
+    ]
   },
   {
     "name": "Greater Aegis Affinity",
@@ -1138,7 +1736,16 @@
       "70% увеличение энергетического щита от надетого нательного доспеха",
       "3% повышение скорости перезарядки энергетического щита за каждые 5% недостающего энергетического щита"
     ],
-    "stat": "explicit.stat_2541588780|11"
+    "stat": "explicit.stat_2541588780|11",
+    "effectsEn": [
+      "15% of Elemental Damage taken Recouped as Energy Shield",
+      "+100 to maximum Energy Shield",
+      "20% increased Energy Shield Recharge Rate",
+      "16% faster start of Energy Shield Recharge",
+      "-0.3 seconds to Energy Shield Recharge delay if all Equipped Armour Items grant Energy Shield",
+      "70% increased Energy Shield from Equipped Body Armour",
+      "3% increased Energy Shield Recharge Rate per 5% missing Energy Shield"
+    ]
   },
   {
     "name": "Greater Menace Affinity",
@@ -1153,7 +1760,16 @@
       "+2% к шансу критического удара",
       "Ваши критические удары добивают врагов"
     ],
-    "stat": "explicit.stat_2541588780|12"
+    "stat": "explicit.stat_2541588780|12",
+    "effectsEn": [
+      "Hits against you have 25% reduced Critical Damage Bonus",
+      "12% increased Critical Hit Chance",
+      "20% increased Accuracy Rating",
+      "12% increased Critical Damage Bonus",
+      "1% increased Critical Damage Bonus per 333 Accuracy Rating",
+      "+2% to Critical Hit Chance",
+      "Critical Strikes have Culling Strike"
+    ]
   },
   {
     "name": "Greater Agility Affinity",
@@ -1168,7 +1784,16 @@
       "6% повышение скорости умений",
       "Когда вы прекращаете бег, дарует Боевой раж на 4 секунды, если вы бежали в течение как минимум 4 секунд"
     ],
-    "stat": "explicit.stat_2541588780|13"
+    "stat": "explicit.stat_2541588780|13",
+    "effectsEn": [
+      "15% reduced Slowing Potency of Debuffs on You",
+      "Debuffs on you expire 20% faster",
+      "4% increased Movement Speed",
+      "Buffs on you expire 10% slower",
+      "Ignore all Movement Penalties from Armour",
+      "6% increased Skill Speed",
+      "When you stop Sprinting, gain Onslaught for 4 seconds if you were Sprinting for at least 4 seconds"
+    ]
   },
   {
     "name": "Greater Influence Affinity",
@@ -1183,7 +1808,16 @@
       "16% увеличение силы умений аур",
       "+1 к уровню всех умений аур"
     ],
-    "stat": "explicit.stat_2541588780|14"
+    "stat": "explicit.stat_2541588780|14",
+    "effectsEn": [
+      "Allies in your Presence have 50% reduced duration of Ailments on them",
+      "20% increased Presence Area of Effect",
+      "Allies in your Presence have 50% increased Stun and Ailment Threshold",
+      "8% increased Reservation Efficiency of Aura Skills",
+      "Allies in your Presence have +2% to maximum Elemental Resistances",
+      "Aura Skills have 16% increased Magnitudes",
+      "+1 to Level of all Aura Skills"
+    ]
   },
   {
     "name": "Greater Assault Affinity",
@@ -1198,7 +1832,16 @@
       "Вы не можете получить легкое оглушение во время атаки",
       "+1 к уровню всех умений атак"
     ],
-    "stat": "explicit.stat_2541588780|15"
+    "stat": "explicit.stat_2541588780|15",
+    "effectsEn": [
+      "16% increased Attack Damage",
+      "16% increased Cost Efficiency of Attacks",
+      "20% increased Accuracy Rating",
+      "12% increased Area of Effect for Attacks",
+      "1% increased Attack Speed per Attack used Recently, up to 12%",
+      "Cannot be Light Stunned while Attacking",
+      "+1 to Level of all Attack Skills"
+    ]
   },
   {
     "name": "Greater Arcana Affinity",
@@ -1213,7 +1856,16 @@
       "Каждые 7 секунд(-ы) следующие сотворяемые вами чары игнорируют мгновенный расход ресурсов",
       "+1 к уровню всех камней умений чар"
     ],
-    "stat": "explicit.stat_2541588780|16"
+    "stat": "explicit.stat_2541588780|16",
+    "effectsEn": [
+      "16% increased Spell Damage",
+      "16% increased Cost Efficiency of Spells",
+      "8% increased Cast Speed",
+      "16% increased Skill Effect Duration",
+      "4% increased Cast Speed for each different Spell you've Cast in the last eight seconds",
+      "Every 7 seconds the next Spell you cast yourself ignores upfront Costs",
+      "+1 to Level of all Spell Skills"
+    ]
   },
   {
     "name": "Greater Defiance Affinity",
@@ -1228,7 +1880,16 @@
       "33% увеличение сопротивлений стихиям",
       "5% получаемого физического урона от ударов становится уроном от случайной стихии"
     ],
-    "stat": "explicit.stat_2541588780|17"
+    "stat": "explicit.stat_2541588780|17",
+    "effectsEn": [
+      "+12% to all Elemental Resistances",
+      "20% increased Elemental Ailment Threshold",
+      "+1% to all maximum Resistances",
+      "30% reduced duration of Ailments on you",
+      "Your Elemental Resistances cannot be lowered by Curses",
+      "33% increased Elemental Resistances",
+      "5% of Physical Damage from Hits taken as Damage of a Random Element"
+    ]
   },
   {
     "name": "Greater Wasting Affinity",
@@ -1243,7 +1904,16 @@
       "Удаляет все наносящие урон состояния, когда вы достигаете малого количества здоровья",
       "33% увеличение силы наносящих урон состояний, накладываемых вами на цели с малым количеством здоровья"
     ],
-    "stat": "explicit.stat_2541588780|18"
+    "stat": "explicit.stat_2541588780|18",
+    "effectsEn": [
+      "18% reduced duration of Ailments on you",
+      "Damaging Ailments deal damage 10% faster",
+      "12% increased Duration of Damaging Ailments on Enemies",
+      "20% increased chance to inflict Ailments against Rare or Unique Enemies",
+      "33% increased Magnitude of Damaging Ailments you inflict with Opening Blows",
+      "Remove all Damaging Ailments when you reach Low Life",
+      "33% increased Magnitude of Damaging Ailments you inflict on targets which are on Low Life"
+    ]
   },
   {
     "name": "Greater Bewitchment Affinity",
@@ -1258,6 +1928,15 @@
       "У проклятий нет задержки перед активацией, пока у вас малое количество маны",
       "+1 к уровню всех умений проклятий"
     ],
-    "stat": "explicit.stat_2541588780|19"
+    "stat": "explicit.stat_2541588780|19",
+    "effectsEn": [
+      "15% increased Mana Cost Efficiency of Curses",
+      "35% reduced effect of Curses on you",
+      "12% increased Curse Magnitudes",
+      "Corpses of enemies you Curse are Destroyed on kill",
+      "18% increased Area of Effect of Curses",
+      "Curses have no Activation Delay while you are on Low Mana",
+      "+1 to Level of all Curse Skills"
+    ]
   }
 ]

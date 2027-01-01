@@ -63,7 +63,7 @@ void test('paste two affinities with the same tag: one count unlocks both, and t
     await page.getByRole('button', { name: /Разобрать/iu }).click();
     // Partial selection must show both effects, not merely a count of properties.
     const section = page.locator('.diamond');
-    await section.getByText(/Приспешники имеют 12% увеличение здоровья|Приспешники имеют 12% увеличение максимума здоровья/u).first().waitFor();
+    await section.getByText(/Minions have 12% increased maximum Life/iu).first().waitFor();
     await hasTotal(page, 0, 8);
     // Prefer an accessible name identifying the shared Minion-tag count. A
     // numerical button within a tag/affinity panel remains an acceptable UI.

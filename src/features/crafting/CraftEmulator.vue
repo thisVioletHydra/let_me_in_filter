@@ -332,7 +332,7 @@ function use(name: string, keep = false, socket?: number): void {
   const added = result.item.mods.map(mod => lineKey(result.item, mod)).filter(line => !known.has(line));
   playBurst(item.value, result.item);
   item.value = result.item;
-  spend([name, ...result.used], added.join(', ').replace('hidden', 'скрытое свойство') || result.message);
+  spend([name, ...result.used], name === 'Orb of Annulment' ? result.message : added.join(', ').replace('hidden', 'скрытое свойство') || result.message);
   afterThrow(keep);
   advance(name);
 }
@@ -474,6 +474,7 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 @media (prefers-reduced-motion: no-preference) {
   #app .emulator .item[data-item-state]:has(.craft-burst) { --halo: #758398; --rim: #758398; border-color: #758398; box-shadow: inset 0 0 0 3px #090d18, inset 0 0 0 4px #75839870; }
   .item:has(.craft-burst) :deep(.edge-art) { animation: paint-seal 1.06s cubic-bezier(.25,.11,.25,1) both; }
+  .item:has(.craft-burst[data-craft-burst="sanctified"]) :deep(.edge-art) { animation-duration: .84s; }
 }
 @keyframes paint-seal {
   0% { clip-path: polygon(0 0,0 0,0 0,0 0,0 0); }

@@ -8,7 +8,7 @@
       <template v-for="(name, index) in [outcome.name, ...outcome.omens]" :key="name">
         <i v-if="index">+</i><img v-if="spriteFor(name)" :src="spriteFor(name)" :alt="name" :data-peek="name"><span v-else>{{ name }}</span>
       </template>
-      <i>→</i>{{ outcome.added.join(', ') || message }}
+      <i>→</i>{{ outcome.name === 'Orb of Annulment' ? message : outcome.added.join(', ') || message }}
     </template>
     <template v-else>{{ message }}</template>
   </p>

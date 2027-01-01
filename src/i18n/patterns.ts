@@ -2,6 +2,7 @@
 import { translate } from './translate-dom.ts';
 
 export const patterns: [RegExp, (...parts: string[]) => string][] = [
+  [/^(→ )?Снят (префикс|суффикс): (.*)$/u, (arrow, affix, line) => `${arrow ?? ''}Removed ${affix === 'префикс' ? 'prefix' : 'suffix'}: ${line === 'скрытое свойство' ? 'hidden modifier' : line}`],
   [/^только: (.*)$/u, (a) => `only: ${a}`],
   [/^Не для этой вещи, только: (.*)$/u, (a) => `Not for this item, only: ${a}`],
   [/^Флакон случайно даст одно из этих свойств: (\d+)$/u, (a) => `The vial gives one of these at random: ${a}`],

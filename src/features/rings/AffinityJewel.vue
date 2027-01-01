@@ -12,7 +12,7 @@
         </svg>
         <div class="hero-main">
           <div class="art-plinth"><img class="jewel-art" :src="jewelArt" alt=""></div>
-          <div class="hero-text"><small class="eyebrow">Уникальный самоцвет · Diamond</small><p class="hero-name">Наказ Бледного владыки</p><span>Не более одного на персонажа · {{ selected.length }} из 3 свойств</span></div>
+          <div class="hero-text"><small class="eyebrow">Уникальный самоцвет · Diamond</small><p class="hero-name">Наказ Бледного владыки</p><span>Лимит 1 на персонажа · {{ selected.length }} из 3 свойств</span></div>
         </div>
         <div class="hero-meters">
           <div class="hero-total" aria-live="polite"><Sparkles :size="18"/><div><small>Активно бонусов</small><strong>{{ activeTotal }} / {{ possibleTotal }}</strong></div></div>
@@ -31,18 +31,33 @@
       <AffinityTop v-show="top" v-if="opened" :names="names" @choose="choose" />
       <div v-show="!top">
       <section class="import-box">
-      <div class="step-title"><ClipboardPaste :size="17" /><h2>1. Вставь самоцвет или выбери свойства</h2></div>
+      <div class="step-title"><ClipboardPaste :size="17" /><h2>1. Вставь самоцвет</h2><button class="example-button" @click="example">Пример</button></div>
       <div class="import">
         <textarea v-model="raw" aria-label="Текст самоцвета" placeholder="Скопируй самоцвет в игре и вставь сюда · Ctrl / ⌘ + V" rows="2"></textarea>
         <button class="primary" @click="parse(raw)">Разобрать</button>
-        <button @click="example">Пример</button>
       </div>
       <p v-if="error" role="alert">{{ error }}</p>
       <p v-else class="status" role="status">{{ message }}</p>
       </section>
       <template v-if="!error">
-      <section class="workbench">
-        <div class="step-title"><Gem :size="17" /><h2>2. Свойства самоцвета</h2></div>
+      <section id="sovereign-bonuses" class="progress-panel">
+        <div class="step-title"><Sparkles :size="17" /><h2>2. Бонусы самоцвета</h2><div class="score" role="status" :aria-label="'Активно бонусов: '+activeTotal+' из '+possibleTotal"><b>{{ activeTotal }}</b> / {{ possibleTotal }}</div></div>
+        <div class="track" role="progressbar" aria-label="Активные бонусы" :aria-valuenow="activeTotal" :aria-valuemax="possibleTotal"><span :style="{width: (possibleTotal ? activeTotal/possibleTotal*100 : 0)+'%'}"></span></div>
+        <div class="bonus-guide"><p class="summary">{{ verdict }} <span class="translation-hint">Наведи на свойство или коснись его для перевода.</span></p><div class="bonus-links"><a href="#sovereign-variants">Варианты ↓</a><a href="#sovereign-gear">Экипировка ↓</a></div></div>
+        <div class="progress-grid">
+          <article v-for="(item,index) in chosen" :key="tiers[index]" class="branch" :data-tier="tiers[index]">
+          <header><span class="tier-number">{{ index + 1 }}</span><div><small>{{ tiers[index] }}</small><h3 v-if="item">{{ item.name.slice(tiers[index].length+1) }}</h3><h3 v-else>Нет свойства</h3><small v-if="item"><ModTerm :en="item.tag" :ru="item.label" /></small></div><b v-if="item" class="branch-score">{{ Math.min(counts[item.tag] ?? 0,item.effects.length) }}/{{ item.effects.length }}</b></header>
+            <ol v-if="item">
+              <li v-for="(effect,level) in item.effectsEn" :key="level" :class="{active: (counts[item.tag] ?? 0) > level,next: (counts[item.tag] ?? 0) === level}">
+                <span class="level">{{ level+1 }}</span><span><ModTerm :en="effect" :ru="item.effects[level]" /><small v-if="(counts[item.tag] ?? 0) === level">Следующий · ещё 1 вещь с тегом {{ item.tag }}</small></span>
+                <CheckCircle2 v-if="(counts[item.tag] ?? 0) > level" :size="15" aria-label="Активен"/><Lock v-else :size="15" aria-label="Заблокирован"/>
+              </li>
+            </ol><p v-else class="empty">Необязательная ветка Greater.</p>
+          </article>
+        </div>
+      </section>
+      <section id="sovereign-variants" class="workbench">
+        <div class="step-title"><Gem :size="17" /><h2>3. Изменить свойства самоцвета</h2></div>
         <div class="choices">
           <article v-for="(pool,index) in pools" :key="tiers[index]" class="choice" :data-tier="tiers[index]">
             <label class="tier"><span class="tier-number">{{ index + 1 }}</span>{{ tiers[index] }}<small>{{ index === 2 ? 'необязательно' : pool.length + ' вариантов' }}</small></label>
@@ -51,14 +66,16 @@
               <option v-if="index === 2" value="">Без Greater</option>
               <option v-for="item in filtered(index)" :key="item.name" :value="item.name">{{ item.name.slice(tiers[index].length + 1) }} · {{ item.tag }}</option>
             </select>
-            <span v-if="chosen[index]" class="tag"><Tags :size="13" /> {{ chosen[index].label }} · {{ chosen[index].tag }}</span>
+            <span v-if="chosen[index]" class="tag"><Tags :size="13" /> <ModTerm :en="chosen[index].tag" :ru="chosen[index].label" /></span>
             <span v-else class="empty">Третье свойство отсутствует</span>
             <small v-if="queries[index] && !matches(index).length" class="empty">Нет совпадений</small>
           </article>
         </div>
 
-        <div class="step-title gear-title"><ShieldCheck :size="17" /><h2>3. Надетые предметы с тегами</h2><button class="reset" @click="counts = {}">Сбросить</button></div>
-        <div class="gear-overview"><span>Активно бонусов</span><strong>{{ activeTotal }} / {{ possibleTotal }}</strong><a href="#sovereign-bonuses">К списку бонусов ↓</a></div>
+      </section>
+      <section id="sovereign-gear" class="workbench">
+        <div class="step-title gear-title"><ShieldCheck :size="17" /><h2>4. Надетые предметы с тегами</h2><button class="reset" @click="counts = {}">Сбросить</button></div>
+        <div class="gear-overview"><span>Активно бонусов</span><strong>{{ activeTotal }} / {{ possibleTotal }}</strong><a href="#sovereign-bonuses">К списку бонусов ↑</a></div>
         <div class="help"><Info :size="17" /><span>Одна надетая вещь с тегом = один уровень этого тега. Несколько подходящих модов на одной вещи уровень не удваивают. Осквернённые модификаторы считаются; вставки усилителей, самоцветы, флаконы и обереги — нет. Общий тег открывает бонусы сразу всех веток. <a href="https://poe2db.tw/ru/Pale_Sovereigns_Demand" target="_blank" rel="noopener">Источник ↗</a></span></div>
         <div class="gear">
           <article v-for="tag in tags" :key="tag" class="gear-row">
@@ -71,22 +88,6 @@
                 <button v-for="n in maximum(tag) + 1" :key="n" :aria-label="tag + ': ' + (n-1)" :aria-pressed="(counts[tag] ?? 0) === n-1" @click="setCount(tag,n-1)">{{ n-1 }}</button>
               </div>
             </div>
-          </article>
-        </div>
-      </section>
-      <section id="sovereign-bonuses" class="progress-panel">
-        <div class="step-title"><Sparkles :size="17" /><h2>4. Открытые бонусы</h2><div class="score" role="status" :aria-label="'Активно бонусов: '+activeTotal+' из '+possibleTotal"><b>{{ activeTotal }}</b> / {{ possibleTotal }}</div></div>
-        <div class="track" role="progressbar" aria-label="Активные бонусы" :aria-valuenow="activeTotal" :aria-valuemax="possibleTotal"><span :style="{width: (possibleTotal ? activeTotal/possibleTotal*100 : 0)+'%'}"></span></div>
-        <p class="summary">{{ verdict }}</p>
-        <div class="progress-grid">
-          <article v-for="(item,index) in chosen" :key="tiers[index]" class="branch" :data-tier="tiers[index]">
-          <header><span class="tier-number">{{ index + 1 }}</span><div><small>{{ tiers[index] }}</small><h3>{{ item?.name.slice(tiers[index].length+1) ?? 'Нет свойства' }}</h3></div><b v-if="item" class="branch-score">{{ Math.min(counts[item.tag] ?? 0,item.effects.length) }}/{{ item.effects.length }}</b></header>
-            <ol v-if="item">
-              <li v-for="(effect,level) in item.effects" :key="level" :class="{active: (counts[item.tag] ?? 0) > level,next: (counts[item.tag] ?? 0) === level}">
-                <span class="level">{{ level+1 }}</span><span>{{ effect }}<small v-if="(counts[item.tag] ?? 0) === level">Следующий · ещё 1 вещь с тегом {{ item.tag }}</small></span>
-                <CheckCircle2 v-if="(counts[item.tag] ?? 0) > level" :size="15" aria-label="Активен"/><Lock v-else :size="15" aria-label="Заблокирован"/>
-              </li>
-            </ol><p v-else class="empty">Необязательная ветка Greater.</p>
           </article>
         </div>
       </section>
@@ -126,6 +127,7 @@ import { marketMatch } from './affinity-ranking.ts';
 import AffinityTop from './AffinityTop.vue';
 import CatalogPrice from '#shared/components/CatalogPrice.vue';
 import TradeMark from '#shared/components/TradeMark.vue';
+import ModTerm from '#shared/components/ModTerm.vue';
 
 defineProps<{ rates: ExchangeRates | undefined }>();
 defineEmits<{ back: [] }>();
@@ -302,6 +304,7 @@ textarea { flex:1 1 280px; resize:vertical; font-size:13px }
 .import-box,.workbench,.progress-panel,.bottom>div { min-width:0; padding:14px; border:1px solid var(--line); border-radius:14px; background:var(--panel); margin-bottom:12px }
 .step-title { display:flex; gap:8px; align-items:center; margin-bottom:10px; color:#a9b7e6 }
 .step-title h2 { color:var(--text); flex:1; min-width:0 }
+.example-button { font-size:12px; padding:5px 10px }
 .status,[role=alert] { margin-top:6px; color:#8ce1cc; font-size:12px }
 [role=alert] { color:#ffaba5 }
 .choices,.progress-grid,.bottom { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
@@ -317,7 +320,8 @@ textarea { flex:1 1 280px; resize:vertical; font-size:13px }
 select { display:block; width:100%; font-size:12px; margin:6px 0; cursor:pointer; min-height:35px }
 .tag { display:inline-flex; align-items:center; gap:5px; font-size:12px; color:var(--tier); background:color-mix(in srgb,var(--tier) 8%,transparent); border-radius:6px; padding:4px 6px }
 .empty { display:block; color:var(--muted); font-size:12px }
-.gear-title { margin-top:16px }
+.gear-title { margin-top:0 }
+.progress-panel,.workbench { scroll-margin-top:12px }
 .reset { font-size:11px; padding:5px 9px }
 .help { display:flex; gap:8px; align-items:flex-start; padding:8px 9px; background:var(--well); border-radius:8px; font-size:12px; margin-bottom:10px }
 .help svg { flex:none; color:#a3b6ec; margin-top:2px }
@@ -338,13 +342,17 @@ select { display:block; width:100%; font-size:12px; margin:6px 0; cursor:pointer
 .score b { font-size:28px; color:#9bebce; line-height:1 }
 .track { height:6px; background:var(--well); border-radius:9px; overflow:hidden }
 .track span { display:block; height:100%; background:linear-gradient(90deg,#458f9f,#8de1c1); border-radius:9px; transition:width .24s ease }
-.summary { margin:6px 0 10px; font-size:12px }
+.bonus-guide { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:5px 10px; margin:6px 0 10px }
+.summary { flex:1 1 250px; font-size:12px }
+.translation-hint { display:block; color:var(--muted); font-size:11px; margin-top:3px }
+.bonus-links { display:flex; flex-wrap:wrap; gap:10px; font-size:12px }
 .branch header { display:flex; gap:7px; align-items:center; margin-bottom:6px }
 .branch header div { flex:1; min-width:0 }
 .branch header small { color:var(--tier); font-size:11px }
 .branch-score { color:var(--tier); font-weight:750; font-size:12px }
 ol { padding:0; list-style:none }
-li { display:grid; grid-template-columns:23px minmax(0,1fr) 15px; align-items:center; gap:6px; padding:7px 0; border-top:1px solid var(--line); font-size:12px; color:var(--muted) }
+li { display:grid; grid-template-columns:23px minmax(0,1fr) 15px; align-items:center; gap:6px; padding:7px 0; border-top:1px solid var(--line); font-size:13px; color:var(--text) }
+li:not(.active):not(.next) .level,li:not(.active):not(.next) > svg { color:var(--muted) }
 li small { display:block; font-size:10px; color:#c4b08f; margin-top:2px }
 .level { display:grid; place-items:center; height:22px; background:var(--panel-raised); border-radius:5px; font-size:11px; font-weight:750 }
 .active { color:#9bebce }
@@ -357,8 +365,25 @@ li small { display:block; font-size:10px; color:#c4b08f; margin-top:2px }
 input { max-width:100% }
 a { color:#b8c7ff }
 footer { font-size:12px; gap:12px }
-@container(max-width:720px) { .choices,.progress-grid { grid-template-columns:1fr } }
+@container(max-width:720px) { .choices,.progress-grid { grid-template-columns:1fr } .branch:not(:has(ol)) { padding:9px 11px } .branch:not(:has(ol)) header { margin-bottom:0 } }
 @container(max-width:520px) { .bottom { grid-template-columns:1fr } .sovereign-hero { padding:12px } .hero-main { gap:10px; flex:1 1 100% } .art-plinth {width:52px;height:52px;border-radius:10px} .art-plinth::before {inset:7px} .jewel-art { width:45px;height:45px } .hero-meters { display:grid; gap:6px; margin:0; flex:1 1 100% } .hero-total {justify-content:flex-start; padding:5px 9px; min-width:0} .hero-total div {display:flex;align-items:center;gap:8px} .hero-total strong {font-size:21px} .hero-branch {padding:5px;gap:3px} .hero-branch svg {width:11px} .hero-hint {font-size:11px;margin-top:0} .gear-row { align-items:flex-start } .counter .step,.ticks button { width:34px;height:34px } }
+@container(max-width:520px) {
+  .hero-main { gap:8px }
+  .hero-text > span { font-size:12px }
+  .hero-name { font-size:16px }
+  .hero-branch i { margin-top:2px }
+  .hero-total { padding:4px 8px }
+  .sovereign-hero { gap:6px; padding:10px }
+  .tabs { margin:10px 0; padding-bottom:8px }
+  .import-box { padding:10px }
+  .import-box .step-title { margin-bottom:6px }
+  .import { flex-wrap:nowrap }
+  .import textarea { flex:1 1 0; width:0; min-height:46px; font-size:12px; padding:6px 8px }
+  .import .primary { flex:none; padding:8px }
+  .progress-panel { padding:10px }
+  .bonus-guide { margin:5px 0 8px }
+  .branch { padding:9px }
+}
 @media(max-width:800px) { .diamond { grid-area:2 / 1 } }
 @media(prefers-reduced-motion:reduce) { .track span,.hero-branch em { transition:none } }
 </style>

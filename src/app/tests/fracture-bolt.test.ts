@@ -76,6 +76,30 @@ for (const width of [390, 1440]) {
       })));
 
       assert.ok(motion.some(anim => anim.iterations !== Infinity && anim.keyframes.length > 1), 'bolt must animate once');
+      const shapes = await bolt.evaluate(element => {
+        const svg = element.querySelector('svg');
+        const filament = svg?.querySelector('defs path');
+        if (!(svg instanceof SVGSVGElement) || !(filament instanceof SVGPathElement))
+          return [];
+
+        svg.pauseAnimations();
+        const sample = (time: number) => {
+          svg.setCurrentTime(time);
+
+          return Array.from({ length: 17 }, (_, index) => {
+            const point = filament.getPointAtLength(filament.getTotalLength() * index / 16);
+
+            return [Number(point.x.toFixed(2)), Number(point.y.toFixed(2))];
+          });
+        };
+        const frames = [sample(.027), sample(.105)];
+        svg.unpauseAnimations();
+
+        return frames;
+      });
+      assert.equal(shapes.length, 2);
+      assert.notDeepEqual(shapes[0], shapes[1], 'liquid current must change the actual path geometry, not just clip/fade');
+
       await bolt.waitFor({ state: 'detached', timeout: 3500 });
       assert.equal(await locked.count(), 1);
       assert.notEqual(await locked.evaluate(element => getComputedStyle(element).color), normal, 'static fractured gold must persist');

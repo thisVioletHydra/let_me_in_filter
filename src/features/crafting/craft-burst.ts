@@ -24,7 +24,7 @@ export function useCraftBurst() {
       return;
 
     burst.value = { id: ++burstId, state };
-    burstTimer = setTimeout(clearBurst, 1300);
+    burstTimer = setTimeout(clearBurst, state === 'sanctified' ? 1040 : 1300);
   }
 
   onBeforeUnmount(clearBurst);

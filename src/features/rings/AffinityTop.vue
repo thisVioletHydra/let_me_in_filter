@@ -25,7 +25,7 @@
         <div v-for="item in row.items" :key="item.name">
           <small>{{ item.name.split(' ')[0] }} · {{ item.tag }} × {{ item.effects.length }}</small>
           <h3>{{ shortName(item) }}</h3>
-          {{ item.effects.at(-1) }}
+          <ModTerm :en="item.effectsEn.at(-1) ?? ''" :ru="item.effects.at(-1) ?? ''" />
         </div>
       </div>
     </article>
@@ -46,6 +46,7 @@ import { tiers } from './affinity.ts';
 import { builds, offerCount, rank, shortName } from './affinity-ranking.ts';
 
 import offers from './data/affinity-offers.json';
+import ModTerm from '#shared/components/ModTerm.vue';
 
 const props = defineProps<{ names: string[] }>();
 defineEmits<{ choose: [names: string[]] }>();

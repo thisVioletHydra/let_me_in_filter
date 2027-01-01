@@ -138,9 +138,17 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
       const affix = side(omens, 'Annulment', used);
       const light = has('Omen of Light');
 
-      return remove(item, random, mod => (affix === undefined || mod.affix === affix) && (!light || mod.desecrated === true))
-        ? done('Свойство снято.')
-        : fail('Нечего снимать.');
+      // Preserve the pre-removal display context: other modifiers and quality can
+      // amplify the removed line. Do not reveal the contents of a hidden modifier.
+      const before = { ...item, mods: [...item.mods] };
+      const removed = remove(item, random, mod => (affix === undefined || mod.affix === affix) && (!light || mod.desecrated === true));
+      if (removed === undefined)
+        return fail('Нечего снимать.');
+
+      const kind = removed.affix === 'p' ? 'префикс' : 'суффикс';
+      const line = removed.hidden ? 'скрытое свойство' : modText(before, removed).replaceAll('\n', ' · ');
+
+      return done(`Снят ${kind}: ${line}`);
     }
     case 'Divine Orb': {
       const blessed = has('Omen of the Blessed');
