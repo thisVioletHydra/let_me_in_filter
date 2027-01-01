@@ -72,6 +72,30 @@
       </div>
     </div>
 
+    <section class="jewel-market" aria-labelledby="jewel-market-heading">
+      <header>
+        <div>
+          <h2 id="jewel-market-heading">{{ t('Срез рынка', 'Market snapshot') }} · {{ jewel.base }}</h2>
+          <small v-if="marketEntry">{{ marketDay }} (UTC+8) · {{ marketLeague }}</small>
+          <small v-else>{{ league }}</small>
+        </div>
+        <a v-if="marketEntry" :href="marketEntry.sourceUrl" target="_blank" rel="noopener">POE2FUN ↗</a>
+      </header>
+      <template v-if="marketEntry">
+        <p class="market-coverage">{{ t('Снятые объявления:', 'Delisted listings:') }} <strong>{{ marketEntry.total }}</strong> · 1–5 Div: <strong>{{ marketEntry.budgetCount }}</strong> · {{ t('Примеры:', 'Examples:') }} {{ marketEntry.examples.length }}</p>
+        <div class="market-examples">
+          <article v-for="example in marketEntry.examples" :key="example.name">
+            <div class="market-example-head"><strong>{{ example.name }} <small>ilvl {{ example.itemLevel }}</small></strong><b>{{ example.lastAskDivine }} Div</b></div>
+            <small>{{ t('Последняя цена объявления', 'Last asking price') }}</small>
+            <ul><li v-for="mod in example.mods" :key="mod">{{ mod }}</li></ul>
+          </article>
+        </div>
+        <small>{{ t('Это не подтверждённые продажи. Показаны отдельные примеры из открытого диапазона, не средняя цена и не прогноз прибыли. Проверь текущие цены на трейде.', 'These are not confirmed sales. Selected examples from the public price band, not an average or a profit forecast. Compare current trade listings.') }}</small>
+      </template>
+      <p v-else>{{ t('Для этой базы и лиги подтверждённого среза нет. Проверь актуальные объявления на трейде.', 'No verified snapshot for this base and league. Check current trade listings.') }}</p>
+      <p class="market-budget">{{ t('Малый бюджет: сперва оцени свой камень без крафта. Если редкий камень имеет 3 свойства, из них хотя бы 2 совместимых и есть свободный слот, можно один раз добавить обычную сферу возвышения. Не окупается — продавай как есть; не докидывай валюту вслепую.', 'Small budget: price your jewel as-is first. If a rare jewel has 3 modifiers with at least 2 compatible ones and an open slot, consider a single normal Exalted Orb. Sell as-is if the craft is not worth the cost; do not blindly spend more currency.') }} <a :href="trade('rare')" target="_blank" rel="noopener">{{ t('Сравнить на трейде', 'Compare on trade') }} ↗</a></p>
+    </section>
+
     <template v-for="row in rows" :key="jewel.id + row.rarity">
       <h2>{{ row.title }}</h2>
       <div class="cards">
@@ -99,7 +123,7 @@
       <a :href="'https://poe2db.tw/us/' + jewel.base" target="_blank" rel="noopener">Все свойства · PoE2DB ↗</a>
       <a href="https://conquestcapped.com/guides/path-of-exile-2/best-jewels/" target="_blank" rel="noopener">Гайд по ценным свойствам ↗</a>
     </div>
-    <small>Что ценно, взято из гайдов. Цены самих самоцветов не проверены: перед крафтом и продажей смотри трейд. Цены материалов из снимка биржи{{ market ? ' · ' + market.league : '' }}.</small>
+    <small>Что ценно, взято из гайдов. Срез самоцветов выше — история цен объявлений; текущую цену перед крафтом и продажей проверь отдельно. Цены материалов из снимка биржи{{ market ? ' · ' + market.league : '' }}.</small>
   </section>
 </template>
 
@@ -115,6 +139,7 @@ import { english } from '#i18n/locale.ts';
 import { useGameLanguage } from '#shared/studio/game-language.ts';
 import { jewelColor, useJewelPreferences } from './jewel-preferences.ts';
 import { jewels, jewelTree } from './data/jewel-guide.ts';
+import { marketDay, marketLeague, marketForJewel } from './data/jewel-market.ts';
 import { jewelRegex } from './jewel-regex.ts';
 
 import JewelCard from './JewelCard.vue';
@@ -133,6 +158,7 @@ watch(color, (value) => {
   if (selected !== undefined)
     preferences.select(selected);
 }, { immediate: true, flush: 'sync' });
+const marketEntry = computed(() => marketForJewel(jewel.value.id, league));
 const rows = computed(() => [
   { rarity: 'magic' as const, title: 'Магические', slots: '1 префикс + 1 суффикс', sieve: jewel.value.magic },
   { rarity: 'rare' as const, title: 'Редкие', slots: '2 префикса + 2 суффикса', sieve: jewel.value.rare },
@@ -323,6 +349,18 @@ button:hover,button[aria-pressed=true] { background:var(--panel-raised) }
 .segment img { width:26px; height:26px; object-fit:contain }
 .summary { display:grid; grid-template-columns:1.25fr repeat(3,minmax(0,1fr)); background:var(--card); border:1px solid var(--stroke); border-radius:20px }
 .summary > div { display:flex; flex-direction:column; justify-content:center; gap:4px; padding:18px 20px; min-width:0 }
+.jewel-market { border:1px solid var(--stroke); border-radius:16px; padding:16px; background:var(--card); margin-block:14px; }
+.jewel-market header { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 12px; align-items:center; }
+.jewel-market h2 { font-size:17px; margin-bottom:3px; }
+.market-coverage { font-size:13px; }
+.market-examples { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:8px; margin:10px 0; }
+.market-examples article { border:1px solid var(--stroke); background:var(--well); border-radius:11px; padding:10px 12px; }
+.market-example-head { display:flex; justify-content:space-between; align-items:start; gap:8px; }
+.market-example-head b { flex:none; color:#e3bc73; font-size:18px; }
+.market-example-head strong small { font-weight:400; }
+.market-examples ul { padding-left:16px; margin:8px 0 0; font-size:13px; }
+.market-examples li { margin:2px 0; }
+.market-budget { border-top:1px solid var(--stroke); padding-top:10px; margin-top:10px; font-size:13px; }
 .summary > div + div { border-left:1px solid var(--stroke) }
 .summary strong { font-size:19px; font-weight:500; line-height:1.3; text-wrap:balance }
 .summary .hero { flex-direction:row; justify-content:flex-start; align-items:center; gap:14px }

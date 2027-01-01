@@ -191,3 +191,35 @@ test('jewel language and colour survive leaving, reload and interface-language c
     await context.close();
   }
 });
+
+test('dated jewel market examples follow the selected base without fetching a third-party market', async () => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ru-RU', serviceWorkers: 'block' });
+  try {
+    const page = await context.newPage();
+    const requests: string[] = [];
+    page.on('request', request => {
+      if (new URL(request.url()).hostname === 'poe2fun.com')
+        requests.push(request.url());
+    });
+    await page.goto(server.resolvedUrls!.local[0]! + 'diamond-jewels');
+    const market = page.locator('.jewel-market');
+
+    for (const [base, example, price, count] of [['Sapphire', 'Loath Drop', '3 Div', '29'], ['Emerald', 'Spirit Pause', '5 Div', '22'], ['Ruby', 'Spirit Wound', '1 Div', '5'], ['Diamond', 'Soul Bliss', '1 Div', '8']] as const) {
+      await page.locator('.segment').getByRole('button', { name: base, exact: true }).click();
+      await market.getByRole('heading', { name: 'Срез рынка · ' + base }).waitFor();
+      const card = market.locator('article').filter({ hasText: example });
+      assert.ok(await card.isVisible());
+      assert.ok((await card.innerText()).includes(price));
+      assert.ok((await market.locator('.market-coverage').innerText()).includes(count));
+      const source = await market.getByRole('link', { name: 'POE2FUN ↗' }).getAttribute('href');
+      assert.equal(new URL(source!).searchParams.get('base'), base);
+    }
+
+    assert.match(await market.innerText(), /2027-01-01.*Conquerors of Wraeclast/u);
+    assert.match(await market.innerText(), /не подтверждённые продажи/u);
+    assert.equal(requests.length, 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  } finally {
+    await context.close();
+  }
+});
