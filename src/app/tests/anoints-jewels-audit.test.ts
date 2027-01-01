@@ -80,12 +80,28 @@ test('diamond jewel clipboard copies exactly the selected game language, not bef
     for (const language of ['EN', 'RU'] as const) {
       await group.getByRole('button', { name: language, exact: true }).click();
       const previous = await page.evaluate(() => navigator.clipboard.readText());
-      assert.equal(previous, language === 'EN' ? 'fixture' : jewelRegex('EN'));
+      assert.equal(previous, language === 'EN' ? 'fixture' : jewelRegex('EN', 'price-check'));
       await copy.click();
       await page.locator('.copy-feedback').getByText('Скопировано').waitFor();
-      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), jewelRegex(language));
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), jewelRegex(language, 'price-check'));
     }
 
+    const modes = page.getByRole('group', { name: 'Что ищем' });
+    assert.equal(await modes.getByRole('button', { name: 'Прайс-чек' }).getAttribute('aria-pressed'), 'true');
+
+    for (const [label, preset] of [['Два свойства', 'pair'], ['Приспешники', 'minion']] as const) {
+      const before = await page.evaluate(() => navigator.clipboard.readText());
+      await modes.getByRole('button', { name: label }).click();
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), before);
+      await copy.click();
+      await page.locator('.copy-feedback').getByText('Скопировано').waitFor();
+      assert.equal(await page.evaluate(() => navigator.clipboard.readText()), jewelRegex('RU', preset));
+    }
+
+    const href = await page.locator('.earn').getByRole('link', { name: 'Редкие на трейде' }).getAttribute('href');
+    const trade = JSON.parse(new URL(href!).searchParams.get('q')!);
+    assert.equal(trade.sort.price, 'asc');
+    assert.equal(trade.query.filters.trade_filters.filters.price, undefined);
     assert.equal(await copy.count(), 1);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   } finally {

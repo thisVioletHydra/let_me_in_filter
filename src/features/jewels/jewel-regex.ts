@@ -1,24 +1,47 @@
 import type { ClientLanguage } from '#features/craft-bases/trade.ts';
 
-// Одна строка на все цвета: камни на продажу, а не под свой билд. Своя на каждый язык клиента.
-// Нужны два свойства, по одному из каждой группы. Списки не пересекаются, поэтому
-// одно свойство само по себе камень не подсветит. Последняя группа отсекает кольца и амулеты.
-// Куски короткие: поиск в игре вмещает 250 символов.
-const terms = {
-  EN: [
-    // Скорость атаки и чар, энергощит, мана за убийство.
-    'ed attack sp|ed cast sp|ed maximum en|na on k',
-    // Крит, урон (стихии, атаки, чары, снаряды, луки, по редким, холод, хаос), урон с маны.
-    'ge bonus|tal dam|k dam|ed spell dam|tile dam|e with bow|nd uni|cold dam|chaos dam|om mana',
-    'jewel',
-  ],
-  RU: [
-    'сти атаки|сти сотв|ние максимума эн|маны при уб',
-    'к критическому ур|от стихий|а от атак|от чар|на снаряд|урона лук|уникальным|от холода|урона хаосом|из маны',
-    'самоцвет',
-  ],
-};
+export type JewelRegexPreset = 'price-check' | 'pair' | 'minion';
 
-export function jewelRegex(language: ClientLanguage): string {
-  return terms[language].map(group => '"' + group + '"').join(' ');
+// Поиск построчный, регистронезависимый, до 250 символов. Якоря исключают
+// миньонские моды из обычных; в RU бонус критического урона приспешников
+// отличается окончанием строки. Сам предмет не исключаем из-за лишнего мода.
+const terms = {
+  'price-check': {
+    EN: [
+      '^(1[4-8]% inc.*(critical damage bonus$|maximum en)|1[0-2]% increased .*dam|4% inc.*(attack|cast) sp|2% inc.*movement sp|[56]% inc.*quiver|5% inc.*cooldown recovery|15% faster start of en|recover 2%|gain 1 rage|\\+1% to max)',
+      'jewel',
+    ],
+    RU: [
+      '^(1[4-8]% увел.*(бонуса к критическому урону$|максимума эн)|1[0-2]% увел.*(урона|глоб.*физ)|4% повыш.*скорости (атак|сотв)|2% повыш.*передв|[56]% увел.*колч|5% повыш.*перез.*умен|15% ускорение начала|восст.* 2%|дарует 1 свир|\\+1% к макс)',
+      'самоцвет',
+    ],
+  },
+  pair: {
+    EN: [
+      '^\\d+% increased (attack sp|cast sp|maximum en)|^recover \\d+% of maximum mana on k',
+      '^\\d+% (increased ((critical|elemental|attack|spell|projectile|cold|chaos) dam|damage with (bows|hits against rare))|of damage is taken from m)',
+      'jewel',
+    ],
+    RU: [
+      '^\\d+% (повышение скорости (атаки|сотв)|увеличение максимума эн)|^восст.*% маны при уб',
+      '^\\d+% (увеличение (бонуса к критическому урону$|урона (от (стихий|атак|чар|ударов по редк|холода)|снаряд|лукам|хаос))|от получаемого урона .*из маны)',
+      'самоцвет',
+    ],
+  },
+  minion: {
+    EN: [
+      '^minions (deal|have).*% increased (damage$|maximum life$)',
+      '^minions have .*% increased (attack and cast speed|critical damage bonus)',
+      'jewel',
+    ],
+    RU: [
+      '^приспешники имеют .*% увеличение (урона$|максимума здоровья)',
+      '^приспешники имеют .*% повышение скорости атаки и сотворения чар|урону приспешников$',
+      'самоцвет',
+    ],
+  },
+} satisfies Record<JewelRegexPreset, Record<ClientLanguage, string[]>>;
+
+export function jewelRegex(language: ClientLanguage, preset: JewelRegexPreset = 'pair'): string {
+  return terms[preset][language].map(group => '"' + group + '"').join(' ');
 }

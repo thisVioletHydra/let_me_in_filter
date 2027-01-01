@@ -8,6 +8,9 @@
     </header>
 
     <div class="earn">
+      <div class="regex-presets" role="group" :aria-label="t('Что ищем', 'Search mode')">
+        <button v-for="option in regexPresets" :key="option.id" type="button" :aria-pressed="regexPreset === option.id" @click="selectRegexPreset(option.id)">{{ t(option.ru, option.en) }}</button>
+      </div>
       <div class="copy-controls">
         <div class="language-control">
           <small>{{ t('Язык игры', 'Game language') }}</small>
@@ -20,7 +23,7 @@
         <span class="copy-feedback" role="status">{{ copied?.language === language ? (copied.done ? t('Скопировано', 'Copied') : t('Буфер недоступен', 'Clipboard unavailable')) : '' }}</span>
       </div>
       <a v-for="entry in marketLinks" :key="entry.rarity" :href="marketSearch(entry)" :title="entry.note" target="_blank" rel="noopener">{{ entry.title }} на трейде<TradeMark /></a>
-      <small>{{ t('Вставь регулярку в поиск тайника: выделятся самоцветы с ценными свойствами. Перед продажей проверь цену.', 'Paste the regex into stash search to highlight jewels with valuable mods. Check the price before selling.') }}</small>
+      <small>{{ t(activePreset.description, activePreset.descriptionEn) }}</small>
     </div>
 
     <div class="picker">
@@ -102,6 +105,7 @@
 <script setup lang="ts">
 import type { Market } from '#market/snapshot.ts';
 import type { ClientLanguage } from '#features/craft-bases/trade.ts';
+import type { JewelRegexPreset } from './jewel-regex.ts';
 import type { Liquid } from './data/jewel-guide.ts';
 
 import { AlertCircle, ArrowLeft, Check, Copy } from 'lucide-vue-next';
@@ -133,6 +137,20 @@ const rows = computed(() => [
   { rarity: 'rare' as const, title: 'Редкие', slots: '2 префикса + 2 суффикса', sieve: jewel.value.rare },
 ]);
 const t = (ru: string, en: string) => english ? en : ru;
+const regexPresets = [
+  { id: 'price-check', ru: 'Прайс-чек', en: 'Price check', description: 'Широкий поиск: урон от 10%, крит/ES от 14% и другие сильные свойства. Это кандидаты, не гарантия продажи.', descriptionEn: 'Broad scan: damage from 10%, crit/ES from 14%, and other strong rolls. Candidates, not guaranteed sales.' },
+  { id: 'pair', ru: 'Два свойства', en: 'Two modifiers', description: 'Скорость, щит или мана плюс урон или крит игрока. Перед продажей проверь цену.', descriptionEn: 'Speed, shield or mana plus player damage or crit. Check trade before selling.' },
+  { id: 'minion', ru: 'Приспешники', en: 'Minions', description: 'Отдельно: урон или здоровье приспешников плюс их скорость или крит. Перед продажей проверь цену.', descriptionEn: 'Minion damage or life plus their speed or crit. Check trade before selling.' },
+] satisfies { id: JewelRegexPreset, ru: string, en: string, description: string, descriptionEn: string }[];
+const regexPreset = ref<JewelRegexPreset>('price-check');
+const activePreset = computed(() => regexPresets.find(option => option.id === regexPreset.value)!);
+
+function selectRegexPreset(value: JewelRegexPreset): void {
+  regexPreset.value = value;
+  copied.value = undefined;
+  clearTimeout(copyTimer);
+}
+
 const { language, setLanguage } = useGameLanguage(english ? 'EN' : 'RU');
 function selectLanguage(target: ClientLanguage): void {
   const changed = language.value !== target;
@@ -151,7 +169,7 @@ onBeforeUnmount(() => clearTimeout(copyTimer));
 async function copyRegex(target: ClientLanguage) {
   clearTimeout(copyTimer);
   try {
-    await navigator.clipboard.writeText(jewelRegex(target));
+    await navigator.clipboard.writeText(jewelRegex(target, regexPreset.value));
     copied.value = { language: target, done: true };
   } catch {
     copied.value = { language: target, done: false };
@@ -196,10 +214,10 @@ function money(name: string): string {
 
 // Моды с самоцветов персонажей из poe.ninja: 100 верхних по уровню и 35 с магическими, 24 декабря.
 // Одна группа Count: у магических любые 2 из списка, у редких любые 3. Сумму с весами не берём, она пропускает камень с одним высоким свойством.
-// Нижняя цена в эквиваленте Exalted.
+// Не ставим искусственный нижний порог цены: показываем самые дешёвые актуальные объявления.
 const marketLinks = [
-  { rarity: 'magic', title: 'Магические', note: '2 ходовых свойства · от 30 Ex', min: 30, count: 2 },
-  { rarity: 'rare', title: 'Редкие', note: '3 ходовых свойства и больше · от 100 Ex', min: 100, count: 3 },
+  { rarity: 'magic', title: 'Магические', note: '2 ходовых свойства · объявления от дешёвых', count: 2 },
+  { rarity: 'rare', title: 'Редкие', note: '3 ходовых свойства и больше · объявления от дешёвых', count: 3 },
 ] as const;
 const tradeStats = [
   '3556824919', // бонус крита
@@ -215,14 +233,14 @@ const tradeStats = [
   '1852872083', // урон по редким и уникальным
 ];
 
-function marketSearch({ rarity, min, count }: typeof marketLinks[number]): string {
+function marketSearch({ rarity, count }: typeof marketLinks[number]): string {
   return search({
     status: { option: 'securable' },
     stats: [{ type: 'count', value: { min: count }, filters: tradeStats.map(id => ({ id: 'explicit.stat_' + id })) }],
     filters: {
       type_filters: { filters: { category: { option: 'jewel' }, rarity: { option: rarity } } },
       misc_filters: { filters: { corrupted: { option: 'false' } } },
-      trade_filters: { filters: { price: { min }, indexed: { option: '3days' } } },
+      trade_filters: { filters: { indexed: { option: '3days' } } },
     },
   }, 'asc');
 }
@@ -265,6 +283,9 @@ button { border:1px solid var(--stroke); background:var(--card); color:var(--tex
 button:hover,button[aria-pressed=true] { background:var(--panel-raised) }
 .english-title { margin-top: 1px; font-size: 13px; }
 .jewel-purpose { color: var(--text); margin: 7px 0 0; }
+.regex-presets { display:flex; flex-wrap:wrap; gap:4px; width:100%; }
+.regex-presets button { min-height:36px; font-size:13px; }
+.regex-presets button[aria-pressed=true] { background:var(--accent-wash); color:var(--accent); font-weight:700; }
 .copy-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
 .language-control { display: grid; gap: 3px; }
 .copy-language { display: flex; gap: 3px; border: 1px solid var(--stroke); padding: 3px; border-radius: 10px; background: var(--well); }
