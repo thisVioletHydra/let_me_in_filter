@@ -2,11 +2,11 @@
    for an animation, and a reader who asks for less motion gets none. */
 #app .emulator { --quick: 140ms; --slow: 260ms; --spring: cubic-bezier(.34, 1.56, .64, 1); --soft: cubic-bezier(.2, .8, .2, 1); }
 @media (prefers-reduced-motion: no-preference) {
-  #app .emulator button { transition: scale var(--slow) var(--spring), background-color var(--quick), border-color var(--quick); }
-  #app .emulator button:not(:disabled):active { scale: .94; transition-duration: 60ms; }
+  #app .emulator button:not(:where(.manual-affixes *)) { transition: scale var(--slow) var(--spring), background-color var(--quick), border-color var(--quick); }
+  #app .emulator button:not(:where(.manual-affixes *)):not(:disabled):active { scale: .94; transition-duration: 60ms; }
   /* The augment just set lands with a spring. */
   #app .emulator .item .row img { animation: craft-drop 320ms var(--spring); }
-  #app .emulator dialog[open] { animation: craft-open var(--slow) var(--soft); }
+  #app .emulator dialog[open]:not(.manual-affixes) { animation: craft-open var(--slow) var(--soft); }
   #app .emulator [popover]:popover-open { animation: craft-open var(--quick) var(--soft); }
   #app .emulator .item li .from img { animation: craft-drop 320ms var(--spring); }
 

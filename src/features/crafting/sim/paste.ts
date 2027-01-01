@@ -9,7 +9,7 @@ import { affixLimit, amplifies, maxQuality, range } from './item.ts';
 import { readOrigins } from './origin.ts';
 import { parseUnique } from './paste-unique.ts';
 import { pastedRarity } from './paste-rarity.ts';
-import { cutBlocks, implicitTaker, isLabel, plainLine, readBlocks, shapeOf } from './paste-blocks.ts';
+import { cutBlocks, implicitTaker, isLabel, itemLines, plainLine, readBlocks, shapeOf } from './paste-blocks.ts';
 
 export type Pasted = { item: Item, unknown: string[], skipped: string[] };
 
@@ -185,7 +185,7 @@ function unique(data: CraftData, base: Base, lines: string[]): Pasted {
 }
 
 export function parseItem(data: CraftData, source: string): Pasted | string {
-  const lines = source.split('\n').map(line => line.trim()).filter(Boolean);
+  const lines = itemLines(source);
   const base = findBase(data, lines);
   if (base === undefined)
     return 'Не нашёл базу: в тексте должно быть английское название, например Luxurious Slippers.';

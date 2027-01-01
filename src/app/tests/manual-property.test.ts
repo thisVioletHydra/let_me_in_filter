@@ -219,3 +219,60 @@ void test('active guided preset blocks manual editor, completed preset allows it
     await page.close();
   }
 });
+
+for (const width of [390, 1440]) {
+  void test('property picker rows stay put while inspecting and choosing a modifier at ' + width, async () => {
+    const page = await browser.newPage({ viewport: { width, height: 940 }, reducedMotion: 'no-preference' });
+    page.setDefaultTimeout(15000);
+
+    try {
+      await start(page);
+      await paste(page, 'Druidic Focus', 'Foci', 79);
+      const dialog = await openPicker(page);
+      const row = dialog.getByRole('button', { name: /47[–—-]53.*increased Critical Hit Chance for Spells/iu });
+      const list = dialog.locator('.options');
+      const settle = () => row.evaluate(async element => {
+        const popup = element.closest('dialog')!;
+        await document.fonts.ready;
+        await Promise.all(popup.getAnimations({ subtree: true }).map(animation => animation.finished.catch(() => {})));
+      });
+      const sample = () => row.evaluate(element => {
+        const box = element.getBoundingClientRect();
+        const listBox = element.parentElement!.getBoundingClientRect();
+
+        return { x: box.x, y: box.y, w: box.width, h: box.height, listY: listBox.y, scroll: element.parentElement!.scrollTop };
+      });
+
+      await row.evaluate(element => element.scrollIntoView({ block: 'center' }));
+      await settle();
+      const rest = await sample();
+
+      assert.ok(await list.evaluate(element => element.scrollHeight > element.clientHeight && element.scrollTop > 0), 'exercises scrolled long list');
+      await row.hover();
+      await settle();
+      const hover = await sample();
+
+      await page.mouse.down();
+      await settle();
+      const active = await sample();
+
+      await page.mouse.up();
+      await settle();
+      const selected = await sample();
+
+      assert.equal(await row.getAttribute('aria-pressed'), 'true');
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Shift+Tab');
+      assert.ok(await row.evaluate(element => element.matches(':focus-visible') && getComputedStyle(element).outlineStyle !== 'none'), 'keyboard focus stays visible');
+      await settle();
+      const focus = await sample();
+
+      for (const [state, bounds] of Object.entries({ hover, active, selected, focus })) {
+        for (const key of Object.keys(rest) as (keyof typeof rest)[])
+          assert.ok(Math.abs(bounds[key] - rest[key]) <= 1, state + '.' + key + ': ' + rest[key] + ' → ' + bounds[key]);
+      }
+    } finally {
+      await page.close();
+    }
+  });
+}

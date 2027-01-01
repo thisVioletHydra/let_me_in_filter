@@ -124,6 +124,25 @@ export function readBlocks(data: CraftData, base: Base, blocks: Block[]): { mods
   return { mods, unknown };
 }
 
+// Selecting a trade listing can include Markdown escapes, seller details and computed totals.
+// Only trim a recognised footer; an unrecognised modifier inside the item must still warn.
+export function itemLines(source: string): string[] {
+  const lines = source.split('\n').map(line => line.trim()).filter(Boolean);
+  while (lines[0] === '\\')
+    lines.shift();
+
+  const footer = lines.findIndex(line => /^(?:Note:\s*)?\\?~(?:b\/o|price)\s|^Asking Price:/iu.test(line));
+  if (footer === -1)
+    return lines;
+
+  let end = footer;
+  // The rendered trade card sometimes puts its derived stats just before the asking price.
+  while (end > 0 && /^(?:Energy Shield|Armour|Evasion Rating|Block Chance)\s*\d+(?:[.,]\d+)?%?$/iu.test(lines[end - 1]!))
+    end--;
+
+  return lines.slice(0, end);
+}
+
 // The kind of the item («Ring», «Body Armour») and the seller's price («~b/o 1 chaos») are not modifiers.
 export function isLabel(data: CraftData, line: string): boolean {
   return line.startsWith('~') || data.bases.some(base => base.cls === line);

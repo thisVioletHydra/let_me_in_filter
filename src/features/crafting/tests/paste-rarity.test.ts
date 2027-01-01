@@ -2,6 +2,7 @@ import { apply, craftData as data, modText, parseItem } from '../sim/index.ts';
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import fsPromises from 'node:fs/promises';
 
 // Exact copy the owner supplied from the trade card, whose title is actually blue.
 const tradeMagic = `Mage's Sacred Focus
@@ -112,4 +113,42 @@ void test('a bare normal trade base and explicit normal copy remain normal', () 
     assert.equal(item.rarity, 'normal');
     assert.equal(item.mods.length, 0);
   }
+});
+
+const druidicTrade = await fsPromises.readFile(new URL('./fixtures/druidic-focus-trade.txt', import.meta.url), 'utf8');
+const spellLevel = '+1 to Level of all Spell Skills';
+const spellCrit = '57% increased Critical Hit Chance for Spells';
+
+void test('the full Druidic Focus listing imports both affixes as a magic pair and accepts a Regal Orb', () => {
+  const plain = druidicTrade.replace(/^\\\n/u, '').replace('\\~b/o', '~b/o');
+
+  for (const source of [druidicTrade, plain, plain.split('~b/o')[0]!]) {
+    const { item, unknown } = parse(source);
+
+    assert.equal(item.base.name, 'Druidic Focus');
+    assert.equal(item.level, 79);
+    assert.equal(item.rarity, 'magic');
+    assert.deepEqual(unknown, []);
+    assert.deepEqual(item.mods.map(mod => [mod.affix, modText(item, mod)]), [['p', spellLevel], ['s', spellCrit]]);
+    const upgraded = apply(data, item, 'Regal Orb', [], () => .4);
+
+    assert.ok(upgraded.ok, upgraded.message);
+    assert.equal(upgraded.item.rarity, 'rare');
+    assert.equal(upgraded.item.mods.length, 3);
+    assert.ok([spellLevel, spellCrit].every(line => upgraded.item.mods.some(mod => modText(upgraded.item, mod) === line)));
+  }
+});
+
+void test('cleaning a listing footer cannot turn a named rare into a magic pair or hide an unknown real modifier', () => {
+  const named = druidicTrade.replace("Mage's Druidic Focus of Ruin", 'Behemoth Spell\nDruidic Focus');
+  const rare = parse(named);
+
+  assert.equal(rare.item.rarity, 'rare');
+  assert.equal(rare.item.mods.length, 2);
+  assert.deepEqual(rare.unknown, []);
+  const unknownMod = '25% increased Unrecognised Power';
+  const ambiguous = parse(druidicTrade.replace(spellCrit, spellCrit + '\n' + unknownMod));
+
+  assert.deepEqual(ambiguous.unknown, [unknownMod]);
+  assert.equal(ambiguous.item.rarity, 'rare');
 });

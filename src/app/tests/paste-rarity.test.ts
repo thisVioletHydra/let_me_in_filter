@@ -4,6 +4,7 @@ import { createServer } from 'vite';
 import assert from 'node:assert/strict';
 import process from 'node:process';
 import test from 'node:test';
+import fsPromises from 'node:fs/promises';
 
 const server = await createServer({ server: { port: 0, strictPort: false, forwardConsole: false }, logLevel: 'error' });
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
@@ -52,3 +53,32 @@ for (const width of [390, 1440]) {
     }
   });
 }
+
+void test('the unedited Druidic Focus trade clipboard produces a blue usable card', async () => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 940 }, reducedMotion: 'reduce' });
+  const trade = await fsPromises.readFile(new URL('../../features/crafting/tests/fixtures/druidic-focus-trade.txt', import.meta.url), 'utf8');
+
+  try {
+    await page.goto(server.resolvedUrls!.local[0] + 'crafting');
+    await page.getByRole('button', { name: 'Вставить вещь' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Вставить вещь' });
+
+    await dialog.getByRole('textbox').fill(trade);
+    await dialog.getByRole('button', { name: 'В крафт' }).click();
+    await dialog.waitFor({ state: 'hidden' });
+    const card = page.locator('.emulator article.item');
+
+    assert.ok(await card.evaluate(element => element.classList.contains('magic')), 'magic blue, not rare yellow');
+    assert.match(await card.innerText(), /Druidic Focus/u);
+    assert.match(await card.innerText(), /\+1 to Level of all Spell Skills/u);
+    assert.match(await card.innerText(), /57% increased Critical Hit Chance for Spells/u);
+    await page.getByRole('searchbox', { name: 'Поиск валюты' }).first().fill('Regal Orb');
+    await page.locator('button[data-peek="Regal Orb"]:visible').first().click();
+    await card.click({ position: { x: 16, y: 16 } });
+    assert.ok(await card.evaluate(element => element.classList.contains('rare')));
+    await page.getByRole('button', { name: 'Шаг назад' }).click();
+    assert.ok(await card.evaluate(element => element.classList.contains('magic')));
+  } finally {
+    await page.close();
+  }
+});
