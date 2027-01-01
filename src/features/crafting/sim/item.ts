@@ -137,11 +137,13 @@ export function maxQuality(item: Item): number {
 // Some amulets and rings change how many prefixes or suffixes they take («-1 Prefix Modifier allowed»).
 // Changes to Allowed Modifier Count applies to the base limit of both Magic and Rare items.
 // https://poe2db.tw/us/Keywords (1.0.1, checked 2027-01-01)
-export function affixLimit(item: Pick<Item, 'base' | 'rarity'>, affix: Affix): number {
+export function affixLimit(item: Pick<Item, 'base' | 'rarity'> & Partial<Pick<Item, 'sockets'>>, affix: Affix): number {
   const word = affix === 'p' ? 'Prefix' : 'Suffix';
   const change = item.base.implicits.join('\n').match(new RegExp(`[+-]\\d+(?= ${word} Modifiers? allowed)`, 'gu'))?.reduce((total, value) => total + Number(value), 0) ?? 0;
 
-  return item.rarity === 'rare' ? Math.max(0, 3 + change) : item.rarity === 'magic' ? Math.max(0, 1 + change) : 0;
+  const extra = affix === 's' && item.sockets?.includes("Serle's Triumph") ? 1 : 0;
+
+  return item.rarity === 'rare' ? Math.max(0, 3 + change + extra) : item.rarity === 'magic' ? Math.max(0, 1 + change + extra) : 0;
 }
 export const room = (item: Item, affix: Affix) => item.mods.filter(mod => mod.affix === affix).length < affixLimit(item, affix);
 

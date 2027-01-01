@@ -77,22 +77,23 @@ function partsOf(mod: { text: string }): Part[] {
 type Candidate = { mod: PoolMod & { crafted?: boolean }, parts: Part[] };
 
 // The set of modifiers whose ranges add up to every line: a hybrid and a plain one can share a line on the site.
-function solve(wanted: { shape: string, values: number[] }[], pool: Candidate[], chosen: Candidate[], base: Base): Candidate[] | undefined {
+function solve(wanted: { shape: string, values: number[] }[], pool: Candidate[], chosen: Candidate[], base: Base, sockets: string[]): Candidate[] | undefined {
   const sum = (shape: string, index: number, side: 0 | 1) => chosen.reduce((total, entry) => total + entry.parts.filter(part => part.shape === shape).reduce((part, found) => part + (found.spans[index]?.[side] ?? 0), 0), 0);
   const open = wanted.find(line => line.values.some((value, index) => value < sum(line.shape, index, 0) || value > sum(line.shape, index, 1)) || !chosen.some(entry => entry.parts.some(part => part.shape === line.shape)));
   if (open === undefined)
     return chosen;
 
   const over = open.values.some((value, index) => value < sum(open.shape, index, 0));
-  if (over || chosen.length >= 6)
+  const limits = { base, sockets, rarity: 'rare' as const };
+  if (over || chosen.length >= affixLimit(limits, 'p') + affixLimit(limits, 's'))
     return undefined;
 
   const options = pool.filter(entry => entry.parts.some(part => part.shape === open.shape)
     && !chosen.some(other => other.mod.group === entry.mod.group)
-    && chosen.filter(other => other.mod.affix === entry.mod.affix).length < affixLimit({ base, rarity: 'rare' }, entry.mod.affix));
+    && chosen.filter(other => other.mod.affix === entry.mod.affix).length < affixLimit(limits, entry.mod.affix));
 
   for (const option of options) {
-    const found = solve(wanted, pool, [...chosen, option], base);
+    const found = solve(wanted, pool, [...chosen, option], base, sockets);
     if (found)
       return found;
   }
@@ -138,7 +139,7 @@ function unamplified(data: CraftData, lines: Line[], base: Base): Line[] {
   });
 }
 
-function explicit(data: CraftData, base: Base, level: number, lines: Line[]): { mods: Mod[], unknown: string[] } {
+function explicit(data: CraftData, base: Base, level: number, lines: Line[], sockets: string[] = []): { mods: Mod[], unknown: string[] } {
   const rolls = data.mods.filter(mod => mod.level <= level && (mod.spawn.find(([tag]) => base.tags.includes(tag))?.[1] ?? 0) > 0);
   // Jewellery may also carry what only the Genesis Tree gives: tried after everything that rolls.
   const grown = ['Ring', 'Amulet', 'Belt'].includes(base.cls) ? data.grown.filter(mod => mod.level <= level).map(mod => ({ ...mod, spawn: [] })) : [];
@@ -167,11 +168,11 @@ function explicit(data: CraftData, base: Base, level: number, lines: Line[]): { 
 
   // A line nothing can reach is set aside, the rest is read without it.
   for (;;) {
-    const found = solve(wanted, usable, [], base);
+    const found = solve(wanted, usable, [], base, sockets);
     if (found)
       return { mods: rolled(found, wanted), unknown };
 
-    const reachable = wanted.findIndex(line => !solve([line], usable.filter(entry => entry.parts.length === 1), [], base));
+    const reachable = wanted.findIndex(line => !solve([line], usable.filter(entry => entry.parts.length === 1), [], base, sockets));
     unknown.push(...wanted.splice(Math.max(0, reachable), 1).map(line => line.text));
   }
 }
@@ -261,7 +262,7 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
 
     return false;
   });
-  const found = explicit(data, base, level, plain);
+  const found = explicit(data, base, level, plain, sockets);
   found.mods.push(...marks);
 
   for (const line of rest) {

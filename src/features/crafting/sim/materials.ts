@@ -9,6 +9,7 @@ import { applyForge, bench, forgeItems, rawBloodstone, reforge } from './forge.t
 import { isBound } from './bound.ts';
 import { isCurrentAugment } from './current-augments.ts';
 import { effectIn } from './unique.ts';
+import { morphGuideOnly, morphRule } from './morph.ts';
 import { transform } from './transform.ts';
 
 import consumables from '../data/craft-consumables.json' with { type: 'json' };
@@ -225,6 +226,12 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
     if (!isCurrentAugment(augment))
       return fail('Эта руна недоступна для нового крафта в текущей лиге.');
 
+    if (item.corrupted && (name === astridCreativity || name === "Serle's Triumph"))
+      return fail('Эту вставку нельзя установить в осквернённый или освящённый предмет.');
+
+    if (morphRule(name)?.mode === 'guide')
+      return fail(morphGuideOnly);
+
     const effect = effectIn(item, augment);
     if (effect === undefined)
       return fail('Это не вставить в такой предмет.');
@@ -239,6 +246,9 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
 
     if (name === astridCreativity && item.sockets.includes(astridCreativity))
       return fail("Astrid's Creativity: не больше одной на предмете.");
+
+    if (name !== astridCreativity && morphRule(name) && item.sockets.includes(name))
+      return fail('Допускается только одна такая руна на предмете.');
 
     const old = item.sockets[target];
     if (old && isBound(old))

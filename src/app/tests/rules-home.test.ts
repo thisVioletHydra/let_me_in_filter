@@ -76,3 +76,49 @@ for (const width of [1440, 390]) {
     }
   });
 }
+
+for (const width of [390, 1440]) {
+  test(`crafting rules illustrate the named materials without losing their audit status at ${width}px`, async () => {
+    const page = await browser.newPage({ viewport: { width, height: 900 }, locale: 'ru-RU' });
+    const examples = [
+      ['bloodvial', 'supported', [/комаки|komaki/iu, /эльдр|eldra/iu, /ритв|rithva/iu, /севир|sevira/iu]],
+      ['forgemark', 'supported', [/желез|iron/iu, /шкур|hide/iu, /золот|gold/iu]],
+      ['forgemark-desecrated', 'needs_review', [/желез|iron/iu, /шкур|hide/iu, /золот|gold/iu]],
+      ['magnitudes', 'supported', [/Sovereign Alloy|державный сплав/iu]],
+      ['flux', 'contradicted', [/Blazing Flux|пылающий флюкс/iu, /Chilling Flux|леденящий флюкс/iu, /Crackling Flux|искрящийся флюкс/iu]],
+    ] as const;
+    try {
+      await page.goto(server.resolvedUrls!.local[0] + 'crafting-rules');
+
+      for (const [id, status, names] of examples) {
+        const row = page.locator(`.rules [data-rule="${id}"]`);
+        await row.waitFor();
+        assert.equal(await row.getAttribute('data-status'), status);
+        if (await row.evaluate(element => element instanceof HTMLDetailsElement && !element.open)) {
+          await row.locator(':scope > summary').click();
+        }
+
+        await row.scrollIntoViewIfNeeded();
+        const labels = await row.locator('img').evaluateAll(async images => Promise.all(images.map(async image => {
+          if (!(image instanceof HTMLImageElement)) return '';
+
+          try {
+            await image.decode();
+          } catch {
+            return '';
+          }
+
+          const label = image.parentElement;
+
+          return [image.alt, image.title, label?.getAttribute('data-peek'), label?.getAttribute('aria-label'), label?.textContent?.trim().slice(0, 90)].filter(Boolean).join(' ');
+        })));
+
+        for (const name of names) assert.ok(labels.some(label => name.test(label)), `${id}: missing illustrated item ${name}, labels: ${labels.join(', ')}`);
+      }
+
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    } finally {
+      await page.close();
+    }
+  });
+}

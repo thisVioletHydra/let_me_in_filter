@@ -35,7 +35,8 @@
 .patch strong { color: var(--text); }
 .correction { margin-top: 8px; padding: 9px; border-inline-start: 2px solid var(--accent); background: var(--well); color: var(--text); font-size: 12px; }
 .correction strong { display: block; color: var(--accent); font-size: 11px; margin: 0 0 4px; }
-.correction-preview { font-size: 12px; color: var(--muted); line-height: 1.4; overflow-wrap: anywhere; }
+.correction-preview { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 12px; color: var(--muted); line-height: 1.4; overflow-wrap: anywhere; }
+.rule-card[open] .correction-preview { display: none; }
 .correction-preview b { color: var(--accent); }
 .source-details summary { cursor: pointer; padding: 6px 0; color: var(--accent); font-size: 12px; }
 .rule-list section { margin: 0 0 18px; }
@@ -62,3 +63,5 @@
   .audit-search { grid-column: 1 / -1; }
   .audit-filter select { width: 100%; }
 }
+
+.family-examples { display: inline-block; margin-block: .35rem; color: var(--muted); line-height: 1.65; }

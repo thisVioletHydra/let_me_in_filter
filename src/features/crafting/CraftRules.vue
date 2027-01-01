@@ -33,15 +33,16 @@
           <summary>
             <span class="rule-number">#{{ rule.number }}</span>
             <span class="summary-main">
-              <strong>{{ previewText(rule) }}</strong>
-              <span v-if="rule.correctedText" class="correction-preview"><b>{{ label('Уточнение', 'Correction') }}:</b> {{ correction(rule) }}</span>
+              <strong><ItemText :text="previewText(rule)" :aliases="ruleItemAliases(rule.id)" passive /></strong>
+              <span v-if="rule.correctedText" class="correction-preview"><b>{{ label('Уточнение', 'Correction') }}:</b> <ItemText :text="correction(rule)" :aliases="ruleItemAliases(rule.id)" passive /></span>
               <span class="summary-meta"><AuditStatusBadge :rule="rule" /><span class="score" :data-score="rule.confidence">{{ label('Оценка', 'Score') }} {{ formatConfidence(rule.confidence) }}</span></span>
             </span>
             <ChevronDown :size="18" class="chevron" aria-hidden="true" />
           </summary>
           <div class="details">
-            <p><ItemText :text="rule.originalText" /></p>
-            <div v-if="rule.correctedText" class="correction"><strong>{{ label('Уточнённая формулировка по результатам аудита', 'Audit correction') }}</strong><ItemText :text="correction(rule)" /></div>
+            <p><ItemText :text="rule.originalText" :aliases="ruleItemAliases(rule.id)" /><br v-if="forgeExamples(rule.id)">
+              <small v-if="forgeExamples(rule.id)" class="family-examples">{{ label('Примеры базового тира', 'Base-tier examples') }}: <ItemText text="Crimson Iron · Scarlet Hide · Vermilion Gold" /></small></p>
+            <div v-if="rule.correctedText" class="correction"><strong>{{ label('Уточнённая формулировка по результатам аудита', 'Audit correction') }}</strong><ItemText :text="correction(rule)" :aliases="ruleItemAliases(rule.id)" /></div>
             <dl class="audit-date">
               <dt>{{ label('Патч', 'Patch') }}</dt><dd>{{ rule.patch === 'unknown' ? label('Неизвестен', 'Unknown') : rule.patch }}</dd>
               <dt>{{ label('Дата проверки', 'Checked') }}</dt><dd><time v-if="rule.checked" :datetime="rule.checked">{{ rule.checked }}</time><span v-else>{{ label('Не проверено', 'Not checked') }}</span></dd>
@@ -59,7 +60,8 @@
         <tr class="group"><th scope="rowgroup" colspan="6">{{ group }}</th></tr>
         <tr v-for="rule in rules" :key="rule.id" :data-rule="rule.id" :data-number="rule.number" :data-status="rule.status">
           <th scope="row" class="rule-number">#{{ rule.number }}</th>
-          <td><ItemText :text="rule.originalText" /><div v-if="rule.correctedText" class="correction"><strong>{{ label('Уточнённая формулировка', 'Audit correction') }}</strong><ItemText :text="correction(rule)" /></div></td>
+          <td><ItemText :text="rule.originalText" :aliases="ruleItemAliases(rule.id)" /><br v-if="forgeExamples(rule.id)">
+              <small v-if="forgeExamples(rule.id)" class="family-examples">{{ label('Примеры базового тира', 'Base-tier examples') }}: <ItemText text="Crimson Iron · Scarlet Hide · Vermilion Gold" /></small><div v-if="rule.correctedText" class="correction"><strong>{{ label('Уточнённая формулировка', 'Audit correction') }}</strong><ItemText :text="correction(rule)" :aliases="ruleItemAliases(rule.id)" /></div></td>
           <td><AuditStatusBadge :rule="rule" /></td>
           <td class="score" :data-score="rule.confidence">{{ formatConfidence(rule.confidence) }}</td>
           <td class="patch"><strong>{{ rule.patch === 'unknown' ? '—' : rule.patch }}</strong><time v-if="rule.checked" :datetime="rule.checked">{{ rule.checked }}</time><span v-else>{{ label('Не проверено', 'Not checked') }}</span></td>
@@ -83,6 +85,7 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 import { english } from '#i18n/locale.ts';
 import { auditedRules, auditManifest, auditStatuses } from './craft-rule-audit.ts';
 import { auditStatusLabel, formatConfidence, label } from './audit-labels.ts';
+import { ruleItemAliases } from './rule-item-aliases.ts';
 import { ruleSummary } from './rules-summary.ts';
 
 import ItemText from '#shared/components/ItemText.vue';
@@ -97,6 +100,7 @@ const exportUrl = import.meta.env.BASE_URL + 'craft-rule-audit.json';
 const approvedCount = auditedRules.filter(rule => rule.approved).length;
 const counts = Object.fromEntries(auditStatuses.map(value => [value, auditedRules.filter(rule => rule.status === value).length]));
 const correction = (rule: AuditedRule) => (english && rule.correctedTextEn ? rule.correctedTextEn : rule.correctedText) ?? '';
+const forgeExamples = (id: string) => id === 'forgemark' || id === 'forgemark-desecrated';
 const previewText = (rule: AuditedRule) => ruleSummary(rule.id, rule.originalText, english);
 const filtered = computed(() => {
   const term = query.value.trim().toLowerCase();

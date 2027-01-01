@@ -23,3 +23,5 @@ export * from './tiers.ts';
 export * from './transform.ts';
 export * from './unique.ts';
 export * from './weights.ts';
+
+export { morphGroup, morphRule } from './morph.ts';

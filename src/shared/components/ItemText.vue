@@ -16,7 +16,7 @@ import ModTerm from './ModTerm.vue';
 // The context is provided once by the app root, so no props are passed down.
 // Without a provider the text stays plain. Accepts English and Russian names and explicit [[Name]] markers.
 // Passive chips are for text that already sits inside a button.
-const props = defineProps<{ text: string, passive?: boolean }>();
+const props = defineProps<{ text: string, passive?: boolean, aliases?: Readonly<Record<string, string>> }>();
 const ctx = inject(itemContextKey, null);
 // The English site translates a whole sentence first: chips would cut it into pieces no dictionary knows.
 const source = computed(() => english ? translate(props.text) : props.text);
@@ -40,8 +40,21 @@ const parts = computed(() => {
     });
   });
 
+  // Use short local names only in plain runs. A full catalog name has priority.
+  const names = Object.keys(props.aliases ?? {});
+  const aliasPattern = names.length ? new RegExp(String.raw`(?<![\p{L}\p{N}_])(${names.map(name => name.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')).join('|')})(?![\p{L}\p{N}_])`, 'giu') : undefined;
+
   return source.value.split(/\{\{(.+?)\}\}/u)
     .flatMap((chunk, index): Part[] => index % 2 ? [{ text: chunk, mod: mods[chunk] }] : items(chunk))
+    .flatMap((part): Part[] => {
+      if (part.item || part.mod || !aliasPattern) return [part];
+
+      return part.text.split(aliasPattern).map((text, index) => {
+        const item = index % 2 ? props.aliases?.[text.toLowerCase()] : undefined;
+
+        return item && known.has(item) ? { text, item } : { text };
+      });
+    })
     .filter((part) => part.text);
 });
 </script>

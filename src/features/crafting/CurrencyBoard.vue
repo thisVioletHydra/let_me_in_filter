@@ -11,6 +11,15 @@
         <button v-for="entry in section.chips" :key="entry.name" type="button" :aria-pressed="section.name === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="socket = entry.name"><component :is="tabIcon(entry.name)" :size="14" />{{ entry.name }}</button>
       </div>
       <h2 v-else-if="roomy && section.kind !== 'named'">{{ section.name }}</h2>
+      <div v-if="section.name === morphGroup && !query.trim()" class="morph-intro">
+        <p>Меняют правила предмета, а не просто добавляют характеристики. Для применения нужна подходящая вещь с гнездом.</p>
+        <div class="morph-controls">
+          <a href="https://poe2db.tw/us/Augment" target="_blank" rel="noopener noreferrer">Источник: PoE2DB</a>
+          <button type="button" :aria-pressed="showAllMorphs" @click="allMorphs = !showAllMorphs">{{ showAllMorphs ? 'Только подходящие' : 'Показать все' }}</button>
+        </div>
+        <details><summary>Свойство базы</summary><p>Не руна: Gloam Ring и Gloam Amulet меняют лимит самой базой (−1 префикс, +1 суффикс). У Dusk Ring и Dusk Amulet наоборот.</p><a href="https://poe2db.tw/us/Gloam_Ring" target="_blank" rel="noopener noreferrer">Gloam Ring</a> · <a href="https://poe2db.tw/us/Dusk_Ring" target="_blank" rel="noopener noreferrer">Dusk Ring</a></details>
+        <details><summary>Источники механик</summary><div class="morph-links"><a href="https://poe2db.tw/us/Jewel_Socket" target="_blank" rel="noopener noreferrer">Jewel Socket</a><a href="https://poe2db.tw/us/Raven-Touched" target="_blank" rel="noopener noreferrer">Raven-Touched</a><a href="https://poe2db.tw/us/Aldurs_Legacy" target="_blank" rel="noopener noreferrer">Aldur’s Legacy</a></div></details>
+      </div>
       <p v-if="!section.list.length">{{ query ? 'Не найдено.' : 'Для этой базы нет.' }}</p>
       <div v-else-if="section.folders" class="folders">
         <fieldset v-for="folder in section.folders" :key="folder.name" class="folder">
@@ -23,10 +32,10 @@
           </span>
         </fieldset>
       </div>
-      <div v-else class="grid">
-        <button v-for="name in section.list" :key="name" type="button" draggable="true" :data-peek="name" :data-peek-for="cls" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name), off: off[name] }" :title="off[name]"
-          @pointerenter="emit('hover', name)" @pointerleave="emit('hover', '')" @click="emit('take', name)" @dblclick="emit('use', name)" @dragstart="$event.dataTransfer?.setData('text/plain', name)">
-          <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else :size="22" /><span v-if="section.kind === 'named'" class="term">{{ name }}<small v-if="off[name]">{{ mark(name) }}</small></span>
+      <div v-else class="grid" :class="{ morphs: section.name === morphGroup && !query.trim() }">
+        <button v-for="name in section.list" :key="name" type="button" :draggable="!referenceOnly(name)" :aria-disabled="referenceOnly(name) || undefined" :data-peek="name" :data-peek-for="cls" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name), off: off[name] }" :title="morphRule(name) ? [off[name], morphRule(name)?.text, status(name)].filter(Boolean).join(' · ') : off[name]"
+          @pointerenter="emit('hover', name)" @pointerleave="emit('hover', '')" @click="!referenceOnly(name) && emit('take', name)" @dblclick="!referenceOnly(name) && emit('use', name)" @dragstart="!referenceOnly(name) && $event.dataTransfer?.setData('text/plain', name)">
+          <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else :size="22" /><span v-if="morphRule(name) && (section.kind === 'named' || section.name === morphGroup && !query.trim())" class="term"><strong>{{ name }}</strong><small>{{ morphRule(name)?.text }}</small><em>{{ status(name) }}</em><small v-if="off[name]">{{ mark(name) }}</small></span><span v-else-if="section.kind === 'named'" class="term">{{ name }}<small v-if="off[name]">{{ mark(name) }}</small></span>
         </button>
       </div>
     </div>
@@ -42,10 +51,10 @@
 // The currency beside the card. A small window has tabs, a large one shows every group at once.
 import type { Shelf } from './sim/index.ts';
 
-import { CircleDot, Droplets, FlaskConical, Gem, Hammer, Hexagon, Search, Sparkles, Star, Swords } from 'lucide-vue-next';
-import { computed } from 'vue';
+import { CircleDot, Droplets, FlaskConical, Gem, Hammer, Hexagon, Search, Shuffle, Sparkles, Star, Swords } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 import { essenceFolders, qualityFolders } from './essence-folders.ts';
-import { socketNames } from './sim/index.ts';
+import { morphGroup, morphRule, socketNames } from './sim/index.ts';
 import { slideTab as vSlideTab } from './slide-tab.ts';
 
 
@@ -71,18 +80,26 @@ const tabIcons = {
   'Кровь и железо': Swords,
   'Качество': Sparkles,
   'Руны': Hexagon,
+  [morphGroup]: Shuffle,
   'Ядра душ': Gem,
   'Идолы': Star,
   'Другое': FlaskConical,
 };
+const labels = { exact: 'В симуляторе', approx: 'Приблизительно', guide: 'Только справка' };
+const referenceOnly = (name: string) => Boolean(morphRule(name) && (off.value[name] || morphRule(name)?.mode === 'guide'));
+const status = (name: string) => off.value[name] ? 'Только справка' : labels[morphRule(name)!.mode];
 const tabIcon = (name: string) => tabIcons[name as keyof typeof tabIcons] ?? Gem;
 const below = ['Качество', ...socketNames];
-const tabbed = computed(() => props.shelves.filter(entry => props.roomy ? !below.includes(entry.name) : entry.list.length > 0 || ['Сплавы', 'Руны', 'Кровь и железо', tab.value].includes(entry.name)));
+const tabbed = computed(() => props.shelves.filter(entry => props.roomy ? !below.includes(entry.name) : entry.list.length > 0 || ['Сплавы', 'Руны', morphGroup, 'Кровь и железо', tab.value].includes(entry.name)));
 const opened = computed(() => tabbed.value.some(entry => entry.name === tab.value) ? tab.value : 'Сферы');
 const off = computed<Record<string, string>>(() => Object.assign({}, props.extra.off, ...props.shelves.map(entry => entry.off)));
 // Only a search shows what is for other equipment, and says what for.
 const mark = (name: string) => off.value[name]!.replace('Не для этой вещи, ', '');
 const everyOf = (entry: Shelf) => [...entry.list, ...entry.hidden ?? []];
+const allMorphs = ref<boolean>();
+const morphShelf = computed(() => props.shelves.find(entry => entry.name === morphGroup));
+const showAllMorphs = computed(() => allMorphs.value ?? !morphShelf.value?.list.length);
+const shownItems = (entry: Shelf) => entry.name === morphGroup && showAllMorphs.value ? everyOf(entry) : entry.list;
 // Essences and quality stand in folders; a search stays a list with names.
 const sorted: Record<string, typeof essenceFolders> = { 'Эссенции': essenceFolders, 'Качество': qualityFolders };
 const folders = (list: string[], name = opened.value) => query.value.trim() || list.length === 0 ? undefined : sorted[name]?.(list);
@@ -92,13 +109,13 @@ const sections = computed(() => {
   if (props.roomy) {
     const top = text ? found(tabbed.value.flatMap(everyOf)) : tabbed.value.find(entry => entry.name === opened.value)!.list;
 
-    const sockets = props.shelves.filter(entry => socketNames.includes(entry.name) && (entry.list.length > 0 || ['Руны', socket.value].includes(entry.name)));
+    const sockets = props.shelves.filter(entry => socketNames.includes(entry.name) && (entry.list.length > 0 || ['Руны', morphGroup, socket.value].includes(entry.name)));
     const shown = sockets.find(entry => entry.name === socket.value && entry.name !== 'Идолы') ?? sockets[0]!;
     const quality = props.shelves.find(entry => entry.name === 'Качество')!;
 
     const split = [
       { name: opened.value, kind: 'named', list: top, folders: folders(top) },
-      { name: shown.name, kind: 'icons rest', chips: sockets.filter(entry => entry.name !== 'Идолы'), list: found(text ? sockets.flatMap(everyOf) : shown.list) },
+      { name: shown.name, kind: 'icons rest', chips: sockets.filter(entry => entry.name !== 'Идолы'), list: found(text ? sockets.flatMap(everyOf) : shownItems(shown)) },
       { name: quality.name, kind: 'icons', list: found(text ? everyOf(quality) : quality.list), folders: folders(quality.list, quality.name) },
     ];
 
@@ -107,7 +124,7 @@ const sections = computed(() => {
   }
 
   // The search of the tabbed view looks everywhere, the side column included.
-  const list = text ? found([...props.shelves.flatMap(everyOf), ...everyOf(props.extra)]) : props.shelves.find(entry => entry.name === opened.value)!.list;
+  const list = text ? found([...props.shelves.flatMap(everyOf), ...everyOf(props.extra)]) : shownItems(props.shelves.find(entry => entry.name === opened.value)!);
 
   return [{ name: opened.value, kind: 'named', list, chips: undefined, folders: folders(list) }];
 });
@@ -206,4 +223,18 @@ legend { padding: 0 5px; color: var(--muted); font-size: 11px; line-height: 14px
   .board:not(.roomy) .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .board .section[data-group="Кровь и железо"] .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.morph-intro { display: grid; gap: 5px; margin: 0 0 8px; font-size: 12px; }
+.morph-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; }
+.morph-controls button { font-size: 11px; padding: 4px 8px; }
+.grid button[aria-disabled="true"] { cursor: help; }
+.morph-intro a { color: var(--accent); justify-self: start; }
+.morph-intro details { color: var(--muted); }
+.morph-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.morph-intro summary { cursor: pointer; color: var(--accent); }
+.board .section .grid.morphs { grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
+.board .grid.morphs button { justify-content: start; align-items: flex-start; height: auto; aspect-ratio: auto; padding: 8px; }
+.board .grid.morphs img { width: 30px; height: 30px; }
+.morphs .term { min-width: 0; }
+.morphs .term small { font-size: 12px; line-height: 1.4; margin: 3px 0; color: var(--text); }
+.morphs em { color: var(--muted); font-size: 11px; font-style: normal; }
 </style>

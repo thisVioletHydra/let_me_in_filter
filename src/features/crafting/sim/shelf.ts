@@ -11,6 +11,7 @@ import { catalysts } from './item.ts';
 import { bones as boneKinds, infusers, qualityCurrency } from './materials.ts';
 import { socketLimit } from './gear.ts';
 import { isCurrentAugment } from './current-augments.ts';
+import { morphGroup, morphRule } from './morph.ts';
 import { effectIn } from './unique.ts';
 
 import consumables from '../data/craft-consumables.json' with { type: 'json' };
@@ -20,10 +21,12 @@ const { orbs, orbsSingle: single } = consumables;
 
 const socketKinds = [
   { name: 'Руны', kinds: ['Rune'] },
+  { name: morphGroup, kinds: [] },
   { name: 'Ядра душ', kinds: ['SoulCore'] },
   { name: 'Идолы', kinds: ['Idol'] },
   { name: 'Другое', kinds: ['AbyssalEye', 'CongealedMist'] },
 ];
+const belongs = (group: typeof socketKinds[number], entry: { name: string, kind: string }) => morphRule(entry.name) ? group.name === morphGroup : group.kinds.includes(entry.kind);
 export const socketNames = socketKinds.map(group => group.name);
 
 // «off» names what does not fit the item, with the reason.
@@ -87,8 +90,15 @@ function forUnique(shelves: Shelf[], data: CraftData, item: Item): Shelf[] {
     if (name === 'Качество')
       return { name, list: item.corrupted ? [] : list };
 
+    if (name === morphGroup) {
+      const group = socketKinds.find(entry => entry.name === morphGroup)!;
+      const all = data.augments.filter(entry => isCurrentAugment(entry) && belongs(group, entry)).map(entry => entry.name);
+
+      return split(name, all, entry => augments.get(entry)!.effects.map(effect => effect.on), entry => item.sockets.length > 0 && Boolean(effectIn(item, augments.get(entry))));
+    }
+
     if (socketNames.includes(name))
-      return { name, list: data.augments.filter(entry => isCurrentAugment(entry) && item.sockets.length > 0 && effectIn(item, augments.get(entry.name))).map(entry => entry.name).filter(entry => socketKinds.find(group => group.name === name)!.kinds.includes(augments.get(entry)!.kind)) };
+      return { name, list: data.augments.filter(entry => isCurrentAugment(entry) && item.sockets.length > 0 && effectIn(item, augments.get(entry.name))).map(entry => entry.name).filter(entry => belongs(socketKinds.find(group => group.name === name)!, augments.get(entry)!)) };
 
     return { name, list: [] };
   });
@@ -115,7 +125,14 @@ function classShelf(data: CraftData, target: string): Shelf[] {
     essenceShelf('Сплавы', [...essences.keys()].filter(alloy).sort()),
     leagueShelf(target),
     split('Качество', [...Object.keys(catalysts), ...qualityNames], name => quality[name]!, name => quality[name]!.includes(target)),
-    ...socketKinds.map(group => split(group.name, socketables.filter(entry => group.kinds.includes(entry.kind)).map(entry => entry.name), name => augments.get(name)!.effects.map(effect => effect.on), name => socketLimit(target) > 0 && Boolean(augmentEffect(augments.get(name)!, target)))),
+    ...socketKinds.map((group) => {
+      const result = split(group.name, socketables.filter(entry => belongs(group, entry)).map(entry => entry.name), name => augments.get(name)!.effects.map(effect => effect.on), name => socketLimit(target) > 0 && Boolean(augmentEffect(augments.get(name)!, target)));
+      if (group.name === morphGroup && socketLimit(target) === 0)
+        for (const name of result.hidden)
+          result.off[name] = 'У этой базы нет гнёзд усилителей.';
+
+      return result;
+    }),
   ];
 }
 
