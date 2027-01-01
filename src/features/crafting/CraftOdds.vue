@@ -7,14 +7,14 @@
         <select v-model="baseName" aria-label="База"><option v-for="(entry, index) in bases" :key="index" :value="entry.name">{{ entry.name }}</option></select>
         <label>ур. <input v-model.number="level" type="number" min="1" max="100" aria-label="Уровень предмета"></label>
       </p>
-      <p class="note">Шанс свойства при первом ролле на своей стороне (префикс или суффикс). Веса это оценки, игра их не публикует. Источник: <a :href="weights.source" target="_blank" rel="noreferrer">PoE2DB</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noreferrer">{{ weights.license }}</a>.</p>
+      <p class="note">Шанс в модели при первом ролле на своей стороне (префикс или суффикс), по указанным весам. GGG реальные веса не публикует. Вес 1 может быть заглушкой для нового свойства — это не измеренный шанс игры. Источник: <a :href="weights.source" target="_blank" rel="noreferrer">PoE2DB</a>, <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/" target="_blank" rel="noreferrer">{{ weights.license }}</a>.</p>
       <div v-if="list" class="columns">
         <table v-for="side in sides" :key="side.affix">
           <thead><tr><th scope="col">{{ side.title }}</th><th scope="col">Шанс</th></tr></thead>
           <tbody>
             <tr v-for="(row, index) in list.filter(entry => entry.affix === side.affix)" :key="index">
               <td><ModTerm :en="row.text" :ru="row.ru ?? ''" /></td>
-              <td>≈{{ (row.share * 100).toFixed(1) }}%</td>
+              <td>≈{{ formatShare(row.share) }}% <small v-if="row.placeholder" class="unknown" title="Вес 1 может быть заглушкой; реальный шанс неизвестен">· вес 1</small></td>
             </tr>
           </tbody>
         </table>
@@ -44,6 +44,7 @@ async function load(): Promise<void> {
   weights.value = craftWeights;
 }
 
+const formatShare = (share: number) => (share * 100).toPrecision(3);
 const sides = [{ affix: 'p', title: 'Префиксы' }, { affix: 's', title: 'Суффиксы' }] as const;
 const cls = ref('Ring');
 const baseName = ref('');
@@ -69,6 +70,7 @@ select, input { width: auto; border: 1px solid var(--line); background: var(--pa
 table { width: 100%; border-collapse: collapse; font-size: 8px; }
 th, td { padding: 2px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 th { color: var(--quiet); font-weight: 400; }
+small.unknown { color: var(--muted); }
 td:last-child, th:last-child { text-align: right; white-space: nowrap; }
 a { color: inherit; }
 </style>

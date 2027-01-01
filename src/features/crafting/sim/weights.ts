@@ -1,4 +1,6 @@
-// Approximate modifier weights from PoE2DB. The game publishes none, so every share shown from them is an estimate.
+// Approximate modifier weights from PoE2DB. The game publishes none. In 1.0 new/moved
+// modifiers can have a placeholder 1; the simulator keeps the numeric source weight,
+// but it must not be presented as a measured in-game probability.
 import type { Base, CraftData, PoolMod } from './data.ts';
 
 export type CraftWeights = { checked: string, source: string, license: string, pages: Record<string, Record<string, number>> };
@@ -66,13 +68,14 @@ export function pickWeighted(data: CraftData, base: Base, list: PoolMod[], rando
   return list[index < 0 ? list.length - 1 : index]!;
 }
 
-type Share = { affix: 'p' | 's', text: string, ru?: string, share: number };
+type Share = { affix: 'p' | 's', text: string, ru?: string, share: number, placeholder: boolean };
 
-// Weight 1 marks what does not roll from ordinary currency.
+// Spawn tags decide eligibility. A positive source weight of 1 may be a placeholder
+// rather than a measured weight; it is not evidence that the affix cannot roll.
 function rollable(mod: PoolMod, base: Base, level: number, weight: number): boolean {
   const spawns = (mod.spawn.find(([tag]) => base.tags.includes(tag))?.[1] ?? 0) > 0;
 
-  return spawns && !mod.abyss && mod.level <= level && weight > 1;
+  return spawns && !mod.abyss && mod.level <= level && weight > 0;
 }
 
 // Chance of each modifier group to be the one rolled on its side of an empty item.
@@ -81,7 +84,7 @@ export function shares(mods: PoolMod[], weights: CraftWeights, base: Base, level
   if (page === undefined)
     return undefined;
 
-  const groups = new Map<string, { affix: 'p' | 's', text: string, ru?: string, level: number, weight: number }>();
+  const groups = new Map<string, { affix: 'p' | 's', text: string, ru?: string, level: number, weight: number, placeholder: boolean }>();
 
   for (const mod of mods) {
     const weight = page[weightKey(mod.affix, mod.group, mod.level, mod.text)];
@@ -89,8 +92,9 @@ export function shares(mods: PoolMod[], weights: CraftWeights, base: Base, level
       continue;
 
     const key = `${mod.affix}|${mod.group}`;
-    const found = groups.get(key) ?? { affix: mod.affix, text: mod.text, ru: mod.ru, level: -1, weight: 0 };
+    const found = groups.get(key) ?? { affix: mod.affix, text: mod.text, ru: mod.ru, level: -1, weight: 0, placeholder: false };
     found.weight += weight;
+    found.placeholder ||= weight === 1;
     if (mod.level > found.level)
       Object.assign(found, { text: mod.text, ru: mod.ru, level: mod.level });
 
@@ -102,6 +106,6 @@ export function shares(mods: PoolMod[], weights: CraftWeights, base: Base, level
   for (const group of groups.values())
     total[group.affix] += group.weight;
 
-  return [...groups.values()].map(group => ({ affix: group.affix, text: group.text, ru: group.ru, share: group.weight / total[group.affix] }))
+  return [...groups.values()].map(group => ({ affix: group.affix, text: group.text, ru: group.ru, share: group.weight / total[group.affix], placeholder: group.placeholder }))
     .sort((a, b) => b.share - a.share);
 }
