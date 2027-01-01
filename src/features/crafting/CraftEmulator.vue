@@ -28,7 +28,8 @@
               <p v-for="(line, index) in item.base.implicits" :key="line" class="implicit"><ModTerm :en="implicitText(item, index)" :ru="implicitText(item, index, item.base.implicitsRu[index] || line)" /></p>
               <ItemSockets part="lines" :data="data" :item="item" :held="held" :sprite-for="icon" @put="(name, socket, keep) => use(name, keep, socket)" />
               <TransitionGroup name="line" tag="ul">
-                <li v-for="mod in ordered" :key="`${mod.affix}|${mod.group}|${mod.text}`" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted, blood: mod.blood, forge: mod.forge, vaal: mod.vaal, target: takesLine(held, item, mod) }" @click="pickSuffix($event, mod)" @contextmenu="lineMenu($event, mod)" @pointerdown="lines?.press($event, mod)" @pointerup="lines?.release()" @pointercancel="lines?.release()" @pointerleave="lines?.release()">
+                <li v-for="mod in ordered" :key="modIdentity(mod)" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted, blood: mod.blood, forge: mod.forge, vaal: mod.vaal, target: takesLine(held, item, mod) }" @click="pickSuffix($event, mod)" @contextmenu="lineMenu($event, mod)" @pointerdown="lines?.press($event, mod)" @pointerup="lines?.release()" @pointercancel="lines?.release()" @pointerleave="lines?.release()">
+                  <FractureStrike v-if="strike?.key === modIdentity(mod)" :key="strike.id" />
                   <ModTier class="affix" :data="data" :item="item" :mod="shown(mod)" :sprite-for="icon" />
                   <button v-if="shown(mod).hidden" type="button" class="hidden-mod" @click.stop="open" @contextmenu.prevent.stop="open">Скрытое свойство: открыть</button>
                   <ModTerm v-else :class="{ peeked: mod.hidden }" :en="modText(item, shown(mod))" :ru="modText(item, shown(mod), shown(mod).ru ?? shown(mod).text)" />
@@ -112,7 +113,7 @@ import { keepPictures, useCursorHold, usePointer } from './cursor-hold.ts';
 import { useLineMenu } from './line-menu.ts';
 import { useCraftBill } from './craft-bill.ts';
 import { allAttempts, amount } from '#market/cost.ts';
-import { lineKey, useCraftFeedback } from './craft-feedback.ts';
+import { lineKey, modIdentity, useCraftFeedback } from './craft-feedback.ts';
 import { useGear } from './gear-state.ts';
 import { keepCraft, readCraft } from './craft-session.ts';
 import { itemFrameStates } from './item-frame.ts';
@@ -133,6 +134,7 @@ import LeaderLines from './LeaderLines.vue';
 import ItemSockets from './ItemSockets.vue';
 import ItemStats from './ItemStats.vue';
 import CraftStateBurst from './CraftStateBurst.vue';
+import FractureStrike from './FractureStrike.vue';
 import ItemStateFrame from './ItemStateFrame.vue';
 import GearToggles from './GearToggles.vue';
 import CraftHistory from './CraftHistory.vue';
@@ -170,7 +172,7 @@ const spent = ref<Record<string, number>>(saved?.spent ?? {});
 const { totalWith, spentTotal, rows, materials, priceDate } = useCraftBill(() => props.market, spent);
 const message = ref(saved?.message ?? '');
 const ok = ref(saved?.ok ?? true);
-const { marked, clear, changed } = useCraftFeedback();
+const { marked, strike, clear, changed } = useCraftFeedback();
 
 const past = shallowRef<Snapshot[]>(saved?.past ?? []);
 function remember(): void {
@@ -201,8 +203,7 @@ const skip = () => skipReady(item.value, preset.value?.steps ?? [], at);
 onMark(item, () => (skip(), follow()));
 
 function fresh(): void {
-  clearBurst();
-  forget();
+  clearFeedback();
   const base = preset.value ? data.bases.find(entry => entry.name === preset.value!.base)! : bases.value[baseIndex.value] ?? bases.value[0]!;
   // A pasted item comes back as it was, so the same step can be tried again.
   item.value = dress(preset.value ? presetItem(data, base, preset.value) : imported.value ?? newItem(base, Math.min(100, Math.max(1, level.value || 1))));
@@ -325,7 +326,7 @@ function use(name: string, keep = false, socket?: number): void {
     return;
 
   remember();
-  changed(item.value, result.item);
+  changed(item.value, result.item, name);
   thrown(name, result.used, result.item);
   const known = new Set(item.value.mods.map(mod => lineKey(item.value, mod)));
   const added = result.item.mods.map(mod => lineKey(result.item, mod)).filter(line => !known.has(line));
@@ -468,6 +469,17 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .item[data-item-state="mirrored"] { --seal-ink: #9de8ff; }
 .item[data-item-state="destroyed"] { --seal-ink: #c4adb4; }
 #app .emulator .item[data-item-state] { --halo: var(--seal-ink); --rim: var(--seal-ink); border-color: var(--seal-ink); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--seal-ink) 64%, #090d18), inset 0 0 0 4px #090d18, inset 0 0 0 5px color-mix(in srgb, var(--seal-ink) 50%, transparent), inset 0 0 26px color-mix(in srgb, var(--seal-ink) 13%, transparent); }
+/* While the reflection is travelling, keep the unpainted decorative frame neutral.
+   The new seal and item flags are already real; only the edge and halo wait for the light. */
+@media (prefers-reduced-motion: no-preference) {
+  #app .emulator .item[data-item-state]:has(.craft-burst) { --halo: #758398; --rim: #758398; border-color: #758398; box-shadow: inset 0 0 0 3px #090d18, inset 0 0 0 4px #75839870; }
+  .item:has(.craft-burst) :deep(.edge-art) { animation: paint-seal 1.06s cubic-bezier(.25,.11,.25,1) both; }
+}
+@keyframes paint-seal {
+  0% { clip-path: polygon(0 0,0 0,0 0,0 0,0 0); }
+  50% { clip-path: polygon(0 0,100% 0,100% 0,0 100%,0 100%); }
+  100% { clip-path: polygon(0 0,100% 0,100% 100%,100% 100%,0 100%); }
+}
 .item.gone .art { filter: grayscale(.9); }
 .item.gone .rarity { text-decoration: line-through; }
 .rarity { color: #fff; }
