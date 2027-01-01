@@ -5,18 +5,19 @@
         <h1 id="emulator-title">Крафт</h1>
         <button class="free-mode" type="button" :aria-pressed="!preset" @click="preset && start(undefined)"><Hammer :size="16" /> Свободный крафт</button>
         <PresetPicker :current="preset" :presets="presets" :bases="data.bases" :dirty="Boolean(past.length || log.length || imported)" @pick="pickPreset" />
-        <GearToggles v-model:exceptional="exceptional" v-model:quality="fullQuality" :cls="item.base.cls" :sprite-for="icon" />
+        <GearToggles v-if="!empty" v-model:exceptional="exceptional" v-model:quality="fullQuality" :cls="item.base.cls" :sprite-for="icon" />
         <PasteItem :data="data" @take="load" />
         <RouterLink class="craft-version" to="/crafting-rules" :title="`База крафта ${craftVersion.name} · ${dataDate}`">База крафта {{ craftVersion.name }} · {{ dataDate }}</RouterLink>
         <button class="back" title="Все предметы" aria-label="Все предметы" @click="emit('back')"><ArrowLeft :size="18" /></button>
       </header>
 
-      <div class="bench" :class="{ roomy }">
+      <div class="bench" :class="{ roomy, 'empty-workspace': empty }">
         <div class="side">
           <div class="stage">
-            <article ref="card" class="item" :data-item-state="frameStates[0]" :class="[item.rarity, { gone: item.destroyed, socketed: item.sockets.length, holding: held }]" tabindex="0" aria-label="Предмет: применить выбранное" @mousedown.prevent @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
+            <article v-if="!empty" ref="card" class="item" :data-item-state="frameStates[0]" :class="[item.rarity, { gone: item.destroyed, socketed: item.sockets.length, holding: held }]" tabindex="0" aria-label="Предмет: применить выбранное" @mousedown.prevent @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
               <template v-if="blueprint"><span class="stamp left">ILVL {{ item.level }}</span><span class="stamp right">REV {{ craftVersion.name }}</span><LeaderLines /></template>
               <div v-if="art" class="halo" aria-hidden="true"><img class="art" :src="`${baseUrl}base-art/${art}`" alt="" draggable="false"></div>
+              <CraftStateBurst v-if="burst" :key="burst.id" :state="burst.state" />
               <div ref="words" class="words">
               <ItemStateFrame v-if="frameStates.length" :key="frameStates[0]" :states="frameStates" />
               <p v-if="item.name" class="named">{{ item.name }}</p>
@@ -38,36 +39,40 @@
               </div>
               <ItemSockets part="row" :data="data" :item="item" :held="held" :sprite-for="icon" @put="(name, socket, keep) => use(name, keep, socket)" />
             </article>
-            <CraftResult v-if="!hiddenMod?.options || lost" :message="message" :ok="ok" :lost="lost" :outcome="outcome" :sprite-for="icon" @trash="start(preset)" />
-            <NextOdds v-if="!hiddenMod" :data="data" :item="item" :held="held" :omens="omens" />
+            <article v-else class="item empty-item" data-empty-item aria-label="Предмет не выбран">
+              <div class="empty-content"><PackageOpen :size="42" aria-hidden="true" /><h2>Рабочая карточка пуста</h2><p>Выбери базу, вставь вещь или открой пресет, чтобы начать крафт.</p><button type="button" @click="basePicker?.show()">Выбрать базу</button></div>
+            </article>
+            <CraftResult v-if="!empty && (!hiddenMod?.options || lost)" :message="message" :ok="ok" :lost="lost" :outcome="outcome" :sprite-for="icon" @trash="start(preset)" />
+            <NextOdds v-if="!empty && !hiddenMod" :data="data" :item="item" :held="held" :omens="omens" />
           </div>
 
           <LineMenu ref="lines" @remove="removeLine" />
-          <AbyssReveal v-if="hiddenMod?.options && !lost" :anchor="card" :data="data" :item="item" :options="hiddenMod.options" :echo="omens.includes('Omen of Abyssal Echoes') && !hiddenMod?.rerolled" @take="take" @again="open" @look="item = lookAgain(data, item)" @back="undo" @peek="peeked = $event" />
+          <AbyssReveal v-if="!empty && hiddenMod?.options && !lost" :anchor="card" :data="data" :item="item" :options="hiddenMod.options" :echo="omens.includes('Omen of Abyssal Echoes') && !hiddenMod?.rerolled" @take="take" @again="open" @look="item = lookAgain(data, item)" @back="undo" @peek="peeked = $event" />
 
           <div class="strip" :class="{ guided: preset }">
             <StepRibbon v-if="preset" :steps="preset.steps" :at="at" :lost="Boolean(lost)" :sprite-for="icon" />
-            <BasePicker v-else :level="level" :bases="data.bases" :current="bases[baseIndex] ?? bases[0]!" @update:level="setLevel" @pick="pickBase" />
+            <BasePicker v-else ref="base-picker" :level="level" :bases="data.bases" :current="empty ? undefined : bases[baseIndex] ?? bases[0]!" @update:level="setLevel" @pick="pickBase" />
           </div>
 
           <div class="actions">
-            <button type="button" :disabled="!past.length" title="Отменить последнее действие" @click="undo"><Undo2 :size="17" /> Шаг назад</button>
-            <button type="button" :class="{ primary: lost }" title="Выбросить и начать с новой базы" @click="start(preset)"><Trash2 :size="17" /> Выбросить</button>
-            <span class="cost">≈ <Money unit="Divine">{{ amount(materials) }}</Money><template v-if="price"> + база <Money unit="Divine">{{ amount(price) }}</Money></template><small v-if="attempts > 1">всего <Money unit="Divine">{{ amount(allAttempts(burned, materials, price, attempts)) }}</Money></small><small v-if="attempts > 1">попыток {{ attempts }}</small></span>
+            <button type="button" :disabled="empty || !past.length" title="Отменить последнее действие" @click="undo"><Undo2 :size="17" /> Шаг назад</button>
+            <button type="button" :disabled="empty" :class="{ primary: lost }" title="Выбросить и начать с новой базы" @click="start(preset)"><Trash2 :size="17" /> Выбросить</button>
+            <button type="button" class="delete-item" :disabled="empty" title="Удалить предмет и очистить карточку" aria-label="Удалить предмет" @click="deleteItem"><X :size="18" aria-hidden="true" /></button>
+            <span v-if="!empty" class="cost">≈ <Money unit="Divine">{{ amount(materials) }}</Money><template v-if="price"> + база <Money unit="Divine">{{ amount(price) }}</Money></template><small v-if="attempts > 1">всего <Money unit="Divine">{{ amount(allAttempts(burned, materials, price, attempts)) }}</Money></small><small v-if="attempts > 1">попыток {{ attempts }}</small></span>
           </div>
         </div>
 
-        <CurrencyBoard v-model:tab="tab" v-model:socket="socket" v-model:query="query" class="stash" :part="roomy ? 'main' : undefined" :marks="marksOf(data, item, held)" :shelves="tabs" :extra="bones" :cls="item.base.cls" :roomy="roomy" :held="held" :wanted="wanted" :sprite-for="icon"
+        <CurrencyBoard v-if="!empty" v-model:tab="tab" v-model:socket="socket" v-model:query="query" class="stash" :part="roomy ? 'main' : undefined" :marks="marksOf(data, item, held)" :shelves="tabs" :extra="bones" :cls="item.base.cls" :roomy="roomy" :held="held" :wanted="wanted" :sprite-for="icon"
           @take="select" @use="use" @hover="hovered = $event" />
 
-        <div class="wing">
+        <div v-if="!empty" class="wing">
           <ResourcePanel class="resources" :omens="omens" :wanted="wanted" :fires="fires" :fired="fired" :held="held" :bones="bones" :unique="item.rarity === 'unique'" :idols="roomy ? tabs.find(entry => entry.name === 'Идолы') : undefined" :cls="item.base.cls" :sprite-for="icon"
             @take="select" @use="use" @hover="hovered = $event" />
           <CurrencyBoard v-if="roomy" v-model:tab="tab" v-model:socket="socket" v-model:query="query" class="sockets" part="sockets" :shelves="tabs" :extra="bones" :cls="item.base.cls" roomy :held="held" :wanted="wanted" :sprite-for="icon"
             @take="select" @use="use" @hover="hovered = $event" />
         </div>
 
-        <CraftHistory v-model:price="basePrice" class="below" :log="log" :bill="{ total: spentTotal, rows, date: priceDate, link: baseLink }" :source="preset?.source" :note="preset?.note" :roomy="roomy" :sprite-for="icon" />
+        <CraftHistory v-if="!empty" v-model:price="basePrice" class="below" :log="log" :bill="{ total: spentTotal, rows, date: priceDate, link: baseLink }" :source="preset?.source" :note="preset?.note" :roomy="roomy" :sprite-for="icon" />
       </div>
     </div>
     <Transition name="dock">
@@ -92,7 +97,7 @@ import type { Base, Item, Preset } from './sim/index.ts';
 import type { Snapshot } from './craft-session.ts';
 
 import { useAbyssPeek } from './abyss-peek.ts';
-import { ArrowLeft, ArrowUp, Gem, Hammer, Trash2, Undo2, X } from 'lucide-vue-next';
+import { ArrowLeft, ArrowUp, Gem, Hammer, PackageOpen, Trash2, Undo2, X } from 'lucide-vue-next';
 import { computed, ref, shallowRef, watch, useTemplateRef } from 'vue';
 import { RouterLink } from 'vue-router';
 import { apply, bench, brick, choose, craftData as data, craftPresets as presets, craftVersion, implicitText, lookAgain, maxQuality, modText, newItem, presetItem, reveal } from './sim/index.ts';
@@ -111,6 +116,8 @@ import { lineKey, useCraftFeedback } from './craft-feedback.ts';
 import { useGear } from './gear-state.ts';
 import { keepCraft, readCraft } from './craft-session.ts';
 import { itemFrameStates } from './item-frame.ts';
+import { useCraftBurst } from './craft-burst.ts';
+import { captureCraft, clearCraftCard } from './craft-clear.ts';
 
 import AbyssReveal from './AbyssReveal.vue';
 import ModTerm from '#shared/components/ModTerm.vue';
@@ -125,6 +132,7 @@ import LineMenu from './LineMenu.vue';
 import LeaderLines from './LeaderLines.vue';
 import ItemSockets from './ItemSockets.vue';
 import ItemStats from './ItemStats.vue';
+import CraftStateBurst from './CraftStateBurst.vue';
 import ItemStateFrame from './ItemStateFrame.vue';
 import GearToggles from './GearToggles.vue';
 import CraftHistory from './CraftHistory.vue';
@@ -138,14 +146,13 @@ const props = defineProps<{ market: Market | undefined, spriteFor: (name: string
 const emit = defineEmits<{ back: [] }>();
 // The date of the data itself, not of the site build: an old base must look old.
 const dataDate = new Date(craftVersion.date).toLocaleDateString('ru-RU');
-function pickPreset(entry: Preset): void {
-  imported.value = undefined;
-  start(entry);
-}
+const pickPreset = (entry: Preset) => (imported.value = undefined, start(entry));
 
 const stored = readCraft();
 // A preset that is gone from the new build takes its craft with it.
 const saved = stored?.preset === undefined || presets.some(entry => entry.id === stored.preset) ? stored : undefined;
+const empty = ref(saved?.empty ?? false);
+const basePicker = useTemplateRef<InstanceType<typeof BasePicker>>('base-picker');
 const cls = ref(saved?.cls ?? 'Ring');
 const bases = computed(() => data.bases.filter(base => base.cls === cls.value));
 const baseIndex = ref(saved?.baseIndex ?? Math.max(0, bases.value.findIndex(base => base.name === 'Breach Ring')));
@@ -156,8 +163,9 @@ const at = ref(saved?.at ?? 0);
 const { exceptional, fullQuality, dress, skipReady, onMark } = useGear(saved);
 const item = shallowRef<Item>(saved?.item ?? dress(newItem(bases.value[baseIndex.value]!, level.value)));
 const frameStates = computed(() => itemFrameStates(item.value));
-const held = ref(saved?.held ?? '');
-const omens = ref<string[]>(saved?.omens ?? []);
+const { burst, clearBurst, playBurst } = useCraftBurst();
+const held = ref(empty.value ? '' : saved?.held ?? '');
+const omens = ref<string[]>(empty.value ? [] : saved?.omens ?? []);
 const spent = ref<Record<string, number>>(saved?.spent ?? {});
 const { totalWith, spentTotal, rows, materials, priceDate } = useCraftBill(() => props.market, spent);
 const message = ref(saved?.message ?? '');
@@ -169,6 +177,7 @@ function remember(): void {
   past.value = [...past.value, { item: item.value, at: at.value, omens: [...omens.value], spent: { ...spent.value }, log: log.value, attempts: attempts.value, burned: burned.value }];
 }
 function undo(): void {
+  clearBurst();
   forget();
   const last = past.value.at(-1);
   if (last === undefined)
@@ -192,6 +201,7 @@ const skip = () => skipReady(item.value, preset.value?.steps ?? [], at);
 onMark(item, () => (skip(), follow()));
 
 function fresh(): void {
+  clearBurst();
   forget();
   const base = preset.value ? data.bases.find(entry => entry.name === preset.value!.base)! : bases.value[baseIndex.value] ?? bases.value[0]!;
   // A pasted item comes back as it was, so the same step can be tried again.
@@ -203,7 +213,7 @@ function fresh(): void {
   ok.value = true;
 }
 function start(next: Preset | undefined): void {
-  if (preset.value?.id === next?.id) {
+  if (!empty.value && preset.value?.id === next?.id) {
     // A thrown away item can be taken back too, with its bill.
     remember();
     // The new item starts at zero; what the thrown ones cost stays in the small total.
@@ -220,6 +230,7 @@ function start(next: Preset | undefined): void {
   spent.value = {};
   log.value = [];
   preset.value = next;
+  empty.value = false;
   fresh();
   follow();
   clear();
@@ -231,19 +242,25 @@ const { imported, load, setLevel } = usePastedItem(saved?.imported, { exceptiona
   burned.value = 0;
 } });
 function pickBase(base: Base): void {
+  const wasEmpty = empty.value;
   imported.value = undefined;
+  const same = cls.value === base.cls && bases.value[baseIndex.value] === base;
   cls.value = base.cls;
   baseIndex.value = bases.value.indexOf(base);
+  empty.value = false;
+  if (wasEmpty && same)
+    fresh();
 }
 watch([cls, baseIndex, level], () => {
+  if (empty.value)
+    return;
+
   past.value = [];
   fresh();
 });
 
 const { tabs, bones, tab, socket, query, roomy, icon, select, release, followShelf } = useCraftShelf(data, item, held, omens, saved, name => props.spriteFor(name));
-function follow(): void {
-  followShelf(step.value?.use);
-}
+const follow = () => followShelf(step.value?.use);
 // A craft saved by an older build has a base without a picture, so it is looked up by name.
 const card = useTemplateRef<HTMLElement>('card');
 const words = useTemplateRef<HTMLElement>('words');
@@ -278,7 +295,7 @@ const { hovered, fires, fired, outcome, forget, thrown } = useOmenFeedback(data,
 const afterThrow = useCursorHold(held);
 
 function use(name: string, keep = false, socket?: number): void {
-  if (name === '')
+  if (empty.value || name === '')
     return;
 
   if (lost.value !== undefined) {
@@ -312,6 +329,7 @@ function use(name: string, keep = false, socket?: number): void {
   thrown(name, result.used, result.item);
   const known = new Set(item.value.mods.map(mod => lineKey(item.value, mod)));
   const added = result.item.mods.map(mod => lineKey(result.item, mod)).filter(line => !known.has(line));
+  playBurst(item.value, result.item);
   item.value = result.item;
   spend([name, ...result.used], added.join(', ').replace('hidden', 'скрытое свойство') || result.message);
   afterThrow(keep);
@@ -360,30 +378,16 @@ function take(index: number): void {
 const attempts = ref(saved?.attempts ?? 1);
 const burned = ref(saved?.burned ?? 0);
 const basePrice = ref<number | undefined>(saved?.basePrice);
-keepCraft(() => ({
-  preset: preset.value?.id,
-  cls: cls.value,
-  baseIndex: baseIndex.value,
-  level: level.value,
-  item: item.value,
-  at: at.value,
-  omens: omens.value,
-  spent: spent.value,
-  log: log.value,
-  attempts: attempts.value,
-  burned: burned.value,
-  past: past.value,
-  imported: imported.value,
-  exceptional: exceptional.value,
-  fullQuality: fullQuality.value,
-  held: held.value,
-  tab: tab.value,
-  socket: socket.value,
-  query: query.value,
-  message: message.value,
-  ok: ok.value,
-  basePrice: basePrice.value,
-}));
+function clearFeedback(): void {
+  clearBurst();
+  forget();
+  clear();
+  release();
+  peeked.value = undefined;
+}
+const craftState = { empty, item, level, imported, preset, at, past, spent, log, omens, attempts, burned, basePrice, message, ok, clear: clearFeedback };
+const deleteItem = () => clearCraftCard(craftState);
+keepCraft(() => captureCraft(craftState, { cls, baseIndex, exceptional, fullQuality, held, tab, socket, query }));
 const price = computed(() => Number(basePrice.value) || 0);
 const baseLink = computed(() => purchaseLink({ label: item.value.base.name, type: item.value.base.name, price: '' }));
 </script>
@@ -616,6 +620,21 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
   .dock-enter-from, .dock-leave-to { transform: translateY(16px) scale(.97); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .dock-enter-active, .dock-leave-active { transition: none; } }
+
+.actions .delete-item { width: 38px; min-height: 36px; justify-content: center; padding: 5px; color: #f58a93; border-color: #9f3b4b; background: #a4354520; }
+.actions .delete-item:hover:not(:disabled) { background: #a4354540; }
+.bench.empty-workspace { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; justify-items: center; }
+.bench.empty-workspace .side { grid-area: 1 / 1; width: min(100%, 470px); }
+.item.empty-item { display: grid; place-items: center; cursor: default; border-style: dashed; padding: 22px; }
+.empty-content { display: grid; justify-items: center; gap: 12px; text-align: center; max-width: 280px; }
+.empty-content > svg { color: var(--muted); opacity: .85; }
+.empty-content p { color: var(--muted); font-size: 13px; }
+.empty-content button { color: var(--accent); border-color: var(--accent); padding: 8px 15px; }
+@container (max-width: 760px) {
+  .actions { height: auto; min-height: 44px; flex-wrap: wrap; gap: 6px; }
+  .actions button { padding-inline: 8px; }
+  .actions .delete-item { width: 44px; min-height: 44px; }
+}
 </style>
 <style src="./blueprint.css"></style>
 <style src="./motion.css"></style>

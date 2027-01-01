@@ -1,11 +1,12 @@
 <template>
   <div class="base">
     <button type="button" class="open" aria-haspopup="dialog" @click="show">
-      <BaseThumbnail v-if="current.art" :file="current.art" class="preview" />
-      <span><b>{{ current.name }}</b><small>{{ current.cls }}</small></span>
+      <BaseThumbnail v-if="current?.art" :file="current.art" class="preview" />
+      <span v-if="current"><b>{{ current.name }}</b><small>{{ current.cls }}</small></span>
+      <span v-else><b>Выбрать базу</b><small>Предмет не выбран</small></span>
       <ChevronDown :size="16" />
     </button>
-    <label>ур. <input v-model.number="level" type="number" min="1" max="100" aria-label="Уровень предмета"></label>
+    <label v-if="current">ур. <input v-model.number="level" type="number" min="1" max="100" aria-label="Уровень предмета"></label>
   </div>
   <dialog ref="dialog" aria-label="Выбор базы" @click.self="hide" @keydown="steer">
     <div class="window">
@@ -72,7 +73,7 @@ import BaseThumbnail from './BaseThumbnail.vue';
 import ModTerm from '#shared/components/ModTerm.vue';
 import slotIcons from '#shared/data/slot-icons.json';
 
-const props = defineProps<{ bases: Base[], current: Base }>();
+const props = defineProps<{ bases: Base[], current?: Base }>();
 const level = defineModel<number>('level', { required: true });
 const emit = defineEmits<{ pick: [base: Base] }>();
 
@@ -104,7 +105,7 @@ const groups = computed(() => {
     { title: 'Бижутерия', slots: slots.filter(slot => trinket(slot.name)) },
   ];
 });
-const cls = ref(props.current.cls);
+const cls = ref(props.current?.cls ?? props.bases[0]?.cls ?? 'Ring');
 const kind = ref('');
 const query = ref('');
 // Nothing is marked until the keyboard is used: a mark would look like a second choice.
@@ -131,7 +132,7 @@ function choose(name: string): void {
   query.value = '';
 }
 function show(): void {
-  choose(props.current.cls);
+  choose(props.current?.cls ?? cls.value);
   dialog.value?.showModal();
   // A phone would raise its keyboard over half of the list.
   if (matchMedia('(pointer: fine)').matches)
@@ -143,6 +144,7 @@ function show(): void {
     nav.value?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   });
 }
+defineExpose({ show });
 function hide(): void {
   dialog.value?.close();
 }

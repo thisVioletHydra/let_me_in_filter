@@ -8,7 +8,8 @@ import { craftData, refreshed } from './sim/index.ts';
 // What one step back restores. Items are never changed in place, so keeping them is enough.
 export type Snapshot = { item: Item, at: number, omens: string[], spent: Record<string, number>, log: { name: string, total: number }[], attempts: number, burned?: number };
 
-type CraftSession = Snapshot & {
+export type CraftSession = Snapshot & {
+  empty?: boolean,
   past: Snapshot[],
   preset: string | undefined,
   cls: string,
