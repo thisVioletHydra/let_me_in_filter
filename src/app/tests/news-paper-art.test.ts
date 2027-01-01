@@ -72,15 +72,18 @@ for (const [width, locale] of [[390, 'ru-RU'], [1440, 'en-US']] as const) {
       const paper = page.locator('.gazette-paper');
       await paper.waitFor();
       const picker = paper.getByRole('combobox');
-      const ids = ['echo-of-kalandra', 'missing-uniques', 'eye-of-the-dreamer', 'gatecrasher-research'];
+      const ids = ['echo-of-kalandra', 'missing-uniques', 'eye-of-the-dreamer', 'requiem-research', 'gatecrasher-research'];
       const count = await picker.locator('option').count();
-      assert.ok(count >= ids.length);
+      const seen = new Set<string>();
+      assert.ok(count >= ids.length + 1);
 
       for (let position = 0; position < count; position++) {
         await picker.selectOption({ index: position });
         const article = paper.locator('article:not([inert])');
         await article.waitFor();
         const id = await article.getAttribute('data-secret');
+        assert.ok(id && !seen.has(id));
+        seen.add(id);
         const status = await article.locator('.news-status').innerText();
         const links = await article.locator('.factbox a').evaluateAll(nodes => nodes.map(node => ({ href: (node as HTMLAnchorElement).href, rel: (node as HTMLAnchorElement).rel })));
         assert.ok(links.length > 0);
@@ -91,14 +94,55 @@ for (const [width, locale] of [[390, 'ru-RU'], [1440, 'en-US']] as const) {
           assert.match(status, /официально отключено|officially disabled/iu);
         else if (id === 'gatecrasher-research')
           assert.match(status, /патчем 1.0.1|patch 1.0.1/iu);
-        else
+        else if (ids.includes(id))
           assert.match(status, /неподтверждённая|unverified/iu);
 
         assert.ok(await article.evaluate(node => node.scrollWidth <= node.clientWidth + 1));
       }
 
-      assert.equal(await paper.locator('article').count(), 5);
+      assert.ok(ids.every(id => seen.has(id)));
+      assert.equal(await paper.locator('article').count(), count);
       assert.match(await paper.innerText(), /автообновление не подключено|automatic updates not connected/iu);
+    } finally {
+      await page.close();
+    }
+  });
+
+  void test('new issue features the Absent Amulet with evidence, readable prices and a working permalink at ' + width, async () => {
+    const page = await browser.newPage({ viewport: { width, height: 900 }, locale, reducedMotion: 'reduce', serviceWorkers: 'block' });
+    try {
+      await page.goto(server.resolvedUrls!.local[0]! + (locale === 'en-US' ? 'en/news' : 'news'));
+      const story = page.locator('.gazette-paper article:not([inert])');
+      await story.waitFor();
+      const content = await story.innerText();
+      assert.equal(await story.getAttribute('data-secret'), 'absent-amulet');
+      assert.match(content, /Absent Amulet/iu);
+      assert.match(content, /Cast on Elemental Ailment|[Сс]тихийн[а-яё]* состояни/iu);
+      assert.match(content, /100(?:\s| )*(?:Spirit|[Дд]ух)/iu);
+      const sourceUrls = await story.locator('.factbox a').evaluateAll(nodes => nodes.map(node => (node as HTMLAnchorElement).href));
+      assert.ok(sourceUrls.some(url => /^https:\/\/(?:www\.)?reddit\.com\/r\/PathOfExile2\/comments\/1yyhmni(?:\/|$)/iu.test(url)));
+      assert.ok(sourceUrls.some(url => /^https:\/\/poe2db\.tw\/(?:[a-z]+\/)?Absent_Amulet(?:[#/?]|$)/iu.test(url)));
+      assert.ok(sourceUrls.some(url => /^https:\/\/(?:www\.)?pathofexile2\.com\/trade\/search\/poe2\//iu.test(url)), 'link to the official trade search');
+      assert.match(content, /2027|02\.01|январ|Jan/iu, 'dated evidence');
+      assert.match(content, /80/u, 'live ask is not the reported 129 div sale');
+      const lines = content.split(/(?<=[.!?])\s+|\n/u);
+      assert.ok(lines.some(line => /129/u.test(line) && /продав|автор|игрок|seller|author|poster|player|report/iu.test(line)), 'attribute reported sale');
+      assert.ok(lines.some(line => /200/u.test(line) && /225/u.test(line) && /комментар|комментат|оцен|просил|comment|asking|estim|list/iu.test(line)), 'attribute approximate market claims');
+      assert.match(content, /не (?:подтвержд|гарант|провер|доказ|цен[аы] сдел|рыночн)|нет подтверж|not (?:a |an |independently )?(?:confirm|verif|guarantee|sale|market)|unverified|unconfirmed|no confirmed/iu);
+      const image = story.locator('.engraving img').first();
+      await image.scrollIntoViewIfNeeded();
+      assert.ok(await image.evaluate(async node => {
+        const img = node as HTMLImageElement;
+        await img.decode();
+
+        return img.naturalWidth > 0 && img.naturalHeight > 0;
+      }));
+      const id = await story.getAttribute('data-secret');
+      const link = await story.locator('.story-end a').getAttribute('href');
+      assert.ok(id && link);
+      await page.goto(new URL(link, page.url()).href);
+      await story.waitFor();
+      assert.equal(await story.getAttribute('data-secret'), id);
     } finally {
       await page.close();
     }

@@ -41,7 +41,7 @@
             <button v-if="entry.art && annotations[entry.name]?.art" type="button" class="engraving" :aria-label="t('Подробнее о предмете', 'Item details') + ' · ' + entry.name" aria-haspopup="dialog" @click="annotation?.open(entry.name)">
               <img :src="base + 'unique-icons/' + entry.art" alt="" loading="lazy" draggable="false"><span>{{ entry.name }}</span><Info :size="14" aria-hidden="true" />
             </button>
-            <figure v-else-if="entry.art" class="engraving"><img :src="base + 'unique-icons/' + entry.art" alt="" loading="lazy" draggable="false"><figcaption>{{ entry.name }}</figcaption></figure>
+            <figure v-else-if="entry.baseArt || entry.art" class="engraving"><img :src="base + (entry.baseArt ? 'base-art/' + entry.baseArt : 'unique-icons/' + entry.art)" alt="" loading="lazy" draggable="false"><figcaption>{{ entry.name }}</figcaption></figure>
           </div>
           <div class="story-columns">
             <section class="dispatch"><h4>{{ t('Что известно', 'What we know') }}</h4>
@@ -88,9 +88,12 @@ const base = import.meta.env.BASE_URL;
 const t = (ru: string, en: string) => english ? en : ru;
 const local = (phrase: Phrase) => t(phrase.ru, phrase.en);
 const news = secrets.filter(entry => entry.type !== 'route' && entry.id !== 'prospero');
-const headline = (entry: Secret) => english ? entry.name : (entry.ruName || entry.name);
+const headline = (entry: Secret) => english ? (entry.enHeadline || entry.name) : (entry.ruName || entry.name);
 const statusTone = (id: string) => id === 'gatecrasher-research' ? 'resolved' : id === 'echo-of-kalandra' ? 'disabled' : 'unverified';
 function status(entry: Secret): string {
+  if (entry.id === 'absent-amulet')
+    return t('История с рынка', 'Market story');
+
   if (entry.id === 'gatecrasher-research')
     return t('Разобрано патчем 1.0.1', 'Resolved by patch 1.0.1');
 

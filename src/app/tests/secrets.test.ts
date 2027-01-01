@@ -75,7 +75,7 @@ test('English card links open the right chapter, distinguish mysteries and never
     assert.equal(await echo.getByRole('checkbox').count(), 0);
     const leads = page.locator('.story-strip');
     assert.equal(await leads.locator('input[type="checkbox"]').count(), 0);
-    assert.equal(await leads.locator('article').count(), 5);
+    assert.equal(await leads.locator('article').count(), 6);
     assert.equal(await leads.locator('[data-secret="eye-of-the-dreamer"] a[href*="youtube"]').count(), 0);
     await echo.getByRole('button', { name: /Item details/u }).click();
     await page.getByRole('dialog', { name: 'Echo of Kalandra' }).waitFor();
@@ -85,11 +85,11 @@ test('English card links open the right chapter, distinguish mysteries and never
     // without any reader input; the direct-link article must stay interactive.
     await page.waitForFunction(() => !document.getElementById('boot') || getComputedStyle(document.getElementById('boot')!).opacity === '0');
     assert.equal(await echo.getAttribute('inert'), null);
-    await leads.evaluate(node => node.scrollTo({ left: node.clientWidth, behavior: 'instant' }));
+    await leads.evaluate(node => node.scrollTo({ left: 0, behavior: 'instant' }));
     await page.waitForFunction(() => {
       const strip = document.querySelector('.story-strip')!;
 
-      return strip.scrollLeft < 2 && !document.querySelector('[data-secret="echo-of-kalandra"]')?.hasAttribute('inert');
+      return Math.abs(strip.scrollLeft - strip.clientWidth) < 2 && !document.querySelector('[data-secret="echo-of-kalandra"]')?.hasAttribute('inert');
     });
   } finally {
     await context.close();
@@ -164,7 +164,7 @@ test('newspaper navigates horizontally with arrows, keyboard and direct story li
     const next = page.getByRole('button', { name: 'Next article' });
     await next.click();
     await page.waitForFunction(() => Math.abs(document.querySelector('.story-strip')!.scrollLeft - document.querySelector('.story-strip')!.clientWidth) < 4);
-    assert.match(await page.locator('.page-count').innerText(), /Page 2 \/ 5/u);
+    assert.match(await page.locator('.page-count').innerText(), /Page 2 \/ 6/u);
     await strip.focus();
     await page.keyboard.press('End');
     await page.waitForFunction(() => document.querySelector('[data-secret="gatecrasher-research"]')?.hasAttribute('inert') === false);
@@ -172,10 +172,10 @@ test('newspaper navigates horizontally with arrows, keyboard and direct story li
     assert.match(await page.locator('article:not([inert])').innerText(), /Resolved by patch 1.0.1/iu);
     await page.locator('article:not([inert])').getByRole('link', { name: 'Article permalink' }).click();
     await page.waitForURL(/\/news\/gatecrasher-research\/?$/u);
-    assert.match(await page.locator('.page-count').innerText(), /Page 5 \/ 5/u);
+    assert.match(await page.locator('.page-count').innerText(), /Page 6 \/ 6/u);
     await page.reload();
     await page.waitForFunction(() => document.querySelector('[data-secret="gatecrasher-research"]')?.hasAttribute('inert') === false);
-    assert.match(await page.locator('.page-count').innerText(), /Page 5 \/ 5/u);
+    assert.match(await page.locator('.page-count').innerText(), /Page 6 \/ 6/u);
   } finally {
     await context.close();
   }
@@ -203,8 +203,8 @@ test('mobile newspaper scroll-snap supports touch swipe and no document overflow
 
     await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     await page.waitForFunction(() => document.querySelector('.story-strip')!.scrollLeft > 100);
-    await page.waitForFunction(() => document.querySelector('[data-secret="missing-uniques"]')?.hasAttribute('inert') === false);
-    assert.match(await page.locator('.page-count').innerText(), /Страница 2 \/ 5/u);
+    await page.waitForFunction(() => document.querySelector('[data-secret="echo-of-kalandra"]')?.hasAttribute('inert') === false);
+    assert.match(await page.locator('.page-count').innerText(), /Страница 2 \/ 6/u);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
   } finally {
     await context.close();

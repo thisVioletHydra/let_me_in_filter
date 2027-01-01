@@ -5,6 +5,8 @@ export type Secret = {
   id: string,
   name: string,
   ruName?: string,
+  enHeadline?: string,
+  baseArt?: string,
   type: 'route' | 'lead' | 'note',
   seconds?: number,
   checked?: string,
