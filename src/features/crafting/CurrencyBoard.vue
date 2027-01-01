@@ -13,6 +13,7 @@
       <h2 v-else-if="roomy && section.kind !== 'named'">{{ section.name }}</h2>
       <div v-if="section.name === morphGroup && !query.trim()" class="morph-intro">
         <p>Меняют правила предмета, а не просто добавляют характеристики. Для применения нужна подходящая вещь с гнездом.</p>
+        <details class="socket-bound-help"><summary><LockKeyhole :size="13" /> Socket-bound</summary><p>{{ boundNotice }}</p><p>{{ extractNotice }}</p><a href="https://poe2db.tw/us/Socket-bound_Augments" target="_blank" rel="noopener noreferrer">Источник: PoE2DB</a></details>
         <div class="morph-controls">
           <a href="https://poe2db.tw/us/Augment" target="_blank" rel="noopener noreferrer">Источник: PoE2DB</a>
           <button type="button" :aria-pressed="showAllMorphs" @click="allMorphs = !showAllMorphs">{{ showAllMorphs ? 'Только подходящие' : 'Показать все' }}</button>
@@ -33,9 +34,9 @@
         </fieldset>
       </div>
       <div v-else class="grid" :class="{ morphs: section.name === morphGroup && !query.trim() }">
-        <button v-for="name in section.list" :key="name" type="button" :draggable="!referenceOnly(name)" :aria-disabled="referenceOnly(name) || undefined" :data-peek="name" :data-peek-for="cls" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name), off: off[name] }" :title="morphRule(name) ? [off[name], morphRule(name)?.text, status(name)].filter(Boolean).join(' · ') : off[name]"
+        <button v-for="name in section.list" :key="name" type="button" :draggable="!referenceOnly(name)" :aria-disabled="referenceOnly(name) || undefined" :data-peek="name" :data-peek-for="cls" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name), off: off[name], bound: isBound(name) }" :title="[off[name], morphRule(name)?.text, morphRule(name) ? status(name) : undefined, isBound(name) ? boundNotice : undefined].filter(Boolean).join(' · ') || undefined"
           @pointerenter="emit('hover', name)" @pointerleave="emit('hover', '')" @click="!referenceOnly(name) && emit('take', name)" @dblclick="!referenceOnly(name) && emit('use', name)" @dragstart="!referenceOnly(name) && $event.dataTransfer?.setData('text/plain', name)">
-          <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else :size="22" /><span v-if="morphRule(name) && (section.kind === 'named' || section.name === morphGroup && !query.trim())" class="term"><strong>{{ name }}</strong><small>{{ morphRule(name)?.text }}</small><em>{{ status(name) }}</em><small v-if="off[name]">{{ mark(name) }}</small></span><span v-else-if="section.kind === 'named'" class="term">{{ name }}<small v-if="off[name]">{{ mark(name) }}</small></span>
+          <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else :size="22" /><span v-if="isBound(name)" class="bound-mark" :aria-label="boundNotice"><LockKeyhole :size="11" /></span><span v-if="morphRule(name) && (section.kind === 'named' || section.name === morphGroup && !query.trim())" class="term"><strong>{{ name }}</strong><small>{{ morphRule(name)?.text }}</small><em>{{ status(name) }}</em><small v-if="off[name]">{{ mark(name) }}</small></span><span v-else-if="section.kind === 'named'" class="term">{{ name }}<small v-if="off[name]">{{ mark(name) }}</small></span>
         </button>
       </div>
     </div>
@@ -51,10 +52,10 @@
 // The currency beside the card. A small window has tabs, a large one shows every group at once.
 import type { Shelf } from './sim/index.ts';
 
-import { CircleDot, Droplets, FlaskConical, Gem, Hammer, Hexagon, Search, Shuffle, Sparkles, Star, Swords } from 'lucide-vue-next';
+import { CircleDot, Droplets, FlaskConical, Gem, Hammer, Hexagon, LockKeyhole, Search, Shuffle, Sparkles, Star, Swords } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { essenceFolders, qualityFolders } from './essence-folders.ts';
-import { morphGroup, morphRule, socketNames } from './sim/index.ts';
+import { boundNotice, extractNotice, isBound, morphGroup, morphRule, socketNames } from './sim/index.ts';
 import { slideTab as vSlideTab } from './slide-tab.ts';
 
 
@@ -237,4 +238,8 @@ legend { padding: 0 5px; color: var(--muted); font-size: 11px; line-height: 14px
 .morphs .term { min-width: 0; }
 .morphs .term small { font-size: 12px; line-height: 1.4; margin: 3px 0; color: var(--text); }
 .morphs em { color: var(--muted); font-size: 11px; font-style: normal; }
+.grid button { position: relative; }
+.board .section.named .grid button.bound, .board .grid.morphs button.bound { padding-right: 20px; }
+.bound-mark { position: absolute; top: 2px; right: 3px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--panel-raised); color: #e3c394; pointer-events: none; }
+.socket-bound-help summary svg { vertical-align: middle; color: #e3c394; }
 </style>

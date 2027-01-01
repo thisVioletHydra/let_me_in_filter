@@ -6,7 +6,7 @@ import { fits, jewellery } from './data.ts';
 import { catalysts, maxQuality, pick, remove, roll, room, side, affixLimit, astridCreativity, craftedLimit } from './item.ts';
 import { applyVial, vialClasses } from './blood.ts';
 import { applyForge, bench, forgeItems, rawBloodstone, reforge } from './forge.ts';
-import { isBound } from './bound.ts';
+import { allBound, boundInserted, boundNotice, isBound } from './bound.ts';
 import { isCurrentAugment } from './current-augments.ts';
 import { effectIn } from './unique.ts';
 import { morphGuideOnly, morphRule } from './morph.ts';
@@ -241,8 +241,15 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
 
     // Without a chosen socket only an empty one is filled: nothing is replaced unasked.
     const target = socket ?? item.sockets.indexOf(null);
-    if (target < 0)
-      return fail('Пустых гнёзд нет: нажми на то гнездо, вставку в котором заменить.');
+    if (socket === undefined && target < 0)
+      return fail(item.sockets.every(isBound) ? allBound : 'Пустых гнёзд нет: нажми на то гнездо, вставку в котором заменить.');
+
+    if (!Number.isInteger(target) || target < 0 || target >= item.sockets.length)
+      return fail('Такого гнезда нет.');
+
+    const old = item.sockets[target];
+    if (isBound(old))
+      return fail(boundNotice);
 
     if (name === astridCreativity && item.sockets.includes(astridCreativity))
       return fail("Astrid's Creativity: не больше одной на предмете.");
@@ -250,14 +257,13 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
     if (name !== astridCreativity && morphRule(name) && item.sockets.includes(name))
       return fail('Допускается только одна такая руна на предмете.');
 
-    const old = item.sockets[target];
-    if (old && isBound(old))
-      return fail(`${old} не заменить: эта вставка остаётся в гнезде навсегда.`);
-
     item.sockets[target] = name;
     const rewritten = transform(data, item, name, random);
     if (rewritten)
       return done(`Вставлено в гнездо, свойств переписано: ${rewritten}.`);
+
+    if (isBound(name))
+      return done(boundInserted);
 
     if (old)
       return done(`${old} уничтожена, вставлено новое.`);

@@ -14,13 +14,14 @@
       <div class="bench" :class="{ roomy }">
         <div class="side">
           <div class="stage">
-            <article ref="card" class="item" :class="[item.rarity, { gone: item.destroyed, socketed: item.sockets.length, holding: held }]" tabindex="0" aria-label="Предмет: применить выбранное" @mousedown.prevent @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
+            <article ref="card" class="item" :data-item-state="frameStates[0]" :class="[item.rarity, { gone: item.destroyed, socketed: item.sockets.length, holding: held }]" tabindex="0" aria-label="Предмет: применить выбранное" @mousedown.prevent @click="use(held, $event.shiftKey)" @keydown.enter="use(held, $event.shiftKey)" @dragover.prevent @drop.prevent="drop">
               <template v-if="blueprint"><span class="stamp left">ILVL {{ item.level }}</span><span class="stamp right">REV {{ craftVersion.name }}</span><LeaderLines /></template>
               <div v-if="art" class="halo" aria-hidden="true"><img class="art" :src="`${baseUrl}base-art/${art}`" alt="" draggable="false"></div>
               <div ref="words" class="words">
+              <ItemStateFrame v-if="frameStates.length" :key="frameStates[0]" :states="frameStates" />
               <p v-if="item.name" class="named">{{ item.name }}</p>
               <h2><ModTerm v-if="item.base.ru" :en="item.base.name" :ru="item.base.ru" /><template v-else>{{ item.base.name }}</template></h2>
-              <p class="meta"><b class="rarity">{{ rarityNames[item.rarity] }}</b><b v-if="item.corrupted" class="corrupted"> · осквернён</b> · Item Level {{ item.level }}<template v-if="item.quality || item.catalyst"> · Quality <b>+{{ item.quality }}%</b> / {{ maxQuality(item) }}%</template><template v-if="item.catalyst"> · <span class="term" :data-peek="item.catalyst">{{ item.catalyst }}</span></template></p>
+              <p class="meta"><b class="rarity">{{ rarityNames[item.rarity] }}</b> · Item Level {{ item.level }}<template v-if="item.quality || item.catalyst"> · Quality <b>+{{ item.quality }}%</b> / {{ maxQuality(item) }}%</template><template v-if="item.catalyst"> · <span class="term" :data-peek="item.catalyst">{{ item.catalyst }}</span></template></p>
               <ItemStats :data="data" :item="item" />
               <p v-if="item.enchant" class="enchant">{{ item.enchant }}</p>
               <p v-for="(line, index) in item.base.implicits" :key="line" class="implicit"><ModTerm :en="implicitText(item, index)" :ru="implicitText(item, index, item.base.implicitsRu[index] || line)" /></p>
@@ -33,9 +34,6 @@
                 </li>
               </TransitionGroup>
               <button v-if="item.mods.some(mod => mod.forge)" type="button" class="hidden-mod bench-button" @click.stop="use(bench)">Перековать у кузнеца</button>
-              <p v-if="item.sanctified" class="corrupted">Sanctified</p>
-              <p v-if="item.mirrored" class="corrupted">Mirrored</p>
-              <p v-if="item.destroyed" class="corrupted">Уничтожен</p>
               <p v-if="item.flavour" class="flavour">{{ item.flavour }}</p>
               </div>
               <ItemSockets part="row" :data="data" :item="item" :held="held" :sprite-for="icon" @put="(name, socket, keep) => use(name, keep, socket)" />
@@ -97,7 +95,7 @@ import { useAbyssPeek } from './abyss-peek.ts';
 import { ArrowLeft, ArrowUp, Gem, Hammer, Trash2, Undo2, X } from 'lucide-vue-next';
 import { computed, ref, shallowRef, watch, useTemplateRef } from 'vue';
 import { RouterLink } from 'vue-router';
-import { apply, bench, brick, choose, craftData, craftPresets, craftVersion, implicitText, lookAgain, maxQuality, modText, newItem, presetItem, reveal } from './sim/index.ts';
+import { apply, bench, brick, choose, craftData as data, craftPresets as presets, craftVersion, implicitText, lookAgain, maxQuality, modText, newItem, presetItem, reveal } from './sim/index.ts';
 import { blueprint } from './blueprint.ts';
 import { marksOf, takesLine, useVialPick } from './vial-pick.ts';
 import { purchaseLink } from '#features/farm/purchase-link.ts';
@@ -112,6 +110,7 @@ import { allAttempts, amount } from '#market/cost.ts';
 import { lineKey, useCraftFeedback } from './craft-feedback.ts';
 import { useGear } from './gear-state.ts';
 import { keepCraft, readCraft } from './craft-session.ts';
+import { itemFrameStates } from './item-frame.ts';
 
 import AbyssReveal from './AbyssReveal.vue';
 import ModTerm from '#shared/components/ModTerm.vue';
@@ -126,6 +125,7 @@ import LineMenu from './LineMenu.vue';
 import LeaderLines from './LeaderLines.vue';
 import ItemSockets from './ItemSockets.vue';
 import ItemStats from './ItemStats.vue';
+import ItemStateFrame from './ItemStateFrame.vue';
 import GearToggles from './GearToggles.vue';
 import CraftHistory from './CraftHistory.vue';
 import CurrencyBoard from './CurrencyBoard.vue';
@@ -136,8 +136,6 @@ const baseUrl = import.meta.env.BASE_URL;
 const rarityNames = { normal: 'Обычный', magic: 'Магический', rare: 'Редкий', unique: 'Уникальный' };
 const props = defineProps<{ market: Market | undefined, spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ back: [] }>();
-const data = craftData;
-const presets = craftPresets;
 // The date of the data itself, not of the site build: an old base must look old.
 const dataDate = new Date(craftVersion.date).toLocaleDateString('ru-RU');
 function pickPreset(entry: Preset): void {
@@ -157,6 +155,7 @@ const preset = ref<Preset | undefined>(presets.find(entry => entry.id === saved?
 const at = ref(saved?.at ?? 0);
 const { exceptional, fullQuality, dress, skipReady, onMark } = useGear(saved);
 const item = shallowRef<Item>(saved?.item ?? dress(newItem(bases.value[baseIndex.value]!, level.value)));
+const frameStates = computed(() => itemFrameStates(item.value));
 const held = ref(saved?.held ?? '');
 const omens = ref<string[]>(saved?.omens ?? []);
 const spent = ref<Record<string, number>>(saved?.spent ?? {});
@@ -459,7 +458,14 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
    The thin outline is for the keyboard only. */
 .item:focus { outline: none; }
 .item:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
-.item.gone { opacity: .4; }
+/* Override the blueprint rarity frame as well, but preserve rarity on the name. */
+.item[data-item-state="sanctified"] { --seal-ink: #ffdc9b; }
+.item[data-item-state="corrupted"] { --seal-ink: #ed6e78; }
+.item[data-item-state="mirrored"] { --seal-ink: #9de8ff; }
+.item[data-item-state="destroyed"] { --seal-ink: #c4adb4; }
+#app .emulator .item[data-item-state] { --halo: var(--seal-ink); --rim: var(--seal-ink); border-color: var(--seal-ink); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--seal-ink) 64%, #090d18), inset 0 0 0 4px #090d18, inset 0 0 0 5px color-mix(in srgb, var(--seal-ink) 50%, transparent), inset 0 0 26px color-mix(in srgb, var(--seal-ink) 13%, transparent); }
+.item.gone .art { filter: grayscale(.9); }
+.item.gone .rarity { text-decoration: line-through; }
 .rarity { color: #fff; }
 .item.magic .rarity { color: #8888ff; }
 .item.rare .rarity { color: #e6d36a; }
