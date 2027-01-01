@@ -34,7 +34,7 @@
 
     <div v-if="visibleActs.length" class="act-grid">
       <article v-for="act in visibleActs" :key="act.key" class="act-card" :class="{ complete: act.done === act.total }" :aria-labelledby="'act-' + act.key">
-        <header class="act-banner" :style="{ '--act-art': 'url(' + artBase + act.key + '.webp)' }">
+        <header class="act-banner" :style="{ '--act-art': 'url(' + artBase + act.key + (act.key === 'act-6' ? '.svg)' : '.webp)') }">
           <div class="act-banner-inner">
             <div class="act-heading">
               <span class="act-number" aria-hidden="true">{{ act.number }}</span>
@@ -111,6 +111,7 @@ import data from './data/campaign-rewards.json';
 import rewardGuides from './data/reward-guides.json';
 
 registerPhrases({
+  'Акт 6': 'Act 6',
   'Как получить': 'How to obtain',
   'Постоянные бонусы персонажа': 'Permanent character bonuses',
   'Прогресс кампании': 'Campaign progress',
@@ -159,6 +160,7 @@ const details = [
   { key: 'act-3', number: 'III', region: "Jiquani's Machinarium · The Azak Bog" },
   { key: 'act-4', number: 'IV', region: 'Whakapanu Island · Halls of the Dead' },
   { key: 'act-5', number: 'V', region: 'The Cisterns · Blighted Crypt' },
+  { key: 'act-6', number: 'VI', region: 'Oriana’s Dream · The Ziggurat Refuge' },
   { key: 'expedition', number: '✦', region: 'Expedition Remnant' },
 ] as const;
 const ids = data.acts.flatMap(act => act.rewards.map(reward => reward.id));
@@ -198,7 +200,7 @@ function rewardIcon(options: { en: string }[]) {
   if (entry.includes('Mana'))
     return FlaskRound;
 
-  if (entry.includes('Book'))
+  if (entry.includes('Book') || entry.includes('Passive Skill Point'))
     return BookOpen;
 
   return ScrollText;

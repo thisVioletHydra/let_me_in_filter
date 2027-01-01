@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-26",
+ "checked": "2027-01-02",
  "source": "https://poe2db.tw/us/Quest",
  "acts": [
   {
@@ -40,8 +40,18 @@
      "where": "квест The Lost Lute",
      "options": [
       {
-       "en": "Book of Specialisation",
-       "ru": "Книга специализации"
+       "en": "Book of Specialisation: +2 Weapon Set Passive Skill Points",
+       "ru": "Книга специализации: +2 очка пассивных умений комплекта оружия"
+      }
+     ]
+    },
+    {
+     "id": "crowbell",
+     "where": "The Crowbell · Hunting Grounds",
+     "options": [
+      {
+       "en": "+2 Weapon Set Passive Skill Points",
+       "ru": "+2 очка пассивных умений комплекта оружия"
       }
      ]
     }
@@ -79,8 +89,18 @@
      "where": "квест Tradition's Toll",
      "options": [
       {
-       "en": "Book of Specialisation",
-       "ru": "Книга специализации"
+       "en": "Book of Specialisation: +2 Weapon Set Passive Skill Points",
+       "ru": "Книга специализации: +2 очка пассивных умений комплекта оружия"
+      }
+     ]
+    },
+    {
+     "id": "kabala",
+     "where": "Kabala, Constrictor Queen · Keth",
+     "options": [
+      {
+       "en": "+2 Weapon Set Passive Skill Points",
+       "ru": "+2 очка пассивных умений комплекта оружия"
       }
      ]
     }
@@ -124,6 +144,26 @@
       {
        "en": "+30 to Spirit",
        "ru": "+30 к духу"
+      }
+     ]
+    },
+    {
+     "id": "mighty-silverfist",
+     "where": "Mighty Silverfist · Jungle Ruins",
+     "options": [
+      {
+       "en": "+2 Weapon Set Passive Skill Points",
+       "ru": "+2 очка пассивных умений комплекта оружия"
+      }
+     ]
+    },
+    {
+     "id": "sacrificial-heart",
+     "where": "Sacrificial Heart · Aggorat",
+     "options": [
+      {
+       "en": "+2 Weapon Set Passive Skill Points",
+       "ru": "+2 очка пассивных умений комплекта оружия"
       }
      ]
     }
@@ -211,6 +251,36 @@
        "ru": "30% увеличение восстановления маны от флаконов"
       }
      ]
+    },
+    {
+     "id": "dark-mists",
+     "where": "Dark Mists · Journey’s End",
+     "options": [
+      {
+       "en": "+2 Weapon Set Passive Skill Points",
+       "ru": "+2 очка пассивных умений комплекта оружия"
+      }
+     ]
+    },
+    {
+     "id": "tattoo-of-hinekora",
+     "where": "Navali · Trial of the Ancestors",
+     "options": [
+      {
+       "en": "+2 Weapon Set Passive Skill Points",
+       "ru": "+2 очка пассивных умений комплекта оружия"
+      }
+     ]
+    },
+    {
+     "id": "sulphite-potion",
+     "where": "The Blind Beast · Isle of Kin",
+     "options": [
+      {
+       "en": "+10% to Lightning Resistance (Sulphite Potion)",
+       "ru": "+10% к сопротивлению молнии от Sulphite Potion"
+      }
+     ]
     }
    ]
   },
@@ -232,8 +302,8 @@
      "where": "квест Dear Veronica",
      "options": [
       {
-       "en": "Book of Specialisation",
-       "ru": "Книга специализации"
+       "en": "Book of Specialisation: +2 Weapon Set Passive Skill Points",
+       "ru": "Книга специализации: +2 очка пассивных умений комплекта оружия"
       }
      ]
     },
@@ -244,6 +314,41 @@
       {
        "en": "+40 to Spirit",
        "ru": "+40 к духу"
+      }
+     ]
+    },
+    {
+     "id": "pleasure-and-pain",
+     "where": "Armando, the Showman · Den of Pleasure",
+     "options": [
+      {
+       "en": "+2 Weapon Set Passive Skill Points",
+       "ru": "+2 очка пассивных умений комплекта оружия"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Акт 6",
+   "rewards": [
+    {
+     "id": "oriana",
+     "where": "Oriana, the Fractured · Oriana’s Dream",
+     "options": [
+      {
+       "en": "+2 Weapon Set Passive Skill Points",
+       "ru": "+2 очка пассивных умений комплекта оружия"
+      }
+     ]
+    },
+    {
+     "id": "legacy-of-the-precursors",
+     "where": "Doryani · The Ziggurat Refuge",
+     "options": [
+      {
+       "en": "+2 Weapon Set Passive Skill Points",
+       "ru": "+2 очка пассивных умений комплекта оружия"
       }
      ]
     }
@@ -279,6 +384,16 @@
       {
        "en": "5% increased maximum Life and Mana",
        "ru": "5% увеличение максимума здоровья и маны"
+      }
+     ]
+    },
+    {
+     "id": "olroth",
+     "where": "Olroth’s Boon · Expedition Remnant",
+     "options": [
+      {
+       "en": "+1 Weapon Set Passive Skill Point",
+       "ru": "+1 очко пассивных умений комплекта оружия"
       }
      ]
     }

@@ -32,7 +32,7 @@
     "studio:craft-sim": "node --import @oxc-node/core/register src/features/crafting/studio-craft-sim.ts && pnpm craft:version",
     "studio:craft-weights": "node --import @oxc-node/core/register src/features/crafting/studio-craft-weights.ts && pnpm craft:version",
     "craft:version": "node --import @oxc-node/core/register src/features/crafting/stamp-craft-data.ts",
-    "test:layout": "node --import @oxc-node/core/register --test src/app/tests/*.test.ts",
+    "test:layout": "node --import @oxc-node/core/register --test src/app/tests/*.test.ts src/app/tests/*.test.mjs",
     "check:smoke": "node --import @oxc-node/core/register src/build/smoke.ts"
   },
   "dependencies": {
