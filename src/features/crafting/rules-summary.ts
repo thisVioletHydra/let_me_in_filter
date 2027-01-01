@@ -55,6 +55,8 @@ const summaries: Record<string, [string, string]> = {
   'aldur-transform': ['Руны of Aldur меняют стихию свойства; позже — неизвестно', 'Runes of Aldur change modifier element; later modifiers uncertain'],
   bloodvial: ['Bloodvial: редкий ilvl 65+ → кровавая метка вместо суффикса', 'Bloodvial: rare ilvl 65+ → Bloodmark replacing suffix'],
   forgemark: ['Метка железа / шкуры / золота → расколотое свойство у кузнеца', 'Iron / hide / gold mark → fractured modifier at the smith'],
+  'upgrading-forgemark': ['Sanguar Resin / Thread / Oil до ilvl 35 → следующий тир и раскол', 'Sanguar Resin / Thread / Oil up to ilvl 35 → next tier and fracture'],
+  'upgrading-forgemark-above-ilvl': ['Upgrading Forgemark: возможен тир выше ilvl базы (сообщения игроков)', 'Upgrading Forgemark: a tier above base item level is possible (player reports)'],
   'forgemark-desecrated': ['Раскрытый Desecrated можно заменить меткой кузнеца', 'Revealed Desecrated modifier can be replaced with a forge mark'],
   magnitudes: ['Modifier magnitudes усиливает другие свойства своего вида', 'Modifier magnitudes boosts other modifiers of the same type'],
   flux: ['Flux → меняет случайное сопротивление на другую стихию', 'Flux → changes a random resistance to another element'],

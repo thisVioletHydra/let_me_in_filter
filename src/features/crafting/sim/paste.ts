@@ -194,6 +194,9 @@ export function parseItem(data: CraftData, source: string): Pasted | string {
   if (lines.some(line => /^(?:Bears the )?Mark of the Abyssal Lord(?: \((?:crafted|fractured)\))?$/iu.test(plainLine(line))))
     return 'Импорт предмета с Mark of the Abyssal Lord пока не поддерживается: метка потеряется. Создай её в мастерской.';
 
+  if (lines.some(line => /^Upgrading Forgemark$/iu.test(plainLine(line))))
+    return 'Импорт нераскрытой Upgrading Forgemark не поддерживается: неизвестно исходное свойство.';
+
   if (lines.some(line => /^Rarity:\s*Unique/iu.test(line)))
     return unique(data, base, lines);
 

@@ -1,5 +1,5 @@
 // The league's smithing: an iron, hide or gold puts a mark in place of a modifier, and the Reforging
-// Bench turns every mark into a new fractured modifier. Resin, thread and oil raise a tier instead.
+// Bench resolves all marks at once. Resin, thread and oil retain the original tier ladder and upgrade it.
 import type { CraftData, PoolMod } from './data.ts';
 import type { Item, Mod, Random, Result } from './item.ts';
 
@@ -11,6 +11,7 @@ import consumables from '../data/craft-consumables.json' with { type: 'json' };
 type Forge = { classes: string[], mark?: 'Forgemark' | 'Greater Forgemark' | 'Perfect Forgemark' };
 
 export const bench = 'Reforging Bench';
+export const upgradingMark = 'Upgrading Forgemark';
 // Goes on jewels only, and the emulator has none.
 export const rawBloodstone = 'Raw Bloodstone';
 export const forgeItems = consumables.forge as Record<string, Forge>;
@@ -25,11 +26,25 @@ type Mark = keyof typeof levels;
 export const forgeLine = (affix: Mod['affix'], mark: Mark, index: number): Mod => ({ affix, group: `forge-${index}`, text: mark, ru: russian[mark], rolls: [], level: 0, tags: [], forge: mark });
 export const isMark = (text: string): text is Mark => Object.hasOwn(levels, text);
 
-// The next tier of the same modifier that the item level allows.
-function higher(data: CraftData, item: Item, mod: Mod): PoolMod | undefined {
-  return data.mods.filter(entry => entry.affix === mod.affix && entry.group === mod.group && !entry.abyss && textShape(entry.text) === textShape(mod.text)
-    && entry.level > mod.level && entry.level <= item.level && entry.spawn.some(([tag, weight]) => weight > 0 && item.base.tags.includes(tag)))
-    .sort((a, b) => a.level - b.level)[0];
+// An upgrading mark is capped by ITEM level, not the resulting modifier level. Match the actual
+// natural tier (also for an exact crafted-essence range whose stored level is zero).
+// https://poe2db.tw/us/Upgrading_Forgemarks
+// https://exalted.gg/poe2/Sanguar_Thread
+const normalized = (text: string) => text.replace(/[—–]/gu, '-');
+export function upgradingTier(data: CraftData, item: Item, mod: Mod): PoolMod | undefined {
+  const ladder = data.mods.filter(entry => entry.affix === mod.affix && entry.group === mod.group && !entry.abyss && textShape(entry.text) === textShape(mod.text)
+    && (entry.spawn.find(([tag]) => item.base.tags.includes(tag))?.[1] ?? 0) > 0).sort((a, b) => a.level - b.level);
+  const exact = ladder.filter(entry => normalized(entry.text) === normalized(mod.text));
+  const current = exact.find(entry => entry.level === mod.level) ?? (exact.length === 1 ? exact[0] : undefined);
+
+  return current === undefined ? undefined : ladder.find(entry => entry.level > current.level);
+}
+
+export function forgeTarget(data: CraftData, item: Item, name: string, mod: Mod): boolean {
+  if (forgeRefusal(item, name) !== undefined || taken(mod))
+    return false;
+
+  return forgeItems[name]!.mark !== undefined || (!mod.desecrated && upgradingTier(data, item, mod) !== undefined);
 }
 
 // Why this currency cannot work on the item at all, whatever modifier is clicked.
@@ -54,7 +69,7 @@ export function forgeRefusal(item: Item, name: string): string | undefined {
   return item.level > limit ? `Работает до уровня предмета ${limit}.` : undefined;
 }
 
-export function applyForge(data: CraftData, source: Item, name: string, random: Random, target?: number): Result {
+export function applyForge(data: CraftData, source: Item, name: string, _random: Random, target?: number): Result {
   const item = structuredClone(source);
   const fail = (message: string): Result => ({ item: source, message, ok: false, used: [] });
   const { mark } = forgeItems[name]!;
@@ -71,13 +86,14 @@ export function applyForge(data: CraftData, source: Item, name: string, random: 
     return fail('На это свойство метку не поставить.');
 
   if (mark === undefined) {
-    const next = higher(data, item, mod);
+    const next = upgradingTier(data, item, mod);
     if (next === undefined)
-      return fail('Тир выше на этом уровне предмета нет.');
+      return fail('У этого свойства нет следующего тира.');
 
-    item.mods[target!] = make(next, random);
+    // The old modifier occupies its original group and slot until the single bench operation.
+    item.mods[target!] = { ...mod, forge: upgradingMark, origin: [...mod.origin ?? [], name] };
 
-    return { item, message: 'Тир свойства поднят.', ok: true, used: [] };
+    return { item, message: 'Повышающая метка поставлена. Перекуй у кузнеца после всех меток.', ok: true, used: [] };
   }
 
   item.mods[target!] = forgeLine(mod.affix, mark, target!);
@@ -92,6 +108,18 @@ export function reforge(data: CraftData, source: Item, random: Random): Result {
   for (const [index, mod] of item.mods.entries()) {
     if (mod.forge === undefined)
       continue;
+
+    if (mod.forge === upgradingMark) {
+      const upgraded = upgradingTier(data, item, mod);
+      if (mod.fractured || upgraded === undefined)
+        return { item: source, message: 'Повышающую метку нельзя раскрыть: исходное свойство недоступно.', ok: false, used: [] };
+
+      // Preserve the source provenance and crafted flag: there is not enough evidence to grant an
+      // extra crafted slot after an upgrade. The tier and the fracture themselves are verified.
+      item.mods[index] = { ...make(upgraded, random), fractured: true, crafted: mod.crafted, origin: [...mod.origin ?? [], bench] };
+      done++;
+      continue;
+    }
 
     const all = pool(data, item, mod.affix);
     const strong = all.filter(entry => entry.level >= levels[mod.forge as keyof typeof levels]);

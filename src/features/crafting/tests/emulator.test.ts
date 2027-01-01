@@ -1,7 +1,7 @@
 import type { CraftData } from '../sim/data.ts';
 import type { GoalStep, Plan as Recipe } from '../sim/goal.ts';
 
-import { brick } from '../sim/goal.ts';
+import { applyStep, brick } from '../sim/goal.ts';
 import { apply } from '../sim/engine.ts';
 import { presetItem } from '../sim/presets.ts';
 import { choose, reveal } from '../sim/reveal.ts';
@@ -14,7 +14,7 @@ import nodeTest from 'node:test';
 import data from '../data/craft-sim.json' with { type: 'json' };
 import presets from '../data/craft-presets.json' with { type: 'json' };
 
-type Preset = { title: string, base: string, level: number, magicMod?: string, magicSuffix?: string, steps: { use: string, omens?: string[], until?: string }[] };
+type Preset = { title: string, base: string, level: number, magicMod?: string, magicSuffix?: string, steps: (GoalStep & { until?: string })[] };
 const sim = data as unknown as CraftData;
 const base = (name: string) => sim.bases.find(entry => entry.name === name)!;
 function seeded(seed: number): () => number {
@@ -45,16 +45,28 @@ void nodeTest('a magic starting modifier must be available on the base at its it
 
 void nodeTest('every preset can be walked to the end', () => {
   for (const preset of presets as Preset[]) {
+    const targeted = preset.steps.some(step => step.target !== undefined);
+    let completed = 0;
+
     for (let seed = 1; seed <= 200; seed++) {
       const random = seeded(seed * 7919);
       let item = presetItem(sim, base(preset.base), preset);
 
-      for (const step of preset.steps) {
+      let missed = false;
+
+      for (const [index, step] of preset.steps.entries()) {
+        // Targeted recipes can have explicitly documented stochastic checkpoints; misses are
+        // not a broken currency flow. Every old preset still exercises every step in every seed.
+        if (targeted && brick(sim, item, preset, index, random) !== undefined) {
+          missed = true;
+          break;
+        }
+
         for (let tries = 0; ; tries++) {
           if (step.use === 'reveal') {
             item = choose(reveal(sim, item, [], random).item, 0);
           } else {
-            const result = apply(sim, item, step.use, step.omens ?? [], random);
+            const result = applyStep(sim, item, step, random);
             assert.ok(result.ok, `${preset.title}, ${step.use}: ${result.message}`);
             item = result.item;
           }
@@ -66,9 +78,18 @@ void nodeTest('every preset can be walked to the end', () => {
         }
       }
 
+      if (missed)
+        continue;
+
+      if (targeted)
+        assert.equal(brick(sim, item, preset, preset.steps.length, random), undefined);
+
+      completed++;
       assert.ok(!item.mods.some(mod => mod.hidden));
       assert.ok(item.mods.filter(mod => mod.affix === 'p').length <= 3 && item.mods.filter(mod => mod.affix === 's').length <= 3);
     }
+
+    assert.ok(completed > 0, preset.title);
   }
 });
 
@@ -88,7 +109,7 @@ void nodeTest('every preset goal can be reached', () => {
           const picks = [0, 1, 2].map(index => choose(shown, index)).filter(next => !next.mods.some(mod => mod.hidden));
           item = picks.find(next => brick(sim, next, preset, done + 1, random) === undefined) ?? picks[0]!;
         } else {
-          do item = apply(sim, item, step.use, step.omens ?? [], random).item;
+          do item = applyStep(sim, item, step, random).item;
           while (step.until === 'quality' && item.quality < maxQuality(item));
         }
 

@@ -29,11 +29,11 @@
               <p v-for="(line, index) in item.base.implicits" :key="line" class="implicit"><ModTerm :en="implicitText(item, index)" :ru="implicitText(item, index, item.base.implicitsRu[index] || line)" /></p>
               <ItemSockets part="lines" :data="data" :item="item" :held="held" :sprite-for="icon" @put="(name, socket, keep) => use(name, keep, socket)" />
               <TransitionGroup name="line" tag="ul">
-                <li v-for="mod in ordered" :key="modIdentity(mod)" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted, blood: mod.blood, forge: mod.forge, vaal: mod.vaal, target: takesLine(held, item, mod) }" @click="pickSuffix($event, mod)" @contextmenu="lineMenu($event, mod)" @pointerdown="lines?.press($event, mod)" @pointerup="lines?.release()" @pointercancel="lines?.release()" @pointerleave="lines?.release()">
+                <li v-for="mod in ordered" :key="modIdentity(mod)" :class="{ changed: marked.has(lineKey(item, mod)), fractured: mod.fractured, desecrated: mod.desecrated, crafted: mod.crafted, blood: mod.blood, forge: mod.forge, vaal: mod.vaal, target: takesLine(data, held, item, mod) && targetMatches(item, step, item.mods.indexOf(mod)) }" @click="pickSuffix($event, mod)" @contextmenu="lineMenu($event, mod)" @pointerdown="lines?.press($event, mod)" @pointerup="lines?.release()" @pointercancel="lines?.release()" @pointerleave="lines?.release()">
                   <FractureStrike v-if="strike?.key === modIdentity(mod)" :key="strike.id" />
                   <ModTier class="affix" :data="data" :item="item" :mod="shown(mod)" :sprite-for="icon" />
                   <button v-if="shown(mod).hidden" type="button" class="hidden-mod" @click.stop="open" @contextmenu.prevent.stop="open">Скрытое свойство: открыть</button>
-                  <ModTerm v-else :class="{ peeked: mod.hidden }" :en="modText(item, shown(mod))" :ru="modText(item, shown(mod), shown(mod).ru ?? shown(mod).text)" />
+                  <ModTerm v-else :class="{ peeked: mod.hidden }" :en="modText(item, shown(mod)) + (mod.forge === 'Upgrading Forgemark' ? ' · Upgrading Forgemark' : '')" :ru="modText(item, shown(mod), shown(mod).ru ?? shown(mod).text) + (mod.forge === 'Upgrading Forgemark' ? ' · Повышающая метка' : '')" />
                 </li>
               </TransitionGroup>
               <button v-if="item.mods.some(mod => mod.forge)" type="button" class="hidden-mod bench-button" @click.stop="use(bench)">Перековать у кузнеца</button>
@@ -103,7 +103,7 @@ import { useAbyssPeek } from './abyss-peek.ts';
 import { ArrowLeft, ArrowUp, Gem, Hammer, PackageOpen, Trash2, Undo2, X } from 'lucide-vue-next';
 import { computed, ref, shallowRef, watch, useTemplateRef } from 'vue';
 import { RouterLink } from 'vue-router';
-import { apply, bench, blockedCurrency, brick, choose, craftData as data, craftPresets as presets, craftVersion, implicitText, lookAgain, maxQuality, modText, newItem, presetItem, reveal } from './sim/index.ts';
+import { apply, bench, blockedCurrency, brick, choose, craftData as data, craftPresets as presets, craftVersion, guidedRefusal, implicitText, lookAgain, maxQuality, modText, newItem, presetItem, reveal, targetMatches } from './sim/index.ts';
 import { blueprint } from './blueprint.ts';
 import { marksOf, takesLine, useVialPick } from './vial-pick.ts';
 import { purchaseLink } from '#features/farm/purchase-link.ts';
@@ -309,16 +309,13 @@ function use(name: string, keep = false, socket?: number): void {
     return;
   }
 
-  const current = step.value;
-  // In a preset only the next step is allowed, with its omens switched on.
-  if (preset.value !== undefined && current !== undefined) {
-    const missing = (current.omens ?? []).filter(omen => !omens.value.includes(omen));
-    if (current.use !== name || missing.length) {
-      ok.value = false;
-      message.value = missing.length ? `Сначала включи: ${missing.join(', ')}.` : 'Сейчас по шагу нужно другое.';
+  // A guided step may also require a particular modifier row, not only a currency.
+  const refusal = guidedRefusal(item.value, step.value, name, omens.value, socket);
+  if (refusal !== undefined) {
+    ok.value = false;
+    message.value = refusal;
 
-      return;
-    }
+    return;
   }
 
   const result = apply(data, item.value, name, omens.value, undefined, socket);

@@ -58,7 +58,7 @@ const hint = computed(() => {
     return { text: refusal.value, bad: true };
 
   if (forgeItems[props.held])
-    return { text: forgeItems[props.held]!.mark ? 'Нажми на свойство: на его место встанет метка, потом перекуй у кузнеца' : 'Нажми на свойство: тир поднимется на один' };
+    return { text: forgeItems[props.held]!.mark ? 'Нажми на свойство: на его место встанет метка, потом перекуй у кузнеца' : 'Нажми на свойство: поставится повышающая метка. Перекуй все метки вместе.' };
 
   if (vialClasses[props.held])
     return vial.value;

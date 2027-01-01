@@ -1,9 +1,11 @@
 // When a preset is lost. A preset is data: its goal, its steps and the checkpoints of the steps that matter.
 // The rest is worked out from the item and the crafting rules, so a new preset needs no code.
 import type { CraftData, PoolMod } from './data.ts';
-import type { Item, Mod, Random } from './item.ts';
+import type { Item, Mod, Random, Result } from './item.ts';
 
 import { apply } from './engine.ts';
+import { forgeItems } from './forge.ts';
+import { vialClasses } from './blood.ts';
 import { modText, range } from './item.ts';
 import { sources } from './sources.ts';
 
@@ -11,7 +13,7 @@ import { sources } from './sources.ts';
 export type Goal = { mod: string, name: string, min?: number, affix?: string, count?: number };
 // A checkpoint: what must be on the item once the step is done, however possible it stays on paper.
 type Need = Goal & { fractured?: boolean };
-export type GoalStep = { use: string, omens?: string[], need?: Need[] };
+export type GoalStep = { use: string, omens?: string[], need?: Need[], target?: Goal };
 
 export const matches = (text: string, goal: Goal): boolean => new RegExp(goal.mod, 'u').test(text) && Number(/\d+/u.exec(text)?.[0] ?? 0) >= (goal.min ?? 0);
 export const best = (mod: PoolMod | { text: string }): string => mod.text.replace(range, (...found: string[]) => found[2]!);
@@ -23,6 +25,51 @@ function counts(item: Item, mod: Mod, need: Need): boolean {
   return (need.affix === undefined || mod.affix === need.affix) && matches(modText(item, mod), need);
 }
 
+
+// Targeted recipes instruct the player to click a specific line, not to accept whichever a random
+// eligible mark happens to choose. Normal free crafting still permits every legal target.
+export function targetMatches(item: Item, step: GoalStep | undefined, index?: number): boolean {
+  if (step?.target === undefined)
+    return true;
+
+  const mod = item.mods[index ?? -1];
+
+  return mod !== undefined && mod.forge === undefined && counts(item, mod, step.target);
+}
+
+export function guidedRefusal(item: Item, step: GoalStep | undefined, name: string, omens: string[], target?: number): string | undefined {
+  if (step === undefined)
+    return undefined;
+
+  const missing = (step.omens ?? []).filter(omen => !omens.includes(omen));
+  if (missing.length)
+    return `Сначала включи: ${missing.join(', ')}.`;
+
+  if (step.use !== name)
+    return 'Сейчас по шагу нужно другое.';
+
+  return targetMatches(item, step, target) ? undefined : `Нажми на свойство: ${step.target?.name}.`;
+}
+
+// The simulator/checker may take a targeted step by clicking any matching legal modifier. Do not
+// turn apply()'s missing-target refusal into an automatic choice in the actual workshop.
+export function applyStep(data: CraftData, item: Item, step: GoalStep, random: Random): Result {
+  const targeted = step.target !== undefined || forgeItems[step.use] !== undefined || vialClasses[step.use] !== undefined;
+  if (targeted === false)
+    return apply(data, item, step.use, step.omens ?? [], random);
+
+  const indices = item.mods.map((_, index) => index).filter(index => targetMatches(item, step, index));
+  let last: Result = { item, ok: false, used: [], message: `Нет подходящего свойства: ${step.target?.name ?? step.use}.` };
+
+  for (const index of indices) {
+    last = apply(data, item, step.use, step.omens ?? [], random, index);
+    if (last.ok)
+      return last;
+  }
+
+  return last;
+}
+
 const held = (item: Item, need: Need) => item.mods.filter(mod => counts(item, mod, need)).length;
 const wanted = (goal: Goal) => goal.count ?? 1;
 
@@ -31,7 +78,7 @@ function refusal(data: CraftData, item: Item, next: GoalStep, random: Random): s
   let message = '';
 
   for (let tries = 0; tries < 12; tries++) {
-    const result = apply(data, item, next.use, next.omens ?? [], random);
+    const result = applyStep(data, item, next, random);
     if (result.ok)
       return undefined;
 

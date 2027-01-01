@@ -1,10 +1,10 @@
 // Проверка цепочки крафта. Своих правил здесь нет: шаги проходит движок эмулятора
 // (src/features/crafting/sim) много раз с разными бросками.
-import type { CraftData, Item, Random } from '#features/crafting/sim/index.ts';
+import type { CraftData, Goal, Item, Random } from '#features/crafting/sim/index.ts';
 
-import { apply, choose, forgeItems, maxQuality, presetItem, reveal, vialClasses } from '#features/crafting/sim/index.ts';
+import { applyStep, choose, maxQuality, presetItem, reveal } from '#features/crafting/sim/index.ts';
 
-export type Step = { use: string; omens?: string[]; until?: string };
+export type Step = { use: string; omens?: string[]; until?: string; target?: Goal };
 export type Verdict = 'ok' | 'sometimes' | 'impossible' | 'unsupported' | 'skipped';
 type Checked = { use: string; verdict: Verdict; reasons: string[] };
 
@@ -35,7 +35,7 @@ function run(data: CraftData, source: Item, step: Step, random: Random): Outcome
       // Вариантов бывает меньше трёх.
       if (item.mods.some((mod) => mod.hidden)) item = choose(shown.item, 0);
     } else {
-      const result = strike(data, item, step.use, omens, random);
+      const result = applyStep(data, item, step, random);
       if (!result.ok) return { item, failed: result.message, used };
 
       used.push(...result.used);
@@ -46,21 +46,6 @@ function run(data: CraftData, source: Item, step: Step, random: Random): Outcome
   }
 
   return { item, used };
-}
-
-// Irons, hides, golds and Bloodvials are used on a modifier: any of those that take them may be clicked.
-function strike(data: CraftData, item: Item, use: string, omens: string[], random: Random) {
-  let result = apply(data, item, use, omens, random);
-  if (result.ok || (forgeItems[use] === undefined && vialClasses[use] === undefined)) return result;
-
-  const order = item.mods.map((_, index) => ({ index, at: random() })).sort((a, b) => a.at - b.at);
-
-  for (const { index } of order) {
-    result = apply(data, item, use, omens, random, index);
-    if (result.ok) break;
-  }
-
-  return result;
 }
 
 export function findBase(data: CraftData, name: string) {

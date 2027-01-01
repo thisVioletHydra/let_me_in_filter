@@ -1355,9 +1355,9 @@
           "detailEn": "1.0 introduced reforging unwanted modifiers into Fractured modifiers."
         }
       ],
-      "note": "Эмулятор не проверял нижний ilvl 35/50; повышение тира происходит при перековке. Детали выбора стороны подтверждены не полностью.",
+      "note": "Пороги ilvl 35/50 подтверждены отдельным правилом forgemark-minimum-ilvl. Обычные Forgemarks заменяют выбранную строку; Upgrading Forgemarks сохраняют вид свойства и повышают тир при перековке (см. отдельное правило upgrading-forgemark). Детали выбора стороны обычной меткой подтверждены не полностью.",
       "correctedText": "Железо, шкура и золото помечают выбранные свойства. Кузнец превращает метки в новые расколотые свойства. Обычные — ilvl до 64, Greater — ilvl от 35 и модификатор от 35, Perfect — ilvl от 50 и модификатор от 50. Смола, нить и масло повышают тир при перековке на один, до ilvl 35. На уже расколотый предмет метки не ставятся.",
-      "noteEn": "The simulator did not check minimum item levels 35/50; tier upgrades occur during reforging. Details of side selection are not fully confirmed.",
+      "noteEn": "Item-level thresholds 35/50 are confirmed by forgemark-minimum-ilvl. Ordinary Forgemarks replace the selected line; Upgrading Forgemarks retain the modifier type and increase its tier at the bench (see upgrading-forgemark). Ordinary-mark side selection is not fully confirmed.",
       "correctedTextEn": "Iron, Hide and Gold mark selected modifiers. The smith converts marks into new Fractured modifiers. Ordinary — item level up to 64; Greater — item and modifier level at least 35; Perfect — item and modifier level at least 50. Resin, Thread and Oil upgrade the tier by one during reforging, up to item level 35. Marks cannot be applied to an already Fractured item."
     },
     {
@@ -2076,6 +2076,70 @@
       ],
       "note": "Мастерская не предлагает эти пять рун в новом крафте; данные старых вставок сохранены для импорта и расчёта характеристик. Отсутствие иконки само по себе не доказывает отключение.",
       "noteEn": "The Workshop excludes these five runes from new crafts while retaining data for historical sockets, imports and stats. An absent icon is not evidence of a disabled item."
+    },
+    {
+      "id": "upgrading-forgemark",
+      "status": "approved",
+      "confidence": 10,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://poe2db.tw/us/Upgrading_Forgemarks",
+          "kind": "game_data",
+          "detail": "Подсказки всех трёх материалов содержат Maximum Item Level: 35. Выбирается существующий модификатор; игра описывает повышение на один тир при перековке без случайной замены.",
+          "detailEn": "All three material tooltips have Maximum Item Level: 35. The chosen existing modifier goes up one tier at the bench, without a random replacement."
+        },
+        {
+          "url": "https://poe2db.tw/us/Forgemarks",
+          "kind": "game_data",
+          "detail": "Forgemark — незавершённый модификатор, перековка превращает метки в Fractured; количество меток не ограничено отдельно, но на предмете с Fractured свойством новые метки запрещены. Upgrading Forgemark указан как разновидность Forgemark.",
+          "detailEn": "Forgemarks are unfinished modifiers which become Fractured at the bench. There is no independent limit on marks, but an item with a Fractured modifier cannot receive more; Upgrading Forgemarks are a subtype."
+        },
+        {
+          "url": "https://pathofexile2.com/community/post/12865/comment/17014",
+          "kind": "official_patch",
+          "detail": "В 1.0.0c ранние материалы Crimson Copper, Crimson Leather и Crimson Silver переименованы соответственно в Sanguar Resin, Sanguar Thread и Sanguar Oil, чтобы различать два вида перековки.",
+          "detailEn": "Patch 1.0.0c renamed early Crimson Copper, Crimson Leather and Crimson Silver to Sanguar Resin, Sanguar Thread and Sanguar Oil to distinguish the two reforging types."
+        },
+        {
+          "url": "https://mobalytics.gg/poe-2/profile/lolcohol/guides/conquerors-of-wraeclast-guide",
+          "kind": "guide",
+          "detail": "Гайд Lolcohol от 30 декабря 2026 подтверждает сохранение вида свойства, повышение тира и раскол при перековке, а также необходимость сначала пометить все выбранные свойства.",
+          "detailEn": "Lolcohol’s 30 December 2026 guide corroborates upgrading the same modifier and fracturing it at the bench, and marking all selected modifiers first."
+        }
+      ],
+      "note": "Точный предел относится к уровню предмета, а не персонажа. Повышение происходит при раскрытии, не в момент применения валюты. Повышение заменяет выбранную строку, а не создаёт дубликат её группы. Игровой тест не выполнялся.",
+      "noteEn": "The cap applies to item level, not character level. Upgrading occurs when revealed, not when the currency is applied. The upgrade replaces the selected line without creating a duplicate modifier group. No in-game test was performed."
+    },
+    {
+      "id": "upgrading-forgemark-above-ilvl",
+      "status": "supported",
+      "confidence": 8,
+      "patch": "1.0.1",
+      "checked": "2027-01-01",
+      "evidence": [
+        {
+          "url": "https://www.reddit.com/r/PathOfExile2/comments/1ysomj6/overleveled_mods_with_high_level_essences/",
+          "kind": "community",
+          "detail": "Игрок описывает использование Greater Essence на очень низкоуровневой базе и получение вышестоящего тира после Upgrading Forgemark, например плоского физического урона.",
+          "detailEn": "A player describes using Greater Essence on a very low-level base, then obtaining the next higher tier through an Upgrading Forgemark, including flat physical damage."
+        },
+        {
+          "url": "https://www.reddit.com/r/PathOfExile2/comments/1yxgp1i/in_case_you_werent_already_aware_about_upgrading/",
+          "kind": "community",
+          "detail": "Игрок 1 января показывает апгрейд урона холодом на мече после эссенции, предупреждает против T1; другой игрок сообщает рост требования уровня персонажа после апгрейда +1 навыков на амулете.",
+          "detailEn": "A player on 1 January showcases cold damage upgraded on a sword after an essence and warns against T1; another player reports that upgrading +1 skills on an amulet raised the character-level requirement."
+        },
+        {
+          "url": "https://poe2db.tw/us/Upgrading_Forgemarks",
+          "kind": "game_data",
+          "detail": "Текст игры обещает следующий тир и ограничивает ilvl самой базы, но отдельно не описывает снятие Crafted, требования уровня персонажа или поведение на максимальном тире.",
+          "detailEn": "Game text promises one tier upgrade and caps the base item level, but does not separately specify removing Crafted, character-level requirements, or the maximum-tier case."
+        }
+      ],
+      "note": "Сообщения игроков подтверждают возможность, но не универсальную гарантию для каждого свойства. Соседний тир должен существовать в группе, а не быть произвольным модификатором. Расколотая строка не допускает повторной перековки; не следует обещать точное требование экипировки или перенос всех флагов без проверки. Особый низкоуровневый Desecrated/Ulaman случай этим правилом не подтверждается.",
+      "noteEn": "Player reports support the possibility, not a universal guarantee for every modifier. The adjacent higher tier must exist in the same group, not be an arbitrary modifier. A fractured item cannot undergo another Forgemark cycle; do not promise exact equip requirements or which flags are retained without verification. This does not establish a special low-level Desecrated/Ulaman case."
     }
   ]
 }

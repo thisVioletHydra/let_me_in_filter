@@ -2,7 +2,7 @@
 import type { Ref, ShallowRef } from 'vue';
 import type { CraftData, Item, Mod } from './sim/index.ts';
 
-import { forgeItems, forgeRefusal, marksFor, vialClasses, vialRefusal } from './sim/index.ts';
+import { forgeItems, forgeTarget, marksFor, vialClasses, vialRefusal } from './sim/index.ts';
 
 export function useVialPick(held: Ref<string>, item: ShallowRef<Item>, use: (name: string, keep: boolean, target: number) => void) {
   return (event: MouseEvent, mod: Mod): void => {
@@ -15,12 +15,12 @@ export function useVialPick(held: Ref<string>, item: ShallowRef<Item>, use: (nam
 }
 
 // Which lines of the card answer to what is in hand.
-export function takesLine(held: string, item: Item, mod: Mod): boolean {
+export function takesLine(data: CraftData, held: string, item: Item, mod: Mod): boolean {
   if (mod.forge !== undefined)
     return false;
 
   if (forgeItems[held])
-    return forgeRefusal(item, held) === undefined;
+    return forgeTarget(data, item, held, mod);
 
   return vialClasses[held] !== undefined && mod.affix === 's' && vialRefusal(item, held) === undefined;
 }

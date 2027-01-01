@@ -13,8 +13,12 @@ const sim = data as unknown as CraftData;
 
 void nodeTest('check_craft accepts every preset', () => {
   for (const preset of presets) {
-    const bad = checkCraft(sim, preset.base, preset.level, preset.steps, preset.magicMod, preset.magicSuffix).filter(step => step.verdict !== 'ok');
+    const checked = checkCraft(sim, preset.base, preset.level, preset.steps, preset.magicMod, preset.magicSuffix);
+    const targeted = preset.steps.some(step => 'target' in step);
+    const bad = checked.filter(step => step.verdict !== 'ok' && (!targeted || step.verdict !== 'sometimes'));
     assert.deepEqual(bad, [], preset.title);
+    if (targeted)
+      assert.ok(checked.some(step => step.verdict === 'sometimes'), 'Stochastic precursor misses must not be reported as guaranteed.');
   }
 });
 
