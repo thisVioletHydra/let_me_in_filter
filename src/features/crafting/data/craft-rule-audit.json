@@ -474,10 +474,28 @@
           "kind": "game_data",
           "detail": "Текущее описание сферы подтверждает случайный выбор и закрепление одного из минимум четырёх раскалываемых свойств.",
           "detailEn": "The current orb description confirms randomly selecting and locking one of at least four fracturable modifiers."
+        },
+        {
+          "url": "https://poe2crafting.com/guides/poe2-fracturing-orb",
+          "kind": "guide",
+          "detail": "Гайд 1.0 цитирует запрет сферы на расколотом предмете и отдельно предупреждает: после Essence of the Breach обычный раскол недоступен.",
+          "detailEn": "The 1.0 guide quotes the orb restriction on fractured items and warns that ordinary fracturing is unavailable after Essence of the Breach."
+        },
+        {
+          "url": "https://poe2db.tw/us/Fractured_Modifiers",
+          "kind": "game_data",
+          "detail": "Свойство +20% максимального качества от Essence of the Breach является Fractured Crafted, а не исключением из понятия расколотого свойства.",
+          "detailEn": "The +20% maximum quality from Essence of the Breach is a Fractured Crafted modifier, not an exception to the fractured modifier type."
+        },
+        {
+          "url": "https://mobalytics.gg/poe-2/guides/4-spells-spirit-amulet-crafting-guide",
+          "kind": "guide",
+          "detail": "Актуальный рецепт 1.0 показывает обратный порядок: сначала обычная фрактура, затем Essence of the Breach; это не разрешение на повторный Fracturing Orb.",
+          "detailEn": "The current 1.0 recipe uses the reverse order: ordinary fracture first, then Essence of the Breach. This does not permit a second Fracturing Orb."
         }
       ],
-      "note": "Совпадает; новый порог введён в 1.0.",
-      "noteEn": "Matches; the new threshold was introduced in 1.0."
+      "note": "Порог четырёх введён в 1.0. Fracturing Orb нельзя повторно применять на расколотом предмете. Эмулятор консервативно учитывает и Fractured Crafted, включая Essence of the Breach: описание и актуальный гайд не подтверждают исключения, отдельного внутриигрового теста этого порядка нет. Обратный порядок (сфера затем Essence of the Breach при соблюдении её условий) допустим по актуальному гайду; это другая операция.",
+      "noteEn": "The four-fracturable threshold was introduced in 1.0. Fracturing Orb is not reused on fractured items. The simulator conservatively includes Fractured Crafted modifiers such as Essence of the Breach; the item types and current guide support no exception, though this order has not been separately tested in-game. The reverse order (orb then Essence of the Breach subject to its own conditions) is supported by a current guide and is a separate operation."
     },
     {
       "id": "fracturing-desecrated",
@@ -1882,10 +1900,22 @@
           "kind": "game_data",
           "detail": "Текущий игровой глоссарий подтверждает замену самой метки скрытым свойством более высокого тира; не определяет порог или распределение.",
           "detailEn": "Current game glossary confirms the mark itself is replaced with an unrevealed higher-tier modifier, without defining a cutoff or distribution."
+        },
+        {
+          "url": "https://www.reddit.com/r/PathOfExile2/comments/1njnprr/",
+          "kind": "community",
+          "detail": "Старый игровой пример раскола самой метки, не доказательство поведения 1.0.1.",
+          "detailEn": "Older in-game example of fracturing the Mark itself, not proof of 1.0.1 behavior."
+        },
+        {
+          "url": "https://www.reddit.com/r/PathOfExile2/comments/1yqh3ds/",
+          "kind": "community",
+          "detail": "Обсуждение декабря 1.0 предупреждает о риске раскола Mark; основной скриншот относится к Forgemark.",
+          "detailEn": "The December 1.0 discussion warns about Mark fracture risk; its main screenshot concerns Forgemark."
         }
       ],
-      "note": "Другая Desecrated строка блокирует повторную попытку. Точный повышенный тир и сочетания с направляющими оменами не установлены. Эмулятор заменяет метку и позволяет выбрать вариант из обычного допустимого пула кости на той же стороне; это демонстрация, не установленный пул Mark и не гарантия тира. Вероятности скрыты, результат помечен приблизительным. Omen of Abyssal Echoes применяет обычный однократный переброс. Вставка предмета с меткой неизвестной стороны отклоняется, чтобы не потерять её при импорте.",
-      "noteEn": "Existing Desecrated modifiers block another attempt. The exact tier enhancement and directional omen interactions are unverified. The simulator replaces the mark and offers an illustrative ordinary eligible bone pool on the same side; this is not a verified Mark pool or guaranteed tier. Odds are withheld and the result is marked approximate. Abyssal Echoes uses its normal one reroll. Importing a mark with unknown side is refused rather than dropping it."
+      "note": "Другая Desecrated строка блокирует повторную попытку. Точный повышенный тир и сочетания с направляющими оменами не установлены. Эмулятор заменяет метку и позволяет выбрать вариант из обычного допустимого пула кости на той же стороне; это демонстрация, не установленный пул Mark и не гарантия тира. Вероятности скрыты, результат помечен приблизительным. Omen of Abyssal Echoes применяет обычный однократный переброс. Вставка предмета с меткой неизвестной стороны отклоняется, чтобы не потерять её при импорте. До применения кости избегайте Fracturing Orb по самой метке: старые игровые случаи и современное обсуждение указывают на возможность расколоть её; прямой тест 1.0.1 не найден.",
+      "noteEn": "Existing Desecrated modifiers block another attempt. The exact tier enhancement and directional omen interactions are unverified. The simulator replaces the mark and offers an illustrative ordinary eligible bone pool on the same side; this is not a verified Mark pool or guaranteed tier. Odds are withheld and the result is marked approximate. Abyssal Echoes uses its normal one reroll. Importing a mark with unknown side is refused rather than dropping it. Avoid using Fracturing Orb on the Mark before the bone: older in-game reports and a current discussion indicate the Mark can itself be fractured; no direct 1.0.1 test was found."
     },
     {
       "id": "unrevealed-forgemark-fracture-risk",

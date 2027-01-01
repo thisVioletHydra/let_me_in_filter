@@ -9,6 +9,10 @@
           <small v-if="content.kind.en || content.kind.ru">{{ [content.kind.ru, content.kind.en].filter(Boolean).join(' · ') }}</small>
         </div>
       </header>
+      <div v-if="peek?.anchor.dataset.peekBlocked" class="blocked-note">
+        <p v-if="!english" lang="ru">{{ peek.anchor.dataset.peekBlocked }}</p>
+        <p v-if="peek.anchor.dataset.peekBlockedEn" lang="en">{{ peek.anchor.dataset.peekBlockedEn }}</p>
+      </div>
       <ul v-if="content.lines.length">
         <li v-for="(line, index) in content.lines" :key="index" :class="{ own: 'own' in line && line.own }">
           <p v-if="line.ru" lang="ru">{{ line.ru }}</p>
@@ -26,6 +30,7 @@
 import type { AugmentText } from '../peek/augment-words.ts';
 
 import { computed, inject, nextTick, shallowRef, useTemplateRef, watch } from 'vue';
+import { english } from '#i18n/locale.ts';
 import { itemLines, itemUsage } from '../catalog/item-card.ts';
 import { itemInfo, itemInfoEn } from '../catalog/studio-item-info.ts';
 import { fits } from '#features/crafting/sim/data.ts';
@@ -179,6 +184,8 @@ p { margin: 0; white-space: pre-line; }
 [lang=en] + p, li p[lang=en] { color: var(--muted); }
 li p[lang=en]:only-child { color: var(--text); }
 li.own { padding-left: 6px; border-left: 2px solid var(--gold); }
+.blocked-note { border:1px solid var(--line-hover); background:var(--well); border-radius:8px; padding:7px 8px; color:var(--text); }
+.blocked-note p[lang=en] { color:var(--muted); font-size:11.5px; }
 .more { font-size: 11px; color: var(--muted); }
 .price { font-weight: 700; }
 </style>

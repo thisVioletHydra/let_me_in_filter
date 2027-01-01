@@ -101,7 +101,7 @@ import { useAbyssPeek } from './abyss-peek.ts';
 import { ArrowLeft, ArrowUp, Gem, Hammer, PackageOpen, Trash2, Undo2, X } from 'lucide-vue-next';
 import { computed, ref, shallowRef, watch, useTemplateRef } from 'vue';
 import { RouterLink } from 'vue-router';
-import { apply, bench, brick, choose, craftData as data, craftPresets as presets, craftVersion, implicitText, lookAgain, maxQuality, modText, newItem, presetItem, reveal } from './sim/index.ts';
+import { apply, bench, blockedCurrency, brick, choose, craftData as data, craftPresets as presets, craftVersion, implicitText, lookAgain, maxQuality, modText, newItem, presetItem, reveal } from './sim/index.ts';
 import { blueprint } from './blueprint.ts';
 import { marksOf, takesLine, useVialPick } from './vial-pick.ts';
 import { purchaseLink } from '#features/farm/purchase-link.ts';
@@ -296,7 +296,7 @@ const { hovered, fires, fired, outcome, forget, thrown } = useOmenFeedback(data,
 const afterThrow = useCursorHold(held);
 
 function use(name: string, keep = false, socket?: number): void {
-  if (empty.value || name === '')
+  if (empty.value || name === '' || blockedCurrency(item.value, name))
     return;
 
   if (lost.value !== undefined) {

@@ -34,9 +34,9 @@
         </fieldset>
       </div>
       <div v-else class="grid" :class="{ morphs: section.name === morphGroup && !query.trim() }">
-        <button v-for="name in section.list" :key="name" type="button" :draggable="!referenceOnly(name)" :aria-disabled="referenceOnly(name) || undefined" :data-peek="name" :data-peek-for="cls" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name), off: off[name], bound: isBound(name) }" :title="[off[name], morphRule(name)?.text, morphRule(name) ? status(name) : undefined, isBound(name) ? boundNotice : undefined].filter(Boolean).join(' · ') || undefined"
-          @pointerenter="emit('hover', name)" @pointerleave="emit('hover', '')" @click="!referenceOnly(name) && emit('take', name)" @dblclick="!referenceOnly(name) && emit('use', name)" @dragstart="!referenceOnly(name) && $event.dataTransfer?.setData('text/plain', name)">
-          <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else :size="22" /><span v-if="isBound(name)" class="bound-mark" :aria-label="boundNotice"><LockKeyhole :size="11" /></span><span v-if="morphRule(name) && (section.kind === 'named' || section.name === morphGroup && !query.trim())" class="term"><strong>{{ name }}</strong><small>{{ morphRule(name)?.text }}</small><em>{{ status(name) }}</em><small v-if="off[name]">{{ mark(name) }}</small></span><span v-else-if="section.kind === 'named'" class="term">{{ name }}<small v-if="off[name]">{{ mark(name) }}</small></span>
+        <button v-for="name in section.list" :key="name" type="button" :draggable="!unavailable(name)" :aria-disabled="unavailable(name) || undefined" :data-peek="name" :data-peek-for="cls" :data-peek-blocked="blocked[name]?.ru" :data-peek-blocked-en="blocked[name]?.en" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name) && !blocked[name], off: off[name], blocked: blocked[name], bound: isBound(name) }" :title="[(english ? blocked[name]?.en : blocked[name]?.ru), off[name], morphRule(name)?.text, morphRule(name) ? status(name) : undefined, isBound(name) ? boundNotice : undefined].filter(Boolean).join(' · ') || undefined"
+          @pointerenter="emit('hover', name)" @pointerleave="emit('hover', '')" @click="!unavailable(name) && emit('take', name)" @dblclick="!unavailable(name) && emit('use', name)" @dragstart="dragCurrency($event, name)">
+          <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else :size="22" /><span v-if="blocked[name]" class="blocked-mark" aria-hidden="true"><LockKeyhole :size="12" /></span><span v-if="isBound(name)" class="bound-mark" :aria-label="boundNotice"><LockKeyhole :size="11" /></span><span v-if="morphRule(name) && (section.kind === 'named' || section.name === morphGroup && !query.trim())" class="term"><strong>{{ name }}</strong><small>{{ morphRule(name)?.text }}</small><em>{{ status(name) }}</em><small v-if="off[name]">{{ mark(name) }}</small></span><span v-else-if="section.kind === 'named'" class="term">{{ name }}<small v-if="off[name]">{{ mark(name) }}</small></span>
         </button>
       </div>
     </div>
@@ -54,6 +54,7 @@ import type { Shelf } from './sim/index.ts';
 
 import { CircleDot, Droplets, FlaskConical, Gem, Hammer, Hexagon, LockKeyhole, Search, Shuffle, Sparkles, Star, Swords } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import { english } from '#i18n/locale.ts';
 import { essenceFolders, qualityFolders } from './essence-folders.ts';
 import { boundNotice, extractNotice, isBound, morphGroup, morphRule, socketNames } from './sim/index.ts';
 import { slideTab as vSlideTab } from './slide-tab.ts';
@@ -87,12 +88,20 @@ const tabIcons = {
   'Другое': FlaskConical,
 };
 const labels = { exact: 'В симуляторе', approx: 'Приблизительно', guide: 'Только справка' };
+const unavailable = (name: string) => Boolean(blocked.value[name]) || referenceOnly(name);
+function dragCurrency(event: DragEvent, name: string): void {
+  if (unavailable(name))
+    event.preventDefault();
+  else
+    event.dataTransfer?.setData('text/plain', name);
+}
 const referenceOnly = (name: string) => Boolean(morphRule(name) && (off.value[name] || morphRule(name)?.mode === 'guide'));
 const status = (name: string) => off.value[name] ? 'Только справка' : labels[morphRule(name)!.mode];
 const tabIcon = (name: string) => tabIcons[name as keyof typeof tabIcons] ?? Gem;
 const below = ['Качество', ...socketNames];
 const tabbed = computed(() => props.shelves.filter(entry => props.roomy ? !below.includes(entry.name) : entry.list.length > 0 || ['Сплавы', 'Руны', morphGroup, 'Кровь и железо', tab.value].includes(entry.name)));
 const opened = computed(() => tabbed.value.some(entry => entry.name === tab.value) ? tab.value : 'Сферы');
+const blocked = computed<Record<string, { ru: string, en: string }>>(() => Object.assign({}, props.extra.blocked, ...props.shelves.map(entry => entry.blocked)));
 const off = computed<Record<string, string>>(() => Object.assign({}, props.extra.off, ...props.shelves.map(entry => entry.off)));
 // Only a search shows what is for other equipment, and says what for.
 const mark = (name: string) => off.value[name]!.replace('Не для этой вещи, ', '');
@@ -228,6 +237,11 @@ legend { padding: 0 5px; color: var(--muted); font-size: 11px; line-height: 14px
 .morph-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 5px; }
 .morph-controls button { font-size: 11px; padding: 4px 8px; }
 .grid button[aria-disabled="true"] { cursor: help; }
+.board .grid button.blocked { color: var(--muted); background: var(--well); border-style: dashed; border-color: var(--stroke); box-shadow: none; }
+.grid button.blocked img { filter: grayscale(1) opacity(.42); }
+.grid button.blocked > svg { opacity: .5; }
+.blocked-mark { position:absolute; top:3px; right:4px; color:var(--muted); pointer-events:none; }
+.grid button.blocked .term { padding-right:10px; }
 .morph-intro a { color: var(--accent); justify-self: start; }
 .morph-intro details { color: var(--muted); }
 .morph-links { display: flex; flex-wrap: wrap; gap: 6px; }

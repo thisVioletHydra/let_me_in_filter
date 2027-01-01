@@ -7,7 +7,7 @@ import type { Item } from './item.ts';
 import { augmentEffect, fits, jewellery } from './data.ts';
 import { vialClasses } from './blood.ts';
 import { forgeItems, rawBloodstone } from './forge.ts';
-import { catalysts } from './item.ts';
+import { blockedCurrency, catalysts } from './item.ts';
 import { bones as boneKinds, infusers, qualityCurrency } from './materials.ts';
 import { socketLimit } from './gear.ts';
 import { isCurrentAugment } from './current-augments.ts';
@@ -30,10 +30,10 @@ const belongs = (group: typeof socketKinds[number], entry: { name: string, kind:
 export const socketNames = socketKinds.map(group => group.name);
 
 // «off» names what does not fit the item, with the reason.
-export type Shelf = { name: string, list: string[], hidden?: string[], off?: Record<string, string> };
+export type Shelf = { name: string, list: string[], hidden?: string[], off?: Record<string, string>, blocked?: Record<string, { ru: string, en: string }> };
 
 // Keeps what fits in the list and puts the rest aside, with the classes it is for.
-function split(name: string, all: string[], classesOf: (entry: string) => string[], fitting: (entry: string) => boolean): Required<Shelf> {
+function split(name: string, all: string[], classesOf: (entry: string) => string[], fitting: (entry: string) => boolean): Required<Omit<Shelf, 'blocked'>> {
   const hidden = all.filter(entry => !fitting(entry));
 
   return { name, list: all.filter(fitting), hidden, off: Object.fromEntries(hidden.map(entry => [entry, notFor(classesOf(entry))])) };
@@ -107,7 +107,12 @@ function forUnique(shelves: Shelf[], data: CraftData, item: Item): Shelf[] {
 export function shelf(data: CraftData, target: string, item?: Item): Shelf[] {
   const found = classShelf(data, target);
 
-  return item?.rarity === 'unique' ? forUnique(found, data, item) : found;
+  if (item?.rarity === 'unique')
+    return forUnique(found, data, item);
+
+  const reason = item && blockedCurrency(item, 'Fracturing Orb');
+
+  return reason ? found.map(entry => entry.name === 'Сферы' ? { ...entry, blocked: { 'Fracturing Orb': reason } } : entry) : found;
 }
 
 function classShelf(data: CraftData, target: string): Shelf[] {
@@ -136,7 +141,7 @@ function classShelf(data: CraftData, target: string): Shelf[] {
   ];
 }
 
-export function boneShelf(target: string, item?: Item): Required<Shelf> {
+export function boneShelf(target: string, item?: Item): Required<Omit<Shelf, 'blocked'>> {
   if (item?.rarity === 'unique')
     return { name: 'Кости', list: [], hidden: [], off: {} };
 

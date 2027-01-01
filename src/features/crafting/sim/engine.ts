@@ -5,7 +5,7 @@ import type { Item, Random, Result } from './item.ts';
 
 import { armours, martial } from './data.ts';
 import { pickWeighted } from './weights.ts';
-import { add, catalysts, make, modText, pick, pool, remove, roll, side, rollImplicits, range } from './item.ts';
+import { add, catalysts, blockedCurrency, make, modText, pick, pool, remove, roll, side, rollImplicits, range } from './item.ts';
 import { socketLimit } from './gear.ts';
 import { markNew, markOld } from './origin.ts';
 import { divineBeyond } from './unique.ts';
@@ -203,8 +203,12 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
     }
     case 'Fracturing Orb': {
       const options = item.mods.filter(mod => !mod.desecrated);
-      if (item.rarity !== 'rare' || item.mods.some(mod => mod.fractured && !mod.crafted))
-        return fail('Нужен редкий предмет без уже расколотого обычного свойства.');
+      const blocked = blockedCurrency(item, name);
+      if (blocked)
+        return fail(blocked.ru);
+
+      if (item.rarity !== 'rare')
+        return fail('Нужен редкий предмет.');
 
       if (options.length < 4)
         return fail(`Нужно минимум 4 раскалываемых свойства, сейчас ${options.length}. Desecrated (даже скрытые) не считаются.`);

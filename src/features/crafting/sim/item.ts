@@ -51,6 +51,16 @@ export type Item = {
 };
 export type Result = { item: Item, message: string, ok: boolean, used: string[] };
 export type Random = () => number;
+// The current Fracturing Orb cannot be used on Fractured items, including a crafted fracture.
+export const hasFracture = (item: Item): boolean => item.mods.some(mod => mod.fractured);
+export const fractureBlockedReason = {
+  ru: 'На предмете уже есть расколотое свойство',
+  en: 'Item already has a fractured modifier',
+};
+export function blockedCurrency(item: Item, name: string) {
+  return name === 'Fracturing Orb' && hasFracture(item) ? fractureBlockedReason : undefined;
+}
+
 export const catalysts: Record<string, string[]> = consumables.catalysts;
 
 export function newItem(base: Base, level: number, random: Random = Math.random): Item {

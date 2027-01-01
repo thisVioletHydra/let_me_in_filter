@@ -74,7 +74,11 @@ export function usePeekEvents(place: () => void): void {
         event.preventDefault();
         event.stopPropagation();
       } else {
+        const anchor = target(event.target);
         leave();
+        // A disabled currency tap explains why, instead of selecting or spending anything.
+        if (anchor?.dataset.peekBlocked)
+          show(anchor);
       }
 
       held = undefined;

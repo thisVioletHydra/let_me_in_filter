@@ -1,8 +1,8 @@
 import type { Ref } from 'vue';
 import type { CraftData, Item } from './sim/index.ts';
 
-import { computed, ref } from 'vue';
-import { boneShelf, shelf, socketNames } from './sim/index.ts';
+import { computed, ref, watch } from 'vue';
+import { blockedCurrency, boneShelf, shelf, socketNames } from './sim/index.ts';
 import { useRoomy } from './card-fit.ts';
 import { augmentIcons } from './augment-icons.ts';
 
@@ -41,7 +41,16 @@ export function useCraftShelf(data: CraftData, item: Ref<Item>, held: Ref<string
   }
 
   const release = () => (held.value = '');
+  // Shift can leave an orb in hand; a restored or just-fractured item must drop it immediately.
+  watch([item, held], () => {
+    if (blockedCurrency(item.value, held.value))
+      release();
+  }, { immediate: true, flush: 'sync' });
+
   function select(name: string): void {
+    if (blockedCurrency(item.value, name))
+      return;
+
     if (name.startsWith('Omen'))
       omens.value = omens.value.includes(name) ? omens.value.filter(entry => entry !== name) : [...omens.value, name];
     else
