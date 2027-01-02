@@ -3,6 +3,71 @@
 # Site: https://thisviolethydra.github.io/let_me_in_filter/
 # Follow in game: https://pathofexile2.com/item-filter/3r6EYvIX
 
+Show # Market tier SS | Fragments
+Class == "Pinnacle Keys"
+BaseType == "Ancient Crisis Fragment" "Faded Crisis Fragment" "Weathered Crisis Fragment"
+SetFontSize 45
+PlayAlertSound 6 100
+PlayEffect Green Temp
+MinimapIcon 0 Green Star
+SetTextColor 40 190 82 255
+SetBorderColor 32 165 60 255
+SetBackgroundColor 7 27 13 244
+
+Show # Market tier SS | Fragments
+Class == "Pinnacle Keys"
+BaseType == "Sevira's First Signet" "Sevira's Second Signet" "Sevira's Third Signet"
+SetFontSize 45
+PlayAlertSound 6 100
+PlayEffect Green Temp
+MinimapIcon 0 Green Star
+SetTextColor 40 190 82 255
+SetBorderColor 32 165 60 255
+SetBackgroundColor 7 27 13 244
+
+Show # Market tier S | Fragments
+Class == "Pinnacle Keys"
+BaseType == "Origin Core" "Origin Spark"
+SetFontSize 45
+PlayAlertSound 6 100
+PlayEffect Green Temp
+MinimapIcon 0 Green Star
+SetTextColor 40 190 82 255
+SetBorderColor 32 165 60 255
+SetBackgroundColor 7 27 13 244
+
+Show # Market tier A | Fragments
+Class == "Pinnacle Keys"
+BaseType == "Origin Cradle"
+SetFontSize 36
+MinimapIcon 1 Green Square
+PlayEffect Green Temp
+PlayAlertSound 2 85
+SetTextColor 40 190 82 255
+SetBorderColor 32 165 60 255
+SetBackgroundColor 7 27 13 244
+
+Show # Market tier E | Fragments
+Class == "Pinnacle Keys"
+BaseType == "Call of the Shadows"
+SetFontSize 36
+SetTextColor 40 190 82 255
+SetBorderColor 32 165 60 255
+SetBackgroundColor 7 27 13 244
+PlayAlertSound 3 100
+PlayEffect Green Temp
+MinimapIcon 2 Green Hexagon
+
+Show # Pinnacle keys
+Class == "Pinnacle Keys"
+SetTextColor 40 190 82 255
+SetBorderColor 32 165 60 255
+SetBackgroundColor 7 27 13 244
+PlayAlertSound 3 100
+PlayEffect Green
+MinimapIcon 2 Green Hexagon
+SetFontSize 36
+
 Show # Breach Splinter stack | Breach
 BaseType == "Breach Splinter"
 StackSize >= 3
@@ -3081,16 +3146,6 @@ SetFontSize 36
 SetTextColor 228 218 197 255
 SetBorderColor 163 155 136 255
 SetBackgroundColor 24 28 31 244
-
-Show
-Class == "Pinnacle Keys"
-SetTextColor 255 215 142 255
-SetBorderColor 255 215 142 255
-SetBackgroundColor 57 35 15 244
-PlayAlertSound 3 100
-PlayEffect Orange
-MinimapIcon 2 Orange Hexagon
-SetFontSize 36
 
 Show
 Class == "Omen"

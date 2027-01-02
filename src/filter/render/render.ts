@@ -2,6 +2,7 @@ import type { Market } from '#market/snapshot.ts';
 
 import { acceptsExactBase } from '../core/base-compatibility.ts';
 import { listExchange } from './tier-list.ts';
+import { pinnacleFallback, pinnacleRules, withoutPinnacleFallback } from './pinnacle-keys.ts';
 import { styleForgemarks } from './forgemarks.ts';
 import { currencyLabels, currencyPool } from '#market/currency.ts';
 import { marketPools, pooledTier, tiers } from '#market/tiers.ts';
@@ -10,15 +11,12 @@ import { followUrl, siteUrl } from '#shared/catalog/public-links.ts';
 
 const iconSize = { Large: 0, Normal: 1, Small: 2 } as const;
 
-// These items keep their own fixed look from originFilter unless a top market tier claims them.
 const wombgifts = ['Lavish Wombgift', 'Ornate Wombgift', 'Banded Wombgift', 'Signet Wombgift', 'Revelatory Wombgift'];
 const fixedStyle = new Set(['Vaal Orb', ...wombgifts]);
 const alwaysVisible = new Set([...wombgifts, 'Vaal Orb', 'Orb of Alchemy', 'Exalted Orb', 'Greater Exalted Orb']);
-// Picked up from the ground for maps at any level, so they wear the current colours of Chaos Orb.
 const mapCurrency = ['Exalted Orb', 'Orb of Alchemy'];
 const campaignCurrency = ['Orb of Transmutation', 'Orb of Augmentation', 'Regal Shard'];
 const usefulCurrency = ['Glassblower\'s Bauble', 'Blacksmith\'s Whetstone', 'Armourer\'s Scrap'];
-// The old median scale topped out at 32 × 25 Verisium; a bigger stack threshold is a rule that never fires.
 const maxVerisiumStack = 800;
 
 const cutoffsByTier = new Map([
@@ -218,6 +216,7 @@ export function renderFilter(market: Market, fallback: string): { filter: string
   // Basic currency rules show and then hide these names at every area level, so market rules after them would never fire.
   const levelingNames = new Set([...campaignCurrency, ...usefulCurrency, ...mapCurrency, ...lowCurrency]);
   const blocks: string[] = [];
+  const pinnacleBlocks: string[] = [];
   let items = 0;
 
   for (const [pool, { quotes: poolQuotes, cutoffs }] of pools) {
@@ -280,10 +279,13 @@ export function renderFilter(market: Market, fallback: string): { filter: string
 
         for (let start = 0; start < names.length; start += 20) {
           const tokens = names.slice(start, start + 20).map((name) => `"${name}"`);
-          blocks.push(...displayRules(`Show # Market tier ${tier}${suffix}`, [
+          const marketHeader = `Show # Market tier ${tier}${suffix}`;
+          const marketActions = group.family === 'Logbook' || top || pool === 'LineageSupportGems' || pool === 'Essences' ? actions : group.skill ? skillGemActions(group.level ?? 0) : group.uncut ? [...actions.filter((line) => !/^Set(?:Text|Border|Background)Color /u.test(line)), ...uncutGemColors] : actions;
+          pinnacleBlocks.push(...pinnacleRules(marketHeader, names.slice(start, start + 20), marketActions));
+          blocks.push(...displayRules(marketHeader, [
             `BaseType${group.uncut ? '' : ' =='} ${tokens.join(' ')}`,
             ...(group.level === undefined ? [] : [`GemLevel == ${group.level}`]),
-          ], group.family === 'Logbook' || top || pool === 'LineageSupportGems' || pool === 'Essences' ? actions : group.skill ? skillGemActions(group.level ?? 0) : group.uncut ? [...actions.filter((line) => !/^Set(?:Text|Border|Background)Color /u.test(line)), ...uncutGemColors] : actions, group.hideAt));
+          ], marketActions, group.hideAt));
         }
       }
     }
@@ -291,5 +293,7 @@ export function renderFilter(market: Market, fallback: string): { filter: string
 
   blocks.push(...unpricedLineageRules(new Set(market.quotes.map(({ name }) => name))));
 
-  return { filter: styleForgemarks([header, ...splinterStackRules(), ...mapCurrencyRules(pools), ...levelingCurrencyRules(lowCurrency), corruptedEssenceRule(market), ...blocks, withChaosSound(fallback, pools).trim(), ''].join('\n\n')), items };
+  const rest = withoutPinnacleFallback(fallback);
+
+  return { filter: styleForgemarks([header, ...pinnacleBlocks, pinnacleFallback, ...splinterStackRules(), ...mapCurrencyRules(pools), ...levelingCurrencyRules(lowCurrency), corruptedEssenceRule(market), ...blocks, withChaosSound(rest, pools).trim(), ''].join('\n\n')), items };
 }

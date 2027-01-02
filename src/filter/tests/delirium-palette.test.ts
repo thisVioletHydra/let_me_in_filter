@@ -43,7 +43,7 @@ for (const [label, source] of Object.entries({ exported: () => exported, generat
     for (const rule of liquids) {
       const tier = rule.header.split(' ')[4];
       if (/^S+$/u.test(tier)) {
-        const other = rules.find((r) => r.header.startsWith('Show # Market tier ' + tier + ' | ') && !r.header.endsWith('| Delirium'));
+        const other = rules.find((r) => r.header.startsWith('Show # Market tier ' + tier + ' | ') && !r.header.endsWith('| Delirium') && command(r, 'Class') !== '== "Pinnacle Keys"');
         assert.ok(other);
 
         for (const key of ['SetTextColor', 'SetBorderColor', 'SetBackgroundColor', 'SetFontSize', 'PlayAlertSound', 'PlayEffect', 'MinimapIcon'])
