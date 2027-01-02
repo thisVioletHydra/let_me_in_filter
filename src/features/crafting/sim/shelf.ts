@@ -8,7 +8,8 @@ import { augmentEffect, fits, jewellery } from './data.ts';
 import { vialClasses } from './blood.ts';
 import { forgeItems, rawBloodstone } from './forge.ts';
 import { blockedCurrency, catalysts } from './item.ts';
-import { bones as boneKinds, infusers, qualityCurrency } from './materials.ts';
+import { boneRefusal, bones as boneKinds } from './bones.ts';
+import { infusers, qualityCurrency } from './materials.ts';
 import { socketLimit } from './gear.ts';
 import { isCurrentAugment } from './current-augments.ts';
 import { morphGroup, morphRule } from './morph.ts';
@@ -141,12 +142,21 @@ function classShelf(data: CraftData, target: string): Shelf[] {
   ];
 }
 
-export function boneShelf(target: string, item?: Item): Required<Omit<Shelf, 'blocked'>> {
+export function boneShelf(target: string, item?: Item, omens: readonly string[] = [], data?: CraftData): Required<Omit<Shelf, 'blocked'>> {
   if (item?.rarity === 'unique')
     return { name: 'Кости', list: [], hidden: [], off: {} };
 
   const ages = ['Gnawed', 'Preserved', 'Ancient'];
   const kindOf = (name: string) => name.split(' ')[1]!;
 
-  return split('Кости', Object.keys(boneKinds).flatMap(kind => ages.map(age => `${age} ${kind}`)), name => boneKinds[kindOf(name)]!, name => boneKinds[kindOf(name)]!.includes(target));
+  const result = split('Кости', Object.keys(boneKinds).flatMap(kind => ages.map(age => `${age} ${kind}`)), name => boneKinds[kindOf(name)]!, name => boneKinds[kindOf(name)]!.includes(target));
+
+  if (item)
+    for (const name of result.list) {
+      const reason = boneRefusal(item, name, omens, data);
+      if (reason)
+        result.off[name] = reason;
+    }
+
+  return result;
 }

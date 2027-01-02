@@ -1,4 +1,4 @@
-import type { CraftData, PoolMod } from './data.ts';
+import type { Affix, CraftData, PoolMod } from './data.ts';
 import type { Item, Mod, Random, Result } from './item.ts';
 
 import { make, pool, room } from './item.ts';
@@ -8,6 +8,24 @@ import { estimateFor, pickWeighted, textShape, weightOf } from './weights.ts';
 // Old saved Mark placeholders had no Ancient floor. Recover it only from a known bone origin.
 export const revealFloor = (mod: Mod): number => Math.max(mod.level, mod.markReplacement && mod.origin?.some(name => /^Ancient (?:Jawbone|Rib|Collarbone)$/u.test(name)) ? 40 : 0);
 
+// The published minimum-level keyword preserves otherwise excluded modifier types.
+// https://poe2db.tw/us/Minimum_Modifier_Level — retain their highest reachable tier.
+// Restrict this interpretation to bone reveals; ordinary currency uses its own pool.
+export function bonePool(data: CraftData, item: Item, affix: Affix, minimum = 0): PoolMod[] {
+  const options = pool(data, item, affix, 0, true);
+  if (minimum === 0)
+    return options;
+
+  // Exclusive affix groups may contain distinct Abyss/ordinary effects, not just tiers.
+  const family = (mod: PoolMod) => `${mod.group}|${mod.abyss ?? false}|${textShape(mod.text)}`;
+  const best = new Map<string, number>();
+
+  for (const mod of options)
+    best.set(family(mod), Math.max(best.get(family(mod)) ?? 0, mod.level));
+
+  return options.filter(mod => mod.level >= minimum || mod.level === best.get(family(mod)));
+}
+
 // Mark's higher-tier effect is not quantified in the game text. Use the ordinary bone
 // pool as an illustrative superset, never infer a threshold from the replaced affix.
 function candidates(data: CraftData, item: Item, mod: Mod): PoolMod[] {
@@ -15,7 +33,7 @@ function candidates(data: CraftData, item: Item, mod: Mod): PoolMod[] {
   if (mod.markReplacement && !room(remaining, mod.affix))
     return [];
 
-  return pool(data, remaining, mod.affix, revealFloor(mod), true);
+  return bonePool(data, remaining, mod.affix, revealFloor(mod));
 }
 
 function draw(data: CraftData, item: Item, mod: Mod, random: Random): Mod[] {
@@ -55,7 +73,7 @@ export function possible(data: CraftData, item: Item): Possible[] {
   const list = candidates(data, item, mod);
   const weights = list.map(entry => weightOf(data, item.base, entry));
   // The Focus estimate is not measured reveal odds; avoid reporting a stale raw-weight share.
-  const hasEstimate = mod.markReplacement || list.some((entry, index) => estimateFor(item.base, entry, weights[index]) !== undefined);
+  const hasEstimate = mod.markReplacement || list.some(entry => entry.level < revealFloor(mod)) || weights.some(weight => weight === undefined) || list.some((entry, index) => estimateFor(item.base, entry, weights[index]) !== undefined);
   const total = hasEstimate ? 0 : weights.reduce<number>((sum, weight) => sum + (weight ?? 0), 0);
   const rows = new Map<string, Possible & { level: number }>();
 

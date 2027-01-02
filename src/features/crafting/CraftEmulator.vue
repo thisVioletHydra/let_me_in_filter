@@ -45,7 +45,7 @@
               <div class="empty-content"><PackageOpen :size="42" aria-hidden="true" /><h2>Рабочая карточка пуста</h2><p>Выбери базу, вставь вещь или открой пресет, чтобы начать крафт.</p><button type="button" @click="basePicker?.show()">Выбрать базу</button></div>
             </article>
             <CraftResult v-if="!empty && (!hiddenMod?.options || lost)" :message="message" :ok="ok" :lost="lost" :outcome="outcome" :sprite-for="icon" @trash="start(preset)" />
-            <NextOdds v-if="!empty && !hiddenMod" :data="data" :item="item" :held="held" :omens="omens" />
+            <NextOdds v-if="!empty && !hiddenMod && (ok || !message)" :data="data" :item="item" :held="held" :omens="omens" />
           </div>
 
           <LineMenu ref="lines" :add-blocked="manualBlocked" @remove="removeLine" @add="manualPicker?.show()" />
@@ -70,7 +70,7 @@
 
         <div v-if="!empty" class="wing">
           <ResourcePanel class="resources" :omens="omens" :wanted="wanted" :fires="fires" :fired="fired" :held="held" :bones="bones" :unique="item.rarity === 'unique'" :idols="roomy ? tabs.find(entry => entry.name === 'Идолы') : undefined" :cls="item.base.cls" :sprite-for="icon"
-            @take="select" @use="use" @hover="hovered = $event" />
+            @refuse="reason => { release(); ok = false; message = reason }" @take="select" @use="use" @hover="hovered = $event" />
           <CurrencyBoard v-if="roomy" v-model:tab="tab" v-model:socket="socket" v-model:query="query" class="sockets" part="sockets" :shelves="tabs" :extra="bones" :cls="item.base.cls" roomy :held="held" :wanted="wanted" :sprite-for="icon"
             @take="select" @use="use" @hover="hovered = $event" />
         </div>
@@ -263,7 +263,7 @@ watch([cls, baseIndex, level], () => {
   fresh();
 });
 
-const { tabs, bones, tab, socket, query, roomy, icon, select, release, followShelf } = useCraftShelf(data, item, held, omens, saved, name => props.spriteFor(name));
+const { tabs, bones, tab, socket, query, roomy, icon, select, release, followShelf } = useCraftShelf(data, item, held, omens, saved, name => props.spriteFor(name), () => { if (ok.value === false) message.value = ''; });
 const follow = () => followShelf(step.value?.use);
 // A craft saved by an older build has a base without a picture, so it is looked up by name.
 const card = useTemplateRef<HTMLElement>('card');
@@ -322,8 +322,11 @@ function use(name: string, keep = false, socket?: number): void {
   forget();
   ok.value = result.ok;
   message.value = result.message;
-  if (!result.ok)
+  if (!result.ok) {
+    release();
+
     return;
+  }
 
   remember();
   changed(item.value, result.item, name);
@@ -598,7 +601,7 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .roomy .stash, .roomy .wing { contain: size; }
 /* One line at the foot of the card at a time: the hint about what is in hand stands for the last
    message, and nothing hanging by the cursor covers it. */
-.stage:has(.odds) :deep(.result:not(.lost)) { visibility: hidden; }
+.stage:has(.odds) :deep(.result:not(.lost):not(.bad)) { visibility: hidden; }
 .emulator:has(.stage:hover) .hand small { display: none; }
 .free-mode { display: inline-flex; align-items: center; gap: 6px; }
 

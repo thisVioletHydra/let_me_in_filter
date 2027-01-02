@@ -2,6 +2,7 @@
 // screen, of Vue, of other sections or of money (tests/craft-boundary.test.ts holds it to that).
 export * from './blood.ts';
 export * from './bound.ts';
+export * from './bones.ts';
 export * from './data.ts';
 export * from './database.ts';
 export * from './engine.ts';

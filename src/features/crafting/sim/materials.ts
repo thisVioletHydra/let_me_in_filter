@@ -10,13 +10,13 @@ import { allBound, boundInserted, boundNotice, isBound } from './bound.ts';
 import { isCurrentAugment } from './current-augments.ts';
 import { effectIn } from './unique.ts';
 import { morphGuideOnly, morphRule } from './morph.ts';
+import { boneName, boneRefusal, isAbyssMark } from './bones.ts';
 import { transform } from './transform.ts';
 
 import consumables from '../data/craft-consumables.json' with { type: 'json' };
 
 export const qualityCurrency: Record<string, string[]> = consumables.quality;
 export const infusers: Record<string, string[]> = consumables.infusers;
-export const bones: Record<string, string[]> = consumables.bones;
 const elements: Record<string, string> = consumables.flux;
 
 export function applyOther(data: CraftData, source: Item, name: string, omens: string[], random: Random, socket?: number): Result {
@@ -82,30 +82,14 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
     return done(item.corrupted ? `Качество ${item.quality}%, но предмет осквернён.` : `Качество ${item.quality}%.`);
   }
 
-  const bone = /^(Gnawed|Preserved|Ancient|Altered) (Jawbone|Rib|Collarbone)$/u.exec(name);
+  const bone = boneName.exec(name);
   if (bone) {
-    const [, age, kind] = bone;
-    if (!bones[kind!]!.includes(cls))
-      return fail('Эта кость не для такого предмета.');
+    const refusal = boneRefusal(item, name, omens, data);
+    if (refusal)
+      return fail(refusal);
 
-    if (item.rarity !== 'rare')
-      return fail('Нужен редкий предмет.');
-
-    if (item.mods.some(mod => mod.desecrated))
-      return fail('Предмет с Desecrated свойствами нельзя очернить повторно.');
-
-    if (age === 'Gnawed' && item.level > 64)
-      return fail('Gnawed кости работают до уровня предмета 64.');
-
-    if (age === 'Ancient' && item.level < 40)
-      return fail('Ancient кости требуют уровень предмета не ниже 40.');
-
-    const marks = item.mods.filter(mod => mod.group === 'Essence of the Abyss' || /^(?:Bears the )?Mark of the Abyssal Lord$/u.test(mod.text));
-    const mark = marks[0];
-    const ambiguousMark = marks.length > 1 || mark?.fractured || mark?.hidden;
-    if (mark && (ambiguousMark || omens.some(omen => omen !== 'Omen of Abyssal Echoes')))
-      return fail('Сочетание Mark of the Abyssal Lord с другой меткой, расколом или оменом пока не моделируется.');
-
+    const [, age] = bone;
+    const mark = item.mods.find(isAbyssMark);
     if (mark) {
       // Game glossary guarantees removal of the Mark. Preserve its slot and the known bone
       // floor; the Mark's extra tier effect is undisclosed and the reveal is illustrative.

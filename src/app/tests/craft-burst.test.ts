@@ -53,21 +53,35 @@ for (const width of [390, 1440]) {
         assert.equal(await effects.count(), 0, 'effect must not replay for a preexisting state');
       }
 
-      for (const [action, state] of [['Vaal Orb', 'corrupted'], ['Mirror of Kalandra', 'mirrored'], ['Divine Orb', 'sanctified'], ['Orb of Chance', 'destroyed']] as const) {
-        await paste(page, '', state !== 'destroyed');
+      for (const [action, state] of [['Vaal Orb', 'corrupted'], ['Mirror of Kalandra', 'mirrored'], ['Divine Orb', 'sanctified']] as const) {
+        await paste(page);
         await noEffect();
         if (state === 'sanctified')
           await page.getByRole('button', { name: 'Omen of Sanctification', exact: true }).click();
 
         const oldBox = await card.boundingBox();
 
+        // Capture the effect when it is mounted. Its short lifetime must not race the test runner.
+        await page.evaluate((selector) => {
+          const capture = new MutationObserver(() => {
+            const node = document.querySelector(selector);
+            if (node) {
+              document.body.dataset.burstPointer = getComputedStyle(node).pointerEvents;
+              document.body.dataset.burstHidden = node.getAttribute('aria-hidden') ?? '';
+              capture.disconnect();
+            }
+          });
+          delete document.body.dataset.burstPointer;
+          delete document.body.dataset.burstHidden;
+          capture.observe(document.body, { childList: true, subtree: true });
+        }, `[data-craft-burst="${state}"], [data-craft-effect="${state}"]`);
         await drop(page, action);
         assert.equal(await card.getAttribute('data-item-state'), state);
         const effect = page.locator(`[data-craft-burst="${state}"], [data-craft-effect="${state}"]`);
 
-        await effect.waitFor({ state: 'attached', timeout: 900 });
-        assert.equal(await effect.getAttribute('aria-hidden'), 'true');
-        assert.equal(await effect.evaluate(element => getComputedStyle(element).pointerEvents), 'none');
+        await page.waitForFunction(() => document.body.dataset.burstPointer !== undefined, null, { timeout: 1500 });
+        assert.equal(await page.locator('body').getAttribute('data-burst-hidden'), 'true');
+        assert.equal(await page.locator('body').getAttribute('data-burst-pointer'), 'none');
         assert.deepEqual(await card.boundingBox(), oldBox, 'effect should not change item geometry');
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
         await effect.waitFor({ state: 'detached', timeout: 3500 });

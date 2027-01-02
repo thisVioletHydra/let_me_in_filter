@@ -4,8 +4,8 @@ import type { Goal, GoalStep } from './goal.ts';
 import type { Item } from './item.ts';
 
 import { fits } from './data.ts';
-import { affixLimit } from './item.ts';
-import { revealFloor } from './reveal.ts';
+import { boneRefusal, boneTargets } from './bones.ts';
+import { bonePool, revealFloor } from './reveal.ts';
 import { best, matches } from './goal.ts';
 
 const orbs = /(?:Orb of Transmutation|Orb of Augmentation|Regal Orb|Exalted Orb|Orb of Alchemy|Chaos Orb)$/u;
@@ -45,17 +45,18 @@ function rolls(data: CraftData, item: Item, goal: Goal, roll: Roll): boolean {
 function supplies(data: CraftData, item: Item, step: GoalStep, goal: Goal): number {
   const omens = step.omens ?? [];
   const hidden = item.mods.find(mod => mod.hidden);
-  if (step.use === 'reveal' && hidden?.markReplacement) {
+  const canReveal = (remaining: Item, affix: Affix, floor: number) =>
+    (goal.affix === undefined || goal.affix === affix)
+    && bonePool(data, remaining, affix, floor).some(mod => matches(best(mod), goal));
+
+  if (step.use === 'reveal' && hidden) {
     const remaining = { ...item, mods: item.mods.filter(mod => mod !== hidden) };
 
-    return rolls(data, remaining, goal, { affix: hidden.affix, floor: revealFloor(hidden), abyss: true, limit: affixLimit(item, hidden.affix) }) ? 1 : 0;
+    return canReveal(remaining, hidden.affix, revealFloor(hidden)) ? 1 : 0;
   }
 
-  if (hidden?.markReplacement)
+  if (hidden?.markReplacement || step.use === 'reveal')
     return 0;
-
-  if (step.use === 'reveal')
-    return hidden && rolls(data, item, goal, { affix: hidden.affix, floor: hidden.level, abyss: true, limit: 4 }) ? 1 : 0;
 
   if (orbs.test(step.use)) {
     // Chaos takes one off first, so a full side does not stop it.
@@ -65,15 +66,13 @@ function supplies(data: CraftData, item: Item, step: GoalStep, goal: Goal): numb
     return found ? omens.includes('Omen of Greater Exaltation') || step.use === 'Orb of Alchemy' ? 2 : 1 : 0;
   }
 
-  const mark = item.mods.find(mod => mod.group === 'Essence of the Abyss' || /^(?:Bears the )?Mark of the Abyssal Lord$/u.test(mod.text));
-  if (mark && /(?:Jawbone|Rib|Collarbone)$/u.test(step.use)) {
-    const remaining = { ...item, mods: item.mods.filter(mod => mod !== mark) };
+  if (/(?:Jawbone|Rib|Collarbone)$/u.test(step.use)) {
+    if (boneRefusal(item, step.use, omens, data))
+      return 0;
 
-    return rolls(data, remaining, goal, { affix: mark.affix, floor: step.use.startsWith('Ancient') ? 40 : 0, abyss: true, limit: affixLimit(item, mark.affix) }) ? 1 : 0;
+    return boneTargets(item, omens).some(({ remaining, affix }) =>
+      canReveal(remaining, affix, step.use.startsWith('Ancient') ? 40 : 0)) ? 1 : 0;
   }
-
-  if (/(?:Jawbone|Rib|Collarbone)$/u.test(step.use))
-    return rolls(data, item, goal, { affix: forced(omens, 'Necromancy'), floor: step.use.startsWith('Ancient') ? 40 : 0, abyss: true, limit: 3 }) ? 1 : 0;
 
   const effect = data.essences.find(entry => entry.name === step.use)?.effects.find(entry => fits(entry.on, item.base.cls));
 

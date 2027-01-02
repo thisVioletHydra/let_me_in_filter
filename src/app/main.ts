@@ -41,7 +41,7 @@ const initial = window.lootRelease === undefined;
 if (initial)
   followLanguage();
 
-window.lootRelease = { start, history: router.options.history, hash: commit?.hash };
+window.lootRelease = { start, history: router.options.history, hash: commit?.hash, entry: import.meta.url };
 
 if (initial) {
   if (english)

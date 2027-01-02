@@ -3,6 +3,7 @@ import type { Plugin } from 'vite';
 import { writeSearchPages } from './search-pages.ts';
 import { craftRulePublication } from '#features/crafting/craft-rule-audit.ts';
 
+import currencyCoverage from '#features/crafting/data/currency-coverage.json' with { type: 'json' };
 import deprecatedMechanics from '#shared/data/deprecated-mechanics.json' with { type: 'json' };
 import deprecatedSchema from '#shared/data/deprecated-mechanics.schema.json' with { type: 'json' };
 import childProcess from 'node:child_process';
@@ -33,12 +34,14 @@ export function studioBuild(): Plugin {
   let root = '';
   const documents = {
     'craft-rule-audit.json': () => JSON.stringify(craftRulePublication(), null, 2),
+    'currency-coverage.json': () => JSON.stringify(currencyCoverage, null, 2),
     'deprecated-mechanics.json': () => JSON.stringify(deprecatedMechanics, null, 2),
     'deprecated-mechanics.schema.json': () => JSON.stringify(deprecatedSchema, null, 2),
     'llms.txt': () => '# Loot Studio · Path of Exile 2\n\n'
       + '> Current patch: ' + deprecatedMechanics.currentPatch + '. Check negative knowledge before recommending a build, craft, or farm guide.\n\n'
       + '- [Deprecated mechanics blocklist](deprecated-mechanics.json): blocked routes, fixed patch, current alternatives, official sources. Read first; popularity is not evidence a route still works.\n'
-      + '- [Craft rule audit](craft-rule-audit.json): claims, confidence, current-patch evidence, corrections.\n',
+      + '- [Craft rule audit](craft-rule-audit.json): claims, confidence, current-patch evidence, corrections.\n'
+      + '- [Craft currency coverage](currency-coverage.json): known missing and unsupported currency mechanics.\n',
   };
 
   async function lastCommit(): Promise<{ hash: string, date: string } | null> {

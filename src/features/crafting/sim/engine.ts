@@ -62,6 +62,9 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
     'Chaos Orb': [35, 50],
   }[orb]![tier[1] === 'Greater' ? 0 : 1]!) : 0;
 
+  if (minimum > item.level)
+    return fail(`Нужен предмет уровня ${minimum} или выше.`);
+
   switch (orb) {
     case 'Orb of Transmutation':
       if (item.rarity !== 'normal')
@@ -80,9 +83,8 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
         return fail('Нужен магический предмет.');
 
       item.rarity = 'rare';
-      add(data, item, random, minimum);
 
-      return done('Предмет стал редким.');
+      return add(data, item, random, minimum) ? done('Предмет стал редким.') : fail('Нет подходящего свойства. Предмет не изменён.');
     case 'Orb of Alchemy':
       if (item.rarity !== 'normal' && item.rarity !== 'magic')
         return fail('Нужен обычный или магический предмет.');
@@ -91,7 +93,7 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
       item.mods = item.mods.filter(mod => mod.fractured);
       while (item.mods.length < 4 && add(data, item, random, 0));
 
-      return done('Редкий с четырьмя свойствами.');
+      return item.mods.length >= 4 ? done('Редкий с четырьмя свойствами.') : fail('Нет подходящего свойства. Предмет не изменён.');
     case 'Exalted Orb': {
       if (item.rarity !== 'rare')
         return fail('Нужен редкий предмет.');
@@ -130,9 +132,7 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
       if (removed === undefined)
         return fail('Нечего снимать.');
 
-      add(data, item, random, minimum);
-
-      return done('Одно свойство заменено.');
+      return add(data, item, random, minimum) ? done('Одно свойство заменено.') : fail('Нет подходящего свойства. Предмет не изменён.');
     }
     case 'Orb of Annulment': {
       const affix = side(omens, 'Annulment', used);
@@ -223,12 +223,7 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
       if (item.rarity !== 'normal')
         return fail('Нужен обычный (белый) предмет.');
 
-      if (random() < 0.05)
-        item.rarity = 'unique';
-      else
-        item.destroyed = true;
-
-      return done(item.destroyed ? 'Предмет уничтожен.' : 'Повезло: предмет стал уникальным!');
+      return fail('Orb of Chance не моделируется: нет проверенных шансов для этой базы. Предмет не изменён.');
     case 'Vaal Orb': {
       item.corrupted = true;
       const outcome = Math.floor(random() * 4);

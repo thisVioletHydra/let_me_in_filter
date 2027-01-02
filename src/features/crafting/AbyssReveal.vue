@@ -17,6 +17,7 @@
       <div class="choices">
       <div v-if="listed" class="all">
         <p v-if="markEstimate">Примерный пул без шансов. Свойства от Бездны зелёные.</p>
+        <p v-else-if="!rows.some(row => row.share !== undefined)">Примерный пул симулятора. Для части тиров или весов нет надёжных данных: проценты не показываем.</p>
         <p v-else>Доля по весам PoE2DB, приблизительно. Свойства от Бездны зелёные.</p>
         <ul>
           <li v-for="row in rows" :key="`${row.abyss}|${row.text}`" :class="{ abyss: row.abyss }">

@@ -36,7 +36,7 @@
       <div v-else class="grid" :class="{ morphs: section.name === morphGroup && !query.trim() }">
         <button v-for="name in section.list" :key="name" type="button" :draggable="!unavailable(name)" :aria-disabled="unavailable(name) || undefined" :data-peek="name" :data-peek-for="cls" :data-peek-blocked="blocked[name]?.ru" :data-peek-blocked-en="blocked[name]?.en" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name) && !blocked[name], off: off[name], blocked: blocked[name], bound: isBound(name) }" :title="[(english ? blocked[name]?.en : blocked[name]?.ru), off[name], morphRule(name)?.text, morphRule(name) ? status(name) : undefined, isBound(name) ? boundNotice : undefined].filter(Boolean).join(' · ') || undefined"
           @pointerenter="emit('hover', name)" @pointerleave="emit('hover', '')" @click="!unavailable(name) && emit('take', name)" @dblclick="!unavailable(name) && emit('use', name)" @dragstart="dragCurrency($event, name)">
-          <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else :size="22" /><span v-if="blocked[name]" class="blocked-mark" aria-hidden="true"><LockKeyhole :size="12" /></span><span v-if="isBound(name)" class="bound-mark" :aria-label="boundNotice"><LockKeyhole :size="11" /></span><span v-if="morphRule(name) && (section.kind === 'named' || section.name === morphGroup && !query.trim())" class="term"><strong>{{ name }}</strong><small>{{ morphRule(name)?.text }}</small><em>{{ status(name) }}</em><small v-if="off[name]">{{ mark(name) }}</small></span><span v-else-if="section.kind === 'named'" class="term">{{ name }}<small v-if="off[name]">{{ mark(name) }}</small></span>
+          <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else :size="22" /><span v-if="blocked[name]" class="blocked-mark" aria-hidden="true"><LockKeyhole :size="12" /></span><span v-if="isBound(name)" class="bound-mark" :aria-label="boundNotice"><LockKeyhole :size="11" /></span><span v-if="morphRule(name) && (section.kind === 'named' || section.name === morphGroup && !query.trim())" class="term"><strong>{{ name }}</strong><small>{{ morphRule(name)?.text }}</small><em>{{ status(name) }}</em><small v-if="off[name]">{{ mark(name) }}</small></span><span v-else-if="section.kind === 'named'" class="term">{{ name }}<small v-if="currencyReference[name]">{{ english ? currencyReference[name]!.en : currencyReference[name]!.ru }}</small><small v-else-if="off[name]">{{ mark(name) }}</small></span>
         </button>
       </div>
     </div>
@@ -55,6 +55,7 @@ import type { Shelf } from './sim/index.ts';
 import { CircleDot, Droplets, FlaskConical, Gem, Hammer, Hexagon, LockKeyhole, Search, Shuffle, Sparkles, Star, Swords } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { english } from '#i18n/locale.ts';
+import { currencyReference } from './currency-reference.ts';
 import { essenceFolders, qualityFolders } from './essence-folders.ts';
 import { boundNotice, extractNotice, isBound, morphGroup, morphRule, socketNames } from './sim/index.ts';
 import { slideTab as vSlideTab } from './slide-tab.ts';
@@ -101,7 +102,7 @@ const tabIcon = (name: string) => tabIcons[name as keyof typeof tabIcons] ?? Gem
 const below = ['Качество', ...socketNames];
 const tabbed = computed(() => props.shelves.filter(entry => props.roomy ? !below.includes(entry.name) : entry.list.length > 0 || ['Сплавы', 'Руны', morphGroup, 'Кровь и железо', tab.value].includes(entry.name)));
 const opened = computed(() => tabbed.value.some(entry => entry.name === tab.value) ? tab.value : 'Сферы');
-const blocked = computed<Record<string, { ru: string, en: string }>>(() => Object.assign({}, props.extra.blocked, ...props.shelves.map(entry => entry.blocked)));
+const blocked = computed<Record<string, { ru: string, en: string }>>(() => Object.assign({}, currencyReference, props.extra.blocked, ...props.shelves.map(entry => entry.blocked)));
 const off = computed<Record<string, string>>(() => Object.assign({}, props.extra.off, ...props.shelves.map(entry => entry.off)));
 // Only a search shows what is for other equipment, and says what for.
 const mark = (name: string) => off.value[name]!.replace('Не для этой вещи, ', '');
@@ -115,9 +116,9 @@ const sorted: Record<string, typeof essenceFolders> = { 'Эссенции': esse
 const folders = (list: string[], name = opened.value) => query.value.trim() || list.length === 0 ? undefined : sorted[name]?.(list);
 const sections = computed(() => {
   const text = query.value.trim().toLowerCase();
-  const found = (list: string[]) => list.filter(name => name.toLowerCase().includes(text));
+  const found = (list: string[]) => [...new Set(list)].filter(name => name.toLowerCase().includes(text));
   if (props.roomy) {
-    const top = text ? found(tabbed.value.flatMap(everyOf)) : tabbed.value.find(entry => entry.name === opened.value)!.list;
+    const top = text ? found([...tabbed.value.flatMap(everyOf), ...Object.keys(currencyReference)]) : tabbed.value.find(entry => entry.name === opened.value)!.list;
 
     const sockets = props.shelves.filter(entry => socketNames.includes(entry.name) && (entry.list.length > 0 || ['Руны', morphGroup, socket.value].includes(entry.name)));
     const shown = sockets.find(entry => entry.name === socket.value && entry.name !== 'Идолы') ?? sockets[0]!;
@@ -134,7 +135,7 @@ const sections = computed(() => {
   }
 
   // The search of the tabbed view looks everywhere, the side column included.
-  const list = text ? found([...props.shelves.flatMap(everyOf), ...everyOf(props.extra)]) : shownItems(props.shelves.find(entry => entry.name === opened.value)!);
+  const list = text ? found([...props.shelves.flatMap(everyOf), ...everyOf(props.extra), ...Object.keys(currencyReference)]) : shownItems(props.shelves.find(entry => entry.name === opened.value)!);
 
   return [{ name: opened.value, kind: 'named', list, chips: undefined, folders: folders(list) }];
 });

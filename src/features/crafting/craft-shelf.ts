@@ -8,9 +8,9 @@ import { augmentIcons } from './augment-icons.ts';
 
 type SavedShelf = { tab: string, socket?: string, query: string };
 
-export function useCraftShelf(data: CraftData, item: Ref<Item>, held: Ref<string>, omens: Ref<string[]>, saved: SavedShelf | undefined, spriteFor: (name: string) => string | undefined) {
+export function useCraftShelf(data: CraftData, item: Ref<Item>, held: Ref<string>, omens: Ref<string[]>, saved: SavedShelf | undefined, spriteFor: (name: string) => string | undefined, clearRefusal?: () => void) {
   const tabs = computed(() => shelf(data, item.value.base.cls, item.value));
-  const bones = computed(() => boneShelf(item.value.base.cls, item.value));
+  const bones = computed(() => boneShelf(item.value.base.cls, item.value, omens.value, data));
   const tab = ref(saved?.tab ?? 'Сферы');
   const socket = ref(saved?.socket ?? 'Руны');
   const query = ref(saved?.query ?? '');
@@ -42,19 +42,21 @@ export function useCraftShelf(data: CraftData, item: Ref<Item>, held: Ref<string
 
   const release = () => (held.value = '');
   // Shift can leave an orb in hand; a restored or just-fractured item must drop it immediately.
-  watch([item, held], () => {
-    if (blockedCurrency(item.value, held.value))
+  watch([item, held, omens], () => {
+    if (blockedCurrency(item.value, held.value) || bones.value.off[held.value])
       release();
   }, { immediate: true, flush: 'sync' });
 
   function select(name: string): void {
-    if (blockedCurrency(item.value, name))
+    if (blockedCurrency(item.value, name) || bones.value.off[name])
       return;
 
     if (name.startsWith('Omen'))
       omens.value = omens.value.includes(name) ? omens.value.filter(entry => entry !== name) : [...omens.value, name];
     else
       held.value = name;
+
+    clearRefusal?.();
   }
 
   return { tabs, bones, tab, socket, query, roomy, icon, select, release, followShelf };

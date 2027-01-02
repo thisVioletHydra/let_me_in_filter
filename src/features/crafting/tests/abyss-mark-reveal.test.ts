@@ -1,6 +1,6 @@
 import type { Item } from '../sim/item.ts';
 
-import { apply, choose, craftData, parseItem, reveal } from '../sim/index.ts';
+import { apply, bonePool, choose, craftData, parseItem, reveal } from '../sim/index.ts';
 import { possible } from '../sim/reveal.ts';
 
 import assert from 'node:assert/strict';
@@ -52,8 +52,11 @@ test('Focus with +1 can reveal and select after Essence of the Abyss and Rib wit
     assert.ok(options?.length);
     assert.ok(options.every(option => option.affix === 's' && option.desecrated && !keepers.some(mod => mod.group === option.group)));
     assert.ok(options.every(option => option.level <= source.level));
-    if (bone === 'Ancient Rib')
-      assert.ok(options.every(option => option.level >= 40), 'at least the normal Ancient Rib minimum');
+    if (bone === 'Ancient Rib') {
+      const eligible = bonePool(craftData, { ...hidden.item, mods: keepers }, 's', 40);
+
+      assert.ok(options.every(option => eligible.some(mod => mod.group === option.group && mod.level === option.level)));
+    }
 
     const selected = choose(unveiled.item, 0);
 
@@ -77,4 +80,15 @@ test('ordinary bone reveal remains available and does not depend on the Mark', (
   assert.ok(unveiled.ok, unveiled.message);
   assert.ok(unveiled.item.mods.find(mod => mod.hidden)?.options?.length);
   assert.equal(choose(unveiled.item, 0).mods.filter(mod => mod.desecrated && !mod.hidden).length, 1);
+});
+
+
+test('Ancient floor preserves a low-only modifier family but does not re-enable low tiers in other families', () => {
+  const item = { ...focus(), mods: [], level: 45 };
+  const row = { affix: 's' as const, tags: [], text: 'x', spawn: [[item.base.tags[0]!, 100]] as [string, number][] };
+  const data = { ...craftData, mods: [['low', 10], ['low', 31], ['high', 20], ['high', 40], ['high', 60]].map(([group, level]) => ({ ...row, group: String(group), level: Number(level) })) };
+
+  data.mods.push({ ...row, abyss: true, group: 'high', level: 12, text: 'alternative' } as typeof data.mods[number]);
+  assert.deepEqual(bonePool(data, item, 's', 40).map(mod => [mod.group, mod.level]), [['low', 31], ['high', 40], ['high', 12]]);
+  assert.deepEqual(bonePool(data, item, 's', 0).map(mod => mod.level), [10, 31, 20, 40, 12]);
 });

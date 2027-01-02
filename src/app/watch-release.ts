@@ -7,7 +7,7 @@ import commit from 'virtual:studio-commit';
 
 declare global {
   interface Window {
-    lootRelease?: { start: () => void, history: RouterHistory, hash: string | undefined },
+    lootRelease?: { start: () => void, history: RouterHistory, hash: string | undefined, entry?: string },
   }
 }
 
@@ -26,6 +26,14 @@ function validRelease(value: unknown): value is Release {
     && value.styles.every(style => typeof style === 'string' && /^assets\/[\w.-]+\.css$/u.test(style));
 }
 
+function registeredRelease(next: Window['lootRelease'], release: Release): next is NonNullable<Window['lootRelease']> {
+  if (next?.hash !== release.hash)
+    return false;
+
+  // Older releases predate entry registration, but still identify their commit.
+  return next.entry === undefined || next.entry === new URL(base + release.entry, location.origin).href;
+}
+
 function loadStyle(href: string): Promise<HTMLLinkElement> {
   const link = document.createElement('link');
   link.href = base + href;
@@ -33,11 +41,17 @@ function loadStyle(href: string): Promise<HTMLLinkElement> {
   link.media = 'not all';
 
   return new Promise((resolve, reject) => {
-    link.onload = () => resolve(link);
-    link.onerror = () => {
+    const fail = () => {
+      window.clearTimeout(timeout);
       link.remove();
       reject(new Error('Не загрузился стиль ' + href));
     };
+    const timeout = window.setTimeout(fail, 15_000);
+    link.onload = () => {
+      window.clearTimeout(timeout);
+      resolve(link);
+    };
+    link.onerror = fail;
     document.head.append(link);
   });
 }
@@ -52,14 +66,17 @@ function busy(): boolean {
   return document.querySelector('[data-update-blocked], dialog[open], [aria-modal="true"], .picker[open], input:focus, textarea:focus, select:focus') !== null;
 }
 
-// Everything of the new build is downloaded before anything on the screen changes.
-async function download(release: Release): Promise<string[]> {
-  const response = await fetch(`${base}offline-files.json`, { cache: 'no-cache', signal: AbortSignal.timeout(10_000) });
-  const list = response.ok ? await response.json() as string[] : [];
-  const files = [...new Set([...list, release.entry, ...release.styles])];
-  await Promise.allSettled(files.map(async file => (await fetch(base + file)).blob()));
+// Only the list is needed to distinguish reusable lazy CSS. The service worker
+// warms the full offline cache after handover; never block on unrelated screens.
+async function releaseFiles(): Promise<Set<string> | undefined> {
+  try {
+    const response = await fetch(`${base}offline-files.json`, { cache: 'no-cache', signal: AbortSignal.timeout(5000) });
+    const files: unknown = response.ok ? await response.json() : undefined;
 
-  return files;
+    return Array.isArray(files) && files.every(file => typeof file === 'string') ? new Set(files) : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 // The new app says when its first screen is drawn (boot.ts).
@@ -83,21 +100,29 @@ export function watchRelease(dispose: (history: RouterHistory) => void): void {
   for (const type of ['pointerdown', 'pointerup', 'keydown', 'input', 'wheel', 'touchstart', 'scroll'])
     window.addEventListener(type, () => (touched = Date.now()), { capture: true, passive: true, signal: listeners.signal });
 
-  // A hidden tab, a pause, or a move to another section.
-  function safeMoment(): Promise<void> {
+  // Wait for a visible pause, including after a move to another section.
+  function safeMoment(minimumVisible = 0): Promise<void> {
     const path = window.location.pathname;
     const since = Date.now();
+    let visibleSince: number | undefined;
 
     return new Promise((resolve) => {
       const look = () => {
         const moved = window.location.pathname !== path && Date.now() - touched > 600;
         const paused = moved || Date.now() - touched > quiet;
-        if (!busy() && (document.hidden || paused)) {
+        if (!busy() && !document.hidden && paused) {
+          showUpdateToast();
+          visibleSince ??= Date.now();
+          if (Date.now() - visibleSince < minimumVisible)
+            return;
+
           window.clearInterval(wait);
           document.removeEventListener('visibilitychange', look);
           resolve();
-        } else if (Date.now() - since > patience) {
-          hideUpdateToast();
+        } else {
+          visibleSince = undefined;
+          if (Date.now() - since > patience)
+            hideUpdateToast();
         }
       };
       const wait = window.setInterval(look, 500);
@@ -106,7 +131,7 @@ export function watchRelease(dispose: (history: RouterHistory) => void): void {
   }
 
   async function check(): Promise<void> {
-    if (checking)
+    if (checking || document.hidden)
       return;
 
     checking = true;
@@ -125,21 +150,26 @@ export function watchRelease(dispose: (history: RouterHistory) => void): void {
         return;
 
       showUpdateToast();
-      const files = await download(release);
+      const files = await releaseFiles();
       await safeMoment();
       showUpdateToast();
 
       // Styles of lazy screens carry a full address. One that the new build still uses stays:
       // the new app sees it on the page and does not add it again.
       const previous = [...document.querySelectorAll<HTMLLinkElement>(`link[rel="stylesheet"][href*="${base}assets/"]`)]
-        .filter(link => !files.some(file => link.href.endsWith(file) && !release.styles.includes(file)));
+        .filter(link => {
+          const name = new URL(link.href).pathname.slice(base.length);
+
+          return release.styles.includes(name) || (files !== undefined && !files.has(name));
+        });
 
       for (const style of release.styles)
         added.push(await loadStyle(style));
 
       await import(/* @vite-ignore */ base + release.entry);
+      await safeMoment(1400);
       const next = window.lootRelease;
-      if (next?.hash !== release.hash || busy())
+      if (!registeredRelease(next, release) || document.hidden || busy())
         return;
 
       window.clearInterval(timer);
@@ -171,4 +201,6 @@ export function watchRelease(dispose: (history: RouterHistory) => void): void {
   const timer = window.setInterval(tick, interval);
   document.addEventListener('visibilitychange', tick, { signal: listeners.signal });
   window.addEventListener('online', tick, { signal: listeners.signal });
+  window.addEventListener('focus', tick, { signal: listeners.signal });
+  tick();
 }

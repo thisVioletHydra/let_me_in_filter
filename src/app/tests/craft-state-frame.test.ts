@@ -110,7 +110,7 @@ for (const width of [390, 1440]) {
   });
 }
 
-void test('actual Orb of Chance destruction changes the frame; undo restores the ordinary item', async () => {
+void test('unsupported Chance refuses without changing the item; a legacy destroyed save still restores and undoes', async () => {
   const page = await browser.newPage({ viewport: { width: 1440, height: 940 }, reducedMotion: 'reduce' });
   try {
     await page.goto(server.resolvedUrls!.local[0] + 'crafting');
@@ -122,6 +122,20 @@ void test('actual Orb of Chance destruction changes the frame; undo restores the
     const ordinaryIcons = await card.locator('svg').count();
     await page.evaluate(() => { Math.random = () => 0.9; });
     await applyDrop(page, 'Orb of Chance');
+    await page.locator('.result.bad').filter({ hasText: 'Orb of Chance' }).waitFor();
+    assert.equal(await card.getAttribute('data-item-state'), null);
+    // Historical versions persisted destroyed Chance results. The visual state and
+    // undo remain supported without inventing a production destruction chance.
+    await page.evaluate(() => {
+      const craft = JSON.parse(sessionStorage.getItem('loot-craft-v1')!);
+      craft.past = [{ ...craft, past: undefined }];
+      craft.item = { ...craft.item, destroyed: true };
+      craft.message = '';
+      craft.ok = true;
+      sessionStorage.setItem('loot-craft-v1', JSON.stringify(craft));
+    });
+    await page.reload();
+    await card.waitFor();
     assert.match(await card.innerText(), /уничтожен|destroyed/iu);
     assert.ok(different(normal, await edge(card)) > 0.025, 'destroyed frame looks ordinary');
     await page.getByRole('button', { name: /Шаг назад/u }).click();

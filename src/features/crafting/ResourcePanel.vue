@@ -4,8 +4,8 @@
     <fieldset v-for="group in groups" :key="group.name" class="supplies" :class="group.kind">
       <legend>{{ group.name }}</legend>
       <p v-if="!group.list.length">{{ group.kind === 'bones' ? 'Для этой базы костей нет.' : 'Для этой базы нет.' }}</p>
-      <button v-for="name in group.list" :key="name" type="button" draggable="true" :data-peek="name" :data-peek-for="cls" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name) }"
-        @pointerenter="emit('hover', name)" @pointerleave="emit('hover', '')" @click="emit('take', name)" @dblclick="emit('use', name)" @dragstart="$event.dataTransfer?.setData('text/plain', name)">
+      <button v-for="name in group.list" :key="name" type="button" :draggable="!group.off?.[name]" :aria-disabled="Boolean(group.off?.[name]) || undefined" :title="group.off?.[name]" :data-peek-blocked="group.off?.[name]" :data-peek="name" :data-peek-for="cls" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name) }"
+        @pointerenter="emit('hover', name)" @pointerleave="emit('hover', '')" @click="group.off?.[name] ? emit('refuse', group.off[name]!) : emit('take', name)" @dblclick="!group.off?.[name] && emit('use', name)" @dragstart="$event.dataTransfer?.setData('text/plain', name)">
         <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else :size="22" />
       </button>
     </fieldset>
@@ -27,7 +27,7 @@ const groups = computed(() => props.unique ? [] : [
   { ...props.bones, kind: 'bones' },
   ...props.idols ? [{ ...props.idols, kind: 'idols' }] : [],
 ]);
-const emit = defineEmits<{ take: [name: string], use: [name: string], hover: [name: string] }>();
+const emit = defineEmits<{ take: [name: string], use: [name: string], hover: [name: string], refuse: [reason: string] }>();
 </script>
 
 <style scoped>
@@ -39,6 +39,7 @@ p { margin: 0; color: var(--muted); font-size: 12px; line-height: 36px; }
 .idols { flex: 1 0 100%; flex-wrap: nowrap; }
 .idols button { flex: 0 1 34px; height: 34px; border-radius: 9px; }
 button { display: grid; place-items: center; width: 36px; height: 36px; min-width: 0; padding: 2px; border: 1px solid var(--stroke); border-radius: 50%; background: var(--card); color: inherit; cursor: grab; }
+button[aria-disabled="true"] { opacity: .5; cursor: help; }
 button:hover { border-color: #c49b68; }
 button.wanted { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
 button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }

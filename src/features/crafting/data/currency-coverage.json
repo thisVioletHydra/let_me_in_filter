@@ -1,0 +1,162 @@
+{
+  "validatedAgainst": "1.0.1",
+  "scope": "Named gaps against checked-in English item text and runtime; not a guarantee every game record is in this snapshot.",
+  "records": [
+    {
+      "name": "Architect's Orb",
+      "status": "unsupported",
+      "note": "Unpredictable change or destruction of corrupted equipment/jewel; no outcome table.",
+      "source": "https://poe2db.tw/us/Architects_Orb"
+    },
+    {
+      "name": "Vaal Cultivation Orb",
+      "status": "unsupported",
+      "note": "Up to two replacements on corrupted Vaal uniques; other uniques use the class replacement branch. No verified simulator pool.",
+      "source": "https://poe2db.tw/us/Vaal_Cultivation_Orb"
+    },
+    {
+      "name": "Perfect Flux",
+      "status": "unsupported",
+      "note": "Sets item-granted skill levels to 20. The model stores a selected skill index, not levels for all item-granted skills.",
+      "source": "https://poe2db.tw/us/Perfect_Flux"
+    },
+    {
+      "name": "Hinekora's Lock",
+      "status": "unsupported",
+      "note": "Preview next currency operation; no matching preview and apply state.",
+      "source": "https://poe2db.tw/us/Hinekoras_Lock"
+    },
+    {
+      "name": "Orb of Extraction",
+      "status": "guide-only",
+      "note": "Destroys equipment and returns non-socket-bound augments; currently tooltip only.",
+      "source": "https://poe2db.tw/us/Orb_of_Extraction"
+    },
+    {
+      "name": "Kamasa's Orb of Sacrifice",
+      "status": "unsupported",
+      "note": "Upgrade corruption enchant and remove a random modifier on eligible rare jewellery/armour/weapon respectively; no upgrade table.",
+      "source": "https://poe2db.tw/us/Kamasas_Orb_of_Sacrifice"
+    },
+    {
+      "name": "Kopec's Orb of Sacrifice",
+      "status": "unsupported",
+      "note": "Upgrade corruption enchant and remove a random modifier on eligible rare jewellery/armour/weapon respectively; no upgrade table.",
+      "source": "https://poe2db.tw/us/Kopecs_Orb_of_Sacrifice"
+    },
+    {
+      "name": "Yaomac's Orb of Sacrifice",
+      "status": "unsupported",
+      "note": "Upgrade corruption enchant and remove a random modifier on eligible rare jewellery/armour/weapon respectively; no upgrade table.",
+      "source": "https://poe2db.tw/us/Yaomacs_Orb_of_Sacrifice"
+    },
+    {
+      "name": "Yugul's Orb of Sacrifice",
+      "status": "other-target",
+      "note": "Rare jewels, not regular workshop equipment.",
+      "source": "https://poe2db.tw/us/Yuguls_Orb_of_Sacrifice"
+    },
+    {
+      "name": "Preserved Cranium",
+      "status": "other-target",
+      "note": "Rare jewels, not regular workshop equipment.",
+      "source": "https://poe2db.tw/us/Preserved_Cranium"
+    },
+    {
+      "name": "Orb of Chance",
+      "status": "unsupported",
+      "note": "Unverified chance odds and unique pool. Do not simulate a fixed probability or rarity flip.",
+      "source": "https://poe2db.tw/us/Orb_of_Chance"
+    },
+    {
+      "name": "Omen of Chance",
+      "status": "unsupported",
+      "note": "Needs actual Chance outcome and unique selection.",
+      "source": "https://poe2db.tw/us/Omen_of_Chance"
+    },
+    {
+      "name": "Omen of the Ancients",
+      "status": "unsupported",
+      "note": "Needs actual Chance outcome and unique selection.",
+      "source": "https://poe2db.tw/us/Omen_of_the_Ancients"
+    },
+    {
+      "name": "Omen of Putrefaction",
+      "status": "unsupported",
+      "note": "Full item desecration and corruption; not a single ordinary bone roll.",
+      "source": "https://poe2db.tw/us/Omen_of_Putrefaction"
+    },
+    {
+      "name": "Omen of the Blackblooded",
+      "status": "unsupported",
+      "note": "Restricts desecration to the corresponding Abyssal lord pool on eligible weapons/jewellery.",
+      "source": "https://poe2db.tw/us/Omen_of_the_Blackblooded"
+    },
+    {
+      "name": "Omen of the Liege",
+      "status": "unsupported",
+      "note": "Restricts desecration to the corresponding Abyssal lord pool on eligible weapons/jewellery.",
+      "source": "https://poe2db.tw/us/Omen_of_the_Liege"
+    },
+    {
+      "name": "Omen of the Sovereign",
+      "status": "unsupported",
+      "note": "Restricts desecration to the corresponding Abyssal lord pool on eligible weapons/jewellery.",
+      "source": "https://poe2db.tw/us/Omen_of_the_Sovereign"
+    },
+    {
+      "name": "Altered Collarbone",
+      "status": "unsupported",
+      "note": "Otherworldly modifier pool for rare jewellery; not the standard collarbone.",
+      "source": "https://poe2db.tw/us/Altered_Collarbone"
+    },
+    {
+      "name": "Artificer's Orb",
+      "status": "separate-control",
+      "note": "Socket control and preset operation; not a missing orb.",
+      "source": "https://poe2db.tw/us/Artificers_Orb"
+    },
+    {
+      "name": "Ancient Infuser",
+      "status": "other-target",
+      "note": "Modifies a tablet, soul core or corrupted skill gem respectively, not equipment.",
+      "source": "https://poe2db.tw/us/Ancient_Infuser"
+    },
+    {
+      "name": "Core Destabiliser",
+      "status": "other-target",
+      "note": "Modifies a tablet, soul core or corrupted skill gem respectively, not equipment.",
+      "source": "https://poe2db.tw/us/Core_Destabiliser"
+    },
+    {
+      "name": "Crystallised Corruption",
+      "status": "other-target",
+      "note": "Modifies a tablet, soul core or corrupted skill gem respectively, not equipment.",
+      "source": "https://poe2db.tw/us/Crystallised_Corruption"
+    },
+    {
+      "name": "Lesser Jeweller's Orb",
+      "status": "other-target",
+      "note": "Skill gems.",
+      "source": "https://poe2db.tw/us/Lesser_Jewellers_Orb"
+    },
+    {
+      "name": "Greater Jeweller's Orb",
+      "status": "other-target",
+      "note": "Skill gems.",
+      "source": "https://poe2db.tw/us/Greater_Jewellers_Orb"
+    },
+    {
+      "name": "Perfect Jeweller's Orb",
+      "status": "other-target",
+      "note": "Skill gems.",
+      "source": "https://poe2db.tw/us/Perfect_Jewellers_Orb"
+    },
+    {
+      "name": "Gemcutter's Prism",
+      "status": "other-target",
+      "note": "Skill gems.",
+      "source": "https://poe2db.tw/us/Gemcutters_Prism"
+    }
+  ]
+}

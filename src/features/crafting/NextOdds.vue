@@ -7,7 +7,7 @@
 import type { CraftData, Item } from './sim/index.ts';
 
 import { computed } from 'vue';
-import { forgeItems, forgeRefusal, marksFor, modText, pool, vialClasses, vialRefusal, room } from './sim/index.ts';
+import { boneRefusal, forgeItems, forgeRefusal, isAbyssMark, marksFor, modText, vialClasses, vialRefusal, room } from './sim/index.ts';
 
 const props = defineProps<{ data: CraftData, item: Item, held: string, omens: string[] }>();
 const sideOf = (family: string) => props.omens.includes(`Omen of Sinistral ${family}`) ? 'p' : props.omens.includes(`Omen of Dextral ${family}`) ? 's' : undefined;
@@ -26,17 +26,16 @@ const annulment = computed(() => {
 
 const bone = computed(() => {
   const affix = sideOf('Necromancy');
-  const free = (side: 'p' | 's') => room(props.item, side);
-  const sides = (['p', 's'] as const).filter(side => (affix === undefined ? free(side) : side === affix));
-  const options = sides.flatMap(side => pool(props.data, props.item, side, 0, true));
-  if (options.length === 0 || props.item.rarity !== 'rare')
-    return undefined;
+  if (props.item.mods.some(isAbyssMark))
+    return { text: 'Кость заменит метку Бездны. Точный тир заранее неизвестен.' };
 
-  const abyss = options.filter(mod => mod.abyss);
-  const names = { p: 'префикс', s: 'суффикс' };
-  const groups = new Set(options.map(mod => mod.group)).size;
+  if (affix ? !room(props.item, affix) : !room(props.item, 's') && !room(props.item, 'p'))
+    return { text: 'Свободного места нет: кость заменит одно незакреплённое свойство. Варианты раскрытия зависят от того, какое свойство уйдёт.' };
 
-  return { text: `Кость даст скрытый ${sides.map(side => names[side]).join(' или ')}: на выбор 3 из ${groups} свойств, из них своих у Бездны ${new Set(abyss.map(mod => mod.group)).size}` };
+  if (affix)
+    return { text: affix === 's' ? 'Кость добавит скрытый суффикс. Варианты появятся при раскрытии.' : 'Кость добавит скрытый префикс. Варианты появятся при раскрытии.' };
+
+  return { text: 'Кость добавит скрытое свойство в свободное место. Варианты появятся при раскрытии.' };
 });
 
 const vial = computed(() => {
@@ -47,6 +46,10 @@ const vial = computed(() => {
 
 // What cannot work on this item says so at once, instead of asking for a click.
 const refusal = computed(() => {
+  const boneReason = boneRefusal(props.item, props.held, props.omens, props.data);
+  if (boneReason)
+    return boneReason;
+
   if (forgeItems[props.held])
     return forgeRefusal(props.item, props.held);
 

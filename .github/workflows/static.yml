@@ -101,6 +101,9 @@ jobs:
       - name: Open every section in a browser
         timeout-minutes: 4
         run: pnpm check:smoke
+      - name: Verify visible update handover
+        timeout-minutes: 4
+        run: pnpm test:release
       - name: Setup Pages
         uses: actions/configure-pages@v6
       - name: Upload artifact

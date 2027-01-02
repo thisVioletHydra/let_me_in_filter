@@ -27,12 +27,12 @@ async function drop(page: Page, name: string) {
   await transfer.dispose();
 }
 
-for (const [action, state] of [['Vaal Orb', 'corrupted'], ['Orb of Chance', 'destroyed']] as const) {
+for (const [action, state] of [['Vaal Orb', 'corrupted'], ['Divine Orb', 'sanctified']] as const) {
   for (const width of [390, 1440]) {
     void test('successful ' + action + ' uses its own shape without blocking the item at ' + width, async () => {
       const page = await browser.newPage({ viewport: { width, height: 940 }, reducedMotion: 'no-preference' });
       try {
-        // Guaranteed failure of Chance, and a deterministic Vaal outcome.
+        // Deterministic Vaal and sanctification outcomes.
         await page.addInitScript(() => { Math.random = () => .9; });
         await page.goto(server.resolvedUrls!.local[0] + 'crafting');
         const card = page.locator('.emulator article.item');
@@ -41,6 +41,11 @@ for (const [action, state] of [['Vaal Orb', 'corrupted'], ['Orb of Chance', 'des
         const normalBorder = await card.evaluate(node => getComputedStyle(node).borderColor);
         if (state === 'corrupted')
           await drop(page, 'Orb of Transmutation');
+
+        if (state === 'sanctified') {
+          await drop(page, 'Orb of Alchemy');
+          await page.getByRole('button', { name: 'Omen of Sanctification', exact: true }).click();
+        }
 
         const box = await card.boundingBox();
         await drop(page, action);
@@ -79,7 +84,7 @@ for (const [action, state] of [['Vaal Orb', 'corrupted'], ['Orb of Chance', 'des
           return records;
         });
         const glint = measured.find(record => record.linear && Math.abs(record.dx) > 20 && Math.abs(record.dy) > 10 && Math.max(record.width, record.height) >= 80);
-        if (state === 'destroyed') {
+        if (state === 'sanctified') {
           assert.ok(glint, 'expected broad diagonal light, not a radial puff: ' + JSON.stringify(measured));
           assert.equal(glint.pointer, 'none');
         } else {
@@ -111,11 +116,17 @@ for (const [action, state] of [['Vaal Orb', 'corrupted'], ['Orb of Chance', 'des
           assert.equal(await effect.evaluate(node => getComputedStyle(node).pointerEvents), 'none');
         }
 
-        if (state === 'destroyed')
-          assert.ok(measured.every(record => !/puff|cloud/iu.test(record.name)), 'no old puff animation on bricking');
+        if (state === 'sanctified')
+          assert.ok(measured.every(record => !/puff|cloud/iu.test(record.name)), 'no old puff animation on sanctification');
 
-        assert.deepEqual(await card.boundingBox(), box);
+        const during = await card.boundingBox();
+        if (state === 'corrupted')
+          assert.deepEqual(during, box);
+
         await effect.waitFor({ state: 'detached', timeout: 3500 });
+        // Sanctification can change the actual stat lines and card height. The visual
+        // effect itself must not change the geometry of the already-modified item.
+        assert.deepEqual(await card.boundingBox(), during);
         assert.equal(await card.getAttribute('data-item-state'), state);
         assert.notEqual(await card.evaluate(node => getComputedStyle(node).borderColor), normalBorder);
         await drop(page, action);
