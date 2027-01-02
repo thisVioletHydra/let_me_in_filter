@@ -24,7 +24,7 @@
       <p v-if="!section.list.length">{{ query ? 'Не найдено.' : 'Для этой базы нет.' }}</p>
       <div v-else-if="section.folders" class="folders">
         <fieldset v-for="folder in section.folders" :key="folder.name" class="folder">
-          <legend>{{ folder.name }}</legend>
+          <legend :class="{ 'quality-legend': section.name === 'Качество' && folder.name === 'Качество' }">{{ folder.name }}</legend>
           <span v-for="row in folder.rows" :key="row[0]" class="family">
             <button v-for="name in row" :key="name" type="button" draggable="true" :data-peek="name" :data-peek-for="cls" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name) }"
               @pointerenter="emit('hover', name)" @pointerleave="emit('hover', '')" @click="emit('take', name)" @dblclick="emit('use', name)" @dragstart="$event.dataTransfer?.setData('text/plain', name)">
@@ -178,6 +178,8 @@ h2 { margin: 0 0 4px; font-size: 13px; }
 p { margin: 0; color: var(--muted); font-size: 12px; }
 .folders { display: flex; flex-wrap: wrap; align-content: start; gap: 8px 6px; min-height: 0; }
 .folder { display: flex; flex-wrap: wrap; gap: 4px 10px; min-width: 0; margin: 0; padding: 2px 6px 6px; border: 1px solid var(--stroke); border-radius: 12px; }
+/* The quality shelf/tab already names this group. Keep its accessible legend without repeating the caption. */
+.quality-legend { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 legend { padding: 0 5px; color: var(--muted); font-size: 11px; line-height: 14px; }
 .family { display: flex; flex-wrap: wrap; gap: 4px; }
 .family button { display: grid; place-items: center; width: 40px; height: 40px; padding: 3px; border-radius: 10px; }
