@@ -1,5 +1,7 @@
 import type { CatalogItem } from '../catalog/catalog.ts';
 
+import { mechanicHome } from '../catalog/mechanic-home.ts';
+
 import known from './item-sources.json' with { type: 'json' };
 
 const globalDrop = 'Глобальный дроп';
@@ -40,10 +42,22 @@ const mechanics: [RegExp, string][] = [
   [/^(?:Uncut (?:Skill|Spirit|Support) Gem|Waystones)$|Tablet$|Djinn Barya/u, globalDrop],
 ];
 
+const mechanicSources: Record<string, string> = {
+  Abyss: 'Бездна (Abyss)',
+  Expedition: 'Экспедиция (Expedition)',
+  Ritual: 'Ритуал (Ritual)',
+  Delirium: 'Делириум (Delirium)',
+  Breach: 'Разлом (Breach)',
+  Wombgifts: 'Разлом (Breach)',
+};
+
 export function itemSource(item: Pick<CatalogItem, 'name' | 'group'>): string {
   const name = item.name.replace(/ \(Level \d+\)$/u, '');
 
-  return sources[name]
+  const home = mechanicHome(name);
+  const source = home === undefined ? undefined : mechanicSources[home];
+
+  return sources[name] ?? source
     ?? mechanics.find(([pattern]) => pattern.test(name))?.[1]
     // Plain equipment bases have no source of their own.
     ?? (item.group === 'Экипировка' ? globalDrop : unknownSource);

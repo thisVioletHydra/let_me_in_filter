@@ -6,6 +6,7 @@ import { findItemQuote } from '#market/economy.ts';
 import { command, groupOf, rulePool, tags } from '#filter/core/studio.ts';
 import { currencyPool } from '#market/currency.ts';
 import { poolLabels } from '#market/tiers.ts';
+import { mechanicHome } from './mechanic-home.ts';
 import { librarySections } from './library-sections.ts';
 import { describedItems, itemInfo, itemInfoEn } from './studio-item-info.ts';
 
@@ -49,6 +50,10 @@ function currencyHome(name: string) {
 }
 
 function category(name: string, rules: Rule[], info?: ItemDescription) {
+  const mechanic = mechanicHome(name);
+  if (mechanic)
+    return { group: 'Механики и награды', category: mechanic === 'Wombgifts' ? 'Дары чрева' : poolLabels[mechanic] ?? mechanic };
+
   const kind = info?.kind?.split(',')[0] ?? '';
   const home = rules.length ? undefined : homes[kind];
   if (home)

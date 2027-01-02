@@ -2134,6 +2134,15 @@ PlayAlertSound 2 55
 
 # Static fallback for Path of Exile 2 1.0
 
+Show # Wombgifts | Breach
+Class == "Wombgifts"
+BaseType == "Lavish Wombgift" "Ornate Wombgift" "Banded Wombgift" "Signet Wombgift" "Revelatory Wombgift"
+SetFontSize 36
+SetTextColor 232 221 252 255
+SetBorderColor 174 135 221 255
+SetBackgroundColor 43 23 41 244
+MinimapIcon 2 Purple Circle
+
 Show # Non-unique jewels
 Rarity Normal Magic Rare
 Class == "Jewels"

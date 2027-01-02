@@ -72,13 +72,13 @@
       ]
     },
     "Lavish Wombgift": {
-      "ru": "Дар чрева (Lavish Wombgift)",
+      "ru": "Обильный дар утробы",
       "kind": "Дары чрева",
       "stats": [
-        "Выращивается на Древе Генезиса в предмет валюты.",
-        "Падает с монстров в Разломах.",
-        "Рыночной цены в базе сайта нет."
-      ]
+        "Выращивается на Дереве зарождения в предмет валюты."
+      ],
+      "hint": "Для выращивания используется кровь улья (Hiveblood).",
+      "priceNote": "Рыночная цена не подтверждена."
     },
     "Amanamu's Void Omens": {
       "ru": "Предзнаменования Пустоты Аманаму",
@@ -196,6 +196,42 @@
       "kind": "Предзнаменование",
       "stats": [],
       "hint": "В патче 1.0 больше не выпадает."
+    },
+    "Ornate Wombgift": {
+      "ru": "Украшенный дар утробы",
+      "kind": "Дары чрева",
+      "stats": [
+        "Выращивается на Дереве зарождения в амулет."
+      ],
+      "hint": "Для выращивания используется кровь улья (Hiveblood).",
+      "priceNote": "Рыночная цена не подтверждена."
+    },
+    "Banded Wombgift": {
+      "ru": "Обмотанный дар утробы",
+      "kind": "Дары чрева",
+      "stats": [
+        "Выращивается на Дереве зарождения в пояс."
+      ],
+      "hint": "Для выращивания используется кровь улья (Hiveblood).",
+      "priceNote": "Рыночная цена не подтверждена."
+    },
+    "Signet Wombgift": {
+      "ru": "Опечатанный дар утробы",
+      "kind": "Дары чрева",
+      "stats": [
+        "Выращивается на Дереве зарождения в кольцо."
+      ],
+      "hint": "Для выращивания используется кровь улья (Hiveblood).",
+      "priceNote": "Рыночная цена не подтверждена."
+    },
+    "Revelatory Wombgift": {
+      "ru": "Откровенный дар утробы",
+      "kind": "Дары чрева",
+      "stats": [
+        "Выращивается на Дереве зарождения в камень Разлома."
+      ],
+      "hint": "Для выращивания используется кровь улья (Hiveblood).",
+      "priceNote": "Рыночная цена не подтверждена."
     }
   },
   "en": {
@@ -247,8 +283,10 @@
       "en": "Lavish Wombgift",
       "kind": "Wombgift",
       "stats": [
-        "Can grow into a Currency Item on the Genesis Tree"
-      ]
+        "Can grow into a Currency item on the Genesis Tree."
+      ],
+      "hint": "Requires Hiveblood.",
+      "priceNote": "Market price not verified."
     },
     "Amanamu's Void Omens": {
       "en": "Amanamu's Void Omens",
@@ -322,6 +360,42 @@
       "en": "Omen of Chaotic Effectiveness",
       "kind": "Omen",
       "stats": []
+    },
+    "Ornate Wombgift": {
+      "en": "Ornate Wombgift",
+      "kind": "Wombgift",
+      "stats": [
+        "Can grow into an Amulet on the Genesis Tree."
+      ],
+      "hint": "Requires Hiveblood.",
+      "priceNote": "Market price not verified."
+    },
+    "Banded Wombgift": {
+      "en": "Banded Wombgift",
+      "kind": "Wombgift",
+      "stats": [
+        "Can grow into a Belt on the Genesis Tree."
+      ],
+      "hint": "Requires Hiveblood.",
+      "priceNote": "Market price not verified."
+    },
+    "Signet Wombgift": {
+      "en": "Signet Wombgift",
+      "kind": "Wombgift",
+      "stats": [
+        "Can grow into a Ring on the Genesis Tree."
+      ],
+      "hint": "Requires Hiveblood.",
+      "priceNote": "Market price not verified."
+    },
+    "Revelatory Wombgift": {
+      "en": "Revelatory Wombgift",
+      "kind": "Wombgift",
+      "stats": [
+        "Can grow into a Breachstone on the Genesis Tree."
+      ],
+      "hint": "Requires Hiveblood.",
+      "priceNote": "Market price not verified."
     }
   }
 }
