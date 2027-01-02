@@ -21,11 +21,10 @@ import { computed } from 'vue';
 
 import OmenPanel from './OmenPanel.vue';
 
-const props = defineProps<{ cls: string, idols?: Shelf, omens: string[], wanted: string[], fires: string[] | undefined, fired: string[], held: string, bones: Shelf, unique?: boolean, spriteFor: (name: string) => string | undefined }>();
+const props = defineProps<{ cls: string, omens: string[], wanted: string[], fires: string[] | undefined, fired: string[], held: string, bones: Shelf, unique?: boolean, spriteFor: (name: string) => string | undefined }>();
 // A unique takes no omens and no bones: nothing is said about them at all.
 const groups = computed(() => props.unique ? [] : [
   { ...props.bones, kind: 'bones' },
-  ...props.idols ? [{ ...props.idols, kind: 'idols' }] : [],
 ]);
 const emit = defineEmits<{ take: [name: string], use: [name: string], hover: [name: string], refuse: [reason: string] }>();
 </script>
@@ -35,14 +34,11 @@ const emit = defineEmits<{ take: [name: string], use: [name: string], hover: [na
 .supplies { display: flex; flex-wrap: wrap; align-content: center; gap: 4px; min-width: 0; margin: 0; padding: 2px 6px 6px; border: 1px solid var(--stroke); border-radius: 12px; }
 legend { padding: 0 5px; color: var(--muted); font-size: 11px; line-height: 14px; }
 p { margin: 0; color: var(--muted); font-size: 12px; line-height: 36px; }
-/* Idols take a row of their own, one line high whatever the base. */
-.idols { flex: 1 0 100%; flex-wrap: nowrap; }
-.idols button { flex: 0 1 34px; height: 34px; border-radius: 9px; }
 button { display: grid; place-items: center; width: 36px; height: 36px; min-width: 0; padding: 2px; border: 1px solid var(--stroke); border-radius: 50%; background: var(--card); color: inherit; cursor: grab; }
 button[aria-disabled="true"] { opacity: .5; cursor: help; }
 button:hover { border-color: #c49b68; }
 button.wanted { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
 button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-wash); }
 img { width: 100%; height: 100%; object-fit: contain; }
-@media (max-width: 800px) { button { width: 44px; height: 44px; } .idols button { flex-basis: 44px; height: 44px; } }
+@media (max-width: 800px) { button { width: 44px; height: 44px; } }
 </style>

@@ -22,8 +22,8 @@ const qualityNames = [...Object.keys(qualityCurrency), ...Object.keys(infusers)]
 const { orbs, orbsSingle: single } = consumables;
 
 const socketKinds = [
-  { name: 'Руны', kinds: ['Rune'] },
   { name: morphGroup, kinds: [] },
+  { name: 'Руны', kinds: ['Rune'] },
   { name: 'Ядра душ', kinds: ['SoulCore'] },
   { name: 'Идолы', kinds: ['Idol'] },
   { name: 'Другое', kinds: ['AbyssalEye', 'CongealedMist'] },

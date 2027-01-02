@@ -2,24 +2,24 @@
   <div class="board" :class="{ roomy, marked: marks?.length }">
     <div v-if="part !== 'sockets'" class="tools">
       <div v-slide-tab class="chips" role="group" aria-label="Что применить">
-        <button v-for="entry in tabbed" :key="entry.name" type="button" :aria-pressed="opened === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="open(entry.name)"><component :is="tabIcon(entry.name)" :size="14" />{{ entry.name }}</button>
+        <button v-for="entry in tabbed" :key="entry.name" type="button" :aria-pressed="opened === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="open(entry.name)"><component :is="tabIcon(entry.name)" :size="14" />{{ label(entry.name) }}</button>
       </div>
       <label class="orb-search"><Search :size="16" /><input v-model="query" type="search" data-update-kept placeholder="Найти…" aria-label="Поиск валюты"></label>
     </div>
     <div v-for="section in sections" :key="section.name" class="section" :class="section.kind" :data-group="section.name">
       <div v-if="section.chips" v-slide-tab class="chips small" role="group" aria-label="Вставки">
-        <button v-for="entry in section.chips" :key="entry.name" type="button" :aria-pressed="section.name === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="socket = entry.name"><component :is="tabIcon(entry.name)" :size="14" />{{ entry.name }}</button>
+        <button v-for="entry in section.chips" :key="entry.name" type="button" :aria-pressed="section.name === entry.name" :class="{ wanted: entry.list.some(name => wanted.includes(name)) }" @click="socket = entry.name"><component :is="tabIcon(entry.name)" :size="14" />{{ label(entry.name) }}</button>
       </div>
       <h2 v-else-if="roomy && section.kind !== 'named'">{{ section.name }}</h2>
       <div v-if="section.name === morphGroup && !query.trim()" class="morph-intro">
-        <p>Меняют правила предмета, а не просто добавляют характеристики. Для применения нужна подходящая вещь с гнездом.</p>
+        <div class="morph-controls"><details class="morph-guide"><summary>Как работает мета-крафт</summary><p>Меняют правила предмета, а не просто добавляют характеристики. Для применения нужна подходящая вещь с гнездом.</p>
         <details class="socket-bound-help"><summary><LockKeyhole :size="13" /> Socket-bound</summary><p>{{ boundNotice }}</p><p>{{ extractNotice }}</p><a href="https://poe2db.tw/us/Socket-bound_Augments" target="_blank" rel="noopener noreferrer">Источник: PoE2DB</a></details>
-        <div class="morph-controls">
           <a href="https://poe2db.tw/us/Augment" target="_blank" rel="noopener noreferrer">Источник: PoE2DB</a>
+
+        <details><summary>Свойство базы</summary><p>Не руна: Gloam Ring и Gloam Amulet меняют лимит самой базой (−1 префикс, +1 суффикс). У Dusk Ring и Dusk Amulet наоборот.</p><a href="https://poe2db.tw/us/Gloam_Ring" target="_blank" rel="noopener noreferrer">Gloam Ring</a> · <a href="https://poe2db.tw/us/Dusk_Ring" target="_blank" rel="noopener noreferrer">Dusk Ring</a></details>
+        <details><summary>Источники механик</summary><div class="morph-links"><a href="https://poe2db.tw/us/Jewel_Socket" target="_blank" rel="noopener noreferrer">Jewel Socket</a><a href="https://poe2db.tw/us/Raven-Touched" target="_blank" rel="noopener noreferrer">Raven-Touched</a><a href="https://poe2db.tw/us/Aldurs_Legacy" target="_blank" rel="noopener noreferrer">Aldur’s Legacy</a></div></details></details>
           <button type="button" :aria-pressed="showAllMorphs" @click="allMorphs = !showAllMorphs">{{ showAllMorphs ? 'Только подходящие' : 'Показать все' }}</button>
         </div>
-        <details><summary>Свойство базы</summary><p>Не руна: Gloam Ring и Gloam Amulet меняют лимит самой базой (−1 префикс, +1 суффикс). У Dusk Ring и Dusk Amulet наоборот.</p><a href="https://poe2db.tw/us/Gloam_Ring" target="_blank" rel="noopener noreferrer">Gloam Ring</a> · <a href="https://poe2db.tw/us/Dusk_Ring" target="_blank" rel="noopener noreferrer">Dusk Ring</a></details>
-        <details><summary>Источники механик</summary><div class="morph-links"><a href="https://poe2db.tw/us/Jewel_Socket" target="_blank" rel="noopener noreferrer">Jewel Socket</a><a href="https://poe2db.tw/us/Raven-Touched" target="_blank" rel="noopener noreferrer">Raven-Touched</a><a href="https://poe2db.tw/us/Aldurs_Legacy" target="_blank" rel="noopener noreferrer">Aldur’s Legacy</a></div></details>
       </div>
       <p v-if="!section.list.length">{{ query ? 'Не найдено.' : 'Для этой базы нет.' }}</p>
       <div v-else-if="section.folders" class="folders">
@@ -34,10 +34,13 @@
         </fieldset>
       </div>
       <div v-else class="grid" :class="{ morphs: section.name === morphGroup && !query.trim() }">
-        <button v-for="name in section.list" :key="name" type="button" :draggable="!unavailable(name)" :aria-disabled="unavailable(name) || undefined" :data-peek="name" :data-peek-for="cls" :data-peek-blocked="blocked[name]?.ru" :data-peek-blocked-en="blocked[name]?.en" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name) && !blocked[name], off: off[name], blocked: blocked[name], bound: isBound(name) }" :title="[(english ? blocked[name]?.en : blocked[name]?.ru), off[name], morphRule(name)?.text, morphRule(name) ? status(name) : undefined, isBound(name) ? boundNotice : undefined].filter(Boolean).join(' · ') || undefined"
+        <template v-for="name in section.list" :key="name"><div v-if="section.name === morphGroup && !query.trim()" class="meta-row" :class="{ reference: unavailable(name) }"><button type="button" :draggable="!unavailable(name)" :aria-disabled="unavailable(name) || undefined" :data-peek="name" :data-peek-for="cls" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name), off: off[name], bound: isBound(name) }" :data-peek-blocked="blocked[name]?.ru" :data-peek-blocked-en="blocked[name]?.en" :title="[english ? blocked[name]?.en : blocked[name]?.ru, off[name], morphRule(name)?.text, status(name), isBound(name) ? boundNotice : undefined].filter(Boolean).join(' · ')" @pointerenter="emit('hover', name)" @pointerleave="emit('hover', '')" @click="!unavailable(name) && emit('take', name)" @dblclick="!unavailable(name) && emit('use', name)" @dragstart="dragCurrency($event, name)">
+          <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else :size="20" /><span class="meta-label"><strong>{{ name }}</strong><span>{{ morphRule(name)?.text }}</span></span><em v-if="unavailable(name)" class="reference-tag">{{ status(name) }}</em><LockKeyhole v-if="isBound(name)" :size="12" :aria-label="boundNotice" />
+        </button><details class="meta-details"><summary :aria-label="labelDetails(name)" :title="labelDetails(name)"><ChevronDown :size="16" /></summary><div><p>{{ morphRule(name)?.text }}</p><p>{{ status(name) }}<template v-if="off[name]"> · {{ mark(name) }}</template></p><p v-if="isBound(name)">{{ boundNotice }}</p></div></details></div>
+        <button v-else type="button" :draggable="!unavailable(name)" :aria-disabled="unavailable(name) || undefined" :data-peek="name" :data-peek-for="cls" :data-peek-blocked="blocked[name]?.ru" :data-peek-blocked-en="blocked[name]?.en" :aria-label="name" :aria-pressed="held === name" :class="{ wanted: wanted.includes(name) && !blocked[name], off: off[name], blocked: blocked[name], bound: isBound(name) }" :title="[(english ? blocked[name]?.en : blocked[name]?.ru), off[name], morphRule(name)?.text, morphRule(name) ? status(name) : undefined, isBound(name) ? boundNotice : undefined].filter(Boolean).join(' · ') || undefined"
           @pointerenter="emit('hover', name)" @pointerleave="emit('hover', '')" @click="!unavailable(name) && emit('take', name)" @dblclick="!unavailable(name) && emit('use', name)" @dragstart="dragCurrency($event, name)">
           <img v-if="spriteFor(name)" :src="spriteFor(name)" alt="" draggable="false"><Gem v-else :size="22" /><span v-if="blocked[name]" class="blocked-mark" aria-hidden="true"><LockKeyhole :size="12" /></span><span v-if="isBound(name)" class="bound-mark" :aria-label="boundNotice"><LockKeyhole :size="11" /></span><span v-if="morphRule(name) && (section.kind === 'named' || section.name === morphGroup && !query.trim())" class="term"><strong>{{ name }}</strong><small>{{ morphRule(name)?.text }}</small><em>{{ status(name) }}</em><small v-if="off[name]">{{ mark(name) }}</small></span><span v-else-if="section.kind === 'named'" class="term">{{ name }}<small v-if="currencyReference[name]">{{ english ? currencyReference[name]!.en : currencyReference[name]!.ru }}</small><small v-else-if="off[name]">{{ mark(name) }}</small></span>
-        </button>
+        </button></template>
       </div>
     </div>
     <!-- Under the vials while one is in hand: all its marks in sight, the card stays clear. -->
@@ -52,7 +55,7 @@
 // The currency beside the card. A small window has tabs, a large one shows every group at once.
 import type { Shelf } from './sim/index.ts';
 
-import { CircleDot, Droplets, FlaskConical, Gem, Hammer, Hexagon, LockKeyhole, Search, Shuffle, Sparkles, Star, Swords } from 'lucide-vue-next';
+import { ChevronDown, CircleDot, Droplets, FlaskConical, Gem, Hammer, Hexagon, LockKeyhole, Search, Shuffle, Sparkles, Star, Swords } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { english } from '#i18n/locale.ts';
 import { currencyReference } from './currency-reference.ts';
@@ -74,7 +77,7 @@ function open(name: string): void {
     socket.value = name;
 }
 
-// A large window keeps the socketables and, at the bottom, quality in sight below the two big groups.
+// Stable shelf keys are stored in craft sessions; the tab caption can change independently.
 // An open tab stays open whatever the item: only the person changes it.
 const tabIcons = {
   'Сферы': CircleDot,
@@ -99,8 +102,10 @@ function dragCurrency(event: DragEvent, name: string): void {
 const referenceOnly = (name: string) => Boolean(morphRule(name) && (off.value[name] || morphRule(name)?.mode === 'guide'));
 const status = (name: string) => off.value[name] ? 'Только справка' : labels[morphRule(name)!.mode];
 const tabIcon = (name: string) => tabIcons[name as keyof typeof tabIcons] ?? Gem;
+const label = (name: string) => name === morphGroup ? 'Мета-крафт' : name;
+const labelDetails = (name: string) => english ? `Details: ${name}` : `Подробнее: ${name}`;
 const below = ['Качество', ...socketNames];
-const tabbed = computed(() => props.shelves.filter(entry => props.roomy ? !below.includes(entry.name) : entry.list.length > 0 || ['Сплавы', 'Руны', morphGroup, 'Кровь и железо', tab.value].includes(entry.name)));
+const tabbed = computed(() => props.shelves.filter(entry => props.roomy ? !below.includes(entry.name) : entry.list.length > 0 || ['Сплавы', 'Руны', morphGroup, 'Ядра душ', 'Идолы', 'Кровь и железо', tab.value].includes(entry.name)));
 const opened = computed(() => tabbed.value.some(entry => entry.name === tab.value) ? tab.value : 'Сферы');
 const blocked = computed<Record<string, { ru: string, en: string }>>(() => Object.assign({}, currencyReference, props.extra.blocked, ...props.shelves.map(entry => entry.blocked)));
 const off = computed<Record<string, string>>(() => Object.assign({}, props.extra.off, ...props.shelves.map(entry => entry.off)));
@@ -120,18 +125,18 @@ const sections = computed(() => {
   if (props.roomy) {
     const top = text ? found([...tabbed.value.flatMap(everyOf), ...Object.keys(currencyReference)]) : tabbed.value.find(entry => entry.name === opened.value)!.list;
 
-    const sockets = props.shelves.filter(entry => socketNames.includes(entry.name) && (entry.list.length > 0 || ['Руны', morphGroup, socket.value].includes(entry.name)));
-    const shown = sockets.find(entry => entry.name === socket.value && entry.name !== 'Идолы') ?? sockets[0]!;
+    const sockets = props.shelves.filter(entry => socketNames.includes(entry.name) && (entry.name !== 'Другое' || entry.list.length > 0 || entry.name === socket.value));
+    const shown = sockets.find(entry => entry.name === socket.value) ?? sockets[0]!;
     const quality = props.shelves.find(entry => entry.name === 'Качество')!;
 
     const split = [
       { name: opened.value, kind: 'named', list: top, folders: folders(top) },
-      { name: shown.name, kind: 'icons rest', chips: sockets.filter(entry => entry.name !== 'Идолы'), list: found(text ? sockets.flatMap(everyOf) : shownItems(shown)) },
+      { name: shown.name, kind: 'icons rest', chips: sockets, list: found(text ? sockets.flatMap(everyOf) : shownItems(shown)) },
       { name: quality.name, kind: 'icons', list: found(text ? everyOf(quality) : quality.list), folders: folders(quality.list, quality.name) },
     ];
 
     // A large window puts the socketables on the other side of the card.
-    return split.filter(section => (section.kind === 'named') !== (props.part === 'sockets'));
+    return split.filter(section => section.kind.includes('rest') === (props.part === 'sockets'));
   }
 
   // The search of the tabbed view looks everywhere, the side column included.
@@ -204,11 +209,11 @@ legend { padding: 0 5px; color: var(--muted); font-size: 11px; line-height: 14px
 /* Runes are many: they take the height that is left and scroll inside it. */
 .roomy .rest { display: flex; flex: 1; flex-direction: column; min-height: 0; }
 .roomy .rest .grid { flex: 1; min-height: 0; overflow: auto; padding-bottom: 14px; scrollbar-width: thin; mask-image: linear-gradient(#000 calc(100% - 20px), transparent); }
-.roomy .icons:last-child .grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
-.roomy .icons:last-child button { aspect-ratio: auto; height: 35px; }
-.roomy .icons:last-child img { width: 29px; height: 29px; }
+.roomy .icons:not(.rest) .grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+.roomy .icons:not(.rest) button { aspect-ratio: auto; height: 35px; }
+.roomy .icons:not(.rest) img { width: 29px; height: 29px; }
 /* Two rows of quality are kept, so a base with less of it does not move the runes' end. */
-.roomy .icons:last-child .grid { min-height: 74px; align-content: start; }
+.roomy .icons:not(.rest) .grid { min-height: 74px; align-content: start; }
 /* The league's currency stands three in a row, as in the game's exchange. */
 .board .section[data-group="Кровь и железо"] .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .marks { flex: none; max-height: 60dvh; overflow: auto; padding: 6px 10px; border: 1px solid var(--line-hover); border-radius: 10px; background: #0b0e1af5; font-size: 12.5px; line-height: 1.3; scrollbar-width: thin; }
@@ -247,12 +252,29 @@ legend { padding: 0 5px; color: var(--muted); font-size: 11px; line-height: 14px
 .morph-intro details { color: var(--muted); }
 .morph-links { display: flex; flex-wrap: wrap; gap: 6px; }
 .morph-intro summary { cursor: pointer; color: var(--accent); }
-.board .section .grid.morphs { grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); }
-.board .grid.morphs button { justify-content: start; align-items: flex-start; height: auto; aspect-ratio: auto; padding: 8px; }
-.board .grid.morphs img { width: 30px; height: 30px; }
-.morphs .term { min-width: 0; }
-.morphs .term small { font-size: 12px; line-height: 1.4; margin: 3px 0; color: var(--text); }
-.morphs em { color: var(--muted); font-size: 11px; font-style: normal; }
+.board .section .grid.morphs { display: flex; flex-direction: column; gap: 2px; height: auto; mask-image: none; padding-bottom: 4px; }
+.meta-row { display: grid; grid-template-columns: minmax(0, 1fr) 34px; position: relative; border-bottom: 1px solid var(--stroke); }
+.board .grid.morphs .meta-row button { justify-content: flex-start; height: auto; min-height: 39px; width: 100%; aspect-ratio: auto; padding: 2px 6px; border: 1px solid transparent; border-radius: 5px; background: transparent; }
+.board .grid.morphs .meta-row button[aria-pressed="true"] { background: var(--accent-wash); border-color: var(--accent); }
+.board .grid.morphs img { width: 26px; height: 26px; }
+.meta-label { min-width: 0; display: grid; text-align: left; gap: 1px; }
+.meta-label span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+.reference-tag { margin-inline-start: auto; color: var(--muted); font-size: 10px; line-height: 1.15; font-style: normal; }
+.meta-row.reference .meta-label strong { color: var(--muted); }
+.board.roomy:has(.grid.morphs) { overflow-y: auto; scrollbar-width: thin; }
+.board.roomy .rest:has(.grid.morphs) { flex: none; }
+.board .section .grid.morphs { flex: none; overflow: visible; }
+.meta-details { display: contents; }
+.meta-details summary { display: grid; place-items: center; min-height: 36px; cursor: pointer; color: var(--muted); list-style: none; }
+.meta-details summary::-webkit-details-marker { display: none; }
+.meta-details[open] summary svg { transform: rotate(180deg); }
+.meta-details > div { grid-column: 1 / -1; padding: 4px 8px 8px 38px; }
+.meta-details p + p { margin-top: 4px; }
+.meta-details[open] p:first-child { color: var(--text); }
+.morph-guide { flex: 1 1 auto; }
+.morph-guide[open] { flex-basis: 100%; }
+.morph-guide > :not(summary) { margin: 5px 0 0 8px; }
+@container (max-width: 760px) { .meta-row { grid-template-columns: minmax(0, 1fr) 44px; } .meta-details summary, .board .grid.morphs .meta-row button { min-height: 44px; } }
 .grid button { position: relative; }
 .board .section.named .grid button.bound, .board .grid.morphs button.bound { padding-right: 20px; }
 .bound-mark { position: absolute; top: 2px; right: 3px; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--panel-raised); color: #e3c394; pointer-events: none; }

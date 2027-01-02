@@ -2,7 +2,7 @@ import type { Ref } from 'vue';
 import type { CraftData, Item } from './sim/index.ts';
 
 import { computed, ref, watch } from 'vue';
-import { contractRefusal, boneShelf, shelf, socketNames } from './sim/index.ts';
+import { contractRefusal, boneShelf, morphGroup, shelf, socketNames } from './sim/index.ts';
 import { useRoomy } from './card-fit.ts';
 import { augmentIcons } from './augment-icons.ts';
 
@@ -12,7 +12,7 @@ export function useCraftShelf(data: CraftData, item: Ref<Item>, held: Ref<string
   const tabs = computed(() => shelf(data, item.value.base.cls, item.value, omens.value));
   const bones = computed(() => boneShelf(item.value.base.cls, item.value, omens.value, data));
   const tab = ref(saved?.tab ?? 'Сферы');
-  const socket = ref(saved?.socket ?? 'Руны');
+  const socket = ref(saved?.socket ?? morphGroup);
   const query = ref(saved?.query ?? '');
   const roomy = useRoomy();
   // Socketables that poe.ninja has no picture of use the game's own one.
