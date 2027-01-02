@@ -1,6 +1,6 @@
 <template>
   <!-- A window beside the card: the item stays lit, the rest waits until a modifier is chosen. -->
-  <dialog ref="dialog" class="reveal" closedby="none" aria-label="Выбери свойство" tabindex="-1" @cancel.prevent @close="show" @keydown="keys">
+  <dialog ref="dialog" class="reveal" closedby="none" aria-label="Выбери свойство" tabindex="-1" @cancel.prevent="back" @close="show" @keydown="keys">
     <div class="shade" aria-hidden="true" :style="hole" />
     <div class="window" :style="place">
       <header>
@@ -11,7 +11,6 @@
       <div class="tools">
         <button type="button" title="Только посмотреть: в игре такого нет, омен и деньги не тратятся" aria-keyshortcuts="R" @click="look"><Shuffle :size="13" /> Другие варианты <kbd aria-hidden="true">R</kbd></button>
         <button type="button" :aria-pressed="listed" @click="listed = !listed"><List :size="13" /> Что может выпасть</button>
-        <button type="button" title="Отменить раскрытие" @click="emit('back')"><Undo2 :size="13" /> Шаг назад</button>
       </div>
       <!-- The list lies over the three choices and takes their room, so the window keeps its size. -->
       <div class="choices">
@@ -35,6 +34,7 @@
       </button>
       </div>
     </div>
+    <button type="button" class="reveal-undo" :style="undoPlace" :disabled="!canUndo" title="Отменить раскрытие" aria-keyshortcuts="Escape" @click="back"><Undo2 :size="17" /> Шаг назад <kbd aria-hidden="true">Esc</kbd></button>
   </dialog>
 </template>
 
@@ -49,11 +49,12 @@ import { modText, possible } from './sim/index.ts';
 import ModTier from './ModTier.vue';
 
 
-const props = defineProps<{ data: CraftData, item: Item, options: Mod[], echo: boolean, anchor: HTMLElement | null }>();
+const props = defineProps<{ data: CraftData, item: Item, options: Mod[], echo: boolean, anchor: HTMLElement | null, undoAnchor: HTMLElement | null, canUndo: boolean }>();
 const emit = defineEmits<{ take: [index: number], again: [], look: [], back: [], peek: [option?: Mod] }>();
 const dialog = useTemplateRef<HTMLDialogElement>('dialog');
 const hole = ref<Record<string, string>>({});
 const place = ref<Record<string, string>>({});
+const undoPlace = ref<Record<string, string>>({});
 const listed = ref(false);
 const markEstimate = computed(() => props.item.mods.some(mod => mod.hidden && mod.markReplacement));
 const rows = computed(() => listed.value ? possible(props.data, props.item) : []);
@@ -72,9 +73,16 @@ function locate(): void {
   if (box === undefined)
     return;
 
+  const undoBox = props.undoAnchor?.getBoundingClientRect();
+  // The normal action remains in layout but is inert while the modal is open.
+  // Place the modal's accessible action precisely over it whenever it fits.
+  const fits = undoBox && undoBox.top >= 8 && undoBox.bottom <= window.innerHeight - 8;
+  undoPlace.value = window.innerWidth > 760 && fits
+    ? { top: `${undoBox.top}px`, left: `${undoBox.left}px`, width: `${undoBox.width}px`, minHeight: `${undoBox.height}px` }
+    : { bottom: '8px', left: window.innerWidth <= 760 ? '8px' : `${Math.max(8, Math.min(box.left, innerWidth - 190))}px` };
   hole.value = { top: `${box.top}px`, left: `${box.left}px`, width: `${box.width}px`, height: `${box.height}px` };
   if (window.innerWidth <= 760) {
-    place.value = { right: '8px', bottom: '8px', left: '8px' };
+    place.value = { right: '8px', bottom: '66px', left: '8px' };
 
     return;
   }
@@ -86,15 +94,29 @@ function locate(): void {
   place.value = { top: `${Math.max(8, box.top)}px`, left: `${left}px`, width: `${own}px` };
 }
 
-// Escape does not close it, and if the browser closes it anyway it opens again.
+// Keep the native modal focus trap; undo instead of letting the browser close the dialog alone.
 function show(): void {
   if (dialog.value?.isConnected && !dialog.value.open)
     dialog.value.showModal();
 }
 
+function back(): void {
+  if (!props.canUndo)
+    return;
+
+  emit('peek');
+  emit('back');
+}
+
 function keys(event: KeyboardEvent): void {
-  if (event.key === 'Escape')
+  if (event.key === 'Escape') {
     event.preventDefault();
+    event.stopPropagation();
+    if (event.repeat === false)
+      back();
+
+    return;
+  }
 
   // By the key, so the Russian layout works too.
   if (event.code === 'KeyR' && !event.metaKey && !event.ctrlKey)
@@ -112,12 +134,14 @@ function again(): void {
 // After a reload the card does not exist yet when the window does, and its size still changes with the
 // fonts and the pictures: the place is found again each time.
 const sizes = new ResizeObserver(locate);
-watch(() => props.anchor, (card) => {
+watch(() => [props.anchor, props.undoAnchor] as const, ([card, undo]) => {
   sizes.disconnect();
   if (card === null)
     return;
 
   sizes.observe(card);
+  if (undo) sizes.observe(undo);
+
   sizes.observe(document.documentElement);
   // The item has to be in sight while choosing; a phone has it above the sheet only at the very top.
   card.scrollIntoView({ block: window.innerWidth <= 760 ? 'start' : 'nearest' });
@@ -144,6 +168,11 @@ onBeforeUnmount(() => {
 <style scoped>
 .reveal { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; overflow: hidden; border: 0; background: transparent; color: var(--text); outline: none; }
 .reveal::backdrop { background: transparent; }
+.reveal-undo { position: fixed; z-index: 2; display: inline-flex; justify-content: center; align-items: center; gap: 4px; min-height: 40px; padding: 7px 4px; font-size: 12px; white-space: nowrap; border: 1px solid #e8956a; color: #ffb58c; background: var(--canvas); box-shadow: 0 0 0 3px #e8956a29; }
+.reveal-undo:focus-visible, .reveal-undo:hover:not(:disabled) { outline: 2px solid #e8956a; outline-offset: 2px; }
+.reveal-undo:disabled { opacity: .5; cursor: default; }
+.reveal-undo kbd { color: inherit; }
+.reveal-undo svg { flex: none; }
 /* The dark is the shadow of a hole cut where the card lies. */
 .shade { position: fixed; border-radius: 16px; box-shadow: 0 0 0 200vmax #000b; pointer-events: none; }
 .window { position: fixed; display: grid; gap: 6px; padding: 10px; border: 1px solid #8fe08f66; border-radius: 16px; background: var(--canvas); box-shadow: 0 18px 40px #000c; max-height: calc(100dvh - 16px); overflow: auto; }
@@ -172,5 +201,5 @@ button { font: inherit; color: inherit; border: 1px solid var(--stroke); border-
 .en { color: #8fe08f; font-size: 13.5px; }
 .ru { color: var(--muted); font-size: 11.5px; }
 kbd { min-width: 18px; border: 1px solid var(--stroke); border-radius: 5px; color: var(--muted); font: 11px/18px inherit; text-align: center; }
-@media (max-width: 760px) { .option { grid-template-columns: max-content minmax(0, 1fr); height: 94px; } kbd { display: none; } }
+@media (max-width: 760px) { .window { max-height: calc(100dvh - 74px); } .reveal-undo { min-height: 44px; } .option { grid-template-columns: max-content minmax(0, 1fr); height: 94px; } kbd { display: none; } }
 </style>

@@ -34,15 +34,20 @@ void test('Annulment reports the rolled value and keeps it in history after relo
     await card.dispatchEvent('drop', { dataTransfer: transfer });
     await transfer.dispose();
     const notice = page.locator('.emulator .result[aria-live]');
-    const history = page.locator('.emulator .history ol li').filter({ hasText: 'Orb of Annulment' });
+    const entry = page.getByRole('button', { name: /^История /u });
+    const history = page.getByRole('dialog', { name: 'Журнал крафта' }).locator('ol li').filter({ hasText: 'Orb of Annulment' });
     await notice.waitFor();
     assert.ok((await notice.innerText()).includes(removed), await notice.innerText());
+    await entry.click();
     assert.ok((await history.innerText()).includes(removed), await history.innerText());
     await page.reload();
+    await entry.click();
     await history.waitFor();
     assert.ok((await history.innerText()).includes(removed));
+    await page.keyboard.press('Escape');
     await page.getByRole('button', { name: 'Шаг назад' }).click();
     assert.ok((await card.innerText()).includes(removed));
+    await entry.click();
     assert.equal(await history.count(), 0);
   } finally {
     await page.close();

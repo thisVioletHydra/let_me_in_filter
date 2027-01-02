@@ -45,6 +45,7 @@ export type Item = {
   implicitRolls?: (number[] | undefined)[],
   grant?: number,
   corrupted?: boolean,
+  twiceCorrupted?: boolean,
   sanctified?: boolean,
   mirrored?: boolean,
   destroyed?: boolean,

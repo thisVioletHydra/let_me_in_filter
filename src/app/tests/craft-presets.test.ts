@@ -63,12 +63,12 @@ for (const width of [1440, 390]) {
       const currency = page.locator('.emulator button[data-peek="Neural Catalyst"]').first();
       await currency.click();
       await card.click({ position: { x: 20, y: 20 } });
-      await page.locator('.history ol li').first().waitFor();
+      await page.getByRole('button', { name: 'История 1' }).waitFor();
       const item = await card.innerText();
       await open();
       await dialog.getByRole('button', { name: 'Вернуться к рецепту' }).click();
       assert.equal(await card.innerText(), item);
-      assert.equal(await page.locator('.history ol li').count(), 1);
+      assert.ok(await page.getByRole('button', { name: 'История 1' }).isVisible());
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
     } finally {
       await page.close();

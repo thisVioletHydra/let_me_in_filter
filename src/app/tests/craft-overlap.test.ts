@@ -121,7 +121,7 @@ nodeTest('other choices keep the window still and cost nothing; a line can be re
   await window_.getByRole('button', { name: 'Что может выпасть' }).click();
   assert.ok(await page.locator('.reveal .all li').count() > 3);
   assert.equal(await size(), height);
-  await window_.getByRole('button', { name: 'Шаг назад' }).click();
+  await page.locator('.reveal').getByRole('button', { name: 'Шаг назад' }).click();
   await window_.waitFor({ state: 'detached' });
   await page.locator('.emulator .item button.hidden-mod').waitFor();
 

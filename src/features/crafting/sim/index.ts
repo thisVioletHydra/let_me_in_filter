@@ -32,3 +32,5 @@ export { affixKey } from './affix-identity.ts';
 export * from './craft-contracts.ts';
 export * from './reference.ts';
 export * from './omens.ts';
+
+export * from './vaal-unique-lab.ts';

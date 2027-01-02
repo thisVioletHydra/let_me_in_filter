@@ -21,7 +21,7 @@ for (const width of [390, 1440]) {
       await page.goto(server.resolvedUrls!.local[0] + 'crafting');
       const workshop = page.locator('.emulator');
       const card = workshop.locator('article.item');
-      const progress = workshop.locator('.history ol li');
+      const progress = workshop.getByRole('button', { name: /^История /u });
       const picker = page.getByRole('dialog', { name: 'Вставить вещь' });
 
       async function paste() {
@@ -83,7 +83,7 @@ for (const width of [390, 1440]) {
       await bases.getByRole('searchbox').fill('Stocky Mitts');
       await bases.locator('button[data-base]').filter({ hasText: 'Stocky Mitts' }).first().click();
       assert.match(await card.innerText(), /Stocky Mitts/u);
-      assert.equal(await progress.count(), 0);
+      assert.match(await progress.innerText(), /0$/u);
     } finally {
       await page.close();
     }

@@ -48,13 +48,13 @@ Item Level: 82
       await checkSeal();
       await page.reload();
       await checkSeal();
-      const history = workshop.locator('.history ol li');
-      const before = await history.count();
+      const historyCount = async () => Number(await workshop.getByRole('button', { name: /^История /u }).locator('b').innerText());
+      const before = await historyCount();
 
       await workshop.getByRole('searchbox', { name: 'Поиск валюты' }).fill('Glacial Rune');
       await workshop.locator('button[data-peek="Glacial Rune"]:visible').first().click();
       await legacy.click({ force: true });
-      assert.equal(await history.count(), before);
+      assert.equal(await historyCount(), before);
       await legacy.waitFor();
       const ordinary = sockets.getByRole('button', { name: 'Iron Rune', exact: true });
 
@@ -66,11 +66,11 @@ Item Level: 82
 
       await ordinary.click();
       await sockets.getByRole('button', { name: 'Glacial Rune', exact: true }).waitFor();
-      assert.equal(await history.count(), before + 1);
+      assert.equal(await historyCount(), before + 1);
       await workshop.getByRole('button', { name: 'Шаг назад' }).click();
       await ordinary.waitFor();
       await checkSeal();
-      assert.equal(await history.count(), before);
+      assert.equal(await historyCount(), before);
     } finally {
       await page.close();
     }

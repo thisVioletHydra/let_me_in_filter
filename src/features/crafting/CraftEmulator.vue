@@ -1,14 +1,20 @@
 <template>
   <section class="emulator" :class="{ blueprint }" :data-update-blocked="held || undefined" @dragstart="keepPictures" aria-labelledby="emulator-title" @pointermove="track" @pointerleave="pointer = undefined" @keydown.esc="release" @contextmenu="held && ($event.preventDefault(), release())">
     <div class="inner page-body">
-      <header class="page-head chips modes">
-        <h1 id="emulator-title">Крафт</h1>
-        <button class="free-mode" type="button" :aria-pressed="!preset" @click="preset && start(undefined)"><Hammer :size="16" /> Свободный крафт</button>
-        <PresetPicker :current="preset" :presets="presets" :bases="data.bases" :dirty="Boolean(past.length || log.length || imported)" @pick="pickPreset" />
-        <GearToggles v-if="!empty" v-model:exceptional="exceptional" v-model:quality="fullQuality" :cls="item.base.cls" :sprite-for="icon" />
-        <PasteItem :data="data" @take="load" />
-        <RouterLink class="craft-version" to="/crafting-rules" :title="`База крафта ${craftVersion.name} · ${dataDate}`">База крафта {{ craftVersion.name }} · {{ dataDate }}</RouterLink>
-        <button class="back" title="Все предметы" aria-label="Все предметы" @click="emit('back')"><ArrowLeft :size="18" /></button>
+      <header class="page-head modes" :class="{ roomy }">
+        <div class="mode-group">
+          <h1 id="emulator-title">Крафт</h1>
+          <button class="free-mode" type="button" :aria-pressed="!preset" @click="preset && start(undefined)"><Hammer :size="16" /> Свободный крафт</button>
+          <PresetPicker :current="preset" :presets="presets" :bases="data.bases" :dirty="Boolean(past.length || log.length || imported)" @pick="pickPreset" />
+        </div>
+        <div class="item-tools">
+          <PasteItem :active="empty ? undefined : item" :data="data" @take="load" />
+        </div>
+        <div class="base-tools">
+          <GearToggles v-if="!empty" v-model:exceptional="exceptional" v-model:quality="fullQuality" :cls="item.base.cls" :sprite-for="icon" />
+          <RouterLink class="craft-version" to="/crafting-rules" :title="`База крафта ${craftVersion.name} · ${dataDate}`">База крафта {{ craftVersion.name }} · {{ dataDate }}</RouterLink>
+          <button class="back" title="Все предметы" aria-label="Все предметы" @click="emit('back')"><ArrowLeft :size="18" /></button>
+        </div>
       </header>
 
       <div class="bench" :class="{ roomy, 'empty-workspace': empty }">
@@ -16,14 +22,18 @@
           <!-- Currency may land on the card or the result/hint laid over it. Route both through one handler. -->
           <div class="stage" @click="use(held, $event.shiftKey)" @contextmenu="!empty && lineMenu($event)" @dragover.prevent @drop.prevent="drop">
             <article v-if="!empty" ref="card" class="item" :data-item-state="frameStates[0]" :class="[item.rarity, { gone: item.destroyed, socketed: item.sockets.length, holding: held }]" tabindex="0" aria-label="Предмет: применить выбранное" @mousedown.prevent @keydown.enter.self="use(held, $event.shiftKey)">
-              <template v-if="blueprint"><span class="stamp left">ILVL {{ item.level }}</span><span class="stamp right">REV {{ craftVersion.name }}</span><LeaderLines /></template>
+              <LeaderLines v-if="blueprint" />
               <div v-if="art" class="halo" aria-hidden="true"><img class="art" :src="`${baseUrl}base-art/${art}`" alt="" draggable="false"></div>
               <CraftStateBurst v-if="burst" :key="burst.id" :state="burst.state" />
               <div ref="words" class="words">
+              <div class="card-meta">
+                <span class="stamp left" title="Item Level"><abbr title="Item Level">ILVL</abbr> {{ item.level }}</span>
+                <b class="rarity">{{ rarityNames[item.rarity] }}</b>
+                <span class="stamp right" :title="item.catalyst || 'Quality'" :data-peek="item.catalyst || undefined"><img v-if="item.catalyst && icon(item.catalyst)" :src="icon(item.catalyst)" alt="" draggable="false"><abbr title="Quality">Q</abbr> +{{ item.quality }}% /{{ maxQuality(item) }}%<span v-if="item.catalyst" class="catalyst-name">{{ item.catalyst }}</span></span>
+              </div>
               <ItemStateFrame v-if="frameStates.length" :key="frameStates[0]" :states="frameStates" />
               <p v-if="item.name" class="named">{{ item.name }}</p>
               <h2><ModTerm v-if="item.base.ru" :en="item.base.name" :ru="item.base.ru" /><template v-else>{{ item.base.name }}</template></h2>
-              <p class="meta"><b class="rarity">{{ rarityNames[item.rarity] }}</b> · Item Level {{ item.level }}<template v-if="item.quality || item.catalyst"> · Quality <b>+{{ item.quality }}%</b> / {{ maxQuality(item) }}%</template><template v-if="item.catalyst"> · <span class="term" :data-peek="item.catalyst">{{ item.catalyst }}</span></template></p>
               <ItemStats :data="data" :item="item" />
               <p v-if="item.enchant" class="enchant">{{ item.enchant }}</p>
               <p v-for="(line, index) in item.base.implicits" :key="line" class="implicit"><ModTerm :en="implicitText(item, index)" :ru="implicitText(item, index, item.base.implicitsRu[index] || line)" /></p>
@@ -50,7 +60,7 @@
 
           <LineMenu ref="lines" :add-blocked="manualBlocked" @remove="removeLine" @add="manualPicker?.show()" />
           <ManualAffixPicker v-if="!empty" ref="manual-picker" :data="data" :item="item" :blocked="manualBlocked" @add="addLine" @release="release" />
-          <AbyssReveal v-if="!empty && hiddenMod?.options && !lost" :anchor="card" :data="data" :item="item" :options="hiddenMod.options" :echo="omens.includes('Omen of Abyssal Echoes') && !hiddenMod?.rerolled" @take="take" @again="open" @look="item = lookAgain(data, item)" @back="undo" @peek="peeked = $event" />
+          <AbyssReveal v-if="!empty && hiddenMod?.options && !lost" :anchor="card" :undo-anchor="undoButton" :can-undo="Boolean(past.length)" :data="data" :item="item" :options="hiddenMod.options" :echo="omens.includes('Omen of Abyssal Echoes') && !hiddenMod?.rerolled" @take="take" @again="open" @look="item = lookAgain(data, item)" @back="undo" @peek="peeked = $event" />
 
           <div class="strip" :class="{ guided: preset }">
             <StepRibbon v-if="preset" :steps="preset.steps" :at="at" :lost="Boolean(lost)" :sprite-for="icon" />
@@ -58,11 +68,12 @@
           </div>
 
           <div class="actions">
-            <button type="button" :disabled="empty || !past.length" title="Отменить последнее действие" @click="undo"><Undo2 :size="17" /> Шаг назад</button>
+            <button ref="undo-button" type="button" :class="{ 'reveal-placeholder': !empty && hiddenMod?.options && !lost }" :disabled="empty || !past.length" title="Отменить последнее действие" @click="undo"><Undo2 :size="17" /> Шаг назад</button>
             <button type="button" :disabled="empty" :class="{ primary: lost }" title="Выбросить и начать с новой базы" @click="start(preset)"><Trash2 :size="17" /> Выбросить</button>
             <button type="button" class="delete-item" :disabled="empty" title="Удалить предмет и очистить карточку" aria-label="Удалить предмет" @click="deleteItem"><X :size="18" aria-hidden="true" /></button>
             <span v-if="!empty" class="cost">≈ <Money unit="Divine">{{ amount(materials) }}</Money><template v-if="price"> + база <Money unit="Divine">{{ amount(price) }}</Money></template><small v-if="attempts > 1">всего <Money unit="Divine">{{ amount(allAttempts(burned, materials, price, attempts)) }}</Money></small><small v-if="attempts > 1">попыток {{ attempts }}</small></span>
           </div>
+          <CraftHistory v-if="!empty" v-model:price="basePrice" class="below" :log="log" :bill="{ total: spentTotal, rows, date: priceDate, link: baseLink }" :source="preset?.source" :note="preset?.note" :roomy="roomy" :sprite-for="icon" />
         </div>
 
         <CurrencyBoard v-if="!empty" v-model:tab="tab" v-model:socket="socket" v-model:query="query" class="stash" :part="roomy ? 'main' : undefined" :marks="marksOf(data, item, held)" :shelves="tabs" :extra="bones" :cls="item.base.cls" :roomy="roomy" :held="held" :wanted="wanted" :sprite-for="icon"
@@ -75,7 +86,6 @@
             @take="select" @use="use" @hover="hovered = $event" />
         </div>
 
-        <CraftHistory v-if="!empty" v-model:price="basePrice" class="below" :log="log" :bill="{ total: spentTotal, rows, date: priceDate, link: baseLink }" :source="preset?.source" :note="preset?.note" :roomy="roomy" :sprite-for="icon" />
       </div>
     </div>
     <Transition name="dock">
@@ -154,7 +164,6 @@ const dataDate = new Date(craftVersion.date).toLocaleDateString('ru-RU');
 const pickPreset = (entry: Preset) => (imported.value = undefined, start(entry));
 
 const stored = readCraft();
-// A preset that is gone from the new build takes its craft with it.
 const saved = stored?.preset === undefined || presets.some(entry => entry.id === stored.preset) ? stored : undefined;
 const empty = ref(saved?.empty ?? false);
 const basePicker = useTemplateRef<InstanceType<typeof BasePicker>>('base-picker');
@@ -349,6 +358,7 @@ function drop(event: DragEvent): void {
 }
 
 const hiddenMod = computed(() => item.value.mods.find(mod => mod.hidden));
+const undoButton = useTemplateRef<HTMLButtonElement>('undo-button');
 const { peeked, shown } = useAbyssPeek();
 function open(): void {
   if (lost.value !== undefined)
@@ -400,7 +410,36 @@ const baseLink = computed(() => purchaseLink({ label: item.value.base.name, type
 .emulator { grid-area: 2 / 2 / 3 / -1; overflow: auto; scrollbar-width: thin; min-width: 0; min-height: 0; container-type: inline-size; color: var(--text); background: var(--well); font-size: 14px; line-height: 1.5; }
 .inner { max-width: 1320px; margin: 0 auto; padding: 14px clamp(16px, 2cqw, 32px) 64px; }
 h1 { margin: 0 8px 0 0; font-size: 22px; }
-#app .modes.page-head { justify-content: flex-start; align-items: center; gap: 8px; margin: 0; }
+#app .modes.page-head { display: grid; grid-template-columns: minmax(0, 10fr) minmax(0, 8fr) 190px; gap: 14px; align-items: center; margin: 0; }
+#app .modes.page-head.roomy { grid-template-columns: minmax(0, 1fr) clamp(390px, 30cqw, 470px) minmax(0, 1fr); }
+.mode-group, .item-tools, .base-tools { min-width: 0; display: flex; align-items: center; gap: 6px; }
+.mode-group { flex-wrap: wrap; }
+.item-tools { justify-content: center; flex-wrap: wrap; }
+.base-tools { justify-content: flex-end; flex-wrap: wrap; }
+#app .modes h1 { margin: 0; font-size: 22px; }
+.modes .free-mode[aria-pressed=true], .modes :deep(.preset-trigger[aria-pressed=true]) { background: transparent; }
+.modes .free-mode, .modes :deep(.preset-trigger) { font-size: 12px; padding-inline: 7px; min-height: 32px; }
+.item-tools :deep(button.open) { order: -1; justify-content: center; padding: 8px 14px; min-height: 40px; font-weight: 700; background: var(--accent-wash); color: var(--text); border-color: var(--accent); }
+.item-tools :deep(.lab-entry) { font-size: 12px; padding: 5px 8px; color: var(--muted); border-color: var(--stroke); background: transparent; }
+.base-tools :deep(.gear) { margin: 0; padding: 0; border: 0; min-width: 0; }
+.base-tools :deep(.gear button) { padding: 3px 5px; height: 30px; gap: 4px; font-size: 11px; border-width: 1px; box-shadow: none; background: transparent; }
+.base-tools :deep(.gear button img) { width: 18px; height: 18px; }
+.base-tools :deep(.gear small) { display: none; }
+.base-tools :deep(.gear .switch) { width: 18px; height: 12px; }
+.base-tools :deep(.gear .switch::before) { width: 8px; }
+.base-tools :deep(.gear button[aria-pressed=true] .switch::before) { transform: translateX(6px); }
+.base-tools .craft-version { font-size: 10px; margin: 0; flex: 1; text-align: right; }
+.base-tools .back { width: 30px; height: 30px; }
+@container (min-width: 941px) {
+  .modes:not(.roomy) .base-tools { min-height: 66px; }
+  .modes:not(.roomy) .base-tools :deep(.gear img) { display: none; }
+}
+@container (min-width: 761px) and (max-width: 940px) {
+  #app .modes.page-head { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 8px 14px; }
+  .item-tools { grid-area: 1 / 1; }
+  .mode-group { grid-area: 1 / 2; }
+  .base-tools { grid-column: 1 / -1; min-height: 30px; }
+}
 a { color: var(--text); text-underline-offset: 3px; }
 button, select, input { font: inherit; color: inherit; }
 button { cursor: pointer; border: 1px solid var(--stroke); border-radius: 12px; background: var(--card); padding: 6px 12px; }
@@ -430,7 +469,7 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
   box-sizing: border-box;
   height: max(366px, min(440px, 100dvh - 440px));
   overflow: hidden;
-  padding: 14px 14px 48px;
+  padding: 9px 14px 48px;
   border: 1px solid var(--rim);
   border-radius: 14px;
   background: linear-gradient(var(--shade), var(--shade)), #060918 url('../../assets/forge.webp') center bottom / 100% 100% no-repeat;
@@ -504,7 +543,15 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .item.unique h2 { color: #af6025; }
 .item p { margin: 2px 0; }
 .words { display: flow-root; }
-.meta { color: var(--muted); font-size: 12.5px; }
+.card-meta { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 4px; margin: 0 0 4px; min-width: 0; text-shadow: none; }
+.card-meta .rarity { font-size: 10.5px; line-height: 1.25; font-weight: 650; }
+.card-meta .stamp, #app .blueprint .item .card-meta .stamp { display: flex; align-items: center; gap: 3px; position: static; min-width: 0; padding: 2px 5px; border: 1px solid var(--stroke); color: var(--quiet); font: 10px/1.3 ui-monospace, Menlo, monospace; letter-spacing: 0; white-space: nowrap; pointer-events: auto; }
+.card-meta .stamp.left { justify-self: start; }
+.card-meta .stamp.right { justify-self: end; }
+.card-meta .stamp abbr { text-decoration: none; }
+.card-meta .stamp img { width: 15px; height: 15px; object-fit: contain; }
+.catalyst-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.item h2, .item .named { overflow-wrap: anywhere; line-height: 1.2; }
 .implicit { padding-bottom: 6px; border-bottom: 1px solid transparent; border-image: linear-gradient(90deg, transparent, #c99d6099, transparent) 1; color: #c6ceff; }
 .item ul { position: relative; margin: 8px 0 0; padding: 0; list-style: none; }
 /* The mark has a column of its own, as wide as its ranges: words and numbers never overlap. */
@@ -535,14 +582,13 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .stage:has(.item.socketed) :deep(:is(.result, .odds)) { bottom: 58px; }
 .item.socketed ul { margin: 8px 0 0; }
 .actions { display: flex; height: 46px; margin-top: 8px; justify-content: flex-start; align-items: center; gap: 10px; }
+.actions .reveal-placeholder { visibility: hidden; }
 .actions button.primary { border-color: #e8956a; color: #e8956a; }
 .actions button:disabled { opacity: .4; cursor: default; }
 .actions button { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
-.below { grid-column: 1 / -1; margin-top: 6px; }
+.below { margin-top: 6px; }
 /* A large window: everything at once by the height of the window, nothing under the fold. */
 #app .emulator .inner:has(.roomy) { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding-block: 14px; }
-#app .modes h1 { margin: 0 14px 0 0; }
-.modes :deep(.gear) { margin-left: 8px; padding-left: 16px; border-left: 1px solid var(--stroke); }
 .roomy .resources, .roomy .stash, .roomy .sockets { background: var(--panel); border: 1px solid var(--stroke); border-radius: 16px; padding: 12px; }
 /* The card stands in the middle, what is thrown most lies on both sides of it. */
 .bench.roomy { grid-template-columns: minmax(0, 1fr) clamp(390px, 30cqw, 470px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); flex: 1; min-height: 0; }
@@ -553,7 +599,6 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .roomy .item ul { font-size: 14px; line-height: 1.4; }
 .roomy .item li { padding-block: clamp(4px, 3dvh - 20px, 8px); }
 .roomy .actions { margin-top: 5px; }
-.item .meta { margin: 4px 0; }
 .item :deep(.runed) { line-height: 1.45; font-size: 12.5px; }
 .item :deep(.stats) { margin-block: 6px; }
 .item :deep(.affix) { font-variant-numeric: tabular-nums; }
@@ -574,7 +619,6 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .roomy .cost small { color: var(--muted); font-weight: 500; }
 @media (max-height: 760px) { .strip.guided { height: 94px; } }
 .roomy .stash { grid-area: 1 / 1 / 3 / 2; align-self: stretch; }
-.roomy .below { grid-area: 2 / 2; align-self: stretch; min-height: 0; margin: 0; }
 .roomy .sockets { flex: 1; min-height: 0; }
 /* Every block has a fixed height: nothing on the screen moves or resizes while crafting. */
 .stage { position: relative; background: none; border-color: transparent; overflow: visible; }
@@ -592,7 +636,7 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
   .bench { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
   .resources { grid-column: 1 / -1; }
 }
-@container (max-width: 760px) { .bench { grid-template-columns: minmax(0, 1fr); } .bench > * { grid-column: 1; } .modes { flex-wrap: wrap; } .craft-version { order: 5; margin: 0; } .back { order: 6; margin-left: auto; } .modes :deep(.picker) { flex: 1 1 100%; } }
+@container (max-width: 760px) { .bench { grid-template-columns: minmax(0, 1fr); } .bench > * { grid-column: 1; } }
 @media (max-width: 800px) { .emulator { grid-area: 2 / 1; } }
 .peeked { color: #8fe08f; text-decoration: underline dashed; text-underline-offset: 3px; }
 /* Nothing may move when a tab is switched: the room for a scrollbar is always kept, and the side
@@ -606,28 +650,20 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
 .free-mode { display: inline-flex; align-items: center; gap: 6px; }
 
 .selection-dock { display: none; }
-@container (min-width: 941px) and (max-width: 1280px) {
-  #app .modes.page-head { flex-wrap: nowrap; gap: 5px; }
-  #app .modes h1 { margin-right: 3px; font-size: 22px; }
-  .modes > button, .modes :deep(.preset-trigger), .modes :deep(.open) { padding-inline: 7px; font-size: 12px; }
-  .modes :deep(.picker) { flex: 0 1 auto; min-width: 84px; max-width: 200px; }
-  .modes :deep(.gear) { gap: 5px; margin-left: 0; padding-left: 6px; }
-  .modes :deep(.gear button) { padding: 2px 5px; gap: 4px; font-size: 12px; }
-  .modes :deep(.gear img) { width: 22px; height: 22px; }
-  .modes .craft-version { flex: 1 1 auto; margin-right: 0; text-align: right; font-size: 11px; }
-}
 @container (max-width: 760px) {
-  #app .modes.page-head { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 36px; gap: 6px; }
-  .modes h1 { grid-column: 1 / 3; grid-row: 1; }
-  .modes .back { grid-column: 3; grid-row: 1; }
-  .modes .free-mode { grid-column: 1; grid-row: 2; justify-content: center; min-width: 0; padding-inline: 5px; font-size: 12px; }
-  .modes :deep(.picker) { grid-column: 2 / 4; grid-row: 2; min-width: 0; }
-  .modes :deep(.open) { grid-column: 1; grid-row: 4; justify-content: center; min-width: 0; padding-inline: 5px; font-size: 12px; }
-  .modes .craft-version { grid-column: 2 / 4; grid-row: 4; font-size: 10px; align-self: center; }
-  .modes :deep(.gear) { grid-column: 1 / 4; grid-row: 3; margin-left: 0; padding-left: 0; border-left: 0; flex: 1 1 100%; }
-  .modes :deep(.gear button) { flex: 1 1 0; min-width: 0; padding: 2px 6px; }
-  .modes .craft-version { flex: 1; }
-  .modes .back { flex: none; }
+  #app .modes.page-head { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .mode-group { justify-content: flex-start; flex-wrap: nowrap; gap: 5px; }
+  .mode-group h1 { margin-right: auto !important; }
+  .mode-group :deep(.picker) { flex: none; }
+  .item-tools { justify-content: flex-start; flex-wrap: nowrap; }
+  .item-tools :deep(button.open) { flex: 1; min-width: 0; min-height: 44px; padding-inline: 5px; font-size: 13px; }
+  .item-tools :deep(.lab-entry) { flex: none; padding-inline: 6px; min-height: 44px; font-size: 11px; }
+  .base-tools { justify-content: space-between; flex-wrap: nowrap; gap: 4px; min-height: 44px; }
+  .base-tools :deep(.gear) { gap: 4px; }
+  .base-tools :deep(.gear img) { display: none; }
+  .base-tools :deep(.gear button) { min-height: 44px; font-size: 10px; }
+  .base-tools .craft-version { margin: 0; overflow: visible; white-space: normal; line-height: 1.2; overflow-wrap: anywhere; }
+  .base-tools .back { flex: none; width: 32px; height: 44px; }
   .inner { padding-bottom: 92px; }
   .item { height: 320px; }
   #app .emulator.blueprint .halo { width: 210px; height: 210px; }
@@ -638,6 +674,11 @@ select, input { min-width: 0; padding: 7px 10px; border: 1px solid var(--stroke)
   .selection-dock button { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; padding: 0; }
   .dock-enter-active, .dock-leave-active { transition: transform .24s cubic-bezier(.2,.8,.2,1), opacity .2s; }
   .dock-enter-from, .dock-leave-to { transform: translateY(16px) scale(.97); opacity: 0; }
+}
+@container (max-width: 350px) {
+  .mode-group { flex-wrap: wrap; }
+  .mode-group h1 { flex: 1 0 100%; }
+  .base-tools :deep(.gear button) { font-size: 10px; gap: 2px; padding-inline: 3px; }
 }
 @media (prefers-reduced-motion: reduce) { .dock-enter-active, .dock-leave-active { transition: none; } }
 

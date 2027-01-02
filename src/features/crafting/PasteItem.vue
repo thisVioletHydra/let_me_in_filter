@@ -1,5 +1,6 @@
 <template>
   <button type="button" class="open" aria-haspopup="dialog" @click="dialog?.showModal()"><ClipboardPaste :size="16" /> Вставить вещь</button>
+  <VaalUniqueLab :item="active" />
   <dialog ref="dialog" aria-label="Вставить вещь" @click.self="dialog?.close()">
     <div class="window">
       <textarea v-model="text" rows="12" spellcheck="false" placeholder="Вставь название базы или текст вещи на русском или английском (Ctrl+C)" aria-label="Текст вещи" />
@@ -25,9 +26,10 @@ import { Check, ClipboardPaste, Copy } from 'lucide-vue-next';
 import { computed, ref, useTemplateRef, watch } from 'vue';
 import { parseItem } from './sim/index.ts';
 
+import VaalUniqueLab from './VaalUniqueLab.vue';
 import commit from 'virtual:studio-commit';
 
-const props = defineProps<{ data: CraftData }>();
+const props = defineProps<{ data: CraftData, active?: Item }>();
 const emit = defineEmits<{ take: [item: Item] }>();
 const dialog = useTemplateRef<HTMLDialogElement>('dialog');
 const text = ref('');
