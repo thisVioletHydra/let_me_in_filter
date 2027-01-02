@@ -24,7 +24,7 @@ const palettes = new Map<string, Palette>([
   ['Abyss', { lights: [167, 235, 105], shadow: [22, 38, 12], beam: 'Green', shape: 'Hexagon' }],
   ['Essences', { lights: [113, 169, 255], shadow: [16, 28, 68], beam: 'Blue', shape: 'Diamond' }],
   ['Breach', { lights: [255, 158, 202], shadow: [64, 20, 51], beam: 'Pink', shape: 'Cross' }],
-  ['Delirium', { lights: [155, 213, 245], shadow: [18, 39, 56], beam: 'Blue', shape: 'Moon' }],
+  ['Delirium', { lights: [210, 211, 212], shadow: [23, 24, 25], beam: 'Blue', shape: 'Moon' }],
   ['Expedition', expedition],
   ['Runes', { ...expedition, shape: 'Pentagon' }],
   ['NamedRunes', { lights: [202, 153, 255], shadow: [37, 17, 76], beam: 'Purple', shape: 'Pentagon' }],

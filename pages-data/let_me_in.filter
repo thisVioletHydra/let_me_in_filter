@@ -1805,9 +1805,9 @@ MinimapIcon 0 Red Star
 Show # Market tier A | Delirium
 BaseType == "Ancient Concentrated Liquid Isolation" "Liquid Despair" "Potent Liquid Contempt"
 SetFontSize 36
-SetTextColor 216 239 251 255
-SetBorderColor 123 172 200 255
-SetBackgroundColor 44 72 91 244
+SetTextColor 238 238 238 255
+SetBorderColor 166 167 168 255
+SetBackgroundColor 58 59 60 244
 MinimapIcon 1 Blue Moon
 PlayEffect Blue Temp
 PlayAlertSound 2 85
@@ -1815,34 +1815,34 @@ PlayAlertSound 2 85
 Show # Market tier B | Delirium
 BaseType == "Ancient Concentrated Liquid Suffering" "Liquid Disgust"
 SetFontSize 36
-SetTextColor 209 236 250 255
-SetBorderColor 112 158 185 255
-SetBackgroundColor 39 65 84 244
+SetTextColor 234 235 235 255
+SetBorderColor 151 152 153 255
+SetBackgroundColor 51 52 53 244
 MinimapIcon 2 Blue Moon
 PlayAlertSound 2 55
 
 Show # Market tier C | Delirium
 BaseType == "Ancient Concentrated Liquid Fear" "Ancient Potent Liquid Melancholy" "Potent Liquid Melancholy"
 SetFontSize 36
-SetTextColor 202 233 250 255
-SetBorderColor 101 144 171 255
-SetBackgroundColor 33 59 77 244
+SetTextColor 231 232 232 255
+SetBorderColor 136 137 138 255
+SetBackgroundColor 44 45 46 244
 MinimapIcon 2 Blue Moon
 
 Show # Market tier D | Delirium
 BaseType == "Ancient Liquid Despair" "Ancient Potent Liquid Ferocity" "Liquid Envy" "Liquid Paranoia"
 SetFontSize 36
-SetTextColor 195 230 249 255
-SetBorderColor 90 131 156 255
-SetBackgroundColor 28 52 70 244
+SetTextColor 228 228 229 255
+SetBorderColor 122 123 124 255
+SetBackgroundColor 37 38 39 244
 
 Show # Market tier E | Delirium
 BaseType == "Ancient Liquid Disgust" "Ancient Liquid Envy" "Ancient Liquid Paranoia"
 AreaLevel < 76
 SetFontSize 36
-SetTextColor 187 227 248 255
-SetBorderColor 79 117 141 255
-SetBackgroundColor 23 46 63 244
+SetTextColor 225 225 226 255
+SetBorderColor 107 108 109 255
+SetBackgroundColor 30 31 32 244
 
 Hide # Progression: Market tier E | Delirium
 BaseType == "Ancient Liquid Disgust" "Ancient Liquid Envy" "Ancient Liquid Paranoia"
@@ -1852,9 +1852,9 @@ Show # Market tier F | Delirium
 BaseType == "Ancient Diluted Liquid Greed" "Ancient Diluted Liquid Guilt" "Ancient Diluted Liquid Ire" "Diluted Liquid Greed" "Diluted Liquid Guilt" "Diluted Liquid Ire"
 AreaLevel < 71
 SetFontSize 36
-SetTextColor 180 224 248 255
-SetBorderColor 69 103 126 255
-SetBackgroundColor 18 39 56 244
+SetTextColor 221 222 223 255
+SetBorderColor 92 93 94 255
+SetBackgroundColor 23 24 25 244
 
 Hide # Progression: Market tier F | Delirium
 BaseType == "Ancient Diluted Liquid Greed" "Ancient Diluted Liquid Guilt" "Ancient Diluted Liquid Ire" "Diluted Liquid Greed" "Diluted Liquid Guilt" "Diluted Liquid Ire"
