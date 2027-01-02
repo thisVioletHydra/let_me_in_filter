@@ -2,7 +2,8 @@
 import type { CraftData } from './data.ts';
 import type { Item } from './item.ts';
 
-import { affixLimit, blockedCurrency, pool, side } from './item.ts';
+import { affixLimit, blockedCurrency, pool, side, modGroups, craftedLimit, room, modText } from './item.ts';
+import { fits } from './data.ts';
 import { boneRefusal } from './bones.ts';
 import { legacyInventory, referenceSources } from './craft-contract-legacy.ts';
 import { currencyReference } from './reference.ts';
@@ -127,6 +128,34 @@ export const contractFor = (id: string) => rows.get(id);
 export function contractRefusal(data: CraftData, item: Item, id: string, omens: readonly string[] = []): Text | undefined {
   const row = rows.get(id);
   if (row?.status === 'reference') return t(id + ' не моделируется. ' + row.effects[0]!.ru, row.effects[0]!.en);
+
+  const alloy = row?.family === 'alloy' ? data.essences.find(entry => entry.name === id) : undefined;
+  if (alloy) {
+    const effect = alloy.effects.find(entry => fits(entry.on, item.base.cls));
+    if (effect === undefined) return t('Этот сплав не подходит для класса предмета.', 'This alloy does not fit the item class.');
+
+    if (item.destroyed) return t('Предмет уничтожен.', 'Item destroyed.');
+
+    if (item.sanctified || item.mirrored || item.corrupted) return t('Этот предмет уже нельзя изменить.', 'This item can no longer be modified.');
+
+    if (item.rarity !== 'rare') return rare;
+
+    const conflict = item.mods.find(mod => modGroups(mod).some(group => modGroups(effect).includes(group)));
+    if (conflict) {
+      const label = effect.group === 'IncreasedCastSpeed' ? 'Cast Speed' : modText(item, conflict);
+
+      return t('На предмете уже есть ' + label + (conflict.fractured ? ' (расколото).' : '.') + ' ' + id + ' не может добавить второе свойство этой группы (' + effect.group + ').', 'The item already has ' + label + (conflict.fractured ? ' (fractured).' : '.') + ' ' + id + ' cannot duplicate its modifier group (' + effect.group + ').');
+    }
+
+    if (item.mods.filter(mod => mod.crafted).length >= craftedLimit(item)) return t('Достигнут лимит ремесленных свойств предмета.', 'Crafted modifier limit reached.');
+
+    const forced = side([...omens], 'Crystallisation', []);
+    const needed = effect.affix && !room(item, effect.affix) ? effect.affix : undefined;
+    if (forced && needed && forced !== needed) return t('С этим оменом для нового свойства не освободится место.', 'The chosen omen cannot free the required affix slot.');
+
+    const half = forced ?? needed;
+    if (!item.mods.some(mod => !mod.fractured && (half === undefined || mod.affix === half))) return t('Нечего заменить.', 'No eligible modifier to replace.');
+  }
 
   const guard = checks.get(id);
   if (guard === null || guard === undefined) return undefined;

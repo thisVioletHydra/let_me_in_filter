@@ -163,7 +163,11 @@ const essences = Object.entries(descriptions as Record<string, { stats: string[]
 
       const translated = (russian as Record<string, { stats: string[] }>)[name]?.stats[info.stats.indexOf(line)];
 
-      return [{ on: line.slice(0, split), text, ru: translated?.slice(translated.indexOf(':') + 1).trim(), affix: mod ? mod.generation_type === 'prefix' ? 'p' : 's' : null, group: mod?.groups[0] ?? name, tags: mod?.implicit_tags ?? [] }];
+      // PoE2DB Foci, Wands, Staves and Two Hand Axes list the hybrid as a fixed suffix.
+      // The fallback text matcher alone misses multiline stat descriptions.
+      const hybrid = name === 'Transcendent Alloy' ? { affix: 's' as const, group: line.startsWith('Martial Weapon:') ? 'Strength' : 'IncreasedCastSpeed' } : undefined;
+
+      return [{ on: line.slice(0, split), text, ru: translated?.slice(translated.indexOf(':') + 1).trim(), affix: hybrid?.affix ?? (mod ? mod.generation_type === 'prefix' ? 'p' : 's' : null), group: hybrid?.group ?? mod?.groups[0] ?? name, tags: mod?.implicit_tags ?? [] }];
     }),
   }))
   .filter(essence => essence.effects.length);

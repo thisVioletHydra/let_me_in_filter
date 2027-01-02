@@ -114,7 +114,7 @@ export function shelf(data: CraftData, target: string, item?: Item, omens: reado
   const shelves = item.rarity === 'unique' ? forUnique(found, data, item) : found;
 
   return shelves.map(entry => {
-    if (entry.name !== 'Сферы') return entry;
+    if (entry.name !== 'Сферы' && entry.name !== 'Сплавы') return entry;
 
     const blocked = Object.fromEntries(entry.list.flatMap(name => {
       const reason = contractRefusal(data, item, name, omens);

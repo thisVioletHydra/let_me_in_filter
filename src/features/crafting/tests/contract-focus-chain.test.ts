@@ -77,7 +77,7 @@ void test('Gale Barrier: a real trade paste branches instead of promising an imp
   // This draw removes the alloy; a dextral annul alone does NOT guarantee it.
   const noAlloy = cast(noCurse, 'Orb of Annulment', [dextral], .99);
   assert.equal(noAlloy.mods.length, 4);
-  assert.equal(noAlloy.mods.some(mod => mod.group === 'Transcendent Alloy'), false);
+  assert.equal(noAlloy.mods.some(mod => mod.crafted && mod.group === 'IncreasedCastSpeed'), false);
   const marked = cast(noAlloy, essence);
   const mark = marked.mods.find(mod => mod.group === essence);
   assert.ok(mark);

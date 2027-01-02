@@ -166,8 +166,21 @@ export const room = (item: Item, affix: Affix) => item.mods.filter(mod => mod.af
 export const astridCreativity = "Astrid's Creativity";
 export const craftedLimit = (item: Pick<Item, 'sockets'>): number => item.sockets.includes(astridCreativity) ? 2 : 1;
 
+// Earlier versions stored the hybrid alloy by currency name. Normalize comparisons
+// without rewriting a saved item or losing its original values, fracture or history.
+export const modGroup = (mod: Mod): string => mod.group === 'Transcendent Alloy' ? (mod.text.includes('Cast Speed') ? 'IncreasedCastSpeed' : 'Strength') : mod.group;
+// The published CoE 1.0.1.1 family matrix assigns all three attribute families
+// to AlloyAttributeIncreasedLocalPhysicalDamageHybrid1, not just the first.
+export const modGroups = (mod: Pick<Mod, 'group' | 'text'>): string[] => {
+  const historicalOrCurrent = mod.group === 'Strength' || mod.group === 'Transcendent Alloy';
+  if (historicalOrCurrent && mod.text.includes('to all Attributes') && mod.text.includes('Physical Damage'))
+    return ['Strength', 'Dexterity', 'Intelligence'];
+
+  return [mod.group === 'Transcendent Alloy' ? (mod.text.includes('Cast Speed') ? 'IncreasedCastSpeed' : 'Strength') : mod.group];
+};
+
 export function pool(data: CraftData, item: Item, affix?: Affix, minimum = 0, abyss = false): PoolMod[] {
-  const taken = new Set(item.mods.map(mod => mod.group));
+  const taken = new Set(item.mods.flatMap(modGroups));
 
   return data.mods.filter(mod => (abyss || !mod.abyss) && mod.level <= item.level && mod.level >= minimum && !taken.has(mod.group)
     && (affix === undefined ? room(item, mod.affix) : mod.affix === affix)

@@ -70,11 +70,35 @@
           "kind": "game_data",
           "detail": "Снимок 1.0.1: таблицы допустимых модов и семейств, но не самостоятельная проверка запрета сосуществования.",
           "detailEn": "1.0.1 snapshot: tables of eligible modifiers and families, but no independent check of the coexistence restriction."
+        },
+        {
+          "url": "https://poe2db.tw/Foci",
+          "kind": "game_data",
+          "detail": "Transcendent Alloy на фокусах занимает один суффикс IncreasedCastSpeed, как и обычная скорость сотворения чар.",
+          "detailEn": "Transcendent Alloy on foci occupies one IncreasedCastSpeed suffix, the same group as ordinary cast speed."
+        },
+        {
+          "url": "https://poe2db.tw/Staves",
+          "kind": "game_data",
+          "detail": "На посохах гибрид занимает IncreasedCastSpeed; у Celestial Alloy группа IncreasedMana.",
+          "detailEn": "On staves the hybrid occupies IncreasedCastSpeed; Celestial Alloy belongs to IncreasedMana."
+        },
+        {
+          "url": "https://poe2db.tw/Two_Hand_Axes",
+          "kind": "game_data",
+          "detail": "Transcendent Alloy на боевом оружии занимает суффикс, связанный с группами характеристик.",
+          "detailEn": "Transcendent Alloy on martial weapons occupies a suffix tied to attribute modifier families."
+        },
+        {
+          "url": "https://beta.craftofexile.com/json/poe2/1.0.1.1/data.json?v=1798743863",
+          "kind": "game_data",
+          "detail": "Срез CoE 1.0.1.1: гибрид AlloyCastSpeedDamageAsExtraColdHybridOneHand1 (группа 1318, type 2, семья 40) и обычный IncreasedCastSpeed1 (группа 151, type 2, семья 40) используют IncreasedCastSpeed. Боевой гибрид 1319 имеет семьи 156,157,158 (Strength,Dexterity,Intelligence).",
+          "detailEn": "CoE 1.0.1.1: hybrid AlloyCastSpeedDamageAsExtraColdHybridOneHand1 (group 1318, type 2, family 40) and normal IncreasedCastSpeed1 (group 151, type 2, family 40) share IncreasedCastSpeed. Martial hybrid 1319 has families 156,157,158 (Strength,Dexterity,Intelligence)."
         }
       ],
-      "note": "Для обычных генерируемых явных свойств подтверждено актуальным разбором пулов 1.0; не переносим на фиксированные уникальные моды, имплициты и сокеты.",
+      "note": "Для обычных генерируемых явных свойств подтверждено актуальным разбором пулов 1.0; не переносим на фиксированные уникальные моды, имплициты и сокеты. Для Transcendent Alloy несовместимость с уже расколотым Cast Speed подтверждается таблицей группы и наблюдением игрока; мастерская консервативно отклоняет дублирование, не расходуя валюту.",
       "correctedText": "При обычной генерации явных свойств экипировки группы уже присутствующих явных модификаторов исключены из пула; похожие свойства других групп могут сочетаться.",
-      "noteEn": "Confirmed for ordinary generated explicit modifiers by the current 1.0 pool analysis; do not extend this to fixed unique modifiers, implicits or sockets.",
+      "noteEn": "Confirmed for ordinary generated explicit modifiers by the current 1.0 pool analysis; do not extend this to fixed unique modifiers, implicits or sockets. Transcendent Alloy conflicts with existing fractured Cast Speed: the group table and player observation agree. The workshop conservatively refuses duplication without consuming currency.",
       "correctedTextEn": "When generating ordinary explicit equipment modifiers, groups already present among the explicit modifiers are excluded from the pool; similar modifiers from different groups may coexist."
     },
     {

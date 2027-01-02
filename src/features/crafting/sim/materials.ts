@@ -3,7 +3,7 @@ import type { CraftData } from './data.ts';
 import type { Item, Mod, Random, Result } from './item.ts';
 
 import { fits, jewellery } from './data.ts';
-import { catalysts, maxQuality, pick, remove, roll, room, side, affixLimit, astridCreativity, craftedLimit } from './item.ts';
+import { catalysts, maxQuality, pick, remove, roll, room, side, affixLimit, astridCreativity, craftedLimit, modGroup } from './item.ts';
 import { applyVial, vialClasses } from './blood.ts';
 import { applyForge, bench, forgeItems, rawBloodstone, reforge } from './forge.ts';
 import { allBound, boundInserted, boundNotice, isBound } from './bound.ts';
@@ -199,7 +199,18 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
         markSource = removed.markSource ?? { affix: removed.affix, group: removed.group, text: removed.text, level: removed.level };
     }
 
-    item.mods = item.mods.filter(mod => mod.group !== effect.group);
+    // Never erase an additional modifier to make an essence fit: only the
+    // one chosen replacement may disappear. In particular, a fracture is immutable.
+    const collision = item.mods.find(mod => modGroup(mod) === effect.group);
+
+    if (collision) {
+      if (name.endsWith(' Alloy') || collision.fractured)
+        return fail('Свойство из этой группы уже есть. Предмет не изменён.');
+
+      // Retain pre-existing semantics for ordinary essences; never erase a fracture.
+      item.mods.splice(item.mods.indexOf(collision), 1);
+    }
+
     const text = effect.text.replace('Strength, Dexterity or Intelligence', () => pick(['Strength', 'Dexterity', 'Intelligence'], random));
     item.mods.push({ affix, group: effect.group, text, ru: effect.ru, level: 0, tags: effect.tags, rolls: roll(text, random), crafted: true, ...markSource ? { markSource } : {}, ...essence.fractured ? { fractured: true } : {} });
 
