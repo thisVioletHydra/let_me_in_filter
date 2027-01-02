@@ -9,9 +9,9 @@
     </p>
     <hr>
     <h3>Главное</h3>
+    <button type="button" :aria-pressed="group === 'Сплетни'" @click="emit('open', 'Сплетни')"><Newspaper :size="18" /> Сплетни</button>
     <button :aria-pressed="group === 'Крафт'" @click="emit('open', 'Крафт')"><Hammer :size="18" /> Мастерская</button>
     <button :aria-pressed="group === 'Стратегии фарма'" @click="emit('open', 'Стратегии фарма')"><Flame :size="18" /> Стратегии фарма</button>
-    <button type="button" :aria-pressed="group === 'Новости'" @click="emit('open', 'Новости')"><Newspaper :size="18" /> Новости</button>
     <button type="button" :aria-pressed="group === 'Секреты PoE'" @click="emit('open', 'Секреты PoE')"><KeyRound :size="18" /> Секреты PoE</button>
     <hr>
     <h3 :id="itemsHeadingId">Предметы</h3>

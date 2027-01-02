@@ -1,7 +1,7 @@
 <template>
   <section class="gazette page-body" aria-labelledby="news-title">
     <header class="gazette-toolbar page-head">
-      <h1 id="news-title">{{ t('Новости', 'News') }}</h1>
+      <h1 id="news-title">{{ t('Сплетни', 'Gossip') }}</h1>
       <button type="button" class="leave" @click="emit('back')">{{ t('← Все предметы', '← All items') }}</button>
     </header>
     <div class="gazette-paper" :style="{ '--paper-art': 'url(' + base + 'farm-guides/gazette-paper.webp)', '--masthead-art': 'url(' + base + 'farm-guides/gazette-chronicle.webp)' }">
@@ -57,7 +57,7 @@
               </ul>
             </aside>
           </div>
-          <footer class="story-end"><span>{{ t('Вестник Рэкласта', 'Wraeclast Gazette') }} · {{ index + 1 }}</span><a :href="viewHref(viewPath('Новости', entry.id))"><LinkIcon :size="15" aria-hidden="true" />{{ t('Ссылка на статью', 'Article permalink') }}</a></footer>
+          <footer class="story-end"><span>{{ t('Вестник Рэкласта', 'Wraeclast Gazette') }} · {{ index + 1 }}</span><a :href="viewHref(viewPath('Сплетни', entry.id))"><LinkIcon :size="15" aria-hidden="true" />{{ t('Ссылка на статью', 'Article permalink') }}</a></footer>
         </article>
       </div>
       <nav class="folio" :aria-label="t('Страницы газеты', 'Newspaper pages')">

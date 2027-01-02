@@ -1,6 +1,6 @@
 <template>
   <section ref="scroller" class="secrets page-body" aria-labelledby="secrets-title" @scroll.passive="trackScroll">
-    <header class="page-head"><h1 id="secrets-title">{{ news ? t('Новости', 'News') : t('Секреты PoE', 'PoE secrets') }}</h1>
+    <header class="page-head"><h1 id="secrets-title">{{ news ? t('Сплетни', 'Gossip') : t('Секреты PoE', 'PoE secrets') }}</h1>
       <button type="button" class="back" @click="emit('back')">← {{ t('Все предметы', 'All items') }}</button>
     </header>
     <div class="intro">
@@ -38,7 +38,7 @@
           <div class="references">
             <a v-if="entry.seconds !== undefined" :href="chapterUrl(entry.seconds)" target="_blank" rel="noopener noreferrer"><PlayCircle :size="15" aria-hidden="true" />{{ t('В ролике', 'In the video') }} {{ timestamp(entry.seconds) }}</a>
             <a v-for="source in entry.sources" :key="source.url" :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}<ExternalLink :size="13" aria-hidden="true" /></a>
-            <a :href="viewHref(viewPath(news ? 'Новости' : 'Секреты PoE', entry.id))"><LinkIcon :size="14" aria-hidden="true" />{{ t('Ссылка на карточку', 'Card permalink') }}</a>
+            <a :href="viewHref(viewPath(news ? 'Сплетни' : 'Секреты PoE', entry.id))"><LinkIcon :size="14" aria-hidden="true" />{{ t('Ссылка на карточку', 'Card permalink') }}</a>
           </div>
           <label v-if="entry.type === 'route'" class="mark"><input type="checkbox" :checked="book.collected.includes(entry.id)" @change="book.toggle(entry.id)">{{ t('Есть в моей коллекции', 'In my collection') }}</label>
         </div>
