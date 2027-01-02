@@ -19,7 +19,7 @@ nodeTest.after(async () => {
 nodeTest('sidebar groups crafting, builds, progression and community alike on desktop and phone', async () => {
   const headings = ['Главное', 'Предметы', 'Билды', 'Крафт', 'Фарм и прогресс', 'Категории предметов', 'Предметы и фильтр', 'Данные'];
   const expected = {
-    'Главное': ['Мастерская', 'Стратегии фарма', 'Новости', 'Секреты PoE'],
+    'Главное': ['Сплетни', 'Мастерская', 'Стратегии фарма', 'Секреты PoE'],
     'Предметы': ['Все', 'Уникальные'],
     'Билды': ['Стоимость билда'],
     'Крафт': ['Базы под крафт', 'Смазка амулетов', 'Алмазные самоцветы', 'Сфера удачи', 'Кольцо Кулемака', 'Алмаз суверена', 'Правила крафта'],
@@ -116,6 +116,13 @@ nodeTest('sidebar groups crafting, builds, progression and community alike on de
 
       await shelf.getByRole('button', { name: 'Путевые камни', exact: true }).click();
       await page.waitForURL(server.resolvedUrls!.local[0] + 'waystones');
+
+      if (width < 800)
+        await page.getByRole('button', { name: 'Разделы', exact: true }).click();
+
+      await shelf.getByRole('button', { name: 'Сплетни', exact: true }).click();
+      await page.waitForURL(server.resolvedUrls!.local[0] + 'news');
+      await page.getByRole('heading', { name: 'Сплетни', exact: true }).waitFor();
     } finally {
       await page.close();
     }
