@@ -84,3 +84,44 @@ for (const fixture of ['druidic-focus-trade.txt', 'druidic-focus-ru.txt']) {
     }
   });
 }
+
+const galeBarrier = `Gale BarrierVoodoo Focus
+Focus
+Energy Shield: 34
+Item Level: 33
+Requires: Level 52, 48 Int
+15% more Spell Damage
+49% increased Critical Hit Chance for Spells
+18% increased Critical Spell Damage Bonus
++1 to Level of all Spell Skills
+8% increased Curse Magnitudes
+Gain 10% of Elemental Damage as Extra Cold Damage
+30% increased Cast Speed
+~b/o 38 divine`;
+
+for (const width of [390, 1440]) {
+  void test('Gale Barrier imports all seven observed properties at ' + width, async () => {
+    const page = await browser.newPage({ viewport: { width, height: 940 }, reducedMotion: 'reduce' });
+
+    try {
+      await page.goto(server.resolvedUrls!.local[0] + 'crafting');
+      await page.getByRole('button', { name: 'Вставить вещь' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Вставить вещь' });
+
+      await dialog.getByRole('textbox').fill(galeBarrier);
+      assert.doesNotMatch(await dialog.innerText(), /Не распознано/u);
+      assert.match(await dialog.innerText(), /префиксов 3, суффиксов 3/u);
+      await dialog.getByRole('button', { name: 'В крафт' }).click();
+      await dialog.waitFor({ state: 'hidden' });
+      const card = page.locator('.emulator article.item');
+
+      assert.ok(await card.evaluate(element => element.classList.contains('rare')));
+      const shown = await card.innerText();
+
+      for (const property of galeBarrier.split('\n').slice(5, 12))
+        assert.ok(shown.includes(property), `missing: ${property}`);
+    } finally {
+      await page.close();
+    }
+  });
+}

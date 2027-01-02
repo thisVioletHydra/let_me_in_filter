@@ -3,6 +3,7 @@ import type { Affix, Base, CraftData, PoolMod } from './data.ts';
 import type { Mod } from './item.ts';
 
 import { markMod, marksFor } from './blood.ts';
+import { fits } from './data.ts';
 import { forgeLine, isMark } from './forge.ts';
 import { range } from './item.ts';
 
@@ -76,7 +77,7 @@ function score(text: string, lines: string[]): { score: number, rolls: number[] 
 function candidates(data: CraftData, base: Base, block: Block): Omit<PoolMod, 'spawn'>[] {
   const rolled = data.mods.filter(mod => mod.affix === block.affix && (mod.spawn.find(([tag]) => base.tags.includes(tag))?.[1] ?? 0) > 0);
   const grown = base.cls === 'Ring' || base.cls === 'Amulet' || base.cls === 'Belt' ? data.grown.filter(mod => mod.affix === block.affix) : [];
-  const essences = data.essences.flatMap(entry => entry.effects).flatMap(effect => effect.affix === block.affix ? [{ ...effect, affix: effect.affix, level: 0 }] : []);
+  const essences = data.essences.flatMap(entry => entry.effects).flatMap(effect => fits(effect.on, base.cls) && (effect.affix === null || effect.affix === block.affix) ? [{ ...effect, affix: block.affix, level: 0 }] : []);
 
   return block.marks.includes('crafted') ? [...essences, ...rolled, ...grown] : [...rolled, ...grown, ...essences];
 }

@@ -1,5 +1,6 @@
 // An item copied from the trade site or from the game (Ctrl+C) read back into an emulator item.
-import type { Augment, Base, CraftData, PoolMod } from './data.ts';
+import type { Augment, Base, CraftData } from './data.ts';
+import type { Candidate } from './paste-candidates.ts';
 import type { Item, Mod } from './item.ts';
 
 import { markMod, marksFor } from './blood.ts';
@@ -7,6 +8,7 @@ import { augmentEffect } from './data.ts';
 import { socketLimit } from './gear.ts';
 import { affixLimit, amplifies, maxQuality, range } from './item.ts';
 import { readOrigins } from './origin.ts';
+import { partsOf, pasteCandidates } from './paste-candidates.ts';
 import { localPaste } from './paste-local.ts';
 import { parseUnique } from './paste-unique.ts';
 import { pastedRarity } from './paste-rarity.ts';
@@ -15,7 +17,6 @@ import { cutBlocks, implicitTaker, isLabel, itemLines, plainLine, readBlocks, sh
 export type Pasted = { item: Item, unknown: string[], skipped: string[] };
 
 type Line = { text: string, mark: string, bonded: boolean, afterBonded: boolean };
-type Part = { shape: string, spans: [number, number][] };
 
 const numbers = /\d+(?:\.\d+)?/gu;
 const valuesOf = (text: string) => [...text.matchAll(numbers)].map(found => Number(found[0]));
@@ -68,15 +69,6 @@ function augmentsFor(data: CraftData, cls: string, text: string): Augment[] {
 
   return [];
 }
-
-function partsOf(mod: { text: string }): Part[] {
-  return mod.text.split('\n').map(line => ({
-    shape: shapeOf(line),
-    spans: [...line.matchAll(/\((-?\d+(?:\.\d+)?)[—–-](-?\d+(?:\.\d+)?)\)|\d+(?:\.\d+)?/gu)].map(([whole, low, high]): [number, number] => low === undefined ? [Number(whole), Number(whole)] : [Number(low), Number(high)]),
-  }));
-}
-
-type Candidate = { mod: PoolMod & { crafted?: boolean }, parts: Part[] };
 
 // The set of modifiers whose ranges add up to every line: a hybrid and a plain one can share a line on the site.
 function solve(wanted: { shape: string, values: number[] }[], pool: Candidate[], chosen: Candidate[], base: Base, sockets: string[]): Candidate[] | undefined {
@@ -142,20 +134,7 @@ function unamplified(data: CraftData, lines: Line[], base: Base): Line[] {
 }
 
 function explicit(data: CraftData, base: Base, level: number, lines: Line[], sockets: string[] = []): { mods: Mod[], unknown: string[] } {
-  const rolls = data.mods.filter(mod => mod.level <= level && (mod.spawn.find(([tag]) => base.tags.includes(tag))?.[1] ?? 0) > 0);
-  // Jewellery may also carry what only the Genesis Tree gives: tried after everything that rolls.
-  const grown = ['Ring', 'Amulet', 'Belt'].includes(base.cls) ? data.grown.filter(mod => mod.level <= level).map(mod => ({ ...mod, spawn: [] })) : [];
-  // Higher tiers and ordinary modifiers are tried first.
-  const pool = [...rolls.sort((a, b) => Number(a.abyss ?? false) - Number(b.abyss ?? false) || b.level - a.level), ...grown.sort((a, b) => b.level - a.level)].map(mod => ({ mod, parts: partsOf(mod) }));
-  // An alloy or essence line is nowhere among the rolled ones: tried only for a line nothing else gives.
-  const given = new Set(pool.flatMap(entry => entry.parts.map(part => part.shape)));
-
-  for (const effect of data.essences.flatMap(essence => essence.effects)) {
-    const mod = effect.affix === null ? undefined : { ...effect, affix: effect.affix, level: 0, spawn: [], crafted: true };
-    if (mod && !partsOf(mod).some(part => given.has(part.shape)))
-      pool.push({ mod, parts: partsOf(mod) });
-  }
-
+  const pool = pasteCandidates(data, base, level);
   const have = new Set(lines.map(line => shapeOf(line.text)));
   const usable = pool.filter(entry => entry.parts.every(part => have.has(part.shape)));
   const unknown: string[] = [];
@@ -171,8 +150,18 @@ function explicit(data: CraftData, base: Base, level: number, lines: Line[], soc
   // A line nothing can reach is set aside, the rest is read without it.
   for (;;) {
     const found = solve(wanted, usable, [], base, sockets);
-    if (found)
-      return { mods: rolled(found, wanted), unknown };
+    if (found) {
+      // With no prefix/suffix header and spare slots on both sides, a flexible
+      // alloy cannot be assigned safely. Keep its text visible in the paste report.
+      const ambiguous = found.filter(entry => entry.flexible && solve(wanted, usable.filter(other => other.mod.group !== entry.mod.group || other.mod.affix !== entry.mod.affix), [], base, sockets));
+
+      for (const entry of ambiguous)
+        unknown.push(...wanted.filter(line => entry.parts.some(part => part.shape === line.shape)).map(line => line.text));
+
+      const resolved = rolled(found, wanted).filter((_, index) => !ambiguous.includes(found[index]!));
+
+      return { mods: resolved, unknown };
+    }
 
     const reachable = wanted.findIndex(line => !solve([line], usable.filter(entry => entry.parts.length === 1), [], base, sockets));
     unknown.push(...wanted.splice(Math.max(0, reachable), 1).map(line => line.text));
