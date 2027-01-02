@@ -2,6 +2,7 @@
 import type { Affix, Base, CraftData, PoolMod } from './data.ts';
 
 import { pickWeighted } from './weights.ts';
+import { exactFamilies } from './guaranteed-families.ts';
 
 import consumables from '../data/craft-consumables.json' with { type: 'json' };
 
@@ -166,23 +167,15 @@ export const room = (item: Item, affix: Affix) => item.mods.filter(mod => mod.af
 export const astridCreativity = "Astrid's Creativity";
 export const craftedLimit = (item: Pick<Item, 'sockets'>): number => item.sockets.includes(astridCreativity) ? 2 : 1;
 
-// Earlier versions stored the hybrid alloy by currency name. Normalize comparisons
-// without rewriting a saved item or losing its original values, fracture or history.
-export const modGroup = (mod: Mod): string => mod.group === 'Transcendent Alloy' ? (mod.text.includes('Cast Speed') ? 'IncreasedCastSpeed' : 'Strength') : mod.group;
-// The published CoE 1.0.1.1 family matrix assigns all three attribute families
-// to AlloyAttributeIncreasedLocalPhysicalDamageHybrid1, not just the first.
-export const modGroups = (mod: Pick<Mod, 'group' | 'text'>): string[] => {
-  const historicalOrCurrent = mod.group === 'Strength' || mod.group === 'Transcendent Alloy';
-  if (historicalOrCurrent && mod.text.includes('to all Attributes') && mod.text.includes('Physical Damage'))
-    return ['Strength', 'Dexterity', 'Intelligence'];
-
-  return [mod.group === 'Transcendent Alloy' ? (mod.text.includes('Cast Speed') ? 'IncreasedCastSpeed' : 'Strength') : mod.group];
-};
+// Preserve the original text, rolls, fracture and history of imported/saved mods.
+export const modGroups = (mod: Pick<Mod, 'group' | 'text'>): string[] => exactFamilies(mod) ?? [mod.group];
+export const modGroup = (mod: Mod): string => modGroups(mod)[0] ?? mod.group;
+export const familiesOverlap = (a: Pick<Mod, 'group' | 'text'>, b: Pick<Mod, 'group' | 'text'>): boolean => modGroups(a).some(group => modGroups(b).includes(group));
 
 export function pool(data: CraftData, item: Item, affix?: Affix, minimum = 0, abyss = false): PoolMod[] {
   const taken = new Set(item.mods.flatMap(modGroups));
 
-  return data.mods.filter(mod => (abyss || !mod.abyss) && mod.level <= item.level && mod.level >= minimum && !taken.has(mod.group)
+  return data.mods.filter(mod => (abyss || !mod.abyss) && mod.level <= item.level && mod.level >= minimum && !modGroups(mod).some(group => taken.has(group))
     && (affix === undefined ? room(item, mod.affix) : mod.affix === affix)
     && (mod.spawn.find(([tag]) => item.base.tags.includes(tag))?.[1] ?? 0) > 0);
 }

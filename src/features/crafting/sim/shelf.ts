@@ -4,7 +4,7 @@
 import type { CraftData } from './data.ts';
 import type { Item } from './item.ts';
 
-import { augmentEffect, fits, jewellery } from './data.ts';
+import { augmentEffect, jewellery } from './data.ts';
 import { vialClasses } from './blood.ts';
 import { forgeItems, rawBloodstone } from './forge.ts';
 import { contractRefusal } from './craft-contracts.ts';
@@ -15,6 +15,7 @@ import { socketLimit } from './gear.ts';
 import { isCurrentAugment } from './current-augments.ts';
 import { morphGroup, morphRule } from './morph.ts';
 import { effectIn } from './unique.ts';
+import { guaranteedEffect } from './guaranteed-families.ts';
 
 import consumables from '../data/craft-consumables.json' with { type: 'json' };
 
@@ -114,7 +115,7 @@ export function shelf(data: CraftData, target: string, item?: Item, omens: reado
   const shelves = item.rarity === 'unique' ? forUnique(found, data, item) : found;
 
   return shelves.map(entry => {
-    if (entry.name !== 'Сферы' && entry.name !== 'Сплавы') return entry;
+    if (entry.name !== 'Сферы' && entry.name !== 'Сплавы' && entry.name !== 'Эссенции') return entry;
 
     const blocked = Object.fromEntries(entry.list.flatMap(name => {
       const reason = contractRefusal(data, item, name, omens);
@@ -133,7 +134,7 @@ function classShelf(data: CraftData, target: string): Shelf[] {
   const socketables = data.augments.filter(isCurrentAugment).sort((a, b) => Number(!a.name.endsWith(' Rune')) - Number(!b.name.endsWith(' Rune')));
   const quality = { ...Object.fromEntries(Object.keys(catalysts).map(name => [name, jewellery])), ...qualityCurrency, ...infusers };
 
-  const essenceShelf = (title: string, names: string[]) => split(title, names, name => essences.get(name)!.effects.map(effect => effect.on), name => essences.get(name)!.effects.some(effect => fits(effect.on, target)));
+  const essenceShelf = (title: string, names: string[]) => split(title, names, name => essences.get(name)!.effects.map(effect => effect.on), name => guaranteedEffect(essences.get(name)!, target) !== undefined);
 
   return [
     orbShelf(data, target),

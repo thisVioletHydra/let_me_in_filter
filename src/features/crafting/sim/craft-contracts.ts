@@ -2,8 +2,8 @@
 import type { CraftData } from './data.ts';
 import type { Item } from './item.ts';
 
-import { affixLimit, blockedCurrency, pool, side, modGroups, craftedLimit, room, modText } from './item.ts';
-import { fits } from './data.ts';
+import { affixLimit, blockedCurrency, pool, side, familiesOverlap, modGroups, craftedLimit, room, modText } from './item.ts';
+import { familyAudit, familyAuditRows, guaranteedEffect, isAlloy, verifiedEffect } from './guaranteed-families.ts';
 import { boneRefusal } from './bones.ts';
 import { legacyInventory, referenceSources } from './craft-contract-legacy.ts';
 import { currencyReference } from './reference.ts';
@@ -119,7 +119,18 @@ for (const age of ['Gnawed', 'Preserved', 'Ancient']) {
 }
 
 for (const [family,names] of Object.entries(legacyInventory))
-  for (const id of names) if (!rows.has(id)) register({ id,family,status:'legacy',patch,sources:[],requires:[],effects:[],limitations:[legacy],omens:[] });
+  for (const id of names) if (!rows.has(id)) {
+    const audited = familyAuditRows(id);
+    const covered = audited.filter(row => row.status === 'verified').length;
+    const alloy = isAlloy(id);
+    const effects = audited.map(row => {
+      const groups = [...new Set(Object.values(row.classes).flatMap(options => options.map(option => option.groups.join(' + '))))].join(' / ');
+
+      return t(row.on + ': ' + (groups || 'не подтверждено'), row.on + ': ' + (groups || 'unverified'));
+    });
+    const limitations = [...alloy ? [legacy, uncertain, t('Проверяется конфликт семейств до списания; остальные условия не сертифицированы этой сверкой.', 'Family conflicts are checked before spending; the audit does not certify all other conditions.')] : [legacy, ...audited.length ? [t('Поведение обычной эссенции при уже существующей семье не подтверждено; симуляция сохранена как наследуемая модель, не как гарантированный маршрут.', 'Ordinary essence behavior when its family is already present is unverified; the legacy model is not a guaranteed route.')] : []], ...audited.length ? [t('Сверено эффектов: ' + covered + '/' + audited.length + '. Семьи не подтверждают всю последовательность крафта.', 'Cross-checked effects: ' + covered + '/' + audited.length + '. Family evidence does not validate the entire craft sequence.')] : []];
+    register({ id, family, status: 'legacy', patch: audited.length ? familyAudit.patch : patch, sources: audited.length ? [src(id), ...familyAudit.sources.slice(0, 5)] : [], requires: alloy ? [rare] : [], effects, limitations, omens: [] });
+  }
 
 for (const [id, description] of Object.entries(currencyReference))
   register({ id,family:'reference',status:'reference',patch,sources:[referenceSources[id]!],requires:[],effects:[description],limitations:[t('Только справка.', 'Reference only.')],omens:[] });
@@ -131,8 +142,8 @@ export function contractRefusal(data: CraftData, item: Item, id: string, omens: 
 
   const alloy = row?.family === 'alloy' ? data.essences.find(entry => entry.name === id) : undefined;
   if (alloy) {
-    const effect = alloy.effects.find(entry => fits(entry.on, item.base.cls));
-    if (effect === undefined) return t('Этот сплав не подходит для класса предмета.', 'This alloy does not fit the item class.');
+    const effect = guaranteedEffect(alloy, item.base.cls);
+    if (effect === undefined) return t('Для этого класса свойство сплава не подтверждено.', 'No verified alloy modifier for this item class.');
 
     if (item.destroyed) return t('Предмет уничтожен.', 'Item destroyed.');
 
@@ -140,11 +151,11 @@ export function contractRefusal(data: CraftData, item: Item, id: string, omens: 
 
     if (item.rarity !== 'rare') return rare;
 
-    const conflict = item.mods.find(mod => modGroups(mod).some(group => modGroups(effect).includes(group)));
+    const conflict = item.mods.find(mod => familiesOverlap(mod, effect));
     if (conflict) {
-      const label = effect.group === 'IncreasedCastSpeed' ? 'Cast Speed' : modText(item, conflict);
+      const label = modText(item, conflict);
 
-      return t('На предмете уже есть ' + label + (conflict.fractured ? ' (расколото).' : '.') + ' ' + id + ' не может добавить второе свойство этой группы (' + effect.group + ').', 'The item already has ' + label + (conflict.fractured ? ' (fractured).' : '.') + ' ' + id + ' cannot duplicate its modifier group (' + effect.group + ').');
+      return t('На предмете уже есть ' + label + (conflict.fractured ? ' (расколото).' : '.') + ' ' + id + ' не может добавить второе свойство этой группы (' + modGroups(effect).filter(group => modGroups(conflict).includes(group)).join(', ') + ').', 'The item already has ' + label + (conflict.fractured ? ' (fractured).' : '.') + ' ' + id + ' cannot duplicate its modifier group (' + modGroups(effect).filter(group => modGroups(conflict).includes(group)).join(', ') + ').');
     }
 
     if (item.mods.filter(mod => mod.crafted).length >= craftedLimit(item)) return t('Достигнут лимит ремесленных свойств предмета.', 'Crafted modifier limit reached.');
@@ -156,6 +167,12 @@ export function contractRefusal(data: CraftData, item: Item, id: string, omens: 
     const half = forced ?? needed;
     if (!item.mods.some(mod => !mod.fractured && (half === undefined || mod.affix === half))) return t('Нечего заменить.', 'No eligible modifier to replace.');
   }
+
+  const essence = row?.family === 'essence' ? data.essences.find(entry => entry.name === id) : undefined;
+  const effect = essence && guaranteedEffect(essence, item.base.cls);
+  const checked = effect && verifiedEffect(id, effect, item.base.cls) ? effect : undefined;
+  if (essence && checked && item.mods.some(mod => (mod.fractured || modGroups(mod).length > 1) && familiesOverlap(mod, checked)))
+    return t('Уже есть несовместимое свойство. Замена не подтверждена; действие не моделируется.', 'An incompatible modifier is already present. Replacement is unverified; action not simulated.');
 
   const guard = checks.get(id);
   if (guard === null || guard === undefined) return undefined;

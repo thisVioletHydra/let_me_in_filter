@@ -2,7 +2,7 @@ import type { Plugin } from 'vite';
 
 import { writeSearchPages } from './search-pages.ts';
 import { craftRulePublication } from '#features/crafting/craft-rule-audit.ts';
-import { craftContracts } from '#features/crafting/sim/index.ts';
+import { craftContracts, familyAudit } from '#features/crafting/sim/index.ts';
 
 import currencyCoverage from '#features/crafting/data/currency-coverage.json' with { type: 'json' };
 import deprecatedMechanics from '#shared/data/deprecated-mechanics.json' with { type: 'json' };
@@ -36,6 +36,7 @@ export function studioBuild(): Plugin {
   const documents = {
     'craft-rule-audit.json': () => JSON.stringify(craftRulePublication(), null, 2),
     'currency-coverage.json': () => JSON.stringify(currencyCoverage, null, 2),
+    'craft-families.json': () => JSON.stringify(familyAudit, null, 2),
     'craft-contracts.json': () => JSON.stringify({
       schemaVersion: 1,
       patch: deprecatedMechanics.currentPatch,
@@ -53,7 +54,8 @@ export function studioBuild(): Plugin {
       + '- [Deprecated mechanics blocklist](deprecated-mechanics.json): blocked routes, fixed patch, current alternatives, official sources. Read first; popularity is not evidence a route still works.\n'
       + '- [Craft rule audit](craft-rule-audit.json): claims, confidence, current-patch evidence, corrections.\n'
       + '- [Craft currency coverage](currency-coverage.json): known missing and unsupported currency mechanics.\n'
-      + '- [Executable craft contracts](craft-contracts.json): shared eligibility, effects, limits, evidence and coverage gaps. A guarded contract does not establish exact RNG odds.\n',
+      + '- [Executable craft contracts](craft-contracts.json): shared eligibility, effects, limits, evidence and coverage gaps. A guarded contract does not establish exact RNG odds.\n'
+      + '- [Guaranteed modifier family audit](craft-families.json): exact currency/class/modifier IDs, all exclusive families, source hashes, and unverified effect rows. Evidence of families is not a guarantee of the recipe or its probabilities.\n',
   };
 
   async function lastCommit(): Promise<{ hash: string, date: string } | null> {

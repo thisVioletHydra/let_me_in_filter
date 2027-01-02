@@ -2,7 +2,7 @@
 // (src/features/crafting/sim) много раз с разными бросками.
 import type { CraftData, Goal, Item, Random } from '#features/crafting/sim/index.ts';
 
-import { applyStep, choose, contractFor, maxQuality, presetItem, reveal } from '#features/crafting/sim/index.ts';
+import { applyStep, choose, contractFor, familiesOverlap, familyAuditRows, guaranteedEffect, isAlloy, maxQuality, presetItem, reveal, verifiedEffect } from '#features/crafting/sim/index.ts';
 
 export type Step = { use: string; omens?: string[]; until?: string; target?: Goal };
 export type Verdict = 'ok' | 'sometimes' | 'impossible' | 'unsupported' | 'skipped';
@@ -74,7 +74,21 @@ export function checkCraft(data: CraftData, baseName: string, level: number, ste
       return { use: step.use, verdict: 'unsupported', reasons: contract.effects.map(text => text.ru) };
     }
 
+    // A matching legacy effect can be explored manually, but an automated route
+    // must never claim it works if its exact family/class identity wasn't verified.
+    const essence = data.essences.find(entry => entry.name === step.use);
+    const effect = essence && guaranteedEffect(essence, base.cls);
+    const hasAudit = familyAuditRows(step.use).length > 0;
+    if (effect && hasAudit && !verifiedEffect(step.use, effect, base.cls)) {
+      stopped = true;
+
+      return { use: step.use, verdict: 'unsupported', reasons: ['Семейство свойства для этого класса не подтверждено в данных патча. Не используйте расчёт как рабочий рецепт.'] };
+    }
+
     const reasons = new Set<string>();
+    if (effect && !isAlloy(step.use) && items.some(({ item }) => item.mods.some(mod => familiesOverlap(mod, effect))))
+      reasons.add('Обычная эссенция пересекается с существующей семьёй. Старая модель замены не подтверждена в игре; статус симуляции не является гарантией рецепта.');
+
     const used = new Set<string>();
     const passed: typeof items = [];
 

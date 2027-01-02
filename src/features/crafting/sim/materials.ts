@@ -2,8 +2,8 @@
 import type { CraftData } from './data.ts';
 import type { Item, Mod, Random, Result } from './item.ts';
 
-import { fits, jewellery } from './data.ts';
-import { catalysts, maxQuality, pick, remove, roll, room, side, affixLimit, astridCreativity, craftedLimit, modGroup } from './item.ts';
+import { jewellery } from './data.ts';
+import { catalysts, maxQuality, pick, remove, roll, room, side, affixLimit, astridCreativity, craftedLimit, modGroup, familiesOverlap, modGroups } from './item.ts';
 import { applyVial, vialClasses } from './blood.ts';
 import { applyForge, bench, forgeItems, rawBloodstone, reforge } from './forge.ts';
 import { allBound, boundInserted, boundNotice, isBound } from './bound.ts';
@@ -12,6 +12,7 @@ import { effectIn } from './unique.ts';
 import { morphGuideOnly, morphRule } from './morph.ts';
 import { boneName, boneRefusal, isAbyssMark } from './bones.ts';
 import { transform } from './transform.ts';
+import { guaranteedEffect, isAlloy, verifiedEffect } from './guaranteed-families.ts';
 
 import consumables from '../data/craft-consumables.json' with { type: 'json' };
 
@@ -122,7 +123,7 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
     const to = elements[name];
     const group = `${to}Resistance`;
     // 1.0 Fluxes can no longer create multiple modifiers of the same type.
-    if (item.mods.some(mod => mod.group === group))
+    if (item.mods.some(mod => modGroups(mod).includes(group)))
       return fail('Такое сопротивление уже есть: Flux не создаёт второй однотипный модификатор.');
 
     // PoE2DB Void Flux equivalencies: the 8 normal elemental resistance tiers map to 6 chaos tiers.
@@ -167,15 +168,22 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
 
   const essence = data.essences.find(entry => entry.name === name);
   if (essence) {
-    const effect = essence.effects.find(entry => fits(entry.on, cls));
+    const effect = guaranteedEffect(essence, cls);
     if (effect === undefined)
-      return fail('Эта эссенция не для такого предмета.');
+      return fail(isAlloy(name) ? 'Для этого класса свойство сплава не подтверждено.' : 'Эта эссенция не для такого предмета.');
 
     if (item.rarity !== (essence.upgrade ? 'magic' : 'rare'))
       return fail(essence.upgrade ? 'Нужен магический предмет.' : 'Нужен редкий предмет.');
 
     if (item.mods.filter(mod => mod.crafted).length >= craftedLimit(item))
       return fail('Достигнут лимит ремесленных свойств предмета.');
+
+    const checked = verifiedEffect(name, effect, cls);
+    const occupied = item.mods.find(mod => familiesOverlap(mod, effect));
+    const protectedFamily = (mod: Mod) => mod.fractured || modGroups(mod).length > 1;
+    const cannotReplace = (mod: Mod) => isAlloy(name) || (checked ? protectedFamily(mod) : mod.fractured);
+    if (occupied && cannotReplace(occupied))
+      return fail('Свойство из этой группы уже есть. Предмет не изменён.');
 
     let affix = effect.affix ?? undefined;
     let markSource: Mod['markSource'];
@@ -201,20 +209,21 @@ export function applyOther(data: CraftData, source: Item, name: string, omens: s
 
     // Never erase an additional modifier to make an essence fit: only the
     // one chosen replacement may disappear. In particular, a fracture is immutable.
-    const collision = item.mods.find(mod => modGroup(mod) === effect.group);
+    const collision = item.mods.find(mod => checked ? familiesOverlap(mod, effect) : modGroup(mod) === effect.group);
 
     if (collision) {
-      if (name.endsWith(' Alloy') || collision.fractured)
+      if (cannotReplace(collision))
         return fail('Свойство из этой группы уже есть. Предмет не изменён.');
 
-      // Retain pre-existing semantics for ordinary essences; never erase a fracture.
+      // Ordinary single-family replacement is the older model. Unlike
+      // verified alloy guards, its exact collision behavior isn't established.
       item.mods.splice(item.mods.indexOf(collision), 1);
     }
 
     const text = effect.text.replace('Strength, Dexterity or Intelligence', () => pick(['Strength', 'Dexterity', 'Intelligence'], random));
     item.mods.push({ affix, group: effect.group, text, ru: effect.ru, level: 0, tags: effect.tags, rolls: roll(text, random), crafted: true, ...markSource ? { markSource } : {}, ...essence.fractured ? { fractured: true } : {} });
 
-    return done('Добавлено гарантированное свойство.');
+    return done(occupied && !isAlloy(name) ? 'Добавлено свойство. Внимание: замена существующей семьи обычной эссенцией не подтверждена.' : 'Добавлено гарантированное свойство.');
   }
 
   const augment = data.augments.find(entry => entry.name === name);
