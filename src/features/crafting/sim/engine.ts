@@ -5,10 +5,11 @@ import type { Item, Random, Result } from './item.ts';
 
 import { armours, martial } from './data.ts';
 import { pickWeighted } from './weights.ts';
-import { add, catalysts, blockedCurrency, make, modText, pick, pool, remove, roll, side, rollImplicits, range } from './item.ts';
+import { add, catalysts, make, modText, pick, pool, remove, roll, side, rollImplicits, range } from './item.ts';
 import { socketLimit } from './gear.ts';
 import { markNew, markOld } from './origin.ts';
 import { divineBeyond } from './unique.ts';
+import { contractMinimum, contractOperation, contractRefusal } from './craft-contracts.ts';
 import { applyOther } from './materials.ts';
 
 const rarities = { normal: 'обычный', magic: 'магический', rare: 'редкий', unique: 'уникальный' };
@@ -52,52 +53,30 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
   if (locked(data, item, name))
     return fail('Этот предмет уже нельзя изменить.');
 
-  const tier = /^(Greater|Perfect) (Orb of Transmutation|Orb of Augmentation|Regal Orb|Exalted Orb|Chaos Orb)$/u.exec(name);
-  const orb = tier?.[2] ?? name;
-  const minimum = tier ? ({
-    'Orb of Transmutation': [44, 70],
-    'Orb of Augmentation': [44, 70],
-    'Regal Orb': [35, 50],
-    'Exalted Orb': [35, 50],
-    'Chaos Orb': [35, 50],
-  }[orb]![tier[1] === 'Greater' ? 0 : 1]!) : 0;
+  const refusal = contractRefusal(data, item, name, omens);
+  if (refusal) return fail(refusal.ru);
 
-  if (minimum > item.level)
-    return fail(`Нужен предмет уровня ${minimum} или выше.`);
+  const orb = contractOperation(name);
+  const minimum = contractMinimum(name);
 
   switch (orb) {
     case 'Orb of Transmutation':
-      if (item.rarity !== 'normal')
-        return fail('Нужен обычный (белый) предмет.');
-
       item.rarity = 'magic';
 
       return add(data, item, random, minimum) ? done('Предмет стал магическим.') : fail('Подходящих свойств нет: мал уровень предмета.');
     case 'Orb of Augmentation':
-      if (item.rarity !== 'magic')
-        return fail('Нужен магический предмет.');
-
       return add(data, item, random, minimum) ? done('Добавлено свойство.') : fail('Свободного места нет.');
     case 'Regal Orb':
-      if (item.rarity !== 'magic')
-        return fail('Нужен магический предмет.');
-
       item.rarity = 'rare';
 
       return add(data, item, random, minimum) ? done('Предмет стал редким.') : fail('Нет подходящего свойства. Предмет не изменён.');
     case 'Orb of Alchemy':
-      if (item.rarity !== 'normal' && item.rarity !== 'magic')
-        return fail('Нужен обычный или магический предмет.');
-
       item.rarity = 'rare';
       item.mods = item.mods.filter(mod => mod.fractured);
       while (item.mods.length < 4 && add(data, item, random, 0));
 
       return item.mods.length >= 4 ? done('Редкий с четырьмя свойствами.') : fail('Нет подходящего свойства. Предмет не изменён.');
     case 'Exalted Orb': {
-      if (item.rarity !== 'rare')
-        return fail('Нужен редкий предмет.');
-
       const affix = side(omens, 'Exaltation', used);
       const count = has('Omen of Greater Exaltation') ? 2 : 1;
       const catalysed = item.quality > 0 && catalysts[item.catalyst] && has('Omen of Catalysing Exaltation');
@@ -124,9 +103,6 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
       return done(added > 1 ? 'Добавлено два свойства.' : 'Добавлено свойство.');
     }
     case 'Chaos Orb': {
-      if (item.rarity !== 'rare')
-        return fail('Нужен редкий предмет.');
-
       const affix = side(omens, 'Erasure', used);
       const removed = remove(item, random, mod => affix === undefined || mod.affix === affix, has('Omen of Whittling'));
       if (removed === undefined)
@@ -203,16 +179,6 @@ function act(data: CraftData, source: Item, name: string, omens: string[], rando
     }
     case 'Fracturing Orb': {
       const options = item.mods.filter(mod => !mod.desecrated);
-      const blocked = blockedCurrency(item, name);
-      if (blocked)
-        return fail(blocked.ru);
-
-      if (item.rarity !== 'rare')
-        return fail('Нужен редкий предмет.');
-
-      if (options.length < 4)
-        return fail(`Нужно минимум 4 раскалываемых свойства, сейчас ${options.length}. Desecrated (даже скрытые) не считаются.`);
-
       const chosen = pick(options, random);
       chosen.fractured = true;
       chosen.origin = [...chosen.origin ?? [], 'Fracturing Orb'];

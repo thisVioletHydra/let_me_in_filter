@@ -58,6 +58,16 @@ function catalog(): Map<string, Entry> {
   for (const page of pages.values())
     page.links = new Map(menu);
 
+  const rulesRoute = viewPath('Правила крафта');
+  const graphRoute = viewPath('Правила крафта', 'contracts');
+  pages.get(rulesRoute)?.links.set(graphRoute, 'Схема контрактов');
+  pages.set(graphRoute, {
+    heading: 'Схема контрактов крафта',
+    description: 'Валюты PoE 2 в симуляторе: условия, изменения предмета, причины отказа и пробелы в правилах.',
+    lines: [],
+    links: new Map([[rulesRoute, 'Правила крафта']]),
+  });
+
   const craft = pages.get(craftPath());
   const group = viewPath('Уникальные');
   const list = pages.get(group);
@@ -126,6 +136,7 @@ const englishSections: Record<string, [string, string]> = {
 
 function englishPages(pages: Map<string, Entry>): Map<string, Entry> {
   const named = new Map(Object.entries(englishSections).map(([name, texts]) => [viewPath(name), texts]));
+  named.set(viewPath('Правила крафта', 'contracts'), ['Craft contract map', 'PoE 2 crafting simulator: currency requirements, item changes, refusal paths and gaps in coverage.']);
   const result = new Map<string, Entry>();
 
   for (const [route, page] of pages) {

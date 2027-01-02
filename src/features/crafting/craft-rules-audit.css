@@ -66,3 +66,9 @@
 }
 
 .family-examples { display: inline-block; margin-block: .35rem; color: var(--muted); line-height: 1.65; }
+
+.rule-views { display:inline-flex; gap:3px; margin:0 0 14px; padding:3px; background:var(--well); border:1px solid var(--stroke); border-radius:12px; }
+.rule-views button { display:flex; align-items:center; justify-content:center; gap:6px; min-height:36px; padding:5px 12px; border:1px solid transparent; border-radius:9px; color:var(--muted); background:none; cursor:pointer; font:inherit; font-size:13px; }
+.rule-views button[aria-pressed="true"] { color:var(--text); background:var(--panel-raised); border-color:var(--line); }
+.rule-views button:focus-visible { outline:2px solid var(--accent); outline-offset:1px; }
+@media(max-width:800px) { .rule-views button { min-height:44px; padding:5px 9px; } }

@@ -2,7 +2,7 @@
 // (src/features/crafting/sim) много раз с разными бросками.
 import type { CraftData, Goal, Item, Random } from '#features/crafting/sim/index.ts';
 
-import { applyStep, choose, maxQuality, presetItem, reveal } from '#features/crafting/sim/index.ts';
+import { applyStep, choose, contractFor, maxQuality, presetItem, reveal } from '#features/crafting/sim/index.ts';
 
 export type Step = { use: string; omens?: string[]; until?: string; target?: Goal };
 export type Verdict = 'ok' | 'sometimes' | 'impossible' | 'unsupported' | 'skipped';
@@ -65,6 +65,14 @@ export function checkCraft(data: CraftData, baseName: string, level: number, ste
 
   return steps.map((step) => {
     if (stopped) return { use: step.use, verdict: 'skipped', reasons: ['Не проверялось: цепочка оборвалась раньше.'] };
+
+    // Not simulated is not the same as impossible in game. No dice or currency spent.
+    const contract = contractFor(step.use);
+    if (contract?.status === 'reference') {
+      stopped = true;
+
+      return { use: step.use, verdict: 'unsupported', reasons: contract.effects.map(text => text.ru) };
+    }
 
     const reasons = new Set<string>();
     const used = new Set<string>();

@@ -13,7 +13,7 @@
     </Teleport>
     <HomePage v-if="group === 'Главная'" @back="backHome" />
     <MetricsPage v-if="metrics" :market-fetched="market?.fetchedAt" :categories="categories.map(([name]) => name)" @back="backHome" @open="openMetric" />
-    <CraftRules v-if="group === 'Правила крафта'" @back="backHome" />
+    <CraftRules v-if="group === 'Правила крафта'" v-model="category" :sprite-for="spriteFor" @back="backHome" />
     <UniqueCatalog v-if="group === 'Уникальные'" ref="uniques" :rates="rates" @back="backHome" />
     <KulemakRing v-if="kulemak" :icon="ringIcon" :rates="rates" @back="backHome" />
     <AffinityJewel v-if="group === 'Алмаз суверена'" :rates="rates" @back="backHome" />

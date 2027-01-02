@@ -7,7 +7,7 @@
 import type { CraftData, Item } from './sim/index.ts';
 
 import { computed } from 'vue';
-import { boneRefusal, forgeItems, forgeRefusal, isAbyssMark, marksFor, modText, vialClasses, vialRefusal, room } from './sim/index.ts';
+import { contractRefusal, forgeItems, forgeRefusal, isAbyssMark, marksFor, modText, vialClasses, vialRefusal, room } from './sim/index.ts';
 
 const props = defineProps<{ data: CraftData, item: Item, held: string, omens: string[] }>();
 const sideOf = (family: string) => props.omens.includes(`Omen of Sinistral ${family}`) ? 'p' : props.omens.includes(`Omen of Dextral ${family}`) ? 's' : undefined;
@@ -46,7 +46,7 @@ const vial = computed(() => {
 
 // What cannot work on this item says so at once, instead of asking for a click.
 const refusal = computed(() => {
-  const boneReason = boneRefusal(props.item, props.held, props.omens, props.data);
+  const boneReason = contractRefusal(props.data, props.item, props.held, props.omens)?.ru;
   if (boneReason)
     return boneReason;
 

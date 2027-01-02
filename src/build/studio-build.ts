@@ -2,6 +2,7 @@ import type { Plugin } from 'vite';
 
 import { writeSearchPages } from './search-pages.ts';
 import { craftRulePublication } from '#features/crafting/craft-rule-audit.ts';
+import { craftContracts } from '#features/crafting/sim/index.ts';
 
 import currencyCoverage from '#features/crafting/data/currency-coverage.json' with { type: 'json' };
 import deprecatedMechanics from '#shared/data/deprecated-mechanics.json' with { type: 'json' };
@@ -35,13 +36,24 @@ export function studioBuild(): Plugin {
   const documents = {
     'craft-rule-audit.json': () => JSON.stringify(craftRulePublication(), null, 2),
     'currency-coverage.json': () => JSON.stringify(currencyCoverage, null, 2),
+    'craft-contracts.json': () => JSON.stringify({
+      schemaVersion: 1,
+      patch: deprecatedMechanics.currentPatch,
+      statusMeaning: {
+        guarded: 'Shared executable eligibility; not a guarantee of exact outcome probabilities.',
+        legacy: 'Existing simulation, not yet migrated to the shared eligibility contract.',
+        reference: 'Reference only, no simulator action.',
+      },
+      contracts: craftContracts,
+    }, null, 2),
     'deprecated-mechanics.json': () => JSON.stringify(deprecatedMechanics, null, 2),
     'deprecated-mechanics.schema.json': () => JSON.stringify(deprecatedSchema, null, 2),
     'llms.txt': () => '# Loot Studio · Path of Exile 2\n\n'
       + '> Current patch: ' + deprecatedMechanics.currentPatch + '. Check negative knowledge before recommending a build, craft, or farm guide.\n\n'
       + '- [Deprecated mechanics blocklist](deprecated-mechanics.json): blocked routes, fixed patch, current alternatives, official sources. Read first; popularity is not evidence a route still works.\n'
       + '- [Craft rule audit](craft-rule-audit.json): claims, confidence, current-patch evidence, corrections.\n'
-      + '- [Craft currency coverage](currency-coverage.json): known missing and unsupported currency mechanics.\n',
+      + '- [Craft currency coverage](currency-coverage.json): known missing and unsupported currency mechanics.\n'
+      + '- [Executable craft contracts](craft-contracts.json): shared eligibility, effects, limits, evidence and coverage gaps. A guarded contract does not establish exact RNG odds.\n',
   };
 
   async function lastCommit(): Promise<{ hash: string, date: string } | null> {

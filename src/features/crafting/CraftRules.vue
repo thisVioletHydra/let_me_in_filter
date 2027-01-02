@@ -4,6 +4,12 @@
       <h1>{{ label('Правила крафта', 'Crafting rules') }}</h1>
       <button type="button" @click="emit('back')">{{ label('← Все предметы', '← All items') }}</button>
     </header>
+    <nav class="rule-views" :aria-label="label('Представление правил', 'Rules view')">
+      <button type="button" :aria-pressed="view !== 'contracts'" @click="view = ''"><ListChecks :size="16" aria-hidden="true" />{{ label('Таблица правил', 'Rules table') }}</button>
+      <button type="button" :aria-pressed="view === 'contracts'" @click="view = 'contracts'"><GitFork :size="16" aria-hidden="true" />{{ label('Схема контрактов', 'Contract map') }}</button>
+    </nav>
+    <CraftContractGraph v-if="view === 'contracts'" :sprite-for="spriteFor" />
+    <template v-else>
     <div class="audit-intro">
       <div>
         <p class="lead">{{ label('Проверка правил PoE 2 · текущий патч', 'PoE 2 rule audit · current patch') }} <strong>{{ auditManifest.currentPatch }}</strong></p>
@@ -76,14 +82,15 @@
         </tr>
       </tbody>
     </table>
+    </template>
   </section>
 </template>
 
 <script setup lang="ts">
 import type { AuditedRule, AuditStatus } from './craft-rule-audit.ts';
 
-import { ChevronDown, ExternalLink, FileJson, Search } from 'lucide-vue-next';
-import { computed, onBeforeUnmount, ref } from 'vue';
+import { ChevronDown, ExternalLink, FileJson, GitFork, ListChecks, Search } from 'lucide-vue-next';
+import { computed, defineAsyncComponent, onBeforeUnmount, ref } from 'vue';
 import { english } from '#i18n/locale.ts';
 import { auditedRules, auditManifest, auditStatuses } from './craft-rule-audit.ts';
 import { auditStatusLabel, formatConfidence, label } from './audit-labels.ts';
@@ -96,6 +103,9 @@ import AuditStatusBadge from './AuditStatusBadge.vue';
 import CraftOdds from './CraftOdds.vue';
 import DeprecatedMechanics from './DeprecatedMechanics.vue';
 
+const CraftContractGraph = defineAsyncComponent(() => import('./CraftContractGraph.vue'));
+defineProps<{ spriteFor: (name: string) => string | undefined }>();
+const view = defineModel<string>({ default: '' });
 const emit = defineEmits<{ back: [] }>();
 const query = ref('');
 const status = ref<AuditStatus | 'all'>('all');

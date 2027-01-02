@@ -7,7 +7,8 @@ import type { Item } from './item.ts';
 import { augmentEffect, fits, jewellery } from './data.ts';
 import { vialClasses } from './blood.ts';
 import { forgeItems, rawBloodstone } from './forge.ts';
-import { blockedCurrency, catalysts } from './item.ts';
+import { contractRefusal } from './craft-contracts.ts';
+import { catalysts } from './item.ts';
 import { boneRefusal, bones as boneKinds } from './bones.ts';
 import { infusers, qualityCurrency } from './materials.ts';
 import { socketLimit } from './gear.ts';
@@ -105,15 +106,24 @@ function forUnique(shelves: Shelf[], data: CraftData, item: Item): Shelf[] {
   });
 }
 
-export function shelf(data: CraftData, target: string, item?: Item): Shelf[] {
+export function shelf(data: CraftData, target: string, item?: Item, omens: readonly string[] = []): Shelf[] {
   const found = classShelf(data, target);
 
-  if (item?.rarity === 'unique')
-    return forUnique(found, data, item);
+  if (item === null || item === undefined) return found;
 
-  const reason = item && blockedCurrency(item, 'Fracturing Orb');
+  const shelves = item.rarity === 'unique' ? forUnique(found, data, item) : found;
 
-  return reason ? found.map(entry => entry.name === 'Сферы' ? { ...entry, blocked: { 'Fracturing Orb': reason } } : entry) : found;
+  return shelves.map(entry => {
+    if (entry.name !== 'Сферы') return entry;
+
+    const blocked = Object.fromEntries(entry.list.flatMap(name => {
+      const reason = contractRefusal(data, item, name, omens);
+
+      return reason ? [[name, reason]] : [];
+    }));
+
+    return { ...entry, blocked };
+  });
 }
 
 function classShelf(data: CraftData, target: string): Shelf[] {

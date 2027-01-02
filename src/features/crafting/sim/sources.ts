@@ -3,26 +3,13 @@ import type { Affix, CraftData, PoolMod } from './data.ts';
 import type { Goal, GoalStep } from './goal.ts';
 import type { Item } from './item.ts';
 
+import { contractMinimum } from './craft-contracts.ts';
 import { fits } from './data.ts';
 import { boneRefusal, boneTargets } from './bones.ts';
 import { bonePool, revealFloor } from './reveal.ts';
 import { best, matches } from './goal.ts';
 
 const orbs = /(?:Orb of Transmutation|Orb of Augmentation|Regal Orb|Exalted Orb|Orb of Alchemy|Chaos Orb)$/u;
-const levels: Record<string, [number, number]> = {
-  'Orb of Transmutation': [44, 70],
-  'Orb of Augmentation': [44, 70],
-  'Regal Orb': [35, 50],
-  'Exalted Orb': [35, 50],
-  'Chaos Orb': [35, 50],
-};
-
-function minimum(use: string): number {
-  const tier = /^(Greater|Perfect) (.+)$/u.exec(use);
-
-  return tier === null ? 0 : levels[tier[2]!]?.[tier[1] === 'Greater' ? 0 : 1] ?? 0;
-}
-
 function forced(omens: string[], family: string): Affix | undefined {
   if (omens.includes(`Omen of Sinistral ${family}`))
     return 'p';
@@ -61,7 +48,7 @@ function supplies(data: CraftData, item: Item, step: GoalStep, goal: Goal): numb
   if (orbs.test(step.use)) {
     // Chaos takes one off first, so a full side does not stop it.
     const limit = step.use.endsWith('Chaos Orb') ? 4 : /Transmutation|Augmentation/u.test(step.use) ? 1 : 3;
-    const found = rolls(data, item, goal, { affix: forced(omens, 'Exaltation'), floor: minimum(step.use), abyss: false, limit });
+    const found = rolls(data, item, goal, { affix: forced(omens, 'Exaltation'), floor: contractMinimum(step.use), abyss: false, limit });
 
     return found ? omens.includes('Omen of Greater Exaltation') || step.use === 'Orb of Alchemy' ? 2 : 1 : 0;
   }

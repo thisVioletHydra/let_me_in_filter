@@ -17,22 +17,12 @@
 // `fires` are the ones the next action would use, `fired` the ones it just used up.
 import { Check, Sparkles } from 'lucide-vue-next';
 import { computed } from 'vue';
-import { jewellery } from './sim/index.ts';
+import { jewellery, omenGroups as groups } from './sim/index.ts';
 
 const props = defineProps<{ cls: string, on: string[], wanted: string[], fires: string[] | undefined, fired: string[], spriteFor: (name: string) => string | undefined }>();
 const emit = defineEmits<{ toggle: [name: string] }>();
 // Each folder holds what changes one action (see sim/engine.ts and sim/materials.ts). The two of a pair
 // look alike in the game too, so a letter tells them apart: P for prefixes, S for suffixes.
-const pair = (family: string) => [{ name: `Omen of Sinistral ${family}`, mark: 'P' }, { name: `Omen of Dextral ${family}`, mark: 'S' }];
-const single = (...families: string[]) => families.map(family => ({ name: `Omen of ${family}`, mark: '' }));
-const groups = [
-  { name: 'Exalted', list: [...pair('Exaltation'), ...single('Greater Exaltation', 'Catalysing Exaltation')] },
-  { name: 'Chaos', list: [...pair('Erasure'), ...single('Whittling')] },
-  { name: 'Annulment', list: [...pair('Annulment'), ...single('Light')] },
-  { name: 'Essence', list: pair('Crystallisation') },
-  { name: 'Divine', list: single('Sanctification', 'the Blessed') },
-  { name: 'Abyss', list: [...pair('Necromancy'), ...single('Abyssal Echoes')] },
-];
 // What cannot work on this kind of item is not shown: only jewellery takes catalyst quality.
 const shown = computed(() => groups.map(group => ({ ...group, list: group.list.filter(omen => omen.name !== 'Omen of Catalysing Exaltation' || jewellery.includes(props.cls)) })));
 const count = computed(() => shown.value.flatMap(group => group.list).filter(omen => props.on.includes(omen.name)).length);
