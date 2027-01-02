@@ -3612,6 +3612,14 @@ Class == "Rings" "Amulets" "Belts" "Boots" "Gloves" "Helmets" "Body Armours" "To
 Sockets <= 2
 AreaLevel >= 65
 
+Show # Campaign crafting: small Focus labels
+Class == "Foci"
+Rarity Normal Magic Rare
+AreaLevel >= 33
+AreaLevel <= 35
+Quality < 21
+SetFontSize 24
+
 Show
 Class == "Boots" "Gloves" "Helmets" "Body Armours"
 Rarity Rare Magic Normal
